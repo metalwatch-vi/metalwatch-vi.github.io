@@ -385,11 +385,12 @@ a { color: inherit; text-decoration: none; }
 }
 .overall-top {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(320px, 1fr) minmax(0, 490px);
   align-items: center;
-  gap: 24px;
+  gap: 28px;
   margin-bottom: 26px;
 }
+.overall-top > div { min-width: 0; }
 .micro-kicker {
   font-family: var(--font-mono);
   font-size: 0.72rem;
@@ -400,32 +401,40 @@ a { color: inherit; text-decoration: none; }
   margin-bottom: 6px;
 }
 .giant-pct {
-  font-size: clamp(4.1rem, 6.8vw, 5.2rem);
+  display: inline-block;
+  width: fit-content;
+  max-width: 100%;
+  font-size: clamp(3.6rem, 6.2vw, 4.9rem);
   font-weight: 900;
   letter-spacing: -0.04em;
-  line-height: 0.96;
+  line-height: 1.02;
+  padding: 2px 0;
   background: linear-gradient(90deg, #a855f7 0%, #d946ef 42%, #ec4899 78%, #fb7185 100%);
   -webkit-background-clip: text;
   background-clip: text;
+  -webkit-text-fill-color: transparent;
   color: transparent;
   font-variant-numeric: tabular-nums;
 }
 .giant-pct span { font-size: 0.55em; vertical-align: super; margin-left: 2px; }
 .leader-line { margin-top: 10px; font-size: 0.9rem; color: var(--text-2); }
 .leader-line strong { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
-.stat-tiles { display: grid; grid-template-columns: repeat(4, minmax(96px, 1fr)); gap: 10px; }
+.stat-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; width: 100%; }
 .stat-tile {
+  min-width: 0;
   background: var(--card-2);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 13px 15px;
+  padding: 13px 14px;
 }
 .stat-val {
-  font-size: 1.18rem;
+  font-size: 1.12rem;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--text);
   font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  overflow-wrap: break-word;
 }
 .stat-lbl { margin-top: 3px; font-size: 0.74rem; color: var(--text-3); }
 
@@ -1177,6 +1186,9 @@ table.hw-table tr:hover td { background: var(--card-hover); }
 .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
 .footer-links a:hover { color: var(--text); text-decoration: underline; }
 
+@media (max-width: 1020px) {
+  .overall-top { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+}
 @media (max-width: 920px) {
   .hero-grid, .wb-grid, .mini-grid, .scoring-grid, .overall-top { grid-template-columns: minmax(0, 1fr); }
   .stat-tiles, .submetrics, .hw-thresholds, .sc-subtracks { grid-template-columns: repeat(2, minmax(0, 1fr)); }

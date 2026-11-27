@@ -555,11 +555,12 @@ a { color: inherit; text-decoration: none; }
 }
 .overall-top {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(320px, 1fr) minmax(0, 490px);
   align-items: center;
-  gap: 24px;
+  gap: 28px;
   margin-bottom: 26px;
 }
+.overall-top > div { min-width: 0; }
 .micro-kicker {
   font-family: var(--font-mono);
   font-size: 0.72rem;
@@ -570,32 +571,40 @@ a { color: inherit; text-decoration: none; }
   margin-bottom: 6px;
 }
 .giant-pct {
-  font-size: clamp(4.1rem, 6.8vw, 5.2rem);
+  display: inline-block;
+  width: fit-content;
+  max-width: 100%;
+  font-size: clamp(3.6rem, 6.2vw, 4.9rem);
   font-weight: 900;
   letter-spacing: -0.04em;
-  line-height: 0.96;
+  line-height: 1.02;
+  padding: 2px 0;
   background: linear-gradient(90deg, #a855f7 0%, #d946ef 42%, #ec4899 78%, #fb7185 100%);
   -webkit-background-clip: text;
   background-clip: text;
+  -webkit-text-fill-color: transparent;
   color: transparent;
   font-variant-numeric: tabular-nums;
 }
 .giant-pct span { font-size: 0.55em; vertical-align: super; margin-left: 2px; }
 .leader-line { margin-top: 10px; font-size: 0.9rem; color: var(--text-2); }
 .leader-line strong { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
-.stat-tiles { display: grid; grid-template-columns: repeat(4, minmax(96px, 1fr)); gap: 10px; }
+.stat-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; width: 100%; }
 .stat-tile {
+  min-width: 0;
   background: var(--card-2);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 13px 15px;
+  padding: 13px 14px;
 }
 .stat-val {
-  font-size: 1.18rem;
+  font-size: 1.12rem;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--text);
   font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  overflow-wrap: break-word;
 }
 .stat-lbl { margin-top: 3px; font-size: 0.74rem; color: var(--text-3); }
 
@@ -1347,6 +1356,9 @@ table.hw-table tr:hover td { background: var(--card-hover); }
 .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
 .footer-links a:hover { color: var(--text); text-decoration: underline; }
 
+@media (max-width: 1020px) {
+  .overall-top { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+}
 @media (max-width: 920px) {
   .hero-grid, .wb-grid, .mini-grid, .scoring-grid, .overall-top { grid-template-columns: minmax(0, 1fr); }
   .stat-tiles, .submetrics, .hw-thresholds, .sc-subtracks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1781,7 +1793,17 @@ APP_JS = r"""
       leaderEl.innerHTML = `${esc(t('leader_fast'))}: <strong>${esc(fastBest.name)}</strong> (${fastBest.score.toFixed(1)}% · ${esc(tr(fastBest.milestone))}) · ${esc(t('leader_native'))}: <strong>${esc(nativeBest.name)}</strong> (${nativeBest.score.toFixed(1)}%).`;
     }
     const statFurthest = document.getElementById('stat-furthest-val');
-    if (statFurthest && overall) statFurthest.textContent = tr(overall.milestone);
+    if (statFurthest && overall) {
+      const sc = Number(overall.score || 0);
+      const tk = sc >= 50 ? 'ms_playable'
+        : sc >= 40 ? 'ms_in_world'
+        : sc >= 30 ? 'ms_main_menu'
+        : sc >= 20 ? 'ms_first_frame'
+        : sc >= 10 ? 'ms_exe'
+        : 'ms_groundwork';
+      statFurthest.setAttribute('data-i18n', tk);
+      statFurthest.textContent = t(tk);
+    }
 
     const sparkFast = document.getElementById('spark-fast-lbl');
     if (sparkFast && fastBest) sparkFast.textContent = `${t('spark_fast')} (${fastBest.score.toFixed(1)}%)`;
@@ -2331,7 +2353,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
     bench_issue = f'{gh_url}/issues/new?template=benchmark_report.yml'
     suggest_issue = f'{gh_url}/issues/new?template=suggest_repo.yml'
 
-    # Dynamic orange hero verdict aligned with overall Apple Silicon score
+    # Dynamic orange hero verdict & compact canonical tier aligned with overall score
     ov_score = float(overall["score"])
     if ov_score >= 75:
         hero_verdict, verdict_key = "Mostly.", "verdict_mostly"
@@ -2341,6 +2363,19 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         hero_verdict, verdict_key = "In the world.", "verdict_in_world"
     else:
         hero_verdict, verdict_key = "Not yet.", "verdict_not_yet"
+
+    if ov_score >= 50:
+        overall_tier_key, overall_tier_en = "ms_playable", "Playable"
+    elif ov_score >= 40:
+        overall_tier_key, overall_tier_en = "ms_in_world", "In the world"
+    elif ov_score >= 30:
+        overall_tier_key, overall_tier_en = "ms_main_menu", "Main menu"
+    elif ov_score >= 20:
+        overall_tier_key, overall_tier_en = "ms_first_frame", "First frame"
+    elif ov_score >= 10:
+        overall_tier_key, overall_tier_en = "ms_exe", "Exe runs"
+    else:
+        overall_tier_key, overall_tier_en = "ms_groundwork", "Groundwork"
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -2453,7 +2488,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
           </p>
         </div>
         <div class="stat-tiles">
-          <div class="stat-tile"><div class="stat-val" id="stat-furthest-val">{html.escape(overall["milestone"])}</div><div class="stat-lbl" data-i18n="stat_furthest">Furthest milestone</div></div>
+          <div class="stat-tile"><div class="stat-val" id="stat-furthest-val" data-i18n="{overall_tier_key}">{overall_tier_en}</div><div class="stat-lbl" data-i18n="stat_furthest">Furthest milestone</div></div>
           <div class="stat-tile"><div class="stat-val">{native_best["score"]:.1f}%</div><div class="stat-lbl" data-i18n="stat_best_native">Best Native Metal</div></div>
           <div class="stat-tile"><div class="stat-val">{booting} / {len(projects)}</div><div class="stat-lbl" data-i18n="stat_render_frames">Render frames</div></div>
           <div class="stat-tile"><div class="stat-val">{pc_top["score"]:.1f}%</div><div class="stat-lbl" data-i18n="stat_pc_ceiling">PC #1 ceiling</div></div>

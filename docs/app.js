@@ -375,7 +375,17 @@
       leaderEl.innerHTML = `${esc(t('leader_fast'))}: <strong>${esc(fastBest.name)}</strong> (${fastBest.score.toFixed(1)}% · ${esc(tr(fastBest.milestone))}) · ${esc(t('leader_native'))}: <strong>${esc(nativeBest.name)}</strong> (${nativeBest.score.toFixed(1)}%).`;
     }
     const statFurthest = document.getElementById('stat-furthest-val');
-    if (statFurthest && overall) statFurthest.textContent = tr(overall.milestone);
+    if (statFurthest && overall) {
+      const sc = Number(overall.score || 0);
+      const tk = sc >= 50 ? 'ms_playable'
+        : sc >= 40 ? 'ms_in_world'
+        : sc >= 30 ? 'ms_main_menu'
+        : sc >= 20 ? 'ms_first_frame'
+        : sc >= 10 ? 'ms_exe'
+        : 'ms_groundwork';
+      statFurthest.setAttribute('data-i18n', tk);
+      statFurthest.textContent = t(tk);
+    }
 
     const sparkFast = document.getElementById('spark-fast-lbl');
     if (sparkFast && fastBest) sparkFast.textContent = `${t('spark_fast')} (${fastBest.score.toFixed(1)}%)`;
