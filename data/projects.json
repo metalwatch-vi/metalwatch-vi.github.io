@@ -13,6 +13,7 @@
     "verification": "Provisional",
     "repo_status": "GitHub Live",
     "is_private": false,
+    "use_github_avatar": false,
     "reviewed_date": "2026-11-27",
     "stats_line": "★ 115 · 30+ commits / 6h · lighting pass on main (60baf130)",
     "scoring": {

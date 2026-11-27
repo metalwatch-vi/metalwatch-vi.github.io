@@ -207,14 +207,16 @@ STYLE_CSS = r"""
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
+/* overflow-x: clip stops horizontal mobile overflow without breaking sticky .topbar */
+html { scroll-behavior: smooth; overflow-x: clip; max-width: 100%; }
 body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
+  max-width: 100%;
 }
 a { color: inherit; text-decoration: none; }
 
@@ -543,6 +545,8 @@ a { color: inherit; text-decoration: none; }
 .main-wrap { padding-bottom: 72px; }
 .overall-card {
   margin-top: -38px;
+  min-width: 0;
+  max-width: 100%;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 18px;
@@ -657,6 +661,19 @@ a { color: inherit; text-decoration: none; }
   border-radius: inherit;
   z-index: 2;
 }
+.av-emblem {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(135deg, #ec4899 0%, #7c3aed 48%, #1e1b4b 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+.av-emblem svg { width: 100%; height: 100%; display: block; }
 .pin-lock {
   position: absolute;
   right: -3px;
@@ -784,6 +801,8 @@ a { color: inherit; text-decoration: none; }
 /* WHAT CHANGED TICKER (Screenshot 3 bottom) */
 .ticker-bar {
   margin-top: 14px;
+  min-width: 0;
+  max-width: 100%;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 14px;
@@ -883,6 +902,8 @@ a { color: inherit; text-decoration: none; }
 /* PORTWATCH RACE CARD (Screenshot 1 EXACT) */
 .race-list { display: flex; flex-direction: column; gap: 18px; }
 .race-card {
+  min-width: 0;
+  max-width: 100%;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 18px;
@@ -897,7 +918,8 @@ a { color: inherit; text-decoration: none; }
   gap: 18px;
   margin-bottom: 14px;
 }
-.rc-left { display: flex; align-items: center; gap: 16px; }
+.rc-left { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1 1 auto; }
+.rc-left > div:last-child { min-width: 0; flex: 1; }
 .rc-rank {
   font-size: 1.7rem;
   font-weight: 900;
@@ -905,6 +927,7 @@ a { color: inherit; text-decoration: none; }
   width: 24px;
   text-align: center;
   font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
 }
 .rc-avatar {
   position: relative;
@@ -923,10 +946,10 @@ a { color: inherit; text-decoration: none; }
   border: 1px solid rgba(255,255,255,0.16);
   flex-shrink: 0;
 }
-.rc-name { font-size: 1.24rem; font-weight: 800; letter-spacing: -0.02em; }
-.rc-repo { font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-3); margin-top: 2px; display: inline-block; }
+.rc-name { font-size: 1.24rem; font-weight: 800; letter-spacing: -0.02em; overflow-wrap: anywhere; word-break: break-word; }
+.rc-repo { font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-3); margin-top: 2px; display: inline-block; overflow-wrap: anywhere; word-break: break-word; max-width: 100%; }
 .rc-repo:hover { color: var(--text); text-decoration: underline; }
-.rc-score-box { text-align: right; flex-shrink: 0; }
+.rc-score-box { text-align: right; flex: 0 0 auto; max-width: 42%; min-width: 0; }
 .rc-score {
   font-size: 2.05rem;
   font-weight: 900;
@@ -935,7 +958,7 @@ a { color: inherit; text-decoration: none; }
   font-variant-numeric: tabular-nums;
 }
 .rc-score span { font-size: 0.6em; color: var(--text-2); margin-left: 1px; }
-.rc-milestone { font-size: 0.78rem; color: var(--text-3); margin-top: 4px; font-weight: 600; }
+.rc-milestone { font-size: 0.78rem; color: var(--text-3); margin-top: 4px; font-weight: 600; overflow-wrap: break-word; white-space: normal; }
 
 .rc-body-indent { padding-left: 40px; }
 .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
@@ -1048,15 +1071,17 @@ a { color: inherit; text-decoration: none; }
   gap: 14px;
   margin-bottom: 20px;
 }
+.submetrics > div { min-width: 0; }
 .sm-head {
   display: flex;
   justify-content: space-between;
   gap: 8px;
   font-size: 0.73rem;
   margin-bottom: 5px;
+  min-width: 0;
 }
-.sm-name { font-weight: 700; color: var(--text); }
-.sm-val { color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sm-name { font-weight: 700; color: var(--text); flex-shrink: 0; }
+.sm-val { color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; text-align: right; }
 .sm-track { height: 4px; border-radius: 999px; background: #1e1e2c; overflow: hidden; }
 [data-theme="light"] .sm-track { background: #e5e3ef; }
 .sm-fill { height: 100%; background: var(--grad); border-radius: 999px; transition: width .9s cubic-bezier(.22,1,.36,1); }
@@ -1138,6 +1163,8 @@ a { color: inherit; text-decoration: none; }
 /* DASHED 2-COLUMN BOXES (Screenshot 2 EXACT) */
 .dashed-box {
   margin-top: 44px;
+  min-width: 0;
+  max-width: 100%;
   border: 1px dashed rgba(255, 255, 255, 0.14);
   border-radius: 18px;
   padding: 26px;
@@ -1149,6 +1176,8 @@ a { color: inherit; text-decoration: none; }
 .dashed-sub { margin-top: 4px; font-size: 0.88rem; color: var(--text-2); }
 .mini-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .mini-card {
+  min-width: 0;
+  max-width: 100%;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 14px;
@@ -1158,7 +1187,8 @@ a { color: inherit; text-decoration: none; }
   gap: 12px;
 }
 .mini-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-.mini-id { display: flex; align-items: center; gap: 12px; }
+.mini-id { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+.mini-id > div:last-child { min-width: 0; flex: 1; }
 .mini-av {
   position: relative;
   overflow: hidden;
@@ -1173,9 +1203,10 @@ a { color: inherit; text-decoration: none; }
   font-family: var(--font-mono);
   font-size: 0.78rem;
   font-weight: 800;
+  flex-shrink: 0;
 }
-.mini-name { font-weight: 800; font-size: 1.02rem; }
-.mini-sub { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-3); }
+.mini-name { font-weight: 800; font-size: 1.02rem; overflow-wrap: anywhere; }
+.mini-sub { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-3); display: inline-block; max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
 .mini-pct { font-size: 1.45rem; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; text-align: right; }
 .mini-ms { font-size: 0.72rem; color: var(--text-3); margin-top: 3px; text-align: right; }
 .mini-desc { font-size: 0.84rem; color: var(--text-2); line-height: 1.55; }
@@ -1317,12 +1348,53 @@ table.hw-table tr:hover td { background: var(--card-hover); }
 .footer-links a:hover { color: var(--text); text-decoration: underline; }
 
 @media (max-width: 920px) {
-  .hero-grid, .wb-grid, .mini-grid, .scoring-grid, .overall-top { grid-template-columns: 1fr; }
-  .stat-tiles, .submetrics, .hw-thresholds, .sc-subtracks { grid-template-columns: repeat(2, 1fr); }
+  .hero-grid, .wb-grid, .mini-grid, .scoring-grid, .overall-top { grid-template-columns: minmax(0, 1fr); }
+  .stat-tiles, .submetrics, .hw-thresholds, .sc-subtracks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rc-body-indent { padding-left: 0; }
   .nav-links { display: none; }
   .milestone-row { display: none; }
-  .builds-row { grid-template-columns: 1fr auto; }
+  .builds-row { grid-template-columns: minmax(0, 1fr) auto; }
+}
+@media (max-width: 640px) {
+  .topbar-inner { padding: 0 12px; gap: 8px; }
+  .brand { font-size: 0.94rem; gap: 7px; }
+  .topbar-right { gap: 6px; }
+  .live-pill { padding: 4px 6px; font-size: 0.73rem; white-space: nowrap; }
+  .icon-btn { height: 30px; padding: 0 9px; font-size: 0.74rem; }
+  .icon-btn.circle { width: 30px; }
+  .container { padding: 0 14px; }
+  .hero { min-height: auto; padding: 38px 0 64px; }
+  .hero-title { font-size: clamp(2.35rem, 10vw, 3.2rem); }
+  .timer-card, .pinned-card { padding: 16px; }
+  .countdown { gap: 6px; }
+  .cd-num { font-size: 1.95rem; }
+  .cd-sep { font-size: 1.3rem; }
+  .overall-card { padding: 20px 14px; margin-top: -22px; overflow: hidden; }
+  .stat-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .bar-stage { padding: 52px 8px 0; }
+  .ticker-bar { flex-direction: column; align-items: stretch; gap: 8px; padding: 12px 14px; }
+  .ticker-item { max-width: 82vw; }
+  .controls { width: 100%; justify-content: space-between; gap: 8px; }
+  .seg-btn { padding: 5px 10px; font-size: 0.75rem; }
+  .sort-select { padding: 7px 10px; font-size: 0.75rem; }
+  .race-card { padding: 18px 14px; border-radius: 14px; }
+  .rc-top { gap: 10px; }
+  .rc-rank { font-size: 1.35rem; width: 18px; }
+  .rc-avatar { width: 40px; height: 40px; }
+  .rc-name { font-size: 1.08rem; line-height: 1.2; }
+  .rc-repo { font-size: 0.74rem; }
+  .rc-score { font-size: 1.55rem; }
+  .rc-milestone { font-size: 0.7rem; line-height: 1.25; }
+  .rc-stats-line { overflow-wrap: anywhere; max-width: 100%; }
+  .rc-footer { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .builds-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .dashed-box { padding: 18px 14px; }
+  .mini-card { padding: 16px 14px; }
+  .mini-id { min-width: 0; flex: 1; }
+  .hw-thresholds { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+}
+@media (max-width: 540px) {
+  .submetrics { grid-template-columns: minmax(0, 1fr); gap: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-bg { animation: none; transform: scale(1.0); }
@@ -1501,8 +1573,17 @@ APP_JS = r"""
       .replace(/"/g, '&quot;');
   }
 
-  function avatarHtml(initials, repo, isPrivate) {
-    const ghOwner = (!isPrivate && repo && repo.includes('/') && !repo.includes(' '))
+  function nvMetalEmblemHtml() {
+    // Custom inline Metal-prism + NV SVG replaces blank white GitHub profile avatars cleanly
+    return `<span class="av-emblem" aria-hidden="true"><svg viewBox="0 0 46 46" fill="none"><polygon points="23,4 40,14 23,24 6,14" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.34)" stroke-width="1"/><polygon points="6,14 23,24 23,42 6,32" fill="rgba(10,10,16,0.28)" stroke="rgba(255,255,255,0.20)" stroke-width="1"/><polygon points="40,14 40,32 23,42 23,24" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.22)" stroke-width="1"/><text x="23" y="28.5" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="14.5" font-weight="800" letter-spacing="-0.5">NV</text></svg></span>`;
+  }
+
+  function avatarHtml(initials, repo, isPrivate, useGithubAvatar) {
+    if (useGithubAvatar === false && initials === 'NV') {
+      return nvMetalEmblemHtml();
+    }
+    const allowGh = useGithubAvatar !== false;
+    const ghOwner = (allowGh && !isPrivate && repo && repo.includes('/') && !repo.includes(' '))
       ? repo.split('/')[0]
       : '';
     const avImg = ghOwner
@@ -1600,7 +1681,7 @@ APP_JS = r"""
         <div class="rc-top">
           <div class="rc-left">
             <div class="rc-rank">${idx + 1}</div>
-            <div class="rc-avatar" style="--accent:${esc(p.accent)}">${avatarHtml(p.initials, p.repo, p.is_private)}</div>
+            <div class="rc-avatar" style="--accent:${esc(p.accent)}">${avatarHtml(p.initials, p.repo, p.is_private, p.use_github_avatar)}</div>
             <div>
               <div class="rc-name">${esc(p.name)}</div>
               <a class="rc-repo" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.repo)}</a>
@@ -2059,9 +2140,20 @@ def separate_pin_positions(pins, min_gap=3.8, min_x=2.0, max_x=98.0):
     return ordered
 
 
-def github_owner(repo, is_private=False):
-    """Return GitHub owner login for public 'owner/repo' slugs; empty string for private/unlisted."""
-    if is_private or not isinstance(repo, str):
+NV_METAL_EMBLEM_SVG = (
+    '<span class="av-emblem" aria-hidden="true">'
+    '<svg viewBox="0 0 46 46" fill="none">'
+    '<polygon points="23,4 40,14 23,24 6,14" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.34)" stroke-width="1"/>'
+    '<polygon points="6,14 23,24 23,42 6,32" fill="rgba(10,10,16,0.28)" stroke="rgba(255,255,255,0.20)" stroke-width="1"/>'
+    '<polygon points="40,14 40,32 23,42 23,24" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>'
+    '<text x="23" y="28.5" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="14.5" font-weight="800" letter-spacing="-0.5">NV</text>'
+    '</svg></span>'
+)
+
+
+def github_owner(repo, is_private=False, use_github_avatar=True):
+    """Return GitHub owner login for public 'owner/repo' slugs unless disabled via use_github_avatar=False."""
+    if is_private or use_github_avatar is False or not isinstance(repo, str):
         return ""
     s = repo.strip()
     if "/" in s and " " not in s and "·" not in s:
@@ -2069,8 +2161,10 @@ def github_owner(repo, is_private=False):
     return ""
 
 
-def avatar_img_html(initials, owner):
-    """Render monogram fallback + GitHub avatar img that self-removes cleanly if offline."""
+def avatar_img_html(initials, owner, use_github_avatar=True):
+    """Render monogram fallback, custom vector emblem (when disabled), or GitHub avatar img."""
+    if use_github_avatar is False and initials == "NV":
+        return NV_METAL_EMBLEM_SVG
     img = (
         f'<img class="av-img" src="https://github.com/{html.escape(owner)}.png?size=96" '
         f'alt="" loading="lazy" onerror="this.remove()">'
@@ -2104,6 +2198,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         sub_parts = [p["milestone"], track_lbl]
         if perf_lbl:
             sub_parts.append(perf_lbl)
+        use_gh_av = p.get("use_github_avatar", True) is not False
         raw_pins.append(
             {
                 "true_pct": float(p["score"]),
@@ -2113,7 +2208,8 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
                 "tip": f'{p["name"]} · {p["score"]:.1f}%',
                 "sub": " · ".join(sub_parts),
                 "initials": p["initials"],
-                "owner": github_owner(p.get("repo"), p.get("is_private")),
+                "owner": github_owner(p.get("repo"), p.get("is_private"), use_gh_av),
+                "use_github_avatar": use_gh_av,
                 "is_private": bool(p.get("is_private")),
                 "pin_kind": "project",
                 "pin_id": p["id"],
@@ -2128,7 +2224,8 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
             "tip": f'PC #1: {pc_top["name"]} · {pc_top["score"]:.1f}%',
             "sub": f'PC #1 Ceiling · {pc_top["name"]} · {pc_top["fps"]} {pc_top["gpu"]}',
             "initials": pc_top.get("initials", "PC"),
-            "owner": github_owner(pc_top.get("repo"), False),
+            "owner": github_owner(pc_top.get("repo"), False, True),
+            "use_github_avatar": True,
             "is_private": False,
             "pin_kind": "pc",
             "pin_id": "",
@@ -2146,7 +2243,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
             f'data-pop-title="{html.escape(pin["tip"])}" data-pop-sub="{html.escape(pin["sub"])}" '
             f'style="left:{pin["display_pct"]:.2f}%;--pin-color:{html.escape(pin["accent"])}">'
             f'<span class="pin-tip">{html.escape(pin["tip"])}</span>'
-            f'<span class="pin-av-wrap"><span class="pin-avatar">{avatar_img_html(pin["initials"], pin["owner"])}</span>{lock_html}</span></a>'
+            f'<span class="pin-av-wrap"><span class="pin-avatar">{avatar_img_html(pin["initials"], pin["owner"], pin["use_github_avatar"])}</span>{lock_html}</span></a>'
         )
         pin_dots_html.append(
             f'<span class="pin-dot" style="left:{pin["true_pct"]:.2f}%;--pin-color:{html.escape(pin["accent"])}"></span>'

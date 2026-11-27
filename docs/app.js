@@ -167,8 +167,17 @@
       .replace(/"/g, '&quot;');
   }
 
-  function avatarHtml(initials, repo, isPrivate) {
-    const ghOwner = (!isPrivate && repo && repo.includes('/') && !repo.includes(' '))
+  function nvMetalEmblemHtml() {
+    // Custom inline Metal-prism + NV SVG replaces blank white GitHub profile avatars cleanly
+    return `<span class="av-emblem" aria-hidden="true"><svg viewBox="0 0 46 46" fill="none"><polygon points="23,4 40,14 23,24 6,14" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.34)" stroke-width="1"/><polygon points="6,14 23,24 23,42 6,32" fill="rgba(10,10,16,0.28)" stroke="rgba(255,255,255,0.20)" stroke-width="1"/><polygon points="40,14 40,32 23,42 23,24" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.22)" stroke-width="1"/><text x="23" y="28.5" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="14.5" font-weight="800" letter-spacing="-0.5">NV</text></svg></span>`;
+  }
+
+  function avatarHtml(initials, repo, isPrivate, useGithubAvatar) {
+    if (useGithubAvatar === false && initials === 'NV') {
+      return nvMetalEmblemHtml();
+    }
+    const allowGh = useGithubAvatar !== false;
+    const ghOwner = (allowGh && !isPrivate && repo && repo.includes('/') && !repo.includes(' '))
       ? repo.split('/')[0]
       : '';
     const avImg = ghOwner
@@ -266,7 +275,7 @@
         <div class="rc-top">
           <div class="rc-left">
             <div class="rc-rank">${idx + 1}</div>
-            <div class="rc-avatar" style="--accent:${esc(p.accent)}">${avatarHtml(p.initials, p.repo, p.is_private)}</div>
+            <div class="rc-avatar" style="--accent:${esc(p.accent)}">${avatarHtml(p.initials, p.repo, p.is_private, p.use_github_avatar)}</div>
             <div>
               <div class="rc-name">${esc(p.name)}</div>
               <a class="rc-repo" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.repo)}</a>
