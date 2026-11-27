@@ -18,6 +18,24 @@
     }
   },
   {
+    "name": "VIctory-NVIDIA",
+    "initials": "VN",
+    "repo": "trustno1-coder/VIctory-NVIDIA",
+    "url": "https://github.com/trustno1-coder/VIctory-NVIDIA",
+    "score": 90.0,
+    "milestone": "Playable · Public",
+    "gpu": "NVIDIA",
+    "fps": "20 FPS avg",
+    "status": "GitHub Public",
+    "summary": "PortWatch #2 overall PC build (90.0%, 20 FPS avg verified). Public NVIDIA-focused VIctory fork by trustno1-coder supporting Series X/S profiles and optional DLSS.",
+    "submetrics": {
+      "story": "80%",
+      "rendering": "Lit world",
+      "perf": "20 FPS",
+      "stability": "Stable"
+    }
+  },
+  {
     "name": "CGBJ",
     "initials": "CG",
     "repo": "Private code · based on VIctory and XCL",
@@ -51,24 +69,6 @@
       "rendering": "Lit world",
       "perf": "16 FPS",
       "stability": "Stable"
-    }
-  },
-  {
-    "name": "darkworldhm",
-    "initials": "DW",
-    "repo": "Streamed on Rumble · VIctory fork",
-    "url": "https://portwatch-vi.xyz/",
-    "score": 84.8,
-    "milestone": "Playable · Private",
-    "gpu": "NVIDIA RTX 50-series",
-    "fps": "15 FPS (12–24)",
-    "status": "No public code · Rumble",
-    "summary": "A build shown on darkworldhm's Rumble stream on 25 Nov, running GTA VI's free roam at about 12-15 fps, swinging between 5 and 24: the highest frame rate on our board. The owner rates its story progress at 80%, and it hasn't crashed so far. The picture looks alright, with some texture or ray-tracing glitches. Reportedly on an NVIDIA RTX 50-series card. It's built on VIctory, but which fork isn't known. Code not public.",
-    "submetrics": {
-      "story": "80%",
-      "rendering": "Lit world",
-      "perf": "15 FPS (12–24)",
-      "stability": "Rare crash"
     }
   }
 ]

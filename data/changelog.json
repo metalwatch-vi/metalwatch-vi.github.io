@@ -1,5 +1,25 @@
 [
   {
+    "date": "27 Nov 16:08",
+    "tag": "Native Metal",
+    "text": "Native-Victory-macOS reaches 45%: 3D world now renders a real (still dark) picture in long windowed runs (4cf84c8), texture-range dedup (#359) lands, and MetalFX spike (#381) opens."
+  },
+  {
+    "date": "27 Nov 16:12",
+    "tag": "Fast Track",
+    "text": "VIctory-macOS crosses 60.1%: M1 Max 32 GB reaches playable prologue cell (#50), M5 Pro hits 431 ms/frame (~2.3 FPS, #584), and halfwave50 #578 + #552 merge."
+  },
+  {
+    "date": "27 Nov 16:18",
+    "tag": "PC Ceiling",
+    "text": "trustno1-coder/VIctory-NVIDIA jumps to #2 overall on PortWatch at 90.0% (20 FPS avg), behind Belobug (91.3%) and ahead of CGBJ (89.6%) and NotNozy (87.1%)."
+  },
+  {
+    "date": "27 Nov 16:30",
+    "tag": "Native ARM64",
+    "text": "Xenora hits 9.8%: merges scheduled multi-threaded Win32 synthetic guest fixture rendering native Metal frames (#991), VirtualQuery/VirtualProtect (#989) and CMPXCHG8B/16B (#993)."
+  },
+  {
     "date": "27 Nov 13:21",
     "tag": "Native Metal",
     "text": "Native-Victory-macOS lands the lighting pass on main (60baf130) with integer SV_Target outputs; boot/menus confirmed fixed on M3 Max and M3 Pro 18 GB reaches prologue audio."
@@ -28,25 +48,5 @@
     "date": "27 Nov 11:55",
     "tag": "Native Metal",
     "text": "Native-Victory-macOS hits 40%: M3 Max 36 GB runs world at ~1 FPS (#313) and PR #301 keeps a 16 GB Mac OOM-free for 22 minutes."
-  },
-  {
-    "date": "27 Nov 11:56",
-    "tag": "Upstream",
-    "text": "xcl-dev/xcl relicenses to GPL-3.0-or-later (06f90c1), legally unlocking code sharing with the VIctory family; XCL PR #2938 jumps 43x to 25.3 FPS on PC."
-  },
-  {
-    "date": "27 Nov 11:50",
-    "tag": "Native Private",
-    "text": "New private zero-Wine Rosetta/Metal port by u/arnaldocarpi spotted on r/macgaming (203↑), claiming audio & texture loading (held offline over DMCA)."
-  },
-  {
-    "date": "27 Nov 10:36",
-    "tag": "Fast Track",
-    "text": "New Apple Silicon fork spotted on r/macgaming (366 upvotes): 64bitmango/VIctory-macOS reports 4–6 FPS in-world on an unbinned M5 Pro 48 GB."
-  },
-  {
-    "date": "27 Nov 09:26",
-    "tag": "PC Ceiling",
-    "text": "Belobug & DexNom team up on PC (10 FPS stable with full RT on RX 9070 XT); low-RAM forks like Dark-Victory bring PC RAM usage down to 15–18 GB."
   }
 ]
