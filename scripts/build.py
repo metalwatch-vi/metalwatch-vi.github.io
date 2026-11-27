@@ -1,0 +1,2703 @@
+#!/usr/bin/env python3
+"""
+MetalWatch-VI static site generator (PortWatch VI dark-mode 1:1 visual clone).
+Python 3.9+ stdlib only. Outputs docs/index.html, docs/style.css, docs/app.js, README.md.
+"""
+
+import hashlib
+import html
+import json
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA_DIR = os.path.join(ROOT, "data")
+I18N_DIR = os.path.join(DATA_DIR, "i18n")
+DOCS_DIR = os.path.join(ROOT, "docs")
+os.makedirs(DOCS_DIR, exist_ok=True)
+SUPPORTED_LANGS = ("en", "es", "fr", "de", "pt")
+
+
+def load_json(name):
+    with open(os.path.join(DATA_DIR, name), "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def text_hash(text):
+    """Short stable SHA-256 prefix matching data/i18n/content.json keys."""
+    return hashlib.sha256(str(text).strip().encode("utf-8")).hexdigest()[:12]
+
+
+def collect_dynamic_strings(projects, pc_refs, ps5_tools, changelog, hardware):
+    """
+    Collect every unique English dynamic string that appears in data/*.json.
+    Why: Keeps all source data files clean English-only and enables incremental
+    hash-cached translations without re-translating unchanged entries on radar runs.
+    """
+    out = {}
+
+    def add(val):
+        if val is None:
+            return
+        s = str(val).strip()
+        if s:
+            out[text_hash(s)] = s
+
+    for p in projects:
+        add(p.get("milestone"))
+        add(p.get("summary"))
+        for item in p.get("works") or []:
+            add(item)
+        for item in p.get("blocking") or []:
+            add(item)
+        for sm in (p.get("submetrics") or {}).values():
+            if isinstance(sm, dict):
+                add(sm.get("label"))
+        for b in p.get("builds_on_this") or []:
+            add(b.get("milestone"))
+            add(b.get("type"))
+
+    for r in pc_refs:
+        add(r.get("milestone"))
+        add(r.get("summary"))
+        add(r.get("status"))
+
+    for t in ps5_tools:
+        add(t.get("milestone"))
+        add(t.get("summary"))
+        add(t.get("badge"))
+        add(t.get("stack"))
+
+    for c in changelog:
+        add(c.get("text"))
+        add(c.get("tag"))
+
+    for hw in hardware:
+        add(hw.get("verdict"))
+
+    return out
+
+
+def build_i18n_payload(projects, pc_refs, ps5_tools, changelog, hardware):
+    """
+    Build the embedded 2-layer i18n bundle (ui + active content hashes) and check coverage.
+    Why: Only active strings are serialized into docs/index.html (stale historical hashes
+    remain cached in data/i18n/content.json without bloating the static HTML), and
+    embedding inside window.METALWATCH_DATA ensures instant offline file:// support.
+    """
+    ui_path = os.path.join(I18N_DIR, "ui.json")
+    content_path = os.path.join(I18N_DIR, "content.json")
+    with open(ui_path, "r", encoding="utf-8") as f:
+        ui_data = json.load(f)
+    content_cache = {}
+    if os.path.exists(content_path):
+        with open(content_path, "r", encoding="utf-8") as f:
+            content_cache = json.load(f)
+
+    needed = collect_dynamic_strings(projects, pc_refs, ps5_tools, changelog, hardware)
+    active_content = {}
+    missing = []
+    target_langs = ("es", "fr", "de", "pt")
+
+    for h, en_text in needed.items():
+        cached = content_cache.get(h) or {}
+        entry = {"en": en_text}
+        miss_langs = []
+        for lang in target_langs:
+            val = cached.get(lang)
+            if isinstance(val, str) and val.strip():
+                entry[lang] = val
+            else:
+                entry[lang] = en_text
+                miss_langs.append(lang)
+        if miss_langs:
+            missing.append({"hash": h, "en": en_text, "missing_langs": miss_langs})
+        active_content[h] = entry
+
+    return {"ui": ui_data, "content": active_content}, needed, missing
+
+
+def compute_portwatch_score(project):
+    """
+    Compute the exact PortWatch VI rubric score for a project.
+    Why: Keeps MetalWatch scores mathematically aligned with PortWatch VI and prevents
+    editorial drift or accidental FPS inflation from Frame Generation.
+    - Pre-playable (playable == False): 0.0 to <50.0 along the milestone ladder
+      (0-10 Groundwork weighted: Loader 2.0 + Shader 2.8 + Graphics 3.2 + Proven 2.0;
+       10 Exe runs; 20 First frame; 30 Main menu; 40 In the world).
+    - Post-playable (playable == True, total 50 pts above the 50% base):
+      50.0 + 17.5*story + 12.5*rendering + 10.0*min(fps_avg/30.0, 1.0) + 10.0*stability
+    """
+    scoring = project.get("scoring") or {}
+    if scoring.get("playable") is True:
+        story = max(0.0, min(1.0, float(scoring.get("story", 0.0))))
+        rendering = max(0.0, min(1.0, float(scoring.get("rendering", 0.0))))
+        fps_avg = max(0.0, float(scoring.get("fps_avg", 0.0)))
+        stability = max(0.0, min(1.0, float(scoring.get("stability", 0.0))))
+        raw = 50.0 + 17.5 * story + 12.5 * rendering + 10.0 * min(fps_avg / 30.0, 1.0) + 10.0 * stability
+        return round(raw, 1)
+
+    gw = scoring.get("groundwork")
+    if isinstance(gw, dict):
+        gw_score = (
+            max(0.0, min(1.0, float(gw.get("loader", 0.0)))) * 2.0
+            + max(0.0, min(1.0, float(gw.get("shader", 0.0)))) * 2.8
+            + max(0.0, min(1.0, float(gw.get("graphics", 0.0)))) * 3.2
+            + max(0.0, min(1.0, float(gw.get("proven", 0.0)))) * 2.0
+        )
+        return round(min(10.0, gw_score), 1)
+    return round(float(project.get("score", 0.0)), 1)
+
+
+def validate_project_scores(projects):
+    """Fail fast at build time if any project score deviates from the PortWatch rubric."""
+    for p in projects:
+        scoring = p.get("scoring") or {}
+        score = float(p.get("score", -1.0))
+        if scoring.get("playable") is True:
+            expected = compute_portwatch_score(p)
+            if abs(score - expected) > 0.05:
+                raise ValueError(
+                    f"Score mismatch for {p.get('id')}: data has {score}, formula expects {expected}"
+                )
+        else:
+            if not (0.0 <= score < 50.0):
+                raise ValueError(
+                    f"Non-playable project {p.get('id')} has invalid score {score} (must be 0.0 <= score < 50.0)"
+                )
+
+
+STYLE_CSS = r"""
+:root {
+  --bg: #0a0a10;
+  --bg-2: #0f0f17;
+  --card: #111119;
+  --card-2: #161622;
+  --card-hover: #191926;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --text: #f4f4f8;
+  --text-2: #a5a5bc;
+  --text-3: #6e6e85;
+  --purple: #8b5cf6;
+  --pink: #ec4899;
+  --coral: #f43f5e;
+  --orange: #fb923c;
+  --gold: #facc15;
+  --green: #34d399;
+  --red: #f87171;
+  --blue: #60a5fa;
+  --grad: linear-gradient(90deg, #8b5cf6 0%, #c026d3 36%, #ec4899 68%, #fb923c 100%);
+  --grad-warm: linear-gradient(90deg, #fde047 0%, #fb923c 55%, #ec4899 100%);
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
+[data-theme="light"] {
+  --bg: #f6f5f9;
+  --bg-2: #eceaf2;
+  --card: #ffffff;
+  --card-2: #f3f1f8;
+  --card-hover: #f9f8fc;
+  --border: rgba(15, 15, 25, 0.10);
+  --border-strong: rgba(15, 15, 25, 0.18);
+  --text: #111118;
+  --text-2: #4b4b60;
+  --text-3: #75758c;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+
+/* TOP NAV BAR (PortWatch exact glass bar) */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  height: 62px;
+  background: rgba(10, 10, 16, 0.80);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+[data-theme="light"] .topbar {
+  background: rgba(246, 245, 249, 0.86);
+  border-bottom-color: rgba(15, 15, 25, 0.08);
+}
+.topbar-inner {
+  max-width: 1180px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.brand-group { display: flex; align-items: center; gap: 32px; }
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+}
+.brand-ring { width: 24px; height: 24px; flex-shrink: 0; }
+.brand-vi {
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 900;
+}
+.nav-links { display: flex; align-items: center; gap: 22px; font-size: 0.9rem; color: var(--text-2); }
+.nav-links a:hover { color: var(--text); }
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+.live-pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.82rem;
+  color: var(--text-2);
+  padding: 6px 10px;
+}
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.7);
+  animation: pulseDot 2.2s ease-in-out infinite;
+}
+@keyframes pulseDot { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.85); } }
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: rgba(255,255,255,0.03);
+  color: var(--text-2);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .15s, color .15s;
+}
+.icon-btn:hover { border-color: rgba(236,72,153,0.5); color: var(--text); }
+.icon-btn.circle { width: 34px; padding: 0; }
+/* Language dropdown in topbar (matches dark/light glass tokens) */
+.lang-wrap { position: relative; }
+.lang-btn { font-family: var(--font-mono); letter-spacing: 0.02em; }
+.lang-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 158px;
+  padding: 6px;
+  border-radius: 12px;
+  background: rgba(17, 17, 25, 0.96);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.48);
+  display: none;
+  z-index: 90;
+}
+.lang-menu.is-open { display: block; }
+[data-theme="light"] .lang-menu {
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 14px 36px rgba(15, 15, 25, 0.14);
+}
+.lang-opt {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-2);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: background .12s, color .12s;
+}
+.lang-opt:hover, .lang-opt.active {
+  background: rgba(236, 72, 153, 0.12);
+  color: var(--text);
+}
+.lang-opt-code {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--pink);
+}
+
+/* HERO WITH REAL MIAMI NIGHT SKYLINE (Screenshot 4 exact split) */
+.hero {
+  position: relative;
+  min-height: 670px;
+  display: flex;
+  align-items: center;
+  padding: 72px 0 116px;
+  overflow: hidden;
+  background: #070812;
+  color: #f4f4f8;
+}
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background: url('assets/miami-night.jpg') center 52% / cover no-repeat;
+  filter: saturate(1.26) contrast(1.06) brightness(1.0);
+  transform: scale(1.08);
+  will-change: transform;
+  /* Subtle settle on page load matching PortWatch hero depth */
+  animation: heroZoomOut 2.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes heroZoomOut {
+  from { transform: scale(1.08); }
+  to { transform: scale(1.0); }
+}
+.hero-scrim {
+  position: absolute;
+  inset: 0;
+  /* Keep left dark for headline contrast while letting center-right skyline shine through frosted cards */
+  background:
+    linear-gradient(90deg, rgba(8,10,18,0.84) 0%, rgba(8,10,18,0.46) 44%, rgba(8,10,18,0.10) 100%),
+    linear-gradient(180deg, rgba(10,10,16,0.35) 0%, rgba(10,10,16,0.06) 36%, rgba(10,10,16,0.58) 78%, var(--bg) 100%);
+}
+.container { max-width: 1120px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 2; }
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(320px, 0.82fr);
+  gap: 48px;
+  align-items: center;
+}
+.hero-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: rgba(12, 12, 20, 0.75);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  transition: transform .15s, border-color .15s;
+}
+.hero-cta:hover { transform: translateY(-1px); border-color: rgba(255,255,255,0.45); }
+.hero-cta.glow {
+  border: 1px solid rgba(236, 72, 153, 0.75);
+  box-shadow: 0 0 18px rgba(236, 72, 153, 0.28), inset 0 0 10px rgba(251, 146, 60, 0.14);
+}
+.hero-title {
+  font-size: clamp(3.5rem, 6.6vw, 5.25rem);
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  line-height: 0.96;
+  color: #ffffff;
+  margin-bottom: 22px;
+  text-shadow: 0 4px 28px rgba(0, 0, 0, 0.55);
+}
+.hero-verdict {
+  display: block;
+  background: var(--grad-warm);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  /* Extra bottom box prevents Safari gradient background-clip from slicing descenders ('y','g','p') */
+  padding-bottom: 0.14em;
+  margin-bottom: -0.06em;
+  line-height: 1.04;
+}
+.hero-sub {
+  max-width: 540px;
+  font-size: 1.06rem;
+  color: rgba(236, 236, 246, 0.84);
+  line-height: 1.6;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.7);
+}
+.hero-right { display: flex; flex-direction: column; gap: 16px; }
+.timer-card {
+  background: rgba(8, 48, 38, 0.42);
+  backdrop-filter: blur(24px) saturate(155%);
+  -webkit-backdrop-filter: blur(24px) saturate(155%);
+  border: 1px solid rgba(74, 222, 128, 0.28);
+  border-radius: 16px;
+  padding: 20px 22px;
+  box-shadow: 0 20px 48px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.12);
+}
+.kicker-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #a7f3d0;
+  margin-bottom: 14px;
+}
+.kicker-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+.countdown {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.cd-unit { text-align: center; }
+.cd-num {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 2.65rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+.cd-lbl {
+  display: block;
+  margin-top: 5px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  color: rgba(209, 250, 229, 0.72);
+}
+.cd-sep { font-size: 1.7rem; font-weight: 700; color: rgba(209, 250, 229, 0.45); transform: translateY(-4px); }
+.timer-note { font-size: 0.82rem; color: rgba(236, 253, 245, 0.85); line-height: 1.45; }
+.timer-foot { margin-top: 6px; font-size: 0.73rem; color: rgba(167, 243, 208, 0.68); font-family: var(--font-mono); }
+
+.pinned-card {
+  background: rgba(20, 26, 42, 0.36);
+  backdrop-filter: blur(24px) saturate(155%);
+  -webkit-backdrop-filter: blur(24px) saturate(155%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 16px;
+  padding: 18px 22px;
+  box-shadow: 0 20px 48px rgba(0,0,0,0.40), inset 0 1px 0 rgba(255,255,255,0.14);
+}
+.pinned-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.pinned-tag {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #fde047;
+  text-transform: uppercase;
+}
+.pinned-badge {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(236, 72, 153, 0.22);
+  color: #f9a8d4;
+  border: 1px solid rgba(236, 72, 153, 0.4);
+}
+.pinned-title { font-size: 0.96rem; font-weight: 800; color: #ffffff; margin-bottom: 6px; }
+.pinned-body { font-size: 0.84rem; color: rgba(228, 228, 240, 0.82); line-height: 1.5; }
+.pinned-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.pinned-chip {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 4px 9px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #e4e4f0;
+}
+
+/* OVERALL PROGRESS MASTER CARD (Screenshot 3 exact clone) */
+.main-wrap { padding-bottom: 72px; }
+.overall-card {
+  margin-top: -38px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 28px 30px 26px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+.overall-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 26px;
+}
+.micro-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 6px;
+}
+.giant-pct {
+  font-size: clamp(4.1rem, 6.8vw, 5.2rem);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 0.96;
+  background: linear-gradient(90deg, #a855f7 0%, #d946ef 42%, #ec4899 78%, #fb7185 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-variant-numeric: tabular-nums;
+}
+.giant-pct span { font-size: 0.55em; vertical-align: super; margin-left: 2px; }
+.leader-line { margin-top: 10px; font-size: 0.9rem; color: var(--text-2); }
+.leader-line strong { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.stat-tiles { display: grid; grid-template-columns: repeat(4, minmax(96px, 1fr)); gap: 10px; }
+.stat-tile {
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px 15px;
+}
+.stat-val {
+  font-size: 1.18rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.stat-lbl { margin-top: 3px; font-size: 0.74rem; color: var(--text-3); }
+
+/* ANIMATED PROGRESS BAR + NON-OVERLAPPING FLOATING PROJECT AVATARS */
+.bar-stage { position: relative; padding-top: 66px; margin-bottom: 12px; }
+.bar-pins { position: absolute; left: 0; right: 0; top: 0; height: 66px; pointer-events: none; }
+.pin-connectors {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 30px;
+  pointer-events: none;
+  overflow: visible;
+}
+.bar-pin {
+  position: absolute;
+  top: 6px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: auto;
+  z-index: 2;
+}
+.bar-pin.pin-leader { z-index: 8; }
+.bar-pin:hover { z-index: 35; }
+.pin-av-wrap {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.pin-avatar {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--card-2);
+  border: 2px solid var(--pin-color, var(--pink));
+  box-shadow: 0 0 14px color-mix(in srgb, var(--pin-color, var(--pink)) 45%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #ffffff;
+  cursor: pointer;
+  transition: transform .15s;
+}
+.av-txt { position: relative; z-index: 1; line-height: 1; }
+.av-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  z-index: 2;
+}
+.pin-lock {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #111119;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  z-index: 4;
+  pointer-events: none;
+}
+.pin-dot {
+  position: absolute;
+  bottom: -2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  background: var(--pin-color, var(--pink));
+  box-shadow: 0 0 8px color-mix(in srgb, var(--pin-color, var(--pink)) 85%, transparent);
+  pointer-events: none;
+}
+.bar-pin:hover .pin-avatar { transform: scale(1.16); }
+.pin-tip {
+  position: absolute;
+  bottom: 38px;
+  white-space: nowrap;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #1b1b28;
+  border: 1px solid rgba(255,255,255,0.14);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .15s;
+  z-index: 10;
+}
+.bar-pin:hover .pin-tip, .bar-pin.pin-leader .pin-tip { opacity: 1; }
+/* Hide default leader pill while another pin is hovered so pills never collide */
+.bar-pins.has-hover .bar-pin.pin-leader:not(:hover) .pin-tip { opacity: 0; }
+.pin-popover {
+  position: fixed;
+  pointer-events: none;
+  z-index: 120;
+  background: #f8f8fc;
+  color: #111118;
+  border-radius: 12px;
+  padding: 11px 15px;
+  min-width: 220px;
+  max-width: 310px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity .12s ease, transform .12s ease;
+}
+.pin-popover.is-open { opacity: 1; transform: translateY(0); }
+.pin-pop-title { font-weight: 800; font-size: 0.86rem; line-height: 1.25; color: #111118; }
+.pin-pop-sub { margin-top: 3px; font-size: 0.76rem; line-height: 1.38; color: #4a4a60; }
+.master-track {
+  position: relative;
+  height: 18px;
+  border-radius: 999px;
+  background: #1c1c29;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+[data-theme="light"] .master-track { background: #e3e0ec; }
+.master-fill {
+  position: relative;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--grad);
+  overflow: hidden;
+  transition: width .9s cubic-bezier(.22,1,.36,1);
+}
+.master-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255,255,255,0.32) 50%, transparent 75%);
+  transform: translateX(-100%);
+  animation: barSheen 3.2s ease-in-out infinite;
+}
+@keyframes barSheen { 0% { transform: translateX(-100%); } 55%, 100% { transform: translateX(180%); } }
+.master-ticks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.master-tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(10, 10, 16, 0.55);
+}
+.milestone-row {
+  display: grid;
+  grid-template-columns: 10% 10% 10% 10% 10% 42% 8%;
+  margin-top: 10px;
+  font-size: 0.72rem;
+  color: var(--text-3);
+}
+.ms-item { display: flex; flex-direction: column; gap: 2px; }
+.ms-pct { font-family: var(--font-mono); font-size: 0.7rem; color: var(--pink); font-weight: 700; }
+.ms-name { display: flex; align-items: center; gap: 5px; color: var(--text-2); font-weight: 500; }
+.ms-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--pink); flex-shrink: 0; }
+.ms-end { text-align: right; align-items: flex-end; }
+.ms-mid { justify-content: flex-end; padding-left: 8px; color: var(--text-3); }
+
+/* SPARKLINE */
+.spark-wrap { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border); }
+.spark-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.76rem; color: var(--text-3); }
+.spark-legend { display: flex; gap: 14px; font-family: var(--font-mono); font-size: 0.72rem; }
+.spark-svg { width: 100%; height: 96px; display: block; overflow: visible; }
+
+/* WHAT CHANGED TICKER (Screenshot 3 bottom) */
+.ticker-bar {
+  margin-top: 14px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.ticker-lbl {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+.ticker-scroll {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+.ticker-item {
+  flex: 0 0 auto;
+  max-width: 400px;
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 13px;
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--text-2);
+}
+.ticker-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.ticker-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--pink); margin-top: 6px; flex-shrink: 0; }
+.ticker-date { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-3); margin-right: 6px; }
+
+/* SECTION HEADERS + FILTER BAR (Screenshot 1 exact) */
+.section-block { margin-top: 52px; }
+.sec-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+.sec-title {
+  font-size: clamp(1.75rem, 3.2vw, 2.35rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin-top: 4px;
+}
+.sec-sub { margin-top: 8px; max-width: 560px; font-size: 0.92rem; color: var(--text-2); }
+.controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.seg-pills {
+  display: inline-flex;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px;
+  gap: 2px;
+}
+.seg-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.seg-btn.active { background: var(--card-2); color: var(--text); box-shadow: 0 0 0 1px var(--border-strong); }
+.sort-select {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+/* PORTWATCH RACE CARD (Screenshot 1 EXACT) */
+.race-list { display: flex; flex-direction: column; gap: 18px; }
+.race-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 26px 28px;
+  transition: border-color .18s, background .18s;
+}
+.race-card:hover { border-color: var(--border-strong); background: var(--card-hover); }
+.rc-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 18px;
+  margin-bottom: 14px;
+}
+.rc-left { display: flex; align-items: center; gap: 16px; }
+.rc-rank {
+  font-size: 1.7rem;
+  font-weight: 900;
+  color: var(--pink);
+  width: 24px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.rc-avatar {
+  position: relative;
+  overflow: hidden;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--accent, #ec4899), #1e1b4b);
+  border: 1px solid rgba(255,255,255,0.16);
+  flex-shrink: 0;
+}
+.rc-name { font-size: 1.24rem; font-weight: 800; letter-spacing: -0.02em; }
+.rc-repo { font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-3); margin-top: 2px; display: inline-block; }
+.rc-repo:hover { color: var(--text); text-decoration: underline; }
+.rc-score-box { text-align: right; flex-shrink: 0; }
+.rc-score {
+  font-size: 2.05rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.rc-score span { font-size: 0.6em; color: var(--text-2); margin-left: 1px; }
+.rc-milestone { font-size: 0.78rem; color: var(--text-3); margin-top: 4px; font-weight: 600; }
+
+.rc-body-indent { padding-left: 40px; }
+.pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.pill {
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  color: var(--text-2);
+}
+.pill.native { background: rgba(236,72,153,0.14); border-color: rgba(236,72,153,0.38); color: #f9a8d4; }
+.pill.fast { background: rgba(251,146,60,0.14); border-color: rgba(251,146,60,0.38); color: #fdba74; }
+.pill.xbox { background: rgba(52,211,153,0.12); border-color: rgba(52,211,153,0.34); color: #6ee7b7; }
+.pill.ps5 { background: rgba(96,165,250,0.14); border-color: rgba(96,165,250,0.38); color: #93c5fd; }
+.pill.verified { background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.35); color: #34d399; }
+.pill.warn { background: rgba(234,179,8,0.12); border-color: rgba(234,179,8,0.34); color: #fde047; }
+.pill.private { background: rgba(168,85,247,0.16); border-color: rgba(168,85,247,0.42); color: #d8b4fe; }
+.pill.link { background: rgba(236,72,153,0.10); border-color: rgba(236,72,153,0.30); color: #f472b6; }
+[data-theme="light"] .pill.native { color: #be185d; }
+[data-theme="light"] .pill.fast { color: #c2410c; }
+[data-theme="light"] .pill.xbox, [data-theme="light"] .pill.verified { color: #047857; }
+[data-theme="light"] .pill.ps5 { color: #1d4ed8; }
+[data-theme="light"] .pill.warn { color: #a16207; }
+[data-theme="light"] .pill.private { color: #7e22ce; }
+
+.rc-summary { font-size: 0.92rem; color: var(--text-2); line-height: 1.62; margin-bottom: 18px; }
+
+/* BUILDS ON THIS CODE (downstream public & private forks) */
+.builds-box {
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 15px;
+  margin-bottom: 16px;
+}
+.builds-head {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 8px;
+}
+.builds-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) auto auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--border);
+  font-size: 0.82rem;
+}
+.builds-row:first-of-type { border-top: none; padding-top: 2px; }
+.builds-name { font-weight: 700; color: var(--text); }
+.builds-type {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--text-2);
+}
+.builds-type.priv {
+  background: rgba(168,85,247,0.14);
+  border-color: rgba(168,85,247,0.36);
+  color: #d8b4fe;
+}
+[data-theme="light"] .builds-type.priv { color: #7e22ce; }
+.builds-ms { font-size: 0.76rem; color: var(--text-3); }
+.builds-score { font-family: var(--font-mono); font-weight: 800; color: var(--text); text-align: right; font-variant-numeric: tabular-nums; }
+
+/* 6-SEGMENT MILESTONE BAR (Screenshot 1 EXACT) */
+.seg6-bar {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr) 4.2fr;
+  gap: 4px;
+  height: 10px;
+  margin-bottom: 8px;
+}
+.seg6-cell {
+  background: #1d1d2b;
+  border-radius: 3px;
+  overflow: hidden;
+  position: relative;
+}
+[data-theme="light"] .seg6-cell { background: #e5e3ef; }
+.seg6-cell:first-child { border-radius: 999px 3px 3px 999px; }
+.seg6-cell:last-child { border-radius: 3px 999px 999px 3px; }
+.seg6-fill { height: 100%; background: var(--grad); border-radius: inherit; transition: width .9s cubic-bezier(.22,1,.36,1); }
+.seg6-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 0.72rem;
+  color: var(--text-3);
+  margin-bottom: 18px;
+}
+.seg6-dots span { display: inline-flex; align-items: center; gap: 5px; }
+.seg6-dots span.on { color: var(--text-2); }
+.seg6-dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--text-3); display: inline-block; }
+.seg6-dots span.on i { background: var(--pink); }
+
+/* 4 SUB-METRIC BARS (Screenshot 1 EXACT) */
+.submetrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.sm-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.73rem;
+  margin-bottom: 5px;
+}
+.sm-name { font-weight: 700; color: var(--text); }
+.sm-val { color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sm-track { height: 4px; border-radius: 999px; background: #1e1e2c; overflow: hidden; }
+[data-theme="light"] .sm-track { background: #e5e3ef; }
+.sm-fill { height: 100%; background: var(--grad); border-radius: 999px; transition: width .9s cubic-bezier(.22,1,.36,1); }
+
+/* COLLAPSIBLE DETAILS & DEVELOPER CARD FOOTER BAR */
+.rc-details.is-collapsed { display: none; }
+.rc-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.rc-stats-line {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-3);
+}
+.rc-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.rc-reviewed {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-3);
+  margin-right: 4px;
+}
+.rc-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: rgba(255,255,255,0.03);
+  color: var(--text-2);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .15s, color .15s, background .15s;
+}
+.rc-btn:hover { border-color: rgba(236,72,153,0.48); color: var(--text); background: rgba(255,255,255,0.06); }
+
+/* WHAT WORKS / WHAT'S BLOCKING 2-COLUMN (Screenshot 1 EXACT) */
+.wb-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.wb-title {
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-3);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.wb-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.wb-list li {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  font-size: 0.85rem;
+  color: var(--text-2);
+  line-height: 1.48;
+}
+.wb-list.works li::before { content: '✓'; color: var(--green); font-weight: 800; flex-shrink: 0; }
+.wb-list.blocking li::before { content: '–'; color: var(--red); font-weight: 800; flex-shrink: 0; }
+
+/* DASHED 2-COLUMN BOXES (Screenshot 2 EXACT) */
+.dashed-box {
+  margin-top: 44px;
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+  border-radius: 18px;
+  padding: 26px;
+  background: rgba(255, 255, 255, 0.012);
+}
+[data-theme="light"] .dashed-box { border-color: rgba(15, 15, 25, 0.22); }
+.dashed-head { margin-bottom: 18px; }
+.dashed-title { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; }
+.dashed-sub { margin-top: 4px; font-size: 0.88rem; color: var(--text-2); }
+.mini-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.mini-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.mini-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.mini-id { display: flex; align-items: center; gap: 12px; }
+.mini-av {
+  position: relative;
+  overflow: hidden;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--card-2);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+.mini-name { font-weight: 800; font-size: 1.02rem; }
+.mini-sub { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-3); }
+.mini-pct { font-size: 1.45rem; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; text-align: right; }
+.mini-ms { font-size: 0.72rem; color: var(--text-3); margin-top: 3px; text-align: right; }
+.mini-desc { font-size: 0.84rem; color: var(--text-2); line-height: 1.55; }
+
+/* HARDWARE TABLE */
+.hw-thresholds {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.hw-th {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.hw-th-v { font-family: var(--font-mono); font-size: 0.96rem; font-weight: 800; color: var(--text); }
+.hw-th-l { font-size: 0.76rem; color: var(--text-3); margin-top: 4px; }
+.hw-table-wrap {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow-x: auto;
+}
+table.hw-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+table.hw-table th {
+  text-align: left;
+  padding: 13px 14px;
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  white-space: nowrap;
+}
+table.hw-table th:hover { color: var(--text); }
+table.hw-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-2);
+  vertical-align: middle;
+}
+table.hw-table tr:last-child td { border-bottom: none; }
+table.hw-table tr.console-row { background: rgba(139, 92, 246, 0.07); }
+table.hw-table tr:hover td { background: var(--card-hover); }
+.hw-chip-name { font-weight: 700; color: var(--text); white-space: nowrap; }
+.num-cell { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--text); }
+.inline-bar { width: 76px; height: 4px; border-radius: 999px; background: #202030; margin-top: 5px; overflow: hidden; }
+.inline-bar-fill { height: 100%; background: var(--grad); border-radius: 999px; transition: width .9s cubic-bezier(.22,1,.36,1); }
+
+/* METHODOLOGY / SCORING SECTION */
+.scoring-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 20px;
+}
+.scoring-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px 26px;
+}
+.sc-list { display: flex; flex-direction: column; gap: 12px; }
+.sc-row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 14px;
+  align-items: baseline;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.sc-row:last-child { border-bottom: none; padding-bottom: 0; }
+.sc-pct {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--pink);
+}
+.sc-title { font-weight: 700; font-size: 0.92rem; color: var(--text); }
+.sc-desc { font-size: 0.82rem; color: var(--text-2); margin-top: 2px; line-height: 1.48; }
+.sc-subtracks {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.sc-track-pill {
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 11px;
+  font-size: 0.78rem;
+  color: var(--text-2);
+}
+.sc-track-pill strong { color: var(--text); font-family: var(--font-mono); font-size: 0.74rem; display: block; margin-bottom: 2px; }
+.sc-weights { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.sc-weight-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  font-size: 0.84rem;
+}
+.sc-weight-pts { font-family: var(--font-mono); font-size: 0.78rem; font-weight: 800; color: var(--orange); }
+.sc-policy {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-size: 0.82rem;
+  color: var(--text-2);
+  line-height: 1.55;
+}
+.sc-policy a { color: var(--pink); text-decoration: underline; text-underline-offset: 3px; }
+
+/* FOOTER */
+.footer {
+  margin-top: 64px;
+  border-top: 1px solid var(--border);
+  padding: 28px 0 42px;
+  font-size: 0.8rem;
+  color: var(--text-3);
+}
+.footer-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+.footer-links a:hover { color: var(--text); text-decoration: underline; }
+
+@media (max-width: 920px) {
+  .hero-grid, .wb-grid, .mini-grid, .scoring-grid, .overall-top { grid-template-columns: 1fr; }
+  .stat-tiles, .submetrics, .hw-thresholds, .sc-subtracks { grid-template-columns: repeat(2, 1fr); }
+  .rc-body-indent { padding-left: 0; }
+  .nav-links { display: none; }
+  .milestone-row { display: none; }
+  .builds-row { grid-template-columns: 1fr auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-bg { animation: none; transform: scale(1.0); }
+  .live-dot, .master-fill::after { animation: none; }
+  .master-fill, .seg6-fill, .sm-fill, .inline-bar-fill { transition: none; }
+}
+"""
+
+APP_JS = r"""
+(function () {
+  const DATA = window.METALWATCH_DATA;
+
+  // 2-layer i18n: static UI keys live in DATA.i18n.ui; dynamic data strings are hash-cached
+  // in data/i18n/content.json on disk and indexed here by English source text for instant
+  // synchronous file:// switching with zero extra token cost on unchanged strings.
+  const SUPPORTED_LANGS = ['en', 'es', 'fr', 'de', 'pt'];
+  const LANG_LABELS = {
+    en: 'English',
+    es: 'Español',
+    fr: 'Français',
+    de: 'Deutsch',
+    pt: 'Português',
+  };
+  const I18N_UI = (DATA.i18n && DATA.i18n.ui) || {};
+  const I18N_CONTENT_BY_EN = {};
+  if (DATA.i18n && DATA.i18n.content) {
+    Object.keys(DATA.i18n.content).forEach((h) => {
+      const entry = DATA.i18n.content[h];
+      if (entry && entry.en) I18N_CONTENT_BY_EN[String(entry.en).trim()] = entry;
+    });
+  }
+
+  function detectInitialLang() {
+    try {
+      const saved = localStorage.getItem('mw-lang');
+      if (saved && SUPPORTED_LANGS.includes(saved)) return saved;
+    } catch (_) {}
+    const navList = (typeof navigator !== 'undefined' && Array.isArray(navigator.languages) && navigator.languages.length)
+      ? navigator.languages
+      : [(typeof navigator !== 'undefined' && navigator.language) || 'en'];
+    for (let i = 0; i < navList.length; i++) {
+      const code = String(navList[i] || '').toLowerCase().slice(0, 2);
+      if (SUPPORTED_LANGS.includes(code)) return code;
+    }
+    return 'en';
+  }
+
+  let activeLang = detectInitialLang();
+  let barsRevealedOnce = false;
+  const cardExpandedState = {};
+
+  function t(key) {
+    const pack = I18N_UI[activeLang] || I18N_UI.en || {};
+    if (Object.prototype.hasOwnProperty.call(pack, key)) return pack[key];
+    const enPack = I18N_UI.en || {};
+    return Object.prototype.hasOwnProperty.call(enPack, key) ? enPack[key] : key;
+  }
+
+  function tr(enText) {
+    if (enText == null) return '';
+    const trimmed = String(enText).trim();
+    if (!trimmed || activeLang === 'en') return String(enText);
+    const entry = I18N_CONTENT_BY_EN[trimmed];
+    return (entry && entry[activeLang]) ? entry[activeLang] : String(enText);
+  }
+
+  function verKey(ver) {
+    const v = String(ver || '').toLowerCase();
+    if (v.includes('verified')) return 'ver_verified';
+    if (v.includes('provisional')) return 'ver_provisional';
+    if (v.includes('self')) return 'ver_self';
+    if (v.includes('documented')) return 'ver_documented';
+    if (v.includes('groundwork')) return 'ver_groundwork';
+    return '';
+  }
+
+  function trHwCell(val) {
+    const s = String(val || '').trim();
+    if (s === 'Yes') return t('yes');
+    if (s === 'No') return t('no');
+    if (s === 'Yes (Gen 3)') return t('yes_gen3');
+    if (s === 'Yes + PSSR') return t('yes_pssr');
+    if (s === 'Enhanced') return t('enhanced');
+    if (s === 'Geometry Eng.') return t('geom_eng');
+    return s;
+  }
+
+  // Theme toggle (Dark default like PortWatch live)
+  const root = document.documentElement;
+  const savedTheme = localStorage.getItem('mw-theme') || 'dark';
+  if (savedTheme === 'light') root.setAttribute('data-theme', 'light');
+  const themeBtn = document.getElementById('theme-toggle');
+  function syncThemeBtn() {
+    const isLight = root.getAttribute('data-theme') === 'light';
+    themeBtn.title = isLight ? t('theme_to_dark') : t('theme_to_light');
+    themeBtn.textContent = isLight ? '☀' : '☾';
+  }
+  syncThemeBtn();
+  themeBtn.addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    if (next === 'light') root.setAttribute('data-theme', 'light');
+    else root.removeAttribute('data-theme');
+    localStorage.setItem('mw-theme', next);
+    syncThemeBtn();
+  });
+
+  // Relative updated time
+  function updateAge() {
+    const dt = new Date(DATA.meta.last_updated_utc);
+    const diffSec = Math.max(0, Math.floor((Date.now() - dt.getTime()) / 1000));
+    let txt;
+    if (diffSec < 60) txt = t('time_s_ago').replace('{n}', diffSec);
+    else if (diffSec < 3600) txt = t('time_m_ago').replace('{n}', Math.floor(diffSec / 60));
+    else if (diffSec < 172800) txt = t('time_h_ago').replace('{n}', Math.floor(diffSec / 3600));
+    else txt = t('time_d_ago').replace('{n}', Math.floor(diffSec / 86400));
+    const el = document.getElementById('updated-rel');
+    if (el) {
+      el.textContent = `${t('updated_prefix')} ${txt}`;
+      el.title = `UTC: ${DATA.meta.last_updated_utc} | Local: ${dt.toLocaleString()}`;
+    }
+  }
+  updateAge();
+  setInterval(updateAge, 30000);
+
+  // Live elapsed timer since executable release
+  const releaseTs = new Date(DATA.meta.dump_released_utc).getTime();
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function tickCountdown() {
+    const s = Math.max(0, Math.floor((Date.now() - releaseTs) / 1000));
+    const d = Math.floor(s / 86400);
+    const h = Math.floor((s % 86400) / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const sec = s % 60;
+    document.getElementById('cd-d').textContent = pad(d);
+    document.getElementById('cd-h').textContent = pad(h);
+    document.getElementById('cd-m').textContent = pad(m);
+    document.getElementById('cd-s').textContent = pad(sec);
+  }
+  tickCountdown();
+  setInterval(tickCountdown, 1000);
+
+  // Scroll-triggered progress bar animation (starts at 0% on initial reveal, preserves visible
+  // widths when DOM re-renders on language switch/filter so bars never snap back to 0%).
+  let barObserver = null;
+  if ('IntersectionObserver' in window) {
+    barObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        if (el.dataset.width) el.style.width = el.dataset.width;
+        barsRevealedOnce = true;
+        barObserver.unobserve(el);
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -16px 0px' });
+  }
+  function observeBars(scope, immediate) {
+    const els = (scope || document).querySelectorAll('[data-width]');
+    els.forEach(el => {
+      if (immediate || !barObserver) {
+        el.style.width = el.dataset.width;
+      } else {
+        barObserver.observe(el);
+      }
+    });
+  }
+  window.addEventListener('beforeprint', () => {
+    document.querySelectorAll('[data-width]').forEach(el => { el.style.width = el.dataset.width; });
+  });
+  observeBars(document, false);
+
+  function esc(val) {
+    return String(val == null ? '' : val)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function avatarHtml(initials, repo, isPrivate) {
+    const ghOwner = (!isPrivate && repo && repo.includes('/') && !repo.includes(' '))
+      ? repo.split('/')[0]
+      : '';
+    const avImg = ghOwner
+      ? `<img class="av-img" src="https://github.com/${esc(ghOwner)}.png?size=96" alt="" loading="lazy" onerror="this.remove()">`
+      : '';
+    return `<span class="av-txt">${esc(initials)}</span>${avImg}`;
+  }
+
+  // Filters & sorting for race cards
+  let activeDump = 'all';
+  let activeSort = 'score';
+
+  function renderCards(track, mountId, immediateBars) {
+    const mount = document.getElementById(mountId);
+    if (!mount) return;
+    let items = DATA.projects.filter(p => p.track === track);
+    if (activeDump !== 'all') items = items.filter(p => p.dump.toLowerCase().includes(activeDump));
+    items.sort((a, b) => activeSort === 'name' ? a.name.localeCompare(b.name) : b.score - a.score);
+
+    if (!items.length) {
+      mount.innerHTML = `<div class="race-card"><p class="rc-summary" style="margin:0">${esc(t('no_projects'))}</p></div>`;
+      return;
+    }
+
+    const milestones = [
+      t('ms_groundwork'),
+      t('ms_exe'),
+      t('ms_first_frame'),
+      t('ms_main_menu'),
+      t('ms_in_world'),
+      t('ms_playable'),
+    ];
+    mount.innerHTML = items.map((p, idx) => {
+      const segs = [10, 20, 30, 40, 50, 100].map((cap, i) => {
+        const prev = i === 0 ? 0 : [10, 20, 30, 40, 50][i - 1];
+        const fill = Math.max(0, Math.min(100, ((p.score - prev) / (cap - prev)) * 100));
+        return `<div class="seg6-cell"><div class="seg6-fill" style="width:${immediateBars ? fill.toFixed(1) + '%' : '0%'}" data-width="${fill.toFixed(1)}%"></div></div>`;
+      }).join('');
+      const dots = milestones.map((m, i) => {
+        const thresh = i === 0 ? 1 : i * 10;
+        return `<span class="${p.score >= thresh ? 'on' : ''}"><i></i>${esc(m)}</span>`;
+      }).join('');
+      const trackBadge = p.track === 'native'
+        ? `<span class="pill native">${esc(t('pill_native'))}</span>`
+        : `<span class="pill fast">${esc(t('pill_fast'))}</span>`;
+      const dumpBadge = p.dump === 'PS5'
+        ? `<span class="pill ps5">${esc(t('pill_ps5'))}</span>`
+        : `<span class="pill xbox">${esc(t('pill_xbox'))}</span>`;
+      const privBadge = p.is_private ? `<span class="pill private">${esc(t('pill_private'))}</span>` : '';
+      const verClass = p.verification === 'Verified' ? 'verified' : 'warn';
+      const vk = verKey(p.verification);
+      const verLabel = vk ? t(vk) : p.verification;
+      const mirrorPill = p.mirror_url ? `<a class="pill link" href="${esc(p.mirror_url)}" target="_blank" rel="noopener">${esc(t('pill_mirror'))}</a>` : '';
+      const sm = p.submetrics || {};
+      const firstMetricLabel = sm.story ? t('sm_story') : t('sm_progress');
+      const firstMetricObj = sm.story || sm.progress || { label: '—', pct: 0 };
+      const smHtml = [
+        [firstMetricLabel, firstMetricObj],
+        [t('sm_rendering'), sm.rendering || { label: '—', pct: 0 }],
+        [t('sm_performance'), sm.performance || { label: '—', pct: 0 }],
+        [t('sm_stability'), sm.stability || { label: '—', pct: 0 }],
+      ].map(([label, obj]) => {
+        const pct = Number(obj.pct || 0);
+        return `
+        <div>
+          <div class="sm-head"><span class="sm-name">${esc(label)}</span><span class="sm-val">${esc(tr(obj.label))}</span></div>
+          <div class="sm-track"><div class="sm-fill" style="width:${immediateBars ? pct + '%' : '0%'}" data-width="${pct}%"></div></div>
+        </div>`;
+      }).join('');
+
+      const buildsHtml = (Array.isArray(p.builds_on_this) && p.builds_on_this.length)
+        ? `<div class="builds-box">
+            <div class="builds-head">${esc(t('builds_on_this'))}</div>
+            ${p.builds_on_this.map(b => {
+              const isPriv = String(b.type || '').toLowerCase().includes('private');
+              return `<div class="builds-row">
+                <span class="builds-name">${esc(b.name)}</span>
+                <span class="builds-type ${isPriv ? 'priv' : ''}">${esc(tr(b.type))}</span>
+                <span class="builds-ms">${esc(tr(b.milestone))}</span>
+                <span class="builds-score">${Number(b.score).toFixed(1)}%</span>
+              </div>`;
+            }).join('')}
+          </div>`
+        : '';
+
+      // Top 3 cards per track start expanded; #4+ start collapsed unless user toggled them
+      const isExpanded = Object.prototype.hasOwnProperty.call(cardExpandedState, p.id)
+        ? cardExpandedState[p.id]
+        : (idx < 3);
+      const startCollapsed = !isExpanded;
+      const extLabel = p.is_private ? t('btn_thread') : t('btn_github');
+
+      return `
+      <article class="race-card" id="proj-${esc(p.id)}">
+        <div class="rc-top">
+          <div class="rc-left">
+            <div class="rc-rank">${idx + 1}</div>
+            <div class="rc-avatar" style="--accent:${esc(p.accent)}">${avatarHtml(p.initials, p.repo, p.is_private)}</div>
+            <div>
+              <div class="rc-name">${esc(p.name)}</div>
+              <a class="rc-repo" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.repo)}</a>
+            </div>
+          </div>
+          <div class="rc-score-box">
+            <div class="rc-score">${p.score.toFixed(1)}<span>%</span></div>
+            <div class="rc-milestone">${esc(tr(p.milestone))}</div>
+          </div>
+        </div>
+        <div class="rc-body-indent">
+          <div class="pill-row">
+            ${trackBadge}
+            ${privBadge}
+            ${dumpBadge}
+            <span class="pill">${esc(p.upstream)}</span>
+            <span class="pill ${verClass}">${esc(verLabel)}</span>
+            ${mirrorPill}
+          </div>
+          <p class="rc-summary">${esc(tr(p.summary))}</p>
+          ${buildsHtml}
+          <div class="seg6-bar">${segs}</div>
+          <div class="seg6-dots">${dots}</div>
+          <div class="submetrics">${smHtml}</div>
+          <div class="rc-details ${startCollapsed ? 'is-collapsed' : ''}">
+            <div class="wb-grid">
+              <div>
+                <div class="wb-title">${esc(t('what_works'))}</div>
+                <ul class="wb-list works">${(p.works || []).map(w => `<li>${esc(tr(w))}</li>`).join('')}</ul>
+              </div>
+              <div>
+                <div class="wb-title">${esc(t('whats_blocking'))}</div>
+                <ul class="wb-list blocking">${(p.blocking || []).map(b => `<li>${esc(tr(b))}</li>`).join('')}</ul>
+              </div>
+            </div>
+          </div>
+          <div class="rc-footer">
+            <div class="rc-stats-line">${esc(p.stats_line || p.repo)}</div>
+            <div class="rc-footer-actions">
+              <span class="rc-reviewed">${esc(t('reviewed'))} ${esc(p.reviewed_date || '2026-11-27')}</span>
+              <button class="rc-btn rc-toggle-btn" type="button" aria-expanded="${!startCollapsed}">${esc(startCollapsed ? t('btn_details') : t('btn_hide_details'))}</button>
+              <a class="rc-btn" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(extLabel)}</a>
+            </div>
+          </div>
+        </div>
+      </article>`;
+    }).join('');
+    observeBars(mount, immediateBars);
+  }
+
+  // Event delegation for collapsible details toggles
+  ['native-list', 'fast-list'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('click', (e) => {
+      const btn = e.target.closest('.rc-toggle-btn');
+      if (!btn) return;
+      const card = btn.closest('.race-card');
+      const details = card && card.querySelector('.rc-details');
+      if (!details) return;
+      const collapsed = details.classList.toggle('is-collapsed');
+      const pid = card.id && card.id.startsWith('proj-') ? card.id.slice(5) : '';
+      if (pid) cardExpandedState[pid] = !collapsed;
+      btn.setAttribute('aria-expanded', String(!collapsed));
+      btn.textContent = collapsed ? t('btn_details') : t('btn_hide_details');
+    });
+  });
+
+  function renderAllTracks(immediateBars) {
+    renderCards('native', 'native-list', immediateBars);
+    renderCards('fast_track', 'fast-list', immediateBars);
+  }
+
+  document.querySelectorAll('[data-dump-filter]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-dump-filter]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeDump = btn.dataset.dumpFilter;
+      renderAllTracks(true);
+    });
+  });
+  document.getElementById('sort-select').addEventListener('change', (e) => {
+    activeSort = e.target.value;
+    renderAllTracks(true);
+  });
+
+  // Dynamic Overall header / Ticker / PC Ceiling / PS5 Watch renderers for instant i18n switch
+  function renderOverallDynamic() {
+    const nativeList = DATA.projects.filter(p => p.track === 'native');
+    const fastList = DATA.projects.filter(p => p.track === 'fast_track');
+    const nativeBest = nativeList.slice().sort((a, b) => b.score - a.score)[0];
+    const fastBest = fastList.slice().sort((a, b) => b.score - a.score)[0];
+    const overall = (fastBest && nativeBest && fastBest.score >= nativeBest.score) ? fastBest : (nativeBest || fastBest);
+
+    const leaderEl = document.getElementById('leader-line');
+    if (leaderEl && fastBest && nativeBest) {
+      leaderEl.innerHTML = `${esc(t('leader_fast'))}: <strong>${esc(fastBest.name)}</strong> (${fastBest.score.toFixed(1)}% · ${esc(tr(fastBest.milestone))}) · ${esc(t('leader_native'))}: <strong>${esc(nativeBest.name)}</strong> (${nativeBest.score.toFixed(1)}%).`;
+    }
+    const statFurthest = document.getElementById('stat-furthest-val');
+    if (statFurthest && overall) statFurthest.textContent = tr(overall.milestone);
+
+    const sparkFast = document.getElementById('spark-fast-lbl');
+    if (sparkFast && fastBest) sparkFast.textContent = `${t('spark_fast')} (${fastBest.score.toFixed(1)}%)`;
+    const sparkNat = document.getElementById('spark-native-lbl');
+    if (sparkNat && nativeBest) sparkNat.textContent = `${t('spark_native')} (${nativeBest.score.toFixed(1)}%)`;
+
+    const pcSub = document.getElementById('pc-sub');
+    if (pcSub) {
+      const syncUtc = DATA.meta.portwatch_synced_utc || DATA.meta.last_updated_utc;
+      pcSub.textContent = `${t('pc_sub_prefix')} (${syncUtc}) ${t('pc_sub_suffix')}`;
+    }
+  }
+
+  function renderTicker() {
+    const mount = document.getElementById('ticker-scroll');
+    if (!mount) return;
+    mount.innerHTML = (DATA.changelog || []).map(c =>
+      `<div class="ticker-item"><span class="ticker-dot"></span><div class="ticker-text"><span class="ticker-date">${esc(c.date)}</span>${esc(tr(c.text))}</div></div>`
+    ).join('');
+  }
+
+  function renderPcCards() {
+    const mount = document.getElementById('pc-grid');
+    if (!mount) return;
+    mount.innerHTML = (DATA.pc_refs || []).map(r => {
+      const isPriv = String(r.milestone || '').toLowerCase().includes('private');
+      return `<article class="mini-card">
+        <div class="mini-top">
+          <div class="mini-id">
+            <div class="mini-av">${avatarHtml(r.initials, r.repo, isPriv)}</div>
+            <div>
+              <div class="mini-name">${esc(r.name)}</div>
+              <a class="mini-sub" href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.repo)}</a>
+            </div>
+          </div>
+          <div>
+            <div class="mini-pct">${Number(r.score).toFixed(1)}%</div>
+            <div class="mini-ms">${esc(tr(r.milestone))}</div>
+          </div>
+        </div>
+        <div class="pill-row" style="margin:0">
+          <span class="pill fast">${esc(r.gpu)}</span>
+          <span class="pill verified">${esc(r.fps)}</span>
+          <span class="pill">${esc(tr(r.status))}</span>
+        </div>
+        <p class="mini-desc">${esc(tr(r.summary))}</p>
+      </article>`;
+    }).join('');
+  }
+
+  function renderPs5Cards() {
+    const mount = document.getElementById('ps5-grid');
+    if (!mount) return;
+    mount.innerHTML = (DATA.ps5_tools || []).map(item => {
+      const isPriv = String(item.badge || '').toLowerCase().includes('private');
+      const pctTxt = item.score != null ? `${Number(item.score).toFixed(1)}%` : t('tool_label');
+      return `<article class="mini-card">
+        <div class="mini-top">
+          <div class="mini-id">
+            <div class="mini-av">${avatarHtml(item.initials, item.repo, isPriv)}</div>
+            <div>
+              <div class="mini-name">${esc(item.name)}</div>
+              <a class="mini-sub" href="${esc(item.url)}" target="_blank" rel="noopener">${esc(item.repo)}</a>
+            </div>
+          </div>
+          <div>
+            <div class="mini-pct">${esc(pctTxt)}</div>
+            <div class="mini-ms">${esc(tr(item.milestone))}</div>
+          </div>
+        </div>
+        <div class="pill-row" style="margin:0">
+          <span class="pill ps5">${esc(tr(item.badge))}</span>
+          <span class="pill">${esc(tr(item.stack))}</span>
+        </div>
+        <p class="mini-desc">${esc(tr(item.summary))}</p>
+      </article>`;
+    }).join('');
+  }
+
+  // Hardware table filter + sort
+  let hwGroup = 'all';
+  let hwSortKey = 'default';
+  let hwSortDir = -1;
+
+  function renderHardware(immediateBars) {
+    const tbody = document.getElementById('hw-tbody');
+    if (!tbody) return;
+    let rows = DATA.hardware.slice();
+    if (hwGroup !== 'all') rows = rows.filter(r => r.group === hwGroup);
+    if (hwSortKey !== 'default') {
+      rows.sort((a, b) => (a[hwSortKey] - b[hwSortKey]) * hwSortDir);
+    }
+    const maxTflops = 33.2;
+    const maxBw = 1200;
+    tbody.innerHTML = rows.map(r => {
+      const tfPct = Math.min(100, (r.tflops / maxTflops) * 100);
+      const bwPct = Math.min(100, (r.bw / maxBw) * 100);
+      return `
+      <tr class="${r.group === 'console' ? 'console-row' : ''}">
+        <td class="hw-chip-name">${esc(r.name)}</td>
+        <td>${esc(r.cpu)} / ${esc(r.gpu)}</td>
+        <td class="num-cell">${r.tflops.toFixed(1)} TF<div class="inline-bar"><div class="inline-bar-fill" style="width:${immediateBars ? tfPct.toFixed(1) + '%' : '0%'}" data-width="${tfPct.toFixed(1)}%"></div></div></td>
+        <td>${esc(r.ram_note)}</td>
+        <td class="num-cell">${r.bw} GB/s<div class="inline-bar"><div class="inline-bar-fill" style="width:${immediateBars ? bwPct.toFixed(1) + '%' : '0%'}" data-width="${bwPct.toFixed(1)}%"></div></div></td>
+        <td>${esc(trHwCell(r.hw_rt))} / ${esc(trHwCell(r.mesh))}</td>
+        <td class="num-cell">${esc(r.simd)}</td>
+        <td>${esc(tr(r.verdict))}</td>
+      </tr>`;
+    }).join('');
+    observeBars(tbody, immediateBars);
+  }
+
+  document.querySelectorAll('[data-hw-filter]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-hw-filter]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      hwGroup = btn.dataset.hwFilter;
+      renderHardware(true);
+    });
+  });
+  document.querySelectorAll('th[data-sort]').forEach(th => {
+    th.addEventListener('click', () => {
+      const key = th.dataset.sort;
+      if (hwSortKey === key) hwSortDir *= -1;
+      else { hwSortKey = key; hwSortDir = -1; }
+      renderHardware(true);
+    });
+  });
+
+  // Cursor-following white popover card & leader-pill suppression on overall progress bar pins
+  const barPinsWrap = document.querySelector('.bar-pins');
+  const pinPopover = document.getElementById('pin-popover');
+  function placePopover(e) {
+    if (!pinPopover) return;
+    const rect = pinPopover.getBoundingClientRect();
+    const w = rect.width || 240;
+    const h = rect.height || 58;
+    const x = Math.max(8, Math.min(e.clientX + 16, window.innerWidth - w - 8));
+    const y = Math.max(8, Math.min(e.clientY + 18, window.innerHeight - h - 8));
+    pinPopover.style.left = `${x}px`;
+    pinPopover.style.top = `${y}px`;
+  }
+  function resolvePinCopy(pin) {
+    const kind = pin.dataset.pinKind;
+    if (kind === 'pc') {
+      const pcTop = (DATA.pc_refs || []).slice().sort((a, b) => b.score - a.score)[0];
+      if (pcTop) {
+        return {
+          title: `PC #1: ${pcTop.name} · ${Number(pcTop.score).toFixed(1)}%`,
+          sub: `${t('pop_pc_ceiling')} · ${pcTop.name} · ${pcTop.fps} ${pcTop.gpu}`,
+        };
+      }
+    }
+    const pid = pin.dataset.pinId;
+    if (pid) {
+      const p = (DATA.projects || []).find(item => item.id === pid);
+      if (p) {
+        const sm = p.submetrics || {};
+        const perfLbl = (sm.performance && sm.performance.label) ? tr(sm.performance.label) : '';
+        const trackLbl = p.is_private ? t('pop_private') : (p.track === 'native' ? t('pop_native') : t('pop_fast'));
+        const parts = [tr(p.milestone), trackLbl];
+        if (perfLbl) parts.push(perfLbl);
+        return {
+          title: `${p.name} · ${Number(p.score).toFixed(1)}%`,
+          sub: parts.join(' · '),
+        };
+      }
+    }
+    return { title: pin.dataset.popTitle || '', sub: pin.dataset.popSub || '' };
+  }
+  document.querySelectorAll('.bar-pin').forEach(pin => {
+    pin.addEventListener('mouseenter', (e) => {
+      if (barPinsWrap) barPinsWrap.classList.add('has-hover');
+      if (!pinPopover) return;
+      const copy = resolvePinCopy(pin);
+      pinPopover.innerHTML = `<div class="pin-pop-title">${esc(copy.title)}</div><div class="pin-pop-sub">${esc(copy.sub)}</div>`;
+      pinPopover.classList.add('is-open');
+      pinPopover.setAttribute('aria-hidden', 'false');
+      placePopover(e);
+    });
+    pin.addEventListener('mousemove', placePopover);
+    pin.addEventListener('mouseleave', () => {
+      if (barPinsWrap) barPinsWrap.classList.remove('has-hover');
+      if (!pinPopover) return;
+      pinPopover.classList.remove('is-open');
+      pinPopover.setAttribute('aria-hidden', 'true');
+    });
+  });
+
+  // Language switcher menu + global translation application
+  const langBtn = document.getElementById('lang-btn');
+  const langCodeEl = document.getElementById('lang-code');
+  const langMenu = document.getElementById('lang-menu');
+
+  function renderLangMenu() {
+    if (!langMenu) return;
+    langMenu.innerHTML = SUPPORTED_LANGS.map(code =>
+      `<button class="lang-opt ${code === activeLang ? 'active' : ''}" type="button" role="menuitem" data-lang="${code}">
+        <span>${esc(LANG_LABELS[code])}</span>
+        <span class="lang-opt-code">${code.toUpperCase()}</span>
+      </button>`
+    ).join('');
+  }
+
+  function applyLanguage(lang, isUserSwitch) {
+    activeLang = SUPPORTED_LANGS.includes(lang) ? lang : 'en';
+    root.setAttribute('lang', activeLang);
+    document.title = t('page_title');
+    if (langCodeEl) langCodeEl.textContent = activeLang.toUpperCase();
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (key) el.textContent = t(key);
+    });
+
+    // Update pin hover labels in place so keyboard/screen-reader text stays current too
+    document.querySelectorAll('.bar-pin').forEach(pin => {
+      const copy = resolvePinCopy(pin);
+      const tipEl = pin.querySelector('.pin-tip');
+      if (tipEl) tipEl.textContent = copy.title;
+      pin.dataset.popTitle = copy.title;
+      pin.dataset.popSub = copy.sub;
+    });
+
+    syncThemeBtn();
+    updateAge();
+    renderOverallDynamic();
+    renderTicker();
+    renderPcCards();
+    renderPs5Cards();
+    const keepVisible = Boolean(isUserSwitch || barsRevealedOnce);
+    renderAllTracks(keepVisible);
+    renderHardware(keepVisible);
+    renderLangMenu();
+  }
+
+  function closeLangMenu() {
+    if (!langMenu || !langBtn) return;
+    langMenu.classList.remove('is-open');
+    langMenu.setAttribute('aria-hidden', 'true');
+    langBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  if (langBtn && langMenu) {
+    langBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !langMenu.classList.contains('is-open');
+      langMenu.classList.toggle('is-open', willOpen);
+      langMenu.setAttribute('aria-hidden', String(!willOpen));
+      langBtn.setAttribute('aria-expanded', String(willOpen));
+    });
+    langMenu.addEventListener('click', (e) => {
+      const opt = e.target.closest('[data-lang]');
+      if (!opt) return;
+      const nextLang = opt.dataset.lang;
+      try { localStorage.setItem('mw-lang', nextLang); } catch (_) {}
+      closeLangMenu();
+      applyLanguage(nextLang, true);
+    });
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.lang-wrap')) closeLangMenu();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLangMenu();
+    });
+  }
+
+  applyLanguage(activeLang, false);
+})();
+"""
+
+
+def build_sparkline_svg(history):
+    """Render a clean SVG sparkline with reference gridlines, endpoint dots, and day labels."""
+    w, h = 1040, 96
+    pad_x, pad_top, pad_bot = 16, 12, 22
+    plot_h = h - pad_top - pad_bot
+    n = max(2, len(history))
+
+    def y_of(pct):
+        return pad_top + plot_h * (1.0 - max(0.0, min(100.0, pct)) / 100.0)
+
+    def pts(key):
+        out = []
+        for i, item in enumerate(history):
+            x = pad_x + (w - 2 * pad_x) * (i / (n - 1))
+            out.append((x, y_of(item[key])))
+        return out
+
+    fp = pts("fast")
+    np = pts("native")
+    base_y = pad_top + plot_h
+    fast_line = " ".join(f"{x:.1f},{y:.1f}" for x, y in fp)
+    fast_area = f"{fp[0][0]:.1f},{base_y:.1f} " + fast_line + f" {fp[-1][0]:.1f},{base_y:.1f}"
+    nat_line = " ".join(f"{x:.1f},{y:.1f}" for x, y in np)
+
+    grid_svg = "".join(
+        f'<line x1="{pad_x}" y1="{y_of(lvl):.1f}" x2="{w - pad_x}" y2="{y_of(lvl):.1f}" '
+        f'stroke="rgba(165,165,188,0.12)" stroke-width="1" stroke-dasharray="3 4"/>'
+        for lvl in (25, 50, 75)
+    )
+    labels_svg = "".join(
+        f'<text x="{fp[i][0]:.1f}" y="{h - 4}" '
+        f'text-anchor="{"start" if i == 0 else ("end" if i == n - 1 else "middle")}" '
+        f'fill="rgba(165,165,188,0.65)" font-family="JetBrains Mono, monospace" font-size="10">'
+        f'{html.escape(str(item["day"]))}</text>'
+        for i, item in enumerate(history)
+    )
+    fx_end, fy_end = fp[-1]
+    nx_end, ny_end = np[-1]
+    return f"""
+    <svg class="spark-svg" viewBox="0 0 {w} {h}">
+      <defs>
+        <linearGradient id="spGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#8b5cf6"/>
+          <stop offset="55%" stop-color="#ec4899"/>
+          <stop offset="100%" stop-color="#fb923c"/>
+        </linearGradient>
+        <linearGradient id="spFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ec4899" stop-opacity="0.18"/>
+          <stop offset="100%" stop-color="#ec4899" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      {grid_svg}
+      <polygon points="{fast_area}" fill="url(#spFill)"/>
+      <polyline points="{fast_line}" fill="none" stroke="url(#spGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <polyline points="{nat_line}" fill="none" stroke="#ec4899" stroke-width="1.8" stroke-dasharray="5 5" stroke-linecap="round"/>
+      <circle cx="{fx_end:.1f}" cy="{fy_end:.1f}" r="7" fill="#fb923c" fill-opacity="0.22"/>
+      <circle cx="{fx_end:.1f}" cy="{fy_end:.1f}" r="3.6" fill="#fb923c"/>
+      <circle cx="{nx_end:.1f}" cy="{ny_end:.1f}" r="3.2" fill="#ec4899"/>
+      {labels_svg}
+    </svg>"""
+
+
+def separate_pin_positions(pins, min_gap=3.8, min_x=2.0, max_x=98.0):
+    """
+    Push overlapping floating avatar pins apart horizontally while retaining true_pct anchors.
+    Why: Multiple Fast-Track forks cluster between 40% and 58%, so raw left:score% stacks avatars.
+    """
+    if not pins:
+        return []
+    ordered = sorted(pins, key=lambda p: p["true_pct"])
+    xs = [max(min_x, min(max_x, p["true_pct"])) for p in ordered]
+    for i in range(1, len(xs)):
+        if xs[i] - xs[i - 1] < min_gap:
+            xs[i] = xs[i - 1] + min_gap
+    if xs[-1] > max_x:
+        xs[-1] = max_x
+        for i in range(len(xs) - 2, -1, -1):
+            if xs[i + 1] - xs[i] < min_gap:
+                xs[i] = xs[i + 1] - min_gap
+    for i in range(len(xs)):
+        xs[i] = max(min_x, min(max_x, xs[i]))
+    for p, disp in zip(ordered, xs):
+        p["display_pct"] = disp
+    return ordered
+
+
+def github_owner(repo, is_private=False):
+    """Return GitHub owner login for public 'owner/repo' slugs; empty string for private/unlisted."""
+    if is_private or not isinstance(repo, str):
+        return ""
+    s = repo.strip()
+    if "/" in s and " " not in s and "·" not in s:
+        return s.split("/", 1)[0]
+    return ""
+
+
+def avatar_img_html(initials, owner):
+    """Render monogram fallback + GitHub avatar img that self-removes cleanly if offline."""
+    img = (
+        f'<img class="av-img" src="https://github.com/{html.escape(owner)}.png?size=96" '
+        f'alt="" loading="lazy" onerror="this.remove()">'
+        if owner else ""
+    )
+    return f'<span class="av-txt">{html.escape(initials)}</span>{img}'
+
+
+LOCK_BADGE_SVG = (
+    '<span class="pin-lock" title="Private / Unlisted">'
+    '<svg width="9" height="9" viewBox="0 0 12 12" fill="none" aria-hidden="true">'
+    '<rect x="2.2" y="5.2" width="7.6" height="5.3" rx="1.2" stroke="currentColor" stroke-width="1.3"/>'
+    '<path d="M3.8 5.2V3.8a2.2 2.2 0 1 1 4.4 0v1.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>'
+    '</svg></span>'
+)
+
+
+def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware, i18n_payload):
+    native_best = max((p for p in projects if p["track"] == "native"), key=lambda x: x["score"])
+    fast_best = max((p for p in projects if p["track"] == "fast_track"), key=lambda x: x["score"])
+    overall = fast_best if fast_best["score"] >= native_best["score"] else native_best
+    pc_top = max(pc_refs, key=lambda x: x["score"])
+    booting = sum(1 for p in projects if p["score"] >= 20)
+
+    # Non-overlapping floating avatar pins with curved Bezier SVG connectors to exact true %
+    raw_pins = []
+    for p in projects:
+        sm = p.get("submetrics") or {}
+        perf_lbl = (sm.get("performance") or {}).get("label", "")
+        track_lbl = "Private / Unlisted" if p.get("is_private") else ("Native Metal" if p["track"] == "native" else "Fast Track")
+        sub_parts = [p["milestone"], track_lbl]
+        if perf_lbl:
+            sub_parts.append(perf_lbl)
+        raw_pins.append(
+            {
+                "true_pct": float(p["score"]),
+                "href": f'#proj-{p["id"]}',
+                "cls": "bar-pin pin-leader" if p["id"] == overall["id"] else "bar-pin",
+                "accent": p["accent"],
+                "tip": f'{p["name"]} · {p["score"]:.1f}%',
+                "sub": " · ".join(sub_parts),
+                "initials": p["initials"],
+                "owner": github_owner(p.get("repo"), p.get("is_private")),
+                "is_private": bool(p.get("is_private")),
+                "pin_kind": "project",
+                "pin_id": p["id"],
+            }
+        )
+    raw_pins.append(
+        {
+            "true_pct": float(pc_top["score"]),
+            "href": "#pc-ceiling",
+            "cls": "bar-pin",
+            "accent": "#fb923c",
+            "tip": f'PC #1: {pc_top["name"]} · {pc_top["score"]:.1f}%',
+            "sub": f'PC #1 Ceiling · {pc_top["name"]} · {pc_top["fps"]} {pc_top["gpu"]}',
+            "initials": pc_top.get("initials", "PC"),
+            "owner": github_owner(pc_top.get("repo"), False),
+            "is_private": False,
+            "pin_kind": "pc",
+            "pin_id": "",
+        }
+    )
+    placed_pins = separate_pin_positions(raw_pins)
+    pins_html = []
+    pin_dots_html = []
+    pin_paths = []
+    for pin in placed_pins:
+        lock_html = LOCK_BADGE_SVG if pin["is_private"] else ""
+        pins_html.append(
+            f'<a href="{html.escape(pin["href"])}" class="{pin["cls"]}" '
+            f'data-pin-kind="{pin["pin_kind"]}" data-pin-id="{html.escape(pin["pin_id"])}" '
+            f'data-pop-title="{html.escape(pin["tip"])}" data-pop-sub="{html.escape(pin["sub"])}" '
+            f'style="left:{pin["display_pct"]:.2f}%;--pin-color:{html.escape(pin["accent"])}">'
+            f'<span class="pin-tip">{html.escape(pin["tip"])}</span>'
+            f'<span class="pin-av-wrap"><span class="pin-avatar">{avatar_img_html(pin["initials"], pin["owner"])}</span>{lock_html}</span></a>'
+        )
+        pin_dots_html.append(
+            f'<span class="pin-dot" style="left:{pin["true_pct"]:.2f}%;--pin-color:{html.escape(pin["accent"])}"></span>'
+        )
+        x1 = pin["display_pct"] * 10.0
+        x2 = pin["true_pct"] * 10.0
+        pin_paths.append(
+            f'<path d="M {x1:.1f},0 C {x1:.1f},14.0 {x2:.1f},14.0 {x2:.1f},28.0" '
+            f'fill="none" stroke="{html.escape(pin["accent"])}" stroke-opacity="0.74" '
+            f'stroke-width="1.4" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>'
+        )
+    pin_lines_svg = "".join(pin_paths)
+    pin_dots_str = "".join(pin_dots_html)
+
+    ticker_html = "".join(
+        f'<div class="ticker-item"><span class="ticker-dot"></span><div class="ticker-text">'
+        f'<span class="ticker-date">{html.escape(c["date"])}</span>'
+        f'{html.escape(c["text"])}</div></div>'
+        for c in changelog
+    )
+
+    pc_cards_html = "".join(
+        f"""<article class="mini-card">
+          <div class="mini-top">
+            <div class="mini-id">
+              <div class="mini-av">{avatar_img_html(r["initials"], github_owner(r.get("repo"), "private" in r.get("milestone", "").lower()))}</div>
+              <div>
+                <div class="mini-name">{html.escape(r["name"])}</div>
+                <a class="mini-sub" href="{html.escape(r["url"])}" target="_blank" rel="noopener">{html.escape(r["repo"])}</a>
+              </div>
+            </div>
+            <div>
+              <div class="mini-pct">{r["score"]:.1f}%</div>
+              <div class="mini-ms">{html.escape(r["milestone"])}</div>
+            </div>
+          </div>
+          <div class="pill-row" style="margin:0">
+            <span class="pill fast">{html.escape(r["gpu"])}</span>
+            <span class="pill verified">{html.escape(r["fps"])}</span>
+            <span class="pill">{html.escape(r["status"])}</span>
+          </div>
+          <p class="mini-desc">{html.escape(r["summary"])}</p>
+        </article>"""
+        for r in pc_refs
+    )
+
+    ps5_cards_html = "".join(
+        f"""<article class="mini-card">
+          <div class="mini-top">
+            <div class="mini-id">
+              <div class="mini-av">{avatar_img_html(t["initials"], github_owner(t.get("repo"), "private" in t.get("badge", "").lower()))}</div>
+              <div>
+                <div class="mini-name">{html.escape(t["name"])}</div>
+                <a class="mini-sub" href="{html.escape(t["url"])}" target="_blank" rel="noopener">{html.escape(t["repo"])}</a>
+              </div>
+            </div>
+            <div>
+              <div class="mini-pct">{(f'{t["score"]:.1f}%' if t["score"] is not None else 'TOOL')}</div>
+              <div class="mini-ms">{html.escape(t["milestone"])}</div>
+            </div>
+          </div>
+          <div class="pill-row" style="margin:0">
+            <span class="pill ps5">{html.escape(t["badge"])}</span>
+            <span class="pill">{html.escape(t["stack"])}</span>
+          </div>
+          <p class="mini-desc">{html.escape(t["summary"])}</p>
+        </article>"""
+        for t in ps5_tools
+    )
+
+    payload = json.dumps(
+        {
+            "meta": meta,
+            "projects": projects,
+            "pc_refs": pc_refs,
+            "ps5_tools": ps5_tools,
+            "changelog": changelog,
+            "hardware": hardware,
+            "i18n": i18n_payload,
+        },
+        ensure_ascii=False,
+    ).replace("</", "<\\/")
+
+    gh_url = f'https://github.com/{meta["repo_slug"]}'
+    bench_issue = f'{gh_url}/issues/new?template=benchmark_report.yml'
+    suggest_issue = f'{gh_url}/issues/new?template=suggest_repo.yml'
+
+    # Dynamic orange hero verdict aligned with overall Apple Silicon score
+    ov_score = float(overall["score"])
+    if ov_score >= 75:
+        hero_verdict, verdict_key = "Mostly.", "verdict_mostly"
+    elif ov_score >= 50:
+        hero_verdict, verdict_key = "Early playable.", "verdict_early_playable"
+    elif ov_score >= 40:
+        hero_verdict, verdict_key = "In the world.", "verdict_in_world"
+    else:
+        hero_verdict, verdict_key = "Not yet.", "verdict_not_yet"
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MetalWatch VI — Apple Silicon Native Metal & Fast-Track Compatibility Tracker</title>
+  <meta name="description" content="{html.escape(meta['tagline'])}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a href="#" class="brand">
+          <svg class="brand-ring" viewBox="0 0 28 28" fill="none">
+            <defs>
+              <linearGradient id="logoGrad" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#8b5cf6"/>
+                <stop offset="52%" stop-color="#ec4899"/>
+                <stop offset="100%" stop-color="#fb923c"/>
+              </linearGradient>
+            </defs>
+            <circle cx="14" cy="14" r="10.5" stroke="url(#logoGrad)" stroke-width="3.6" stroke-dasharray="52 14" stroke-linecap="round"/>
+          </svg>
+          <span>MetalWatch <span class="brand-vi">VI</span></span>
+        </a>
+        <nav class="nav-links">
+          <a href="#native-race" data-i18n="nav_native">Native Metal</a>
+          <a href="#fast-race" data-i18n="nav_fast">Fast Track</a>
+          <a href="#pc-ceiling" data-i18n="nav_pc_ps5">PC &amp; PS5</a>
+          <a href="#hardware" data-i18n="nav_hardware">Hardware</a>
+          <a href="#scoring" data-i18n="nav_scoring">Scoring</a>
+          <a href="#changelog" data-i18n="nav_log">Log</a>
+        </nav>
+      </div>
+      <div class="topbar-right">
+        <div class="live-pill"><span class="live-dot"></span><span id="updated-rel" data-i18n="updated_recently">Updated recently</span></div>
+        <div class="lang-wrap">
+          <button id="lang-btn" class="icon-btn lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Language selector">🌐 <span id="lang-code">EN</span> ▾</button>
+          <div id="lang-menu" class="lang-menu" role="menu" aria-hidden="true"></div>
+        </div>
+        <button id="theme-toggle" class="icon-btn circle" type="button" aria-label="Toggle theme">☾</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-scrim"></div>
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <div class="hero-pills">
+            <a class="hero-cta glow" href="{bench_issue}" target="_blank" rel="noopener" data-i18n="cta_benchmark">Submit Mac Benchmark</a>
+            <a class="hero-cta" href="{gh_url}" target="_blank" rel="noopener" data-i18n="cta_star">Star on GitHub ★</a>
+          </div>
+          <h1 class="hero-title">
+            <span data-i18n="hero_line1">Does VI run</span><br><span data-i18n="hero_line2">on Apple Silicon?</span><span class="hero-verdict" id="hero-verdict" data-i18n="{verdict_key}">{html.escape(hero_verdict)}</span>
+          </h1>
+          <p class="hero-sub" data-i18n="hero_tagline">{html.escape(meta["tagline"])}</p>
+        </div>
+
+        <div class="hero-right">
+          <div class="timer-card">
+            <div class="kicker-row"><span class="kicker-dot"></span><span data-i18n="timer_kicker">EXECUTABLE RELEASED</span></div>
+            <div class="countdown">
+              <div class="cd-unit"><span class="cd-num" id="cd-d">03</span><span class="cd-lbl" data-i18n="cd_days">DAYS</span></div>
+              <span class="cd-sep">:</span>
+              <div class="cd-unit"><span class="cd-num" id="cd-h">00</span><span class="cd-lbl" data-i18n="cd_hours">HOURS</span></div>
+              <span class="cd-sep">:</span>
+              <div class="cd-unit"><span class="cd-num" id="cd-m">00</span><span class="cd-lbl" data-i18n="cd_min">MIN</span></div>
+              <span class="cd-sep">:</span>
+              <div class="cd-unit"><span class="cd-num" id="cd-s">00</span><span class="cd-lbl" data-i18n="cd_sec">SEC</span></div>
+            </div>
+            <p class="timer-note" data-i18n="timer_note">Time since console build surfaced. Native Metal and Fast-Track Mac projects are iterating by the hour.</p>
+            <div class="timer-foot" data-i18n="timer_foot">Xbox dump: 23 Nov 2026 · PS5 dump watch: 26 Nov 2026</div>
+          </div>
+
+          <div class="pinned-card">
+            <div class="pinned-head">
+              <span class="pinned-tag" data-i18n="pinned_tag">PINNED · WHY NATIVE MATTERS</span>
+              <span class="pinned-badge" data-i18n="pinned_badge">APPLE SILICON</span>
+            </div>
+            <div class="pinned-title" data-i18n="pinned_title">Fast Track shows frames first. Native Metal wins the war.</div>
+            <p class="pinned-body" data-i18n="pinned_body">Wine + Rosetta + D3DMetal hit 2–6 FPS today, but pay a brutal CPU/memory tax. Native Metal (and pure ARM64) takes longer to mature, yet is the only path to real playable frame rates on Mac.</p>
+            <div class="pinned-metrics">
+              <span class="pinned-chip" data-i18n="pinned_chip_1">16 GB RAM: Extreme limit</span>
+              <span class="pinned-chip" data-i18n="pinned_chip_2">24 GB+: Practical floor</span>
+              <span class="pinned-chip" data-i18n="pinned_chip_3">M3/M4+: HW RT &amp; Mesh</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container main-wrap">
+    <section class="overall-card">
+      <div class="overall-top">
+        <div>
+          <div class="micro-kicker" data-i18n="overall_kicker">OVERALL PROGRESS · CLOSEST APPLE SILICON EFFORT</div>
+          <div class="giant-pct">{overall["score"]:.1f}<span>%</span></div>
+          <p class="leader-line" id="leader-line">
+            Fast Track leader: <strong>{html.escape(fast_best["name"])}</strong> ({fast_best["score"]:.1f}% · {html.escape(fast_best["milestone"])})
+            · Best Native Metal: <strong>{html.escape(native_best["name"])}</strong> ({native_best["score"]:.1f}%).
+          </p>
+        </div>
+        <div class="stat-tiles">
+          <div class="stat-tile"><div class="stat-val" id="stat-furthest-val">{html.escape(overall["milestone"])}</div><div class="stat-lbl" data-i18n="stat_furthest">Furthest milestone</div></div>
+          <div class="stat-tile"><div class="stat-val">{native_best["score"]:.1f}%</div><div class="stat-lbl" data-i18n="stat_best_native">Best Native Metal</div></div>
+          <div class="stat-tile"><div class="stat-val">{booting} / {len(projects)}</div><div class="stat-lbl" data-i18n="stat_render_frames">Render frames</div></div>
+          <div class="stat-tile"><div class="stat-val">{pc_top["score"]:.1f}%</div><div class="stat-lbl" data-i18n="stat_pc_ceiling">PC #1 ceiling</div></div>
+        </div>
+      </div>
+
+      <div class="bar-stage">
+        <div class="bar-pins">
+          <svg class="pin-connectors" viewBox="0 0 1000 30" preserveAspectRatio="none">{pin_lines_svg}</svg>
+          {pin_dots_str}
+          {"".join(pins_html)}
+        </div>
+        <div class="master-track">
+          <div class="master-fill" style="width:0%" data-width="{overall['score']:.1f}%"></div>
+          <div class="master-ticks">
+            <span class="master-tick" style="left:10%"></span>
+            <span class="master-tick" style="left:20%"></span>
+            <span class="master-tick" style="left:30%"></span>
+            <span class="master-tick" style="left:40%"></span>
+            <span class="master-tick" style="left:50%"></span>
+          </div>
+        </div>
+        <div class="milestone-row">
+          <div class="ms-item"><span class="ms-pct">0%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_groundwork">Groundwork</span></span></div>
+          <div class="ms-item"><span class="ms-pct">10%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_exe">Exe runs</span></span></div>
+          <div class="ms-item"><span class="ms-pct">20%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_first_frame">First frame</span></span></div>
+          <div class="ms-item"><span class="ms-pct">30%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_main_menu">Main menu</span></span></div>
+          <div class="ms-item"><span class="ms-pct">40%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_in_world">In the world</span></span></div>
+          <div class="ms-item"><span class="ms-pct">50%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_playable_full">Playable · Story · Rendering · Performance · Stability</span></span></div>
+          <div class="ms-item ms-end"><span class="ms-pct">100%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_complete">Complete</span></span></div>
+        </div>
+      </div>
+
+      <div class="spark-wrap">
+        <div class="spark-head">
+          <span data-i18n="spark_title">Apple Silicon leader score, day by day</span>
+          <div class="spark-legend">
+            <span id="spark-fast-lbl" style="color:#fb923c">— Fast Track ({fast_best["score"]:.1f}%)</span>
+            <span id="spark-native-lbl" style="color:#ec4899">--- Native Metal ({native_best["score"]:.1f}%)</span>
+          </div>
+        </div>
+        {build_sparkline_svg(history)}
+      </div>
+    </section>
+
+    <div class="ticker-bar" id="changelog">
+      <div class="ticker-lbl" data-i18n="ticker_label">WHAT CHANGED</div>
+      <div class="ticker-scroll" id="ticker-scroll">{ticker_html}</div>
+    </div>
+
+    <section class="section-block" id="native-race">
+      <div class="sec-head">
+        <div>
+          <div class="micro-kicker" data-i18n="native_kicker">PRIORITY TRACK · ZERO WINE · DIRECT TO METAL &amp; ARM64</div>
+          <h2 class="sec-title" data-i18n="native_title">Native Metal Race</h2>
+          <p class="sec-sub" data-i18n="native_sub">No CrossOver, no Wine, no D3DMetal overhead. These projects translate GPU work directly to Apple Metal — and in Xenora or Native-Victory PR #115, target pure ARM64 execution without Rosetta 2. Slower today, highest ceiling on Mac.</p>
+        </div>
+        <div class="controls">
+          <div class="seg-pills">
+            <button class="seg-btn active" data-dump-filter="all" data-i18n="filter_all">All</button>
+            <button class="seg-btn" data-dump-filter="xbox" data-i18n="filter_xbox">Xbox Series</button>
+            <button class="seg-btn" data-dump-filter="ps5" data-i18n="filter_ps5">PS5</button>
+          </div>
+          <select id="sort-select" class="sort-select" aria-label="Sort projects">
+            <option value="score" data-i18n="sort_progress">Sort: Progress</option>
+            <option value="name" data-i18n="sort_name">Sort: Name</option>
+          </select>
+        </div>
+      </div>
+      <div id="native-list" class="race-list"></div>
+    </section>
+
+    <section class="section-block" id="fast-race">
+      <div class="sec-head">
+        <div>
+          <div class="micro-kicker" data-i18n="fast_kicker">FAST TRACK · ROSETTA 2 + CROSSOVER WINE + D3DMETAL</div>
+          <h2 class="sec-title" data-i18n="fast_title">Fast Track Race</h2>
+          <p class="sec-sub" data-i18n="fast_sub">Earliest playable frames in the 3D world today by riding Windows VIctory/XCL upstream through CrossOver and D3DMetal 4.0b3 — trading long-term headroom for speed to first visuals.</p>
+        </div>
+      </div>
+      <div id="fast-list" class="race-list"></div>
+    </section>
+
+    <section class="dashed-box" id="pc-ceiling">
+      <div class="dashed-head">
+        <h2 class="dashed-title" data-i18n="pc_title">PC Ceiling Reference · PortWatch Top 4</h2>
+        <p class="dashed-sub" id="pc-sub">Auto-synced with PortWatch ({html.escape(meta.get("portwatch_synced_utc", meta["last_updated_utc"]))}) across public &amp; private PC builds so Apple Silicon users can gauge how far Mac trails the overall PC ceiling.</p>
+      </div>
+      <div class="mini-grid" id="pc-grid">{pc_cards_html}</div>
+    </section>
+
+    <section class="dashed-box" id="ps5-watch">
+      <div class="dashed-head">
+        <h2 class="dashed-title" data-i18n="ps5_title">PS5 Dump Watch &amp; Native Tools</h2>
+        <p class="dashed-sub" data-i18n="ps5_sub">Tracking whether the newly surfaced Nov 26 PS5 build gains Apple Silicon traction via MoltenVK/Metal compared to Xbox Series dumps, plus unscored Mac asset tools.</p>
+      </div>
+      <div class="mini-grid" id="ps5-grid">{ps5_cards_html}</div>
+    </section>
+
+    <section class="section-block" id="hardware">
+      <div class="sec-head">
+        <div>
+          <div class="micro-kicker" data-i18n="hw_kicker">HARDWARE REALITY · APPLE SILICON VS. XBOX SERIES &amp; PS5</div>
+          <h2 class="sec-title" data-i18n="hw_title">Hardware Readiness Matrix</h2>
+          <p class="sec-sub" data-i18n="hw_sub">Comparing unified memory capacity, bandwidth, FP32 TFLOPS, hardware Ray Tracing / Mesh Shaders and GPU SIMD width (Wave32 vs. Wave64) against target consoles. Click numeric headers to sort.</p>
+        </div>
+        <div class="seg-pills">
+          <button class="seg-btn active" data-hw-filter="all" data-i18n="hw_filter_all">All</button>
+          <button class="seg-btn" data-hw-filter="console" data-i18n="hw_filter_console">Consoles</button>
+          <button class="seg-btn" data-hw-filter="m2m3" data-i18n="hw_filter_m2m3">M2–M3</button>
+          <button class="seg-btn" data-hw-filter="m4" data-i18n="hw_filter_m4">M4</button>
+          <button class="seg-btn" data-hw-filter="m5m6" data-i18n="hw_filter_m5m6">M5–M6</button>
+        </div>
+      </div>
+
+      <div class="hw-thresholds">
+        <div class="hw-th"><div class="hw-th-v" style="color:var(--red)" data-i18n="hw_th1_v">16 GB RAM</div><div class="hw-th-l" data-i18n="hw_th1_l">Breaking limit (world heap alone uses 17–18 GB; Series S only)</div></div>
+        <div class="hw-th"><div class="hw-th-v" style="color:var(--gold)" data-i18n="hw_th2_v">24 GB RAM</div><div class="hw-th-l" data-i18n="hw_th2_l">Practical testing floor (Series S playable; 32–48+ GB for Series X)</div></div>
+        <div class="hw-th"><div class="hw-th-v" style="color:var(--pink)" data-i18n="hw_th3_v">M3 / M4+</div><div class="hw-th-l" data-i18n="hw_th3_l">Architecture cutoff (HW Ray Tracing + Mesh Shaders; M1/M2 lack both)</div></div>
+        <div class="hw-th"><div class="hw-th-v" style="color:var(--purple)" data-i18n="hw_th4_v">Wave32 vs 64</div><div class="hw-th-l" data-i18n="hw_th4_l">Apple GPUs are 32-lane SIMD vs RDNA2 Wave64 (major shader cost)</div></div>
+      </div>
+
+      <div class="hw-table-wrap">
+        <table class="hw-table">
+          <thead>
+            <tr>
+              <th data-i18n="hw_col_platform">Platform / Chip</th>
+              <th data-i18n="hw_col_cpugpu">CPU / GPU</th>
+              <th data-sort="tflops" data-i18n="hw_col_tflops">FP32 TFLOPS ↕</th>
+              <th data-sort="ram_gb" data-i18n="hw_col_memory">Memory ↕</th>
+              <th data-sort="bw" data-i18n="hw_col_bw">Bandwidth ↕</th>
+              <th data-i18n="hw_col_rtmesh">HW RT / Mesh</th>
+              <th data-i18n="hw_col_simd">SIMD</th>
+              <th data-i18n="hw_col_verdict">Real-World Verdict</th>
+            </tr>
+          </thead>
+          <tbody id="hw-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section-block" id="scoring">
+      <div class="sec-head">
+        <div>
+          <div class="micro-kicker" data-i18n="sc_kicker">METHODOLOGY</div>
+          <h2 class="sec-title" data-i18n="sc_title">How the progress bar works</h2>
+          <p class="sec-sub" data-i18n="sc_sub">Aligned mathematically with PortWatch VI so Apple Silicon scores are directly comparable to x86-64 PC builds.</p>
+        </div>
+      </div>
+      <div class="scoring-grid">
+        <div class="scoring-card">
+          <div class="sc-list">
+            <div class="sc-row">
+              <div class="sc-pct">0–10</div>
+              <div>
+                <div class="sc-title" data-i18n="sc_0_title">Groundwork</div>
+                <div class="sc-desc" data-i18n="sc_0_desc">Loader &amp; system libraries, shader translation, graphics layer, and proof on another title.</div>
+              </div>
+            </div>
+            <div class="sc-row">
+              <div class="sc-pct">10</div>
+              <div>
+                <div class="sc-title" data-i18n="sc_10_title">Exe runs</div>
+                <div class="sc-desc" data-i18n="sc_10_desc">Title binary executes on Apple Silicon via Rosetta 2 or native ARM64 recompiler.</div>
+              </div>
+            </div>
+            <div class="sc-row">
+              <div class="sc-pct">20</div>
+              <div>
+                <div class="sc-title" data-i18n="sc_20_title">First frame</div>
+                <div class="sc-desc" data-i18n="sc_20_desc">First rendered visual output (boot logo, splash, or legal screen) reaches display.</div>
+              </div>
+            </div>
+            <div class="sc-row">
+              <div class="sc-pct">30</div>
+              <div>
+                <div class="sc-title" data-i18n="sc_30_title">Main menu</div>
+                <div class="sc-desc" data-i18n="sc_30_desc">Interactive title menus and settings navigate cleanly.</div>
+              </div>
+            </div>
+            <div class="sc-row">
+              <div class="sc-pct">40</div>
+              <div>
+                <div class="sc-title" data-i18n="sc_40_title">In the world</div>
+                <div class="sc-desc" data-i18n="sc_40_desc">3D world geometry and lighting render in-engine on Apple Silicon.</div>
+              </div>
+            </div>
+            <div class="sc-row">
+              <div class="sc-pct">50</div>
+              <div>
+                <div class="sc-title" data-i18n="sc_50_title">Playable</div>
+                <div class="sc-desc" data-i18n="sc_50_desc">Player controls a character in the world.</div>
+              </div>
+            </div>
+            <div class="sc-row">
+              <div class="sc-pct">50–100</div>
+              <div>
+                <div class="sc-title" data-i18n="sc_50_100_title">Playing well: four tracks</div>
+                <div class="sc-desc" data-i18n="sc_50_100_desc">Only counted once a project crosses the 50% Playable gate (50 pts total):</div>
+                <div class="sc-subtracks">
+                  <div class="sc-track-pill"><strong data-i18n="sc_t_story_t">Story progress · 17.5 pts</strong><span data-i18n="sc_t_story_d">Opening through full campaign</span></div>
+                  <div class="sc-track-pill"><strong data-i18n="sc_t_render_t">Rendering · 12.5 pts</strong><span data-i18n="sc_t_render_d">World, lighting, shadows &amp; effects</span></div>
+                  <div class="sc-track-pill"><strong data-i18n="sc_t_perf_t">Performance · 10 pts</strong><span data-i18n="sc_t_perf_d">Avg Native FPS ÷ 30 (capped at 1.0)</span></div>
+                  <div class="sc-track-pill"><strong data-i18n="sc_t_stab_t">Stability · 10 pts</strong><span data-i18n="sc_t_stab_d">Crash-free sustained runtime</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scoring-card">
+          <div class="micro-kicker" data-i18n="sc_gw_kicker">PRE-EXECUTABLE BREAKDOWN</div>
+          <h3 style="font-size:1.08rem;font-weight:800;letter-spacing:-0.02em" data-i18n="sc_gw_title">Groundwork, weighted</h3>
+          <p class="sc-desc" style="margin-top:4px" data-i18n="sc_gw_sub">Projects still below Exe runs (10%) are scored across four foundational subsystems:</p>
+          <div class="sc-weights">
+            <div class="sc-weight-row"><span data-i18n="sc_w_loader">Loader &amp; system libraries</span><span class="sc-weight-pts" data-i18n="sc_pts_2">2 pts</span></div>
+            <div class="sc-weight-row"><span data-i18n="sc_w_shader">Shader translation</span><span class="sc-weight-pts" data-i18n="sc_pts_2_8">2.8 pts</span></div>
+            <div class="sc-weight-row"><span data-i18n="sc_w_graphics">Graphics layer</span><span class="sc-weight-pts" data-i18n="sc_pts_3_2">3.2 pts</span></div>
+            <div class="sc-weight-row"><span data-i18n="sc_w_proven">Proven on another game</span><span class="sc-weight-pts" data-i18n="sc_pts_2">2 pts</span></div>
+          </div>
+          <p class="sc-policy">
+            <span data-i18n="sc_policy_pre">Native FPS only; Frame Gen reported separately. Partial steps count half. Maintain a project and think it's mis-scored?</span> <a href="{bench_issue}" target="_blank" rel="noopener" data-i18n="sc_policy_link">Open an issue</a> <span data-i18n="sc_policy_post">with a link to your evidence.</span>
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>
+        <div data-i18n="footer_disclaimer">{html.escape(meta["disclaimer"])}</div>
+        <div style="margin-top:4px"><span data-i18n="footer_photo">{html.escape(meta["photo_credit"])}</span> · <span data-i18n="footer_updated">Last updated UTC:</span> {html.escape(meta["last_updated_utc"])}</div>
+      </div>
+      <div class="footer-links">
+        <a href="{gh_url}/blob/main/{meta['latest_audit']}" target="_blank" rel="noopener" data-i18n="footer_audit">Latest Audit Log</a>
+        <a href="{bench_issue}" target="_blank" rel="noopener" data-i18n="footer_submit">Submit Mac Test</a>
+        <a href="{suggest_issue}" target="_blank" rel="noopener" data-i18n="footer_suggest">Suggest Repo</a>
+        <a href="{gh_url}" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="pin-popover" class="pin-popover" aria-hidden="true"></div>
+  <script>window.METALWATCH_DATA = {payload};</script>
+  <script src="app.js"></script>
+</body>
+</html>
+"""
+
+
+def build_readme(meta, projects, pc_refs, ps5_tools):
+    lines = [
+        "# MetalWatch VI",
+        "",
+        f"> **{meta['tagline']}**",
+        "",
+        f"- **Live dashboard:** {meta['site_url']}",
+        f"- **Last updated (UTC):** `{meta['last_updated_utc']}`",
+        f"- **Audit log:** `{meta['latest_audit']}`",
+        f"- **Policy:** {meta['disclaimer']}",
+        "",
+        "## Native Metal Race (Zero Wine · Direct to Metal / ARM64)",
+        "",
+        "| Project | Dump | Upstream | Score | Milestone | Repo |",
+        "| :--- | :---: | :--- | :---: | :--- | :--- |",
+    ]
+    for p in sorted((x for x in projects if x["track"] == "native"), key=lambda x: -x["score"]):
+        lines.append(f"| **{p['name']}** | {p['dump']} | {p['upstream']} | **{p['score']:.1f}%** | {p['milestone']} | [{p['repo']}]({p['url']}) |")
+    lines += [
+        "",
+        "## Fast Track Race (Rosetta 2 + CrossOver Wine + D3DMetal)",
+        "",
+        "| Project | Dump | Upstream | Score | Milestone | Repo |",
+        "| :--- | :---: | :--- | :---: | :--- | :--- |",
+    ]
+    for p in sorted((x for x in projects if x["track"] == "fast_track"), key=lambda x: -x["score"]):
+        lines.append(f"| **{p['name']}** | {p['dump']} | {p['upstream']} | **{p['score']:.1f}%** | {p['milestone']} | [{p['repo']}]({p['url']}) |")
+    lines += [
+        "",
+        "## PC Ceiling Reference (PortWatch Live)",
+        "",
+        "| Project | Score | GPU / Performance | Status |",
+        "| :--- | :---: | :--- | :--- |",
+    ]
+    for r in pc_refs:
+        lines.append(f"| **{r['name']}** | **{r['score']:.1f}%** | {r['gpu']} · {r['fps']} | {r['status']} |")
+    lines += [
+        "",
+        "## PS5 Dump Watch & Native Tools",
+        "",
+    ]
+    for t in ps5_tools:
+        sc = f"{t['score']:.1f}%" if t["score"] is not None else "Tool"
+        lines.append(f"- **{t['name']}** ({t['badge']}, {sc}): {t['summary']}")
+    lines.append("")
+    return "\n".join(lines)
+
+
+def main():
+    print_missing = "--i18n-missing" in sys.argv[1:]
+    meta = load_json("meta.json")
+    projects = load_json("projects.json")
+    validate_project_scores(projects)
+    pc_refs = load_json("pc_refs.json")
+    ps5_tools = load_json("ps5_tools.json")
+    changelog = load_json("changelog.json")
+    history = load_json("history.json")
+    hardware = load_json("hardware.json")
+    i18n_payload, needed_dyn, missing_dyn = build_i18n_payload(projects, pc_refs, ps5_tools, changelog, hardware)
+
+    ui_en = (i18n_payload.get("ui") or {}).get("en") or {}
+    missing_ui = []
+    for lang in ("es", "fr", "de", "pt"):
+        lang_pack = (i18n_payload.get("ui") or {}).get(lang) or {}
+        for k in ui_en:
+            if not str(lang_pack.get(k, "")).strip():
+                missing_ui.append({"lang": lang, "key": k})
+
+    if print_missing:
+        for item in missing_dyn:
+            print(f"{item['hash']}\t{','.join(item['missing_langs'])}\t{item['en']}")
+        for item in missing_ui:
+            print(f"UI:{item['lang']}\t{item['key']}")
+        return
+
+    with open(os.path.join(DOCS_DIR, "style.css"), "w", encoding="utf-8") as f:
+        f.write(STYLE_CSS.strip() + "\n")
+    with open(os.path.join(DOCS_DIR, "app.js"), "w", encoding="utf-8") as f:
+        f.write(APP_JS.strip() + "\n")
+    with open(os.path.join(DOCS_DIR, "index.html"), "w", encoding="utf-8") as f:
+        f.write(build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware, i18n_payload))
+    with open(os.path.join(ROOT, "README.md"), "w", encoding="utf-8") as f:
+        f.write(build_readme(meta, projects, pc_refs, ps5_tools))
+
+    total_dyn = len(needed_dyn)
+    covered_dyn = total_dyn - len(missing_dyn)
+    pct = 100.0 if total_dyn == 0 else (covered_dyn / total_dyn) * 100.0
+    print("Build OK: docs/index.html, docs/style.css, docs/app.js, README.md")
+    print(f"i18n coverage: {pct:.0f}% ({covered_dyn}/{total_dyn} dynamic strings, {len(missing_dyn)} dynamic + {len(missing_ui)} UI missing across EN/ES/FR/DE/PT)")
+
+
+if __name__ == "__main__":
+    main()

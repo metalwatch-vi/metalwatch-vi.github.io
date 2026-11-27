@@ -1,0 +1,13 @@
+{
+  "name": "MetalWatch",
+  "suffix": "VI",
+  "tagline": "Every serious attempt to run, translate or recompile the leaked Xbox Series and PS5 builds on Apple Silicon, separating Native Metal / ARM64 from Fast-Track Wine.",
+  "repo_slug": "metalwatch-vi/metalwatch-vi.github.io",
+  "site_url": "https://metalwatch-vi.github.io/",
+  "last_updated_utc": "2026-11-27T13:33:04Z",
+  "portwatch_synced_utc": "2026-11-27T13:30:14.187Z",
+  "dump_released_utc": "2026-11-23T14:36:00Z",
+  "latest_audit": "ops/runs/2026-11-27_1333.md",
+  "disclaimer": "Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.",
+  "photo_credit": "Miami night skyline: Daniel Christensen (CC BY-SA 3.0 via Wikimedia Commons)."
+}

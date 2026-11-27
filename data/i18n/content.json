@@ -1,0 +1,1535 @@
+{
+  "b8454432a372": {
+    "en": "In the world (black / G-buffer)",
+    "es": "En el mundo (negro / G-buffer)",
+    "fr": "Dans le monde (noir / G-buffer)",
+    "de": "In der Welt (schwarz / G-Buffer)",
+    "pt": "No mundo (preto / G-buffer)"
+  },
+  "fa130bec4953": {
+    "en": "Direct native macOS port of VIctory with zero Wine or D3DMetal (in-process Rosetta 2 + experimental ARM64 PR #115, GPU straight to Metal). README now confirms world runs mostly stay up (ce2b786): M3 Max 36 GB runs the world at ~1 FPS (#313, still black) and PR #301 kept a 16 GB Mac OOM-free for 22 minutes. Merged #267, #291, #263 and #285, while #250/#262 unlock 150+ more shaders across 33,625 containers.",
+    "es": "Port nativo directo a macOS de VIctory sin Wine ni D3DMetal (Rosetta 2 en proceso + PR experimental ARM64 #115, GPU directo a Metal). El README confirma que las sesiones en el mundo ya aguantan estables (ce2b786): M3 Max 36 GB corre a ~1 FPS (#313, aún en negro) y el PR #301 mantuvo un Mac de 16 GB sin OOM durante 22 minutos. Se fusionaron #267, #291, #263 y #285, mientras #250/#262 desbloquean más de 150 shaders en 33.625 contenedores.",
+    "fr": "Portage macOS natif direct de VIctory sans Wine ni D3DMetal (Rosetta 2 en processus + PR expérimentale ARM64 #115, GPU direct vers Metal). Le README confirme que le monde reste stable (ce2b786) : un M3 Max 36 Go tourne à ~1 FPS (#313, écran noir) et la PR #301 a tenu 22 minutes sans OOM sur Mac 16 Go. #267, #291, #263 et #285 ont été fusionnées, tandis que #250/#262 débloquent 150+ shaders sur 33 625 conteneurs.",
+    "de": "Direkter nativer macOS-Port von VIctory ohne Wine oder D3DMetal (In-Process-Rosetta 2 + experimentelle ARM64-PR #115, GPU direkt zu Metal). Das README bestätigt meist stabile World-Runs (ce2b786): M3 Max 36 GB läuft mit ~1 FPS (#313, noch schwarz) und PR #301 hielt einen 16-GB-Mac 22 Minuten lang OOM-frei. #267, #291, #263 und #285 wurden gemerged; #250/#262 schalten 150+ weitere Shader in 33.625 Containern frei.",
+    "pt": "Port nativo direto para macOS de VIctory sem Wine nem D3DMetal (Rosetta 2 em processo + PR experimental ARM64 #115, GPU direto para Metal). O README confirma que as sessões no mundo já se mantêm ativas (ce2b786): M3 Max 36 GB roda o mundo a ~1 FPS (#313, ainda preto) e o PR #301 manteve um Mac de 16 GB sem OOM por 22 minutos. Foram integrados #267, #291, #263 e #285, enquanto #250/#262 desbloqueiam mais de 150 shaders em 33.625 contêineres."
+  },
+  "86b3860fe95e": {
+    "en": "No Wine or D3DMetal: world runs mostly stay up (ce2b786); M3 Max 36 GB runs world at ~1 FPS (#313) and PR #301 kept 16 GB Mac OOM-free for 22 min",
+    "es": "Sin Wine ni D3DMetal: el mundo ya suele mantenerse estable (ce2b786); M3 Max 36 GB corre a ~1 FPS (#313) y el PR #301 mantuvo un Mac de 16 GB 22 min sin OOM",
+    "fr": "Sans Wine ni D3DMetal : le monde reste généralement actif (ce2b786) ; M3 Max 36 Go à ~1 FPS (#313) et PR #301 sans OOM 22 min sur Mac 16 Go",
+    "de": "Ohne Wine oder D3DMetal: World-Runs bleiben meist stabil (ce2b786); M3 Max 36 GB mit ~1 FPS (#313) und PR #301 lief 22 Min. OOM-frei auf 16 GB Mac",
+    "pt": "Sem Wine nem D3DMetal: sessões no mundo já permanecem estáveis (ce2b786); M3 Max 36 GB a ~1 FPS (#313) e PR #301 manteve Mac 16 GB sem OOM por 22 min"
+  },
+  "8ac167967c28": {
+    "en": "Merged #267 (non-linear heap views), #291 (indirect mesh dispatch), #263 and #285; #253+#267+#264 partially lit G-buffer on M5 Pro (#258)",
+    "es": "Fusionados #267 (vistas de heap no lineales), #291 (dispatch indirecto de mesh), #263 y #285; #253+#267+#264 iluminaron parcialmente el G-buffer en M5 Pro (#258)",
+    "fr": "Fusionnées #267 (vues de tas non linéaires), #291 (dispatch mesh indirect), #263 et #285 ; #253+#267+#264 ont partiellement éclairé le G-buffer sur M5 Pro (#258)",
+    "de": "Gemerged: #267 (nicht-lineare Heap-Views), #291 (indirekter Mesh-Dispatch), #263 und #285; #253+#267+#264 beleuchteten den G-Buffer auf M5 Pro teilweise (#258)",
+    "pt": "Integrados #267 (views de heap não lineares), #291 (dispatch indireto de mesh), #263 e #285; #253+#267+#264 iluminaram parcialmente o G-buffer no M5 Pro (#258)"
+  },
+  "f2da4e9ecad4": {
+    "en": "PRs #250 / #262 unlock 150+ additional shaders across 33,625 containers; #325 sets Series S default up to 24 GB",
+    "es": "Los PR #250 / #262 desbloquean más de 150 shaders adicionales en 33.625 contenedores; #325 fija Series S por defecto hasta 24 GB",
+    "fr": "Les PR #250 / #262 débloquent plus de 150 shaders dans 33 625 conteneurs ; #325 active Series S par défaut jusqu'à 24 Go",
+    "de": "PRs #250 / #262 schalten 150+ weitere Shader in 33.625 Containern frei; #325 setzt Series S als Standard bis 24 GB",
+    "pt": "Os PRs #250 / #262 desbloqueiam mais de 150 shaders em 33.625 contêineres; #325 define Series S como padrão até 24 GB"
+  },
+  "9e640e2d4b6f": {
+    "en": "Experimental pure-ARM64 recompiler (PR #115) boots to intro without Rosetta 2; Native Metal Mesh Shaders live",
+    "es": "Recompilador experimental ARM64 puro (PR #115) arranca hasta la intro sin Rosetta 2; Mesh Shaders nativos en Metal activos",
+    "fr": "Recompilateur expérimental ARM64 pur (PR #115) démarre jusqu'à l'intro sans Rosetta 2 ; Mesh Shaders Metal natifs actifs",
+    "de": "Experimenteller reiner ARM64-Recompiler (PR #115) bootet ins Intro ohne Rosetta 2; native Metal Mesh Shaders aktiv",
+    "pt": "Recompilador experimental ARM64 puro (PR #115) inicia até a intro sem Rosetta 2; Mesh Shaders nativos em Metal ativos"
+  },
+  "cd164a444139": {
+    "en": "Full lit world image still pending completion of #258 / #253 / #261 / #250 (M3 Max world render still black on #313)",
+    "es": "Imagen completa del mundo iluminado aún pendiente de completar #258 / #253 / #261 / #250 (en M3 Max el render del mundo sigue negro en #313)",
+    "fr": "Image complète du monde éclairé toujours en attente de #258 / #253 / #261 / #250 (rendu monde encore noir sur M3 Max en #313)",
+    "de": "Vollständig beleuchtetes Weltbild wartet auf Abschluss von #258 / #253 / #261 / #250 (M3 Max World-Render in #313 noch schwarz)",
+    "pt": "Imagem completa do mundo iluminado ainda aguarda conclusão de #258 / #253 / #261 / #250 (render no M3 Max ainda preto no #313)"
+  },
+  "bdc2a89ce4a1": {
+    "en": "macOS 27.2.1 / 15 Metal compiler XPC crashes (#181) and command-buffer timeouts (#79, #296 8-pass split in review)",
+    "es": "Cierres XPC del compilador Metal en macOS 27.2.1 / 15 (#181) y timeouts de command-buffer (#79, #296 división en 8 pasadas en revisión)",
+    "fr": "Plantages XPC du compilateur Metal sous macOS 27.2.1 / 15 (#181) et timeouts de command-buffer (#79, #296 découpage en 8 passes en revue)",
+    "de": "Metal-Compiler-XPC-Abstürze unter macOS 27.2.1 / 15 (#181) und Command-Buffer-Timeouts (#79, #296 8-Pass-Split im Review)",
+    "pt": "Falhas XPC do compilador Metal no macOS 27.2.1 / 15 (#181) e timeouts de command-buffer (#79, #296 divisão em 8 passes em revisão)"
+  },
+  "087c76ab7d1f": {
+    "en": "Texture sync ~1.6 s/frame (#179); non-Apple libmetalirconverter breaks loading art (#295); water physics readback (#46)",
+    "es": "Sincronización de texturas ~1.6 s/frame (#179); libmetalirconverter no oficial rompe el arte de carga (#295); readback físico del agua (#46)",
+    "fr": "Synchro de textures ~1.6 s/image (#179) ; libmetalirconverter non-Apple casse les visuels de chargement (#295) ; readback physique de l'eau (#46)",
+    "de": "Textur-Sync ~1.6 s/Frame (#179); Nicht-Apple-libmetalirconverter zerstört Lade-Art (#295); Wasserphysik-Readback (#46)",
+    "pt": "Sincronização de texturas ~1.6 s/frame (#179); libmetalirconverter não-Apple quebra arte de carregamento (#295); readback de física da água (#46)"
+  },
+  "61ae2c55355d": {
+    "en": "World stays up (22m 16GB)",
+    "es": "Mundo estable (22m 16GB)",
+    "fr": "Monde stable (22m 16Go)",
+    "de": "Welt stabil (22m 16GB)",
+    "pt": "Mundo estável (22m 16GB)"
+  },
+  "0065640da811": {
+    "en": "Partial G-buf (#258)",
+    "es": "G-buf parcial (#258)",
+    "fr": "G-buf partiel (#258)",
+    "de": "Teil-G-Buffer (#258)",
+    "pt": "G-buf parcial (#258)"
+  },
+  "8e25d465f8aa": {
+    "en": "~1 FPS M3 Max (#313)",
+    "es": "~1 FPS M3 Max (#313)",
+    "fr": "~1 FPS M3 Max (#313)",
+    "de": "~1 FPS M3 Max (#313)",
+    "pt": "~1 FPS M3 Max (#313)"
+  },
+  "02aa403f942f": {
+    "en": "22m OOM-free 16GB (#301)",
+    "es": "22m sin OOM 16GB (#301)",
+    "fr": "22m sans OOM 16Go (#301)",
+    "de": "22m OOM-frei 16GB (#301)",
+    "pt": "22m sem OOM 16GB (#301)"
+  },
+  "11dea2803c1f": {
+    "en": "Audio & textures (unverified)",
+    "es": "Audio y texturas (sin verificar)",
+    "fr": "Audio & textures (non vérifié)",
+    "de": "Audio & Texturen (unverifiziert)",
+    "pt": "Áudio e texturas (não verificado)"
+  },
+  "8612bf527f80": {
+    "en": "Private macOS port announced on r/macgaming (203 upvotes, 26 Nov) running via Rosetta with zero Wine and zero CrossOver. Author reports audio and texture loading working and plans to publish only once visuals and 20+ FPS are reached (kept private over takedown concerns).",
+    "es": "Port privado para macOS anunciado en r/macgaming (203 votos positivos, 26 nov) ejecutándose vía Rosetta sin Wine ni CrossOver. El autor afirma tener audio y carga de texturas funcionando y planea publicarlo solo al lograr gráficos y 20+ FPS (privado por riesgo de DMCA).",
+    "fr": "Portage macOS privé annoncé sur r/macgaming (203 votes positifs, 26 nov.) tournant via Rosetta sans Wine ni CrossOver. L'auteur signale audio et chargement de textures fonctionnels et prévoit de publier uniquement à 20+ FPS avec rendus propres (gardé privé par crainte de DMCA).",
+    "de": "Privater macOS-Port auf r/macgaming angekündigt (203 Upvotes, 26. Nov.), läuft über Rosetta ganz ohne Wine und CrossOver. Der Autor meldet funktionierendes Audio sowie Textur-Streaming und will erst bei sauberer Grafik und 20+ FPS veröffentlichen (aus DMCA-Gründen privat).",
+    "pt": "Port privado para macOS anunciado no r/macgaming (203 upvotes, 26 nov) rodando via Rosetta sem Wine e sem CrossOver. O autor relata áudio e carregamento de texturas funcionando e planeja publicar apenas ao atingir visuais e 20+ FPS (mantido offline por receio de DMCA)."
+  },
+  "c05cabc98965": {
+    "en": "Reports Rosetta-only macOS execution without Wine or CrossOver (r/macgaming, 203 upvotes)",
+    "es": "Reporta ejecución en macOS solo con Rosetta, sin Wine ni CrossOver (r/macgaming, 203 votos)",
+    "fr": "Signale une exécution macOS sous Rosetta seule, sans Wine ni CrossOver (r/macgaming, 203 votes)",
+    "de": "Meldet reine Rosetta-Ausführung unter macOS ohne Wine oder CrossOver (r/macgaming, 203 Upvotes)",
+    "pt": "Relata execução em macOS apenas com Rosetta, sem Wine nem CrossOver (r/macgaming, 203 upvotes)"
+  },
+  "e475efbb61b2": {
+    "en": "Author claims working audio and texture loading in private testing",
+    "es": "El autor afirma tener audio y carga de texturas funcionando en pruebas privadas",
+    "fr": "L'auteur revendique un audio et un chargement de textures fonctionnels en test privé",
+    "de": "Autor beansprucht funktionierendes Audio und Textur-Laden in privaten Tests",
+    "pt": "Autor afirma áudio e carregamento de texturas funcionais em testes privados"
+  },
+  "b1fcf00680dc": {
+    "en": "No public repository, logs, or independent reproduction yet",
+    "es": "Sin repositorio público, registros ni reproducción independiente por ahora",
+    "fr": "Aucun dépôt public, journal ou reproduction indépendante pour l'instant",
+    "de": "Noch kein öffentliches Repository, keine Logs oder unabhängige Reproduktion",
+    "pt": "Sem repositório público, logs ou reprodução independente por enquanto"
+  },
+  "848b1593e75d": {
+    "en": "Kept offline over DMCA concerns; hardware & FPS claims uncorroborated",
+    "es": "Mantenido offline por precaución DMCA; hardware y FPS sin corroborar",
+    "fr": "Gardé hors ligne par crainte de DMCA ; matériel et FPS non corroborés",
+    "de": "Aus DMCA-Sorge offline gehalten; Hardware- und FPS-Angaben unbestätigt",
+    "pt": "Mantido offline por cautela com DMCA; alegações de hardware e FPS sem corroboração"
+  },
+  "4763706883e9": {
+    "en": "Early private build",
+    "es": "Build privada inicial",
+    "fr": "Build privée initiale",
+    "de": "Früher privater Build",
+    "pt": "Build privada inicial"
+  },
+  "0e1116eaa7ba": {
+    "en": "Textures loading (claimed)",
+    "es": "Carga texturas (afirmado)",
+    "fr": "Textures chargées (revendiqué)",
+    "de": "Texturen laden (behauptet)",
+    "pt": "Texturas carregando (alegado)"
+  },
+  "ceb26532dcf2": {
+    "en": "Unverified (targets 20+)",
+    "es": "Sin verificar (meta 20+)",
+    "fr": "Non vérifié (vise 20+)",
+    "de": "Unbestätigt (Ziel 20+)",
+    "pt": "Não verificado (meta 20+)"
+  },
+  "33c8e8de41c3": {
+    "en": "Unverified",
+    "es": "Sin verificar",
+    "fr": "Non vérifié",
+    "de": "Unbestätigt",
+    "pt": "Não verificado"
+  },
+  "86763a7ce3c9": {
+    "en": "Exe runs",
+    "es": "Ejecuta exe",
+    "fr": "Exe lancé",
+    "de": "Exe läuft",
+    "pt": "Exe roda"
+  },
+  "a63fe29c4326": {
+    "en": "Clean Rust Xbox Series emulator for macOS without Wine, using Rosetta Mach-O execution and direct GFX10-to-MSL shader translation. Opens real title archives and verified a 64/64 pixel shader test on M4.",
+    "es": "Emulador limpio en Rust de Xbox Series para macOS sin Wine, usando ejecución Mach-O bajo Rosetta y traducción directa de shaders GFX10 a MSL. Abre archivos reales del título y verificó un test de 64/64 píxeles en M4.",
+    "fr": "Émulateur Xbox Series propre en Rust pour macOS sans Wine, utilisant l'exécution Mach-O sous Rosetta et la traduction directe de shaders GFX10 vers MSL. Ouvre les archives réelles du jeu et a validé un test 64/64 pixels sur M4.",
+    "de": "Sauberer Rust-Xbox-Series-Emulator für macOS ohne Wine, mit Rosetta-Mach-O-Ausführung und direkter GFX10-zu-MSL-Shader-Übersetzung. Öffnet echte Spielarchive und verifizierte einen 64/64-Pixel-Shader-Test auf M4.",
+    "pt": "Emulador limpo em Rust de Xbox Series para macOS sem Wine, usando execução Mach-O sob Rosetta e tradução direta de shaders GFX10 para MSL. Abre arquivos reais do título e verificou um teste 64/64 pixels no M4."
+  },
+  "3b0d2fda39f4": {
+    "en": "Zero Wine dependency: executes title code via Mach-O and opens real game archives",
+    "es": "Cero dependencia de Wine: ejecuta código del título vía Mach-O y abre archivos reales del juego",
+    "fr": "Zéro dépendance à Wine : exécute le code via Mach-O et ouvre les vraies archives du jeu",
+    "de": "Keine Wine-Abhängigkeit: führt Titelcode über Mach-O aus und öffnet echte Spielarchive",
+    "pt": "Zero dependência de Wine: executa código do título via Mach-O e abre arquivos reais do jogo"
+  },
+  "5c3e163eefa1": {
+    "en": "GFX10-to-MSL shader translation verified 64/64 pixels on Apple M4",
+    "es": "Traducción de shaders GFX10 a MSL verificada 64/64 píxeles en Apple M4",
+    "fr": "Traduction de shaders GFX10 vers MSL validée à 64/64 pixels sur Apple M4",
+    "de": "GFX10-zu-MSL-Shader-Übersetzung mit 64/64 Pixeln auf Apple M4 verifiziert",
+    "pt": "Tradução de shaders GFX10 para MSL verificada em 64/64 pixels no Apple M4"
+  },
+  "166681e07458": {
+    "en": "Metal 4 command slot reuse verified (b2a93f8)",
+    "es": "Reutilización de slots de comandos Metal 4 verificada (b2a93f8)",
+    "fr": "Réutilisation de slots de commandes Metal 4 vérifiée (b2a93f8)",
+    "de": "Metal-4-Command-Slot-Wiederverwendung verifiziert (b2a93f8)",
+    "pt": "Reutilização de slots de comando Metal 4 verificada (b2a93f8)"
+  },
+  "f144b3446122": {
+    "en": "Multipage CPU descriptor backing and static sampler validation (PR #1 merged)",
+    "es": "Respaldo CPU multipágina de descriptores y validación de samplers estáticos (PR #1 fusionado)",
+    "fr": "Support CPU multipage des descripteurs et validation des samplers statiques (PR #1 fusionnée)",
+    "de": "Mehrseitiges CPU-Descriptor-Backing und statische Sampler-Validierung (PR #1 gemerged)",
+    "pt": "Suporte CPU multipágina de descritores e validação de samplers estáticos (PR #1 integrado)"
+  },
+  "862fe3e727f1": {
+    "en": "No in-game graphics device initialization or retail frames drawn yet",
+    "es": "Sin inicialización del dispositivo gráfico in-game ni frames comerciales renderizados aún",
+    "fr": "Pas encore d'initialisation du périphérique graphique en jeu ni d'images retail rendues",
+    "de": "Noch keine In-Game-Grafikgeräte-Initialisierung oder Retail-Frames gerendert",
+    "pt": "Ainda sem inicialização do dispositivo gráfico no jogo nem frames comerciais renderizados"
+  },
+  "b359cd9e35c2": {
+    "en": "Slow commit cadence compared to Native-Victory-macOS and Xenora",
+    "es": "Ritmo lento de commits frente a Native-Victory-macOS y Xenora",
+    "fr": "Rythme de commits plus lent par rapport à Native-Victory-macOS et Xenora",
+    "de": "Langsamerer Commit-Takt im Vergleich zu Native-Victory-macOS und Xenora",
+    "pt": "Ritmo de commits mais lento em comparação com Native-Victory-macOS e Xenora"
+  },
+  "c489128e4a8c": {
+    "en": "Exe runs / archives",
+    "es": "Ejecuta exe / archivos",
+    "fr": "Exe / archives",
+    "de": "Exe / Archive",
+    "pt": "Exe / arquivos"
+  },
+  "e70b96d6d13e": {
+    "en": "Owned MSL shader test",
+    "es": "Test shader MSL propio",
+    "fr": "Test shader MSL interne",
+    "de": "Eigener MSL-Shader-Test",
+    "pt": "Teste shader MSL próprio"
+  },
+  "414df9e23fa4": {
+    "en": "No in-game frames",
+    "es": "Sin frames in-game",
+    "fr": "Aucune image en jeu",
+    "de": "Keine In-Game-Frames",
+    "pt": "Sem frames no jogo"
+  },
+  "46fdb87edd50": {
+    "en": "Early runtime",
+    "es": "Runtime temprano",
+    "fr": "Runtime précoce",
+    "de": "Frühe Laufzeit",
+    "pt": "Runtime inicial"
+  },
+  "3a74f433eb9c": {
+    "en": "Groundwork",
+    "es": "Base técnica",
+    "fr": "Socle",
+    "de": "Grundlage",
+    "pt": "Base técnica"
+  },
+  "2eb42f79f0c5": {
+    "en": "The purest long-term Apple Silicon bet: clean-room GPLv3 static/dynamic recompilation targeting native ARM64 execution and direct RDNA2-to-Metal translation with zero Wine and zero Rosetta 2. Rapidly expanding runtime surface (762 canonical services, Metal RT BLAS probe #839, native video-to-Metal textures #821/#836, XAudio2 #924, COM #773, XNetworking #806) on synthetic fixtures.",
+    "es": "La apuesta más pura a largo plazo en Apple Silicon: recompilación clean-room GPLv3 estática/dinámica hacia ARM64 nativo y traducción directa RDNA2 a Metal sin Wine ni Rosetta 2. Amplía rápidamente su superficie de runtime (762 servicios canónicos, sonda Metal RT BLAS #839, vídeo nativo a texturas Metal #821/#836, XAudio2 #924, COM #773, XNetworking #806) sobre pruebas sintéticas.",
+    "fr": "Le pari le plus pur à long terme sur Apple Silicon : recompilation clean-room GPLv3 vers ARM64 natif et traduction directe RDNA2 vers Metal sans Wine ni Rosetta 2. Surface runtime en forte hausse (762 services canoniques, sonde Metal RT BLAS #839, vidéo native vers textures Metal #821/#836, XAudio2 #924, COM #773, XNetworking #806) sur fixtures synthétiques.",
+    "de": "Der reinste Langzeit-Ansatz für Apple Silicon: Clean-Room-GPLv3-Recompilation auf natives ARM64 und direkte RDNA2-zu-Metal-Übersetzung ohne Wine und ohne Rosetta 2. Schnell wachsende Runtime-Fläche (762 kanonische Dienste, Metal-RT-BLAS-Probe #839, natives Video zu Metal-Texturen #821/#836, XAudio2 #924, COM #773, XNetworking #806) mit synthetischen Fixtures.",
+    "pt": "A aposta mais pura a longo prazo em Apple Silicon: recompilação clean-room GPLv3 visando execução ARM64 nativa e tradução direta RDNA2 para Metal sem Wine e sem Rosetta 2. Superfície de runtime em rápida expansão (762 serviços canônicos, sonda Metal RT BLAS #839, vídeo nativo para texturas Metal #821/#836, XAudio2 #924, COM #773, XNetworking #806) em fixtures sintéticos."
+  },
+  "515d4058a206": {
+    "en": "Pure ARM64 + Native Metal clean-room design (no Wine, no Rosetta 2) with 762 canonical runtime services",
+    "es": "Diseño clean-room ARM64 puro + Metal nativo (sin Wine ni Rosetta 2) con 762 servicios canónicos",
+    "fr": "Conception clean-room ARM64 pur + Metal natif (sans Wine ni Rosetta 2) avec 762 services canoniques",
+    "de": "Reines ARM64 + Native-Metal-Clean-Room-Design (kein Wine, kein Rosetta 2) mit 762 kanonischen Services",
+    "pt": "Design clean-room ARM64 puro + Metal nativo (sem Wine, sem Rosetta 2) com 762 serviços canônicos"
+  },
+  "89b1e8d6d237": {
+    "en": "Merged #839 (Metal RT BLAS probe), #821/#836 (native video to Metal textures), #924 (XAudio2 core model), #773 (COM) & #806 (XNetworking)",
+    "es": "Fusionados #839 (sonda Metal RT BLAS), #821/#836 (vídeo nativo a texturas Metal), #924 (modelo XAudio2), #773 (COM) y #806 (XNetworking)",
+    "fr": "Fusionnées #839 (sonde Metal RT BLAS), #821/#836 (vidéo native vers textures Metal), #924 (modèle XAudio2), #773 (COM) & #806 (XNetworking)",
+    "de": "Gemerged: #839 (Metal-RT-BLAS-Probe), #821/#836 (natives Video in Metal-Texturen), #924 (XAudio2-Kern), #773 (COM) & #806 (XNetworking)",
+    "pt": "Integrados #839 (sonda Metal RT BLAS), #821/#836 (vídeo nativo para texturas Metal), #924 (modelo XAudio2), #773 (COM) e #806 (XNetworking)"
+  },
+  "4ee8bb3b11bc": {
+    "en": "Overnight merge train landed transactional PE32+ batch layout, mapping, relocation & IAT binding (#843–#899) & 73 AVX2 forms (#769)",
+    "es": "La tanda nocturna integró layout transaccional PE32+, mapeo, reubicación y enlace IAT (#843–#899) y 73 formas AVX2 (#769)",
+    "fr": "Les fusions nocturnes ont intégré le layout PE32+ transactionnel, mapping, relocalisation & liaison IAT (#843–#899) et 73 formes AVX2 (#769)",
+    "de": "Nächtlicher Merge-Train landete transaktionales PE32+-Batch-Layout, Mapping, Relokation & IAT-Binding (#843–#899) sowie 73 AVX2-Formen (#769)",
+    "pt": "O lote noturno integrou layout transacional PE32+, mapeamento, realocação e vínculo IAT (#843–#899) e 73 formas AVX2 (#769)"
+  },
+  "6adff3542171": {
+    "en": "1,100+ workspace tests and 130+ native Metal GPU tests passing",
+    "es": "Más de 1.100 tests de workspace y más de 130 tests nativos de GPU Metal aprobados",
+    "fr": "Plus de 1 100 tests workspace et 130+ tests GPU Metal natifs réussis",
+    "de": "1.100+ Workspace-Tests und 130+ native Metal-GPU-Tests bestanden",
+    "pt": "Mais de 1.100 testes de workspace e 130+ testes nativos de GPU Metal aprovados"
+  },
+  "18a4887f7026": {
+    "en": "Synthetic fixtures only — does not load or boot the retail console title yet",
+    "es": "Solo pruebas sintéticas — aún no carga ni arranca el título comercial de consola",
+    "fr": "Fixtures synthétiques uniquement — ne charge pas encore le jeu console retail",
+    "de": "Nur synthetische Fixtures — lädt oder bootet den Retail-Konsolentitel noch nicht",
+    "pt": "Apenas fixtures sintéticos — ainda não carrega nem inicia o título comercial de console"
+  },
+  "4b08d40c3d08": {
+    "en": "Long-term architecture project; months behind VIctory forks on retail visuals",
+    "es": "Proyecto de arquitectura a largo plazo; a meses de distancia de los forks de VIctory en gráficos reales",
+    "fr": "Projet d'architecture à long terme ; plusieurs mois derrière les forks VIctory sur les visuels réels",
+    "de": "Langfristiges Architekturprojekt; Monate hinter VIctory-Forks bei echter Spielgrafik",
+    "pt": "Projeto de arquitetura a longo prazo; meses atrás dos forks de VIctory em visuais reais"
+  },
+  "ffa934452ee9": {
+    "en": "762 runtime services",
+    "es": "762 servicios runtime",
+    "fr": "762 services runtime",
+    "de": "762 Runtime-Services",
+    "pt": "762 serviços runtime"
+  },
+  "c5924b8af0d2": {
+    "en": "Metal RT + video tex",
+    "es": "Metal RT + tex vídeo",
+    "fr": "Metal RT + tex vidéo",
+    "de": "Metal RT + Video-Tex",
+    "pt": "Metal RT + tex vídeo"
+  },
+  "c9c214bb3dc8": {
+    "en": "Native DBT bench",
+    "es": "Bench DBT nativo",
+    "fr": "Bench DBT natif",
+    "de": "Nativer DBT-Bench",
+    "pt": "Bench DBT nativo"
+  },
+  "efcfb78f4deb": {
+    "en": "1,100+ QA tests",
+    "es": "1.100+ tests QA",
+    "fr": "1 100+ tests QA",
+    "de": "1.100+ QA-Tests",
+    "pt": "1.100+ testes QA"
+  },
+  "a4a930683d86": {
+    "en": "Playable",
+    "es": "Jugable",
+    "fr": "Jouable",
+    "de": "Spielbar",
+    "pt": "Jogável"
+  },
+  "fd0ab1be656c": {
+    "en": "Leading Apple Silicon build via Rosetta 2 + CrossOver Wine + D3DMetal 4.0b3. Reaches Playable prologue character control: r/macgaming (186↑) shows 2–3 FPS on M5 Pro 64 GB, while Stefa008 (#455) achieved full characters, faces and prison lighting on a base M4 16 GB (Series S + halfwave mesh row merge). Merged #522–#529 alongside #517, #506, #442 (M3 Max 6/6 clean) and M1 Max 32 GB (frame 3571, 11+ min alive).",
+    "es": "Build líder en Apple Silicon vía Rosetta 2 + CrossOver Wine + D3DMetal 4.0b3. Alcanza control jugable en el prólogo: r/macgaming (186↑) muestra 2–3 FPS en M5 Pro 64 GB, mientras Stefa008 (#455) logró personajes, rostros e iluminación de prisión completos en un M4 base de 16 GB (Series S + fusión mesh row de halfwave). Se fusionaron #522–#529 junto con #517, #506, #442 (M3 Max 6/6 limpio) y M1 Max 32 GB (frame 3571, 11+ min estable).",
+    "fr": "Build leader sur Apple Silicon via Rosetta 2 + CrossOver Wine + D3DMetal 4.0b3. Atteint le contrôle jouable dans le prologue : r/macgaming (186↑) montre 2–3 FPS sur M5 Pro 64 Go, tandis que Stefa008 (#455) a obtenu personnages, visages et éclairage de la prison sur M4 de base 16 Go (Series S + fusion mesh row de halfwave). #522–#529 fusionnées avec #517, #506, #442 (M3 Max 6/6 propre) et M1 Max 32 Go (image 3571, 11+ min stable).",
+    "de": "Führender Apple-Silicon-Build über Rosetta 2 + CrossOver Wine + D3DMetal 4.0b3. Erreicht spielbare Prolog-Steuerung: r/macgaming (186↑) zeigt 2–3 FPS auf M5 Pro 64 GB, während Stefa008 (#455) vollständige Charaktere, Gesichter und Gefängnisbeleuchtung auf einem Basis-M4 16 GB erreichte (Series S + Halfwave-Mesh-Row-Merge). #522–#529 neben #517, #506, #442 (M3 Max 6/6 sauber) und M1 Max 32 GB (Frame 3571, 11+ Min. stabil) gemerged.",
+    "pt": "Build líder em Apple Silicon via Rosetta 2 + CrossOver Wine + D3DMetal 4.0b3. Alcança controle jogável no prólogo: r/macgaming (186↑) mostra 2–3 FPS no M5 Pro 64 GB, enquanto Stefa008 (#455) obteve personagens, rostos e iluminação da prisão completos em um M4 base de 16 GB (Series S + merge mesh row de halfwave). Integrados #522–#529 junto com #517, #506, #442 (M3 Max 6/6 limpo) e M1 Max 32 GB (frame 3571, 11+ min ativo)."
+  },
+  "a0e8794c2831": {
+    "en": "Stefa008 (#455) rendered full characters, faces & prison lighting on base M4 16 GB (Series S + halfwave mesh row merge); r/macgaming (186↑) shows 2–3 FPS on M5 Pro 64 GB",
+    "es": "Stefa008 (#455) renderizó personajes, rostros e iluminación de prisión en M4 base 16 GB (Series S + fusión mesh row de halfwave); r/macgaming (186↑) muestra 2–3 FPS en M5 Pro 64 GB",
+    "fr": "Stefa008 (#455) a rendu personnages, visages & éclairage de prison sur M4 16 Go (Series S + fusion mesh row halfwave) ; r/macgaming (186↑) montre 2–3 FPS sur M5 Pro 64 Go",
+    "de": "Stefa008 (#455) renderte volle Charaktere, Gesichter & Gefängnislicht auf Basis-M4 16 GB (Series S + Halfwave-Mesh-Row-Merge); r/macgaming (186↑) zeigt 2–3 FPS auf M5 Pro 64 GB",
+    "pt": "Stefa008 (#455) renderizou personagens, rostos e luz da prisão no M4 base 16 GB (Series S + merge mesh row halfwave); r/macgaming (186↑) mostra 2–3 FPS no M5 Pro 64 GB"
+  },
+  "cc1721510988": {
+    "en": "Merged #522–#529, Series S plane fix (#517), async submit (#447), batched GetWriteWatch (#510/#523) & VICTORY_AMBIENT=1",
+    "es": "Fusionados #522–#529, corrección del plano Series S (#517), envío asíncrono (#447), GetWriteWatch en lotes (#510/#523) y VICTORY_AMBIENT=1",
+    "fr": "Fusionnées #522–#529, correctif plan Series S (#517), soumission asynchrone (#447), GetWriteWatch groupé (#510/#523) & VICTORY_AMBIENT=1",
+    "de": "Gemerged: #522–#529, Series-S-Plane-Fix (#517), Async Submit (#447), gebatchtes GetWriteWatch (#510/#523) & VICTORY_AMBIENT=1",
+    "pt": "Integrados #522–#529, correção do plano Series S (#517), envio assíncrono (#447), GetWriteWatch em lote (#510/#523) e VICTORY_AMBIENT=1"
+  },
+  "b77dbc058cd8": {
+    "en": "M3 Max runs 6/6 clean with VICTORY_GPU_TIMING=0 (#442, +20% frame time); M1 Max 32 GB reached gameplay prompt (frame 3571, 11+ min stable #515)",
+    "es": "M3 Max logra 6/6 limpias con VICTORY_GPU_TIMING=0 (#442, +20% tiempo de frame); M1 Max 32 GB alcanzó el aviso jugable (frame 3571, 11+ min estable #515)",
+    "fr": "M3 Max passe 6/6 sans erreur avec VICTORY_GPU_TIMING=0 (#442, +20% temps d'image) ; M1 Max 32 Go a atteint l'invite jouable (frame 3571, 11+ min stable #515)",
+    "de": "M3 Max läuft 6/6 sauber mit VICTORY_GPU_TIMING=0 (#442, +20 % Frame-Zeit); M1 Max 32 GB erreichte Spiel-Prompt (Frame 3571, 11+ Min. stabil #515)",
+    "pt": "M3 Max roda 6/6 limpo com VICTORY_GPU_TIMING=0 (#442, +20% tempo de frame); M1 Max 32 GB alcançou o prompt jogável (frame 3571, 11+ min estável #515)"
+  },
+  "4151bb617a8d": {
+    "en": "Regression on #522: first indoor area darkens a few minutes in on M5 Pro Series X (earpjonathan)",
+    "es": "Regresión en #522: la primera zona interior se oscurece a los pocos minutos en M5 Pro Series X (earpjonathan)",
+    "fr": "Régression sur #522 : la première zone intérieure s'assombrit après quelques minutes sur M5 Pro Series X (earpjonathan)",
+    "de": "Regression in #522: Erster Innenbereich dunkelt nach wenigen Minuten auf M5 Pro Series X ab (earpjonathan)",
+    "pt": "Regressão no #522: a primeira área interna escurece após alguns minutos no M5 Pro Series X (earpjonathan)"
+  },
+  "d327d7772210": {
+    "en": "Wine + Rosetta + D3DMetal CPU/memory sync overhead still caps native throughput at ~2–3 FPS",
+    "es": "La sobrecarga de sincronización CPU/memoria de Wine + Rosetta + D3DMetal limita el rendimiento nativo a ~2–3 FPS",
+    "fr": "La surcharge de synchro CPU/mémoire Wine + Rosetta + D3DMetal limite toujours les FPS natifs à ~2–3 FPS",
+    "de": "CPU-/Speicher-Sync-Overhead von Wine + Rosetta + D3DMetal begrenzt native FPS weiterhin auf ~2–3 FPS",
+    "pt": "O overhead de sincronização CPU/memória de Wine + Rosetta + D3DMetal ainda limita os FPS nativos a ~2–3 FPS"
+  },
+  "4acbf5b4474f": {
+    "en": "M2 Pro (32 GB) still sees occasional 2–4 min title-memory copy stalls ~30–40 s after world entry (#460)",
+    "es": "M2 Pro (32 GB) sigue sufriendo pausas ocasionales de 2–4 min en copias de memoria ~30–40 s tras entrar al mundo (#460)",
+    "fr": "M2 Pro (32 Go) subit encore des blocages occasionnels de 2–4 min lors des copies mémoire ~30–40 s après l'entrée en monde (#460)",
+    "de": "M2 Pro (32 GB) zeigt noch gelegentliche 2–4-Min.-Stalls bei Speicher-Kopien ~30–40 s nach Welteintritt (#460)",
+    "pt": "M2 Pro (32 GB) ainda sofre travamentos ocasionais de 2–4 min em cópias de memória ~30–40 s após entrar no mundo (#460)"
+  },
+  "d8daa881c38a": {
+    "en": "Stuck in opening",
+    "es": "En la apertura",
+    "fr": "Bloqué à l'ouverture",
+    "de": "In Eröffnung",
+    "pt": "Na abertura"
+  },
+  "0ab1ffd7434e": {
+    "en": "Faces + prison light (M4 16GB)",
+    "es": "Rostros + luz prisión (M4 16GB)",
+    "fr": "Visages + lumière prison (M4 16Go)",
+    "de": "Gesichter + Gefängnislicht (M4 16GB)",
+    "pt": "Rostos + luz prisão (M4 16GB)"
+  },
+  "5cc6cb45baed": {
+    "en": "2–3 FPS (M5 Pro 64 GB)",
+    "es": "2–3 FPS (M5 Pro 64 GB)",
+    "fr": "2–3 FPS (M5 Pro 64 Go)",
+    "de": "2–3 FPS (M5 Pro 64 GB)",
+    "pt": "2–3 FPS (M5 Pro 64 GB)"
+  },
+  "2c4d43512088": {
+    "en": "11–20m+ / 6-of-6 M3 Max",
+    "es": "11–20m+ / 6 de 6 M3 Max",
+    "fr": "11–20m+ / 6/6 M3 Max",
+    "de": "11–20m+ / 6 von 6 M3 Max",
+    "pt": "11–20m+ / 6 de 6 M3 Max"
+  },
+  "784cc4136109": {
+    "en": "Private / Unlisted",
+    "es": "Privado / No listado",
+    "fr": "Privé / Non listé",
+    "de": "Privat / Ungelistet",
+    "pt": "Privado / Não listado"
+  },
+  "0e154ea5ff65": {
+    "en": "Public fork",
+    "es": "Fork público",
+    "fr": "Fork public",
+    "de": "Öffentlicher Fork",
+    "pt": "Fork público"
+  },
+  "5698699cca15": {
+    "en": "In the world",
+    "es": "En el mundo",
+    "fr": "Dans le monde",
+    "de": "In der Welt",
+    "pt": "No mundo"
+  },
+  "205ddd3ab191": {
+    "en": "Playable · 4.8 FPS M5 Pro",
+    "es": "Jugable · 4.8 FPS M5 Pro",
+    "fr": "Jouable · 4.8 FPS M5 Pro",
+    "de": "Spielbar · 4.8 FPS M5 Pro",
+    "pt": "Jogável · 4.8 FPS M5 Pro"
+  },
+  "a43b6f125695": {
+    "en": "Private/unlisted Apple Silicon fork of VIctory-macOS documented in upstream Issues #455, #496 and #505. Independently reproduced by ottco-dev on Mac mini M5 Pro 24 GB at 4.8 FPS (207 ms/frame) on main-mac (cbf96d2) + memory PRs (#505), and its mesh row merge enabled characters and faces on M4 16 GB (#455).",
+    "es": "Fork privado/no listado de VIctory-macOS documentado en los issues #455, #496 y #505. Reproducido de forma independiente por ottco-dev en un Mac mini M5 Pro 24 GB a 4.8 FPS (207 ms/frame) sobre main-mac (cbf96d2) + PRs de memoria (#505), y su fusión mesh row habilitó personajes y rostros en M4 16 GB (#455).",
+    "fr": "Fork privé/non listé de VIctory-macOS documenté dans les issues #455, #496 et #505. Reproduit indépendamment par ottco-dev sur Mac mini M5 Pro 24 Go à 4.8 FPS (207 ms/image) sur main-mac (cbf96d2) + PRs mémoire (#505), et sa fusion mesh row a permis d'afficher personnages et visages sur M4 16 Go (#455).",
+    "de": "Privater/ungelisteter Apple-Silicon-Fork von VIctory-macOS, dokumentiert in Issues #455, #496 und #505. Unabhängig von ottco-dev auf Mac mini M5 Pro 24 GB mit 4.8 FPS (207 ms/Frame) reproduziert (main-mac cbf96d2 + Speicher-PRs #505); der Mesh-Row-Merge ermöglichte Charaktere und Gesichter auf M4 16 GB (#455).",
+    "pt": "Fork privado/não listado de VIctory-macOS documentado nas issues #455, #496 e #505. Reproduzido independentemente por ottco-dev em Mac mini M5 Pro 24 GB a 4.8 FPS (207 ms/frame) no main-mac (cbf96d2) + PRs de memória (#505), e seu merge mesh row habilitou personagens e rostos no M4 16 GB (#455)."
+  },
+  "408bb060d95a": {
+    "en": "Independently reproduced by ottco-dev on Mac mini M5 Pro 24 GB at 4.8 FPS (207 ms/frame) with main-mac (cbf96d2) + memory PRs (#505)",
+    "es": "Reproducido por ottco-dev en Mac mini M5 Pro 24 GB a 4.8 FPS (207 ms/frame) con main-mac (cbf96d2) + PRs de memoria (#505)",
+    "fr": "Reproduit par ottco-dev sur Mac mini M5 Pro 24 Go à 4.8 FPS (207 ms/image) avec main-mac (cbf96d2) + PRs mémoire (#505)",
+    "de": "Unabhängig von ottco-dev auf Mac mini M5 Pro 24 GB mit 4.8 FPS (207 ms/Frame) reproduziert (main-mac cbf96d2 + PRs #505)",
+    "pt": "Reproduzido por ottco-dev em Mac mini M5 Pro 24 GB a 4.8 FPS (207 ms/frame) com main-mac (cbf96d2) + PRs de memória (#505)"
+  },
+  "2674eac4fc05": {
+    "en": "Mesh row merge enabled full characters & faces on base M4 16 GB (#455); VICTORY_AMBIENT=1 merged upstream into VIctory-macOS main",
+    "es": "La fusión mesh row habilitó personajes y rostros completos en M4 base 16 GB (#455); VICTORY_AMBIENT=1 integrado en main de VIctory-macOS",
+    "fr": "La fusion mesh row a activé personnages & visages complets sur M4 16 Go (#455) ; VICTORY_AMBIENT=1 fusionné dans main de VIctory-macOS",
+    "de": "Mesh-Row-Merge ermöglichte volle Charaktere & Gesichter auf Basis-M4 16 GB (#455); VICTORY_AMBIENT=1 in VIctory-macOS main gemerged",
+    "pt": "Merge mesh row habilitou personagens e rostos completos no M4 base 16 GB (#455); VICTORY_AMBIENT=1 integrado ao main de VIctory-macOS"
+  },
+  "69d573406c98": {
+    "en": "Repository is private/unlisted — full source and build scripts not publicly hosted",
+    "es": "El repositorio es privado/no listado — código fuente y scripts completos no alojados públicamente",
+    "fr": "Dépôt privé/non listé — code source et scripts complets non hébergés publiquement",
+    "de": "Repository ist privat/ungelistet — vollständiger Quellcode und Build-Skripte nicht öffentlich gehostet",
+    "pt": "Repositório privado/não listado — código-fonte e scripts completos não hospedados publicamente"
+  },
+  "505e8ad0999b": {
+    "en": "Stability across longer multi-hour sessions and 32–48 GB tiers still being gathered",
+    "es": "Estabilidad en sesiones de varias horas y equipos de 32–48 GB aún recopilándose",
+    "fr": "Stabilité sur des sessions de plusieurs heures et sur 32–48 Go encore en cours de collecte",
+    "de": "Stabilität über mehrstündige Sessions und 32–48-GB-Tiers wird noch gesammelt",
+    "pt": "Estabilidade em sessões de várias horas e tiers de 32–48 GB ainda sendo coletada"
+  },
+  "f4b13e93df07": {
+    "en": "Opening",
+    "es": "Apertura",
+    "fr": "Ouverture",
+    "de": "Eröffnung",
+    "pt": "Abertura"
+  },
+  "374d340cfe43": {
+    "en": "Sunlight, shadows & faces",
+    "es": "Luz solar, sombras y rostros",
+    "fr": "Soleil, ombres & visages",
+    "de": "Sonne, Schatten & Gesichter",
+    "pt": "Luz solar, sombras e rostos"
+  },
+  "5863949629e7": {
+    "en": "4.8 FPS (207 ms M5 Pro 24 GB)",
+    "es": "4.8 FPS (207 ms M5 Pro 24 GB)",
+    "fr": "4.8 FPS (207 ms M5 Pro 24 Go)",
+    "de": "4.8 FPS (207 ms M5 Pro 24 GB)",
+    "pt": "4.8 FPS (207 ms M5 Pro 24 GB)"
+  },
+  "b39d38c87382": {
+    "en": "Reproduced (#505)",
+    "es": "Reproducido (#505)",
+    "fr": "Reproduit (#505)",
+    "de": "Reproduziert (#505)",
+    "pt": "Reproduzido (#505)"
+  },
+  "c5643f1b381d": {
+    "en": "Playable (4–6 FPS M5 Pro)",
+    "es": "Jugable (4–6 FPS M5 Pro)",
+    "fr": "Jouable (4–6 FPS M5 Pro)",
+    "de": "Spielbar (4–6 FPS M5 Pro)",
+    "pt": "Jogável (4–6 FPS M5 Pro)"
+  },
+  "f8c89c651bdc": {
+    "en": "Fast-Track Wine fork of VIctory-macOS spotted on r/macgaming (366 upvotes, 27 Nov 03:03 UTC) by 64bitMango, reporting Playable 4–6 native FPS in the world on an unbinned Apple M5 Pro with 48 GB unified RAM. Actively eliminating SSE4a extrq/insertq exceptions (75–130/frame) via PRs #42/#45/#47.",
+    "es": "Fork Fast-Track Wine de VIctory-macOS detectado en r/macgaming (366 votos, 27 nov 03:03 UTC) por 64bitMango, reportando 4–6 FPS nativos jugables en el mundo en un Apple M5 Pro completo con 48 GB de RAM unificada. Elimina activamente excepciones SSE4a extrq/insertq (75–130/frame) vía PRs #42/#45/#47.",
+    "fr": "Fork Fast-Track Wine de VIctory-macOS repéré sur r/macgaming (366 votes, 27 nov. 03:03 UTC) par 64bitMango, signalant 4–6 FPS natifs jouables dans le monde sur un Apple M5 Pro complet avec 48 Go de RAM unifiée. Élimine activement les exceptions SSE4a extrq/insertq (75–130/image) via les PR #42/#45/#47.",
+    "de": "Fast-Track-Wine-Fork von VIctory-macOS, entdeckt auf r/macgaming (366 Upvotes, 27. Nov. 03:03 UTC) von 64bitMango, mit spielbaren 4–6 nativen FPS in der Welt auf einem unbeschnittenen Apple M5 Pro mit 48 GB Unified RAM. Beseitigt aktiv SSE4a-extrq/insertq-Exceptions (75–130/Frame) per PR #42/#45/#47.",
+    "pt": "Fork Fast-Track Wine de VIctory-macOS avistado no r/macgaming (366 upvotes, 27 nov 03:03 UTC) por 64bitMango, relatando 4–6 FPS nativos jogáveis no mundo em um Apple M5 Pro completo com 48 GB de RAM unificada. Eliminando ativamente exceções SSE4a extrq/insertq (75–130/frame) via PRs #42/#45/#47."
+  },
+  "fa70fe9ed1a9": {
+    "en": "Self-reported 4–6 native FPS in-world on an unbinned Apple M5 Pro with 48 GB RAM (r/macgaming, 27 Nov)",
+    "es": "Auto-reportado 4–6 FPS nativos en el mundo en Apple M5 Pro completo con 48 GB RAM (r/macgaming, 27 nov)",
+    "fr": "Auto-déclaré 4–6 FPS natifs dans le monde sur Apple M5 Pro complet avec 48 Go RAM (r/macgaming, 27 nov.)",
+    "de": "Selbstgemeldete 4–6 native FPS in der Welt auf unbeschnittenem Apple M5 Pro mit 48 GB RAM (r/macgaming, 27. Nov.)",
+    "pt": "Autorreportado 4–6 FPS nativos no mundo em Apple M5 Pro completo com 48 GB RAM (r/macgaming, 27 nov)"
+  },
+  "06fe47d2e10c": {
+    "en": "Active SSE4a exception elimination (extrq/insertq 75–130/frame) via hot-patching PRs #42, #45 and #47",
+    "es": "Eliminación activa de excepciones SSE4a (extrq/insertq 75–130/frame) mediante hot-patching en PRs #42, #45 y #47",
+    "fr": "Élimination active des exceptions SSE4a (extrq/insertq 75–130/image) par hot-patching via PR #42, #45 et #47",
+    "de": "Aktive Eliminierung von SSE4a-Exceptions (extrq/insertq 75–130/Frame) per Hot-Patching in PR #42, #45 und #47",
+    "pt": "Eliminação ativa de exceções SSE4a (extrq/insertq 75–130/frame) via hot-patching nos PRs #42, #45 e #47"
+  },
+  "94a1a6dc6161": {
+    "en": "~380 commits behind upstream VIctory-macOS (#31); independent multi-Mac verification pending",
+    "es": "~380 commits por detrás del upstream VIctory-macOS (#31); verificación independiente en varios Mac pendiente",
+    "fr": "~380 commits derrière l'upstream VIctory-macOS (#31) ; vérification indépendante sur plusieurs Mac en attente",
+    "de": "~380 Commits hinter Upstream VIctory-macOS (#31); unabhängige Multi-Mac-Verifikation ausstehend",
+    "pt": "~380 commits atrás do upstream VIctory-macOS (#31); verificação independente em vários Macs pendente"
+  },
+  "450a53c0c59b": {
+    "en": "Still relies on Wine + Rosetta + D3DMetal stack rather than direct Native Metal",
+    "es": "Aún depende de Wine + Rosetta + D3DMetal en lugar de Metal nativo directo",
+    "fr": "Repose encore sur la pile Wine + Rosetta + D3DMetal plutôt que sur Metal natif direct",
+    "de": "Basiert noch auf Wine + Rosetta + D3DMetal statt direktem Native Metal",
+    "pt": "Ainda depende da pilha Wine + Rosetta + D3DMetal em vez de Native Metal direto"
+  },
+  "5ad1493e8c5c": {
+    "en": "In-world Wine build",
+    "es": "Build Wine en mundo",
+    "fr": "Build Wine en monde",
+    "de": "In-World-Wine-Build",
+    "pt": "Build Wine no mundo"
+  },
+  "5769f538fe26": {
+    "en": "4–6 FPS (M5 Pro 48 GB)",
+    "es": "4–6 FPS (M5 Pro 48 GB)",
+    "fr": "4–6 FPS (M5 Pro 48 Go)",
+    "de": "4–6 FPS (M5 Pro 48 GB)",
+    "pt": "4–6 FPS (M5 Pro 48 GB)"
+  },
+  "bcd40369545b": {
+    "en": "SSE4a hot-patching",
+    "es": "Hot-patching SSE4a",
+    "fr": "Hot-patching SSE4a",
+    "de": "SSE4a-Hot-Patching",
+    "pt": "Hot-patching SSE4a"
+  },
+  "264dd9256983": {
+    "en": "Playable (~4 FPS M5 Pro)",
+    "es": "Jugable (~4 FPS M5 Pro)",
+    "fr": "Jouable (~4 FPS M5 Pro)",
+    "de": "Spielbar (~4 FPS M5 Pro)",
+    "pt": "Jogável (~4 FPS M5 Pro)"
+  },
+  "b66724689568": {
+    "en": "Fast-Track wrapper on XCL / VIctory + CrossOver + D3DMetal 4.0b3. Merged PR #11 ('./build.sh --perf') jumps from ~1 FPS to ~4 native FPS in the Series S world on a 24 GB M5 Pro, alongside merged PR #6 (lit 3D world on an 18 GB M3 Pro & 170 MB -> 1.3 MB loading copies) and new PR #14 (128 GB M5 Max measurements + black-opening finding).",
+    "es": "Wrapper Fast-Track sobre XCL / VIctory + CrossOver + D3DMetal 4.0b3. El PR #11 fusionado ('./build.sh --perf') salta de ~1 FPS a ~4 FPS nativos en el mundo Series S en un M5 Pro 24 GB, junto al PR #6 (mundo 3D iluminado en M3 Pro 18 GB y copias de carga 170 MB -> 1.3 MB) y el nuevo PR #14 (mediciones en M5 Max 128 GB + hallazgo de apertura en negro).",
+    "fr": "Wrapper Fast-Track sur XCL / VIctory + CrossOver + D3DMetal 4.0b3. La PR #11 fusionnée ('./build.sh --perf') passe de ~1 FPS à ~4 FPS natifs en monde Series S sur M5 Pro 24 Go, avec la PR #6 (monde 3D éclairé sur M3 Pro 18 Go et copies réduites de 170 Mo à 1,3 Mo) et la PR #14 (mesures M5 Max 128 Go + écran noir au lancement).",
+    "de": "Fast-Track-Wrapper auf XCL / VIctory + CrossOver + D3DMetal 4.0b3. Gemergter PR #11 ('./build.sh --perf') springt von ~1 FPS auf ~4 native FPS in der Series-S-Welt auf 24 GB M5 Pro, zusammen mit PR #6 (beleuchtete 3D-Welt auf 18 GB M3 Pro & 170 MB -> 1.3 MB Ladekopien) und PR #14 (128 GB M5 Max Messungen + schwarze Eröffnung).",
+    "pt": "Wrapper Fast-Track sobre XCL / VIctory + CrossOver + D3DMetal 4.0b3. O PR #11 integrado ('./build.sh --perf') salta de ~1 FPS para ~4 FPS nativos no mundo Series S em M5 Pro 24 GB, junto ao PR #6 (mundo 3D iluminado em M3 Pro 18 GB e cópias de 170 MB -> 1.3 MB) e novo PR #14 (medições no M5 Max 128 GB + abertura preta)."
+  },
+  "fd000f4f7569": {
+    "en": "PR #11 merged (2f2985f): './build.sh --perf' performance recipe reaches ~4 native FPS in the Series S world on a 24 GB M5 Pro",
+    "es": "PR #11 fusionado (2f2985f): la receta './build.sh --perf' alcanza ~4 FPS nativos en el mundo Series S en M5 Pro 24 GB",
+    "fr": "PR #11 fusionnée (2f2985f) : './build.sh --perf' atteint ~4 FPS natifs en monde Series S sur M5 Pro 24 Go",
+    "de": "PR #11 gemerged (2f2985f): './build.sh --perf' erreicht ~4 native FPS in der Series-S-Welt auf 24 GB M5 Pro",
+    "pt": "PR #11 integrado (2f2985f): receita './build.sh --perf' alcança ~4 FPS nativos no mundo Series S em M5 Pro 24 GB"
+  },
+  "e07269901ba9": {
+    "en": "PR #6 merged (6cf2960): lit 3D world validated on an 18 GB M3 Pro with written-page copies (170 MB -> 1.3 MB)",
+    "es": "PR #6 fusionado (6cf2960): mundo 3D iluminado validado en M3 Pro 18 GB con copias de páginas escritas (170 MB -> 1.3 MB)",
+    "fr": "PR #6 fusionnée (6cf2960) : monde 3D éclairé validé sur M3 Pro 18 Go avec copies réduites (170 Mo -> 1,3 Mo)",
+    "de": "PR #6 gemerged (6cf2960): beleuchtete 3D-Welt auf 18 GB M3 Pro validiert (Kopien 170 MB -> 1.3 MB)",
+    "pt": "PR #6 integrado (6cf2960): mundo 3D iluminado validado em M3 Pro 18 GB com cópias reduzidas (170 MB -> 1.3 MB)"
+  },
+  "c93b2ca4b5cf": {
+    "en": "PR #14 opened with 128 GB M5 Max measurements; prologue tutorial & controller trace documented (40ebbaf)",
+    "es": "PR #14 abierto con mediciones en M5 Max 128 GB; tutorial del prólogo y traza de mando documentados (40ebbaf)",
+    "fr": "PR #14 ouverte avec mesures sur M5 Max 128 Go ; tutoriel du prologue et trace manette documentés (40ebbaf)",
+    "de": "PR #14 mit 128-GB-M5-Max-Messungen geöffnet; Prolog-Tutorial & Controller-Trace dokumentiert (40ebbaf)",
+    "pt": "PR #14 aberto com medições em M5 Max 128 GB; tutorial do prólogo e trace de controle documentados (40ebbaf)"
+  },
+  "33e5b3631893": {
+    "en": "PR #14 reports black-opening finding on 128 GB M5 Max; synthetic test title passes 44/50 on M4 Pro 24 GB (#10) & M5 Max (#12)",
+    "es": "PR #14 reporta apertura en negro en M5 Max 128 GB; test sintético aprueba 44/50 en M4 Pro 24 GB (#10) y M5 Max (#12)",
+    "fr": "PR #14 signale une ouverture noire sur M5 Max 128 Go ; test synthétique à 44/50 sur M4 Pro 24 Go (#10) & M5 Max (#12)",
+    "de": "PR #14 meldet schwarze Eröffnung auf 128 GB M5 Max; synthetischer Test 44/50 auf M4 Pro 24 GB (#10) & M5 Max (#12)",
+    "pt": "PR #14 relata abertura preta em M5 Max 128 GB; teste sintético passa 44/50 em M4 Pro 24 GB (#10) e M5 Max (#12)"
+  },
+  "76657fa56cab": {
+    "en": "Scaled Retina displays under plain Wine prefix clip viewport edges (docs PR #13 open)",
+    "es": "Pantallas Retina escaladas bajo prefijo Wine estándar recortan bordes del viewport (PR docs #13 abierto)",
+    "fr": "Les écrans Retina mis à l'échelle sous Wine standard rognent les bords du viewport (PR docs #13 ouverte)",
+    "de": "Skalierte Retina-Displays unter normalem Wine-Prefix beschneiden Viewport-Ränder (Doku-PR #13 offen)",
+    "pt": "Telas Retina escalonadas sob prefixo Wine padrão cortam bordas da viewport (PR docs #13 aberto)"
+  },
+  "33c5f73b6354": {
+    "en": "D3DMetal 3.0 still unsupported / hangs Check #35 (#5; requires D3DMetal 4.0b3)",
+    "es": "D3DMetal 3.0 sigue sin soporte / cuelga Check #35 (#5; requiere D3DMetal 4.0b3)",
+    "fr": "D3DMetal 3.0 toujours non pris en charge / bloque Check #35 (#5 ; requiert D3DMetal 4.0b3)",
+    "de": "D3DMetal 3.0 weiter nicht unterstützt / hängt bei Check #35 (#5; erfordert D3DMetal 4.0b3)",
+    "pt": "D3DMetal 3.0 ainda sem suporte / trava no Check #35 (#5; requer D3DMetal 4.0b3)"
+  },
+  "25e0189ba63c": {
+    "en": "Prologue tutorial",
+    "es": "Tutorial del prólogo",
+    "fr": "Tutoriel prologue",
+    "de": "Prolog-Tutorial",
+    "pt": "Tutorial do prólogo"
+  },
+  "a783e006ee23": {
+    "en": "Lit 3D world (M3 Pro 18 GB)",
+    "es": "Mundo 3D iluminado (M3 Pro 18 GB)",
+    "fr": "Monde 3D éclairé (M3 Pro 18 Go)",
+    "de": "Beleuchtete 3D-Welt (M3 Pro 18 GB)",
+    "pt": "Mundo 3D iluminado (M3 Pro 18 GB)"
+  },
+  "92881638186a": {
+    "en": "~4 FPS (M5 Pro 24 GB --perf)",
+    "es": "~4 FPS (M5 Pro 24 GB --perf)",
+    "fr": "~4 FPS (M5 Pro 24 Go --perf)",
+    "de": "~4 FPS (M5 Pro 24 GB --perf)",
+    "pt": "~4 FPS (M5 Pro 24 GB --perf)"
+  },
+  "ed825a9e0781": {
+    "en": "44/50 synth · PR #14",
+    "es": "44/50 sint. · PR #14",
+    "fr": "44/50 synth. · PR #14",
+    "de": "44/50 Synth. · PR #14",
+    "pt": "44/50 sint. · PR #14"
+  },
+  "8ff9e68d8681": {
+    "en": "In the world (Apple M5)",
+    "es": "En el mundo (Apple M5)",
+    "fr": "Dans le monde (Apple M5)",
+    "de": "In der Welt (Apple M5)",
+    "pt": "No mundo (Apple M5)"
+  },
+  "80a94882c50b": {
+    "en": "Private/local fork of VIctory-macOS tested on base Apple M5 (Series S profile, CrossOver 26.3 + D3DMetal 4.0b3), documenting stand-in lighting, 20 verified gated wave64 lockstep shaders and memory pool-exhaustion diagnostics (#496).",
+    "es": "Fork privado/local de VIctory-macOS probado en Apple M5 base (perfil Series S, CrossOver 26.3 + D3DMetal 4.0b3), documentando iluminación provisional, 20 shaders wave64 en lockstep verificados y diagnósticos de agotamiento de pools de memoria (#496).",
+    "fr": "Fork privé/local de VIctory-macOS testé sur Apple M5 de base (profil Series S, CrossOver 26.3 + D3DMetal 4.0b3), documentant un éclairage provisoire, 20 shaders wave64 lockstep vérifiés et des diagnostics d'épuisement mémoire (#496).",
+    "de": "Privater/lokaler Fork von VIctory-macOS, getestet auf Basis-Apple M5 (Series-S-Profil, CrossOver 26.3 + D3DMetal 4.0b3), mit provisorischer Beleuchtung, 20 verifizierten Wave64-Lockstep-Shadern und Pool-Erschöpfungsdiagnosen (#496).",
+    "pt": "Fork privado/local de VIctory-macOS testado em Apple M5 base (perfil Series S, CrossOver 26.3 + D3DMetal 4.0b3), documentando iluminação provisória, 20 shaders wave64 lockstep verificados e diagnósticos de esgotamento de pools de memória (#496)."
+  },
+  "76a9d1355d84": {
+    "en": "Renders the 3D world on base Apple M5 (Series S profile) with stand-in lighting (#496)",
+    "es": "Renderiza el mundo 3D en Apple M5 base (perfil Series S) con iluminación provisional (#496)",
+    "fr": "Rend le monde 3D sur Apple M5 de base (profil Series S) avec éclairage provisoire (#496)",
+    "de": "Rendert die 3D-Welt auf Basis-Apple M5 (Series-S-Profil) mit provisorischer Beleuchtung (#496)",
+    "pt": "Renderiza o mundo 3D no Apple M5 base (perfil Series S) com iluminação provisória (#496)"
+  },
+  "efb75ecc7487": {
+    "en": "Verified 20 gated wave64 lockstep compute shaders and published memory refresh/pool diagnostics",
+    "es": "Verificó 20 shaders compute wave64 en lockstep y publicó diagnósticos de refresco y pools de memoria",
+    "fr": "A vérifié 20 shaders compute wave64 lockstep et publié des diagnostics de rafraîchissement/pools mémoire",
+    "de": "Verifizierte 20 Wave64-Lockstep-Compute-Shader und veröffentlichte Speicher-Refresh-/Pool-Diagnosen",
+    "pt": "Verificou 20 shaders compute wave64 lockstep e publicou diagnósticos de refresh e pools de memória"
+  },
+  "7fe030a360a8": {
+    "en": "Private local fork — no public repo URL",
+    "es": "Fork local privado — sin URL pública de repositorio",
+    "fr": "Fork local privé — aucune URL de dépôt public",
+    "de": "Privater lokaler Fork — keine öffentliche Repo-URL",
+    "pt": "Fork local privado — sem URL pública de repositório"
+  },
+  "b9027bf62016": {
+    "en": "No player-controlled gameplay FPS benchmark published yet",
+    "es": "Sin benchmark de FPS con control jugable publicado aún",
+    "fr": "Aucun benchmark FPS avec contrôle joueur publié pour l'instant",
+    "de": "Noch kein FPS-Benchmark mit Spielersteuerung veröffentlicht",
+    "pt": "Nenhum benchmark de FPS com controle jogável publicado ainda"
+  },
+  "c7e288d7925f": {
+    "en": "World entry",
+    "es": "Entrada al mundo",
+    "fr": "Entrée en monde",
+    "de": "Welteintritt",
+    "pt": "Entrada no mundo"
+  },
+  "5c2f271a5433": {
+    "en": "Stand-in lit world",
+    "es": "Mundo luz provisional",
+    "fr": "Monde lumière prov.",
+    "de": "Provisorische Welt",
+    "pt": "Mundo luz provisória"
+  },
+  "ef1bce49c755": {
+    "en": "Base M5 Series S",
+    "es": "M5 base Series S",
+    "fr": "M5 base Series S",
+    "de": "Basis-M5 Series S",
+    "pt": "M5 base Series S"
+  },
+  "71b9a5005653": {
+    "en": "Pool exhaustion analysis",
+    "es": "Análisis pools memoria",
+    "fr": "Analyse épuisement pool",
+    "de": "Pool-Analyse",
+    "pt": "Análise pools memória"
+  },
+  "b380eed1b0da": {
+    "en": "Menus / Loading",
+    "es": "Menús / Carga",
+    "fr": "Menus / Chargement",
+    "de": "Menüs / Laden",
+    "pt": "Menus / Carregamento"
+  },
+  "3a5fb4726350": {
+    "en": "Consolidates 22 macOS compatibility patches for XCL under Rosetta 2 + CrossOver + D3DMetal. Telemetry claims Stage 6 progress on M5 Pro.",
+    "es": "Consolida 22 parches de compatibilidad macOS para XCL bajo Rosetta 2 + CrossOver + D3DMetal. La telemetría afirma avance hasta Stage 6 en M5 Pro.",
+    "fr": "Consolide 22 correctifs de compatibilité macOS pour XCL sous Rosetta 2 + CrossOver + D3DMetal. La télémétrie annonce une progression Stage 6 sur M5 Pro.",
+    "de": "Bündelt 22 macOS-Kompatibilitätspatches für XCL unter Rosetta 2 + CrossOver + D3DMetal. Telemetrie meldet Stage-6-Fortschritt auf M5 Pro.",
+    "pt": "Consolida 22 patches de compatibilidade macOS para XCL sob Rosetta 2 + CrossOver + D3DMetal. Telemetria alega avanço até Stage 6 no M5 Pro."
+  },
+  "d97671300979": {
+    "en": "Consolidates 22 community Mac subsystem checks on top of upstream XCL",
+    "es": "Consolida 22 comprobaciones de subsistemas Mac de la comunidad sobre XCL upstream",
+    "fr": "Consolide 22 vérifications de sous-systèmes Mac communautaires sur XCL upstream",
+    "de": "Bündelt 22 Community-Mac-Subsystem-Checks auf Upstream-XCL",
+    "pt": "Consolida 22 verificações de subsistemas Mac da comunidade sobre XCL upstream"
+  },
+  "89caf262ee92": {
+    "en": "Telemetry logs report Stage 6 loading progression on Apple M5 Pro",
+    "es": "Los registros de telemetría reportan progresión de carga Stage 6 en Apple M5 Pro",
+    "fr": "Les journaux de télémétrie rapportent une progression de chargement Stage 6 sur Apple M5 Pro",
+    "de": "Telemetrie-Logs melden Stage-6-Ladefortschritt auf Apple M5 Pro",
+    "pt": "Logs de telemetria relatam progressão de carregamento Stage 6 no Apple M5 Pro"
+  },
+  "50dd6f590acc": {
+    "en": "No publicly verified 3D world rendering results yet",
+    "es": "Sin resultados verificados públicamente de renderizado del mundo 3D aún",
+    "fr": "Aucun résultat publiquement vérifié de rendu du monde 3D pour l'instant",
+    "de": "Noch keine öffentlich verifizierten 3D-Welt-Render-Ergebnisse",
+    "pt": "Ainda sem resultados verificados publicamente de renderização do mundo 3D"
+  },
+  "29a310101a5f": {
+    "en": "Low recent commit velocity compared to VIctory-macOS and ScarlettMac",
+    "es": "Baja velocidad de commits recientes frente a VIctory-macOS y ScarlettMac",
+    "fr": "Faible vélocité de commits récents face à VIctory-macOS et ScarlettMac",
+    "de": "Geringe aktuelle Commit-Geschwindigkeit im Vergleich zu VIctory-macOS und ScarlettMac",
+    "pt": "Baixa velocidade de commits recentes em comparação com VIctory-macOS e ScarlettMac"
+  },
+  "c67c95a9a11b": {
+    "en": "Stage 6 telemetry",
+    "es": "Telemetría Stage 6",
+    "fr": "Télémétrie Stage 6",
+    "de": "Stage-6-Telemetrie",
+    "pt": "Telemetria Stage 6"
+  },
+  "cc6a7fe89068": {
+    "en": "Unverified 3D",
+    "es": "3D sin verificar",
+    "fr": "3D non vérifié",
+    "de": "3D unbestätigt",
+    "pt": "3D não verificado"
+  },
+  "385b223b0aa0": {
+    "en": "Unmeasured",
+    "es": "Sin medir",
+    "fr": "Non mesuré",
+    "de": "Ungemessen",
+    "pt": "Não medido"
+  },
+  "c7abfa484299": {
+    "en": "Early",
+    "es": "Temprano",
+    "fr": "Précoce",
+    "de": "Früh",
+    "pt": "Inicial"
+  },
+  "70c0e501e54d": {
+    "en": "First frame",
+    "es": "Primer frame",
+    "fr": "Première image",
+    "de": "Erstes Bild",
+    "pt": "Primeiro frame"
+  },
+  "932d17f838da": {
+    "en": "XCL derivative for Apple Silicon using CrossOver + Rosetta 2 + D3DMetal. Reached logo, account selector and legal screen on M5 Max 64 GB with 2,689 compute pipelines prepared.",
+    "es": "Derivado de XCL para Apple Silicon con CrossOver + Rosetta 2 + D3DMetal. Alcanzó el logo, selector de cuenta y pantalla legal en M5 Max 64 GB con 2.689 pipelines compute preparados.",
+    "fr": "Dérivé de XCL pour Apple Silicon via CrossOver + Rosetta 2 + D3DMetal. A atteint le logo, le sélecteur de compte et l'écran légal sur M5 Max 64 Go avec 2 689 pipelines compute préparés.",
+    "de": "XCL-Derivat für Apple Silicon mit CrossOver + Rosetta 2 + D3DMetal. Erreichte Logo, Kontoauswahl und Rechtshinweis auf M5 Max 64 GB mit 2.689 vorbereiteten Compute-Pipelines.",
+    "pt": "Derivado do XCL para Apple Silicon usando CrossOver + Rosetta 2 + D3DMetal. Alcançou logo, seletor de conta e tela legal no M5 Max 64 GB com 2.689 pipelines compute preparados."
+  },
+  "66a0cf1089ac": {
+    "en": "Renders boot logo, account selector and legal/T&C screen on M5 Max 64 GB",
+    "es": "Renderiza logo de arranque, selector de cuenta y pantalla legal en M5 Max 64 GB",
+    "fr": "Rend le logo de démarrage, le sélecteur de compte et l'écran légal sur M5 Max 64 Go",
+    "de": "Rendert Boot-Logo, Kontoauswahl und T&C-Bildschirm auf M5 Max 64 GB",
+    "pt": "Renderiza logo de inicialização, seletor de conta e tela legal no M5 Max 64 GB"
+  },
+  "129fcdd118e4": {
+    "en": "Prepares 2,689 compute pipelines through D3DMetal",
+    "es": "Prepara 2.689 pipelines de cómputo a través de D3DMetal",
+    "fr": "Prépare 2 689 pipelines compute via D3DMetal",
+    "de": "Bereitet 2.689 Compute-Pipelines über D3DMetal vor",
+    "pt": "Prepara 2.689 pipelines de computação via D3DMetal"
+  },
+  "2a135431e1cc": {
+    "en": "Stalls/crashes on loading screen before interactive main menu; public branch omits private BCPack work",
+    "es": "Se congela/cierra en pantalla de carga antes del menú principal; la rama pública omite trabajo privado de BCPack",
+    "fr": "Se fige/plante sur l'écran de chargement avant le menu principal ; la branche publique omet le travail BCPack privé",
+    "de": "Hängt/stürzt im Ladebildschirm vor dem Hauptmenü ab; öffentlicher Branch lässt private BCPack-Arbeit aus",
+    "pt": "Trava/fecha na tela de carregamento antes do menu principal; branch público omite trabalho privado de BCPack"
+  },
+  "fe0db2f15d29": {
+    "en": "Inactive for >44 hours while VIctory-macOS and Native-Victory surged ahead",
+    "es": "Inactivo durante más de 44 horas mientras VIctory-macOS y Native-Victory avanzaron rápido",
+    "fr": "Inactif depuis >44 heures pendant que VIctory-macOS et Native-Victory prenaient de l'avance",
+    "de": "Seit >44 Stunden inaktiv, während VIctory-macOS und Native-Victory davonzogen",
+    "pt": "Inativo há >44 horas enquanto VIctory-macOS e Native-Victory avançaram rápido"
+  },
+  "491a20b9b7b4": {
+    "en": "Legal / loading",
+    "es": "Legal / carga",
+    "fr": "Légal / chargement",
+    "de": "Legal / Laden",
+    "pt": "Legal / carga"
+  },
+  "a7423cd8c514": {
+    "en": "2D menus & logos",
+    "es": "Menús 2D y logos",
+    "fr": "Menus 2D & logos",
+    "de": "2D-Menüs & Logos",
+    "pt": "Menus 2D e logos"
+  },
+  "e2f79e5b6033": {
+    "en": "N/A",
+    "es": "N/D",
+    "fr": "N/D",
+    "de": "k. A.",
+    "pt": "N/D"
+  },
+  "5f556c7e4079": {
+    "en": "Stalls on load",
+    "es": "Se detiene al cargar",
+    "fr": "Bloque au chargement",
+    "de": "Hängt beim Laden",
+    "pt": "Trava ao carregar"
+  },
+  "7c9261c87996": {
+    "en": "Playable · Public",
+    "es": "Jugable · Público",
+    "fr": "Jouable · Public",
+    "de": "Spielbar · Öffentlich",
+    "pt": "Jogável · Público"
+  },
+  "2f5837920fd9": {
+    "en": "Belobug's VIctory fork runs on AMD Radeon and is now very playable: about 22 fps on average with no crashes, using about 30 GB of RAM and 12 GB of video memory. Its lit open world plays through missions, with story progress rated 80%, level with CGBJ, and its picture is rated just below DexNom's. Its README hasn't caught up yet: it still reports 5-7 fps.",
+    "es": "El fork de VIctory de Belobug funciona en AMD Radeon y ya es muy jugable: ~22 FPS de media sin cierres, usando ~30 GB de RAM y 12 GB de VRAM. Su mundo abierto iluminado permite completar misiones, con un 80% de progreso de historia (empatado con CGBJ) y calidad visual justo por debajo de DexNom. Su README aún reporta 5-7 FPS.",
+    "fr": "Le fork VIctory de Belobug tourne sur AMD Radeon et est très jouable : ~22 FPS en moyenne sans plantage, avec ~30 Go de RAM et 12 Go de VRAM. Son monde ouvert éclairé permet de jouer les missions (80 % de l'histoire, au niveau de CGBJ) avec un rendu juste sous DexNom. Son README indique encore 5-7 FPS.",
+    "de": "Belobugs VIctory-Fork läuft auf AMD Radeon sehr flüssig spielbar: ca. 22 FPS im Schnitt ohne Abstürze bei ~30 GB RAM und 12 GB VRAM. Die beleuchtete offene Welt spielt Missionen durch (80 % Story, gleichauf mit CGBJ), Bildqualität knapp unter DexNom. Das README nennt veraltet noch 5–7 FPS.",
+    "pt": "O fork VIctory de Belobug roda em AMD Radeon e já é bem jogável: ~22 FPS em média sem travamentos, usando ~30 GB de RAM e 12 GB de VRAM. Seu mundo aberto iluminado avança pelas missões, com 80% da história (igual ao CGBJ) e imagem logo abaixo de DexNom. O README ainda cita 5-7 FPS."
+  },
+  "bf51f3d08f77": {
+    "en": "GitHub Public",
+    "es": "GitHub Público",
+    "fr": "GitHub Public",
+    "de": "GitHub Öffentlich",
+    "pt": "GitHub Público"
+  },
+  "5d0541980f87": {
+    "en": "Playable · Private",
+    "es": "Jugable · Privado",
+    "fr": "Jouable · Privé",
+    "de": "Spielbar · Privat",
+    "pt": "Jogável · Privado"
+  },
+  "fee36412db17": {
+    "en": "Private VIctory/XCL build, PortWatch-verified. Owner rates story progress at 80%, rendering 0.7 and stability 0.85. It averages 25 fps with 8 GB system RAM and 16 GB VRAM. Its code was public briefly and is offline now.",
+    "es": "Build privada basada en VIctory/XCL verificada por PortWatch. Su autor valora la historia en 80%, renderizado 0.7 y estabilidad 0.85. Promedia 25 FPS con 8 GB de RAM de sistema y 16 GB de VRAM. Su código fue público brevemente y ahora está offline.",
+    "fr": "Build privée VIctory/XCL vérifiée par PortWatch. L'auteur évalue l'histoire à 80 %, le rendu à 0.7 et la stabilité à 0.85. Moyenne de 25 FPS avec 8 Go de RAM système et 16 Go de VRAM. Son code a été brièvement public avant d'être retiré.",
+    "de": "Privater VIctory/XCL-Build, von PortWatch verifiziert. Autor bewertet Story mit 80 %, Rendering 0.7 und Stabilität 0.85. Durchschnittlich 25 FPS bei 8 GB System-RAM und 16 GB VRAM. Der Code war kurzzeitig öffentlich und ist nun offline.",
+    "pt": "Build privada VIctory/XCL verificada pelo PortWatch. O autor avalia história em 80%, renderização 0.7 e estabilidade 0.85. Média de 25 FPS com 8 GB de RAM de sistema e 16 GB de VRAM. Seu código ficou público brevemente e agora está offline."
+  },
+  "7944b6b9fe0c": {
+    "en": "No public code / GitHub 404",
+    "es": "Sin código público / GitHub 404",
+    "fr": "Code non public / GitHub 404",
+    "de": "Kein öffentl. Code / GitHub 404",
+    "pt": "Sem código público / GitHub 404"
+  },
+  "2b71f33f3000": {
+    "en": "A private build shown on NotNozy's \"GTA6 Modding Stream\" on Rumble. It looks about the same as AvatarManz's build; the owner rates its story progress at 80%. It runs on an AMD card. Code not public, and what it builds on isn't known.",
+    "es": "Build privada emitida en el directo \"GTA6 Modding Stream\" de NotNozy en Rumble. Luce similar a la de AvatarManz; su autor valora el avance de historia en 80%. Corre en GPU AMD. Código privado y base desconocida.",
+    "fr": "Build privée diffusée sur le stream Rumble « GTA6 Modding Stream » de NotNozy. Rendu proche de celui d'AvatarManz ; l'auteur estime l'histoire à 80 %. Tourne sur carte AMD. Code non public et base inconnue.",
+    "de": "Privater Build aus NotNozys Rumble-Stream „GTA6 Modding Stream“. Optisch ähnlich wie AvatarManz; Autor bewertet Story mit 80 %. Läuft auf einer AMD-GPU. Code nicht öffentlich, Basis unbekannt.",
+    "pt": "Build privada exibida na live \"GTA6 Modding Stream\" de NotNozy no Rumble. Visual parecido com o de AvatarManz; o autor avalia a história em 80%. Roda em placa AMD. Código não público e base desconhecida."
+  },
+  "433b942aa4a2": {
+    "en": "No public code · Rumble",
+    "es": "Sin código público · Rumble",
+    "fr": "Code non public · Rumble",
+    "de": "Kein öffentl. Code · Rumble",
+    "pt": "Sem código público · Rumble"
+  },
+  "4a493146760f": {
+    "en": "A build shown on darkworldhm's Rumble stream on 25 Nov, running GTA VI's free roam at about 12-15 fps, swinging between 5 and 24: the highest frame rate on our board. The owner rates its story progress at 80%, and it hasn't crashed so far. The picture looks alright, with some texture or ray-tracing glitches. Reportedly on an NVIDIA RTX 50-series card. It's built on VIctory, but which fork isn't known. Code not public.",
+    "es": "Build mostrada en el stream de darkworldhm en Rumble el 25 nov, corriendo modo libre a ~12-15 FPS (oscilando entre 5 y 24). El autor valora el progreso de historia en 80% sin cierres hasta ahora, con fallos menores de texturas o ray tracing. Según reportes en NVIDIA RTX serie 50. Basado en VIctory; código privado.",
+    "fr": "Build présentée sur le stream Rumble de darkworldhm le 25 nov., en monde ouvert à ~12-15 FPS (oscillant entre 5 et 24). Histoire évaluée à 80 % sans plantage, avec quelques artefacts de textures ou ray tracing. Sur NVIDIA RTX série 50 selon l'auteur. Basée sur VIctory ; code privé.",
+    "de": "Build aus darkworldhms Rumble-Stream vom 25. Nov.: Free-Roam mit ~12–15 FPS (Schwankung 5–24 FPS). Autor bewertet Story mit 80 %, bisher absturzfrei, mit leichten Textur- oder Raytracing-Glitches. Angeblich auf NVIDIA RTX 50-Serie. Basiert auf VIctory, Code nicht öffentlich.",
+    "pt": "Build mostrada na live de darkworldhm no Rumble em 25 nov, rodando modo livre a ~12-15 FPS (variando de 5 a 24). O autor avalia história em 80% sem travamentos até agora, com pequenos glitches de textura ou ray tracing. Relatada em NVIDIA RTX série 50. Baseada em VIctory; código privado."
+  },
+  "4b0a6f7389c0": {
+    "en": "0.21 FPS cutscene (2,918/2,920 shaders)",
+    "es": "Cinemática a 0.21 FPS (2.918/2.920 shaders)",
+    "fr": "Cinématique à 0.21 FPS (2 918/2 920 shaders)",
+    "de": "0.21 FPS Cutscene (2.918/2.920 Shader)",
+    "pt": "Cutscene a 0.21 FPS (2.918/2.920 shaders)"
+  },
+  "685167d85bc2": {
+    "en": "Reported via @malexc_ai (26 Nov): private PS5 build rendering a cutscene at 0.21 FPS with 2,918 of 2,920 shaders compiled. Kept offline over takedown concerns until 5+ FPS; proves the Nov 26 PS5 dump renders far beyond KytyPS5's splash screen. No Apple Silicon build yet.",
+    "es": "Reportado vía @malexc_ai (26 nov): build privada de PS5 renderizando una cinemática a 0.21 FPS con 2.918 de 2.920 shaders compilados. Mantenida offline por precaución DMCA hasta alcanzar 5+ FPS; demuestra que el dump de PS5 renderiza mucho más allá del logo de KytyPS5. Sin build en Apple Silicon aún.",
+    "fr": "Signalé via @malexc_ai (26 nov.) : build PS5 privée rendant une cinématique à 0.21 FPS avec 2 918 shaders sur 2 920 compilés. Gardée hors ligne par prudence DMCA jusqu'à 5+ FPS ; prouve que le dump PS5 va bien au-delà de l'écran splash de KytyPS5. Pas encore de build Apple Silicon.",
+    "de": "Über @malexc_ai (26. Nov.) gemeldet: privater PS5-Build rendert eine Cutscene mit 0.21 FPS bei 2.918 von 2.920 kompilierten Shadern. Aus DMCA-Gründen bis 5+ FPS offline gehalten; beweist, dass der PS5-Dump weit über den KytyPS5-Splashscreen hinaus rendert. Noch kein Apple-Silicon-Build.",
+    "pt": "Relatado via @malexc_ai (26 nov): build privada de PS5 renderizando uma cutscene a 0.21 FPS com 2.918 de 2.920 shaders compilados. Mantida offline por cautela com DMCA até 5+ FPS; prova que o dump de PS5 renderiza muito além da tela inicial do KytyPS5. Sem build Apple Silicon ainda."
+  },
+  "e61cab25577f": {
+    "en": "PS5 Dump · Private PC",
+    "es": "Dump PS5 · PC Privado",
+    "fr": "Dump PS5 · PC Privé",
+    "de": "PS5-Dump · Privater PC",
+    "pt": "Dump PS5 · PC Privado"
+  },
+  "3486e025cead": {
+    "en": "PS5 Dump · Offline PC build (targeting 5+ FPS before release)",
+    "es": "Dump PS5 · Build PC offline (meta 5+ FPS antes de publicar)",
+    "fr": "Dump PS5 · Build PC hors ligne (cible 5+ FPS avant sortie)",
+    "de": "PS5-Dump · Offline-PC-Build (Ziel 5+ FPS vor Release)",
+    "pt": "Dump PS5 · Build PC offline (meta 5+ FPS antes de publicar)"
+  },
+  "417525d6c839": {
+    "en": "Boots to menu (PC Win x64 · Mac unverified)",
+    "es": "Arranca hasta menú (PC Win x64 · Mac sin verificar)",
+    "fr": "Démarre au menu (PC Win x64 · Mac non vérifié)",
+    "de": "Bootet ins Menü (PC Win x64 · Mac unbestätigt)",
+    "pt": "Inicia até o menu (PC Win x64 · Mac não verificado)"
+  },
+  "d398bb6d3250": {
+    "en": "Nov 26 PS5 dump PPSA38500 (v13): r/FitGirlRepack reports (100↑) now reach the menu before crashing on PC Win x64, and Frozzy built an Xbox-to-Kyty save converter (@malexc_ai). Early Linux AnyPS5 progress (384↑) also surfaced, while Apple Silicon MoltenVK testing remains uncorroborated.",
+    "es": "Dump PS5 del 26 nov PPSA38500 (v13): reportes en r/FitGirlRepack (100↑) ya llegan al menú antes de cerrarse en PC Win x64, y Frozzy creó un conversor de partidas Xbox a Kyty (@malexc_ai). También surgió avance inicial en Linux AnyPS5 (384↑), mientras las pruebas en Apple Silicon MoltenVK siguen sin corroborar.",
+    "fr": "Dump PS5 PPSA38500 (v13) du 26 nov. : des retours r/FitGirlRepack (100↑) atteignent désormais le menu avant de planter sous Win x64, et Frozzy a créé un convertisseur de sauvegardes Xbox vers Kyty (@malexc_ai). Premiers progrès AnyPS5 sous Linux (384↑) également, sans test Apple Silicon MoltenVK corroboré.",
+    "de": "PS5-Dump vom 26. Nov. PPSA38500 (v13): Berichte auf r/FitGirlRepack (100↑) erreichen auf PC Win x64 nun das Menü vor dem Absturz; Frozzy baute einen Xbox-zu-Kyty-Savegame-Konverter (@malexc_ai). Frühe Linux-AnyPS5-Fortschritte (384↑) ebenfalls gemeldet, während Apple-Silicon-MoltenVK-Tests unbestätigt bleiben.",
+    "pt": "Dump PS5 de 26 nov PPSA38500 (v13): relatos no r/FitGirlRepack (100↑) agora chegam ao menu antes de fechar no PC Win x64, e Frozzy criou um conversor de saves Xbox para Kyty (@malexc_ai). Avanço inicial no Linux AnyPS5 (384↑) também surgiu, enquanto testes em Apple Silicon MoltenVK seguem sem corroboração."
+  },
+  "c7fff616929f": {
+    "en": "PS5 Dump Watch",
+    "es": "Vigilancia Dump PS5",
+    "fr": "Veille Dump PS5",
+    "de": "PS5-Dump-Watch",
+    "pt": "Vigia Dump PS5"
+  },
+  "d2d17e63ab34": {
+    "en": "C++ · x86-64 Rosetta 2 + MoltenVK (exp. macOS)",
+    "es": "C++ · x86-64 Rosetta 2 + MoltenVK (macOS exp.)",
+    "fr": "C++ · x86-64 Rosetta 2 + MoltenVK (macOS exp.)",
+    "de": "C++ · x86-64 Rosetta 2 + MoltenVK (exp. macOS)",
+    "pt": "C++ · x86-64 Rosetta 2 + MoltenVK (macOS exp.)"
+  },
+  "9f0ca60a8023": {
+    "en": "Native Swift + Metal Viewer",
+    "es": "Visor Nativo Swift + Metal",
+    "fr": "Visionneuse Native Swift + Metal",
+    "de": "Nativer Swift + Metal Viewer",
+    "pt": "Visualizador Nativo Swift + Metal"
+  },
+  "406eef08a265": {
+    "en": "Independent native Swift + Metal viewer that renders extracted map geometry, vegetation and weather natively on Apple Silicon. Useful for format inspection, not a console runtime.",
+    "es": "Visor nativo independiente en Swift + Metal que renderiza geometría de mapa, vegetación y clima extraídos de forma nativa en Apple Silicon. Útil para inspeccionar formatos, no es un runtime de consola.",
+    "fr": "Visionneuse native indépendante Swift + Metal rendant géométrie de carte, végétation et météo extraites nativement sur Apple Silicon. Utile pour inspecter les formats, pas un runtime console.",
+    "de": "Unabhängiger nativer Swift + Metal Viewer, der extrahierte Kartengeometrie, Vegetation und Wetter nativ auf Apple Silicon rendert. Nützlich zur Formatanalyse, keine Konsolen-Runtime.",
+    "pt": "Visualizador nativo independente em Swift + Metal que renderiza geometria de mapa, vegetação e clima extraídos nativamente em Apple Silicon. Útil para inspeção de formatos, não é um runtime de console."
+  },
+  "c148c5fdb51b": {
+    "en": "Tool · Unscored",
+    "es": "Herramienta · Sin nota",
+    "fr": "Outil · Non noté",
+    "de": "Tool · Ohne Wertung",
+    "pt": "Ferramenta · Sem nota"
+  },
+  "e4a71e801c21": {
+    "en": "Swift · Native Metal (Does not run .exe)",
+    "es": "Swift · Metal Nativo (No ejecuta .exe)",
+    "fr": "Swift · Metal Natif (N'exécute pas .exe)",
+    "de": "Swift · Native Metal (Führt keine .exe aus)",
+    "pt": "Swift · Metal Nativo (Não executa .exe)"
+  },
+  "04ee022a675c": {
+    "en": "M4 16 GB renders characters, faces & prison light on VIctory-macOS + halfwave mesh merge (#455); M5 Pro 24 GB hits 4.8 FPS (207 ms) on halfwave50 main-mac (#505).",
+    "es": "M4 16 GB renderiza personajes, rostros y luz de prisión en VIctory-macOS + fusión mesh de halfwave (#455); M5 Pro 24 GB alcanza 4.8 FPS (207 ms) en halfwave50 main-mac (#505).",
+    "fr": "M4 16 Go rend personnages, visages & lumière de prison sur VIctory-macOS + fusion mesh halfwave (#455) ; M5 Pro 24 Go atteint 4.8 FPS (207 ms) sur halfwave50 main-mac (#505).",
+    "de": "M4 16 GB rendert Charaktere, Gesichter & Gefängnislicht mit VIctory-macOS + Halfwave-Mesh-Merge (#455); M5 Pro 24 GB erreicht 4.8 FPS (207 ms) auf halfwave50 main-mac (#505).",
+    "pt": "M4 16 GB renderiza personagens, rostos e luz da prisão no VIctory-macOS + merge mesh halfwave (#455); M5 Pro 24 GB atinge 4.8 FPS (207 ms) no halfwave50 main-mac (#505)."
+  },
+  "727106fcdd9e": {
+    "en": "Fast Track",
+    "es": "Fast Track",
+    "fr": "Fast Track",
+    "de": "Fast Track",
+    "pt": "Fast Track"
+  },
+  "cebf168d5368": {
+    "en": "Native-Victory-macOS hits 40%: M3 Max 36 GB runs world at ~1 FPS (#313) and PR #301 keeps a 16 GB Mac OOM-free for 22 minutes.",
+    "es": "Native-Victory-macOS alcanza el 40%: M3 Max 36 GB corre el mundo a ~1 FPS (#313) y el PR #301 mantiene un Mac de 16 GB 22 minutos sin OOM.",
+    "fr": "Native-Victory-macOS atteint 40 % : M3 Max 36 Go fait tourner le monde à ~1 FPS (#313) et la PR #301 tient 22 minutes sans OOM sur Mac 16 Go.",
+    "de": "Native-Victory-macOS erreicht 40 %: M3 Max 36 GB rendert die Welt mit ~1 FPS (#313) und PR #301 hält einen 16-GB-Mac 22 Min. lang OOM-frei.",
+    "pt": "Native-Victory-macOS chega a 40%: M3 Max 36 GB roda o mundo a ~1 FPS (#313) e o PR #301 mantém um Mac de 16 GB sem OOM por 22 minutos."
+  },
+  "5e72ec02cf0a": {
+    "en": "Native Metal",
+    "es": "Native Metal",
+    "fr": "Native Metal",
+    "de": "Native Metal",
+    "pt": "Native Metal"
+  },
+  "5b857fee5550": {
+    "en": "xcl-dev/xcl relicenses to GPL-3.0-or-later (06f90c1), legally unlocking code sharing with the VIctory family; XCL PR #2938 jumps 43x to 25.3 FPS on PC.",
+    "es": "xcl-dev/xcl cambia su licencia a GPL-3.0-or-later (06f90c1), desbloqueando legalmente compartir código con la familia VIctory; PR #2938 de XCL salta 43x hasta 25.3 FPS en PC.",
+    "fr": "xcl-dev/xcl passe sous licence GPL-3.0-or-later (06f90c1), débloquant légalement le partage de code avec la famille VIctory ; XCL PR #2938 bondit 43x à 25.3 FPS sur PC.",
+    "de": "xcl-dev/xcl wechselt auf GPL-3.0-or-later (06f90c1) und ermöglicht rechtlich den Code-Austausch mit VIctory; XCL PR #2938 springt 43x auf 25.3 FPS am PC.",
+    "pt": "xcl-dev/xcl altera licença para GPL-3.0-or-later (06f90c1), liberando legalmente compartilhamento de código com a família VIctory; PR #2938 do XCL salta 43x para 25.3 FPS no PC."
+  },
+  "94adc696fd24": {
+    "en": "Upstream",
+    "es": "Upstream",
+    "fr": "Upstream",
+    "de": "Upstream",
+    "pt": "Upstream"
+  },
+  "784063535571": {
+    "en": "New private zero-Wine Rosetta/Metal port by u/arnaldocarpi spotted on r/macgaming (203↑), claiming audio & texture loading (held offline over DMCA).",
+    "es": "Nuevo port privado sin Wine (Rosetta/Metal) de u/arnaldocarpi detectado en r/macgaming (203↑), afirmando audio y carga de texturas (mantenido offline por DMCA).",
+    "fr": "Nouveau portage privé sans Wine (Rosetta/Metal) par u/arnaldocarpi repéré sur r/macgaming (203↑), revendiquant audio & textures (hors ligne par prudence DMCA).",
+    "de": "Neuer privater Port ohne Wine (Rosetta/Metal) von u/arnaldocarpi auf r/macgaming entdeckt (203↑), meldet Audio & Texturladen (aus DMCA-Gründen offline).",
+    "pt": "Novo port privado sem Wine (Rosetta/Metal) de u/arnaldocarpi avistado no r/macgaming (203↑), alegando áudio e texturas (mantido offline por DMCA)."
+  },
+  "dec13b8b81df": {
+    "en": "Native Private",
+    "es": "Native Privado",
+    "fr": "Native Privé",
+    "de": "Native Privat",
+    "pt": "Native Privado"
+  },
+  "74875cab72d5": {
+    "en": "New Apple Silicon fork spotted on r/macgaming (366 upvotes): 64bitmango/VIctory-macOS reports 4–6 FPS in-world on an unbinned M5 Pro 48 GB.",
+    "es": "Nuevo fork en Apple Silicon detectado en r/macgaming (366 votos): 64bitmango/VIctory-macOS reporta 4–6 FPS en el mundo en un M5 Pro completo de 48 GB.",
+    "fr": "Nouveau fork Apple Silicon repéré sur r/macgaming (366 votes) : 64bitmango/VIctory-macOS signale 4–6 FPS dans le monde sur M5 Pro complet 48 Go.",
+    "de": "Neuer Apple-Silicon-Fork auf r/macgaming entdeckt (366 Upvotes): 64bitmango/VIctory-macOS meldet 4–6 FPS in der Welt auf M5 Pro 48 GB.",
+    "pt": "Novo fork em Apple Silicon avistado no r/macgaming (366 upvotes): 64bitmango/VIctory-macOS relata 4–6 FPS no mundo em um M5 Pro completo de 48 GB."
+  },
+  "800326b8c5d3": {
+    "en": "Belobug & DexNom team up on PC (10 FPS stable with full RT on RX 9070 XT); low-RAM forks like Dark-Victory bring PC RAM usage down to 15–18 GB.",
+    "es": "Belobug y DexNom unen fuerzas en PC (10 FPS estables con RT completo en RX 9070 XT); forks de bajo RAM como Dark-Victory reducen el uso en PC a 15–18 GB.",
+    "fr": "Belobug & DexNom s'associent sur PC (10 FPS stables avec RT complet sur RX 9070 XT) ; des forks basse RAM comme Dark-Victory descendent à 15–18 Go.",
+    "de": "Belobug & DexNom arbeiten am PC zusammen (10 FPS stabil mit vollem RT auf RX 9070 XT); Low-RAM-Forks wie Dark-Victory senken PC-RAM auf 15–18 GB.",
+    "pt": "Belobug e DexNom se unem no PC (10 FPS estáveis com RT completo na RX 9070 XT); forks de baixo RAM como Dark-Victory reduzem uso no PC para 15–18 GB."
+  },
+  "af66843eff93": {
+    "en": "PC Ceiling",
+    "es": "Techo PC",
+    "fr": "Plafond PC",
+    "de": "PC-Spitze",
+    "pt": "Teto PC"
+  },
+  "bd70c2a64b3b": {
+    "en": "Private PS5 build by Shadowdog reported via @malexc_ai: 0.21 FPS cutscene with 2,918/2,920 shaders compiled (held offline until 5+ FPS); Xyon PC runtime hits 28.9 FPS using 29.5 GB RAM + 11.2 GB VRAM (~40.7 GB combined).",
+    "es": "Build privada de PS5 por Shadowdog reportada vía @malexc_ai: cinemática a 0.21 FPS con 2.918/2.920 shaders compilados (offline hasta 5+ FPS); el runtime Xyon en PC logra 28.9 FPS usando 29.5 GB RAM + 11.2 GB VRAM (~40.7 GB combinados).",
+    "fr": "Build PS5 privée par Shadowdog signalée via @malexc_ai : cinématique à 0.21 FPS avec 2 918/2 920 shaders compilés (hors ligne jusqu'à 5+ FPS) ; le runtime PC Xyon atteint 28.9 FPS avec 29.5 Go RAM + 11.2 Go VRAM.",
+    "de": "Privater PS5-Build von Shadowdog über @malexc_ai gemeldet: 0.21 FPS Cutscene mit 2.918/2.920 Shadern (offline bis 5+ FPS); Xyon-PC-Runtime erreicht 28.9 FPS mit 29.5 GB RAM + 11.2 GB VRAM.",
+    "pt": "Build privada de PS5 por Shadowdog relatada via @malexc_ai: cutscene a 0.21 FPS com 2.918/2.920 shaders compilados (offline até 5+ FPS); runtime Xyon no PC atinge 28.9 FPS usando 29.5 GB RAM + 11.2 GB VRAM."
+  },
+  "a005e58aa972": {
+    "en": "PS5 Watch",
+    "es": "Vigia PS5",
+    "fr": "Veille PS5",
+    "de": "PS5-Watch",
+    "pt": "Vigia PS5"
+  },
+  "7e005c498e25": {
+    "en": "ScarlettMac merges PR #11 (./build.sh --perf): jumps from ~1 FPS to ~4 FPS in the Series S world on a 24 GB M5 Pro; M3 Pro 18 GB lit world (#6) also merged.",
+    "es": "ScarlettMac fusiona el PR #11 (./build.sh --perf): salta de ~1 FPS a ~4 FPS en el mundo Series S en M5 Pro 24 GB; mundo iluminado en M3 Pro 18 GB (#6) también fusionado.",
+    "fr": "ScarlettMac fusionne la PR #11 (./build.sh --perf) : passe de ~1 FPS à ~4 FPS en monde Series S sur M5 Pro 24 Go ; monde éclairé M3 Pro 18 Go (#6) également fusionné.",
+    "de": "ScarlettMac merged PR #11 (./build.sh --perf): springt von ~1 FPS auf ~4 FPS in der Series-S-Welt auf 24 GB M5 Pro; beleuchtete Welt auf M3 Pro 18 GB (#6) ebenfalls gemerged.",
+    "pt": "ScarlettMac integra o PR #11 (./build.sh --perf): salta de ~1 FPS para ~4 FPS no mundo Series S em M5 Pro 24 GB; mundo iluminado no M3 Pro 18 GB (#6) também integrado."
+  },
+  "74d0248fb8b8": {
+    "en": "Native-Victory-macOS milestone (#258): combined PRs #253 + #267 + #264 partially light up the 1280x720 G-buffer on M5 Pro for the first time with zero Wine.",
+    "es": "Hito de Native-Victory-macOS (#258): la combinación de PRs #253 + #267 + #264 ilumina parcialmente el G-buffer 1280x720 en M5 Pro por primera vez sin Wine.",
+    "fr": "Jalon Native-Victory-macOS (#258) : les PR combinées #253 + #267 + #264 éclairent partiellement le G-buffer 1280x720 sur M5 Pro pour la première fois sans Wine.",
+    "de": "Meilenstein bei Native-Victory-macOS (#258): kombinierte PRs #253 + #267 + #264 beleuchten erstmals den 1280x720 G-Buffer auf M5 Pro teilweise ganz ohne Wine.",
+    "pt": "Marco no Native-Victory-macOS (#258): PRs combinados #253 + #267 + #264 iluminam parcialmente o G-buffer 1280x720 no M5 Pro pela primeira vez sem Wine."
+  },
+  "5bccc152e6cd": {
+    "en": "VIctory-macOS climbs to 47%: Series S black screen fixed on main (#517), async submit (#447) + ambient light (from halfwave50) merged, M3 Max 6/6 clean without GPU timing (+20%), and M1 Max 32 GB reaches prologue prompt (#515).",
+    "es": "VIctory-macOS sube al 47%: pantalla negra Series S corregida en main (#517), envío asíncrono (#447) + luz ambiental (de halfwave50) fusionados, M3 Max 6/6 limpio sin GPU timing (+20%) y M1 Max 32 GB alcanza el prompt del prólogo (#515).",
+    "fr": "VIctory-macOS grimpe à 47 % : écran noir Series S corrigé sur main (#517), soumission asynchrone (#447) + lumière ambiante (de halfwave50) fusionnés, M3 Max 6/6 propre sans GPU timing (+20 %) et M1 Max 32 Go atteint l'invite du prologue (#515).",
+    "de": "VIctory-macOS steigt auf 47 %: Series-S-Blackscreen auf main behoben (#517), Async Submit (#447) + Umgebungslicht (von halfwave50) gemerged, M3 Max 6/6 sauber ohne GPU Timing (+20 %) und M1 Max 32 GB erreicht Prolog-Prompt (#515).",
+    "pt": "VIctory-macOS sobe para 47%: tela preta Series S corrigida no main (#517), envio assíncrono (#447) + luz ambiente (de halfwave50) integrados, M3 Max 6/6 limpo sem GPU timing (+20%) e M1 Max 32 GB chega ao prompt do prólogo (#515)."
+  },
+  "d42813c7b2e9": {
+    "en": "Xenora merges transactional PE32+ batch layout, mapping, relocation & IAT binding (#843–#899) plus 73 AVX2 forms (#769).",
+    "es": "Xenora fusiona layout transaccional PE32+, mapeo, reubicación y enlace IAT (#843–#899) además de 73 formas AVX2 (#769).",
+    "fr": "Xenora fusionne le layout PE32+ transactionnel, mapping, relocalisation & liaison IAT (#843–#899) ainsi que 73 formes AVX2 (#769).",
+    "de": "Xenora merged transaktionales PE32+-Batch-Layout, Mapping, Relokation & IAT-Binding (#843–#899) sowie 73 AVX2-Formen (#769).",
+    "pt": "Xenora integra layout transacional PE32+, mapeamento, realocação e vínculo IAT (#843–#899) além de 73 formas AVX2 (#769)."
+  },
+  "f4fd038d65a8": {
+    "en": "Native ARM64",
+    "es": "ARM64 Nativo",
+    "fr": "ARM64 Natif",
+    "de": "Natives ARM64",
+    "pt": "ARM64 Nativo"
+  },
+  "601f431d0cc8": {
+    "en": "AvatarManz PR #440 reaches 36 FPS on RX 7900 GRE under Linux/RADV (faces fixed) and #143 records 27.2 FPS median on RTX 4080 Windows.",
+    "es": "PR #440 de AvatarManz alcanza 36 FPS en RX 7900 GRE bajo Linux/RADV (rostros corregidos) y #143 registra 27.2 FPS de mediana en RTX 4080 Windows.",
+    "fr": "PR #440 d'AvatarManz atteint 36 FPS sur RX 7900 GRE sous Linux/RADV (visages corrigés) et #143 enregistre 27.2 FPS médian sur RTX 4080 Windows.",
+    "de": "AvatarManz PR #440 erreicht 36 FPS auf RX 7900 GRE unter Linux/RADV (Gesichter behoben) und #143 misst 27.2 FPS Median auf RTX 4080 Windows.",
+    "pt": "PR #440 do AvatarManz atinge 36 FPS na RX 7900 GRE sob Linux/RADV (rostos corrigidos) e #143 registra 27.2 FPS medianos na RTX 4080 Windows."
+  },
+  "fc619d596a3b": {
+    "en": "KytyPS5 #2571/#2573 identify PS5 dump PPSA38500 (v13): reaches splash/logo on Windows x64 before crashing on VideoOut stub pA8xxaySl7A; Mac MoltenVK test still pending.",
+    "es": "KytyPS5 #2571/#2573 identifican el dump PS5 PPSA38500 (v13): alcanza el logo en Windows x64 antes de fallar en el stub VideoOut pA8xxaySl7A; prueba Mac MoltenVK pendiente.",
+    "fr": "KytyPS5 #2571/#2573 identifient le dump PS5 PPSA38500 (v13) : atteint le splash/logo sous Windows x64 avant de planter sur le stub VideoOut pA8xxaySl7A ; test Mac MoltenVK en attente.",
+    "de": "KytyPS5 #2571/#2573 identifizieren PS5-Dump PPSA38500 (v13): erreicht Splash/Logo unter Windows x64 vor Absturz am VideoOut-Stub pA8xxaySl7A; Mac-MoltenVK-Test offen.",
+    "pt": "KytyPS5 #2571/#2573 identificam dump PS5 PPSA38500 (v13): chega ao splash/logo no Windows x64 antes de falhar no stub VideoOut pA8xxaySl7A; teste Mac MoltenVK pendente."
+  },
+  "c1f4d4022d3d": {
+    "en": "Target 1080p console baseline (used by 16–24 GB Macs)",
+    "es": "Consola base 1080p objetivo (perfil usado en Mac 16–24 GB)",
+    "fr": "Console cible 1080p de référence (profil utilisé sur Mac 16–24 Go)",
+    "de": "Ziel-1080p-Konsolenbasis (genutzt auf 16–24 GB Macs)",
+    "pt": "Console base 1080p alvo (usado em Macs de 16–24 GB)"
+  },
+  "55b34bd4b767": {
+    "en": "Primary Xbox dump baseline (560 GB/s fast pool)",
+    "es": "Referencia principal del dump Xbox (pool rápido de 560 GB/s)",
+    "fr": "Référence principale du dump Xbox (pool rapide 560 Go/s)",
+    "de": "Primäre Xbox-Dump-Basis (560 GB/s schneller Pool)",
+    "pt": "Referência principal do dump Xbox (pool rápido de 560 GB/s)"
+  },
+  "b4e2f1ae6460": {
+    "en": "Nov 26 PS5 dump baseline",
+    "es": "Referencia del dump PS5 del 26 nov",
+    "fr": "Référence du dump PS5 du 26 nov.",
+    "de": "PS5-Dump-Basis vom 26. Nov.",
+    "pt": "Referência do dump PS5 de 26 nov"
+  },
+  "90aee7900b24": {
+    "en": "Console performance ceiling (576 GB/s)",
+    "es": "Techo de rendimiento en consola (576 GB/s)",
+    "fr": "Plafond de performance console (576 Go/s)",
+    "de": "Konsolen-Leistungsspitze (576 GB/s)",
+    "pt": "Teto de desempenho em console (576 GB/s)"
+  },
+  "d7bbe0ae2310": {
+    "en": "Below cutoff: no HW RT/Mesh; Apple8 64-bit atomic hit",
+    "es": "Bajo el corte: sin HW RT/Mesh; penalización atómica 64-bit Apple8",
+    "fr": "Sous le seuil : sans HW RT/Mesh ; pénalité atomiques 64-bit Apple8",
+    "de": "Unter Minimum: kein HW RT/Mesh; Apple8 64-Bit-Atomic-Einbuße",
+    "pt": "Abaixo do corte: sem HW RT/Mesh; penalidade atômica 64-bit Apple8"
+  },
+  "2f959a53ed69": {
+    "en": "High RAM/BW but lacks HW RT & Mesh Shaders",
+    "es": "Mucha RAM/ancho de banda pero carece de HW RT y Mesh Shaders",
+    "fr": "Beaucoup de RAM/bande passante mais sans HW RT ni Mesh Shaders",
+    "de": "Viel RAM/Bandbreite, aber ohne HW RT & Mesh Shaders",
+    "pt": "Muita RAM/largura de banda, mas sem HW RT nem Mesh Shaders"
+  },
+  "605bf7877946": {
+    "en": "Architectural floor; 16 GB at extreme limit, 100 GB/s tight",
+    "es": "Mínimo de arquitectura; 16 GB al límite extremo, 100 GB/s justos",
+    "fr": "Plancher d'architecture ; 16 Go à la limite extrême, 100 Go/s serrés",
+    "de": "Architektur-Minimum; 16 GB am harten Limit, 100 GB/s knapp",
+    "pt": "Mínimo de arquitetura; 16 GB no limite extremo, 100 GB/s apertados"
+  },
+  "e570ebd860ba": {
+    "en": "Lit world proved on 18 GB (ScarlettMac #6); 36 GB much safer",
+    "es": "Mundo iluminado probado en 18 GB (ScarlettMac #6); 36 GB mucho más seguro",
+    "fr": "Monde éclairé prouvé sur 18 Go (ScarlettMac #6) ; 36 Go bien plus sûr",
+    "de": "Beleuchtete Welt auf 18 GB bewiesen (ScarlettMac #6); 36 GB viel sicherer",
+    "pt": "Mundo iluminado provado em 18 GB (ScarlettMac #6); 36 GB muito mais seguro"
+  },
+  "fcbf250c5f67": {
+    "en": "Proven in-world; exceeds Series X TFLOPS with ample RAM",
+    "es": "Probado en el mundo; supera los TFLOPS de Series X con RAM de sobra",
+    "fr": "Prouvé en monde ; dépasse les TFLOPS Series X avec RAM confortable",
+    "de": "In der Welt bewiesen; übertrifft Series-X-TFLOPS mit reichlich RAM",
+    "pt": "Provado no mundo; supera os TFLOPS do Series X com RAM folgada"
+  },
+  "692911fbd1ca": {
+    "en": "16 GB extreme limit (Series S intro/audio); 24–32 GB entry viable",
+    "es": "16 GB límite extremo (intro/audio Series S); 24–32 GB entrada viable",
+    "fr": "16 Go limite extrême (intro/audio Series S) ; 24–32 Go entrée viable",
+    "de": "16 GB hartes Limit (Series-S-Intro/Audio); 24–32 GB Einstieg machbar",
+    "pt": "16 GB limite extremo (intro/áudio Series S); 24–32 GB entrada viável"
+  },
+  "44e1095162a4": {
+    "en": "Practical sweet-spot floor (2.4–5.6 FPS reported on fork #455)",
+    "es": "Mínimo práctico equilibrado (2.4–5.6 FPS reportados en fork #455)",
+    "fr": "Seuil pratique équilibré (2.4–5.6 FPS signalés sur le fork #455)",
+    "de": "Praktischer Sweet-Spot (2.4–5.6 FPS auf Fork #455 gemeldet)",
+    "pt": "Piso prático ideal (2.4–5.6 FPS relatados no fork #455)"
+  },
+  "c0c1b66bd268": {
+    "en": "Matches Series X / PS5 Pro bandwidth (546 GB/s) & TFLOPS",
+    "es": "Iguala el ancho de banda (546 GB/s) y TFLOPS de Series X / PS5 Pro",
+    "fr": "Égale la bande passante (546 Go/s) et les TFLOPS Series X / PS5 Pro",
+    "de": "Erreicht Bandbreite (546 GB/s) & TFLOPS von Series X / PS5 Pro",
+    "pt": "Iguala largura de banda (546 GB/s) e TFLOPS de Series X / PS5 Pro"
+  },
+  "b421312c1cdb": {
+    "en": "16 GB at limit; 24–32 GB viable for Series S",
+    "es": "16 GB al límite; 24–32 GB viable para Series S",
+    "fr": "16 Go à la limite ; 24–32 Go viable pour Series S",
+    "de": "16 GB am Limit; 24–32 GB für Series S machbar",
+    "pt": "16 GB no limite; 24–32 GB viável para Series S"
+  },
+  "1d150ebcc51d": {
+    "en": "Proven test workhorse (~2 FPS on 24 GB Series S; 48 GB Series X)",
+    "es": "Caballo de batalla probado (~2 FPS en 24 GB Series S; 48 GB Series X)",
+    "fr": "Machine de test éprouvée (~2 FPS sur 24 Go Series S ; 48 Go Series X)",
+    "de": "Bewährtes Test-Arbeitspferd (~2 FPS auf 24 GB Series S; 48 GB Series X)",
+    "pt": "Máquina de testes comprovada (~2 FPS em 24 GB Series S; 48 GB Series X)"
+  },
+  "c8ec47a77aba": {
+    "en": "Beats PS5 Pro bandwidth (614 GB/s); verified full scene visuals",
+    "es": "Supera el ancho de banda de PS5 Pro (614 GB/s); visuales completos verificados",
+    "fr": "Dépasse la bande passante PS5 Pro (614 Go/s) ; scènes complètes vérifiées",
+    "de": "Übertrifft PS5-Pro-Bandbreite (614 GB/s); volle Szenengrafik verifiziert",
+    "pt": "Supera largura de banda do PS5 Pro (614 GB/s); cenas completas verificadas"
+  },
+  "e8d7ecd88bbc": {
+    "en": "2x PS5 Pro TFLOPS & 1.2 TB/s BW; software-bound only",
+    "es": "Doble de TFLOPS que PS5 Pro y 1.2 TB/s de ancho de banda; limitado solo por software",
+    "fr": "2x les TFLOPS de la PS5 Pro & 1.2 To/s ; limité uniquement par le logiciel",
+    "de": "2x PS5-Pro-TFLOPS & 1.2 TB/s Bandbreite; rein software-limitiert",
+    "pt": "2x TFLOPS do PS5 Pro e 1.2 TB/s de banda; limitado apenas por software"
+  },
+  "8bb1085c4957": {
+    "en": "2nm entry Mac mini chip; 24 GB+ config required",
+    "es": "Chip de entrada Mac mini 2nm; requiere configuración de 24 GB+",
+    "fr": "Puce Mac mini d'entrée 2 nm ; configuration 24 Go+ requise",
+    "de": "2-nm-Einstiegs-Mac-mini-Chip; 24 GB+ Konfiguration nötig",
+    "pt": "Chip Mac mini de entrada 2nm; requer configuração 24 GB+"
+  },
+  "43ae7b573237": {
+    "en": "In the world (lighting pass landed)",
+    "es": "En el mundo (pase de iluminación en main)",
+    "fr": "Dans le monde (passe d'éclairage sur main)",
+    "de": "In der Welt (Beleuchtungs-Pass auf main)",
+    "pt": "No mundo (passe de iluminação na main)"
+  },
+  "37fc0d19d59d": {
+    "en": "Direct native macOS port of VIctory with zero Wine or D3DMetal (in-process Rosetta 2 + experimental ARM64 PR #115, GPU straight to Metal). Major milestone on #258: the lighting pass is now live on main (60baf130) with integer SV_Target outputs, PR #278 merged, boot/menus confirmed fixed on M3 Max (d35ba927), and PR #301 kept a 16 GB Mac OOM-free for 22 minutes.",
+    "es": "Port nativo directo para macOS de VIctory sin Wine ni D3DMetal (Rosetta 2 in-process + PR #115 ARM64 experimental, GPU directa a Metal). Gran hito en #258: el pase de iluminación ya está en main (60baf130) con salidas SV_Target enteras, PR #278 mergeado, arranque/menús corregidos en M3 Max (d35ba927) y PR #301 mantuvo un Mac de 16 GB 22 minutos sin OOM.",
+    "fr": "Portage macOS natif direct de VIctory sans Wine ni D3DMetal (Rosetta 2 in-process + PR #115 ARM64 expérimental, GPU direct vers Metal). Étape majeure sur #258 : la passe d'éclairage est sur main (60baf130) avec sorties SV_Target entières, PR #278 fusionnée, démarrage/menus corrigés sur M3 Max (d35ba927) et PR #301 a tenu un Mac 16 Go 22 min sans OOM.",
+    "de": "Direkter nativer macOS-Port von VIctory ohne Wine oder D3DMetal (In-Process Rosetta 2 + experimentelle ARM64-PR #115, GPU direkt auf Metal). Meilenstein in #258: Der Beleuchtungs-Pass ist auf main (60baf130) mit Integer-SV_Target-Ausgaben, PR #278 gemergt, Boot/Menüs auf M3 Max behoben (d35ba927) und PR #301 hielt einen 16-GB-Mac 22 Min. ohne OOM.",
+    "pt": "Port nativo direto para macOS do VIctory sem Wine nem D3DMetal (Rosetta 2 in-process + PR #115 ARM64 experimental, GPU direto para Metal). Marco em #258: o passe de iluminação já está na main (60baf130) com saídas SV_Target inteiras, PR #278 integrada, boot/menus corrigidos no M3 Max (d35ba927) e PR #301 manteve um Mac de 16 GB por 22 min sem OOM."
+  },
+  "30ec9da5aeac": {
+    "en": "Lighting pass on main (60baf130)",
+    "es": "Pase de iluminación en main (60baf130)",
+    "fr": "Passe d'éclairage sur main (60baf130)",
+    "de": "Beleuchtungs-Pass auf main (60baf130)",
+    "pt": "Passe de iluminação na main (60baf130)"
+  },
+  "4e3b721d0823": {
+    "en": "No Wine or D3DMetal: lighting pass landed on main (60baf130) with integer SV_Target outputs and PR #278 merged (#258)",
+    "es": "Sin Wine ni D3DMetal: pase de iluminación integrado en main (60baf130) con salidas SV_Target enteras y PR #278 mergeado (#258)",
+    "fr": "Sans Wine ni D3DMetal : passe d'éclairage sur main (60baf130) avec sorties SV_Target entières et PR #278 fusionnée (#258)",
+    "de": "Ohne Wine oder D3DMetal: Beleuchtungs-Pass auf main (60baf130) mit Integer-SV_Target-Ausgaben und PR #278 gemergt (#258)",
+    "pt": "Sem Wine nem D3DMetal: passe de iluminação na main (60baf130) com saídas SV_Target inteiras e PR #278 integrada (#258)"
+  },
+  "6097c8e8b84c": {
+    "en": "Boot movie and menus confirmed working on M3 Max (d35ba927); M3 Pro 18 GB reaches prologue audio (#343)",
+    "es": "Vídeo de arranque y menús confirmados en M3 Max (d35ba927); M3 Pro 18 GB llega al audio del prólogo (#343)",
+    "fr": "Cinématique de démarrage et menus confirmés sur M3 Max (d35ba927) ; M3 Pro 18 Go atteint l'audio du prologue (#343)",
+    "de": "Intro-Video und Menüs auf M3 Max bestätigt (d35ba927); M3 Pro 18 GB erreicht Prolog-Audio (#343)",
+    "pt": "Vídeo inicial e menus confirmados no M3 Max (d35ba927); M3 Pro 18 GB chega ao áudio do prólogo (#343)"
+  },
+  "6bf907158c08": {
+    "en": "PR #301 kept a 16 GB Mac OOM-free for 22 minutes; M3 Max 36 GB sustains ~1 FPS world runs (#313)",
+    "es": "PR #301 mantuvo un Mac de 16 GB 22 minutos sin OOM; M3 Max 36 GB sostiene el mundo a ~1 FPS (#313)",
+    "fr": "PR #301 a gardé un Mac 16 Go 22 min sans OOM ; M3 Max 36 Go maintient ~1 FPS dans le monde (#313)",
+    "de": "PR #301 hielt einen 16-GB-Mac 22 Min. ohne OOM; M3 Max 36 GB hält ~1 FPS in der Welt (#313)",
+    "pt": "PR #301 manteve um Mac de 16 GB por 22 min sem OOM; M3 Max 36 GB mantém o mundo a ~1 FPS (#313)"
+  },
+  "3f66e057523f": {
+    "en": "Experimental pure-ARM64 recompiler (PR #115) boots to intro without Rosetta 2; native Mac shader prewarm PR #327 open",
+    "es": "Recompilador ARM64 puro experimental (PR #115) arranca hasta la intro sin Rosetta 2; PR #327 de precompilación de shaders en Mac abierto",
+    "fr": "Recompilateur ARM64 pur expérimental (PR #115) démarre jusqu'à l'intro sans Rosetta 2 ; PR #327 de précompilation shaders Mac ouverte",
+    "de": "Experimenteller reiner ARM64-Recompiler (PR #115) bootet bis zum Intro ohne Rosetta 2; Mac-Shader-Prewarm-PR #327 offen",
+    "pt": "Recompilador ARM64 puro experimental (PR #115) inicia até a intro sem Rosetta 2; PR #327 de pré-aquecimento de shaders no Mac aberto"
+  },
+  "e8139eae4f09": {
+    "en": "First verified lit-world frame after the 60baf130 lighting pass merge is still pending multi-Mac confirmation (#258)",
+    "es": "Primer frame verificado con el mundo iluminado tras el merge 60baf130 aún pendiente de confirmación multi-Mac (#258)",
+    "fr": "Première image vérifiée du monde éclairé après la fusion 60baf130 en attente de confirmation multi-Mac (#258)",
+    "de": "Erstes bestätigtes beleuchtetes Weltbild nach dem 60baf130-Merge steht noch aus (#258)",
+    "pt": "Primeiro frame verificado com o mundo iluminado após o merge 60baf130 ainda aguarda confirmação multi-Mac (#258)"
+  },
+  "df9341cf1ef4": {
+    "en": "Metal compiler XPC crashes on some world pipelines on macOS 15 & 27 (#181); M4 Pro 24 GB access violation #339",
+    "es": "Crashes XPC del compilador Metal en algunos pipelines del mundo en macOS 15 y 27 (#181); violación de acceso en M4 Pro 24 GB #339",
+    "fr": "Crashs XPC du compilateur Metal sur certains pipelines monde sous macOS 15 et 27 (#181) ; violation d'accès M4 Pro 24 Go #339",
+    "de": "Metal-Compiler-XPC-Abstürze bei Welt-Pipelines unter macOS 15 & 27 (#181); Zugriffsverletzung auf M4 Pro 24 GB #339",
+    "pt": "Crashes XPC do compilador Metal em pipelines do mundo no macOS 15 e 27 (#181); violação de acesso no M4 Pro 24 GB #339"
+  },
+  "93d8eb384c14": {
+    "en": "16–24 GB VRAM pressure still needs top-mip drop (#348) and texture budget (#301) landed; texture sync ~1.6 s/frame (#179)",
+    "es": "La presión VRAM en 16–24 GB aún necesita el recorte de top-mip (#348) y presupuesto de texturas (#301); sync de texturas ~1.6 s/frame (#179)",
+    "fr": "La pression VRAM sur 16–24 Go attend encore la baisse de top-mip (#348) et le budget textures (#301) ; sync textures ~1,6 s/frame (#179)",
+    "de": "VRAM-Druck auf 16–24 GB braucht noch Top-Mip-Drop (#348) und Textur-Budget (#301); Textur-Sync ~1,6 s/Frame (#179)",
+    "pt": "Pressão de VRAM em 16–24 GB ainda precisa do corte de top-mip (#348) e orçamento de texturas (#301); sync de texturas ~1,6 s/frame (#179)"
+  },
+  "1d54b1021837": {
+    "en": "Water physics GPU->CPU texture readback remains open (#46)",
+    "es": "El readback de texturas GPU->CPU para física del agua sigue abierto (#46)",
+    "fr": "La relecture de textures GPU->CPU pour la physique de l'eau reste ouverte (#46)",
+    "de": "GPU->CPU-Textur-Readback für Wasserphysik bleibt offen (#46)",
+    "pt": "Readback de texturas GPU->CPU para física da água continua aberto (#46)"
+  },
+  "f74f6f8721e1": {
+    "en": "Groundwork (runs BusyBox PE32+)",
+    "es": "Cimientos (ejecuta BusyBox PE32+)",
+    "fr": "Bases (exécute BusyBox PE32+)",
+    "de": "Grundlagen (führt BusyBox PE32+ aus)",
+    "pt": "Fundações (executa BusyBox PE32+)"
+  },
+  "ba1bd512a423": {
+    "en": "The purest long-term Apple Silicon bet: clean-room GPLv3 static/dynamic recompilation targeting native ARM64 execution and direct RDNA2-to-Metal translation with zero Wine and zero Rosetta 2. Reached a major loader milestone: executes a real-world mingw64 x86-64 BusyBox PE32+ binary (310 import thunks) on pure ARM64 macOS (#929) after merging multi-DLL startup (#927).",
+    "es": "La apuesta más pura a largo plazo en Apple Silicon: recompilación clean-room GPLv3 dirigida a ARM64 nativo y traducción directa RDNA2 a Metal sin Wine ni Rosetta 2. Gran hito del loader: ejecuta un binario real mingw64 x86-64 BusyBox PE32+ (310 imports) en ARM64 puro sobre macOS (#929) tras mergear el arranque multi-DLL (#927).",
+    "fr": "Le pari Apple Silicon le plus pur à long terme : recompilation clean-room GPLv3 vers ARM64 natif et traduction RDNA2 vers Metal sans Wine ni Rosetta 2. Étape majeure du chargeur : exécute un vrai binaire mingw64 x86-64 BusyBox PE32+ (310 imports) en ARM64 pur sur macOS (#929) après la fusion du démarrage multi-DLL (#927).",
+    "de": "Der reinste langfristige Apple-Silicon-Ansatz: Clean-Room-GPLv3-Rekompilation auf natives ARM64 und direkte RDNA2-zu-Metal-Übersetzung ohne Wine und Rosetta 2. Großer Loader-Meilenstein: führt ein echtes mingw64-x86-64-BusyBox-PE32+-Binary (310 Imports) nativ auf ARM64-macOS aus (#929) nach dem Multi-DLL-Start-Merge (#927).",
+    "pt": "A aposta mais pura a longo prazo em Apple Silicon: recompilação clean-room GPLv3 para ARM64 nativo e tradução direta RDNA2 para Metal sem Wine nem Rosetta 2. Grande marco do loader: executa um binário real mingw64 x86-64 BusyBox PE32+ (310 imports) em ARM64 puro no macOS (#929) após integrar a inicialização multi-DLL (#927)."
+  },
+  "8b6aaa6f8f5e": {
+    "en": "Executes real-world mingw64 x86-64 BusyBox PE32+ applets (310 import thunks) natively on ARM64 macOS (#929)",
+    "es": "Ejecuta applets reales de un binario mingw64 x86-64 BusyBox PE32+ (310 imports) nativamente en ARM64 macOS (#929)",
+    "fr": "Exécute de vrais applets mingw64 x86-64 BusyBox PE32+ (310 imports) nativement sur macOS ARM64 (#929)",
+    "de": "Führt echte mingw64-x86-64-BusyBox-PE32+-Applets (310 Imports) nativ auf ARM64-macOS aus (#929)",
+    "pt": "Executa applets reais de um binário mingw64 x86-64 BusyBox PE32+ (310 imports) nativamente em ARM64 macOS (#929)"
+  },
+  "9bea934fa3ed": {
+    "en": "Merged multi-DLL startup (#927), 16 Wave32 VOPC compares (#800), Metal RT BLAS probe (#839), native video-to-Metal (#836) and XAudio2 (#924)",
+    "es": "Mergeados arranque multi-DLL (#927), 16 comparaciones Wave32 VOPC (#800), probe Metal RT BLAS (#839), vídeo nativo a Metal (#836) y XAudio2 (#924)",
+    "fr": "Fusionnés : démarrage multi-DLL (#927), 16 comparaisons Wave32 VOPC (#800), sonde Metal RT BLAS (#839), vidéo native vers Metal (#836) et XAudio2 (#924)",
+    "de": "Gemergt: Multi-DLL-Start (#927), 16 Wave32-VOPC-Vergleiche (#800), Metal-RT-BLAS-Probe (#839), natives Video-zu-Metal (#836) und XAudio2 (#924)",
+    "pt": "Integrados: boot multi-DLL (#927), 16 comparações Wave32 VOPC (#800), probe Metal RT BLAS (#839), vídeo nativo para Metal (#836) e XAudio2 (#924)"
+  },
+  "4543bd99980f": {
+    "en": "762 canonical runtime services, 825 import aliases and 1,100+ workspace tests",
+    "es": "762 servicios canónicos de runtime, 825 alias de importación y más de 1.100 tests",
+    "fr": "762 services runtime canoniques, 825 alias d'import et plus de 1 100 tests",
+    "de": "762 kanonische Runtime-Dienste, 825 Import-Aliase und über 1.100 Workspace-Tests",
+    "pt": "762 serviços canônicos de runtime, 825 aliases de importação e mais de 1.100 testes"
+  },
+  "c258020927d0": {
+    "en": "Leading Apple Silicon build via Rosetta 2 + CrossOver Wine + D3DMetal 4.0b3. Merged 14 memory and latency PRs in 2 hours: macOS kernel memory-pressure reclamation (#530), 2-minute idle copy release (#532), 256 KiB loose windows by default on <=32 GB Macs (#544), and VirtualProtect guard-lock release (#541). Verified across M1 Max, M2 Pro, M3 Max, M4 16 GB, M5 Pro and M5 Max 128 GB.",
+    "es": "Build líder en Apple Silicon vía Rosetta 2 + CrossOver Wine + D3DMetal 4.0b3. Mergeó 14 PRs de memoria y latencia en 2 horas: recuperación ante presión de memoria macOS (#530), liberación de copias ociosas a los 2 min (#532), ventanas de 256 KiB por defecto en Macs ≤32 GB (#544) y liberación del lock en VirtualProtect (#541). Verificado en M1 Max, M2 Pro, M3 Max, M4 16 GB, M5 Pro y M5 Max 128 GB.",
+    "fr": "Build leader sur Apple Silicon via Rosetta 2 + CrossOver Wine + D3DMetal 4.0b3. 14 PR mémoire/latence fusionnées en 2 h : récupération sous pression mémoire macOS (#530), libération des copies inactives après 2 min (#532), fenêtres de 256 Kio par défaut sur Mac ≤32 Go (#544) et déverrouillage VirtualProtect (#541). Vérifié sur M1 Max, M2 Pro, M3 Max, M4 16 Go, M5 Pro et M5 Max 128 Go.",
+    "de": "Führender Apple-Silicon-Build über Rosetta 2 + CrossOver Wine + D3DMetal 4.0b3. 14 Speicher- und Latenz-PRs in 2 Std. gemergt: macOS-Speicherdruck-Freigabe (#530), Freigabe ungenutzter Kopien nach 2 Min. (#532), 256-KiB-Fenster standardmäßig auf Macs ≤32 GB (#544) und VirtualProtect-Lock-Freigabe (#541). Verifiziert auf M1 Max, M2 Pro, M3 Max, M4 16 GB, M5 Pro und M5 Max 128 GB.",
+    "pt": "Build líder em Apple Silicon via Rosetta 2 + CrossOver Wine + D3DMetal 4.0b3. Integrou 14 PRs de memória e latência em 2h: liberação sob pressão de memória do macOS (#530), descarte de cópias ociosas após 2 min (#532), janelas de 256 KiB por padrão em Macs ≤32 GB (#544) e liberação do lock em VirtualProtect (#541). Verificado em M1 Max, M2 Pro, M3 Max, M4 16 GB, M5 Pro e M5 Max 128 GB."
+  },
+  "b2c5bf48e0cc": {
+    "en": "Memory breakthrough for <=32 GB Macs: macOS memory-pressure release (#530), 2-min idle copy drop (#532), 256 KiB loose windows (#544) and lock-free VirtualProtect (#541) merged",
+    "es": "Gran avance de memoria para Macs ≤32 GB: liberación ante presión macOS (#530), descarte de copias tras 2 min (#532), ventanas de 256 KiB (#544) y VirtualProtect sin lock (#541) mergeados",
+    "fr": "Percée mémoire pour Mac ≤32 Go : libération sous pression macOS (#530), suppression des copies inactives après 2 min (#532), fenêtres 256 Kio (#544) et VirtualProtect sans verrou (#541) fusionnés",
+    "de": "Speicher-Durchbruch für Macs ≤32 GB: macOS-Speicherdruck-Freigabe (#530), 2-Min.-Kopie-Freigabe (#532), 256-KiB-Fenster (#544) und Lock-freies VirtualProtect (#541) gemergt",
+    "pt": "Avanço de memória para Macs ≤32 GB: liberação sob pressão macOS (#530), descarte após 2 min (#532), janelas de 256 KiB (#544) e VirtualProtect sem lock (#541) integrados"
+  },
+  "418ffa1151a9": {
+    "en": "Base M4 16 GB renders characters, faces and prison lighting with Series S plane fix (#517) + halfwave mesh row merge (#455)",
+    "es": "M4 base de 16 GB renderiza personajes, caras y luz de la prisión con el fix de planos Series S (#517) + mesh row merge de halfwave (#455)",
+    "fr": "M4 de base 16 Go affiche personnages, visages et éclairage de la prison avec le correctif de plans Series S (#517) + fusion mesh de halfwave (#455)",
+    "de": "Basis-M4 16 GB rendert Charaktere, Gesichter und Gefängnislicht mit Series-S-Ebenen-Fix (#517) + halfwave-Mesh-Merge (#455)",
+    "pt": "M4 base de 16 GB renderiza personagens, rostos e luz da prisão com o fix de planos Series S (#517) + mesh row merge do halfwave (#455)"
+  },
+  "7c766a9342f1": {
+    "en": "M5 Pro 64 GB verified 2–3 FPS (r/macgaming 350↑); M5 Max 128 GB clip posted (#513); M3 Max 6/6 clean with GPU timing off (#442)",
+    "es": "M5 Pro 64 GB verificado a 2–3 FPS (r/macgaming 350↑); clip en M5 Max 128 GB publicado (#513); M3 Max 6/6 sin cuelgues sin GPU timing (#442)",
+    "fr": "M5 Pro 64 Go vérifié à 2–3 FPS (r/macgaming 350↑) ; clip M5 Max 128 Go publié (#513) ; M3 Max 6/6 stable sans GPU timing (#442)",
+    "de": "M5 Pro 64 GB mit 2–3 FPS bestätigt (r/macgaming 350↑); M5 Max 128 GB Clip geteilt (#513); M3 Max 6/6 stabil ohne GPU-Timing (#442)",
+    "pt": "M5 Pro 64 GB verificado a 2–3 FPS (r/macgaming 350↑); clipe no M5 Max 128 GB publicado (#513); M3 Max 6/6 estável sem GPU timing (#442)"
+  },
+  "351ca403f729": {
+    "en": "M1 Max 32 GB reached prologue gameplay prompt ('Approach your cellmate', frame 3571, 11+ min stable #515)",
+    "es": "M1 Max 32 GB llegó al prompt jugable del prólogo ('Approach your cellmate', frame 3571, 11+ min estable #515)",
+    "fr": "M1 Max 32 Go a atteint l'invite jouable du prologue ('Approach your cellmate', frame 3571, 11+ min stable #515)",
+    "de": "M1 Max 32 GB erreichte die spielbare Prolog-Eingabeaufforderung ('Approach your cellmate', Frame 3571, 11+ Min. stabil #515)",
+    "pt": "M1 Max 32 GB alcançou o prompt jogável do prólogo ('Approach your cellmate', frame 3571, 11+ min estável #515)"
+  },
+  "9d0b2415c593": {
+    "en": "PR #522 added ~100 ms/frame GPU cost on 32-lane hosts (#553) and indoor darkening on M5 Pro Series X; exact replacement PR #552 in review",
+    "es": "PR #522 añadió ~100 ms/frame de coste GPU en hosts de 32 lanes (#553) y oscurecimiento en interior en M5 Pro Series X; PR sustituto exacto #552 en revisión",
+    "fr": "PR #522 ajoute ~100 ms/image de coût GPU sur hôtes 32-lane (#553) et assombrit les intérieurs sur M5 Pro Series X ; remplacement exact PR #552 en revue",
+    "de": "PR #522 verursachte ~100 ms/Frame GPU-Mehrkosten auf 32-Lane-Hosts (#553) und Abdunklung in Innenräumen auf M5 Pro Series X; Ersatz-PR #552 im Review",
+    "pt": "PR #522 adicionou ~100 ms/frame de custo de GPU em hosts 32-lane (#553) e escurecimento interno no M5 Pro Series X; PR substituto exato #552 em revisão"
+  },
+  "c1a5b52ca72f": {
+    "en": "Playable (Prologue controls · ~4 FPS)",
+    "es": "Jugable (Controles prólogo · ~4 FPS)",
+    "fr": "Jouable (Contrôles prologue · ~4 FPS)",
+    "de": "Spielbar (Prolog-Steuerung · ~4 FPS)",
+    "pt": "Jogável (Controles do prólogo · ~4 FPS)"
+  },
+  "31e4862b08c7": {
+    "en": "Fast-Track runtime on XCL / VIctory + CrossOver + D3DMetal 4.0b3. Verified working Prologue controls on M3 Max (2cf6df2 / 29254ee), merged M5 Max 128 GB performance measurements (#14), Wine Retina mode fix (#13), DirectStorage fence fix (b4eac48), ~4 FPS '--perf' recipe on 24 GB M5 Pro (#11), and lit 3D world on 18 GB M3 Pro (#6).",
+    "es": "Runtime Fast-Track sobre XCL / VIctory + CrossOver + D3DMetal 4.0b3. Controles funcionales del prólogo verificados en M3 Max (2cf6df2 / 29254ee), mediciones en M5 Max 128 GB mergeadas (#14), fix de modo Retina en Wine (#13), fix de fences DirectStorage (b4eac48), receta '--perf' a ~4 FPS en M5 Pro 24 GB (#11) y mundo 3D iluminado en M3 Pro 18 GB (#6).",
+    "fr": "Runtime Fast-Track sur XCL / VIctory + CrossOver + D3DMetal 4.0b3. Contrôles du prologue vérifiés sur M3 Max (2cf6df2 / 29254ee), mesures M5 Max 128 Go fusionnées (#14), correctif Retina Wine (#13), correctif fences DirectStorage (b4eac48), recette '--perf' à ~4 FPS sur M5 Pro 24 Go (#11) et monde 3D éclairé sur M3 Pro 18 Go (#6).",
+    "de": "Fast-Track-Runtime auf XCL / VIctory + CrossOver + D3DMetal 4.0b3. Funktionierende Prolog-Steuerung auf M3 Max bestätigt (2cf6df2 / 29254ee), M5-Max-128-GB-Messungen gemergt (#14), Wine-Retina-Fix (#13), DirectStorage-Fence-Fix (b4eac48), '--perf'-Rezept mit ~4 FPS auf 24 GB M5 Pro (#11) und beleuchtete 3D-Welt auf 18 GB M3 Pro (#6).",
+    "pt": "Runtime Fast-Track em XCL / VIctory + CrossOver + D3DMetal 4.0b3. Controles funcionais do prólogo verificados no M3 Max (2cf6df2 / 29254ee), medições no M5 Max 128 GB integradas (#14), fix de modo Retina no Wine (#13), fix de fences DirectStorage (b4eac48), receita '--perf' a ~4 FPS no M5 Pro 24 GB (#11) e mundo 3D iluminado no M3 Pro 18 GB (#6)."
+  },
+  "0d125eb091cc": {
+    "en": "Verified Prologue controls",
+    "es": "Controles prólogo verificados",
+    "fr": "Contrôles prologue vérifiés",
+    "de": "Prolog-Steuerung bestätigt",
+    "pt": "Controles do prólogo verificados"
+  },
+  "9cfcdeb1570c": {
+    "en": "Clearer room + Retina fix",
+    "es": "Sala más clara + fix Retina",
+    "fr": "Salle plus nette + fix Retina",
+    "de": "Klarerer Raum + Retina-Fix",
+    "pt": "Sala mais nítida + fix Retina"
+  },
+  "e67c7eae18b1": {
+    "en": "Multi-Mac · DS fence fix",
+    "es": "Multi-Mac · fix fence DS",
+    "fr": "Multi-Mac · fix fence DS",
+    "de": "Multi-Mac · DS-Fence-Fix",
+    "pt": "Multi-Mac · fix fence DS"
+  },
+  "f411fe841fbe": {
+    "en": "First working Prologue controls verified on M3 Max (2cf6df2 / 29254ee) with clearer room rendering",
+    "es": "Primeros controles jugables del prólogo verificados en M3 Max (2cf6df2 / 29254ee) con renderizado de sala más claro",
+    "fr": "Premiers contrôles du prologue vérifiés sur M3 Max (2cf6df2 / 29254ee) avec rendu de salle plus net",
+    "de": "Erste funktionierende Prolog-Steuerung auf M3 Max bestätigt (2cf6df2 / 29254ee) mit klarerem Raum-Rendering",
+    "pt": "Primeiros controles jogáveis do prólogo verificados no M3 Max (2cf6df2 / 29254ee) com renderização de sala mais nítida"
+  },
+  "4c26c790f2ca": {
+    "en": "PR #11 merged: './build.sh --perf' reaches ~4 FPS in the Series S world on a 24 GB M5 Pro; M5 Max 128 GB benchmarks merged (#14)",
+    "es": "PR #11 mergeado: './build.sh --perf' alcanza ~4 FPS en el mundo Series S en M5 Pro 24 GB; mediciones en M5 Max 128 GB mergeadas (#14)",
+    "fr": "PR #11 fusionnée : './build.sh --perf' atteint ~4 FPS en Series S sur M5 Pro 24 Go ; benchmarks M5 Max 128 Go fusionnés (#14)",
+    "de": "PR #11 gemergt: './build.sh --perf' erreicht ~4 FPS in Series S auf 24 GB M5 Pro; M5-Max-128-GB-Benchmarks gemergt (#14)",
+    "pt": "PR #11 integrada: './build.sh --perf' alcança ~4 FPS no mundo Series S no M5 Pro 24 GB; benchmarks M5 Max 128 GB integrados (#14)"
+  },
+  "60f6d8608ca2": {
+    "en": "PR #6 merged: lit 3D world validated on an 18 GB M3 Pro with written-page copies (170 MB -> 1.3 MB); DirectStorage fence & Wine Retina (#13) fixed",
+    "es": "PR #6 mergeado: mundo 3D iluminado validado en M3 Pro 18 GB con copias por página escrita (170 MB -> 1.3 MB); fences DirectStorage y Retina Wine (#13) arreglados",
+    "fr": "PR #6 fusionnée : monde 3D éclairé validé sur M3 Pro 18 Go avec copies par page écrite (170 Mo -> 1,3 Mo) ; fences DirectStorage et Retina Wine (#13) corrigés",
+    "de": "PR #6 gemergt: beleuchtete 3D-Welt auf 18 GB M3 Pro mit Seitenkopien (170 MB -> 1,3 MB) bestätigt; DirectStorage-Fence & Wine-Retina (#13) behoben",
+    "pt": "PR #6 integrada: mundo 3D iluminado validado no M3 Pro 18 GB com cópias por página escrita (170 MB -> 1,3 MB); fences DirectStorage e Retina Wine (#13) corrigidos"
+  },
+  "d91d8218deef": {
+    "en": "Synthetic test title passes 44/50 (6 fail) on M4 Pro 24 GB (#10) and M5 Max (#12)",
+    "es": "El título de pruebas sintético pasa 44/50 (6 fallos) en M4 Pro 24 GB (#10) y M5 Max (#12)",
+    "fr": "Le titre de test synthétique réussit 44/50 (6 échecs) sur M4 Pro 24 Go (#10) et M5 Max (#12)",
+    "de": "Synthetischer Testtitel besteht 44/50 (6 Fehler) auf M4 Pro 24 GB (#10) und M5 Max (#12)",
+    "pt": "Título de teste sintético passa 44/50 (6 falhas) no M4 Pro 24 GB (#10) e M5 Max (#12)"
+  },
+  "ff64bef59cfe": {
+    "en": "Black-opening behavior documented on 128 GB M5 Max (#14); D3DMetal 3.0 hangs Check #35 (#5; requires D3DMetal 4.0b3)",
+    "es": "Apertura en negro documentada en M5 Max 128 GB (#14); D3DMetal 3.0 se cuelga en Check #35 (#5; requiere D3DMetal 4.0b3)",
+    "fr": "Ouverture noire documentée sur M5 Max 128 Go (#14) ; D3DMetal 3.0 bloque sur Check #35 (#5 ; requiert D3DMetal 4.0b3)",
+    "de": "Schwarzes Opening auf 128 GB M5 Max dokumentiert (#14); D3DMetal 3.0 hängt bei Check #35 (#5; erfordert D3DMetal 4.0b3)",
+    "pt": "Abertura preta documentada no M5 Max 128 GB (#14); D3DMetal 3.0 trava no Check #35 (#5; requer D3DMetal 4.0b3)"
+  },
+  "81b7295da189": {
+    "en": "Native-Victory-macOS lands the lighting pass on main (60baf130) with integer SV_Target outputs; boot/menus confirmed fixed on M3 Max and M3 Pro 18 GB reaches prologue audio.",
+    "es": "Native-Victory-macOS integra el pase de iluminación en main (60baf130) con salidas SV_Target enteras; arranque/menús arreglados en M3 Max y M3 Pro 18 GB llega al audio del prólogo.",
+    "fr": "Native-Victory-macOS intègre la passe d'éclairage sur main (60baf130) avec sorties SV_Target entières ; démarrage/menus corrigés sur M3 Max et M3 Pro 18 Go atteint l'audio du prologue.",
+    "de": "Native-Victory-macOS integriert den Beleuchtungs-Pass auf main (60baf130) mit Integer-SV_Target-Ausgaben; Boot/Menüs auf M3 Max behoben und M3 Pro 18 GB erreicht Prolog-Audio.",
+    "pt": "Native-Victory-macOS integra o passe de iluminação na main (60baf130) com saídas SV_Target inteiras; boot/menus corrigidos no M3 Max e M3 Pro 18 GB chega ao áudio do prólogo."
+  },
+  "578f113541db": {
+    "en": "ScarlettMac climbs to 56.1%: verified Prologue controls on M3 Max (29254ee), M5 Max 128 GB measurements (#14), DirectStorage fence fix and Wine Retina guidance merged.",
+    "es": "ScarlettMac sube al 56.1%: controles del prólogo verificados en M3 Max (29254ee), mediciones en M5 Max 128 GB (#14), fix de fences DirectStorage y guía Retina Wine mergeados.",
+    "fr": "ScarlettMac monte à 56,1 % : contrôles du prologue vérifiés sur M3 Max (29254ee), mesures M5 Max 128 Go (#14), fix fences DirectStorage et guide Retina Wine fusionnés.",
+    "de": "ScarlettMac steigt auf 56,1 %: bestätigte Prolog-Steuerung auf M3 Max (29254ee), M5-Max-128-GB-Messungen (#14), DirectStorage-Fence-Fix und Wine-Retina-Guide gemergt.",
+    "pt": "ScarlettMac sobe para 56,1%: controles do prólogo verificados no M3 Max (29254ee), medições no M5 Max 128 GB (#14), fix de fences DirectStorage e guia Retina Wine integrados."
+  },
+  "d62432afedab": {
+    "en": "VIctory-macOS merges 14 memory/latency PRs in 2h: macOS memory-pressure reclamation (#530), 256 KiB loose windows on <=32 GB Macs (#544) and lock-free VirtualProtect (#541).",
+    "es": "VIctory-macOS mergea 14 PRs de memoria/latencia en 2h: recuperación ante presión de memoria macOS (#530), ventanas de 256 KiB en Macs ≤32 GB (#544) y VirtualProtect sin lock (#541).",
+    "fr": "VIctory-macOS fusionne 14 PR mémoire/latence en 2 h : récupération pression mémoire macOS (#530), fenêtres 256 Kio sur Mac ≤32 Go (#544) et VirtualProtect sans verrou (#541).",
+    "de": "VIctory-macOS mergt 14 Speicher-/Latenz-PRs in 2 Std.: macOS-Speicherdruck-Freigabe (#530), 256-KiB-Fenster auf Macs ≤32 GB (#544) und Lock-freies VirtualProtect (#541).",
+    "pt": "VIctory-macOS integra 14 PRs de memória/latência em 2h: liberação sob pressão de memória macOS (#530), janelas de 256 KiB em Macs ≤32 GB (#544) e VirtualProtect sem lock (#541)."
+  },
+  "7f2d0449f347": {
+    "en": "Xenora climbs to 9.5%: executes a real-world x86-64 BusyBox PE32+ binary (310 import thunks) natively on pure ARM64 macOS without Rosetta or Wine (#929).",
+    "es": "Xenora sube al 9.5%: ejecuta un binario real x86-64 BusyBox PE32+ (310 imports) nativamente en ARM64 puro sobre macOS sin Rosetta ni Wine (#929).",
+    "fr": "Xenora monte à 9,5 % : exécute un vrai binaire x86-64 BusyBox PE32+ (310 imports) nativement en ARM64 pur sur macOS sans Rosetta ni Wine (#929).",
+    "de": "Xenora steigt auf 9,5 %: führt ein echtes x86-64-BusyBox-PE32+-Binary (310 Imports) nativ auf reinem ARM64-macOS ohne Rosetta oder Wine aus (#929).",
+    "pt": "Xenora sobe para 9,5%: executa um binário real x86-64 BusyBox PE32+ (310 imports) nativamente em ARM64 puro no macOS sem Rosetta nem Wine (#929)."
+  },
+  "b55765705a01": {
+    "en": "Pure ARM64 + Native Metal clean-room design (no Wine, no Rosetta 2)",
+    "es": "Diseño clean-room ARM64 puro + Native Metal (sin Wine ni Rosetta 2)",
+    "fr": "Architecture clean-room ARM64 pur + Native Metal (sans Wine ni Rosetta 2)",
+    "de": "Clean-Room-Design mit reinem ARM64 + Native Metal (ohne Wine, ohne Rosetta 2)",
+    "pt": "Arquitetura clean-room ARM64 puro + Native Metal (sem Wine nem Rosetta 2)"
+  },
+  "1ea9e7f8f4c5": {
+    "en": "Wine + Rosetta + D3DMetal CPU/memory sync overhead still caps throughput vs Native Metal potential",
+    "es": "La sobrecarga de sincronización CPU/memoria de Wine + Rosetta + D3DMetal sigue limitando el rendimiento frente al potencial de Native Metal",
+    "fr": "La surcharge de synchronisation CPU/mémoire de Wine + Rosetta + D3DMetal plafonne toujours le débit face au potentiel Native Metal",
+    "de": "CPU-/Speicher-Sync-Overhead von Wine + Rosetta + D3DMetal begrenzt den Durchsatz weiterhin gegenüber dem Native-Metal-Potenzial",
+    "pt": "A sobrecarga de sincronização CPU/memória de Wine + Rosetta + D3DMetal ainda limita o desempenho frente ao potencial do Native Metal"
+  }
+}

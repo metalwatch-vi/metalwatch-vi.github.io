@@ -1,0 +1,45 @@
+name: Suggest a repository
+description: Suggest a public source repository for Apple Silicon compatibility research.
+title: "[Repository] "
+body:
+  - type: input
+    id: url
+    attributes:
+      label: Public source repository URL
+    validations:
+      required: true
+  - type: dropdown
+    id: origin
+    attributes:
+      label: Console build origin
+      options:
+        - Xbox Series
+        - PS5
+        - Xbox + PS5
+    validations:
+      required: true
+  - type: dropdown
+    id: track
+    attributes:
+      label: Track
+      options:
+        - Native Track
+        - Fast Track
+        - PS5 Dump Radar
+        - Tool
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Architecture and evidence
+      description: Include the PC upstream or clean-room status, graphics stack, Apple Silicon relevance, and public text evidence of the current milestone.
+    validations:
+      required: true
+  - type: checkboxes
+    id: content
+    attributes:
+      label: Content policy
+      options:
+        - label: My submission contains only technical text and safe source links.
+          required: true

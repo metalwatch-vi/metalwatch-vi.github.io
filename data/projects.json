@@ -1,0 +1,589 @@
+[
+  {
+    "id": "native-victory-macos",
+    "name": "Native-Victory-macOS",
+    "initials": "NV",
+    "accent": "#ec4899",
+    "repo": "LakshanSivakumar/Native-Victory-macOS",
+    "url": "https://github.com/LakshanSivakumar/Native-Victory-macOS",
+    "mirror_url": "https://git.gtahub.st/github/LakshanSivakumar--Native-Victory-macOS",
+    "track": "native",
+    "dump": "Xbox Series",
+    "upstream": "Fork of Marvisak/VIctory",
+    "verification": "Provisional",
+    "repo_status": "GitHub Live",
+    "is_private": false,
+    "reviewed_date": "2026-11-27",
+    "stats_line": "★ 115 · 30+ commits / 6h · lighting pass on main (60baf130)",
+    "scoring": {
+      "playable": false
+    },
+    "score": 40.0,
+    "milestone": "In the world (lighting pass landed)",
+    "summary": "Direct native macOS port of VIctory with zero Wine or D3DMetal (in-process Rosetta 2 + experimental ARM64 PR #115, GPU straight to Metal). Major milestone on #258: the lighting pass is now live on main (60baf130) with integer SV_Target outputs, PR #278 merged, boot/menus confirmed fixed on M3 Max (d35ba927), and PR #301 kept a 16 GB Mac OOM-free for 22 minutes.",
+    "submetrics": {
+      "progress": {
+        "label": "World stays up (22m 16GB)",
+        "pct": 80
+      },
+      "rendering": {
+        "label": "Lighting pass on main (60baf130)",
+        "pct": 56
+      },
+      "performance": {
+        "label": "~1 FPS M3 Max (#313)",
+        "pct": 28
+      },
+      "stability": {
+        "label": "22m OOM-free 16GB (#301)",
+        "pct": 42
+      }
+    },
+    "works": [
+      "No Wine or D3DMetal: lighting pass landed on main (60baf130) with integer SV_Target outputs and PR #278 merged (#258)",
+      "Boot movie and menus confirmed working on M3 Max (d35ba927); M3 Pro 18 GB reaches prologue audio (#343)",
+      "PR #301 kept a 16 GB Mac OOM-free for 22 minutes; M3 Max 36 GB sustains ~1 FPS world runs (#313)",
+      "Experimental pure-ARM64 recompiler (PR #115) boots to intro without Rosetta 2; native Mac shader prewarm PR #327 open"
+    ],
+    "blocking": [
+      "First verified lit-world frame after the 60baf130 lighting pass merge is still pending multi-Mac confirmation (#258)",
+      "Metal compiler XPC crashes on some world pipelines on macOS 15 & 27 (#181); M4 Pro 24 GB access violation #339",
+      "16–24 GB VRAM pressure still needs top-mip drop (#348) and texture budget (#301) landed; texture sync ~1.6 s/frame (#179)",
+      "Water physics GPU->CPU texture readback remains open (#46)"
+    ]
+  },
+  {
+    "id": "arnaldocarpi-native-port",
+    "name": "arnaldocarpi Native Port",
+    "initials": "AC",
+    "accent": "#d946ef",
+    "repo": "Private / Unlisted · spotted on r/macgaming (203↑)",
+    "url": "https://www.reddit.com/r/macgaming/comments/1y62kdx/",
+    "mirror_url": "",
+    "is_private": true,
+    "track": "native",
+    "dump": "Xbox Series",
+    "upstream": "Private / Independent (Rosetta + No Wine)",
+    "verification": "Self-reported",
+    "repo_status": "Private / Offline",
+    "reviewed_date": "2026-11-27",
+    "stats_line": "Private / Unlisted · r/macgaming (203↑) · held offline over DMCA",
+    "scoring": {
+      "playable": false
+    },
+    "score": 25.0,
+    "milestone": "Audio & textures (unverified)",
+    "summary": "Private macOS port announced on r/macgaming (203 upvotes, 26 Nov) running via Rosetta with zero Wine and zero CrossOver. Author reports audio and texture loading working and plans to publish only once visuals and 20+ FPS are reached (kept private over takedown concerns).",
+    "submetrics": {
+      "progress": {
+        "label": "Early private build",
+        "pct": 45
+      },
+      "rendering": {
+        "label": "Textures loading (claimed)",
+        "pct": 25
+      },
+      "performance": {
+        "label": "Unverified (targets 20+)",
+        "pct": 10
+      },
+      "stability": {
+        "label": "Unverified",
+        "pct": 10
+      }
+    },
+    "works": [
+      "Reports Rosetta-only macOS execution without Wine or CrossOver (r/macgaming, 203 upvotes)",
+      "Author claims working audio and texture loading in private testing"
+    ],
+    "blocking": [
+      "No public repository, logs, or independent reproduction yet",
+      "Kept offline over DMCA concerns; hardware & FPS claims uncorroborated"
+    ]
+  },
+  {
+    "id": "xsxemu",
+    "name": "XSXEmu",
+    "initials": "XS",
+    "accent": "#a855f7",
+    "repo": "daeken/XSXEmu",
+    "url": "https://github.com/daeken/XSXEmu",
+    "mirror_url": "",
+    "track": "native",
+    "dump": "Xbox Series",
+    "upstream": "Independent (Rust)",
+    "verification": "Documented",
+    "repo_status": "GitHub Live",
+    "is_private": false,
+    "reviewed_date": "2026-11-27",
+    "stats_line": "★ 12 · Rust · Rosetta Mach-O + MSL",
+    "scoring": {
+      "playable": false
+    },
+    "score": 10.0,
+    "milestone": "Exe runs",
+    "summary": "Clean Rust Xbox Series emulator for macOS without Wine, using Rosetta Mach-O execution and direct GFX10-to-MSL shader translation. Opens real title archives and verified a 64/64 pixel shader test on M4.",
+    "submetrics": {
+      "progress": {
+        "label": "Exe runs / archives",
+        "pct": 20
+      },
+      "rendering": {
+        "label": "Owned MSL shader test",
+        "pct": 12
+      },
+      "performance": {
+        "label": "No in-game frames",
+        "pct": 5
+      },
+      "stability": {
+        "label": "Early runtime",
+        "pct": 15
+      }
+    },
+    "works": [
+      "Zero Wine dependency: executes title code via Mach-O and opens real game archives",
+      "GFX10-to-MSL shader translation verified 64/64 pixels on Apple M4",
+      "Metal 4 command slot reuse verified (b2a93f8)",
+      "Multipage CPU descriptor backing and static sampler validation (PR #1 merged)"
+    ],
+    "blocking": [
+      "No in-game graphics device initialization or retail frames drawn yet",
+      "Slow commit cadence compared to Native-Victory-macOS and Xenora"
+    ]
+  },
+  {
+    "id": "xenora",
+    "name": "Xenora",
+    "initials": "XN",
+    "accent": "#8b5cf6",
+    "repo": "ranveersoni98/Xenora",
+    "url": "https://github.com/ranveersoni98/Xenora",
+    "mirror_url": "",
+    "track": "native",
+    "dump": "Xbox Series",
+    "upstream": "Clean-Room (No Wine / No Rosetta)",
+    "verification": "Groundwork",
+    "repo_status": "GitHub Live",
+    "is_private": false,
+    "reviewed_date": "2026-11-27",
+    "stats_line": "★ 168 · 30+ commits / 6h · real BusyBox x86-64 PE32+ runs on ARM64",
+    "scoring": {
+      "playable": false
+    },
+    "score": 9.5,
+    "milestone": "Groundwork (runs BusyBox PE32+)",
+    "summary": "The purest long-term Apple Silicon bet: clean-room GPLv3 static/dynamic recompilation targeting native ARM64 execution and direct RDNA2-to-Metal translation with zero Wine and zero Rosetta 2. Reached a major loader milestone: executes a real-world mingw64 x86-64 BusyBox PE32+ binary (310 import thunks) on pure ARM64 macOS (#929) after merging multi-DLL startup (#927).",
+    "submetrics": {
+      "progress": {
+        "label": "762 runtime services",
+        "pct": 18
+      },
+      "rendering": {
+        "label": "Metal RT + video tex",
+        "pct": 16
+      },
+      "performance": {
+        "label": "Native DBT bench",
+        "pct": 12
+      },
+      "stability": {
+        "label": "1,100+ QA tests",
+        "pct": 24
+      }
+    },
+    "works": [
+      "Pure ARM64 + Native Metal clean-room design (no Wine, no Rosetta 2)",
+      "Executes real-world mingw64 x86-64 BusyBox PE32+ applets (310 import thunks) natively on ARM64 macOS (#929)",
+      "Merged multi-DLL startup (#927), 16 Wave32 VOPC compares (#800), Metal RT BLAS probe (#839), native video-to-Metal (#836) and XAudio2 (#924)",
+      "762 canonical runtime services, 825 import aliases and 1,100+ workspace tests"
+    ],
+    "blocking": [
+      "Synthetic fixtures only — does not load or boot the retail console title yet",
+      "Long-term architecture project; months behind VIctory forks on retail visuals"
+    ]
+  },
+  {
+    "id": "victory-macos",
+    "name": "VIctory-macOS",
+    "initials": "VM",
+    "accent": "#fb923c",
+    "repo": "pragyaangaur/VIctory-macOS",
+    "url": "https://github.com/pragyaangaur/VIctory-macOS",
+    "mirror_url": "",
+    "track": "fast_track",
+    "dump": "Xbox Series",
+    "upstream": "Tracks Marvisak/VIctory",
+    "verification": "Verified",
+    "repo_status": "GitHub Live",
+    "is_private": false,
+    "reviewed_date": "2026-11-27",
+    "stats_line": "★ 269 · 14 PRs merged in 2h · macOS memory-pressure & 256 KiB <=32 GB",
+    "scoring": {
+      "playable": true,
+      "story": 0.0,
+      "rendering": 0.45,
+      "fps_avg": 2.5,
+      "stability": 0.25
+    },
+    "score": 59.0,
+    "milestone": "Playable",
+    "summary": "Leading Apple Silicon build via Rosetta 2 + CrossOver Wine + D3DMetal 4.0b3. Merged 14 memory and latency PRs in 2 hours: macOS kernel memory-pressure reclamation (#530), 2-minute idle copy release (#532), 256 KiB loose windows by default on <=32 GB Macs (#544), and VirtualProtect guard-lock release (#541). Verified across M1 Max, M2 Pro, M3 Max, M4 16 GB, M5 Pro and M5 Max 128 GB.",
+    "builds_on_this": [
+      {
+        "name": "halfwave50 fork",
+        "type": "Private / Unlisted",
+        "milestone": "Playable",
+        "score": 58.1
+      },
+      {
+        "name": "64bitMango VIctory-macOS",
+        "type": "Public fork",
+        "milestone": "Playable",
+        "score": 54.8
+      },
+      {
+        "name": "Solarthis M5 fork",
+        "type": "Private / Unlisted",
+        "milestone": "In the world",
+        "score": 40.0
+      }
+    ],
+    "submetrics": {
+      "story": {
+        "label": "Stuck in opening",
+        "pct": 5
+      },
+      "rendering": {
+        "label": "Faces + prison light (M4 16GB)",
+        "pct": 45
+      },
+      "performance": {
+        "label": "2–3 FPS (M5 Pro 64 GB)",
+        "pct": 8
+      },
+      "stability": {
+        "label": "11–20m+ / 6-of-6 M3 Max",
+        "pct": 25
+      }
+    },
+    "works": [
+      "Memory breakthrough for <=32 GB Macs: macOS memory-pressure release (#530), 2-min idle copy drop (#532), 256 KiB loose windows (#544) and lock-free VirtualProtect (#541) merged",
+      "Base M4 16 GB renders characters, faces and prison lighting with Series S plane fix (#517) + halfwave mesh row merge (#455)",
+      "M5 Pro 64 GB verified 2–3 FPS (r/macgaming 350↑); M5 Max 128 GB clip posted (#513); M3 Max 6/6 clean with GPU timing off (#442)",
+      "M1 Max 32 GB reached prologue gameplay prompt ('Approach your cellmate', frame 3571, 11+ min stable #515)"
+    ],
+    "blocking": [
+      "PR #522 added ~100 ms/frame GPU cost on 32-lane hosts (#553) and indoor darkening on M5 Pro Series X; exact replacement PR #552 in review",
+      "Wine + Rosetta + D3DMetal CPU/memory sync overhead still caps throughput vs Native Metal potential",
+      "M2 Pro (32 GB) still sees occasional 2–4 min title-memory copy stalls ~30–40 s after world entry (#460)"
+    ]
+  },
+  {
+    "id": "halfwave50-fork",
+    "name": "halfwave50 Fork",
+    "initials": "HW",
+    "accent": "#ec4899",
+    "repo": "Private / Unlisted · cited in VIctory-macOS #455, #496 & #505",
+    "url": "https://github.com/pragyaangaur/VIctory-macOS/issues/505",
+    "mirror_url": "",
+    "track": "fast_track",
+    "dump": "Xbox Series",
+    "upstream": "Fork of VIctory-macOS",
+    "verification": "Self-reported",
+    "repo_status": "Private / Unlisted",
+    "is_private": true,
+    "reviewed_date": "2026-11-27",
+    "stats_line": "Private / Unlisted · 4.8 FPS (207 ms) Mac mini M5 Pro 24 GB (#505)",
+    "scoring": {
+      "playable": true,
+      "story": 0.0,
+      "rendering": 0.4,
+      "fps_avg": 4.8,
+      "stability": 0.15
+    },
+    "score": 58.1,
+    "milestone": "Playable · 4.8 FPS M5 Pro",
+    "summary": "Private/unlisted Apple Silicon fork of VIctory-macOS documented in upstream Issues #455, #496 and #505. Independently reproduced by ottco-dev on Mac mini M5 Pro 24 GB at 4.8 FPS (207 ms/frame) on main-mac (cbf96d2) + memory PRs (#505), and its mesh row merge enabled characters and faces on M4 16 GB (#455).",
+    "submetrics": {
+      "story": {
+        "label": "Opening",
+        "pct": 5
+      },
+      "rendering": {
+        "label": "Sunlight, shadows & faces",
+        "pct": 40
+      },
+      "performance": {
+        "label": "4.8 FPS (207 ms M5 Pro 24 GB)",
+        "pct": 16
+      },
+      "stability": {
+        "label": "Reproduced (#505)",
+        "pct": 15
+      }
+    },
+    "works": [
+      "Independently reproduced by ottco-dev on Mac mini M5 Pro 24 GB at 4.8 FPS (207 ms/frame) with main-mac (cbf96d2) + memory PRs (#505)",
+      "Mesh row merge enabled full characters & faces on base M4 16 GB (#455); VICTORY_AMBIENT=1 merged upstream into VIctory-macOS main"
+    ],
+    "blocking": [
+      "Repository is private/unlisted — full source and build scripts not publicly hosted",
+      "Stability across longer multi-hour sessions and 32–48 GB tiers still being gathered"
+    ]
+  },
+  {
+    "id": "64bitmango-victory-macos",
+    "name": "64bitMango VIctory-macOS",
+    "initials": "64",
+    "accent": "#f97316",
+    "repo": "64bitmango/VIctory-macOS",
+    "url": "https://github.com/64bitmango/VIctory-macOS",
+    "mirror_url": "",
+    "track": "fast_track",
+    "dump": "Xbox Series",
+    "upstream": "Fork of VIctory-macOS",
+    "verification": "Self-reported",
+    "repo_status": "GitHub Live",
+    "is_private": false,
+    "reviewed_date": "2026-11-27",
+    "stats_line": "★ 10 · SSE4a hot-patching PRs #42/#45/#47 · ~380 commits behind upstream (#31)",
+    "scoring": {
+      "playable": true,
+      "story": 0.0,
+      "rendering": 0.25,
+      "fps_avg": 5.0,
+      "stability": 0.0
+    },
+    "score": 54.8,
+    "milestone": "Playable (4–6 FPS M5 Pro)",
+    "summary": "Fast-Track Wine fork of VIctory-macOS spotted on r/macgaming (366 upvotes, 27 Nov 03:03 UTC) by 64bitMango, reporting Playable 4–6 native FPS in the world on an unbinned Apple M5 Pro with 48 GB unified RAM. Actively eliminating SSE4a extrq/insertq exceptions (75–130/frame) via PRs #42/#45/#47.",
+    "submetrics": {
+      "story": {
+        "label": "Opening",
+        "pct": 5
+      },
+      "rendering": {
+        "label": "In-world Wine build",
+        "pct": 25
+      },
+      "performance": {
+        "label": "4–6 FPS (M5 Pro 48 GB)",
+        "pct": 17
+      },
+      "stability": {
+        "label": "SSE4a hot-patching",
+        "pct": 5
+      }
+    },
+    "works": [
+      "Self-reported 4–6 native FPS in-world on an unbinned Apple M5 Pro with 48 GB RAM (r/macgaming, 27 Nov)",
+      "Active SSE4a exception elimination (extrq/insertq 75–130/frame) via hot-patching PRs #42, #45 and #47"
+    ],
+    "blocking": [
+      "~380 commits behind upstream VIctory-macOS (#31); independent multi-Mac verification pending",
+      "Still relies on Wine + Rosetta + D3DMetal stack rather than direct Native Metal"
+    ]
+  },
+  {
+    "id": "scarlettmac",
+    "name": "ScarlettMac",
+    "initials": "SM",
+    "accent": "#f59e0b",
+    "repo": "paveledits/ScarlettMac",
+    "url": "https://github.com/paveledits/ScarlettMac",
+    "mirror_url": "https://git.gtahub.st/github/paveledits--ScarlettMac",
+    "track": "fast_track",
+    "dump": "Xbox Series",
+    "upstream": "Based on xcl-dev/xcl & VIctory",
+    "verification": "Verified",
+    "repo_status": "GitHub Live",
+    "is_private": false,
+    "reviewed_date": "2026-11-27",
+    "stats_line": "★ 51 · verified Prologue controls M3 Max · ~4 FPS M5 Pro · M5 Max 128 GB",
+    "scoring": {
+      "playable": true,
+      "story": 0.0,
+      "rendering": 0.30,
+      "fps_avg": 4.0,
+      "stability": 0.10
+    },
+    "score": 56.1,
+    "milestone": "Playable (Prologue controls · ~4 FPS)",
+    "summary": "Fast-Track runtime on XCL / VIctory + CrossOver + D3DMetal 4.0b3. Verified working Prologue controls on M3 Max (2cf6df2 / 29254ee), merged M5 Max 128 GB performance measurements (#14), Wine Retina mode fix (#13), DirectStorage fence fix (b4eac48), ~4 FPS '--perf' recipe on 24 GB M5 Pro (#11), and lit 3D world on 18 GB M3 Pro (#6).",
+    "submetrics": {
+      "progress": {
+        "label": "Verified Prologue controls",
+        "pct": 90
+      },
+      "rendering": {
+        "label": "Clearer room + Retina fix",
+        "pct": 30
+      },
+      "performance": {
+        "label": "~4 FPS (M5 Pro 24 GB --perf)",
+        "pct": 13
+      },
+      "stability": {
+        "label": "Multi-Mac · DS fence fix",
+        "pct": 10
+      }
+    },
+    "works": [
+      "First working Prologue controls verified on M3 Max (2cf6df2 / 29254ee) with clearer room rendering",
+      "PR #11 merged: './build.sh --perf' reaches ~4 FPS in the Series S world on a 24 GB M5 Pro; M5 Max 128 GB benchmarks merged (#14)",
+      "PR #6 merged: lit 3D world validated on an 18 GB M3 Pro with written-page copies (170 MB -> 1.3 MB); DirectStorage fence & Wine Retina (#13) fixed"
+    ],
+    "blocking": [
+      "Synthetic test title passes 44/50 (6 fail) on M4 Pro 24 GB (#10) and M5 Max (#12)",
+      "Black-opening behavior documented on 128 GB M5 Max (#14); D3DMetal 3.0 hangs Check #35 (#5; requires D3DMetal 4.0b3)"
+    ]
+  },
+  {
+    "id": "solarthis-fork",
+    "name": "Solarthis M5 Fork",
+    "initials": "SO",
+    "accent": "#a855f7",
+    "repo": "Private / Unlisted · cited in VIctory-macOS #496",
+    "url": "https://github.com/pragyaangaur/VIctory-macOS/issues/496",
+    "mirror_url": "",
+    "track": "fast_track",
+    "dump": "Xbox Series",
+    "upstream": "Fork of VIctory-macOS (bf99e728)",
+    "verification": "Self-reported",
+    "repo_status": "Private / Unlisted",
+    "is_private": true,
+    "reviewed_date": "2026-11-27",
+    "stats_line": "Private / Unlisted · Apple M5 Series S · tracked via #496",
+    "scoring": {
+      "playable": false
+    },
+    "score": 40.0,
+    "milestone": "In the world (Apple M5)",
+    "summary": "Private/local fork of VIctory-macOS tested on base Apple M5 (Series S profile, CrossOver 26.3 + D3DMetal 4.0b3), documenting stand-in lighting, 20 verified gated wave64 lockstep shaders and memory pool-exhaustion diagnostics (#496).",
+    "submetrics": {
+      "story": {
+        "label": "World entry",
+        "pct": 0
+      },
+      "rendering": {
+        "label": "Stand-in lit world",
+        "pct": 22
+      },
+      "performance": {
+        "label": "Base M5 Series S",
+        "pct": 8
+      },
+      "stability": {
+        "label": "Pool exhaustion analysis",
+        "pct": 12
+      }
+    },
+    "works": [
+      "Renders the 3D world on base Apple M5 (Series S profile) with stand-in lighting (#496)",
+      "Verified 20 gated wave64 lockstep compute shaders and published memory refresh/pool diagnostics"
+    ],
+    "blocking": [
+      "Private local fork — no public repo URL",
+      "No player-controlled gameplay FPS benchmark published yet"
+    ]
+  },
+  {
+    "id": "xcl-mac",
+    "name": "xcl-mac",
+    "initials": "XM",
+    "accent": "#38bdf8",
+    "repo": "utkarshxdev/xcl-mac",
+    "url": "https://github.com/utkarshxdev/xcl-mac",
+    "mirror_url": "",
+    "track": "fast_track",
+    "dump": "Xbox Series",
+    "upstream": "Based on xcl-dev/xcl",
+    "verification": "Self-reported",
+    "repo_status": "GitHub Live",
+    "is_private": false,
+    "reviewed_date": "2026-11-27",
+    "stats_line": "★ 19 · 22 Mac checks · Stage 6 telemetry",
+    "scoring": {
+      "playable": false
+    },
+    "score": 27.0,
+    "milestone": "Menus / Loading",
+    "summary": "Consolidates 22 macOS compatibility patches for XCL under Rosetta 2 + CrossOver + D3DMetal. Telemetry claims Stage 6 progress on M5 Pro.",
+    "submetrics": {
+      "progress": {
+        "label": "Stage 6 telemetry",
+        "pct": 54
+      },
+      "rendering": {
+        "label": "Unverified 3D",
+        "pct": 25
+      },
+      "performance": {
+        "label": "Unmeasured",
+        "pct": 10
+      },
+      "stability": {
+        "label": "Early",
+        "pct": 20
+      }
+    },
+    "works": [
+      "Consolidates 22 community Mac subsystem checks on top of upstream XCL",
+      "Telemetry logs report Stage 6 loading progression on Apple M5 Pro"
+    ],
+    "blocking": [
+      "No publicly verified 3D world rendering results yet",
+      "Low recent commit velocity compared to VIctory-macOS and ScarlettMac"
+    ]
+  },
+  {
+    "id": "macbox",
+    "name": "MacBox",
+    "initials": "MB",
+    "accent": "#6366f1",
+    "repo": "aykhanium/MacBox",
+    "url": "https://github.com/aykhanium/MacBox",
+    "mirror_url": "",
+    "track": "fast_track",
+    "dump": "Xbox Series",
+    "upstream": "Derivative of xcl-dev/xcl",
+    "verification": "Self-reported",
+    "repo_status": "GitHub Live",
+    "is_private": false,
+    "reviewed_date": "2026-11-27",
+    "stats_line": "★ 199 · Inactive >44h · M5 Max 64 GB menus",
+    "scoring": {
+      "playable": false
+    },
+    "score": 25.0,
+    "milestone": "First frame",
+    "summary": "XCL derivative for Apple Silicon using CrossOver + Rosetta 2 + D3DMetal. Reached logo, account selector and legal screen on M5 Max 64 GB with 2,689 compute pipelines prepared.",
+    "submetrics": {
+      "progress": {
+        "label": "Legal / loading",
+        "pct": 50
+      },
+      "rendering": {
+        "label": "2D menus & logos",
+        "pct": 30
+      },
+      "performance": {
+        "label": "N/A",
+        "pct": 10
+      },
+      "stability": {
+        "label": "Stalls on load",
+        "pct": 20
+      }
+    },
+    "works": [
+      "Renders boot logo, account selector and legal/T&C screen on M5 Max 64 GB",
+      "Prepares 2,689 compute pipelines through D3DMetal"
+    ],
+    "blocking": [
+      "Stalls/crashes on loading screen before interactive main menu; public branch omits private BCPack work",
+      "Inactive for >44 hours while VIctory-macOS and Native-Victory surged ahead"
+    ]
+  }
+]

@@ -1,0 +1,638 @@
+(function () {
+  const DATA = window.METALWATCH_DATA;
+
+  // 2-layer i18n: static UI keys live in DATA.i18n.ui; dynamic data strings are hash-cached
+  // in data/i18n/content.json on disk and indexed here by English source text for instant
+  // synchronous file:// switching with zero extra token cost on unchanged strings.
+  const SUPPORTED_LANGS = ['en', 'es', 'fr', 'de', 'pt'];
+  const LANG_LABELS = {
+    en: 'English',
+    es: 'Español',
+    fr: 'Français',
+    de: 'Deutsch',
+    pt: 'Português',
+  };
+  const I18N_UI = (DATA.i18n && DATA.i18n.ui) || {};
+  const I18N_CONTENT_BY_EN = {};
+  if (DATA.i18n && DATA.i18n.content) {
+    Object.keys(DATA.i18n.content).forEach((h) => {
+      const entry = DATA.i18n.content[h];
+      if (entry && entry.en) I18N_CONTENT_BY_EN[String(entry.en).trim()] = entry;
+    });
+  }
+
+  function detectInitialLang() {
+    try {
+      const saved = localStorage.getItem('mw-lang');
+      if (saved && SUPPORTED_LANGS.includes(saved)) return saved;
+    } catch (_) {}
+    const navList = (typeof navigator !== 'undefined' && Array.isArray(navigator.languages) && navigator.languages.length)
+      ? navigator.languages
+      : [(typeof navigator !== 'undefined' && navigator.language) || 'en'];
+    for (let i = 0; i < navList.length; i++) {
+      const code = String(navList[i] || '').toLowerCase().slice(0, 2);
+      if (SUPPORTED_LANGS.includes(code)) return code;
+    }
+    return 'en';
+  }
+
+  let activeLang = detectInitialLang();
+  let barsRevealedOnce = false;
+  const cardExpandedState = {};
+
+  function t(key) {
+    const pack = I18N_UI[activeLang] || I18N_UI.en || {};
+    if (Object.prototype.hasOwnProperty.call(pack, key)) return pack[key];
+    const enPack = I18N_UI.en || {};
+    return Object.prototype.hasOwnProperty.call(enPack, key) ? enPack[key] : key;
+  }
+
+  function tr(enText) {
+    if (enText == null) return '';
+    const trimmed = String(enText).trim();
+    if (!trimmed || activeLang === 'en') return String(enText);
+    const entry = I18N_CONTENT_BY_EN[trimmed];
+    return (entry && entry[activeLang]) ? entry[activeLang] : String(enText);
+  }
+
+  function verKey(ver) {
+    const v = String(ver || '').toLowerCase();
+    if (v.includes('verified')) return 'ver_verified';
+    if (v.includes('provisional')) return 'ver_provisional';
+    if (v.includes('self')) return 'ver_self';
+    if (v.includes('documented')) return 'ver_documented';
+    if (v.includes('groundwork')) return 'ver_groundwork';
+    return '';
+  }
+
+  function trHwCell(val) {
+    const s = String(val || '').trim();
+    if (s === 'Yes') return t('yes');
+    if (s === 'No') return t('no');
+    if (s === 'Yes (Gen 3)') return t('yes_gen3');
+    if (s === 'Yes + PSSR') return t('yes_pssr');
+    if (s === 'Enhanced') return t('enhanced');
+    if (s === 'Geometry Eng.') return t('geom_eng');
+    return s;
+  }
+
+  // Theme toggle (Dark default like PortWatch live)
+  const root = document.documentElement;
+  const savedTheme = localStorage.getItem('mw-theme') || 'dark';
+  if (savedTheme === 'light') root.setAttribute('data-theme', 'light');
+  const themeBtn = document.getElementById('theme-toggle');
+  function syncThemeBtn() {
+    const isLight = root.getAttribute('data-theme') === 'light';
+    themeBtn.title = isLight ? t('theme_to_dark') : t('theme_to_light');
+    themeBtn.textContent = isLight ? '☀' : '☾';
+  }
+  syncThemeBtn();
+  themeBtn.addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    if (next === 'light') root.setAttribute('data-theme', 'light');
+    else root.removeAttribute('data-theme');
+    localStorage.setItem('mw-theme', next);
+    syncThemeBtn();
+  });
+
+  // Relative updated time
+  function updateAge() {
+    const dt = new Date(DATA.meta.last_updated_utc);
+    const diffSec = Math.max(0, Math.floor((Date.now() - dt.getTime()) / 1000));
+    let txt;
+    if (diffSec < 60) txt = t('time_s_ago').replace('{n}', diffSec);
+    else if (diffSec < 3600) txt = t('time_m_ago').replace('{n}', Math.floor(diffSec / 60));
+    else if (diffSec < 172800) txt = t('time_h_ago').replace('{n}', Math.floor(diffSec / 3600));
+    else txt = t('time_d_ago').replace('{n}', Math.floor(diffSec / 86400));
+    const el = document.getElementById('updated-rel');
+    if (el) {
+      el.textContent = `${t('updated_prefix')} ${txt}`;
+      el.title = `UTC: ${DATA.meta.last_updated_utc} | Local: ${dt.toLocaleString()}`;
+    }
+  }
+  updateAge();
+  setInterval(updateAge, 30000);
+
+  // Live elapsed timer since executable release
+  const releaseTs = new Date(DATA.meta.dump_released_utc).getTime();
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function tickCountdown() {
+    const s = Math.max(0, Math.floor((Date.now() - releaseTs) / 1000));
+    const d = Math.floor(s / 86400);
+    const h = Math.floor((s % 86400) / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const sec = s % 60;
+    document.getElementById('cd-d').textContent = pad(d);
+    document.getElementById('cd-h').textContent = pad(h);
+    document.getElementById('cd-m').textContent = pad(m);
+    document.getElementById('cd-s').textContent = pad(sec);
+  }
+  tickCountdown();
+  setInterval(tickCountdown, 1000);
+
+  // Scroll-triggered progress bar animation (starts at 0% on initial reveal, preserves visible
+  // widths when DOM re-renders on language switch/filter so bars never snap back to 0%).
+  let barObserver = null;
+  if ('IntersectionObserver' in window) {
+    barObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        if (el.dataset.width) el.style.width = el.dataset.width;
+        barsRevealedOnce = true;
+        barObserver.unobserve(el);
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -16px 0px' });
+  }
+  function observeBars(scope, immediate) {
+    const els = (scope || document).querySelectorAll('[data-width]');
+    els.forEach(el => {
+      if (immediate || !barObserver) {
+        el.style.width = el.dataset.width;
+      } else {
+        barObserver.observe(el);
+      }
+    });
+  }
+  window.addEventListener('beforeprint', () => {
+    document.querySelectorAll('[data-width]').forEach(el => { el.style.width = el.dataset.width; });
+  });
+  observeBars(document, false);
+
+  function esc(val) {
+    return String(val == null ? '' : val)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function avatarHtml(initials, repo, isPrivate) {
+    const ghOwner = (!isPrivate && repo && repo.includes('/') && !repo.includes(' '))
+      ? repo.split('/')[0]
+      : '';
+    const avImg = ghOwner
+      ? `<img class="av-img" src="https://github.com/${esc(ghOwner)}.png?size=96" alt="" loading="lazy" onerror="this.remove()">`
+      : '';
+    return `<span class="av-txt">${esc(initials)}</span>${avImg}`;
+  }
+
+  // Filters & sorting for race cards
+  let activeDump = 'all';
+  let activeSort = 'score';
+
+  function renderCards(track, mountId, immediateBars) {
+    const mount = document.getElementById(mountId);
+    if (!mount) return;
+    let items = DATA.projects.filter(p => p.track === track);
+    if (activeDump !== 'all') items = items.filter(p => p.dump.toLowerCase().includes(activeDump));
+    items.sort((a, b) => activeSort === 'name' ? a.name.localeCompare(b.name) : b.score - a.score);
+
+    if (!items.length) {
+      mount.innerHTML = `<div class="race-card"><p class="rc-summary" style="margin:0">${esc(t('no_projects'))}</p></div>`;
+      return;
+    }
+
+    const milestones = [
+      t('ms_groundwork'),
+      t('ms_exe'),
+      t('ms_first_frame'),
+      t('ms_main_menu'),
+      t('ms_in_world'),
+      t('ms_playable'),
+    ];
+    mount.innerHTML = items.map((p, idx) => {
+      const segs = [10, 20, 30, 40, 50, 100].map((cap, i) => {
+        const prev = i === 0 ? 0 : [10, 20, 30, 40, 50][i - 1];
+        const fill = Math.max(0, Math.min(100, ((p.score - prev) / (cap - prev)) * 100));
+        return `<div class="seg6-cell"><div class="seg6-fill" style="width:${immediateBars ? fill.toFixed(1) + '%' : '0%'}" data-width="${fill.toFixed(1)}%"></div></div>`;
+      }).join('');
+      const dots = milestones.map((m, i) => {
+        const thresh = i === 0 ? 1 : i * 10;
+        return `<span class="${p.score >= thresh ? 'on' : ''}"><i></i>${esc(m)}</span>`;
+      }).join('');
+      const trackBadge = p.track === 'native'
+        ? `<span class="pill native">${esc(t('pill_native'))}</span>`
+        : `<span class="pill fast">${esc(t('pill_fast'))}</span>`;
+      const dumpBadge = p.dump === 'PS5'
+        ? `<span class="pill ps5">${esc(t('pill_ps5'))}</span>`
+        : `<span class="pill xbox">${esc(t('pill_xbox'))}</span>`;
+      const privBadge = p.is_private ? `<span class="pill private">${esc(t('pill_private'))}</span>` : '';
+      const verClass = p.verification === 'Verified' ? 'verified' : 'warn';
+      const vk = verKey(p.verification);
+      const verLabel = vk ? t(vk) : p.verification;
+      const mirrorPill = p.mirror_url ? `<a class="pill link" href="${esc(p.mirror_url)}" target="_blank" rel="noopener">${esc(t('pill_mirror'))}</a>` : '';
+      const sm = p.submetrics || {};
+      const firstMetricLabel = sm.story ? t('sm_story') : t('sm_progress');
+      const firstMetricObj = sm.story || sm.progress || { label: '—', pct: 0 };
+      const smHtml = [
+        [firstMetricLabel, firstMetricObj],
+        [t('sm_rendering'), sm.rendering || { label: '—', pct: 0 }],
+        [t('sm_performance'), sm.performance || { label: '—', pct: 0 }],
+        [t('sm_stability'), sm.stability || { label: '—', pct: 0 }],
+      ].map(([label, obj]) => {
+        const pct = Number(obj.pct || 0);
+        return `
+        <div>
+          <div class="sm-head"><span class="sm-name">${esc(label)}</span><span class="sm-val">${esc(tr(obj.label))}</span></div>
+          <div class="sm-track"><div class="sm-fill" style="width:${immediateBars ? pct + '%' : '0%'}" data-width="${pct}%"></div></div>
+        </div>`;
+      }).join('');
+
+      const buildsHtml = (Array.isArray(p.builds_on_this) && p.builds_on_this.length)
+        ? `<div class="builds-box">
+            <div class="builds-head">${esc(t('builds_on_this'))}</div>
+            ${p.builds_on_this.map(b => {
+              const isPriv = String(b.type || '').toLowerCase().includes('private');
+              return `<div class="builds-row">
+                <span class="builds-name">${esc(b.name)}</span>
+                <span class="builds-type ${isPriv ? 'priv' : ''}">${esc(tr(b.type))}</span>
+                <span class="builds-ms">${esc(tr(b.milestone))}</span>
+                <span class="builds-score">${Number(b.score).toFixed(1)}%</span>
+              </div>`;
+            }).join('')}
+          </div>`
+        : '';
+
+      // Top 3 cards per track start expanded; #4+ start collapsed unless user toggled them
+      const isExpanded = Object.prototype.hasOwnProperty.call(cardExpandedState, p.id)
+        ? cardExpandedState[p.id]
+        : (idx < 3);
+      const startCollapsed = !isExpanded;
+      const extLabel = p.is_private ? t('btn_thread') : t('btn_github');
+
+      return `
+      <article class="race-card" id="proj-${esc(p.id)}">
+        <div class="rc-top">
+          <div class="rc-left">
+            <div class="rc-rank">${idx + 1}</div>
+            <div class="rc-avatar" style="--accent:${esc(p.accent)}">${avatarHtml(p.initials, p.repo, p.is_private)}</div>
+            <div>
+              <div class="rc-name">${esc(p.name)}</div>
+              <a class="rc-repo" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.repo)}</a>
+            </div>
+          </div>
+          <div class="rc-score-box">
+            <div class="rc-score">${p.score.toFixed(1)}<span>%</span></div>
+            <div class="rc-milestone">${esc(tr(p.milestone))}</div>
+          </div>
+        </div>
+        <div class="rc-body-indent">
+          <div class="pill-row">
+            ${trackBadge}
+            ${privBadge}
+            ${dumpBadge}
+            <span class="pill">${esc(p.upstream)}</span>
+            <span class="pill ${verClass}">${esc(verLabel)}</span>
+            ${mirrorPill}
+          </div>
+          <p class="rc-summary">${esc(tr(p.summary))}</p>
+          ${buildsHtml}
+          <div class="seg6-bar">${segs}</div>
+          <div class="seg6-dots">${dots}</div>
+          <div class="submetrics">${smHtml}</div>
+          <div class="rc-details ${startCollapsed ? 'is-collapsed' : ''}">
+            <div class="wb-grid">
+              <div>
+                <div class="wb-title">${esc(t('what_works'))}</div>
+                <ul class="wb-list works">${(p.works || []).map(w => `<li>${esc(tr(w))}</li>`).join('')}</ul>
+              </div>
+              <div>
+                <div class="wb-title">${esc(t('whats_blocking'))}</div>
+                <ul class="wb-list blocking">${(p.blocking || []).map(b => `<li>${esc(tr(b))}</li>`).join('')}</ul>
+              </div>
+            </div>
+          </div>
+          <div class="rc-footer">
+            <div class="rc-stats-line">${esc(p.stats_line || p.repo)}</div>
+            <div class="rc-footer-actions">
+              <span class="rc-reviewed">${esc(t('reviewed'))} ${esc(p.reviewed_date || '2026-11-27')}</span>
+              <button class="rc-btn rc-toggle-btn" type="button" aria-expanded="${!startCollapsed}">${esc(startCollapsed ? t('btn_details') : t('btn_hide_details'))}</button>
+              <a class="rc-btn" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(extLabel)}</a>
+            </div>
+          </div>
+        </div>
+      </article>`;
+    }).join('');
+    observeBars(mount, immediateBars);
+  }
+
+  // Event delegation for collapsible details toggles
+  ['native-list', 'fast-list'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('click', (e) => {
+      const btn = e.target.closest('.rc-toggle-btn');
+      if (!btn) return;
+      const card = btn.closest('.race-card');
+      const details = card && card.querySelector('.rc-details');
+      if (!details) return;
+      const collapsed = details.classList.toggle('is-collapsed');
+      const pid = card.id && card.id.startsWith('proj-') ? card.id.slice(5) : '';
+      if (pid) cardExpandedState[pid] = !collapsed;
+      btn.setAttribute('aria-expanded', String(!collapsed));
+      btn.textContent = collapsed ? t('btn_details') : t('btn_hide_details');
+    });
+  });
+
+  function renderAllTracks(immediateBars) {
+    renderCards('native', 'native-list', immediateBars);
+    renderCards('fast_track', 'fast-list', immediateBars);
+  }
+
+  document.querySelectorAll('[data-dump-filter]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-dump-filter]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeDump = btn.dataset.dumpFilter;
+      renderAllTracks(true);
+    });
+  });
+  document.getElementById('sort-select').addEventListener('change', (e) => {
+    activeSort = e.target.value;
+    renderAllTracks(true);
+  });
+
+  // Dynamic Overall header / Ticker / PC Ceiling / PS5 Watch renderers for instant i18n switch
+  function renderOverallDynamic() {
+    const nativeList = DATA.projects.filter(p => p.track === 'native');
+    const fastList = DATA.projects.filter(p => p.track === 'fast_track');
+    const nativeBest = nativeList.slice().sort((a, b) => b.score - a.score)[0];
+    const fastBest = fastList.slice().sort((a, b) => b.score - a.score)[0];
+    const overall = (fastBest && nativeBest && fastBest.score >= nativeBest.score) ? fastBest : (nativeBest || fastBest);
+
+    const leaderEl = document.getElementById('leader-line');
+    if (leaderEl && fastBest && nativeBest) {
+      leaderEl.innerHTML = `${esc(t('leader_fast'))}: <strong>${esc(fastBest.name)}</strong> (${fastBest.score.toFixed(1)}% · ${esc(tr(fastBest.milestone))}) · ${esc(t('leader_native'))}: <strong>${esc(nativeBest.name)}</strong> (${nativeBest.score.toFixed(1)}%).`;
+    }
+    const statFurthest = document.getElementById('stat-furthest-val');
+    if (statFurthest && overall) statFurthest.textContent = tr(overall.milestone);
+
+    const sparkFast = document.getElementById('spark-fast-lbl');
+    if (sparkFast && fastBest) sparkFast.textContent = `${t('spark_fast')} (${fastBest.score.toFixed(1)}%)`;
+    const sparkNat = document.getElementById('spark-native-lbl');
+    if (sparkNat && nativeBest) sparkNat.textContent = `${t('spark_native')} (${nativeBest.score.toFixed(1)}%)`;
+
+    const pcSub = document.getElementById('pc-sub');
+    if (pcSub) {
+      const syncUtc = DATA.meta.portwatch_synced_utc || DATA.meta.last_updated_utc;
+      pcSub.textContent = `${t('pc_sub_prefix')} (${syncUtc}) ${t('pc_sub_suffix')}`;
+    }
+  }
+
+  function renderTicker() {
+    const mount = document.getElementById('ticker-scroll');
+    if (!mount) return;
+    mount.innerHTML = (DATA.changelog || []).map(c =>
+      `<div class="ticker-item"><span class="ticker-dot"></span><div class="ticker-text"><span class="ticker-date">${esc(c.date)}</span>${esc(tr(c.text))}</div></div>`
+    ).join('');
+  }
+
+  function renderPcCards() {
+    const mount = document.getElementById('pc-grid');
+    if (!mount) return;
+    mount.innerHTML = (DATA.pc_refs || []).map(r => {
+      const isPriv = String(r.milestone || '').toLowerCase().includes('private');
+      return `<article class="mini-card">
+        <div class="mini-top">
+          <div class="mini-id">
+            <div class="mini-av">${avatarHtml(r.initials, r.repo, isPriv)}</div>
+            <div>
+              <div class="mini-name">${esc(r.name)}</div>
+              <a class="mini-sub" href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.repo)}</a>
+            </div>
+          </div>
+          <div>
+            <div class="mini-pct">${Number(r.score).toFixed(1)}%</div>
+            <div class="mini-ms">${esc(tr(r.milestone))}</div>
+          </div>
+        </div>
+        <div class="pill-row" style="margin:0">
+          <span class="pill fast">${esc(r.gpu)}</span>
+          <span class="pill verified">${esc(r.fps)}</span>
+          <span class="pill">${esc(tr(r.status))}</span>
+        </div>
+        <p class="mini-desc">${esc(tr(r.summary))}</p>
+      </article>`;
+    }).join('');
+  }
+
+  function renderPs5Cards() {
+    const mount = document.getElementById('ps5-grid');
+    if (!mount) return;
+    mount.innerHTML = (DATA.ps5_tools || []).map(item => {
+      const isPriv = String(item.badge || '').toLowerCase().includes('private');
+      const pctTxt = item.score != null ? `${Number(item.score).toFixed(1)}%` : t('tool_label');
+      return `<article class="mini-card">
+        <div class="mini-top">
+          <div class="mini-id">
+            <div class="mini-av">${avatarHtml(item.initials, item.repo, isPriv)}</div>
+            <div>
+              <div class="mini-name">${esc(item.name)}</div>
+              <a class="mini-sub" href="${esc(item.url)}" target="_blank" rel="noopener">${esc(item.repo)}</a>
+            </div>
+          </div>
+          <div>
+            <div class="mini-pct">${esc(pctTxt)}</div>
+            <div class="mini-ms">${esc(tr(item.milestone))}</div>
+          </div>
+        </div>
+        <div class="pill-row" style="margin:0">
+          <span class="pill ps5">${esc(tr(item.badge))}</span>
+          <span class="pill">${esc(tr(item.stack))}</span>
+        </div>
+        <p class="mini-desc">${esc(tr(item.summary))}</p>
+      </article>`;
+    }).join('');
+  }
+
+  // Hardware table filter + sort
+  let hwGroup = 'all';
+  let hwSortKey = 'default';
+  let hwSortDir = -1;
+
+  function renderHardware(immediateBars) {
+    const tbody = document.getElementById('hw-tbody');
+    if (!tbody) return;
+    let rows = DATA.hardware.slice();
+    if (hwGroup !== 'all') rows = rows.filter(r => r.group === hwGroup);
+    if (hwSortKey !== 'default') {
+      rows.sort((a, b) => (a[hwSortKey] - b[hwSortKey]) * hwSortDir);
+    }
+    const maxTflops = 33.2;
+    const maxBw = 1200;
+    tbody.innerHTML = rows.map(r => {
+      const tfPct = Math.min(100, (r.tflops / maxTflops) * 100);
+      const bwPct = Math.min(100, (r.bw / maxBw) * 100);
+      return `
+      <tr class="${r.group === 'console' ? 'console-row' : ''}">
+        <td class="hw-chip-name">${esc(r.name)}</td>
+        <td>${esc(r.cpu)} / ${esc(r.gpu)}</td>
+        <td class="num-cell">${r.tflops.toFixed(1)} TF<div class="inline-bar"><div class="inline-bar-fill" style="width:${immediateBars ? tfPct.toFixed(1) + '%' : '0%'}" data-width="${tfPct.toFixed(1)}%"></div></div></td>
+        <td>${esc(r.ram_note)}</td>
+        <td class="num-cell">${r.bw} GB/s<div class="inline-bar"><div class="inline-bar-fill" style="width:${immediateBars ? bwPct.toFixed(1) + '%' : '0%'}" data-width="${bwPct.toFixed(1)}%"></div></div></td>
+        <td>${esc(trHwCell(r.hw_rt))} / ${esc(trHwCell(r.mesh))}</td>
+        <td class="num-cell">${esc(r.simd)}</td>
+        <td>${esc(tr(r.verdict))}</td>
+      </tr>`;
+    }).join('');
+    observeBars(tbody, immediateBars);
+  }
+
+  document.querySelectorAll('[data-hw-filter]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-hw-filter]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      hwGroup = btn.dataset.hwFilter;
+      renderHardware(true);
+    });
+  });
+  document.querySelectorAll('th[data-sort]').forEach(th => {
+    th.addEventListener('click', () => {
+      const key = th.dataset.sort;
+      if (hwSortKey === key) hwSortDir *= -1;
+      else { hwSortKey = key; hwSortDir = -1; }
+      renderHardware(true);
+    });
+  });
+
+  // Cursor-following white popover card & leader-pill suppression on overall progress bar pins
+  const barPinsWrap = document.querySelector('.bar-pins');
+  const pinPopover = document.getElementById('pin-popover');
+  function placePopover(e) {
+    if (!pinPopover) return;
+    const rect = pinPopover.getBoundingClientRect();
+    const w = rect.width || 240;
+    const h = rect.height || 58;
+    const x = Math.max(8, Math.min(e.clientX + 16, window.innerWidth - w - 8));
+    const y = Math.max(8, Math.min(e.clientY + 18, window.innerHeight - h - 8));
+    pinPopover.style.left = `${x}px`;
+    pinPopover.style.top = `${y}px`;
+  }
+  function resolvePinCopy(pin) {
+    const kind = pin.dataset.pinKind;
+    if (kind === 'pc') {
+      const pcTop = (DATA.pc_refs || []).slice().sort((a, b) => b.score - a.score)[0];
+      if (pcTop) {
+        return {
+          title: `PC #1: ${pcTop.name} · ${Number(pcTop.score).toFixed(1)}%`,
+          sub: `${t('pop_pc_ceiling')} · ${pcTop.name} · ${pcTop.fps} ${pcTop.gpu}`,
+        };
+      }
+    }
+    const pid = pin.dataset.pinId;
+    if (pid) {
+      const p = (DATA.projects || []).find(item => item.id === pid);
+      if (p) {
+        const sm = p.submetrics || {};
+        const perfLbl = (sm.performance && sm.performance.label) ? tr(sm.performance.label) : '';
+        const trackLbl = p.is_private ? t('pop_private') : (p.track === 'native' ? t('pop_native') : t('pop_fast'));
+        const parts = [tr(p.milestone), trackLbl];
+        if (perfLbl) parts.push(perfLbl);
+        return {
+          title: `${p.name} · ${Number(p.score).toFixed(1)}%`,
+          sub: parts.join(' · '),
+        };
+      }
+    }
+    return { title: pin.dataset.popTitle || '', sub: pin.dataset.popSub || '' };
+  }
+  document.querySelectorAll('.bar-pin').forEach(pin => {
+    pin.addEventListener('mouseenter', (e) => {
+      if (barPinsWrap) barPinsWrap.classList.add('has-hover');
+      if (!pinPopover) return;
+      const copy = resolvePinCopy(pin);
+      pinPopover.innerHTML = `<div class="pin-pop-title">${esc(copy.title)}</div><div class="pin-pop-sub">${esc(copy.sub)}</div>`;
+      pinPopover.classList.add('is-open');
+      pinPopover.setAttribute('aria-hidden', 'false');
+      placePopover(e);
+    });
+    pin.addEventListener('mousemove', placePopover);
+    pin.addEventListener('mouseleave', () => {
+      if (barPinsWrap) barPinsWrap.classList.remove('has-hover');
+      if (!pinPopover) return;
+      pinPopover.classList.remove('is-open');
+      pinPopover.setAttribute('aria-hidden', 'true');
+    });
+  });
+
+  // Language switcher menu + global translation application
+  const langBtn = document.getElementById('lang-btn');
+  const langCodeEl = document.getElementById('lang-code');
+  const langMenu = document.getElementById('lang-menu');
+
+  function renderLangMenu() {
+    if (!langMenu) return;
+    langMenu.innerHTML = SUPPORTED_LANGS.map(code =>
+      `<button class="lang-opt ${code === activeLang ? 'active' : ''}" type="button" role="menuitem" data-lang="${code}">
+        <span>${esc(LANG_LABELS[code])}</span>
+        <span class="lang-opt-code">${code.toUpperCase()}</span>
+      </button>`
+    ).join('');
+  }
+
+  function applyLanguage(lang, isUserSwitch) {
+    activeLang = SUPPORTED_LANGS.includes(lang) ? lang : 'en';
+    root.setAttribute('lang', activeLang);
+    document.title = t('page_title');
+    if (langCodeEl) langCodeEl.textContent = activeLang.toUpperCase();
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (key) el.textContent = t(key);
+    });
+
+    // Update pin hover labels in place so keyboard/screen-reader text stays current too
+    document.querySelectorAll('.bar-pin').forEach(pin => {
+      const copy = resolvePinCopy(pin);
+      const tipEl = pin.querySelector('.pin-tip');
+      if (tipEl) tipEl.textContent = copy.title;
+      pin.dataset.popTitle = copy.title;
+      pin.dataset.popSub = copy.sub;
+    });
+
+    syncThemeBtn();
+    updateAge();
+    renderOverallDynamic();
+    renderTicker();
+    renderPcCards();
+    renderPs5Cards();
+    const keepVisible = Boolean(isUserSwitch || barsRevealedOnce);
+    renderAllTracks(keepVisible);
+    renderHardware(keepVisible);
+    renderLangMenu();
+  }
+
+  function closeLangMenu() {
+    if (!langMenu || !langBtn) return;
+    langMenu.classList.remove('is-open');
+    langMenu.setAttribute('aria-hidden', 'true');
+    langBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  if (langBtn && langMenu) {
+    langBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !langMenu.classList.contains('is-open');
+      langMenu.classList.toggle('is-open', willOpen);
+      langMenu.setAttribute('aria-hidden', String(!willOpen));
+      langBtn.setAttribute('aria-expanded', String(willOpen));
+    });
+    langMenu.addEventListener('click', (e) => {
+      const opt = e.target.closest('[data-lang]');
+      if (!opt) return;
+      const nextLang = opt.dataset.lang;
+      try { localStorage.setItem('mw-lang', nextLang); } catch (_) {}
+      closeLangMenu();
+      applyLanguage(nextLang, true);
+    });
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.lang-wrap')) closeLangMenu();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLangMenu();
+    });
+  }
+
+  applyLanguage(activeLang, false);
+})();

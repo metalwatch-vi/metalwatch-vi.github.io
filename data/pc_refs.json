@@ -1,0 +1,74 @@
+[
+  {
+    "name": "Belobug",
+    "initials": "BE",
+    "repo": "Belobug/VIctory-Belobug-AMD",
+    "url": "https://github.com/Belobug/VIctory-Belobug-AMD",
+    "score": 91.3,
+    "milestone": "Playable · Public",
+    "gpu": "AMD RX 9070 XT 16 GB",
+    "fps": "22 FPS avg",
+    "status": "GitHub Public",
+    "summary": "Belobug's VIctory fork runs on AMD Radeon and is now very playable: about 22 fps on average with no crashes, using about 30 GB of RAM and 12 GB of video memory. Its lit open world plays through missions, with story progress rated 80%, level with CGBJ, and its picture is rated just below DexNom's. Its README hasn't caught up yet: it still reports 5-7 fps.",
+    "submetrics": {
+      "story": "80%",
+      "rendering": "Near console",
+      "perf": "22 FPS",
+      "stability": "Stable"
+    }
+  },
+  {
+    "name": "CGBJ",
+    "initials": "CG",
+    "repo": "Private code · based on VIctory and XCL",
+    "url": "https://portwatch-vi.xyz/news/2026-11-24-cgbj-in-game.html",
+    "score": 89.6,
+    "milestone": "Playable · Private",
+    "gpu": "NVIDIA 16 GB VRAM",
+    "fps": "25 FPS avg",
+    "status": "No public code / GitHub 404",
+    "summary": "Private VIctory/XCL build, PortWatch-verified. Owner rates story progress at 80%, rendering 0.7 and stability 0.85. It averages 25 fps with 8 GB system RAM and 16 GB VRAM. Its code was public briefly and is offline now.",
+    "submetrics": {
+      "story": "80%",
+      "rendering": "0.70",
+      "perf": "25 FPS",
+      "stability": "0.85"
+    }
+  },
+  {
+    "name": "NotNozy",
+    "initials": "NN",
+    "repo": "Streamed on Rumble · code not public",
+    "url": "https://portwatch-vi.xyz/",
+    "score": 87.1,
+    "milestone": "Playable · Private",
+    "gpu": "AMD",
+    "fps": "16 FPS avg",
+    "status": "No public code · Rumble",
+    "summary": "A private build shown on NotNozy's \"GTA6 Modding Stream\" on Rumble. It looks about the same as AvatarManz's build; the owner rates its story progress at 80%. It runs on an AMD card. Code not public, and what it builds on isn't known.",
+    "submetrics": {
+      "story": "80%",
+      "rendering": "Lit world",
+      "perf": "16 FPS",
+      "stability": "Stable"
+    }
+  },
+  {
+    "name": "darkworldhm",
+    "initials": "DW",
+    "repo": "Streamed on Rumble · VIctory fork",
+    "url": "https://portwatch-vi.xyz/",
+    "score": 84.8,
+    "milestone": "Playable · Private",
+    "gpu": "NVIDIA RTX 50-series",
+    "fps": "15 FPS (12–24)",
+    "status": "No public code · Rumble",
+    "summary": "A build shown on darkworldhm's Rumble stream on 25 Nov, running GTA VI's free roam at about 12-15 fps, swinging between 5 and 24: the highest frame rate on our board. The owner rates its story progress at 80%, and it hasn't crashed so far. The picture looks alright, with some texture or ray-tracing glitches. Reportedly on an NVIDIA RTX 50-series card. It's built on VIctory, but which fork isn't known. Code not public.",
+    "submetrics": {
+      "story": "80%",
+      "rendering": "Lit world",
+      "perf": "15 FPS (12–24)",
+      "stability": "Rare crash"
+    }
+  }
+]

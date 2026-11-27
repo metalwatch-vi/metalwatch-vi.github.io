@@ -1,0 +1,32 @@
+[
+  {
+    "day": "23 Nov",
+    "fast": 10,
+    "native": 5
+  },
+  {
+    "day": "24 Nov",
+    "fast": 25,
+    "native": 12
+  },
+  {
+    "day": "25 Nov",
+    "fast": 40,
+    "native": 24
+  },
+  {
+    "day": "26 Nov",
+    "fast": 45,
+    "native": 38
+  },
+  {
+    "day": "27 Nov AM",
+    "fast": 47,
+    "native": 39.5
+  },
+  {
+    "day": "27 Nov PM",
+    "fast": 59.0,
+    "native": 40.0
+  }
+]

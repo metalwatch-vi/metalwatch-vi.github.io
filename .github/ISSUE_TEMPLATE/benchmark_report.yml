@@ -1,0 +1,43 @@
+name: Benchmark report
+description: Submit text-only Apple Silicon compatibility observations.
+title: "[Benchmark] "
+body:
+  - type: input
+    id: project
+    attributes:
+      label: Project and build
+      description: Include the repository, commit or PR, and test date in UTC.
+    validations:
+      required: true
+  - type: dropdown
+    id: profile
+    attributes:
+      label: Console build profile
+      options:
+        - Xbox Series S
+        - Xbox Series X
+        - PS5
+        - Synthetic fixture
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: Test environment
+      description: Include Mac chip, GPU cores, RAM, macOS version and graphics stack.
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Observation and measurements
+      description: Describe the last completed milestone, scene, run length, FPS or frame times, peak memory, and any crash. Include brief text log excerpts when available.
+    validations:
+      required: true
+  - type: checkboxes
+    id: content
+    attributes:
+      label: Content policy
+      options:
+        - label: My report contains only technical text and safe source links.
+          required: true
