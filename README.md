@@ -3,14 +3,15 @@
 > **Every serious attempt to run, translate or recompile the leaked Xbox Series and PS5 builds on Apple Silicon, separating Native Metal / ARM64 from Fast-Track Wine.**
 
 - **Live dashboard:** https://metalwatch-vi.github.io/
-- **Last updated (UTC):** `2026-11-28T10:18:00Z`
-- **Audit log:** `ops/runs/2026-11-28_1018.md`
+- **Last updated (UTC):** `2026-11-28T13:55:00Z`
+- **Audit log:** `ops/runs/2026-11-28_1355.md`
 - **Policy:** Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.
 
 ## Native Metal Race (Zero Wine · Direct to Metal / ARM64)
 
 | Project | Dump | Upstream | Score | Milestone | Repo |
 | :--- | :---: | :--- | :---: | :--- | :--- |
+| **VIa (Mandy-MacOS)** | Xbox Series | Official macOS host of ProjectLeonida/mandy | **54.3%** | Playable (~2 FPS · 1 Mac self-reported · Native Metal) | [ProjectLeonida/Mandy-MacOS](https://github.com/ProjectLeonida/Mandy-MacOS) |
 | **Native-Victory-macOS** | Xbox Series | Fork of Marvisak/VIctory | **45.0%** | In the world (lit world · dev moving private) | [LakshanSivakumar/Native-Victory-macOS](https://github.com/LakshanSivakumar/Native-Victory-macOS) |
 | **arnaldocarpi Native Port** | Xbox Series | Private / Independent (Rosetta + No Wine) | **25.0%** | Audio & textures (unverified) | [Private / Unlisted · spotted on r/macgaming (203↑)](https://www.reddit.com/r/macgaming/comments/1y62kdx/) |
 | **XSXEmu** | Xbox Series | Independent (Rust) | **10.0%** | Exe runs | [daeken/XSXEmu](https://github.com/daeken/XSXEmu) |

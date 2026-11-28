@@ -1,5 +1,12 @@
 [
   {
+    "date": "28 Nov 13:55",
+    "timestamp": "2026-11-28T13:55:00Z",
+    "tag": "Native Metal",
+    "title": "VIa (ProjectLeonida/Mandy-MacOS) becomes first Native Metal build past 50% (54.3%, self-reported)",
+    "text": "Added ProjectLeonida/Mandy-MacOS (VIa) to the Native Metal Race at 54.3% (Self-reported): zero Wine, zero CrossOver, and zero D3DMetal via a direct d3d12_metal backend (~29,000 Metal shaders; FEXCore ARM64 reaches WinMain). On a single M4 Pro 24 GB (2f4d6c0), it reaches lit open world, HUD, audio, and keyboard/controller input at 1.8–3 FPS for 1–3 min using 12–13.5 GiB RAM (~6.7 GiB wired GPU). Pending independent multi-Mac verification. Upstream ProjectLeonida/mandy (3.1k★) added to radar watch."
+  },
+  {
     "date": "28 Nov 10:18",
     "timestamp": "2026-11-28T10:18:00Z",
     "tag": "Fast Track",
@@ -47,10 +54,5 @@
     "date": "27 Nov 13:24",
     "tag": "Fast Track",
     "text": "VIctory-macOS merges 14 memory/latency PRs in 2h: macOS memory-pressure reclamation (#530), 256 KiB loose windows on <=32 GB Macs (#544) and lock-free VirtualProtect (#541)."
-  },
-  {
-    "date": "27 Nov 13:28",
-    "tag": "Native ARM64",
-    "text": "Xenora climbs to 9.5%: executes a real-world x86-64 BusyBox PE32+ binary (310 import thunks) natively on pure ARM64 macOS without Rosetta or Wine (#929)."
   }
 ]

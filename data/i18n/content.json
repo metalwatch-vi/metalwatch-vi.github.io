@@ -2371,5 +2371,124 @@
     "fr": "Fork macOS ARM64 natif de KytyPS5 remplaçant Rosetta 2 par FEXCore intégré et MoltenVK (v0.2.0, 26 nov.). Ne démarre pas encore PPSA38500 et reste limité par le support des mesh shaders dans MoltenVK, mais suivi comme la principale voie PS5 sans Rosetta sur Apple Silicon.",
     "de": "Nativer ARM64-macOS-Fork von KytyPS5, der Rosetta 2 durch integriertes FEXCore und MoltenVK ersetzt (v0.2.0, 26. Nov.). Bootet PPSA38500 noch nicht und wird durch fehlende MoltenVK-Mesh-Shader blockiert, wird aber als wichtigster Rosetta-freier Apple-Silicon-PS5-Pfad beobachtet.",
     "pt": "Fork nativo ARM64 para macOS do KytyPS5 que substitui o Rosetta 2 por FEXCore integrado e MoltenVK (v0.2.0, 26 nov). Ainda não inicializa PPSA38500 e segue limitado pelo suporte a mesh shaders no MoltenVK, mas é monitorado como a principal rota PS5 sem Rosetta no Apple Silicon."
+  },
+  "9ea5dfaae8bf": {
+    "en": "VIa (ProjectLeonida/Mandy-MacOS) becomes first Native Metal build past 50% (54.3%, self-reported)",
+    "es": "VIa (ProjectLeonida/Mandy-MacOS) es el primer build Native Metal en superar el 50% (54,3%, autorreportado)",
+    "fr": "VIa (ProjectLeonida/Mandy-MacOS) devient le premier build Native Metal au-delà de 50 % (54,3 %, auto-déclaré)",
+    "de": "VIa (ProjectLeonida/Mandy-MacOS) überschreitet als erster Native-Metal-Build 50 % (54,3 %, selbstgemeldet)",
+    "pt": "VIa (ProjectLeonida/Mandy-MacOS) é o primeiro build Native Metal a passar dos 50% (54,3%, autorrelatado)"
+  },
+  "6ba5bd3f21bc": {
+    "en": "Added ProjectLeonida/Mandy-MacOS (VIa) to the Native Metal Race at 54.3% (Self-reported): zero Wine, zero CrossOver, and zero D3DMetal via a direct d3d12_metal backend (~29,000 Metal shaders; FEXCore ARM64 reaches WinMain). On a single M4 Pro 24 GB (2f4d6c0), it reaches lit open world, HUD, audio, and keyboard/controller input at 1.8–3 FPS for 1–3 min using 12–13.5 GiB RAM (~6.7 GiB wired GPU). Pending independent multi-Mac verification. Upstream ProjectLeonida/mandy (3.1k★) added to radar watch.",
+    "es": "Añadido ProjectLeonida/Mandy-MacOS (VIa) a la carrera Native Metal con 54,3% (Self-reported): cero Wine, cero CrossOver y cero D3DMetal mediante un backend directo d3d12_metal (~29.000 shaders Metal; FEXCore ARM64 llega a WinMain). En un único M4 Pro 24 GB (2f4d6c0), alcanza mundo abierto iluminado, HUD, audio y control por teclado/mando a 1,8–3 FPS durante 1–3 min usando 12–13,5 GiB de RAM (~6,7 GiB GPU cableada). Pendiente de verificación independiente multi-Mac. Se añade el upstream ProjectLeonida/mandy (3,1k★) al radar.",
+    "fr": "Ajout de ProjectLeonida/Mandy-MacOS (VIa) dans la course Native Metal à 54,3 % (auto-déclaré) : zéro Wine, zéro CrossOver et zéro D3DMetal via un backend direct d3d12_metal (~29 000 shaders Metal ; FEXCore ARM64 atteint WinMain). Sur un seul M4 Pro 24 Go (2f4d6c0), il atteint le monde ouvert éclairé, le HUD, l'audio et les contrôles clavier/manette à 1,8–3 FPS pendant 1–3 min avec 12–13,5 Gio de RAM (~6,7 Gio GPU verrouillée). En attente de vérification indépendante multi-Mac. L'upstream ProjectLeonida/mandy (3,1k★) est ajouté au radar.",
+    "de": "ProjectLeonida/Mandy-MacOS (VIa) mit 54,3 % (selbstgemeldet) in das Native-Metal-Rennen aufgenommen: ohne Wine, CrossOver oder D3DMetal über ein direktes d3d12_metal-Backend (~29.000 Metal-Shader; FEXCore ARM64 erreicht WinMain). Auf einem einzelnen M4 Pro 24 GB (2f4d6c0) werden beleuchtete offene Welt, HUD, Audio sowie Tastatur-/Controller-Steuerung mit 1,8–3 FPS für 1–3 Min. bei 12–13,5 GiB RAM (~6,7 GiB Wired-GPU) erreicht. Unabhängige Multi-Mac-Verifikation steht aus. Upstream ProjectLeonida/mandy (3,1k★) im Radar ergänzt.",
+    "pt": "Adicionado ProjectLeonida/Mandy-MacOS (VIa) à corrida Native Metal com 54,3% (autorrelatado): zero Wine, zero CrossOver e zero D3DMetal via backend direto d3d12_metal (~29.000 shaders Metal; FEXCore ARM64 chega ao WinMain). Em um único M4 Pro 24 GB (2f4d6c0), alcança mundo aberto iluminado, HUD, áudio e controle por teclado/controle a 1,8–3 FPS por 1–3 min usando 12–13,5 GiB de RAM (~6,7 GiB GPU fixa). Aguardando verificação independente multi-Mac. Upstream ProjectLeonida/mandy (3,1k★) adicionado ao radar."
+  },
+  "02fe2d339758": {
+    "en": "Official macOS host of ProjectLeonida/mandy",
+    "es": "Host oficial macOS de ProjectLeonida/mandy",
+    "fr": "Hôte macOS officiel de ProjectLeonida/mandy",
+    "de": "Offizieller macOS-Host von ProjectLeonida/mandy",
+    "pt": "Host oficial macOS de ProjectLeonida/mandy"
+  },
+  "9521614de4e6": {
+    "en": "★ 9 · d3d12_metal (2f4d6c0) · ~2 FPS open world M4 Pro 24 GB · 12–13.5 GiB RAM",
+    "es": "★ 9 · d3d12_metal (2f4d6c0) · ~2 FPS mundo abierto M4 Pro 24 GB · 12–13,5 GiB RAM",
+    "fr": "★ 9 · d3d12_metal (2f4d6c0) · ~2 FPS monde ouvert M4 Pro 24 Go · 12–13,5 Gio RAM",
+    "de": "★ 9 · d3d12_metal (2f4d6c0) · ~2 FPS Open World M4 Pro 24 GB · 12–13,5 GiB RAM",
+    "pt": "★ 9 · d3d12_metal (2f4d6c0) · ~2 FPS mundo aberto M4 Pro 24 GB · 12–13,5 GiB RAM"
+  },
+  "64e2055c8e29": {
+    "en": "Playable (~2 FPS · 1 Mac self-reported · Native Metal)",
+    "es": "Jugable (~2 FPS · 1 Mac autorreportado · Native Metal)",
+    "fr": "Jouable (~2 FPS · 1 Mac auto-déclaré · Native Metal)",
+    "de": "Spielbar (~2 FPS · 1 Mac selbstgemeldet · Native Metal)",
+    "pt": "Jogável (~2 FPS · 1 Mac autorrelatado · Native Metal)"
+  },
+  "4d9a480eda40": {
+    "en": "Native macOS host from ProjectLeonida (zero Wine, zero CrossOver, zero D3DMetal) running the x86-64 executable under Rosetta 2 with a direct d3d12_metal backend (~29,000 SPIR-V to Metal shaders; embedded FEXCore ARM64 path reaches WinMain). Author reports lit open world, HUD, audio, and keyboard/controller input at 1.8–3 FPS for 1–3 minutes on a single 24 GB M4 Pro using 12–13.5 GiB total RAM (~6.7 GiB wired GPU) — first Native Metal build to cross 50%, pending multi-Mac verification.",
+    "es": "Host nativo macOS de ProjectLeonida (cero Wine, cero CrossOver, cero D3DMetal) que ejecuta el binario x86-64 bajo Rosetta 2 con backend directo d3d12_metal (~29.000 shaders SPIR-V a Metal; la vía FEXCore ARM64 embebida llega a WinMain). El autor reporta mundo abierto iluminado, HUD, audio y control por teclado/mando a 1,8–3 FPS durante 1–3 minutos en un único M4 Pro de 24 GB usando 12–13,5 GiB de RAM total (~6,7 GiB GPU cableada): primer build Native Metal en cruzar el 50%, pendiente de verificación multi-Mac.",
+    "fr": "Hôte macOS natif de ProjectLeonida (zéro Wine, zéro CrossOver, zéro D3DMetal) exécutant le binaire x86-64 sous Rosetta 2 avec un backend direct d3d12_metal (~29 000 shaders SPIR-V vers Metal ; la voie FEXCore ARM64 intégrée atteint WinMain). L'auteur rapporte monde ouvert éclairé, HUD, audio et contrôles clavier/manette à 1,8–3 FPS pendant 1–3 minutes sur un seul M4 Pro 24 Go avec 12–13,5 Gio de RAM totale (~6,7 Gio GPU verrouillée) — premier build Native Metal à franchir 50 %, en attente de vérification multi-Mac.",
+    "de": "Nativer macOS-Host von ProjectLeonida (ohne Wine, CrossOver oder D3DMetal), der das x86-64-Binary unter Rosetta 2 mit direktem d3d12_metal-Backend ausführt (~29.000 SPIR-V-zu-Metal-Shader; integriertes FEXCore ARM64 erreicht WinMain). Der Autor meldet beleuchtete offene Welt, HUD, Audio und Tastatur-/Controller-Eingabe mit 1,8–3 FPS für 1–3 Minuten auf einem einzelnen 24-GB-M4-Pro bei 12–13,5 GiB Gesamt-RAM (~6,7 GiB Wired-GPU) — erster Native-Metal-Build über 50 %, Multi-Mac-Verifikation steht aus.",
+    "pt": "Host nativo macOS do ProjectLeonida (zero Wine, zero CrossOver, zero D3DMetal) rodando o executável x86-64 sob Rosetta 2 com backend direto d3d12_metal (~29.000 shaders SPIR-V para Metal; caminho FEXCore ARM64 integrado chega ao WinMain). O autor relata mundo aberto iluminado, HUD, áudio e entrada por teclado/controle a 1,8–3 FPS por 1–3 minutos em um único M4 Pro 24 GB usando 12–13,5 GiB de RAM total (~6,7 GiB GPU fixa) — primeiro build Native Metal a passar de 50%, aguardando verificação multi-Mac."
+  },
+  "e3bbbd146878": {
+    "en": "Open world + input (1 Mac)",
+    "es": "Mundo abierto + control (1 Mac)",
+    "fr": "Monde ouvert + contrôles (1 Mac)",
+    "de": "Open World + Eingabe (1 Mac)",
+    "pt": "Mundo aberto + controle (1 Mac)"
+  },
+  "7058eb1886d0": {
+    "en": "Lit world · speckles/black map",
+    "es": "Mundo iluminado · ruido/mapa negro",
+    "fr": "Monde éclairé · taches/carte noire",
+    "de": "Beleuchtete Welt · Flecken/schwarze Karte",
+    "pt": "Mundo iluminado · ruído/mapa preto"
+  },
+  "cf8c79988395": {
+    "en": "1.8–3 FPS (~2 FPS M4 Pro)",
+    "es": "1,8–3 FPS (~2 FPS M4 Pro)",
+    "fr": "1,8–3 FPS (~2 FPS M4 Pro)",
+    "de": "1,8–3 FPS (~2 FPS M4 Pro)",
+    "pt": "1,8–3 FPS (~2 FPS M4 Pro)"
+  },
+  "3ad93cfc310b": {
+    "en": "1–3 min (12–13.5 GiB guard)",
+    "es": "1–3 min (tope 12–13,5 GiB)",
+    "fr": "1–3 min (garde 12–13,5 Gio)",
+    "de": "1–3 Min. (12–13,5-GiB-Limit)",
+    "pt": "1–3 min (limite 12–13,5 GiB)"
+  },
+  "33049ce62678": {
+    "en": "Zero Wine, CrossOver, or D3DMetal: native Mach-O host under Rosetta 2 translating console D3D12 directly to Apple Metal (d3d12_metal, ~29,000 compiled shaders)",
+    "es": "Cero Wine, CrossOver ni D3DMetal: host Mach-O nativo bajo Rosetta 2 que traduce D3D12 de consola directo a Apple Metal (d3d12_metal, ~29.000 shaders compilados)",
+    "fr": "Zéro Wine, CrossOver ni D3DMetal : hôte Mach-O natif sous Rosetta 2 traduisant le D3D12 console directement vers Apple Metal (d3d12_metal, ~29 000 shaders compilés)",
+    "de": "Ohne Wine, CrossOver oder D3DMetal: nativer Mach-O-Host unter Rosetta 2, der Konsolen-D3D12 direkt auf Apple Metal übersetzt (d3d12_metal, ~29.000 kompilierte Shader)",
+    "pt": "Zero Wine, CrossOver ou D3DMetal: host Mach-O nativo sob Rosetta 2 traduzindo D3D12 do console direto para Apple Metal (d3d12_metal, ~29.000 shaders compilados)"
+  },
+  "0140cf7f383a": {
+    "en": "Self-reported on M4 Pro 24 GB (macOS 27.0.1, 2f4d6c0): boot, intro audio, story load into lit open world, HUD, and working keyboard/controller input at ~2 FPS (1.8–3 FPS)",
+    "es": "Autorreportado en M4 Pro 24 GB (macOS 27.0.1, 2f4d6c0): arranque, audio de intro, carga de historia en mundo abierto iluminado, HUD y teclado/mando funcionando a ~2 FPS (1,8–3 FPS)",
+    "fr": "Auto-déclaré sur M4 Pro 24 Go (macOS 27.0.1, 2f4d6c0) : démarrage, audio d'intro, chargement de l'histoire en monde ouvert éclairé, HUD et clavier/manette fonctionnels à ~2 FPS (1,8–3 FPS)",
+    "de": "Selbstgemeldet auf M4 Pro 24 GB (macOS 27.0.1, 2f4d6c0): Boot, Intro-Audio, Story-Load in beleuchtete Open World, HUD sowie funktionierende Tastatur-/Controller-Steuerung bei ~2 FPS (1,8–3 FPS)",
+    "pt": "Autorrelatado em M4 Pro 24 GB (macOS 27.0.1, 2f4d6c0): boot, áudio da intro, carregamento da história em mundo aberto iluminado, HUD e teclado/controle funcionando a ~2 FPS (1,8–3 FPS)"
+  },
+  "663b73cf7a3e": {
+    "en": "12–13.5 GiB total memory footprint (~6.7 GiB wired GPU) — significantly leaner than Wine/D3DMetal (~17–18 GB), reinforcing the Native Metal memory advantage",
+    "es": "Consumo total de 12–13,5 GiB (~6,7 GiB GPU cableada), claramente menor que Wine/D3DMetal (~17–18 GB), reforzando la ventaja de memoria de Metal nativo",
+    "fr": "Empreinte mémoire totale de 12–13,5 Gio (~6,7 Gio GPU verrouillée), nettement inférieure à Wine/D3DMetal (~17–18 Go), confirmant l'avantage mémoire de Metal natif",
+    "de": "12–13,5 GiB Gesamtspeicherbedarf (~6,7 GiB Wired-GPU) — deutlich schlanker als Wine/D3DMetal (~17–18 GB) und ein klarer Beleg für den Speichervorteil von nativem Metal",
+    "pt": "Pegada total de 12–13,5 GiB (~6,7 GiB GPU fixa) — bem mais enxuta que Wine/D3DMetal (~17–18 GB), reforçando a vantagem de memória do Metal nativo"
+  },
+  "9c313f250834": {
+    "en": "Experimental embedded FEXCore (pure ARM64, no Rosetta 2) reaches WinMain; MoltenVK dev path boots and loads",
+    "es": "FEXCore embebido experimental (ARM64 puro, sin Rosetta 2) alcanza WinMain; la vía de desarrollo MoltenVK arranca y carga",
+    "fr": "FEXCore intégré expérimental (pur ARM64, sans Rosetta 2) atteint WinMain ; la voie de développement MoltenVK démarre et charge",
+    "de": "Experimentelles integriertes FEXCore (reines ARM64, ohne Rosetta 2) erreicht WinMain; der MoltenVK-Dev-Pfad bootet und lädt",
+    "pt": "FEXCore integrado experimental (ARM64 puro, sem Rosetta 2) alcança WinMain; o caminho de desenvolvimento MoltenVK inicializa e carrega"
+  },
+  "c525cc9467c8": {
+    "en": "Tested on only ONE Mac (M4 Pro 24 GB) — zero independent multi-Mac reproductions yet (Self-reported)",
+    "es": "Probado solo en UN Mac (M4 Pro 24 GB); aún sin reproducciones independientes en otros Macs (autorreportado)",
+    "fr": "Testé sur UN seul Mac (M4 Pro 24 Go) ; aucune reproduction indépendante multi-Mac pour l'instant (auto-déclaré)",
+    "de": "Nur auf EINEM Mac getestet (M4 Pro 24 GB) — noch keine unabhängigen Multi-Mac-Reproduktionen (selbstgemeldet)",
+    "pt": "Testado em apenas UM Mac (M4 Pro 24 GB) — ainda sem reproduções independentes em outros Macs (autorrelatado)"
+  },
+  "a79e37e55034": {
+    "en": "Runs terminate after 1–3 minutes via wired-memory / footprint guards; machines below 24 GB are not expected to work yet",
+    "es": "Las sesiones se detienen tras 1–3 minutos por guardas de memoria cableada/footprint; equipos por debajo de 24 GB aún no se espera que funcionen",
+    "fr": "Les sessions s'arrêtent après 1–3 minutes via les gardes de mémoire verrouillée ; les machines sous 24 Go ne devraient pas encore fonctionner",
+    "de": "Läufe enden nach 1–3 Minuten durch Wired-Memory-/Footprint-Guards; Geräte unter 24 GB dürften noch nicht funktionieren",
+    "pt": "Sessões encerram após 1–3 minutos pelos limites de memória fixa/footprint; máquinas abaixo de 24 GB ainda não devem funcionar"
+  },
+  "2b3884c615d2": {
+    "en": "Significant visual faults remain: speckled surfaces, black minimap, dark/pale blocks, and missing frame pieces in opening seconds",
+    "es": "Persisten fallos visuales importantes: superficies moteadas, minimapa negro, bloques oscuros/pálidos y partes de frame faltantes en los primeros segundos",
+    "fr": "Des défauts visuels majeurs subsistent : surfaces mouchetées, minicarte noire, blocs sombres/pâles et morceaux d'image manquants aux premières secondes",
+    "de": "Erhebliche Grafikfehler bestehen fort: fleckige Oberflächen, schwarze Minimap, dunkle/helle Blöcke und fehlende Bildteile in den ersten Sekunden",
+    "pt": "Falhas visuais relevantes permanecem: superfícies granuladas, minimapa preto, blocos escuros/pálidos e partes do quadro ausentes nos segundos iniciais"
   }
 }

@@ -1,5 +1,61 @@
 [
   {
+    "id": "via-mandy-macos",
+    "name": "VIa (Mandy-MacOS)",
+    "initials": "VA",
+    "accent": "#c026d3",
+    "repo": "ProjectLeonida/Mandy-MacOS",
+    "url": "https://github.com/ProjectLeonida/Mandy-MacOS",
+    "mirror_url": "",
+    "track": "native",
+    "dump": "Xbox Series",
+    "upstream": "Official macOS host of ProjectLeonida/mandy",
+    "verification": "Self-reported",
+    "repo_status": "GitHub Live",
+    "is_private": false,
+    "reviewed_date": "2026-11-28",
+    "stats_line": "★ 9 · d3d12_metal (2f4d6c0) · ~2 FPS open world M4 Pro 24 GB · 12–13.5 GiB RAM",
+    "scoring": {
+      "playable": true,
+      "story": 0.0,
+      "rendering": 0.25,
+      "fps_avg": 2.0,
+      "stability": 0.05
+    },
+    "score": 54.3,
+    "milestone": "Playable (~2 FPS · 1 Mac self-reported · Native Metal)",
+    "summary": "Native macOS host from ProjectLeonida (zero Wine, zero CrossOver, zero D3DMetal) running the x86-64 executable under Rosetta 2 with a direct d3d12_metal backend (~29,000 SPIR-V to Metal shaders; embedded FEXCore ARM64 path reaches WinMain). Author reports lit open world, HUD, audio, and keyboard/controller input at 1.8–3 FPS for 1–3 minutes on a single 24 GB M4 Pro using 12–13.5 GiB total RAM (~6.7 GiB wired GPU) — first Native Metal build to cross 50%, pending multi-Mac verification.",
+    "submetrics": {
+      "progress": {
+        "label": "Open world + input (1 Mac)",
+        "pct": 92
+      },
+      "rendering": {
+        "label": "Lit world · speckles/black map",
+        "pct": 25
+      },
+      "performance": {
+        "label": "1.8–3 FPS (~2 FPS M4 Pro)",
+        "pct": 7
+      },
+      "stability": {
+        "label": "1–3 min (12–13.5 GiB guard)",
+        "pct": 5
+      }
+    },
+    "works": [
+      "Zero Wine, CrossOver, or D3DMetal: native Mach-O host under Rosetta 2 translating console D3D12 directly to Apple Metal (d3d12_metal, ~29,000 compiled shaders)",
+      "Self-reported on M4 Pro 24 GB (macOS 27.0.1, 2f4d6c0): boot, intro audio, story load into lit open world, HUD, and working keyboard/controller input at ~2 FPS (1.8–3 FPS)",
+      "12–13.5 GiB total memory footprint (~6.7 GiB wired GPU) — significantly leaner than Wine/D3DMetal (~17–18 GB), reinforcing the Native Metal memory advantage",
+      "Experimental embedded FEXCore (pure ARM64, no Rosetta 2) reaches WinMain; MoltenVK dev path boots and loads"
+    ],
+    "blocking": [
+      "Tested on only ONE Mac (M4 Pro 24 GB) — zero independent multi-Mac reproductions yet (Self-reported)",
+      "Runs terminate after 1–3 minutes via wired-memory / footprint guards; machines below 24 GB are not expected to work yet",
+      "Significant visual faults remain: speckled surfaces, black minimap, dark/pale blocks, and missing frame pieces in opening seconds"
+    ]
+  },
+  {
     "id": "native-victory-macos",
     "name": "Native-Victory-macOS",
     "initials": "NV",

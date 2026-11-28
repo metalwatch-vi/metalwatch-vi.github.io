@@ -44,6 +44,7 @@ UPSTREAM_WATCH_REPOS = [
     "readmet3xt-lab/foxhound",
     "avatarmanz/VIctory-7900XTX",
     "xcl-dev/xcl",
+    "ProjectLeonida/mandy",  # PC upstream (3.1k stars) for VIa (ProjectLeonida/Mandy-MacOS)
 ]
 KNOWN_404_MIRRORS = [
     "codec-d/cool_fox",
@@ -55,6 +56,7 @@ CORE_MAC_FORK_PARENTS = (
     "LakshanSivakumar/Native-Victory-macOS",
     "paveledits/ScarlettMac",
     "ranveersoni98/Xenora",
+    "ProjectLeonida/Mandy-MacOS",  # Official Native Metal macOS host (VIa)
 )
 BOT_LOGINS = {"coderabbitai", "github-actions", "dependabot", "renovate", "mergify"}
 
@@ -668,7 +670,11 @@ def _is_macos_entry(entry):
     ).lower()
     return any(
         tok in blob
-        for tok in ("macos", "apple silicon", "scarlettmac", "macbox", "xcl-mac", "xenora", "xsxemu", "native-victory", "halfwave", "64bitmango")
+        # Match macOS-specific Leonida/Mandy forks without filtering out PC Leonida builds
+        for tok in (
+            "macos", "apple silicon", "scarlettmac", "macbox", "xcl-mac", "xenora", "xsxemu",
+            "native-victory", "halfwave", "64bitmango", "mandy-macos", "leonida-macos",
+        )
     )
 
 
@@ -680,10 +686,12 @@ def _is_mac_or_ps5_lead(entry):
     ).lower()
     return any(
         tok in blob
+        # Keep macOS-specific tokens (mandy-macos / leonida-macos) so PC upstream entries stay separate
         for tok in (
             "macos", "apple silicon", "metal", "metalfx", "d3dmetal", "scarlettmac", "macbox",
             "xcl-mac", "xenora", "xsxemu", "native-victory", "halfwave", "64bitmango", "solarthis",
             "arnaldocarpi", "ps5", "kyty", "metaspero", "anyps5", "shadowdog", "ppsa38500", "moltenvk",
+            "mandy-macos", "leonida-macos",
         )
     )
 
@@ -1026,7 +1034,8 @@ def build_discover_queries(since_dt):
     return [
         (
             "Xbox / Mac / Metal (Forks)",
-            f'fork:true (VIctory OR Scarlett OR XCL OR RDNA2 OR D3DMetal OR libmetalirconverter OR MetalFX OR Halfwave OR Foxhound) '
+            # Include Leonida/Mandy keywords to surface downstream macOS forks of ProjectLeonida
+            f'fork:true (VIctory OR Scarlett OR XCL OR RDNA2 OR D3DMetal OR libmetalirconverter OR MetalFX OR Halfwave OR Foxhound OR Leonida OR Mandy) '
             f'(macOS OR Metal OR "Apple Silicon" OR ARM64 OR GPTK) pushed:>={date_str}',
         ),
         (
