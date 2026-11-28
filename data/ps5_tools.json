@@ -21,7 +21,7 @@
     "score": 12.0,
     "milestone": "Boots to menu (PC Win x64 · Mac unverified)",
     "stack": "C++ · x86-64 Rosetta 2 + MoltenVK (exp. macOS)",
-    "summary": "Watch signal (28 Nov UTC): PPSA38500 on official Windows x64 build 61db2f8 hits a shader resource-tracking error (#2604), while maintainers closed VI status issues (#2557, #2587, #2573) under a legally-dumpable-only policy. An uncommitted private modification claimed 3D world rendering in #2600 (host OS/hardware unverified). Still zero verified macOS/MoltenVK milestone."
+    "summary": "KytyPS5 official build 61db2f8 tested against PS5 Title ID PPSA38500 (v01.002.001, FW 12.00) on Windows hits a shader resource tracking error (#2604); maintainers still reject VI compatibility issues. Private PC/Linux PS5 forks report 12.4–15 FPS on RTX 5090 (death4two) and 4.6 FPS on RX 9060 XT (qualk), with zero Apple Silicon Metal milestones."
   },
   {
     "name": "Metaspero",

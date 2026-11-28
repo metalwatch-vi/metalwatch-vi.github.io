@@ -3,8 +3,8 @@
 > **Every serious attempt to run, translate or recompile the leaked Xbox Series and PS5 builds on Apple Silicon, separating Native Metal / ARM64 from Fast-Track Wine.**
 
 - **Live dashboard:** https://metalwatch-vi.github.io/
-- **Last updated (UTC):** `2026-11-28T13:55:00Z`
-- **Audit log:** `ops/runs/2026-11-28_1355.md`
+- **Last updated (UTC):** `2026-11-28T19:45:16Z`
+- **Audit log:** `ops/runs/2026-11-28_1945.md`
 - **Policy:** Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.
 
 ## Native Metal Race (Zero Wine · Direct to Metal / ARM64)
@@ -41,6 +41,6 @@
 ## PS5 Dump Watch & Native Tools
 
 - **PS5 Private PC Builds** (PS5 Dump · Private PC, 40.0%): Tracked via @malexc_ai (28 Nov): private PS5 PC builds surged past Shadowdog's Nov 26 0.21 FPS cutscene. death4two demonstrated 15 FPS open-water boat gameplay (water, reflections, minimap; RTX 5090, FG status unconfirmed) and 14–23 FPS cutscenes; qualk hit 2.7–4.6 FPS on RX 9060 XT Linux RADV (11.1 GB VRAM, >11,000 shaders); TakeThree published a BC-250-only KytyPS5 fork. Still zero Apple Silicon build.
-- **KytyPS5** (PS5 Dump Watch, 12.0%): Watch signal (28 Nov UTC): PPSA38500 on official Windows x64 build 61db2f8 hits a shader resource-tracking error (#2604), while maintainers closed VI status issues (#2557, #2587, #2573) under a legally-dumpable-only policy. An uncommitted private modification claimed 3D world rendering in #2600 (host OS/hardware unverified). Still zero verified macOS/MoltenVK milestone.
+- **KytyPS5** (PS5 Dump Watch, 12.0%): KytyPS5 official build 61db2f8 tested against PS5 Title ID PPSA38500 (v01.002.001, FW 12.00) on Windows hits a shader resource tracking error (#2604); maintainers still reject VI compatibility issues. Private PC/Linux PS5 forks report 12.4–15 FPS on RTX 5090 (death4two) and 4.6 FPS on RX 9060 XT (qualk), with zero Apple Silicon Metal milestones.
 - **Metaspero** (PS5 Mac ARM64 Watch, Tool): Native ARM64 macOS fork of KytyPS5 replacing Rosetta 2 with integrated FEXCore and MoltenVK (v0.2.0, Nov 26). Does not boot PPSA38500 yet and remains gated by MoltenVK mesh-shader support, but watched as the primary Rosetta-free Apple Silicon PS5 path.
 - **6stars** (Tool · Unscored, Tool): Independent native Swift + Metal viewer that renders extracted map geometry, vegetation and weather natively on Apple Silicon. Useful for format inspection, not a console runtime.

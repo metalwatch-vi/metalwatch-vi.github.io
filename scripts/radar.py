@@ -38,16 +38,16 @@ EXTRA_PS5_WATCH = (
     "alamshafil/metaspero",  # Native ARM64 macOS PS5 emulator (KytyPS5 + FEXCore + MoltenVK)
 )
 
-# Keep monitoring upstream/reference PC repos (foxhound solves Wave32 + memory leaks relevant to Metal)
+# Keep monitoring upstream/reference PC repos (foxhound is an Xbox Series X|S fork based on VIctory-NVIDIA solving Wave32 + memory leaks relevant to Metal)
 UPSTREAM_WATCH_REPOS = [
     "Marvisak/VIctory",
     "readmet3xt-lab/foxhound",
-    "avatarmanz/VIctory-7900XTX",
     "xcl-dev/xcl",
     "ProjectLeonida/mandy",  # PC upstream (3.1k stars) for VIa (ProjectLeonida/Mandy-MacOS)
 ]
 KNOWN_404_MIRRORS = [
     "codec-d/cool_fox",
+    "avatarmanz/VIctory-7900XTX",  # https://git.gtahub.st/github/avatarmanz--VIctory-7900XTX
 ]
 # Core Mac repos monitored directly via /forks because GitHub search omits forks by default
 CORE_MAC_FORK_PARENTS = (

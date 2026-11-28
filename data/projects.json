@@ -77,7 +77,7 @@
     },
     "score": 45.0,
     "milestone": "In the world (lit world · dev moving private)",
-    "summary": "Direct native macOS port (zero Wine/D3DMetal). Maintainer LakshanSivakumar announced active development is moving to a private repo (#578, 28 Nov) while keeping this repo public for forks. On main (2681728), menus hit ~30 FPS and lit world frames render (#556 WaitOnAddress, #551 DirectStorage landed), while open draft #437 (7badeaa7) was independently reproduced on M5 Max at ~3.0 FPS settled lit world with 0 GPU errors. Interactive controls (50%) are not yet verified.",
+    "summary": "M4 Max 128 GB ran the Series X world for 934 s (3,678 frames; 0.8–1.0 FPS in world, zero first-chance exceptions on commit 26817285, #614; no interactive controls confirmed). Community PR #636 adds an opt-in MetalFX Super Resolution pass over FidelityFX; core dev moving private (#578).",
     "submetrics": {
       "progress": {
         "label": "Lit world · #437 3.0 FPS draft",
@@ -130,7 +130,7 @@
     },
     "score": 25.0,
     "milestone": "Audio & textures (unverified)",
-    "summary": "Private macOS port on r/macgaming (203↑ 26 Nov; follow-up 169↑ 28 Nov) running via Rosetta with zero Wine or CrossOver on an M1 Max 64 GB. Author reports audio and texture loading working and continues offline development over DMCA concerns; no public repo or independent verification yet.",
+    "summary": "Private Rosetta + direct Metal port (no CrossOver/Wine) developed on an M1 Max 64 GB (r/macgaming update 28 Nov). Remains unverified self-reported audio and textures with no public repository or build identifier.",
     "submetrics": {
       "progress": {
         "label": "Early private build",
@@ -285,7 +285,7 @@
     },
     "score": 63.0,
     "milestone": "Playable · 2.0–3.4 FPS + saves/free roam (multi-Mac)",
-    "summary": "Now a public GitHub fork of VIctory-macOS (main-mac, 648036d) verified across 13 Macs from M1 Pro 16 GB to M5 Pro 24 GB. Loads saved games and free roam with sunlight, shadows, screen reflections, water wake/spray, and 69/69 Metal shader checks. Measured at 3.1–3.4 FPS in the prison cell, 4.9 FPS boat cutscene, and 2.0 FPS median across a 9-minute playable boat-driving run on M4 Pro 48 GB; draft PR #8 hit 6.1 FPS (21 min crash-free) on M5 Pro 24 GB.",
+    "summary": "Verified across 13 Macs (M1 Pro 16 GB to M5 Max 48 GB). M4 Pro 48 GB averages 2.9–3.4 FPS in the prison cell (2.0 FPS median over a 9-min boat driving run at 1080p); M5 Pro 24 GB reaches 4.1 FPS median (243 ms, commit 5493962). Screen reflections and zero-copy physical aliasing stage 2 merged; ~30% of runs hit a slow GPU-wait state (25/84) and ~1/27 hit a watchdog crash.",
     "submetrics": {
       "story": {
         "label": "Opening + boat drive / saves",
@@ -341,7 +341,7 @@
     },
     "score": 61.5,
     "milestone": "Playable (3.4–6 FPS · multi-Mac)",
-    "summary": "Major main merge wave (5b57b11): Wave64 counted-loop fix (#655, unlocks CS_ShadowTileClassify), pipeline prewarming (#668), zero-copy loose memory aliasing (#669), 1-frame GPU recorder/replayer (#670), disjoint bindless spans (#675), racy 64-bit atomics (#680), and Wine mesh-test hang fix (#685). Measured on main at 3.4 FPS (296 ms, GPU time halved) on M4 Pro 48 GB (#131) and 6 FPS on M1 Max 32 GB with 8 GB GPU budget (#662); M1 Pro 16 GB reached outdoor gameplay HUD (#632).",
+    "summary": "Merged Halfwave game-side switches (#708), six VIctory-NVIDIA fixes (#704), wave64 mask recovery (#707), and 2 GiB D3DMetal raw views (#700). M5 Pro 24 GB runs at 3.5 FPS (283 ms, commit 2738044, 24 GB preset #711); single-reporter M1 Max 32 GB progressed past the prison cell into the pawn shop robbery sequence on Series S (commit 64ade10, #662, pending second-Mac verification).",
     "builds_on_this": [
       {
         "name": "Halfwave (halfwave50)",
@@ -417,7 +417,7 @@
     },
     "score": 56.7,
     "milestone": "Playable (Prologue controls + BVH · ~3–4 FPS)",
-    "summary": "Merged PRs #15 and #20 (7b86dad), bringing faster non-SipHash GPU maps, Wave64 patches (0014–0024), and the title's BVH builder (53/53 BVH programs passed gate on M3 Max 48 GB with D3DMetal 4.0b3, restoring café geometry with selectable lighting). Issue #5 (Check #35 hang) is closed. Zero-swap 48 GB M3 Max and 128 GB M5 Max tests (#16/#18) isolated per-frame CPU work over paging, with paired M3 Max tests cutting census visits by 70%.",
+    "summary": "Merged queue wait-order fix (#21) to address Prestream crashes and 3D scene + 4K UI plane blending (#22), fixing the Series S black-screen presentation issue in the performance recipe. Profiling on M5 Pro 24 GB (#16) confirms memory-copy limits dominate over GPU shader compilation.",
     "submetrics": {
       "progress": {
         "label": "Verified Prologue controls",
@@ -570,7 +570,7 @@
     },
     "score": 27.0,
     "milestone": "Menus / Loading",
-    "summary": "Consolidates 22 macOS compatibility patches for XCL under Rosetta 2 + CrossOver + D3DMetal. Telemetry claims Stage 6 progress on M5 Pro.",
+    "summary": "Latest verified release v0.1.0-stage6.4-menu fixes dual-source blending refusals during intro and menu presentation (~21.5 FPS frame progression). Score remains at Menus / Loading pending verified 3D world-frame evidence beyond the README Stage 6 label.",
     "submetrics": {
       "progress": {
         "label": "Stage 6 telemetry",
