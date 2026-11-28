@@ -1,15 +1,15 @@
 [
   {
-    "name": "Shadowdog (PS5 Private)",
-    "initials": "SD",
-    "repo": "Private / Offline (DMCA caution)",
+    "name": "PS5 Private PC Builds",
+    "initials": "P5",
+    "repo": "Private / Offline (death4two, qualk, Shadowdog)",
     "url": "https://x.com/malexc_ai",
     "mirror_url": "",
     "badge": "PS5 Dump · Private PC",
-    "score": 25.0,
-    "milestone": "0.21 FPS cutscene (2,918/2,920 shaders)",
-    "stack": "PS5 Dump · Offline PC build (targeting 5+ FPS before release)",
-    "summary": "Reported via @malexc_ai (26 Nov): private PS5 build rendering a cutscene at 0.21 FPS with 2,918 of 2,920 shaders compiled. Kept offline over takedown concerns until 5+ FPS; proves the Nov 26 PS5 dump renders far beyond KytyPS5's splash screen. No Apple Silicon build yet."
+    "score": 40.0,
+    "milestone": "15 FPS boat play (RTX 5090) · 4.6 FPS Linux AMD",
+    "stack": "PS5 Dump · Private PC/Linux builds (No Apple Silicon build)",
+    "summary": "Tracked via @malexc_ai (28 Nov): private PS5 PC builds surged past Shadowdog's Nov 26 0.21 FPS cutscene. death4two demonstrated 15 FPS open-water boat gameplay (water, reflections, minimap; RTX 5090, FG status unconfirmed) and 14–23 FPS cutscenes; qualk hit 2.7–4.6 FPS on RX 9060 XT Linux RADV (11.1 GB VRAM, >11,000 shaders); TakeThree published a BC-250-only KytyPS5 fork. Still zero Apple Silicon build."
   },
   {
     "name": "KytyPS5",
@@ -21,7 +21,19 @@
     "score": 12.0,
     "milestone": "Boots to menu (PC Win x64 · Mac unverified)",
     "stack": "C++ · x86-64 Rosetta 2 + MoltenVK (exp. macOS)",
-    "summary": "Nov 26 PS5 dump PPSA38500 (v13): r/FitGirlRepack reports (100↑) now reach the menu before crashing on PC Win x64, and Frozzy built an Xbox-to-Kyty save converter (@malexc_ai). Early Linux AnyPS5 progress (384↑) also surfaced, while Apple Silicon MoltenVK testing remains uncorroborated."
+    "summary": "Watch signal (28 Nov UTC): PPSA38500 on official Windows x64 build 61db2f8 hits a shader resource-tracking error (#2604), while maintainers closed VI status issues (#2557, #2587, #2573) under a legally-dumpable-only policy. An uncommitted private modification claimed 3D world rendering in #2600 (host OS/hardware unverified). Still zero verified macOS/MoltenVK milestone."
+  },
+  {
+    "name": "Metaspero",
+    "initials": "MS",
+    "repo": "alamshafil/metaspero",
+    "url": "https://github.com/alamshafil/metaspero",
+    "mirror_url": "",
+    "badge": "PS5 Mac ARM64 Watch",
+    "score": null,
+    "milestone": "Native ARM64 macOS PS5 Emu (v0.2.0 · Pre-VI)",
+    "stack": "C++ · Native ARM64 FEXCore + MoltenVK (No Rosetta 2)",
+    "summary": "Native ARM64 macOS fork of KytyPS5 replacing Rosetta 2 with integrated FEXCore and MoltenVK (v0.2.0, Nov 26). Does not boot PPSA38500 yet and remains gated by MoltenVK mesh-shader support, but watched as the primary Rosetta-free Apple Silicon PS5 path."
   },
   {
     "name": "6stars",

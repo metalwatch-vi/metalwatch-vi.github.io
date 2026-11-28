@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         MetalWatch-VI Clipper (X + Reddit)
 // @namespace    https://metalwatch-vi.github.io/
-// @version      1.3.0
-// @description  Captura suave y deduplicada de X y Reddit para MetalWatch-VI con soporte /top/?t=day, filtro anti-meme, anti-bots/GIFs y blindaje anti-DMCA.
+// @version      1.4.0
+// @description  Captura suave y deduplicada de X y Reddit para MetalWatch-VI: Quote Tweets, expansión fiable de "Leer más", filtro técnico en FitGirl /top/?t=day y blindaje anti-DMCA.
 // @match        https://x.com/*
 // @match        https://twitter.com/*
 // @match        https://www.reddit.com/r/*
@@ -16,36 +16,31 @@
 
 /*
  * ============================================================================
- * ARQUITECTURA Y DECISIONES DE DISEÑO (Contexto para humanos y futuras IAs)
+ * ARQUITECTURA Y DECISIONES DE DISEÑO (v1.4.0)
  * ============================================================================
  * 1. POR QUÉ USERSCRIPT EN FIREFOX (VIOLENTMONKEY) Y NO SCRAPER PYTHON:
- *    - Reddit apagó sus feeds RSS públicos el 13-nov-2026 y bloquea APIs sin login (403/429).
- *    - X/Twitter bloquea scraping externo sin API de pago.
- *    - Correr dentro del Firefox real logueado del dueño leyendo el DOM ya pintado a ritmo
- *      humano (~1.1-1.7s por paso) evita captchas/baneos y persiste al reiniciar Firefox.
+ *    - Reddit cerró sus RSS públicos el 13-nov-2026 y bloquea APIs sin login (403/429).
+ *    - X bloquea scraping externo sin API de pago.
+ *    - Leer el DOM real del Firefox logueado a ritmo humano (~1.1-1.7s) evita captchas/baneos.
  *
- * 2. CRONOLÓGICO (/new/ y X) VS ORDENADO POR VOTOS (/top/?t=day):
- *    - En perfiles X y /new/ los posts van en orden inverso de tiempo: parar tras 3 posts
- *      no-fijados fuera de ventana o al tocar seenIds ahorra tiempo sin perder nada.
- *    - En /top/?t=day el feed está ordenado por votos, NO por fecha: un post antiguo puede
- *      aparecer antes de otro muy reciente con menos votos. Por eso en /top/ NO disparamos
- *      freno temprano por 3 antiguos; escaneamos hasta MAX_SCROLLS_REDDIT_TOP (10) filtrando
- *      por cutoffMs. Además ignoramos fijados (Pinned/Fijado/Fixat — dueño usa X en catalán).
+ * 2. CORRECCIONES CRÍTICAS EN X (v1.4.0):
+ *    - Cuentas curadas (@malexc_ai, @4lwayz_): ya están filtradas por origen; exigir "GTA 6"
+ *      o "VIctory" en cada tweet descartaba >80% de avisos breves ("20 FPS en M5 Pro").
+ *    - Quote Tweets + Link Cards + URLs técnicas: se leen TODOS los tweetText y card.wrapper.
+ *    - "Leer más / Show more / Mostra'n més": se despliega ANTES de filtrar (polling hasta 1.8s)
+ *      solo si es botón in-place; si es enlace <a> externo, marca [truncado] sin salir del perfil.
+ *    - Reposts: su <time> es del tweet original; nunca cuentan para consecutiveOld ni cortan el loop.
+ *    - seenIds solo frena en modo "since_last" (en 6h/12h/24h siempre reescanea la ventana elegida).
  *
- * 3. TWEETS LARGOS EN X ("Mostra'n més / Show more"):
- *    - Solo expande tweets que YA pasaron fecha y filtro temático, y solo in-place (sin
- *      navegar fuera del perfil para no romper el virtual scroll).
- *
- * 4. FILTRO ESTRICTO r/macgaming + ANTI-MEME r/FitGirlRepack + ANTI-GIF/BOT EN COMENTARIOS:
- *    - r/macgaming exige match estricto RE_PRIMARY para evitar ruido genérico de Wine/GPTK.
- *    - r/FitGirlRepack rechaza memes/shitposts evidentes y limita la captura a los top 25
- *      hilos técnicos para mantener limpio briefing_ia.md.
- *    - enrichRedditPost descarta u/AutoModerator, [deleted], [removed] y comentarios que
- *      son solo GIFs/imágenes para que los 3 comentarios capturados sean reportes humanos.
- *
- * 5. BLINDAJE ANTI-DMCA Y CESTA COMPARTIDA ENTRE PESTAÑAS (GM_getValue / GM_setValue):
- *    - Toda URL prohibida de descarga/torrent/repack se sustituye antes de guardar.
- *    - Captura en 4 pestañas independientes y copia un único bloque Markdown limpio al final.
+ * 3. CORRECCIONES CRÍTICAS EN REDDIT (v1.4.0):
+ *    - r/macgaming -> SIEMPRE /new/ (poco volumen, caza tests frescos con pocos votos) + términos
+ *      autocensurados ("Xbox Series dump", "D3DMetal 4", "leaked console build").
+ *    - r/FitGirlRepack -> SIEMPRE /top/?t=day (volumen altísimo; la comunidad filtra spam).
+ *      Exige señal técnica real (no basta decir "GTA 6") y descarta flairs Meme/Humor/Shitpost.
+ *    - En feeds /top/ con modo "Última", usa suelo de 24h + exclusión por seenIds (200 IDs) para
+ *      NO perder hilos publicados justo antes de tu pasada anterior que luego explotan en votos.
+ *    - Prioriza el enriquecimiento de comentarios (.json) ordenando por upvotes descendente y
+ *      captura content-href (enlaces directos a GitHub/PortWatch) pasando siempre el filtro anti-DMCA.
  * ============================================================================
  */
 
@@ -58,39 +53,53 @@
     'https://x.com/4lwayz_',
     'https://www.reddit.com/r/macgaming/new/',
     'https://www.reddit.com/r/FitGirlRepack/top/?t=day',
-    // Opcional para vigilar AppleGamingWiki / Mac gaming:
-    // 'https://x.com/Andytizer',
   ];
+
+  // Cuentas X ya curadas para la escena VI/Mac/PS5: capturamos sus posts sin exigir keywords rígidas.
+  const CURATED_X_SOURCES = new Set(['x:@malexc_ai', 'x:@4lwayz_']);
 
   // Límites suaves de scroll y enriquecimiento para simular lectura humana.
   const MAX_SCROLLS_X = 40;
   const MAX_SCROLLS_REDDIT_NEW = 35;
-  const MAX_SCROLLS_REDDIT_TOP = 10;
+  const MAX_SCROLLS_REDDIT_TOP = 16;
   const CONSECUTIVE_OLD_LIMIT = 3;
-  const MAX_REDDIT_DETAIL_FETCH = 10; // Máximo de hilos a enriquecer con cuerpo + top 3 comentarios
+  const MAX_REDDIT_DETAIL_FETCH = 12; // Máximo de hilos (los más votados) a enriquecer con cuerpo + top 3 comentarios
   const MAX_FITGIRL_POSTS = 25;       // Tope de hilos técnicos de FitGirlRepack por pasada
+  const MAX_SEEN_IDS = 200;           // Memoria por fuente para evitar duplicados en /top/?t=day
 
   // Claves de almacenamiento compartido entre pestañas en Violentmonkey.
   const STORE_BASKET = 'mw_clipper_basket_v1';
   const STORE_STATE = 'mw_clipper_source_state_v1';
   const STORE_WINDOW = 'mw_clipper_default_window_v1';
 
-  // --- FILTRO TEMÁTICO DE 2 NIVELES + ANTI-MEME ---
-  // Nivel 1: proyectos, builds privadas/no listadas y términos inequívocos de escena VI/Mac/PS5.
+  // --- FILTROS TEMÁTICOS POR TIPO DE FUENTE + ANTI-MEME ---
+  // Nivel 1: proyectos, forks/devs conocidos y términos inequívocos de escena VI/Mac/PS5.
   const RE_PRIMARY =
-    /\b(gta\s*(6|vi|six)|gtavi|grand\s+theft\s+auto\s*(6|vi)|leonida|port\s*gellhorn|vi?ctory|scarlettmac|scarlett\s*x|macbox|xcl-?mac|xcl\b|xenora|xsxemu|kytyps5|anyps5|portwatch|belobug|avatarmanz|dexnom|cgbj|halfwave\d*|solarthis|64bitmango|arnaldocarpi|notnozy|darkworldhm|doomsday|suri\b|sixm\b|axellito|stas\b|oplite|firme|shadowdog|rorodev|megafork|xyon|n37-fresh|ppsa38500|native-victory|gtahub|6stars|wave64|rdna\s*2)\b/i;
+    /\b(gta\s*(6|vi|six)|gtavi|grand\s+theft\s+auto\s*(6|vi)|leonida|port\s*gellhorn|vi?ctory|native-victory|scarlettmac|scarlett\s*x|macbox|xcl-?mac|xcl\b|xenora|xsxemu|kytyps5|kyty\b|anyps5|portwatch|belobug|avatarmanz|dexnom|cgbj|halfwave\d*|solarthis|64bitmango|arnaldocarpi|notnozy|darkworldhm|doomsday|suri\b|sixm\b|axellito|stas\b|oplite|firme|shadowdog|rorodev|megafork|xyon|n37-fresh|ppsa38500|gtahub|6stars|wave64|rdna\s*2|foxhound|marvisak|pragyaangaur|lakshansivakumar|paveledits|trustno1-coder|libmetalirconverter|d3dmetal\s*4)\b/i;
 
-  // Nivel 2: requiere combinación de (contexto port/consola/DMCA) + (Apple Silicon / Metal / VI).
+  // Extra específico para r/macgaming (captura hilos que evitan escribir "GTA 6" por moderación/DMCA).
+  const RE_MACGAMING_EXTRA =
+    /\b(xbox\s*series|series\s*[sx]\s*(dump|build|emu)|ps5\s*(dump|build|emu)|leaked\s*(console|xbox|ps5)\s*build|vice\s*city|recompiler)\b/i;
+
+  // Para r/FitGirlRepack NO basta decir "GTA 6": exigimos señal técnica/port/Mac/PS5/DMCA real.
+  const RE_FITGIRL_TECH =
+    /\b(vi?ctory|native-victory|scarlettmac|macbox|xcl-?mac|xcl\b|xenora|xsxemu|kytyps5|kyty\b|anyps5|portwatch|belobug|avatarmanz|dexnom|cgbj|halfwave\d*|solarthis|64bitmango|arnaldocarpi|notnozy|darkworldhm|doomsday|shadowdog|ppsa38500|gtahub|foxhound|marvisak|pragyaangaur|lakshansivakumar|paveledits|trustno1-coder|apple\s*silicon|macos|mac\s*mini|macbook|metal\b|metalfx|d3dmetal|moltenvk|rosetta|arm64|crossover|gptk|m[1-6]\s*(pro|max|ultra|air)?|ps5|xbox\s*series|dmca|takedown|github|mirror|fork|commit|pr\s*#\d+|fps|playable|shader|wave64|bvh|recompil|emulat|benchmark|lighting|vram|unified\s*ram|world\s*heap)\b/i;
+
+  // Nivel 2 genérico (para perfiles X no curados u otros subreddits).
   const RE_CTX_A = /\b(ps5\s*dump|xbox\s*series|recompil|compatibilit|emulat|dmca|takedown|rockstar|take-?two|private\s+build|wine|d3dmetal|moltenvk|shader\s*conv)\b/i;
   const RE_CTX_B = /\b(vi\b|vice\s*city|apple\s*silicon|macos|metal\b|m[1-6]\s*(pro|max|ultra|air)?|crossover|gptk|arm64|rosetta)\b/i;
 
-  // Anti-meme específico para r/FitGirlRepack (evita bromas y shitposts virales en /top/).
+  // Anti-meme / anti-spam específico para r/FitGirlRepack (título y flair).
+  const RE_NOISE_FLAIR = /\b(meme|humor|humour|shitpost|joke|funny|fluff|rant)\b/i;
   const RE_FITGIRL_MEME =
-    /\b(banned|crazy theory|water supply|shower away|obsessed|cover for|cuckstar|sleep to skip|imagine if|eat his own|when does this guy|third protagonist|popcorn|meme|shitpost|fever dream)\b/i;
+    /\b(banned|crazy theory|water supply|shower away|obsessed|cover for|cuckstar|sleep to skip|imagine if|eat his own|when does this guy|third protagonist|popcorn|meme|shitpost|fever dream|repack\s+when|when\s+repack|is\s+it\s+safe|false\s+positive|antivirus|torrent\s+link|download\s+link|magnet\s+link|where\s+to\s+download)\b/i;
 
-  // Patrones prohibidos (anti-DMCA): jamás copiamos enlaces de descargas, torrents o repacks.
+  // Patrones prohibidos (blindaje anti-DMCA): jamás copiamos enlaces de descargas, torrents o repacks.
   const RE_FORBIDDEN_LINK =
     /(magnet:|torrent|1337x|rutracker|fitgirl-repacks\.site|dodi-repacks|fuckingfast|gofile\.io|mega\.nz|mediafire|pixeldrain|buzzheavier|qiwi\.gg|1fichier|rapidgator|anonfiles|\.pkg\b|\.exe\b|\.iso\b)/i;
+
+  // Dominios técnicos que sí queremos preservar si aparecen como enlace en Reddit/X.
+  const RE_TECH_URL = /^https?:\/\/(?:github\.com|git\.gtahub\.st|portwatch-vi\.xyz|x\.com|twitter\.com|www\.reddit\.com|old\.reddit\.com)\//i;
 
   // --- UTILIDADES ---
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -100,7 +109,7 @@
   function sanitizeText(raw, maxLen = 700) {
     if (!raw) return '';
     // Censura enlaces potencialmente DMCA/piratería antes de guardar cualquier texto.
-    let txt = raw
+    let txt = String(raw)
       .replace(/https?:\/\/\S+/gi, (url) => (RE_FORBIDDEN_LINK.test(url) ? '[link-removed-dmca]' : url))
       .replace(/magnet:\?\S+/gi, '[magnet-removed-dmca]')
       .replace(/\s+/g, ' ')
@@ -109,10 +118,22 @@
     return txt;
   }
 
+  function sanitizeTechLink(rawUrl) {
+    if (!rawUrl || typeof rawUrl !== 'string') return '';
+    const u = rawUrl.trim();
+    if (!/^https?:\/\//i.test(u)) return '';
+    if (RE_FORBIDDEN_LINK.test(u)) return '';
+    return RE_TECH_URL.test(u) ? u : '';
+  }
+
   function passesTopicFilter(text, sourceKey) {
     if (!text) return false;
-    // En r/macgaming exigimos RE_PRIMARY para evitar ruido genérico de otros juegos bajo Wine/GPTK.
-    if (sourceKey === 'reddit:r/macgaming') return RE_PRIMARY.test(text);
+    if (sourceKey === 'reddit:r/macgaming') {
+      return RE_PRIMARY.test(text) || RE_MACGAMING_EXTRA.test(text);
+    }
+    if (sourceKey === 'reddit:r/fitgirlrepack') {
+      return RE_FITGIRL_TECH.test(text);
+    }
     if (RE_PRIMARY.test(text)) return true;
     return RE_CTX_A.test(text) && RE_CTX_B.test(text);
   }
@@ -136,6 +157,13 @@
     if (h.includes('x.com') || h.includes('twitter.com')) return 'x';
     if (h.includes('reddit.com')) return 'reddit';
     return null;
+  }
+
+  function getRedditSortMode() {
+    if (/\/new\b/i.test(location.pathname)) return 'new';
+    if (/\/top\b/i.test(location.pathname)) return 'top';
+    if (/\/rising\b/i.test(location.pathname)) return 'rising';
+    return 'hot';
   }
 
   // Identificador estable por cuenta/subreddit (ej. "x:@malexc_ai" o "reddit:r/macgaming").
@@ -199,15 +227,93 @@
     return now - hrs * 3600 * 1000;
   }
 
+  // --- UTILIDADES ESPECÍFICAS DE X (Quote Tweets, Cards y "Leer más") ---
+  function extractTweetText(art) {
+    // Lee TODOS los tweetText del artículo: el primero es el tweet principal, el segundo (si existe) es el Quote Tweet.
+    const textNodes = Array.from(art.querySelectorAll('[data-testid="tweetText"]'))
+      .map((el) => (el.innerText || '').trim())
+      .filter(Boolean);
+
+    let combined = textNodes[0] || '';
+    if (textNodes.length > 1) {
+      combined = combined ? `${combined} | [Quote] ${textNodes.slice(1).join(' | ')}` : `[Quote] ${textNodes.slice(1).join(' | ')}`;
+    }
+
+    // Añade texto de tarjeta de enlace (ej. preview de GitHub / PortWatch) si aporta información nueva.
+    const cardEl = art.querySelector('[data-testid="card.wrapper"]');
+    const cardText = cardEl ? (cardEl.innerText || '').replace(/\s+/g, ' ').trim() : '';
+    if (cardText && !combined.toLowerCase().includes(cardText.slice(0, 32).toLowerCase())) {
+      combined = combined ? `${combined} | [Card] ${cardText.slice(0, 180)}` : `[Card] ${cardText.slice(0, 180)}`;
+    }
+
+    // Preserva menciones visibles a repos/mirrors técnicos si X los abrevió en un enlace.
+    const techLinks = [];
+    art.querySelectorAll('a[href]').forEach((a) => {
+      const visible = (a.innerText || '').trim();
+      const href = a.getAttribute('href') || '';
+      const candidate = /^https?:\/\//i.test(visible) ? visible : (visible.includes('github.com/') || visible.includes('git.gtahub.st/') || visible.includes('portwatch-vi.xyz/') ? `https://${visible.replace(/^https?:\/\//i, '')}` : href);
+      const safe = sanitizeTechLink(candidate);
+      if (safe && !combined.includes(safe) && !techLinks.includes(safe)) {
+        techLinks.push(safe);
+      }
+    });
+    if (techLinks.length) {
+      combined = combined ? `${combined} | [Links] ${techLinks.slice(0, 2).join(' ')}` : `[Links] ${techLinks.slice(0, 2).join(' ')}`;
+    }
+
+    return combined.trim();
+  }
+
+  function findShowMoreControl(art) {
+    const direct = art.querySelector('[data-testid="tweet-text-show-more-link"]');
+    if (direct) return direct;
+    // Fallback por texto multilingüe (EN / ES / CA) solo sobre <button> para no navegar fuera.
+    const buttons = Array.from(art.querySelectorAll('button'));
+    return (
+      buttons.find((b) => /^(show more|mostrar más|leer más|mostra'n més|mostrar-ne més)$/i.test((b.innerText || '').trim())) ||
+      null
+    );
+  }
+
+  async function tryExpandTweetInline(art, initialLen) {
+    const ctrl = findShowMoreControl(art);
+    if (!ctrl) return '';
+    const isExternalNav =
+      ctrl.tagName === 'A' &&
+      ctrl.getAttribute('href') &&
+      ctrl.getAttribute('href') !== '#' &&
+      ctrl.getAttribute('href').includes('/status/');
+    if (isExternalNav) {
+      return ' [truncado: abrir enlace para texto completo]';
+    }
+    try {
+      ctrl.click();
+      // Polling suave hasta ~1.8s porque el payload GraphQL de NoteTweet a veces tarda >650ms.
+      for (let i = 0; i < 9; i++) {
+        await sleep(200);
+        const nowLen = extractTweetText(art).length;
+        if (nowLen > initialLen + 15 || !findShowMoreControl(art)) {
+          return '';
+        }
+      }
+      return '';
+    } catch {
+      return ' [truncado]';
+    }
+  }
+
   // --- CAPTURADOR PARA X / TWITTER ---
-  async function captureX(cutoffMs, srcState, strictFilter, setStatus, shouldStop) {
+  async function captureX(cutoffMs, windowMode, srcState, strictFilter, setStatus, shouldStop) {
     const sourceKey = getSourceKey();
+    const isCuratedX = CURATED_X_SOURCES.has(sourceKey);
+    // Solo frenamos por seenIds cuando el usuario eligió "Última"; si pidió 6h/12h/24h reescaneamos entero.
+    const useSeenBreak = windowMode === 'since_last';
     const seenIds = new Set((srcState && srcState.seenIds) || []);
     const collected = new Map();
+    const processedIds = new Set();
     let consecutiveOld = 0;
     let reachedSeen = false;
-    let noGrowthRounds = 0;
-    let lastCount = 0;
+    let stalledScrolls = 0;
 
     for (let step = 0; step < MAX_SCROLLS_X; step++) {
       if (shouldStop()) break;
@@ -217,7 +323,7 @@
       for (const art of articles) {
         if (shouldStop()) break;
 
-        // 1. Extraer enlace canónico y ID único del tweet.
+        // 1. Extraer enlace canónico y ID único del tweet (el primer <time> pertenece al tweet exterior).
         const timeEl = art.querySelector('time[datetime]');
         if (!timeEl) continue; // Promocionados o bloques sin fecha
         const linkEl = timeEl.closest('a[href*="/status/"]');
@@ -225,93 +331,94 @@
         const idMatch = href.match(/\/status\/(\d+)/);
         if (!idMatch) continue;
         const tweetId = idMatch[1];
+        if (processedIds.has(tweetId)) continue;
         const url = `https://x.com${href.split('?')[0]}`;
 
-        // 2. Detectar si está fijado (EN / ES / CA: Pinned / Fijado / Fixat).
+        // 2. Detectar si está fijado o es repost (EN / ES / CA).
         const ctxEl = art.querySelector('[data-testid="socialContext"]');
         const ctxText = ctxEl ? ctxEl.textContent || '' : '';
         const isPinned = /\b(pinned|fijad|fixat)\b/i.test(ctxText);
+        const isRepost = /(repost|retweet|republica|reposte)/i.test(ctxText);
 
         // 3. Evaluar fecha y memoria de última pasada.
         const dtIso = timeEl.getAttribute('datetime');
         const dtMs = new Date(dtIso).getTime();
 
-        if (!isPinned && seenIds.has(tweetId)) {
+        if (!isPinned && useSeenBreak && seenIds.has(tweetId)) {
           reachedSeen = true;
           break;
         }
-        if (!isPinned && dtMs < cutoffMs) {
-          consecutiveOld++;
-          if (consecutiveOld >= CONSECUTIVE_OLD_LIMIT) break;
-          continue;
-        }
-        if (!isPinned) consecutiveOld = 0;
-
-        if (collected.has(tweetId)) continue;
-
-        // 4. Leer texto preliminar antes de decidir si expandir "Mostra'n més".
-        const textEl = art.querySelector('[data-testid="tweetText"]');
-        let text = textEl ? textEl.innerText : '';
-        const authorEl = art.querySelector('[data-testid="User-Name"]');
-        const author = authorEl ? (authorEl.innerText.split('\n')[1] || authorEl.innerText.split('\n')[0] || '') : '';
-
-        // Aplicamos filtro temático ANTES de hacer clic en "Show more" para minimizar clics.
-        if (strictFilter && !passesTopicFilter(text, sourceKey)) {
-          continue;
-        }
-
-        // 5. Expansión segura de "Mostra'n més / Show more" solo si es in-place.
-        let truncatedNote = '';
-        const showMore = art.querySelector('[data-testid="tweet-text-show-more-link"]');
-        if (showMore) {
-          const isExternalNav =
-            showMore.tagName === 'A' &&
-            showMore.getAttribute('href') &&
-            showMore.getAttribute('href') !== '#' &&
-            showMore.getAttribute('href').includes('/status/');
-          if (isExternalNav) {
-            truncatedNote = ' [truncado: abrir enlace para texto completo]';
-          } else {
-            try {
-              showMore.click();
-              await sleep(650);
-              const refreshed = art.querySelector('[data-testid="tweetText"]');
-              if (refreshed && refreshed.innerText.length >= text.length) {
-                text = refreshed.innerText;
-              }
-            } catch {
-              truncatedNote = ' [truncado]';
+        if (Number.isFinite(dtMs) && !isPinned && dtMs < cutoffMs) {
+          if (isRepost) {
+            // Un repost muestra la fecha del tweet original: nunca debe cortar el bucle principal.
+            // Solo descartamos reposts de tweets muy antiguos (>48h antes del corte).
+            if (dtMs < cutoffMs - 48 * 3600 * 1000) {
+              processedIds.add(tweetId);
+              continue;
             }
+          } else {
+            consecutiveOld++;
+            if (consecutiveOld >= CONSECUTIVE_OLD_LIMIT) break;
+            processedIds.add(tweetId);
+            continue;
           }
         }
+        if (!isPinned && !isRepost) consecutiveOld = 0;
+
+        processedIds.add(tweetId);
+        if (collected.has(tweetId)) continue;
+
+        // 4. Leer texto + Quote + Card, y expandir "Leer más" ANTES de filtrar en cuentas curadas
+        //    (evita descartar tweets cuya keyword técnica cae en la segunda mitad plegada).
+        let text = extractTweetText(art);
+        let truncatedNote = '';
+        if (isCuratedX || !strictFilter || passesTopicFilter(text, sourceKey)) {
+          truncatedNote = await tryExpandTweetInline(art, text.length);
+          text = extractTweetText(art);
+        }
+
+        // 5. Filtro temático: en cuentas X curadas (@malexc_ai, @4lwayz_) aceptamos cualquier post
+        //    con texto/quote/card útil; en otras páginas X aplicamos passesTopicFilter.
+        if (strictFilter) {
+          if (isCuratedX) {
+            if (text.length < 8) continue;
+          } else if (!passesTopicFilter(text, sourceKey)) {
+            continue;
+          }
+        }
+
+        const authorEl = art.querySelector('[data-testid="User-Name"]');
+        const authorRaw = authorEl ? (authorEl.innerText.split('\n')[1] || authorEl.innerText.split('\n')[0] || '') : '';
+        const author = `${isRepost ? '[RT] ' : ''}${authorRaw.trim()}`.trim();
 
         collected.set(tweetId, {
           id: `x:${tweetId}`,
           rawId: tweetId,
           source: sourceKey,
           platform: 'X',
-          author: author.trim(),
+          author,
           datetime: dtIso,
           url,
           title: '',
-          text: sanitizeText(text, 900) + truncatedNote,
+          text: sanitizeText(text, 1100) + truncatedNote,
+          linkUrl: '',
           extra: [],
         });
       }
 
       if (reachedSeen || consecutiveOld >= CONSECUTIVE_OLD_LIMIT) break;
 
-      if (collected.size === lastCount) {
-        noGrowthRounds++;
-        if (noGrowthRounds >= 5 && step >= 6) break;
-      } else {
-        noGrowthRounds = 0;
-        lastCount = collected.size;
-      }
-
-      // Scroll suave ~82% de ventana para no saltarse tweets del virtual DOM de X.
+      // Scroll suave ~82% de ventana; solo paramos por estancamiento si realmente llegamos al fondo.
+      const prevY = window.scrollY;
       window.scrollBy({ top: Math.floor(window.innerHeight * 0.82), behavior: 'smooth' });
       await humanPause(1150, 1750);
+
+      if (Math.abs(window.scrollY - prevY) < 20) {
+        stalledScrolls++;
+        if (stalledScrolls >= 3) break;
+      } else {
+        stalledScrolls = 0;
+      }
     }
 
     return Array.from(collected.values());
@@ -331,13 +438,20 @@
         const author = el.getAttribute('author') || '';
         const score = el.getAttribute('score') || '0';
         const comments = el.getAttribute('comment-count') || '0';
+        const contentHref = el.getAttribute('content-href') || '';
+        const flair = (
+          el.querySelector('shreddit-post-flair')?.innerText ||
+          el.querySelector('[slot="post-flair"]')?.innerText ||
+          ''
+        ).trim();
         const isPinned =
           el.hasAttribute('is-stickied') ||
           el.getAttribute('stickied') === 'true' ||
-          !!el.querySelector('[icon-name="pin-fill"]');
+          !!el.querySelector('[icon-name="pin-fill"]') ||
+          !!el.shadowRoot?.querySelector('[icon-name="pin-fill"]');
         const bodyPreview = (el.querySelector('[slot="text-body"]')?.innerText || '').trim();
         if (permalink && dtIso) {
-          out.push({ id, permalink, title, dtIso, author, score, comments, isPinned, bodyPreview });
+          out.push({ id, permalink, title, dtIso, author, score, comments, isPinned, bodyPreview, flair, contentHref });
         }
       });
       return out;
@@ -348,13 +462,15 @@
       const id = el.getAttribute('data-fullname') || '';
       const permalink = el.getAttribute('data-permalink') || '';
       const title = el.querySelector('a.title')?.textContent?.trim() || '';
+      const contentHref = el.querySelector('a.title')?.getAttribute('href') || '';
+      const flair = el.querySelector('.linkflairlabel')?.textContent?.trim() || '';
       const dtIso = el.querySelector('time[datetime]')?.getAttribute('datetime') || '';
       const author = el.getAttribute('data-author') || '';
       const score = el.getAttribute('data-score') || '0';
       const comments = el.getAttribute('data-comments-count') || '0';
       const isPinned = el.classList.contains('stickied');
       if (permalink && dtIso) {
-        out.push({ id, permalink, title, dtIso, author, score, comments, isPinned, bodyPreview: '' });
+        out.push({ id, permalink, title, dtIso, author, score, comments, isPinned, bodyPreview: '', flair, contentHref });
       }
     });
     return out;
@@ -364,42 +480,54 @@
   async function enrichRedditPost(permalink) {
     try {
       const cleanPath = permalink.replace(/\/+$/, '');
-      const url = `${location.origin}${cleanPath}.json?limit=12&sort=top`;
+      const url = `${location.origin}${cleanPath}.json?limit=15&sort=top`;
       const resp = await fetch(url, { credentials: 'include' });
       if (!resp.ok) return null;
       const json = await resp.json();
       const postData = json?.[0]?.data?.children?.[0]?.data || {};
-      const selftext = sanitizeText(postData.selftext || '', 600);
+      const selftext = sanitizeText(postData.selftext || '', 650);
+      const extUrl = sanitizeTechLink(postData.url_overridden_by_dest || postData.url || '');
       const commentNodes = json?.[1]?.data?.children || [];
       const topComments = [];
       for (const node of commentNodes) {
         if (node.kind !== 't1' || !node.data) continue;
         if (isNoiseComment(node.data.author, node.data.body)) continue;
-        const cBody = sanitizeText(node.data.body || '', 260);
+        const cBody = sanitizeText(node.data.body || '', 280);
         if (!cBody) continue;
         topComments.push(`u/${node.data.author} (${node.data.score}↑): ${cBody}`);
         if (topComments.length >= 3) break;
       }
-      return { selftext, topComments };
+      return { selftext, extUrl, topComments };
     } catch {
       return null;
     }
   }
 
-  async function captureReddit(cutoffMs, srcState, strictFilter, setStatus, shouldStop) {
+  async function captureReddit(cutoffMs, windowMode, srcState, strictFilter, setStatus, shouldStop) {
     const sourceKey = getSourceKey();
-    const isTopSorted = /\/top\b/i.test(location.pathname);
+    const sortMode = getRedditSortMode();
+    const isChronological = sortMode === 'new';
     const isFitGirl = sourceKey === 'reddit:r/fitgirlrepack';
-    const maxScrolls = isTopSorted ? MAX_SCROLLS_REDDIT_TOP : MAX_SCROLLS_REDDIT_NEW;
+    const maxScrolls = isChronological ? MAX_SCROLLS_REDDIT_NEW : MAX_SCROLLS_REDDIT_TOP;
+
+    // En /new/ solo frenamos por seenIds cuando windowMode === 'since_last'.
+    // En /top/ o /hot/ con 'since_last', usamos suelo de 24h + skip por seenIds para capturar
+    // hilos publicados antes de tu pasada anterior que acaban de explotar en votos.
+    const useSeenBreak = isChronological && windowMode === 'since_last';
+    const skipSeenNonChrono = !isChronological && windowMode === 'since_last';
+    const effectiveCutoff = skipSeenNonChrono ? Date.now() - 24 * 3600 * 1000 : cutoffMs;
+
     const seenIds = new Set((srcState && srcState.seenIds) || []);
     const collected = new Map();
     let consecutiveOld = 0;
     let reachedSeen = false;
+    let stalledScrolls = 0;
+    let lastDomCount = 0;
 
     for (let step = 0; step < maxScrolls; step++) {
       if (shouldStop()) break;
       if (isFitGirl && collected.size >= MAX_FITGIRL_POSTS) break;
-      setStatus(`Reddit (${isTopSorted ? 'top' : 'new'}) · paso ${step + 1}/${maxScrolls} · relevantes: ${collected.size}`);
+      setStatus(`Reddit (${sortMode}) · paso ${step + 1}/${maxScrolls} · relevantes: ${collected.size}`);
 
       const posts = readRedditPostsFromDOM();
       for (const p of posts) {
@@ -407,28 +535,32 @@
         if (isFitGirl && collected.size >= MAX_FITGIRL_POSTS) break;
         const dtMs = new Date(p.dtIso).getTime();
 
-        // Solo frenamos por orden temporal en feeds cronológicos (/new/); en /top/ solo filtramos por cutoffMs.
-        if (!isTopSorted && !p.isPinned && seenIds.has(p.id)) {
+        if (useSeenBreak && !p.isPinned && seenIds.has(p.id)) {
           reachedSeen = true;
           break;
         }
-        if (!p.isPinned && dtMs < cutoffMs) {
-          if (isTopSorted) continue;
+        if (skipSeenNonChrono && seenIds.has(p.id)) {
+          continue;
+        }
+        if (Number.isFinite(dtMs) && !p.isPinned && dtMs < effectiveCutoff) {
+          if (!isChronological) continue;
           consecutiveOld++;
           if (consecutiveOld >= CONSECUTIVE_OLD_LIMIT) break;
           continue;
         }
-        if (!p.isPinned && !isTopSorted) consecutiveOld = 0;
+        if (!p.isPinned && isChronological) consecutiveOld = 0;
 
         if (collected.has(p.id)) continue;
 
-        if (isFitGirl && RE_FITGIRL_MEME.test(p.title || '')) {
+        if (isFitGirl && (RE_NOISE_FLAIR.test(p.flair || '') || RE_FITGIRL_MEME.test(p.title || ''))) {
           continue;
         }
 
-        const combined = `${p.title} ${p.bodyPreview}`;
+        const safeLink = sanitizeTechLink(p.contentHref);
+        const combined = `${p.title} ${p.flair} ${p.bodyPreview} ${safeLink}`;
         if (strictFilter && !passesTopicFilter(combined, sourceKey)) continue;
 
+        const scoreNum = parseInt(p.score, 10) || 0;
         collected.set(p.id, {
           id: `reddit:${p.id}`,
           rawId: p.id,
@@ -438,22 +570,37 @@
           datetime: p.dtIso,
           url: `https://www.reddit.com${p.permalink}`,
           permalink: p.permalink,
+          linkUrl: safeLink,
+          scoreNum,
           title: sanitizeText(p.title, 200),
           text: sanitizeText(p.bodyPreview, 500),
-          meta: `${p.score}↑ · ${p.comments} com.`,
+          meta: `${p.score}↑ · ${p.comments} com.${p.flair ? ` · [${p.flair}]` : ''}`,
           extra: [],
         });
       }
 
-      if (!isTopSorted && (reachedSeen || consecutiveOld >= CONSECUTIVE_OLD_LIMIT)) break;
+      if (isChronological && (reachedSeen || consecutiveOld >= CONSECUTIVE_OLD_LIMIT)) break;
       if (isFitGirl && collected.size >= MAX_FITGIRL_POSTS) break;
+
+      const prevY = window.scrollY;
       window.scrollBy({ top: Math.floor(window.innerHeight * 0.9), behavior: 'smooth' });
-      await humanPause(1100, 1650);
+      await humanPause(1150, 1750);
+
+      if (Math.abs(window.scrollY - prevY) < 20 && posts.length === lastDomCount) {
+        stalledScrolls++;
+        if (stalledScrolls >= 3) break;
+      } else {
+        stalledScrolls = 0;
+        lastDomCount = posts.length;
+      }
     }
 
-    // Enriquecimiento suave (máx. 10 hilos, con pausa de 1.1s entre cada uno).
+    // Prioriza el enriquecimiento (.json) en los hilos con más votos (más señal técnica y comentarios útiles).
     const items = Array.from(collected.values());
-    const toEnrich = items.slice(0, MAX_REDDIT_DETAIL_FETCH);
+    const toEnrich = [...items]
+      .sort((a, b) => (b.scoreNum || 0) - (a.scoreNum || 0))
+      .slice(0, MAX_REDDIT_DETAIL_FETCH);
+
     for (let i = 0; i < toEnrich.length; i++) {
       if (shouldStop()) break;
       setStatus(`Reddit · leyendo detalles ${i + 1}/${toEnrich.length}…`);
@@ -462,12 +609,15 @@
         if (detail.selftext && detail.selftext.length > toEnrich[i].text.length) {
           toEnrich[i].text = detail.selftext;
         }
+        if (detail.extUrl && !toEnrich[i].linkUrl) {
+          toEnrich[i].linkUrl = detail.extUrl;
+        }
         toEnrich[i].extra = detail.topComments;
       }
       await sleep(1100);
     }
 
-    return items.map(({ permalink, ...rest }) => rest);
+    return items.map(({ permalink, scoreNum, ...rest }) => rest);
   }
 
   // --- GENERACIÓN DE MARKDOWN LIMPIO PARA CHAT / OPS/INBOX.MD ---
@@ -493,6 +643,7 @@
           ? `- **${it.title}** (${dtShort}${it.meta ? ` · ${it.meta}` : ''} · ${it.author}) — ${it.url}`
           : `- **${it.author || source}** (${dtShort}) — ${it.url}`;
         lines.push(head);
+        if (it.linkUrl && it.linkUrl !== it.url) lines.push(`  - *Link:* ${it.linkUrl}`);
         if (it.text) lines.push(`  > ${it.text}`);
         if (it.extra && it.extra.length) {
           for (const c of it.extra) lines.push(`  - *Top comment:* ${c}`);
@@ -528,7 +679,7 @@
         background: linear-gradient(90deg, #8b5cf6, #ec4899, #fb923c);
       }
       #mw-clipper-panel {
-        width: 296px; background: #111119; border: 1px solid rgba(255,255,255,0.14);
+        width: 304px; background: #111119; border: 1px solid rgba(255,255,255,0.14);
         border-radius: 14px; padding: 14px; box-shadow: 0 18px 46px rgba(0,0,0,0.62);
         display: none; flex-direction: column; gap: 10px;
       }
@@ -565,7 +716,7 @@
       </button>
       <div id="mw-clipper-panel">
         <div class="mw-head">
-          <div class="mw-brand">MetalWatch <span>VI</span> Clipper</div>
+          <div class="mw-brand">MetalWatch <span>VI</span> Clipper v1.4</div>
           <button class="mw-min" id="mw-close" title="Minimizar">✕</button>
         </div>
         <div class="mw-src" id="mw-src-info">Detectando fuente…</div>
@@ -606,10 +757,12 @@
     function syncUI() {
       const basket = loadBasket();
       const srcKey = getSourceKey();
+      const site = getSiteType();
+      const sortTag = site === 'reddit' ? ` [${getRedditSortMode()}]` : '';
       const state = loadSourceState()[srcKey];
       pillCount.textContent = String(basket.length);
       copyBtn.textContent = `Copiar cesta (${basket.length})`;
-      srcInfo.textContent = `${srcKey} · última: ${fmtRel(state?.lastCapturedIso)}`;
+      srcInfo.textContent = `${srcKey}${sortTag} · última: ${fmtRel(state?.lastCapturedIso)}`;
       root.querySelectorAll('.mw-seg').forEach((b) => {
         b.classList.toggle('active', b.dataset.win === selectedWin);
       });
@@ -682,8 +835,8 @@
 
         const found =
           site === 'x'
-            ? await captureX(cutoffMs, srcState, strictChk.checked, setStatus, () => stopFlag)
-            : await captureReddit(cutoffMs, srcState, strictChk.checked, setStatus, () => stopFlag);
+            ? await captureX(cutoffMs, selectedWin, srcState, strictChk.checked, setStatus, () => stopFlag)
+            : await captureReddit(cutoffMs, selectedWin, srcState, strictChk.checked, setStatus, () => stopFlag);
 
         // Fusionar con la cesta compartida deduplicando por id único.
         const basket = loadBasket();
@@ -695,12 +848,12 @@
         }
         saveBasket(Array.from(map.values()));
 
-        // Actualizar memoria de última captura + últimos 60 IDs vistos de esta fuente.
+        // Actualizar memoria de última captura + últimos MAX_SEEN_IDS vistos de esta fuente.
         const prevIds = Array.isArray(srcState.seenIds) ? srcState.seenIds : [];
         const newIds = found.map((x) => x.rawId).filter(Boolean);
         allState[srcKey] = {
           lastCapturedIso: new Date().toISOString(),
-          seenIds: Array.from(new Set([...newIds, ...prevIds])).slice(0, 60),
+          seenIds: Array.from(new Set([...newIds, ...prevIds])).slice(0, MAX_SEEN_IDS),
         };
         saveSourceState(allState);
 

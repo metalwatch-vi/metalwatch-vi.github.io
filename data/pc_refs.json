@@ -3,19 +3,20 @@
     "name": "Belobug",
     "initials": "BE",
     "repo": "Belobug/VIctory-Belobug-AMD",
-    "url": "https://github.com/Belobug/VIctory-Belobug-AMD",
+    "url": "https://portwatch-vi.xyz/news/2026-11-27-belobug-dmca.html",
     "score": 91.3,
-    "milestone": "Playable · Public",
+    "milestone": "Playable · Private",
     "gpu": "AMD RX 9070 XT 16 GB",
     "fps": "22 FPS avg",
-    "status": "GitHub Public",
-    "summary": "Belobug's VIctory fork runs on AMD Radeon and is now very playable: about 22 fps on average with no crashes, using about 30 GB of RAM and 12 GB of video memory. Its lit open world plays through missions, with story progress rated 80%, level with CGBJ, and its picture is rated just below DexNom's. Its README hasn't caught up yet: it still reports 5-7 fps.",
+    "status": "GitHub 404 (cause unknown) · Mirror live",
+    "summary": "Belobug's VIctory fork for AMD Radeon is very playable: about 22 fps on average with no crashes, and story progress rated 80%. Its code and GitHub account were removed by GitHub on 27 Nov for a Terms of Service violation, which PortWatch has confirmed.",
     "submetrics": {
       "story": "80%",
       "rendering": "Near console",
       "perf": "22 FPS",
       "stability": "Stable"
-    }
+    },
+    "mirror_url": "https://git.gtahub.st/github/Belobug--VIctory-Belobug-AMD"
   },
   {
     "name": "VIctory-NVIDIA",
@@ -27,7 +28,7 @@
     "gpu": "NVIDIA",
     "fps": "20 FPS avg",
     "status": "GitHub Public",
-    "summary": "PortWatch #2 overall PC build (90.0%, 20 FPS avg verified). Public NVIDIA-focused VIctory fork by trustno1-coder supporting Series X/S profiles and optional DLSS.",
+    "summary": "An NVIDIA fork of VIctory on readmet3xt-lab's foxhound, with DLSS, frame generation and an in-game settings menu. PortWatch has verified it: about as playable as the leaders, at 20 fps without frame generation and without crashes.",
     "submetrics": {
       "story": "80%",
       "rendering": "Lit world",

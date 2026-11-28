@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """
-MetalWatch-VI real-time radar (100% Python 3.9+ stdlib, zero external deps).
-Reads tracked repos from data/*.json, fetches GitHub (ETag 304 + real comment snippets),
-PortWatch live tracker.json, git.gtahub.st fallback, and ops/inbox.md.
-Outputs radar_latest.md + zero-amnesia briefing_ia.md (auto-copied via pbcopy).
+MetalWatch-VI real-time radar v2.0 (100% Python 3.9+ stdlib, zero external deps).
+Reads tracked repos from data/*.json, fetches GitHub (ETag 304, prioritized Apple Silicon
+benchmarks, ETag-cached README delta diffs, non-default branch push fallback, github/dmca),
+PortWatch live tracker.json (preserving mirror_url/404 status), git.gtahub.st fallback,
+and ops/inbox.md. Outputs radar_latest.md + zero-amnesia briefing_ia.md (pbcopy).
 
 Uso:
   python3 scripts/radar.py 10 --discover
 """
 
+import base64
 import json
 import os
 import re
@@ -26,25 +28,59 @@ OPS_DIR = os.path.join(ROOT, "ops")
 HOME = os.path.expanduser("~")
 CACHE_FILE = os.path.join(HOME, ".metalwatch_cache.json")
 TOKEN_FILE = os.path.join(HOME, ".watch_mac_token")
-REQUEST_DELAY = 0.2
+REQUEST_DELAY = 0.12
 
-# Keep monitoring upstream/reference PC repos even when pc_refs.json holds Top 4 mixed public+private builds
+# Always-on Mac & PS5 watch repos even if data/*.json has not promoted them yet
+EXTRA_MAC_WATCH = (
+    "halfwave50/VIctory-macOS-halfwave50",
+)
+EXTRA_PS5_WATCH = (
+    "alamshafil/metaspero",  # Native ARM64 macOS PS5 emulator (KytyPS5 + FEXCore + MoltenVK)
+)
+
+# Keep monitoring upstream/reference PC repos (foxhound solves Wave32 + memory leaks relevant to Metal)
 UPSTREAM_WATCH_REPOS = [
     "Marvisak/VIctory",
+    "readmet3xt-lab/foxhound",
     "avatarmanz/VIctory-7900XTX",
     "xcl-dev/xcl",
 ]
 KNOWN_404_MIRRORS = [
     "codec-d/cool_fox",
 ]
-# Core Mac repos monitored directly via /forks because GitHub code search omits forks by default
+# Core Mac repos monitored directly via /forks because GitHub search omits forks by default
 CORE_MAC_FORK_PARENTS = (
     "pragyaangaur/VIctory-macOS",
+    "halfwave50/VIctory-macOS-halfwave50",
     "LakshanSivakumar/Native-Victory-macOS",
     "paveledits/ScarlettMac",
     "ranveersoni98/Xenora",
 )
 BOT_LOGINS = {"coderabbitai", "github-actions", "dependabot", "renovate", "mergify"}
+
+# Regexes used to prioritize hardware telemetry and README deltas without extra API calls
+MAC_HW_RE = re.compile(
+    r"\b(m[1-6](?:\s*(?:pro|max|ultra|air))?|apple\s*silicon|mac\s*mini|macbook|macos|"
+    r"metal(?:fx)?|d3dmetal|moltenvk|arm64|rosetta|16\s*gb|18\s*gb|24\s*gb|32\s*gb|36\s*gb|"
+    r"48\s*gb|64\s*gb|128\s*gb|ps5|ppsa38500)\b",
+    re.I,
+)
+METRIC_RE = re.compile(
+    r"\b(\d+(?:\.\d+)?\s*fps|\d+(?:\.\d+)?\s*ms\b|playable|controls?|free\s*roam|save(?:d)?\s*game|"
+    r"lit\s+world|sunlight|water|reflection|bvh|ray\s*trac|wave64|wave32|shader|oom|crash|hang|"
+    r"lockup|menu|prologue|boat|prison|frame\s*\d+|check\s*#\d+)\b",
+    re.I,
+)
+README_SIGNAL_RE = re.compile(
+    r"\b(fps|ms\b|m[1-6]|gb\b|playable|status|tested|world|metal|metalfx|d3dmetal|moltenvk|"
+    r"arm64|rosetta|bvh|wave64|water|reflection|free\s*roam|save|prologue|boat|prison|shader|crash|oom)\b",
+    re.I,
+)
+DMCA_RE = re.compile(
+    r"\b(take[- ]?two|rockstar|gta|grand\s+theft|leonida|vi?ctory|scarlett|xcl|belobug|"
+    r"macbox|xenora|xsxemu|kyty|ppsa38500|foxhound|halfwave)\b",
+    re.I,
+)
 
 
 def is_bot_login(login):
@@ -102,14 +138,14 @@ def load_json_safe(path, default):
 
 
 def save_cache(cache):
-    """Persist only valid {etag, data, ts} entries; drops legacy v2 wrapper keys safely."""
+    """Persist only valid {etag, data, ts} entries; keeps cap at 300 so README baselines stay cached."""
     try:
         valid = [
             (k, v)
             for k, v in cache.items()
             if isinstance(v, dict) and "etag" in v and "data" in v
         ]
-        items = sorted(valid, key=lambda kv: kv[1].get("ts", 0), reverse=True)[:200]
+        items = sorted(valid, key=lambda kv: kv[1].get("ts", 0), reverse=True)[:300]
         tmp = CACHE_FILE + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(dict(items), f)
@@ -152,6 +188,13 @@ def clean(text, limit=220):
     text = re.sub(r"```.*?```", "[code]", text, flags=re.S)
     text = re.sub(r"\s+", " ", text).strip()
     return (text[: limit - 1].rstrip() + "…") if len(text) > limit else text
+
+
+def is_benchmark_signal(text):
+    """Return True when text contains both Apple Silicon/PS5 hardware context and a metric/milestone."""
+    if not text:
+        return False
+    return bool(MAC_HW_RE.search(text) and METRIC_RE.search(text))
 
 
 def get_header(headers, name):
@@ -222,7 +265,114 @@ def check_gtahub(slug, since_dt, now):
     return False, [f"- Mirror check failed ({last_err})"], last_err
 
 
-def inspect_github_repo(slug, since_dt, now, gh_headers, cache, gh_stats, gtahub_stats, include_comments=True):
+def check_readme_delta(slug, gh_headers, cache, gh_stats):
+    """
+    ETag-cached README.md delta watcher for active Mac/PS5 repos.
+    Why: Devs frequently publish new FPS tables, hardware matrices and Playable milestones
+    directly in README.md before opening an issue. Costs 0 quota & prints 0 lines on 304.
+    """
+    r_url = f"https://api.github.com/repos/{slug}/readme"
+    prev_entry = cache.get(r_url) if isinstance(cache, dict) else None
+    old_lines = None
+    if isinstance(prev_entry, dict) and isinstance(prev_entry.get("data"), dict):
+        if isinstance(prev_entry["data"].get("lines"), list):
+            old_lines = prev_entry["data"]["lines"]
+
+    r_code, r_data, rh, hit = fetch_json(r_url, gh_headers, cache=cache)
+    gh_stats["rem"] = get_header(rh, "X-RateLimit-Remaining") or gh_stats["rem"]
+    if hit:
+        gh_stats["hits"] += 1
+        return []
+    if r_code != 200 or not isinstance(r_data, dict) or not r_data.get("content"):
+        return []
+
+    gh_stats["ok"] += 1
+    try:
+        raw_md = base64.b64decode(r_data["content"]).decode("utf-8", errors="replace")
+    except Exception:
+        return []
+
+    new_lines = []
+    for ln in raw_md.splitlines():
+        s = re.sub(r"\s+", " ", ln).strip()
+        if not s or len(s) < 6:
+            continue
+        if s.startswith(("![", "<img", "---", "```")) or re.fullmatch(r"[\|\-\:\s]+", s):
+            continue
+        new_lines.append(s)
+
+    # Replace heavy base64 payload in cache with compact normalized line list while keeping ETag
+    if r_url in cache and isinstance(cache[r_url], dict):
+        cache[r_url]["data"] = {"lines": new_lines}
+
+    if old_lines is None:
+        sig = [clean(ln, 200) for ln in new_lines if README_SIGNAL_RE.search(ln)][:8]
+        if sig:
+            return ["**README baseline (señales clave):**\n" + "\n".join(f"- {ln}" for ln in sig)]
+        return []
+
+    old_set = set(old_lines)
+    added = [ln for ln in new_lines if ln not in old_set]
+    if not added:
+        return []
+
+    # Prioritize benchmark/status lines inside README changes
+    ranked = sorted(added, key=lambda ln: (0 if README_SIGNAL_RE.search(ln) else 1))
+    shown = [f"- {clean(ln, 210)}" for ln in ranked[:12]]
+    return [f"**README actualizado ({len(added)} líneas nuevas):**\n" + "\n".join(shown)]
+
+
+def check_non_default_pushes(slug, default_branch, since_dt, now, gh_headers, cache, gh_stats):
+    """
+    Fallback for repos that work on feature branches (e.g. mac/upstream-next, arm64) when
+    pushed_at is fresh but the default branch had 0 new commits in window.
+    """
+    ev_url = f"https://api.github.com/repos/{slug}/events?per_page=15"
+    code, events, rh, hit = fetch_json(ev_url, gh_headers, cache=cache)
+    gh_stats["rem"] = get_header(rh, "X-RateLimit-Remaining") or gh_stats["rem"]
+    if hit:
+        gh_stats["hits"] += 1
+    if code not in (200, 304) or not isinstance(events, list):
+        return []
+
+    gh_stats["ok"] += 1
+    lines = []
+    for ev in events:
+        if ev.get("type") != "PushEvent":
+            continue
+        dt = parse_iso(ev.get("created_at"))
+        if not dt or dt < since_dt:
+            continue
+        payload = ev.get("payload") or {}
+        ref = str(payload.get("ref") or "").replace("refs/heads/", "")
+        if not ref or ref == default_branch:
+            continue
+        actor = (ev.get("actor") or {}).get("login") or "?"
+        commits = payload.get("commits") or []
+        if commits:
+            for c in commits[:4]:
+                sha = (c.get("sha") or "")[:7]
+                msg = clean((c.get("message") or "").splitlines()[0], 130)
+                lines.append(f"- `{ref}` `{sha}` ({time_ago(dt, now)}) **{msg}** — *{actor}*")
+        else:
+            lines.append(f"- `{ref}` ({time_ago(dt, now)}) push ({payload.get('size', '?')} commits) — *{actor}*")
+    if lines:
+        return [f"**Pushes en otras ramas ({len(lines)}):**\n" + "\n".join(lines[:10])]
+    return []
+
+
+def inspect_github_repo(
+    slug,
+    since_dt,
+    now,
+    gh_headers,
+    cache,
+    gh_stats,
+    gtahub_stats,
+    include_comments=True,
+    check_readme=False,
+    body_limit=320,
+):
     out = [f"### `{slug}`"]
     code, info, rh, hit = fetch_json(f"https://api.github.com/repos/{slug}", gh_headers, cache=cache)
     gh_stats["rem"] = get_header(rh, "X-RateLimit-Remaining") or gh_stats["rem"]
@@ -247,22 +397,24 @@ def inspect_github_repo(slug, since_dt, now, gh_headers, cache, gh_stats, gtahub
 
     gh_stats["ok"] += 1
     stars = info.get("stargazers_count", 0)
+    default_branch = info.get("default_branch") or "main"
     pushed_dt = parse_iso(info.get("pushed_at"))
-    out.append(f"⭐ {stars} · último push: **{time_ago(pushed_dt, now)}**")
+    out.append(f"⭐ {stars} · rama `{default_branch}` · último push: **{time_ago(pushed_dt, now)}**")
 
     sections = []
+    has_recent_push = bool(pushed_dt and pushed_dt >= (since_dt - timedelta(minutes=5)))
 
-    # 1. Commits (solo si hubo push en ventana)
-    if pushed_dt and pushed_dt >= (since_dt - timedelta(minutes=5)):
+    # 1. Commits on default branch (50 per page = same 1 API call, handles hyper-active repos)
+    c_lines = []
+    if has_recent_push:
         c_code, commits, rh, hit = fetch_json(
-            f"https://api.github.com/repos/{slug}/commits?per_page=30&page=1", gh_headers, cache=cache
+            f"https://api.github.com/repos/{slug}/commits?per_page=50&page=1", gh_headers, cache=cache
         )
         gh_stats["rem"] = get_header(rh, "X-RateLimit-Remaining") or gh_stats["rem"]
         if hit:
             gh_stats["hits"] += 1
         if c_code in (200, 304) and isinstance(commits, list):
             gh_stats["ok"] += 1
-            c_lines = []
             for c in commits:
                 co = c.get("commit") or {}
                 dt = parse_iso((co.get("committer") or {}).get("date") or (co.get("author") or {}).get("date"))
@@ -270,14 +422,22 @@ def inspect_github_repo(slug, since_dt, now, gh_headers, cache, gh_stats, gtahub
                     continue
                 sha = (c.get("sha") or "")[:7]
                 lines_msg = (co.get("message") or "").strip().splitlines()
-                title = clean(lines_msg[0] if lines_msg else "(no msg)", 135)
+                title = clean(lines_msg[0] if lines_msg else "(no msg)", 140)
                 author = (c.get("author") or {}).get("login") or (co.get("author") or {}).get("name") or "?"
                 c_lines.append(f"- `{sha}` ({time_ago(dt, now)}) **{title}** — *{author}*")
             if c_lines:
-                sections.append(f"**Commits ({len(c_lines)}):**\n" + "\n".join(c_lines[:20]))
+                sections.append(f"**Commits ({len(c_lines)}):**\n" + "\n".join(c_lines[:22]))
 
-    # 2. Issues & PRs (1 sola página, nunca paginar miles)
-    i_url = f"https://api.github.com/repos/{slug}/issues?state=all&sort=updated&direction=desc&per_page=30&page=1"
+        # Fallback: if pushed recently but default branch had 0 commits, inspect non-default branch pushes
+        if not c_lines and include_comments:
+            sections.extend(check_non_default_pushes(slug, default_branch, since_dt, now, gh_headers, cache, gh_stats))
+
+        # ETag-cached README delta diff (0 quota on 304)
+        if check_readme:
+            sections.extend(check_readme_delta(slug, gh_headers, cache, gh_stats))
+
+    # 2. Issues & PRs (50 per page, wider body preview so OS/chip/GPU templates aren't truncated)
+    i_url = f"https://api.github.com/repos/{slug}/issues?state=all&sort=updated&direction=desc&per_page=50&page=1"
     i_code, issues, rh, hit = fetch_json(i_url, gh_headers, cache=cache)
     gh_stats["rem"] = get_header(rh, "X-RateLimit-Remaining") or gh_stats["rem"]
     if hit:
@@ -291,7 +451,7 @@ def inspect_github_repo(slug, since_dt, now, gh_headers, cache, gh_stats, gtahub
                 continue
             cdt = parse_iso(it.get("created_at"))
             num = it.get("number")
-            title = clean(it.get("title") or "", 135)
+            title = clean(it.get("title") or "", 140)
             user = (it.get("user") or {}).get("login", "?")
             is_pr = "pull_request" in it
             if is_pr and (it.get("pull_request") or {}).get("merged_at"):
@@ -299,26 +459,30 @@ def inspect_github_repo(slug, since_dt, now, gh_headers, cache, gh_stats, gtahub
             else:
                 st = (it.get("state") or "?").upper()
             tag = "NEW " if (cdt and cdt >= since_dt) else ""
-            body = clean(it.get("body") or "", 180)
-            line = f"- {tag}**#{num} [{st}]** ({time_ago(udt, now)}) **{title}** — *{user}*"
-            if body and cdt and cdt >= since_dt:
+            raw_body = it.get("body") or ""
+            is_bench = is_benchmark_signal(f"{title} {raw_body}")
+            b_lim = max(body_limit, 360) if is_bench else body_limit
+            body = clean(raw_body, b_lim)
+            bench_mark = "📊 " if is_bench else ""
+            line = f"- {bench_mark}{tag}**#{num} [{st}]** ({time_ago(udt, now)}) **{title}** — *{user}*"
+            if body and ((cdt and cdt >= since_dt) or is_bench):
                 line += f" · _{body}_"
             (pr_lines if is_pr else is_lines).append(line)
         if pr_lines:
-            sections.append(f"**PRs ({len(pr_lines)}):**\n" + "\n".join(pr_lines[:18]))
+            sections.append(f"**PRs ({len(pr_lines)}):**\n" + "\n".join(pr_lines[:22]))
         if is_lines:
-            sections.append(f"**Issues ({len(is_lines)}):**\n" + "\n".join(is_lines[:15]))
+            sections.append(f"**Issues ({len(is_lines)}):**\n" + "\n".join(is_lines[:18]))
 
-    # 3. Comentarios reales en Issues/PRs (donde salen FPS, chips y logs)
+    # 3. Human comments on Issues/PRs (40 per page; hardware benchmarks prioritized with 360-char snippets)
     if include_comments:
-        cm_url = f"https://api.github.com/repos/{slug}/issues/comments?sort=updated&direction=desc&per_page=25&page=1"
+        cm_url = f"https://api.github.com/repos/{slug}/issues/comments?sort=updated&direction=desc&per_page=40&page=1"
         cm_code, comments, rh, hit = fetch_json(cm_url, gh_headers, cache=cache)
         gh_stats["rem"] = get_header(rh, "X-RateLimit-Remaining") or gh_stats["rem"]
         if hit:
             gh_stats["hits"] += 1
         if cm_code in (200, 304) and isinstance(comments, list):
             gh_stats["ok"] += 1
-            cm_lines = []
+            parsed_comments = []
             for cm in comments:
                 user = (cm.get("user") or {}).get("login", "?")
                 if is_bot_login(user):
@@ -326,18 +490,90 @@ def inspect_github_repo(slug, since_dt, now, gh_headers, cache, gh_stats, gtahub
                 dt = parse_iso(cm.get("updated_at") or cm.get("created_at"))
                 if not dt or dt < since_dt:
                     continue
+                raw_body = cm.get("body") or ""
+                is_bench = is_benchmark_signal(raw_body)
+                body = clean(raw_body, 360 if is_bench else 220)
+                # Drop empty "+1" / "thanks" filler unless it references a number or issue
+                if not body or (len(body) < 12 and not re.search(r"[\d#]", body)):
+                    continue
                 issue_num = (cm.get("issue_url") or "").rstrip("/").split("/")[-1]
-                body = clean(cm.get("body") or "", 220)
-                if body:
-                    cm_lines.append(f"- **#{issue_num}** ({time_ago(dt, now)}, *{user}*): {body}")
-            if cm_lines:
-                sections.append(f"**Comentarios recientes ({len(cm_lines)}):**\n" + "\n".join(cm_lines[:18]))
+                prefix = "📊 " if is_bench else ""
+                parsed_comments.append(
+                    (0 if is_bench else 1, -dt.timestamp(), f"- {prefix}**#{issue_num}** ({time_ago(dt, now)}, *{user}*): {body}")
+                )
+            if parsed_comments:
+                parsed_comments.sort(key=lambda x: (x[0], x[1]))
+                cm_lines = [row[2] for row in parsed_comments[:20]]
+                sections.append(f"**Comentarios recientes ({len(parsed_comments)}):**\n" + "\n".join(cm_lines))
 
     if sections:
         out.extend(sections)
     else:
         out.append("_Sin actividad en esta ventana._")
     return out
+
+
+def check_dmca_takedowns(since_dt, now, gh_headers, cache, gh_stats):
+    """
+    Watch github/dmca recent commits (1 ETag-cached API call) so 404s can be verified as
+    official Take-Two DMCA notices vs voluntary deletions / ToS removals.
+    """
+    dmca_since = min(since_dt, now - timedelta(hours=48))
+    url = "https://api.github.com/repos/github/dmca/commits?per_page=20"
+    code, commits, rh, hit = fetch_json(url, gh_headers, cache=cache)
+    gh_stats["rem"] = get_header(rh, "X-RateLimit-Remaining") or gh_stats["rem"]
+    if hit:
+        gh_stats["hits"] += 1
+    if code not in (200, 304) or not isinstance(commits, list):
+        return ["_No se pudo consultar `github/dmca`._"]
+    gh_stats["ok"] += 1
+    hits = []
+    for c in commits:
+        co = c.get("commit") or {}
+        dt = parse_iso((co.get("committer") or {}).get("date") or (co.get("author") or {}).get("date"))
+        if not dt or dt < dmca_since:
+            continue
+        msg = clean((co.get("message") or "").splitlines()[0], 180)
+        if DMCA_RE.search(msg):
+            sha = (c.get("sha") or "")[:7]
+            hits.append(f"- `{sha}` ({time_ago(dt, now)}): **{msg}** — https://github.com/github/dmca/commit/{c.get('sha', '')}")
+    return hits if hits else ["_Sin avisos DMCA relacionados en `github/dmca` (últimas 48h)._"]
+
+
+def extract_benchmark_digest(mac_ps5_blocks, inbox_text):
+    """
+    Build a high-signal Apple Silicon & PS5 hardware benchmark digest from already-fetched
+    text (zero extra API calls) so M1–M6 FPS/RAM/crash reports stand out immediately.
+    """
+    seen = set()
+    digest = []
+    for slug, block_lines in mac_ps5_blocks:
+        for raw_ln in block_lines:
+            for ln in raw_ln.splitlines():
+                s = ln.strip()
+                if not s.startswith("-"):
+                    continue
+                if not is_benchmark_signal(s):
+                    continue
+                cleaned = clean(s.lstrip("- 📊").strip(), 230)
+                key = f"{slug}:{cleaned[:70].lower()}"
+                if key in seen:
+                    continue
+                seen.add(key)
+                digest.append(f"- `{slug}`: {cleaned}")
+    if inbox_text:
+        for ln in inbox_text.splitlines():
+            s = ln.strip()
+            if not s or s.startswith("#"):
+                continue
+            if is_benchmark_signal(s):
+                cleaned = clean(s.lstrip("->* ").strip(), 230)
+                key = f"inbox:{cleaned[:70].lower()}"
+                if key in seen:
+                    continue
+                seen.add(key)
+                digest.append(f"- `inbox`: {cleaned}")
+    return digest[:24]
 
 
 def _parse_num(val):
@@ -358,15 +594,12 @@ def _parse_num(val):
 def _extract_portwatch_score(entry, weights=None):
     """
     Compute or extract the exact PortWatch VI rubric score from a tracker.json effort.
-    Why: PortWatch tracker.json does NOT publish a precomputed scalar `score`; it publishes
-    `gta` ({loads, boots, menu, world, playable, story, render, fps, stability}) and
-    `groundwork` ({loader, shaders, graphics, proven}). Never inspect `stats` (GitHub
-    stars/forks/issues), which previously caused bogus 100.0% / 50.5% averages.
+    Why: PortWatch tracker.json publishes `gta` and `groundwork` subfields rather than a
+    precomputed scalar `score`. Never inspect GitHub `stats` (stars/forks/issues).
     """
     if not isinstance(entry, dict):
         return None
 
-    # 1. Exact PortWatch `gta` + `groundwork` rubric (primary live schema)
     gta = entry.get("gta")
     if isinstance(gta, dict):
         playable = _parse_num(gta.get("playable")) or 0.0
@@ -393,7 +626,6 @@ def _extract_portwatch_score(entry, weights=None):
         proven = max(0.0, min(1.0, _parse_num(gw.get("proven")) or 0.0))
         return round(min(10.0, 2.0 * loader + 2.8 * shaders + 3.2 * graphics + 2.0 * proven) + 1e-9, 1)
 
-    # 2. Fallback for alternate flat/nested score keys (never `stats`)
     scalar_keys = (
         "score", "totalScore", "total_score", "overallScore", "overall_score",
         "overall", "total", "pct", "percent", "percentage", "completion",
@@ -434,7 +666,10 @@ def _is_macos_entry(entry):
         str(entry.get(k) or "")
         for k in ("name", "title", "repo", "slug", "platform", "os", "target", "notes", "summary", "badge")
     ).lower()
-    return any(tok in blob for tok in ("macos", "apple silicon", "scarlettmac", "macbox", "xcl-mac", "xenora", "xsxemu", "native-victory"))
+    return any(
+        tok in blob
+        for tok in ("macos", "apple silicon", "scarlettmac", "macbox", "xcl-mac", "xenora", "xsxemu", "native-victory", "halfwave", "64bitmango")
+    )
 
 
 def _is_mac_or_ps5_lead(entry):
@@ -446,8 +681,9 @@ def _is_mac_or_ps5_lead(entry):
     return any(
         tok in blob
         for tok in (
-            "macos", "apple silicon", "metal", "scarlettmac", "macbox", "xcl-mac",
-            "xenora", "xsxemu", "native-victory", "ps5", "kyty", "ppsa38500", "moltenvk",
+            "macos", "apple silicon", "metal", "metalfx", "d3dmetal", "scarlettmac", "macbox",
+            "xcl-mac", "xenora", "xsxemu", "native-victory", "halfwave", "64bitmango", "solarthis",
+            "arnaldocarpi", "ps5", "kyty", "metaspero", "anyps5", "shadowdog", "ppsa38500", "moltenvk",
         )
     )
 
@@ -485,7 +721,11 @@ def _format_gpu(raw_gpu, existing_gpu=""):
 
 
 def _normalize_pc_top4_entry(entry, score_val, is_private_flag, existing_by_name):
-    """Normalize a PortWatch public or private effort into MetalWatch's data/pc_refs.json schema."""
+    """
+    Normalize a PortWatch public or private effort into MetalWatch's data/pc_refs.json schema.
+    Why: Preserves curated `mirror_url` and `404` status (e.g. Belobug on git.gtahub.st) so
+    automatic PortWatch syncs never wipe mirror links or revert 404 takedowns to "GitHub Public".
+    """
     raw_name = _first_str(entry, ("name", "author", "title", "id")) or _first_str(entry, ("repo", "slug")).split("/")[-1] or "Unknown"
     existing = existing_by_name.get(raw_name.lower(), {})
 
@@ -537,8 +777,11 @@ def _normalize_pc_top4_entry(entry, score_val, is_private_flag, existing_by_name
 
     gpu = _format_gpu(entry.get("gpu"), existing_gpu=existing.get("gpu", ""))
 
+    existing_status = str(existing.get("status") or "")
     if is_priv:
-        status = existing.get("status") or "No public code"
+        status = existing_status or "No public code"
+    elif "404" in existing_status or "451" in existing_status:
+        status = existing_status
     else:
         status = "GitHub Public"
 
@@ -570,7 +813,7 @@ def _normalize_pc_top4_entry(entry, score_val, is_private_flag, existing_by_name
         "stability": stab_str,
     }
 
-    return {
+    normalized = {
         "name": raw_name,
         "initials": existing.get("initials") or _make_initials(raw_name),
         "repo": repo_label,
@@ -583,6 +826,9 @@ def _normalize_pc_top4_entry(entry, score_val, is_private_flag, existing_by_name
         "summary": summary,
         "submetrics": submetrics,
     }
+    if existing.get("mirror_url"):
+        normalized["mirror_url"] = existing["mirror_url"]
+    return normalized
 
 
 def _format_portwatch_lead(entry, score_val, source_bucket):
@@ -644,7 +890,6 @@ def fetch_portwatch(cache, existing_pc_refs=None):
                         for p in cand:
                             if isinstance(p, dict):
                                 combined.append((p, True))
-                # Inspect watchlist/candidates/scout arrays without mixing them into the x86-64 PC Top 4
                 for scout_key in ("watchlist", "candidates", "scout"):
                     cand = data.get(scout_key)
                     if isinstance(cand, list):
@@ -652,7 +897,6 @@ def fetch_portwatch(cache, existing_pc_refs=None):
                             if isinstance(p, dict):
                                 extra_buckets.append((p, scout_key))
 
-            # Collect macOS / Apple Silicon / PS5 leads across tracker.json (zero extra requests)
             lead_seen = set()
             mac_ps5_leads = []
             for p, is_priv in combined:
@@ -670,7 +914,6 @@ def fetch_portwatch(cache, existing_pc_refs=None):
                         sc = _extract_portwatch_score(p, weights=weights)
                         mac_ps5_leads.append(_format_portwatch_lead(p, sc, bucket))
 
-            # Deduplicate by name/repo and exclude Apple Silicon entries from x86-64 PC Top 4
             seen_keys = set()
             scored = []
             for p, is_priv in combined:
@@ -703,7 +946,7 @@ def fetch_portwatch(cache, existing_pc_refs=None):
                     fps = (f"{int(fps_num) if fps_num.is_integer() else fps_num} FPS" if (fps_num is not None and fps_num > 0) else "")
                     ms = "Playable" if ((_parse_num(gta.get("playable")) or 0.0) >= 1.0) else (_first_str(p, ("milestone", "stage", "tier")) or "")
                     st = "private" if is_priv else (_first_str(p, ("status", "visibility")) or "public")
-                    is_key = any(k in repo_or_name.lower() for k in ("marvisak/victory", "xcl-dev/xcl", "avatarmanz"))
+                    is_key = any(k in repo_or_name.lower() for k in ("marvisak/victory", "xcl-dev/xcl", "avatarmanz", "foxhound"))
                     if shown < 6 or is_key:
                         fps_ms = " · ".join(part for part in (fps, ms) if part)
                         lines.append(f"| {idx} | `{repo_or_name}` | **{score_str}** | {fps_ms} | {st} |")
@@ -726,7 +969,7 @@ def build_private_signal_queries(since_dt):
         ),
         (
             "PS5 Private Fork Signals",
-            f'("Shadowdog" OR "PPSA38500" OR "Axellito" OR "AnyPS5" OR "Frozzy") '
+            f'("Shadowdog" OR "PPSA38500" OR "Axellito" OR "AnyPS5" OR "Frozzy" OR "Metaspero") '
             f'(PS5 OR Kyty OR KytyPS5 OR MoltenVK OR Metal OR macOS OR VI) updated:>={date_str}',
         ),
     ]
@@ -744,20 +987,19 @@ def scan_private_fork_signals(private_watch, fetched_text_blocks, since_dt, now,
     all_kw = list(dict.fromkeys(apple_kw + ps5_kw + tech_kw))
     out = []
 
-    # 1. Local scan of fetched repo activity across ALL keywords (no truncation)
     local_hits = []
     for slug, block_lines in fetched_text_blocks:
-        for line in block_lines:
-            if not line.startswith("-"):
-                continue
-            low = line.lower()
-            matched = [kw for kw in all_kw if re.search(rf"\b{re.escape(kw.lower())}\b", low)]
-            if matched:
-                local_hits.append(f"- `{slug}` ({', '.join(matched)}): {clean(line.lstrip('- '), 190)}")
+        for raw_ln in block_lines:
+            for line in raw_ln.splitlines():
+                if not line.startswith("-"):
+                    continue
+                low = line.lower()
+                matched = [kw for kw in all_kw if re.search(rf"\b{re.escape(kw.lower())}\b", low)]
+                if matched:
+                    local_hits.append(f"- `{slug}` ({', '.join(matched)}): {clean(line.lstrip('- 📊'), 190)}")
     if local_hits:
         out.append("### Local Repo Comment/Issue Hits\n" + "\n".join(local_hits[:20]))
 
-    # 2. 2 focused domain-qualified GitHub issue/PR searches (avoids unrelated repo false positives)
     for label, q in build_private_signal_queries(since_dt):
         url = "https://api.github.com/search/issues?" + urllib.parse.urlencode(
             {"q": q, "sort": "updated", "order": "desc", "per_page": 10}
@@ -784,12 +1026,12 @@ def build_discover_queries(since_dt):
     return [
         (
             "Xbox / Mac / Metal (Forks)",
-            f'fork:true (VIctory OR Scarlett OR XCL OR RDNA2 OR D3DMetal OR libmetalirconverter OR MetalFX OR Halfwave) '
+            f'fork:true (VIctory OR Scarlett OR XCL OR RDNA2 OR D3DMetal OR libmetalirconverter OR MetalFX OR Halfwave OR Foxhound) '
             f'(macOS OR Metal OR "Apple Silicon" OR ARM64 OR GPTK) pushed:>={date_str}',
         ),
         (
             "PS5 / Mac / MoltenVK (Forks)",
-            f'fork:true (KytyPS5 OR AnyPS5 OR PPSA38500 OR PS5) '
+            f'fork:true (KytyPS5 OR Metaspero OR AnyPS5 OR PPSA38500 OR PS5) '
             f'(macOS OR Metal OR MoltenVK OR "Apple Silicon" OR ARM64) pushed:>={date_str}',
         ),
     ]
@@ -797,7 +1039,7 @@ def build_discover_queries(since_dt):
 
 def check_mac_forks(since_dt, now, gh_headers, cache, known_lower):
     """
-    Poll /forks?sort=newest on the 4 core Mac repos (ETag cached) to catch new forks
+    Poll /forks?sort=newest on the core Mac repos (ETag cached) to catch new forks
     hours before they appear on Reddit or X.
     """
     found = []
@@ -819,7 +1061,7 @@ def check_mac_forks(since_dt, now, gh_headers, cache, known_lower):
                     desc = clean(item.get("description") or "", 130)
                     found.append(f"- **`{full}`** (fork of `{parent}`, ⭐ {stars}, push {time_ago(pdt, now)}): {desc}")
     if found:
-        return [f"### Discovery · Direct Mac Repo Forks\n" + "\n".join(found)]
+        return ["### Discovery · Direct Mac Repo Forks\n" + "\n".join(found)]
     return []
 
 
@@ -833,7 +1075,7 @@ def discover_gtahub_catalog(now, known_lower):
     items = info.get("data") if isinstance(info, dict) else info
     if not isinstance(items, list):
         return []
-    keywords = ("mac", "macos", "apple", "metal", "silicon", "arm64", "scarlett", "moltenvk", "ps5", "kyty", "xenora", "xsxemu")
+    keywords = ("mac", "macos", "apple", "metal", "silicon", "arm64", "scarlett", "moltenvk", "ps5", "kyty", "metaspero", "xenora", "xsxemu", "halfwave")
     found = []
     for item in items:
         if not isinstance(item, dict):
@@ -923,9 +1165,14 @@ def main():
     gh_stats = {"ok": 0, "hits": 0, "errors": [], "known_or_gone": [], "rem": "?"}
     gtahub_stats = {"checks": 0, "errors": []}
 
-    # Exclude private/unlisted descriptive repo labels so we only hit valid GitHub owner/repo slugs
-    mac_repos = [p["repo"] for p in projects if not p.get("is_private") and is_github_slug(p.get("repo"))]
-    ps5_repos = [t["repo"] for t in ps5_tools if is_github_slug(t.get("repo"))]
+    mac_repos = list(dict.fromkeys(
+        [p["repo"] for p in projects if not p.get("is_private") and is_github_slug(p.get("repo"))]
+        + list(EXTRA_MAC_WATCH)
+    ))
+    ps5_repos = list(dict.fromkeys(
+        [t["repo"] for t in ps5_tools if is_github_slug(t.get("repo"))]
+        + list(EXTRA_PS5_WATCH)
+    ))
     pc_slugs_from_refs = [r["repo"] for r in pc_refs if is_github_slug(r.get("repo")) and "404" not in str(r.get("status", ""))]
     pc_live_repos = list(dict.fromkeys(pc_slugs_from_refs + UPSTREAM_WATCH_REPOS))
     known_404_repos = list(dict.fromkeys(
@@ -934,32 +1181,48 @@ def main():
     ))
     known_lower = {r.lower() for r in mac_repos + ps5_repos + pc_live_repos + known_404_repos}
 
-    delta_sections = [f"# MetalWatch-VI Radar Delta — últimas {hours:g}h", f"- **UTC:** `{now.strftime('%Y-%m-%dT%H:%M:%SZ')}` (desde `{since_iso}`)", ""]
+    delta_sections = [
+        f"# MetalWatch-VI Radar Delta — últimas {hours:g}h",
+        f"- **UTC:** `{now.strftime('%Y-%m-%dT%H:%M:%SZ')}` (desde `{since_iso}`)",
+        "",
+    ]
     fetched_text_blocks = []
+    mac_ps5_blocks = []
 
-    delta_sections.append("## Apple Silicon Repos (Native + Fast Track)")
+    mac_section = ["## Apple Silicon Repos (Native + Fast Track)"]
     for slug in mac_repos:
         print(f"Consultando {slug}...", file=sys.stderr)
-        lines_repo = inspect_github_repo(slug, since_dt, now, gh_headers, cache, gh_stats, gtahub_stats, include_comments=True)
+        lines_repo = inspect_github_repo(
+            slug, since_dt, now, gh_headers, cache, gh_stats, gtahub_stats,
+            include_comments=True, check_readme=True, body_limit=340,
+        )
         fetched_text_blocks.append((slug, lines_repo))
-        delta_sections.extend(lines_repo)
-        delta_sections.append("")
+        mac_ps5_blocks.append((slug, lines_repo))
+        mac_section.extend(lines_repo)
+        mac_section.append("")
 
-    delta_sections.append("## PS5 Watch & Tools")
+    ps5_section = ["## PS5 Watch & Tools"]
     for slug in ps5_repos:
-        print(f"Consultando {slug}...", file=sys.stderr)
-        lines_repo = inspect_github_repo(slug, since_dt, now, gh_headers, cache, gh_stats, gtahub_stats, include_comments=False)
+        print(f"Consultando PS5 {slug}...", file=sys.stderr)
+        lines_repo = inspect_github_repo(
+            slug, since_dt, now, gh_headers, cache, gh_stats, gtahub_stats,
+            include_comments=True, check_readme=True, body_limit=340,
+        )
         fetched_text_blocks.append((slug, lines_repo))
-        delta_sections.extend(lines_repo)
-        delta_sections.append("")
+        mac_ps5_blocks.append((slug, lines_repo))
+        ps5_section.extend(lines_repo)
+        ps5_section.append("")
 
-    delta_sections.append("## PC Reference Repos (Upstream & Ceiling)")
+    pc_section = ["## PC Reference Repos (Upstream & Ceiling)"]
     for slug in pc_live_repos:
         print(f"Consultando PC ref {slug}...", file=sys.stderr)
-        lines_repo = inspect_github_repo(slug, since_dt, now, gh_headers, cache, gh_stats, gtahub_stats, include_comments=False)
+        lines_repo = inspect_github_repo(
+            slug, since_dt, now, gh_headers, cache, gh_stats, gtahub_stats,
+            include_comments=False, check_readme=False, body_limit=180,
+        )
         fetched_text_blocks.append((slug, lines_repo))
-        delta_sections.extend(lines_repo)
-        delta_sections.append("")
+        pc_section.extend(lines_repo)
+        pc_section.append("")
 
     for slug in known_404_repos:
         print(f"Comprobando mirror gtahub para {slug}...", file=sys.stderr)
@@ -967,14 +1230,35 @@ def main():
         gtahub_stats["checks"] += 1
         if not ok:
             gtahub_stats["errors"].append(f"{slug}: {m_status}")
-        delta_sections.append(f"### `{slug}` (Known GitHub 404 -> Mirror)")
-        delta_sections.extend(m_lines)
-        delta_sections.append("")
+        pc_section.append(f"### `{slug}` (Known GitHub 404 -> Mirror)")
+        pc_section.extend(m_lines)
+        pc_section.append("")
+
+    # Read ops/inbox.md early so its Mac/PS5 benchmarks feed the top Hardware Digest too
+    inbox_path = os.path.join(OPS_DIR, "inbox.md")
+    inbox_text = ""
+    if os.path.exists(inbox_path):
+        inbox_text = open(inbox_path, "r", encoding="utf-8").read().strip()
+
+    # Place high-signal Apple Silicon & PS5 hardware benchmarks right at the top of the delta
+    bench_digest = extract_benchmark_digest(mac_ps5_blocks, inbox_text)
+    delta_sections.append("## Apple Silicon & PS5 Benchmark Digest")
+    delta_sections.extend(bench_digest if bench_digest else ["_Sin nuevos benchmarks hardware detectados en esta ventana._"])
+    delta_sections.append("")
+
+    delta_sections.extend(mac_section)
+    delta_sections.extend(ps5_section)
+    delta_sections.extend(pc_section)
+
+    print("Comprobando github/dmca...", file=sys.stderr)
+    dmca_lines = check_dmca_takedowns(since_dt, now, gh_headers, cache, gh_stats)
+    delta_sections.append("## Official GitHub DMCA Watch (`github/dmca`)")
+    delta_sections.extend(dmca_lines)
+    delta_sections.append("")
 
     print("Consultando PortWatch tracker.json...", file=sys.stderr)
     pw_status, pw_lines, pw_top4, pw_ts, mac_ps5_leads = fetch_portwatch(cache, existing_pc_refs=pc_refs)
     pw_sync_note = "Read-only (fallback kept)"
-    # Safety guard: refuse to overwrite if <4 entries, scores <= 50, or all scores collapse to identical values (e.g. 100.0%)
     distinct_scores = {round(float(x.get("score", 0.0)), 1) for x in pw_top4 if isinstance(x.get("score"), (int, float))}
     if (
         pw_status in ("OK", "CACHE 304")
@@ -997,7 +1281,6 @@ def main():
     delta_sections.extend(mac_ps5_leads if mac_ps5_leads else ["_Sin leads Mac/PS5 en tracker.json._"])
     delta_sections.append("")
 
-    # Private-fork keyword radar (apple_silicon_private + ps5_private)
     print("Escaneando señales de forks privados...", file=sys.stderr)
     priv_lines = scan_private_fork_signals(private_watch, fetched_text_blocks, since_dt, now, gh_headers, cache)
     delta_sections.append("## Private Fork Signals")
@@ -1010,11 +1293,6 @@ def main():
         delta_sections.extend(discover_repos(since_dt, now, gh_headers, cache, known_lower))
         delta_sections.append("")
 
-    # ops/inbox.md
-    inbox_path = os.path.join(OPS_DIR, "inbox.md")
-    inbox_text = ""
-    if os.path.exists(inbox_path):
-        inbox_text = open(inbox_path, "r", encoding="utf-8").read().strip()
     if inbox_text:
         delta_sections.append("## Manual Inbox (ops/inbox.md)")
         delta_sections.append(inbox_text)
@@ -1022,7 +1300,6 @@ def main():
 
     save_cache(cache)
 
-    # Source health table
     gh_status = "OK" if not gh_stats["errors"] else f"WARN ({len(gh_stats['errors'])} errors)"
     gh_detail = f"{gh_stats['ok']} calls OK · {gh_stats['hits']} cache 304 · quota left: {gh_stats['rem']}"
     if gh_stats["known_or_gone"]:
@@ -1044,7 +1321,6 @@ def main():
         "",
     ])
 
-    # Clear Top-4 PC Ceiling table for terminal & briefing_ia.md auditing
     top4_md = [
         "## Synced PC Ceiling Top 4 (`data/pc_refs.json`)",
         "| # | Name | Score | FPS | GPU | Status |",
@@ -1057,7 +1333,6 @@ def main():
     with open(os.path.join(ROOT, "radar_latest.md"), "w", encoding="utf-8") as f:
         f.write(raw_delta)
 
-    # Zero-amnesia briefing package
     snap_lines = [f"## Published Snapshot (`{meta.get('last_updated_utc', '?')}`)"]
     for p in projects:
         snap_lines.append(f"- `{p['repo']}` · {p['track']} · {p['score']}% · {p['milestone']}")

@@ -1,5 +1,19 @@
 [
   {
+    "date": "28 Nov 10:18",
+    "timestamp": "2026-11-28T10:18:00Z",
+    "tag": "Fast Track",
+    "title": "Halfwave goes public at 63.0%, VIctory-macOS hits 61.5%, and Native-Victory moves dev private",
+    "text": "Halfwave (halfwave50/VIctory-macOS-halfwave50) is now a public GitHub repo and leads Apple Silicon at 63.0%: verified across 13 Macs (M1 Pro–M5 Pro) with saved games, free roam, water/reflections, 69/69 Metal checks, 2.0 FPS 9-min boat play and 3.1–3.4 FPS cell on M4 Pro 48 GB (6.1 FPS in draft PR #8 on M5 Pro 24 GB). VIctory-macOS climbs to 61.5% on a major main merge wave (#655, #668–#670, #675, #680; 3.4 FPS M4 Pro #131, 6 FPS M1 Max 32 GB #662). ScarlettMac rises to 56.7% with BVH + Wave64 merged (#15, #20) and #5 closed. Native-Victory-macOS holds 45.0%: draft #437 reached ~3.0 FPS clean lit world on M5 Max, while LakshanSivakumar moved active dev private (#578; public repo stays live). PS5 private PC builds reached 15 FPS boat gameplay (death4two, RTX 5090), while Metaspero joins PS5 Mac ARM64 Watch."
+  },
+  {
+    "date": "28 Nov 00:31",
+    "timestamp": "2026-11-28T00:31:33Z",
+    "tag": "Native Metal",
+    "title": "Native lit world lands on main, VIctory-macOS Wave64 merge wave, and Belobug GitHub 404",
+    "text": "No scores changed. Native-Victory-macOS merged preview graphics fixes to main (86cefd22) with Wave64 mesh v_readfirstlane (#518) and indirect draw caps (#459), reaching lit world frames across M3 Pro/M4 Max/M5 Pro/M5 Max but remaining unstable (#521, #522). VIctory-macOS merged Wave64 lighting fixes (#589, #591, #606) and D3DMetal GPU timing cuts (#646). ScarlettMac logged ~3 FPS on a 128 GB Mac (#16), isolating buffer-copy overhead over RAM paging. KytyPS5 logged unverified-host PPSA38500 setup/logo reports (#2600, #2601), and Belobug/VIctory-Belobug-AMD returned GitHub HTTP 404 (mirror live on git.gtahub.st)."
+  },
+  {
     "date": "27 Nov 16:08",
     "tag": "Native Metal",
     "text": "Native-Victory-macOS reaches 45%: 3D world now renders a real (still dark) picture in long windowed runs (4cf84c8), texture-range dedup (#359) lands, and MetalFX spike (#381) opens."
@@ -38,15 +52,5 @@
     "date": "27 Nov 13:28",
     "tag": "Native ARM64",
     "text": "Xenora climbs to 9.5%: executes a real-world x86-64 BusyBox PE32+ binary (310 import thunks) natively on pure ARM64 macOS without Rosetta or Wine (#929)."
-  },
-  {
-    "date": "27 Nov 11:59",
-    "tag": "Fast Track",
-    "text": "M4 16 GB renders characters, faces & prison light on VIctory-macOS + halfwave mesh merge (#455); M5 Pro 24 GB hits 4.8 FPS (207 ms) on halfwave50 main-mac (#505)."
-  },
-  {
-    "date": "27 Nov 11:55",
-    "tag": "Native Metal",
-    "text": "Native-Victory-macOS hits 40%: M3 Max 36 GB runs world at ~1 FPS (#313) and PR #301 keeps a 16 GB Mac OOM-free for 22 minutes."
   }
 ]
