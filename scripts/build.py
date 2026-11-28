@@ -2384,6 +2384,24 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MetalWatch VI — Apple Silicon Native Metal & Fast-Track Compatibility Tracker</title>
   <meta name="description" content="{html.escape(meta['tagline'])}">
+  <!-- Social embed cards (X/Discord/Reddit) & SVG ring favicon; zero visual impact on page layout -->
+  <link rel="canonical" href="{html.escape(meta['site_url'])}">
+  <meta name="theme-color" content="#0a0a10">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='28' y2='28' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%238b5cf6'/%3E%3Cstop offset='52%25' stop-color='%23ec4899'/%3E%3Cstop offset='100%25' stop-color='%23fb923c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='28' height='28' rx='7' fill='%230a0a10'/%3E%3Ccircle cx='14' cy='14' r='9' fill='none' stroke='url(%23g)' stroke-width='3.6' stroke-dasharray='45 12' stroke-linecap='round'/%3E%3C/svg%3E">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MetalWatch VI">
+  <meta property="og:title" content="MetalWatch VI — Apple Silicon Compatibility Tracker (Native Metal vs Fast Track)">
+  <meta property="og:description" content="{html.escape(meta['tagline'])}">
+  <meta property="og:url" content="{html.escape(meta['site_url'])}">
+  <meta property="og:image" content="{html.escape(meta['site_url'].rstrip('/'))}/assets/miami-night.jpg">
+  <meta property="og:image:width" content="2400">
+  <meta property="og:image:height" content="1491">
+  <meta property="og:image:alt" content="MetalWatch VI Apple Silicon Native Metal and Fast-Track compatibility tracker">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MetalWatch VI — Apple Silicon Compatibility Tracker">
+  <meta name="twitter:description" content="{html.escape(meta['tagline'])}">
+  <meta name="twitter:image" content="{html.escape(meta['site_url'].rstrip('/'))}/assets/miami-night.jpg">
+  <meta name="twitter:image:alt" content="MetalWatch VI Apple Silicon Native Metal and Fast-Track compatibility tracker">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">

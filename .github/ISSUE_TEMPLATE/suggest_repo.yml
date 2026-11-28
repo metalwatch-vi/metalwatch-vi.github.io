@@ -1,45 +1,42 @@
-name: Suggest a repository
-description: Suggest a public source repository for Apple Silicon compatibility research.
-title: "[Repository] "
+name: "Suggest a Tracked Apple Silicon / PS5 Repo"
+description: "Propose a new public open-source macOS / Metal / ARM64 project or source mirror to track."
+title: "[Suggest Repo] <owner/repo>"
+labels: ["suggestion"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        ### Strict Rules
+        - Public source-code repositories or read-only source mirrors only.
+        - **ZERO** repacks, pre-built game bundles, keys, screenshots, videos, or download links.
   - type: input
-    id: url
+    id: repo_url
     attributes:
-      label: Public source repository URL
-    validations:
-      required: true
-  - type: dropdown
-    id: origin
-    attributes:
-      label: Console build origin
-      options:
-        - Xbox Series
-        - PS5
-        - Xbox + PS5
+      label: Public Repository URL
+      placeholder: "https://github.com/owner/repo"
     validations:
       required: true
   - type: dropdown
     id: track
     attributes:
-      label: Track
+      label: Proposed Track
       options:
-        - Native Track
-        - Fast Track
-        - PS5 Dump Radar
-        - Tool
+        - "Native Metal Race (Zero Wine / Direct to Metal or ARM64)"
+        - "Fast Track Race (Rosetta 2 + Wine + D3DMetal)"
+        - "PS5 Dump Watch & Native Tools"
     validations:
       required: true
   - type: textarea
-    id: details
+    id: evidence
     attributes:
-      label: Architecture and evidence
-      description: Include the PC upstream or clean-room status, graphics stack, Apple Silicon relevance, and public text evidence of the current milestone.
+      label: Why should this repo be tracked? (public technical evidence)
+      placeholder: "Describe what differentiates it from upstream and link public technical test results or commits."
     validations:
       required: true
   - type: checkboxes
-    id: content
+    id: compliance
     attributes:
-      label: Content policy
+      label: Policy Confirmation
       options:
-        - label: My submission contains only technical text and safe source links.
+        - label: "I confirm this repository contains source code / technical tooling only (zero copyrighted game assets or download links)."
           required: true

@@ -1,0 +1,37 @@
+name: "Developer / Maintainer Factual Correction"
+description: "For project authors or contributors to correct a score metric, commit SHA, status, or summary on MetalWatch VI."
+title: "[Correction] <Project>: <Short Summary>"
+labels: ["correction"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping keep MetalWatch VI accurate. Text metadata and public technical references only (no game assets, screenshots, videos, or download links).
+  - type: input
+    id: project
+    attributes:
+      label: Project / Card Name
+      placeholder: "e.g., Halfwave, VIctory-macOS, Native-Victory-macOS, ScarlettMac, Xenora"
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: What is inaccurate or outdated?
+      placeholder: "Specify exact metric, status, blocker, or attribution that should be updated."
+    validations:
+      required: true
+  - type: input
+    id: reference
+    attributes:
+      label: Public Reference (GitHub PR / Commit / Issue / README)
+      placeholder: "https://github.com/owner/repo/pull/123"
+    validations:
+      required: true
+  - type: checkboxes
+    id: compliance
+    attributes:
+      label: Policy Confirmation
+      options:
+        - label: "I confirm this submission contains text metadata and public source references only (zero game files, media, or download links)."
+          required: true

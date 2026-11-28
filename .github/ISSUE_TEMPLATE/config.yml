@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: "Can my Mac run it? — Check the Hardware Matrix first"
+    url: https://metalwatch-vi.github.io/#hardware
+    about: "Check Apple Silicon M2–M6 RAM, RT, and Mesh Shader limits first. Tech-support or 'will my Mac run this?' issues are closed automatically."
+  - name: "Scoring Methodology (Native FPS only)"
+    url: https://metalwatch-vi.github.io/#scoring
+    about: "Read the exact mathematical rubric before disputing a project score (Frame Generation never counts toward FPS)."

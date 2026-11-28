@@ -1,43 +1,79 @@
-name: Benchmark report
-description: Submit text-only Apple Silicon compatibility observations.
-title: "[Benchmark] "
+name: "Submit Verified Apple Silicon Benchmark"
+description: "Report a reproducible macOS / Apple Silicon test result with commit SHA and Native FPS (text only)."
+title: "[Mac Test] <Project> on <Chip / RAM>: <Milestone / FPS>"
+labels: ["benchmark"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        ### Strict Rules (Anti-DMCA & Anti-Noise)
+        - **TEXT ONLY:** Zero game files, binaries, shaders, keys, screenshots, videos, repacks, or download links. Violations are deleted and blocked immediately.
+        - **NO TECH SUPPORT:** Do not ask how to install or whether your Mac can run it — check the [Hardware Matrix](https://metalwatch-vi.github.io/#hardware).
+        - **NATIVE FPS ONLY:** Never report Frame Generation multiplied FPS.
   - type: input
     id: project
     attributes:
-      label: Project and build
-      description: Include the repository, commit or PR, and test date in UTC.
+      label: Project / Fork Name
+      placeholder: "e.g., Halfwave (VIctory-macOS), Native-Victory-macOS, ScarlettMac"
     validations:
       required: true
-  - type: dropdown
-    id: profile
+  - type: input
+    id: source_url
     attributes:
-      label: Console build profile
-      options:
-        - Xbox Series S
-        - Xbox Series X
-        - PS5
-        - Synthetic fixture
+      label: Public GitHub Repo / Issue / PR URL & Commit SHA
+      description: "Must link to a public technical source (GitHub commit, issue, PR, or mirror) — never file hosts."
+      placeholder: "https://github.com/owner/repo/issues/123 (commit 648036d)"
     validations:
       required: true
   - type: input
     id: hardware
     attributes:
-      label: Test environment
-      description: Include Mac chip, GPU cores, RAM, macOS version and graphics stack.
+      label: Mac Model, Chip, Unified RAM & macOS Version
+      placeholder: "e.g., MacBook Pro M4 Pro (20c GPU), 48 GB RAM, macOS 27.2.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: track
+    attributes:
+      label: Execution Stack
+      options:
+        - "Native Metal (Zero Wine / Zero D3DMetal)"
+        - "Pure ARM64 + Native Metal (No Rosetta 2)"
+        - "Fast Track (Rosetta 2 + CrossOver/Wine + D3DMetal)"
+        - "PS5 Watch (MoltenVK / FEXCore / Experimental)"
+    validations:
+      required: true
+  - type: dropdown
+    id: profile
+    attributes:
+      label: Console Build Profile
+      options:
+        - "Xbox Series S"
+        - "Xbox Series X"
+        - "PS5 (PPSA38500)"
+        - "Synthetic fixture / Non-retail test"
+    validations:
+      required: true
+  - type: input
+    id: metrics
+    attributes:
+      label: Milestone, Native FPS & Frame Time
+      placeholder: "e.g., Playable prison cell, 3.4 native FPS (296 ms median), 1080p scale 0.5, 10 min crash-free"
     validations:
       required: true
   - type: textarea
-    id: results
+    id: notes
     attributes:
-      label: Observation and measurements
-      description: Describe the last completed milestone, scene, run length, FPS or frame times, peak memory, and any crash. Include brief text log excerpts when available.
+      label: Technical Observations (flags, memory usage, crashes, rendering notes)
+      placeholder: "Flags used, peak memory/swap behavior, visual defects or crashes observed (text only, no screenshots/videos)."
     validations:
       required: true
   - type: checkboxes
-    id: content
+    id: compliance
     attributes:
-      label: Content policy
+      label: Policy Confirmation
       options:
-        - label: My report contains only technical text and safe source links.
+        - label: "I confirm this report contains ZERO game files, binaries, shaders, keys, screenshots, videos, repacks, or download links."
+          required: true
+        - label: "I confirm all FPS figures are Native FPS (no Frame Generation)."
           required: true
