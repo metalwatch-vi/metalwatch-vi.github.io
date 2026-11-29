@@ -3,8 +3,8 @@
 > **Every serious attempt to run, translate or recompile the leaked Xbox Series and PS5 builds on Apple Silicon, separating Native Metal / ARM64 from Fast-Track Wine.**
 
 - **Live dashboard:** https://metalwatch-vi.github.io/
-- **Last updated (UTC):** `2026-11-29T09:15:00Z`
-- **Audit log:** `ops/runs/2026-11-29_0915.md`
+- **Last updated (UTC):** `2026-11-29T23:10:00Z`
+- **Audit log:** `ops/runs/2026-11-29_2310.md`
 - **Policy:** Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.
 
 ## Native Metal Race (Zero Wine · Direct to Metal / ARM64)
@@ -12,8 +12,10 @@
 | Project | Dump | Upstream | Score | Milestone | Repo |
 | :--- | :---: | :--- | :---: | :--- | :--- |
 | **Maré (arnaldocarpi)** | Xbox Series | Independent · Rosetta 2 host + GFX10-to-Metal (No Wine) | **55.8%** | Playable (~6.5 FPS · 1 Mac self-reported · Native Metal) | [Private / Unlisted · author arnaldocarpi (Issue #1)](https://www.reddit.com/r/macgaming/comments/1y7xwap/) |
+| **Leonida Native (LakshanSivakumar)** | Xbox Series | Private successor to Native-Victory-macOS (Rosetta 2 + Metal) | **55.5%** | Playable (~4 FPS prologue + saves · 1 Mac self-reported · Native Metal) | [Private / Unlisted · LakshanSivakumar/leonida-native-macos (Issue #3)](https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/3) |
 | **VIa (Mandy-MacOS)** | Xbox Series | Official macOS host of ProjectLeonida/mandy | **54.3%** | Playable (~2 FPS · 1 Mac self-reported · Native Metal) | [ProjectLeonida/Mandy-MacOS](https://github.com/ProjectLeonida/Mandy-MacOS) |
 | **Native-Victory-macOS** | Xbox Series | Fork of Marvisak/VIctory | **45.0%** | In the world (lit world · dev moving private) | [LakshanSivakumar/Native-Victory-macOS](https://github.com/LakshanSivakumar/Native-Victory-macOS) |
+| **BareMetal (prex-xo)** | Xbox Series | Private Native Metal (Rosetta 2 + exp. ARM64 · No Wine) | **35.0%** | World load (black screen · 4–6 FPS · 1 Mac private) | [Private / Unlisted · commit 4970b597 (Issue #2)](https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/2) |
 | **XSXEmu** | Xbox Series | Independent (Rust) | **10.0%** | Exe runs | [daeken/XSXEmu](https://github.com/daeken/XSXEmu) |
 | **Xenora** | Xbox Series | Clean-Room (No Wine / No Rosetta) | **9.8%** | Groundwork (threaded Metal fixture) | [ranveersoni98/Xenora](https://github.com/ranveersoni98/Xenora) |
 
@@ -21,8 +23,8 @@
 
 | Project | Dump | Upstream | Score | Milestone | Repo |
 | :--- | :---: | :--- | :---: | :--- | :--- |
-| **Halfwave (VIctory-macOS)** | Xbox Series | Fork of VIctory-macOS | **63.7%** | Playable · 2.0–4.3 FPS + saves/free roam (multi-Mac) | [halfwave50/VIctory-macOS-halfwave50](https://github.com/halfwave50/VIctory-macOS-halfwave50) |
-| **VIctory-macOS** | Xbox Series | Tracks Marvisak/VIctory | **61.5%** | Playable (3.4–6 FPS · multi-Mac) | [pragyaangaur/VIctory-macOS](https://github.com/pragyaangaur/VIctory-macOS) |
+| **Halfwave (VIctory-macOS)** | Xbox Series | Fork of VIctory-macOS | **64.2%** | Playable · 2.0–4.3 FPS + 15m boat drive (15 Macs) | [halfwave50/VIctory-macOS-halfwave50](https://github.com/halfwave50/VIctory-macOS-halfwave50) |
+| **VIctory-macOS** | Xbox Series | Tracks Marvisak/VIctory | **62.4%** | Playable (past prison · 2–6 FPS · multi-Mac) | [pragyaangaur/VIctory-macOS](https://github.com/pragyaangaur/VIctory-macOS) |
 | **ScarlettMac** | Xbox Series | Based on xcl-dev/xcl & VIctory | **56.7%** | Playable (Prologue controls + BVH · ~3–4 FPS) | [paveledits/ScarlettMac](https://github.com/paveledits/ScarlettMac) |
 | **64bitMango VIctory-macOS** | Xbox Series | Fork of VIctory-macOS | **54.8%** | Playable (4–6 FPS M5 Pro) | [64bitmango/VIctory-macOS](https://github.com/64bitmango/VIctory-macOS) |
 | **MacBox** | Xbox Series | Pinned Halfwave engine (was XCL) | **40.0%** | In the world (corridor · M5 Max 64 GB) | [aykhanium/MacBox](https://github.com/aykhanium/MacBox) |

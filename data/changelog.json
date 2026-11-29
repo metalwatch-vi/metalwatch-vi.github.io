@@ -1,5 +1,12 @@
 [
   {
+    "date": "29 Nov 23:10",
+    "timestamp": "2026-11-29T23:10:00Z",
+    "tag": "Native Metal",
+    "title": "Leonida Native (55.5%) & BareMetal (35.0%) join Native Metal; Halfwave hits 64.2% (15m boat), VIctory-macOS 62.4% (past prison + Metal PRs)",
+    "text": "Two private Native Metal runtimes join via GitHub submissions: LakshanSivakumar's Leonida Native enters at 55.5% (Issue #3, M5 Pro 48 GB, ~4 native FPS walkable prologue + 10+ min runs with Xbox/DS4/DualSense, white-world past-prison save at 5.9 FPS) and prex-xo's BareMetal enters at 35.0% (Issue #2, M5 Pro 24 GB, 4–6 FPS world loop on Rosetta 2 + experimental pure ARM64 path, picture still black). In Fast Track, Halfwave rises to 64.2% (15 Macs including M4 Max 128 GB DualSense #21 and a 15-min crash-free boat drive at 3–4 FPS on M4 Pro #23) and VIctory-macOS rises to 62.4% (pawn shop robbery & river chase past prison on M1 Max 32 GB #662, 17-min flat-swap M1 Pro 16 GB #781, plus open PRs #832–#835 targeting D3D12 directly on Metal without D3DMetal)."
+  },
+  {
     "date": "29 Nov 09:15",
     "timestamp": "2026-11-29T09:15:00Z",
     "tag": "Native Metal",

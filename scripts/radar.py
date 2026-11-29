@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MetalWatch-VI real-time radar v2.0 (100% Python 3.9+ stdlib, zero external deps).
+MetalWatch-VI real-time radar v2.1 (100% Python 3.9+ stdlib, zero external deps).
 Reads tracked repos from data/*.json, fetches GitHub (ETag 304, prioritized Apple Silicon
 benchmarks, ETag-cached README delta diffs, non-default branch push fallback, github/dmca),
 PortWatch live tracker.json (preserving mirror_url/404 status), git.gtahub.st fallback,
@@ -515,6 +515,66 @@ def inspect_github_repo(
     return out
 
 
+def check_own_repo_inbox(repo_slug, since_dt, now, gh_headers, cache, gh_stats):
+    """
+    Poll open Issues/PRs and recent human comments on MetalWatch-VI's own repository.
+    Why: Eliminates manual GitHub Issue checks by surfacing every unresolved submission
+    at the top of briefing_ia.md until explicitly closed (ETag 304 cached).
+    """
+    if not is_github_slug(repo_slug):
+        return ["_repo_slug no configurado en data/meta.json._"]
+
+    out = []
+    i_url = f"https://api.github.com/repos/{repo_slug}/issues?state=open&sort=updated&direction=desc&per_page=30"
+    code, items, rh, hit = fetch_json(i_url, gh_headers, cache=cache)
+    gh_stats["rem"] = get_header(rh, "X-RateLimit-Remaining") or gh_stats["rem"]
+    if hit:
+        gh_stats["hits"] += 1
+    if code in (200, 304) and isinstance(items, list):
+        gh_stats["ok"] += 1
+        for it in items:
+            num = it.get("number")
+            kind = "PR" if "pull_request" in it else "ISSUE"
+            title = clean(it.get("title") or "", 140)
+            user = (it.get("user") or {}).get("login", "?")
+            cdt = parse_iso(it.get("created_at"))
+            udt = parse_iso(it.get("updated_at"))
+            tag = "NEW " if (cdt and cdt >= since_dt) else ""
+            body = clean(it.get("body") or "", 4000)
+            line = f"- {tag}**{kind} #{num} [OPEN]** (act. {time_ago(udt, now)}) **{title}** — *{user}*"
+            if body:
+                line += f" · _{body}_"
+            out.append(line)
+    elif code != 0:
+        msg = items.get("message", "error") if isinstance(items, dict) else str(items)
+        gh_stats["errors"].append(f"{repo_slug} issues HTTP {code}: {msg}")
+        out.append(f"⚠️ Error leyendo issues propios HTTP {code}: {msg}")
+
+    cm_url = f"https://api.github.com/repos/{repo_slug}/issues/comments?sort=updated&direction=desc&per_page=20"
+    cm_code, comments, rh, hit = fetch_json(cm_url, gh_headers, cache=cache)
+    gh_stats["rem"] = get_header(rh, "X-RateLimit-Remaining") or gh_stats["rem"]
+    if hit:
+        gh_stats["hits"] += 1
+    if cm_code in (200, 304) and isinstance(comments, list):
+        gh_stats["ok"] += 1
+        cm_lines = []
+        for cm in comments:
+            user = (cm.get("user") or {}).get("login", "?")
+            if is_bot_login(user):
+                continue
+            dt = parse_iso(cm.get("updated_at") or cm.get("created_at"))
+            if not dt or dt < since_dt:
+                continue
+            issue_num = (cm.get("issue_url") or "").rstrip("/").split("/")[-1]
+            body = clean(cm.get("body") or "", 360)
+            if body:
+                cm_lines.append(f"- Comentario en **#{issue_num}** ({time_ago(dt, now)}, *{user}*): {body}")
+        if cm_lines:
+            out.append("**Comentarios recientes en repo propio:**\n" + "\n".join(cm_lines[:12]))
+
+    return out if out else ["_Sin Issues/PRs abiertos ni comentarios nuevos en el repo propio._"]
+
+
 def check_dmca_takedowns(since_dt, now, gh_headers, cache, gh_stats):
     """
     Watch github/dmca recent commits (1 ETag-cached API call) so 404s can be verified as
@@ -728,6 +788,25 @@ def _format_gpu(raw_gpu, existing_gpu=""):
     return joined or existing_gpu or "PC GPU"
 
 
+PUBLIC_DMCA_SUBS = (
+    (re.compile(r"\bGrand\s+Theft\s+Auto\s+(?:VI|6)\b", re.I), "VI"),
+    (re.compile(r"\bGTA\s*(?:VI|6)\b", re.I), "VI"),
+    (re.compile(r"\bGTA\b", re.I), "VI"),
+    (re.compile(r"\bRockstar(?:\s+Games)?\b", re.I), "the studio"),
+)
+
+
+def _sanitize_public_text(text):
+    """
+    Strip forbidden franchise/studio names from external PortWatch prose before writing
+    data/pc_refs.json so auto-sync never violates MetalWatch-VI's strict anti-DMCA rule.
+    """
+    out = str(text or "")
+    for pattern, repl in PUBLIC_DMCA_SUBS:
+        out = pattern.sub(repl, out)
+    return out
+
+
 def _normalize_pc_top4_entry(entry, score_val, is_private_flag, existing_by_name):
     """
     Normalize a PortWatch public or private effort into MetalWatch's data/pc_refs.json schema.
@@ -821,17 +900,20 @@ def _normalize_pc_top4_entry(entry, score_val, is_private_flag, existing_by_name
         "stability": stab_str,
     }
 
+    # Sanitize external PortWatch text fields while preserving URLs and valid GitHub slugs
+    safe_name = _sanitize_public_text(raw_name)
+    safe_repo = repo_label if is_github_slug(repo_label) else _sanitize_public_text(repo_label)
     normalized = {
-        "name": raw_name,
-        "initials": existing.get("initials") or _make_initials(raw_name),
-        "repo": repo_label,
+        "name": safe_name,
+        "initials": existing.get("initials") or _make_initials(safe_name),
+        "repo": safe_repo,
         "url": url,
         "score": round(float(score_val), 1),
-        "milestone": milestone,
+        "milestone": _sanitize_public_text(milestone),
         "gpu": gpu,
         "fps": fps,
-        "status": status,
-        "summary": summary,
+        "status": _sanitize_public_text(status),
+        "summary": _sanitize_public_text(summary),
         "submetrics": submetrics,
     }
     if existing.get("mirror_url"):
@@ -1188,7 +1270,8 @@ def main():
         [r["repo"] for r in pc_refs if is_github_slug(r.get("repo")) and "404" in str(r.get("status", ""))]
         + KNOWN_404_MIRRORS
     ))
-    known_lower = {r.lower() for r in mac_repos + ps5_repos + pc_live_repos + known_404_repos}
+    own_repo = meta.get("repo_slug") or "metalwatch-vi/metalwatch-vi.github.io"
+    known_lower = {r.lower() for r in mac_repos + ps5_repos + pc_live_repos + known_404_repos + [own_repo]}
 
     delta_sections = [
         f"# MetalWatch-VI Radar Delta — últimas {hours:g}h",
@@ -1248,6 +1331,12 @@ def main():
     inbox_text = ""
     if os.path.exists(inbox_path):
         inbox_text = open(inbox_path, "r", encoding="utf-8").read().strip()
+
+    print(f"Comprobando Issues/PRs propios ({own_repo})...", file=sys.stderr)
+    own_inbox_lines = check_own_repo_inbox(own_repo, since_dt, now, gh_headers, cache, gh_stats)
+    delta_sections.append(f"## MetalWatch-VI Incoming Issues & PRs (`{own_repo}`)")
+    delta_sections.extend(own_inbox_lines)
+    delta_sections.append("")
 
     # Place high-signal Apple Silicon & PS5 hardware benchmarks right at the top of the delta
     bench_digest = extract_benchmark_digest(mac_ps5_blocks, inbox_text)

@@ -1,5 +1,115 @@
 [
   {
+    "id": "arnaldocarpi-native-port",
+    "name": "Maré (arnaldocarpi)",
+    "initials": "MA",
+    "accent": "#d946ef",
+    "repo": "Private / Unlisted · author arnaldocarpi (Issue #1)",
+    "url": "https://www.reddit.com/r/macgaming/comments/1y7xwap/",
+    "mirror_url": "",
+    "is_private": true,
+    "track": "native",
+    "dump": "Xbox Series",
+    "upstream": "Independent · Rosetta 2 host + GFX10-to-Metal (No Wine)",
+    "verification": "Self-reported",
+    "repo_status": "Private / Offline",
+    "reviewed_date": "2026-11-29",
+    "stats_line": "Private / Unlisted · M1 Max 24c GPU 64 GB (Series S) · 6.3–7.0 FPS MetalFX · 200–240 s runs",
+    "scoring": {
+      "playable": true,
+      "story": 0.0,
+      "rendering": 0.25,
+      "fps_avg": 6.5,
+      "stability": 0.05
+    },
+    "score": 55.8,
+    "milestone": "Playable (~6.5 FPS · 1 Mac self-reported · Native Metal)",
+    "summary": "Independent private Native Metal port named Maré (zero Wine, zero CrossOver, zero D3DMetal) running the x86-64 Xbox Series binary under Rosetta 2 with a separate GFX10-to-Metal GPU process. Author reports prologue cell player control on a 64 GB M1 Max (24-core GPU, macOS 27.2.1, Series S profile) at 6.3–7.0 native FPS (134–160 ms, MetalFX temporal, no Frame Gen) over 200–240 s crash-free runs. Scoring uses conservative unverified weights pending public code, text logs, or multi-Mac reproduction.",
+    "submetrics": {
+      "progress": {
+        "label": "Prologue cell controls (1 Mac)",
+        "pct": 90
+      },
+      "rendering": {
+        "label": "Lit world + RTGI (unverified)",
+        "pct": 25
+      },
+      "performance": {
+        "label": "6.3–7.0 FPS (MetalFX · M1 Max)",
+        "pct": 22
+      },
+      "stability": {
+        "label": "200–240 s runs (unverified)",
+        "pct": 5
+      }
+    },
+    "works": [
+      "Independent zero-Wine architecture: Rosetta 2 custom host process plus a separate GPU process translating GFX10 shaders directly to Metal",
+      "Author reports interactive prologue cell movement and camera controls on M1 Max 64 GB (24-core GPU, Series S) at 6.3–7.0 native FPS (134–160 ms, MetalFX temporal, no Frame Gen; 30 FPS CPU-only with rendering off)",
+      "Reports lit 3D world with Metal ray-traced indirect lighting, sun shadow cascades, reflections, streaming mip textures, animated faces/hair, decoded audio, and 200–240 s (~2,280 frames) runs with zero GPU page faults"
+    ],
+    "blocking": [
+      "Private repository kept offline over DMCA concerns — zero public code, text backend logs, or independent second-Mac verification yet",
+      "Rendering and stability submetrics stay conservative under the PortWatch rubric until reproducible logs or multi-Mac testing exist",
+      "GPU-bound well below 30 FPS on M1 Max (no hardware RT on Apple7); several interiors still render too dark"
+    ]
+  },
+  {
+    "id": "leonida-native",
+    "name": "Leonida Native (LakshanSivakumar)",
+    "initials": "LN",
+    "accent": "#e11d48",
+    "repo": "Private / Unlisted · LakshanSivakumar/leonida-native-macos (Issue #3)",
+    "url": "https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/3",
+    "mirror_url": "",
+    "track": "native",
+    "dump": "Xbox Series",
+    "upstream": "Private successor to Native-Victory-macOS (Rosetta 2 + Metal)",
+    "verification": "Self-reported",
+    "repo_status": "Private / Unlisted",
+    "is_private": true,
+    "reviewed_date": "2026-11-29",
+    "stats_line": "Private / Unlisted · deb3d975 / 67a0d31d · M5 Pro 48 GB (Series S) · ~4 FPS walk / 10+ min",
+    "scoring": {
+      "playable": true,
+      "story": 0.0,
+      "rendering": 0.25,
+      "fps_avg": 4.0,
+      "stability": 0.1
+    },
+    "score": 55.5,
+    "milestone": "Playable (~4 FPS prologue + saves · 1 Mac self-reported · Native Metal)",
+    "summary": "Private Native Metal successor to Native-Victory-macOS by LakshanSivakumar (zero Wine, zero D3DMetal; Rosetta 2 x86-64 host translating GFX10 shaders directly to Metal, commits deb3d975 / 67a0d31d). Author reports walking the prison prologue in a window with keyboard, Xbox, DS4, and DualSense controllers at ~4 native FPS on an M5 Pro 48 GB (Series S, 10+ min crash-free), plus loading saved games past the prison (5.9 FPS at 720p, though 3D world drew white). Scored conservatively on the ~4 FPS rendered walk pending logs or multi-Mac verification.",
+    "submetrics": {
+      "progress": {
+        "label": "Prologue walk + saves load (1 Mac)",
+        "pct": 92
+      },
+      "rendering": {
+        "label": "Sun + BVH bounce · smears/white save",
+        "pct": 25
+      },
+      "performance": {
+        "label": "~4 FPS walk · 5.9 FPS save (M5 Pro)",
+        "pct": 13
+      },
+      "stability": {
+        "label": "10+ min windowed (1 Mac unverified)",
+        "pct": 10
+      }
+    },
+    "works": [
+      "Zero Wine or D3DMetal: Rosetta 2 host with direct GFX10-to-Metal translation (BAREMETAL_PAIRED_WAVES=1, BAREMETAL_CONSOLE_COMPUTE=1) running 10+ min crash-free in a window on M5 Pro 48 GB",
+      "Author reports walkable prison prologue at ~4 native FPS with keyboard, Xbox, DS4, and DualSense controllers, plus Load Game support past the prison (5.9 native FPS, 169 ms avg at 720p internal)",
+      "Outdoor sunlight reported close to expected and indoor bounced light working with BVH builder enabled (67a0d31d, BAREMETAL_BVH_BUILDER=1)"
+    ],
+    "blocking": [
+      "Private repository (leonida-native-macos) — single-Mac self-reported result without public code, logs, or independent verification; peak RAM not measured",
+      "Past-prison save drew a white 3D world with working HUD (stand-in light on); large flat polygons and smears appear while walking in prison",
+      "About 100 compute programs remain dropped, causing speckles, missing lighting steps, and grey untextured character skin"
+    ]
+  },
+  {
     "id": "via-mandy-macos",
     "name": "VIa (Mandy-MacOS)",
     "initials": "VA",
@@ -71,7 +181,7 @@
     "is_private": false,
     "use_github_avatar": false,
     "reviewed_date": "2026-11-28",
-    "stats_line": "★ 133 · draft #437 ~3.0 FPS lit world M5 Max · dev moving private (#578, repo live)",
+    "stats_line": "★ 146 · public repo alive (PRs #656/#657) · private dev moved to Leonida Native (55.5%)",
     "scoring": {
       "playable": false
     },
@@ -107,61 +217,63 @@
       "Interactive player controls in-world not yet verified (Playable = 50%); low-FPS input latch (#429/#431) not yet on main",
       "13 interior wall mesh shaders exceed Metal's 32 KiB output limit (#528); 16 divergent cross-lane lighting shaders refused (#527)",
       "24 GB texture copies still grow to ~7.5 GiB (#356); M5 Pro 24 GB black screen after setup menu (#569); #547/#577 open"
+    ],
+    "builds_on_this": [
+      {
+        "name": "Leonida Native (LakshanSivakumar)",
+        "type": "Private / Unlisted",
+        "milestone": "Playable",
+        "score": 55.5
+      }
     ]
   },
   {
-    "id": "arnaldocarpi-native-port",
-    "name": "Maré (arnaldocarpi)",
-    "initials": "MA",
-    "accent": "#d946ef",
-    "repo": "Private / Unlisted · author arnaldocarpi (Issue #1)",
-    "url": "https://www.reddit.com/r/macgaming/comments/1y7xwap/",
+    "id": "baremetal-native",
+    "name": "BareMetal (prex-xo)",
+    "initials": "BM",
+    "accent": "#9333ea",
+    "repo": "Private / Unlisted · commit 4970b597 (Issue #2)",
+    "url": "https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/2",
     "mirror_url": "",
-    "is_private": true,
     "track": "native",
     "dump": "Xbox Series",
-    "upstream": "Independent · Rosetta 2 host + GFX10-to-Metal (No Wine)",
+    "upstream": "Private Native Metal (Rosetta 2 + exp. ARM64 · No Wine)",
     "verification": "Self-reported",
-    "repo_status": "Private / Offline",
+    "repo_status": "Private / Unlisted",
+    "is_private": true,
     "reviewed_date": "2026-11-29",
-    "stats_line": "Private / Unlisted · M1 Max 24c GPU 64 GB (Series S) · 6.3–7.0 FPS MetalFX · 200–240 s runs",
+    "stats_line": "Private / Unlisted · 4970b597 · M5 Pro 24 GB (Series S) · 4–6 FPS loop (black picture)",
     "scoring": {
-      "playable": true,
-      "story": 0.0,
-      "rendering": 0.25,
-      "fps_avg": 6.5,
-      "stability": 0.05
+      "playable": false
     },
-    "score": 55.8,
-    "milestone": "Playable (~6.5 FPS · 1 Mac self-reported · Native Metal)",
-    "summary": "Independent private Native Metal port named Maré (zero Wine, zero CrossOver, zero D3DMetal) running the x86-64 Xbox Series binary under Rosetta 2 with a separate GFX10-to-Metal GPU process. Author reports prologue cell player control on a 64 GB M1 Max (24-core GPU, macOS 27.2.1, Series S profile) at 6.3–7.0 native FPS (134–160 ms, MetalFX temporal, no Frame Gen) over 200–240 s crash-free runs. Scoring uses conservative unverified weights pending public code, text logs, or multi-Mac reproduction.",
+    "score": 35.0,
+    "milestone": "World load (black screen · 4–6 FPS · 1 Mac private)",
+    "summary": "Private Native Metal runtime submitted via Issue #2 (commit 4970b597, zero Wine, zero D3DMetal). Author reports reaching the Xbox Series S world loop on a 24 GB M5 Pro (macOS 27.2.1) under Rosetta 2 at ~4–6 native FPS (167–250 ms, dipping to ~2 FPS), plus an experimental pure ARM64 path reaching the world. Held at 35.0% because rendering is still black in this test with no visible 3D output or public code yet.",
     "submetrics": {
       "progress": {
-        "label": "Prologue cell controls (1 Mac)",
-        "pct": 90
+        "label": "World loop reached · Rosetta + ARM64",
+        "pct": 70
       },
       "rendering": {
-        "label": "Lit world + RTGI (unverified)",
-        "pct": 25
+        "label": "Black screen (rendering WIP)",
+        "pct": 5
       },
       "performance": {
-        "label": "6.3–7.0 FPS (MetalFX · M1 Max)",
-        "pct": 22
+        "label": "4–6 FPS loop (dips ~2 · M5 Pro 24G)",
+        "pct": 16
       },
       "stability": {
-        "label": "200–240 s runs (unverified)",
-        "pct": 5
+        "label": "Fast scene loads (1 Mac unverified)",
+        "pct": 15
       }
     },
     "works": [
-      "Independent zero-Wine architecture: Rosetta 2 custom host process plus a separate GPU process translating GFX10 shaders directly to Metal",
-      "Author reports interactive prologue cell movement and camera controls on M1 Max 64 GB (24-core GPU, Series S) at 6.3–7.0 native FPS (134–160 ms, MetalFX temporal, no Frame Gen; 30 FPS CPU-only with rendering off)",
-      "Reports lit 3D world with Metal ray-traced indirect lighting, sun shadow cascades, reflections, streaming mip textures, animated faces/hair, decoded audio, and 200–240 s (~2,280 frames) runs with zero GPU page faults"
+      "Zero Wine or D3DMetal: Rosetta 2 execution on M5 Pro 24 GB (macOS 27.2.1, Series S) reaches the world loop at ~4–6 native FPS (167–250 ms) with low scene-load delay",
+      "Author reports an experimental pure ARM64 execution path without Rosetta 2 that also reaches the world"
     ],
     "blocking": [
-      "Private repository kept offline over DMCA concerns — zero public code, text backend logs, or independent second-Mac verification yet",
-      "Rendering and stability submetrics stay conservative under the PortWatch rubric until reproducible logs or multi-Mac testing exist",
-      "GPU-bound well below 30 FPS on M1 Max (no hardware RT on Apple7); several interiors still render too dark"
+      "Picture remained black in the tested build (rendering still WIP) with frame rate dipping to ~2 FPS — held below 40% until visible 3D world frames render",
+      "Private repository with no public code, logs, or independent second-Mac verification yet; no interactive controls confirmed"
     ]
   },
   {
@@ -281,17 +393,17 @@
     "repo_status": "GitHub Live",
     "is_private": false,
     "reviewed_date": "2026-11-29",
-    "stats_line": "★ 68 · main-mac (cfed0d1) · SDL2 controllers (PR #20) · M1 Pro 16G 2.0–2.2 FPS · 14 Macs",
+    "stats_line": "★ 86 · main-mac (42629d9) · 15 Macs · 15m boat drive 3–4 FPS (#23) · DualSense (#21)",
     "scoring": {
       "playable": true,
       "story": 0.05,
       "rendering": 0.65,
       "fps_avg": 3.5,
-      "stability": 0.35
+      "stability": 0.4
     },
-    "score": 63.7,
-    "milestone": "Playable · 2.0–4.3 FPS + saves/free roam (multi-Mac)",
-    "summary": "Public fork of VIctory-macOS (main-mac, cfed0d1) verified across 14 Macs from M1 Pro 16 GB to M5 Pro 24 GB. PR #20 added SDL2 controller support in Wine (Xbox wireless & DualShock 4), while PR #19 enabled VICTORY_VIEW_INLINE=all by default, tripling 16 GB M1 Pro prison runs to 2.0–2.2 FPS (15-min runs). TV/phone mono DSP audio (23c0957), opt-in ray-skip/alpha-light controls, deep shadows, fog, water reflections, and 69/69 Metal checks work; M4 Pro 48 GB hits 2.8–4.3 FPS (2.0 FPS boat drive, 4.4–5.0 FPS cutscenes; 6.1 FPS PR #8).",
+    "score": 64.2,
+    "milestone": "Playable · 2.0–4.3 FPS + 15m boat drive (15 Macs)",
+    "summary": "Public fork of VIctory-macOS (main-mac, 42629d9) verified across 15 Macs from M1 Pro 16 GB to M4 Max 128 GB. Completed a 900 s (15-min) crash-free boat drive on M4 Pro 48 GB at 3–4 FPS (#23), added DualSense + Xbox wireless controller support via SDL2 (#20/#21), and merged VICTORY_LANDER=2 multi-flight relay and ordered free-page runs (#22). M4 Pro hits 3.2–3.3 FPS prison and 5.1 FPS cutscenes (7.5 FPS Series S 720p); M4 Max 128 GB hits 3–4 FPS crash-free; M1 Pro 16 GB holds 2.0–2.2 FPS (6.1 FPS PR #8).",
     "submetrics": {
       "story": {
         "label": "Opening + boat drive / saves",
@@ -302,18 +414,18 @@
         "pct": 65
       },
       "performance": {
-        "label": "2.0–4.3 FPS (16G M1P 2.2 · PR #8 6.1)",
+        "label": "2.0–4.3 FPS (boat 3–4 · PR #8 6.1)",
         "pct": 12
       },
       "stability": {
-        "label": "M1–M5 15m+ runs · ~1/3 slow state",
-        "pct": 35
+        "label": "15 Macs · 15m boat drive (#23)",
+        "pct": 40
       }
     },
     "works": [
-      "Public main-mac repo (cfed0d1) verified across 14 Macs (M1 Pro 16 GB to M5 Pro 24 GB): player control, SDL2 Xbox/PlayStation controllers (PR #20), saved games and free roam work",
+      "Public main-mac repo (42629d9) verified across 15 Macs (M1 Pro 16 GB to M4 Max 128 GB): player control, Xbox/DS4/DualSense SDL2 controllers (#20/#21), saves and free roam work",
       "TV/phone mono DSP audio (23c0957), sunlit shadows, fog, light shafts, water wake/reflections & 69/69 Metal checks work (660/660 Wine tests PR #6)",
-      "M1 Pro 16 GB tripled to 2.0–2.2 FPS (15m runs, 720p); M1 Max 64 GB 2.8–2.9 FPS; M4 Pro 48 GB 2.8–4.3 FPS prison, 4.4–5.0 FPS cutscene, 2.0 FPS boat drive",
+      "M4 Pro 48 GB verified 15-min (900 s) crash-free boat drive at 3–4 FPS (#23), 3.2–3.3 FPS prison & 5.1 FPS cutscenes (7.5 FPS Series S 720p); M4 Max 128 GB 3–4 FPS; M1 Pro 16 GB 2.0–2.2 FPS",
       "M5 Pro 24 GB hit 6.1 FPS (163 ms, 21 min crash-free) in draft PR #8; opt-in RT reflection pass and BVH builder work on Mac"
     ],
     "blocking": [
@@ -337,23 +449,23 @@
     "repo_status": "GitHub Live",
     "is_private": false,
     "reviewed_date": "2026-11-29",
-    "stats_line": "★ 367 · #759 async compute + #723 copy order + #772 aspect · M2 Air 16G 1–2 FPS · M1 Max 32G 2.5–6 FPS",
+    "stats_line": "★ 382 · main (5d564a9) · pawn shop & river chase (#662) · 17m on 16G (#781) · Metal PRs #832–#835",
     "scoring": {
       "playable": true,
-      "story": 0.0,
+      "story": 0.05,
       "rendering": 0.55,
       "fps_avg": 3.5,
       "stability": 0.35
     },
-    "score": 61.5,
-    "milestone": "Playable (3.4–6 FPS · multi-Mac)",
-    "summary": "Main (8e1c08e) landed presentation aspect-ratio preservation (#772), ordered CPU title copies (#723), async compute (#759), default unified-memory copy release (#754), default unbuilt-BVH ray skip (#763), Wave64 loop fixes (#709), and HostCommands/HostMemory refactors (#766/#768). M2 Air 16 GB reaches ~1–2 FPS in Series S (#140), M1 Max 32 GB logs ~441 ms on main vs ~420 ms on Ahmet-Dedeler's macOS branch (#771), and M4 Pro 48 GB holds 3.4 FPS (#131). Ahmet-Dedeler also published D3DMetal 4.0b3 RT tier 1.1 (#765) and Wine+Rosetta TLS overhead (-23% frame time, #764) leads.",
+    "score": 62.4,
+    "milestone": "Playable (past prison · 2–6 FPS · multi-Mac)",
+    "summary": "Main (5d564a9) now plays past the prison prologue into the pawn shop robbery and river airboat chase on M1 Max 32 GB (#662, featured in official README), with M1 Pro 16 GB running 17 min flat-swap (#781), M5 Air 16 GB reaching the prologue (#782), and M5 Pro 64 GB averaging 3.6 FPS. Merged mono DSP audio (#784), threaded BCPack decode (#785), PresentX queueing (#776), barrier skip (#758), and prep-ahead (#787). Open PR stack #832–#835 (#221) implements a custom d3d12.dll directly over Metal via winemetal (bypassing D3DMetal).",
     "builds_on_this": [
       {
         "name": "Halfwave (halfwave50)",
         "type": "Public fork",
         "milestone": "Playable",
-        "score": 63.7
+        "score": 64.2
       },
       {
         "name": "64bitMango VIctory-macOS",
@@ -370,7 +482,7 @@
     ],
     "submetrics": {
       "progress": {
-        "label": "Prologue & outdoor HUD (M1–M5)",
+        "label": "Past prison: pawn shop & river chase",
         "pct": 95
       },
       "rendering": {
@@ -382,14 +494,14 @@
         "pct": 12
       },
       "stability": {
-        "label": "Multi-Mac M1–M5 · #754 RAM guard",
+        "label": "17m on 16 GB (#781) · M5 Air (#782)",
         "pct": 35
       }
     },
     "works": [
       "M4 Pro 48 GB measured 3.4 FPS (296 ms avg, GPU time halved 216 -> 109 ms) on main (#131); M1 Max 32 GB hit 6 FPS under 10 GB RAM with 8 GB GPU budget (#662)",
-      "M2 Air 16 GB reached Series S world at ~1–2 FPS (#140); M1 Pro 16 GB outdoor HUD (#632); M1 Max 32 GB 2.5–2.6 FPS on main (#662) & M1 Max 64 GB log (#676)",
-      "Merged #772 (aspect ratio), #723 (CPU copy order), #759 (async compute), #754 (pressure copy release), #763 (default ray skip), #709 (Wave64 loops) & #766/#768 backend refactor",
+      "M1 Max 32 GB progressed past prison into pawn shop robbery & river airboat chase (#662); M1 Pro 16 GB ran 17 min with flat swap (#781); M5 Air 16 GB (#782) & M2 Air 16 GB (#140) reach prologue",
+      "Merged #784 (mono DSP audio), #785 (threaded BCPack), #776 (PresentX queue), #758 (barrier skip), #787 (prep-ahead) & #780 (zerocopy preset); open #832–#835 PR stack targets D3D12 directly on Metal (#221)",
       "69/69 Metal shader checks pass; M5 Pro 24 GB & M3 Max 48 GB reached up to 6.1 FPS on cherry-picked #664 branch"
     ],
     "blocking": [

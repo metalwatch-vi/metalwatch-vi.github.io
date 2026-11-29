@@ -2947,5 +2947,215 @@
     "fr": "Maré (arnaldocarpi, Issue #1) passe à 55,8 % dans la Native Metal Race (Private / Unlisted, Auto-déclaré) après avoir rapporté le contrôle dans la cellule du prologue à 6,3–7,0 FPS natifs (MetalFX temporel, 134–160 ms, sessions de 200–240 s) sur un M1 Max 64 Go via un hôte Rosetta 2 et un processus GPU GFX10 vers Metal ; rendu et stabilité restent prudents en attendant des journaux ou une vérification multi-Mac. Halfwave (63,7 %) a fusionné le support manettes Xbox/PlayStation via SDL2 (PR #20, cfed0d1) et étendu sa matrice à 14 Macs. VIctory-macOS (61,5 %) a intégré l'ordonnancement des copies CPU (#723) et le ratio d'affichage (#772), tandis qu'Ahmet-Dedeler a partagé des mesures M5 Max sur D3DMetal 4.0b3 RT tier 1.1 (#765) et le coût TLS sous Wine+Rosetta (-23 % de temps d'image, #764). Une chaîne de référence PC a été nettoyée pour respecter strictement la politique du site.",
     "de": "Maré (arnaldocarpi, Issue #1) steigt in der Native Metal Race auf 55,8 % (Private / Unlisted, Selbstgemeldet), nachdem Steuerung in der Prolog-Zelle bei 6,3–7,0 nativen FPS (MetalFX temporal, 134–160 ms, 200–240-s-Läufe) auf einem 64 GB M1 Max über einen Rosetta-2-Host plus separaten GFX10-zu-Metal-GPU-Prozess gemeldet wurde; Rendering und Stabilität bleiben bis zu Logs oder Multi-Mac-Tests konservativ. Halfwave (63,7 %) mergte SDL2-Xbox-/PlayStation-Controller-Support (PR #20, cfed0d1) und erweiterte die Matrix auf 14 Macs. VIctory-macOS (61,5 %) mergte geordnete CPU-Kopien (#723) und Seitenverhältnis-Erhalt (#772), während Ahmet-Dedeler M5-Max-Messungen zu D3DMetal 4.0b3 RT Tier 1.1 (#765) und Wine+Rosetta-TLS (-23 % Frame-Zeit, #764) teilte. Zudem wurde ein PC-Referenztext streng richtlinienkonform bereinigt.",
     "pt": "Maré (arnaldocarpi, Issue #1) sobe para 55,8% na Native Metal Race (Private / Unlisted, Autorrelatado) após relatar controle na cela do prólogo a 6,3–7,0 FPS nativos (MetalFX temporal, 134–160 ms, rodadas de 200–240 s) em um M1 Max de 64 GB via hospedeiro Rosetta 2 + processo de GPU GFX10 para Metal; renderização e estabilidade seguem conservadoras aguardando logs ou reprodução multi-Mac. O Halfwave (63,7%) mesclou suporte a controles Xbox/PlayStation via SDL2 (PR #20, cfed0d1) e expandiu sua matriz para 14 Macs. O VIctory-macOS (61,5%) mesclou ordenação de cópias CPU (#723) e preservação de proporção (#772), enquanto Ahmet-Dedeler compartilhou medições em M5 Max de D3DMetal 4.0b3 RT tier 1.1 (#765) e sobrecarga TLS no Wine+Rosetta (-23% no tempo de quadro, #764). Uma string de referência PC também foi higienizada por conformidade estrita de política."
+  },
+  "3738b7c7cac3": {
+    "es": "Jugable (~4 FPS prólogo + guardados · 1 Mac autorreportado · Native Metal)",
+    "fr": "Jouable (~4 FPS prologue + sauvegardes · 1 Mac auto-déclaré · Native Metal)",
+    "de": "Spielbar (~4 FPS Prolog + Spielstände · 1 Mac selbstgemeldet · Native Metal)",
+    "pt": "Jogável (~4 FPS prólogo + saves · 1 Mac autorrelatado · Native Metal)"
+  },
+  "8ad1ca0ce08e": {
+    "es": "Sucesor privado en Native Metal de Native-Victory-macOS creado por LakshanSivakumar (cero Wine, cero D3DMetal; host x86-64 en Rosetta 2 traduciendo shaders GFX10 directo a Metal, commits deb3d975 / 67a0d31d). Su autor reporta caminar por el prólogo en ventana con teclado, Xbox, DS4 y DualSense a ~4 FPS nativos en M5 Pro 48 GB (Series S, 10+ min sin caídas), además de cargar partidas pasadas la prisión (5,9 FPS a 720p, pero con mundo 3D en blanco). Puntuado de forma conservadora sobre los ~4 FPS renderizados a falta de logs o verificación multi-Mac.",
+    "fr": "Successeur privé Native Metal de Native-Victory-macOS par LakshanSivakumar (zéro Wine, zéro D3DMetal ; hôte x86-64 sous Rosetta 2 traduisant les shaders GFX10 directement en Metal, commits deb3d975 / 67a0d31d). L'auteur signale la marche dans le prologue en fenêtre avec clavier, Xbox, DS4 et DualSense à ~4 FPS natifs sur M5 Pro 48 Go (Series S, 10+ min sans crash), plus le chargement de sauvegardes après la prison (5,9 FPS en 720p, mais monde 3D blanc). Score prudent basé sur les ~4 FPS rendus en attendant journaux ou vérification multi-Mac.",
+    "de": "Privater Native-Metal-Nachfolger von Native-Victory-macOS von LakshanSivakumar (kein Wine, kein D3DMetal; Rosetta-2-x86-64-Host mit direkter GFX10-zu-Metal-Shader-Übersetzung, Commits deb3d975 / 67a0d31d). Der Autor meldet begehbaren Gefängnis-Prolog im Fenster mit Tastatur, Xbox-, DS4- und DualSense-Controllern bei ~4 nativen FPS auf einem M5 Pro 48 GB (Series S, 10+ Min. absturzfrei) sowie ladbare Spielstände nach dem Gefängnis (5,9 FPS in 720p, jedoch weiße 3D-Welt). Konservativ anhand der ~4 gerenderten FPS bewertet bis Logs oder Multi-Mac-Tests vorliegen.",
+    "pt": "Sucessor privado em Native Metal do Native-Victory-macOS por LakshanSivakumar (zero Wine, zero D3DMetal; hospedeiro x86-64 no Rosetta 2 traduzindo shaders GFX10 direto para Metal, commits deb3d975 / 67a0d31d). O autor relata caminhar no prólogo em janela com teclado, Xbox, DS4 e DualSense a ~4 FPS nativos em um M5 Pro 48 GB (Series S, 10+ min sem quedas), além de carregar saves após a prisão (5,9 FPS em 720p, porém com mundo 3D branco). Pontuado de forma conservadora nos ~4 FPS renderizados aguardando logs ou verificação multi-Mac."
+  },
+  "41af4f87e872": {
+    "es": "Prólogo jugable + carga de saves (1 Mac)",
+    "fr": "Prologue jouable + sauvegardes (1 Mac)",
+    "de": "Prolog spielbar + Saves laden (1 Mac)",
+    "pt": "Prólogo jogável + carga de saves (1 Mac)"
+  },
+  "6ae4fcbe91df": {
+    "es": "Sol + rebote BVH · polígonos/save blanco",
+    "fr": "Soleil + rebond BVH · artefacts/save blanc",
+    "de": "Sonne + BVH-Licht · Artefakte/weißer Save",
+    "pt": "Sol + rebote BVH · artefatos/save branco"
+  },
+  "dd7b1052ac76": {
+    "es": "~4 FPS paseo · 5,9 FPS save (M5 Pro)",
+    "fr": "~4 FPS marche · 5,9 FPS save (M5 Pro)",
+    "de": "~4 FPS Gehen · 5,9 FPS Save (M5 Pro)",
+    "pt": "~4 FPS caminhada · 5,9 FPS save (M5 Pro)"
+  },
+  "c48d7faf573d": {
+    "es": "10+ min en ventana (1 Mac sin verificar)",
+    "fr": "10+ min fenêtré (1 Mac non vérifié)",
+    "de": "10+ Min. im Fenster (1 Mac unverifiziert)",
+    "pt": "10+ min em janela (1 Mac não verificado)"
+  },
+  "5ce7af6e0d6f": {
+    "es": "Cero Wine ni D3DMetal: host Rosetta 2 con traducción directa GFX10 a Metal (BAREMETAL_PAIRED_WAVES=1, BAREMETAL_CONSOLE_COMPUTE=1) en sesiones de 10+ min sin caídas en ventana sobre M5 Pro 48 GB",
+    "fr": "Zéro Wine ni D3DMetal : hôte Rosetta 2 avec traduction directe GFX10 vers Metal (BAREMETAL_PAIRED_WAVES=1, BAREMETAL_CONSOLE_COMPUTE=1) tenant 10+ min sans crash en fenêtre sur M5 Pro 48 Go",
+    "de": "Kein Wine oder D3DMetal: Rosetta-2-Host mit direkter GFX10-zu-Metal-Übersetzung (BAREMETAL_PAIRED_WAVES=1, BAREMETAL_CONSOLE_COMPUTE=1) läuft 10+ Min. absturzfrei im Fenster auf M5 Pro 48 GB",
+    "pt": "Zero Wine ou D3DMetal: hospedeiro Rosetta 2 com tradução direta GFX10 para Metal (BAREMETAL_PAIRED_WAVES=1, BAREMETAL_CONSOLE_COMPUTE=1) rodando 10+ min sem quedas em janela no M5 Pro 48 GB"
+  },
+  "bf462065e9ec": {
+    "es": "El autor reporta prólogo recorrible a ~4 FPS nativos con teclado, Xbox, DS4 y DualSense, más carga de partidas pasadas la prisión (5,9 FPS nativos, 169 ms de media a 720p internos)",
+    "fr": "L'auteur signale le prologue jouable à ~4 FPS natifs avec clavier, Xbox, DS4 et DualSense, plus le chargement de sauvegardes après la prison (5,9 FPS natifs, 169 ms moy. en 720p interne)",
+    "de": "Autor meldet begehbaren Prolog bei ~4 nativen FPS mit Tastatur, Xbox, DS4 und DualSense sowie Laden von Spielständen nach dem Gefängnis (5,9 native FPS, 169 ms Schnitt bei 720p intern)",
+    "pt": "Autor relata prólogo jogável a ~4 FPS nativos com teclado, Xbox, DS4 e DualSense, além de suporte a Load Game após a prisão (5,9 FPS nativos, média de 169 ms em 720p interno)"
+  },
+  "417b24af537a": {
+    "es": "Luz solar exterior reportada cerca de lo esperado e iluminación indirecta interior operativa con el constructor BVH activado (67a0d31d, BAREMETAL_BVH_BUILDER=1)",
+    "fr": "Lumière solaire extérieure proche du rendu attendu et éclairage indirect intérieur fonctionnel avec le constructeur BVH activé (67a0d31d, BAREMETAL_BVH_BUILDER=1)",
+    "de": "Sonnenlicht im Freien nahe am Zielbild und indirekte Innenbeleuchtung mit aktiviertem BVH-Builder gemeldet (67a0d31d, BAREMETAL_BVH_BUILDER=1)",
+    "pt": "Luz solar externa relatada próxima do esperado e luz rebatida interna funcionando com o construtor BVH ativado (67a0d31d, BAREMETAL_BVH_BUILDER=1)"
+  },
+  "b6ac4c3c5758": {
+    "es": "Repositorio privado (leonida-native-macos): resultado autorreportado en un solo Mac sin código público, logs ni verificación independiente; pico de RAM no medido",
+    "fr": "Dépôt privé (leonida-native-macos) : résultat auto-déclaré sur un seul Mac sans code public, journaux ni vérification indépendante ; pic RAM non mesuré",
+    "de": "Privates Repository (leonida-native-macos): selbstgemeldetes Einzel-Mac-Ergebnis ohne öffentlichen Code, Logs oder unabhängige Prüfung; Spitzen-RAM nicht gemessen",
+    "pt": "Repositório privado (leonida-native-macos): resultado autorrelatado em um único Mac sem código público, logs ou verificação independente; pico de RAM não medido"
+  },
+  "0291042ba479": {
+    "es": "La partida pasada la prisión dibujó el mundo 3D en blanco con HUD funcional (luz sustituta activa); aparecen grandes polígonos planos y barridos al caminar en prisión",
+    "fr": "La sauvegarde après la prison affiche un monde 3D blanc avec le HUD fonctionnel (lumière temporaire active) ; de grands polygones plats et traînées apparaissent en marchant",
+    "de": "Der Spielstand nach dem Gefängnis zeichnete eine weiße 3D-Welt mit funktionierendem HUD (Ersatzlicht aktiv); große flache Polygone und Schlieren beim Gehen im Gefängnis",
+    "pt": "O save após a prisão desenhou o mundo 3D em branco com HUD funcionando (luz substituta ativa); grandes polígonos planos e borrões aparecem ao caminhar na prisão"
+  },
+  "75b175374348": {
+    "es": "Alrededor de 100 programas de cómputo siguen descartados, provocando motas, pasos de iluminación ausentes y piel gris sin textura en personajes",
+    "fr": "Environ 100 programmes compute restent ignorés, causant du grain, des étapes d'éclairage manquantes et des peaux grises sans texture",
+    "de": "Rund 100 Compute-Programme werden noch verworfen, was Bildrauschen, fehlende Lichtschritte und graue untexturierte Charakterhaut verursacht",
+    "pt": "Cerca de 100 programas de computação ainda são descartados, causando granulação, passos de iluminação ausentes e pele cinza sem textura nos personagens"
+  },
+  "e6199d2f0ce3": {
+    "es": "Carga de mundo (pantalla negra · 4–6 FPS · 1 Mac privado)",
+    "fr": "Chargement monde (écran noir · 4–6 FPS · 1 Mac privé)",
+    "de": "Welt geladen (schwarzes Bild · 4–6 FPS · 1 Mac privat)",
+    "pt": "Carga do mundo (tela preta · 4–6 FPS · 1 Mac privado)"
+  },
+  "e2eb17a24c10": {
+    "es": "Runtime privado en Native Metal enviado vía Issue #2 (commit 4970b597, cero Wine, cero D3DMetal). Su autor reporta alcanzar el bucle de mundo en Xbox Series S en un M5 Pro de 24 GB (macOS 27.2.1) bajo Rosetta 2 a ~4–6 FPS nativos (167–250 ms, con caídas a ~2 FPS), más una ruta experimental ARM64 pura que también llega al mundo. Mantenido en 35,0% porque la imagen sigue en negro en esta prueba sin salida 3D visible ni código público todavía.",
+    "fr": "Runtime privé Native Metal soumis via l'Issue #2 (commit 4970b597, zéro Wine, zéro D3DMetal). L'auteur signale atteindre la boucle du monde Xbox Series S sur un M5 Pro 24 Go (macOS 27.2.1) sous Rosetta 2 à ~4–6 FPS natifs (167–250 ms, chutant à ~2 FPS), plus une voie ARM64 pure expérimentale atteignant aussi le monde. Maintenu à 35,0 % car l'image reste noire dans ce test, sans rendu 3D visible ni code public pour l'instant.",
+    "de": "Private Native-Metal-Laufzeitumgebung, gemeldet über Issue #2 (Commit 4970b597, kein Wine, kein D3DMetal). Der Autor meldet das Erreichen der Xbox-Series-S-Weltschleife auf einem 24 GB M5 Pro (macOS 27.2.1) unter Rosetta 2 bei ~4–6 nativen FPS (167–250 ms, Einbrüche auf ~2 FPS) sowie einen experimentellen reinen ARM64-Pfad bis in die Welt. Bei 35,0 % gehalten, da das Bild in diesem Test noch schwarz bleibt und weder sichtbare 3D-Ausgabe noch öffentlicher Code vorliegen.",
+    "pt": "Runtime privado em Native Metal enviado via Issue #2 (commit 4970b597, zero Wine, zero D3DMetal). O autor relata atingir o loop do mundo Xbox Series S em um M5 Pro de 24 GB (macOS 27.2.1) sob Rosetta 2 a ~4–6 FPS nativos (167–250 ms, caindo para ~2 FPS), além de um caminho experimental ARM64 puro que também chega ao mundo. Mantido em 35,0% porque a imagem ainda estava preta neste teste, sem saída 3D visível nem código público ainda."
+  },
+  "41f7ac20c773": {
+    "es": "Bucle de mundo alcanzado · Rosetta + ARM64",
+    "fr": "Boucle du monde atteinte · Rosetta + ARM64",
+    "de": "Weltschleife erreicht · Rosetta + ARM64",
+    "pt": "Loop do mundo atingido · Rosetta + ARM64"
+  },
+  "afde8d96a85c": {
+    "es": "Pantalla negra (renderizado en curso)",
+    "fr": "Écran noir (rendu en cours)",
+    "de": "Schwarzes Bild (Rendering in Arbeit)",
+    "pt": "Tela preta (renderização em andamento)"
+  },
+  "70e7ef4e1df7": {
+    "es": "4–6 FPS bucle (caídas ~2 · M5 Pro 24G)",
+    "fr": "4–6 FPS boucle (chutes ~2 · M5 Pro 24G)",
+    "de": "4–6 FPS Loop (Einbrüche ~2 · M5 Pro 24G)",
+    "pt": "4–6 FPS loop (quedas ~2 · M5 Pro 24G)"
+  },
+  "46cc817fb2a0": {
+    "es": "Carga rápida de escenas (1 Mac sin verificar)",
+    "fr": "Chargement rapide des scènes (1 Mac non vérifié)",
+    "de": "Schnelle Szenenladezeit (1 Mac unverifiziert)",
+    "pt": "Carga rápida de cenas (1 Mac não verificado)"
+  },
+  "7a1ba86f4816": {
+    "es": "Cero Wine ni D3DMetal: ejecución Rosetta 2 en M5 Pro 24 GB (macOS 27.2.1, Series S) alcanza el bucle de mundo a ~4–6 FPS nativos (167–250 ms) con poca demora al cargar escenas",
+    "fr": "Zéro Wine ni D3DMetal : l'exécution Rosetta 2 sur M5 Pro 24 Go (macOS 27.2.1, Series S) atteint la boucle du monde à ~4–6 FPS natifs (167–250 ms) avec peu de délai de chargement",
+    "de": "Kein Wine oder D3DMetal: Rosetta-2-Ausführung auf M5 Pro 24 GB (macOS 27.2.1, Series S) erreicht die Weltschleife bei ~4–6 nativen FPS (167–250 ms) mit geringer Ladeverzögerung",
+    "pt": "Zero Wine ou D3DMetal: execução Rosetta 2 no M5 Pro 24 GB (macOS 27.2.1, Series S) alcança o loop do mundo a ~4–6 FPS nativos (167–250 ms) com pouco atraso ao carregar cenas"
+  },
+  "cc680cef543c": {
+    "es": "El autor reporta una ruta experimental ARM64 pura sin Rosetta 2 que también alcanza el mundo",
+    "fr": "L'auteur signale une voie expérimentale ARM64 pure sans Rosetta 2 qui atteint également le monde",
+    "de": "Der Autor meldet einen experimentellen reinen ARM64-Pfad ohne Rosetta 2, der ebenfalls die Welt erreicht",
+    "pt": "O autor relata um caminho experimental ARM64 puro sem Rosetta 2 que também alcança o mundo"
+  },
+  "7c08c3f43a00": {
+    "es": "La imagen permaneció en negro en la compilación probada (renderizado en progreso) con caídas a ~2 FPS: contenido por debajo del 40% hasta renderizar frames 3D visibles",
+    "fr": "L'image reste noire dans la build testée (rendu en cours) avec des chutes à ~2 FPS : maintenu sous 40 % tant que des images 3D visibles ne s'affichent pas",
+    "de": "Das Bild blieb im getesteten Build schwarz (Rendering noch in Arbeit) bei Einbrüchen auf ~2 FPS: unter 40 % gehalten, bis sichtbare 3D-Weltframes erscheinen",
+    "pt": "A imagem permaneceu preta na compilação testada (renderização em andamento) com quedas para ~2 FPS: mantido abaixo de 40% até renderizar quadros 3D visíveis"
+  },
+  "9a8281e7f906": {
+    "es": "Repositorio privado sin código público, logs ni verificación independiente en un segundo Mac todavía; sin controles interactivos confirmados",
+    "fr": "Dépôt privé sans code public, journaux ni vérification indépendante sur un second Mac ; aucun contrôle interactif confirmé",
+    "de": "Privates Repository ohne öffentlichen Code, Logs oder unabhängige Prüfung auf einem zweiten Mac; keine interaktive Steuerung bestätigt",
+    "pt": "Repositório privado sem código público, logs ou verificação independente em um segundo Mac ainda; sem controles interativos confirmados"
+  },
+  "3d734c971c20": {
+    "es": "Jugable · 2,0–4,3 FPS + 15 min lancha (15 Macs)",
+    "fr": "Jouable · 2,0–4,3 FPS + 15 min bateau (15 Macs)",
+    "de": "Spielbar · 2,0–4,3 FPS + 15 Min. Boot (15 Macs)",
+    "pt": "Jogável · 2,0–4,3 FPS + 15 min barco (15 Macs)"
+  },
+  "1fa4049d2544": {
+    "es": "Fork público de VIctory-macOS (main-mac, 42629d9) verificado en 15 Macs desde M1 Pro 16 GB hasta M4 Max 128 GB. Completó 900 s (15 min) seguidos conduciendo la lancha en M4 Pro 48 GB a 3–4 FPS sin caídas (#23), sumó soporte de mandos DualSense y Xbox inalámbrico vía SDL2 (#20/#21) y fusionó el relay multivuelo VICTORY_LANDER=2 y páginas libres ordenadas (#22). M4 Pro alcanza 3,2–3,3 FPS en prisión y 5,1 FPS en cinemáticas (7,5 FPS Series S 720p); M4 Max 128 GB logra 3–4 FPS sin fallos; M1 Pro 16 GB mantiene 2,0–2,2 FPS (6,1 FPS PR #8).",
+    "fr": "Fork public de VIctory-macOS (main-mac, 42629d9) vérifié sur 15 Macs, du M1 Pro 16 Go au M4 Max 128 Go. A bouclé 900 s (15 min) de conduite de bateau sans crash sur M4 Pro 48 Go à 3–4 FPS (#23), ajouté les manettes DualSense et Xbox sans fil via SDL2 (#20/#21), et fusionné le relais multi-vol VICTORY_LANDER=2 et les plages de pages libres (#22). Le M4 Pro atteint 3,2–3,3 FPS en prison et 5,1 FPS en cinématique (7,5 FPS Series S 720p) ; le M4 Max 128 Go tient 3–4 FPS sans crash ; le M1 Pro 16 Go garde 2,0–2,2 FPS (6,1 FPS PR #8).",
+    "de": "Öffentlicher Fork von VIctory-macOS (main-mac, 42629d9), verifiziert auf 15 Macs vom M1 Pro 16 GB bis M4 Max 128 GB. Absolvierte eine 900-s- (15-Min.-) Bootsfahrt ohne Absturz auf einem M4 Pro 48 GB bei 3–4 FPS (#23), ergänzte DualSense- und Xbox-Wireless-Controller via SDL2 (#20/#21) und mergte das Multi-Flight-Relay VICTORY_LANDER=2 sowie geordnete freie Seitenläufe (#22). M4 Pro erreicht 3,2–3,3 FPS im Gefängnis und 5,1 FPS in Zwischensequenzen (7,5 FPS Series S 720p); M4 Max 128 GB läuft absturzfrei mit 3–4 FPS; M1 Pro 16 GB hält 2,0–2,2 FPS (6,1 FPS PR #8).",
+    "pt": "Fork público do VIctory-macOS (main-mac, 42629d9) verificado em 15 Macs, do M1 Pro 16 GB ao M4 Max 128 GB. Completou 900 s (15 min) seguidos pilotando o barco no M4 Pro 48 GB a 3–4 FPS sem quedas (#23), adicionou suporte a controles DualSense e Xbox sem fio via SDL2 (#20/#21) e mesclou o relay multi-flight VICTORY_LANDER=2 e listas ordenadas de páginas livres (#22). O M4 Pro atinge 3,2–3,3 FPS na prisão e 5,1 FPS em cutscenes (7,5 FPS Series S 720p); o M4 Max 128 GB roda a 3–4 FPS sem quedas; o M1 Pro 16 GB mantém 2,0–2,2 FPS (6,1 FPS PR #8)."
+  },
+  "11365c8c646a": {
+    "es": "2,0–4,3 FPS (lancha 3–4 · PR #8 6,1)",
+    "fr": "2,0–4,3 FPS (bateau 3–4 · PR #8 6,1)",
+    "de": "2,0–4,3 FPS (Boot 3–4 · PR #8 6,1)",
+    "pt": "2,0–4,3 FPS (barco 3–4 · PR #8 6,1)"
+  },
+  "83c5951f55a2": {
+    "es": "15 Macs · 15 min lancha (#23)",
+    "fr": "15 Macs · 15 min bateau (#23)",
+    "de": "15 Macs · 15 Min. Boot (#23)",
+    "pt": "15 Macs · 15 min barco (#23)"
+  },
+  "dea677c09fcf": {
+    "es": "Repo público main-mac (42629d9) verificado en 15 Macs (M1 Pro 16 GB a M4 Max 128 GB): funcionan control del jugador, mandos Xbox/DS4/DualSense vía SDL2 (#20/#21), guardados y exploración libre",
+    "fr": "Dépôt public main-mac (42629d9) vérifié sur 15 Macs (M1 Pro 16 Go à M4 Max 128 Go) : contrôle joueur, manettes Xbox/DS4/DualSense via SDL2 (#20/#21), sauvegardes et exploration libre",
+    "de": "Öffentliches main-mac-Repo (42629d9) auf 15 Macs (M1 Pro 16 GB bis M4 Max 128 GB) verifiziert: Spielersteuerung, Xbox-/DS4-/DualSense-Controller via SDL2 (#20/#21), Spielstände und freies Erkunden",
+    "pt": "Repo público main-mac (42629d9) verificado em 15 Macs (M1 Pro 16 GB a M4 Max 128 GB): controle do jogador, controles Xbox/DS4/DualSense via SDL2 (#20/#21), saves e exploração livre funcionam"
+  },
+  "8a960ed0cede": {
+    "es": "M4 Pro 48 GB verificado en 15 min (900 s) de lancha sin cuelgues a 3–4 FPS (#23), 3,2–3,3 FPS en prisión y 5,1 FPS en cinemáticas (7,5 FPS Series S 720p); M4 Max 128 GB 3–4 FPS; M1 Pro 16 GB 2,0–2,2 FPS",
+    "fr": "M4 Pro 48 Go vérifié 15 min (900 s) de bateau sans crash à 3–4 FPS (#23), 3,2–3,3 FPS prison et 5,1 FPS cinématiques (7,5 FPS Series S 720p) ; M4 Max 128 Go 3–4 FPS ; M1 Pro 16 Go 2,0–2,2 FPS",
+    "de": "M4 Pro 48 GB verifiziert 15 Min. (900 s) absturzfreie Bootsfahrt bei 3–4 FPS (#23), 3,2–3,3 FPS Gefängnis & 5,1 FPS Zwischensequenzen (7,5 FPS Series S 720p); M4 Max 128 GB 3–4 FPS; M1 Pro 16 GB 2,0–2,2 FPS",
+    "pt": "M4 Pro 48 GB verificado em 15 min (900 s) de barco sem quedas a 3–4 FPS (#23), 3,2–3,3 FPS na prisão e 5,1 FPS em cutscenes (7,5 FPS Series S 720p); M4 Max 128 GB 3–4 FPS; M1 Pro 16 GB 2,0–2,2 FPS"
+  },
+  "f34f373bad85": {
+    "es": "Jugable (tras prisión · 2–6 FPS · multi-Mac)",
+    "fr": "Jouable (après prison · 2–6 FPS · multi-Mac)",
+    "de": "Spielbar (nach Gefängnis · 2–6 FPS · Multi-Mac)",
+    "pt": "Jogável (após prisão · 2–6 FPS · multi-Mac)"
+  },
+  "fe9915f679e8": {
+    "es": "Main (5d564a9) ya avanza más allá de la prisión hacia el robo en la casa de empeños y la persecución en lancha en M1 Max 32 GB (#662, destacado en el README oficial), con M1 Pro 16 GB logrando 17 min sin swap creciente (#781), M5 Air 16 GB en el prólogo (#782) y M5 Pro 64 GB en 3,6 FPS. Fusionó audio DSP mono (#784), BCPack multihilo (#785), cola PresentX (#776), salto de barreras (#758) y prep-ahead (#787). La pila de PRs abiertos #832–#835 (#221) implementa un d3d12.dll propio directo sobre Metal vía winemetal (sin D3DMetal).",
+    "fr": "Main (5d564a9) progresse désormais au-delà de la prison jusqu'au braquage du prêteur sur gages et la poursuite en hydroglisseur sur M1 Max 32 Go (#662, dans le README officiel), avec 17 min stables sans hausse de swap sur M1 Pro 16 Go (#781), le prologue sur M5 Air 16 Go (#782) et 3,6 FPS sur M5 Pro 64 Go. A fusionné l'audio DSP mono (#784), BCPack multithread (#785), la file PresentX (#776), barrier-skip (#758) et prep-ahead (#787). La pile de PR ouvertes #832–#835 (#221) implémente son propre d3d12.dll directement sur Metal via winemetal (sans D3DMetal).",
+    "de": "Main (5d564a9) läuft nun über den Gefängnis-Prolog hinaus bis zum Pfandhaus-Überfall und der Sumpfboot-Verfolgung auf M1 Max 32 GB (#662, im offiziellen README), mit 17 Min. konstantem Swap auf M1 Pro 16 GB (#781), Prolog auf M5 Air 16 GB (#782) und 3,6 FPS auf M5 Pro 64 GB. Gemergt wurden Mono-DSP-Audio (#784), Multithread-BCPack (#785), PresentX-Queue (#776), Barrier-Skip (#758) und Prep-Ahead (#787). Der offene PR-Stack #832–#835 (#221) implementiert eine eigene d3d12.dll direkt auf Metal via winemetal (ohne D3DMetal).",
+    "pt": "Main (5d564a9) agora avança além da prisão até o assalto à casa de penhores e a perseguição de aerobarco no M1 Max 32 GB (#662, destaque no README oficial), com o M1 Pro 16 GB rodando 17 min com swap estável (#781), M5 Air 16 GB chegando ao prólogo (#782) e M5 Pro 64 GB em média de 3,6 FPS. Mesclou áudio DSP mono (#784), BCPack multithread (#785), fila PresentX (#776), salto de barreiras (#758) e prep-ahead (#787). A pilha de PRs abertos #832–#835 (#221) implementa uma d3d12.dll própria direto sobre Metal via winemetal (contornando o D3DMetal)."
+  },
+  "892c1833b384": {
+    "es": "Tras prisión: empeños y persecución fluvial",
+    "fr": "Après prison : prêteur et poursuite rivière",
+    "de": "Nach Gefängnis: Pfandhaus & Flussjagd",
+    "pt": "Após prisão: penhores e perseguição no rio"
+  },
+  "1dca8dae766f": {
+    "es": "17 min en 16 GB (#781) · M5 Air (#782)",
+    "fr": "17 min sur 16 Go (#781) · M5 Air (#782)",
+    "de": "17 Min. auf 16 GB (#781) · M5 Air (#782)",
+    "pt": "17 min em 16 GB (#781) · M5 Air (#782)"
+  },
+  "afea450021c0": {
+    "es": "M1 Max 32 GB avanzó tras prisión al robo de la casa de empeños y persecución en lancha (#662); M1 Pro 16 GB aguantó 17 min con swap plano (#781); M5 Air 16 GB (#782) y M2 Air 16 GB (#140) alcanzan el prólogo",
+    "fr": "M1 Max 32 Go a dépassé la prison vers le braquage du prêteur et la poursuite en hydroglisseur (#662) ; M1 Pro 16 Go a tenu 17 min à swap constant (#781) ; M5 Air 16 Go (#782) et M2 Air 16 Go (#140) atteignent le prologue",
+    "de": "M1 Max 32 GB spielte über das Gefängnis hinaus bis zum Pfandhaus-Überfall & der Flussjagd (#662); M1 Pro 16 GB lief 17 Min. mit flachem Swap (#781); M5 Air 16 GB (#782) & M2 Air 16 GB (#140) erreichen den Prolog",
+    "pt": "M1 Max 32 GB avançou além da prisão para o assalto à casa de penhores e perseguição de aerobarco (#662); M1 Pro 16 GB rodou 17 min com swap estável (#781); M5 Air 16 GB (#782) e M2 Air 16 GB (#140) chegam ao prólogo"
+  },
+  "e832b51e0772": {
+    "es": "Fusionados #784 (audio DSP mono), #785 (BCPack multihilo), #776 (cola PresentX), #758 (salto de barreras), #787 (prep-ahead) y #780 (preset zerocopy); pila abierta #832–#835 apunta D3D12 directo a Metal (#221)",
+    "fr": "Fusionnés : #784 (audio DSP mono), #785 (BCPack multithread), #776 (file PresentX), #758 (barrier skip), #787 (prep-ahead) et #780 (preset zerocopy) ; les PR ouvertes #832–#835 ciblent D3D12 directement sur Metal (#221)",
+    "de": "Gemergt: #784 (Mono-DSP-Audio), #785 (Multithread-BCPack), #776 (PresentX-Queue), #758 (Barrier-Skip), #787 (Prep-Ahead) & #780 (Zerocopy-Preset); offener PR-Stack #832–#835 zielt auf D3D12 direkt auf Metal (#221)",
+    "pt": "Mesclados #784 (áudio DSP mono), #785 (BCPack multithread), #776 (fila PresentX), #758 (salto de barreiras), #787 (prep-ahead) e #780 (preset zerocopy); pilha aberta #832–#835 mira D3D12 direto no Metal (#221)"
+  },
+  "8460f2f1011d": {
+    "es": "Dos runtimes privados Native Metal entran vía Issues de GitHub: Leonida Native de LakshanSivakumar debuta con 55,5% (Issue #3, M5 Pro 48 GB, prólogo jugable a ~4 FPS nativos + sesiones de 10+ min con Xbox/DS4/DualSense, save post-prisión en blanco a 5,9 FPS) y BareMetal de prex-xo entra con 35,0% (Issue #2, M5 Pro 24 GB, bucle de mundo a 4–6 FPS bajo Rosetta 2 + ruta ARM64 pura experimental, imagen aún en negro). En Fast Track, Halfwave sube al 64,2% (15 Macs incluyendo M4 Max 128 GB con DualSense #21 y 15 min de lancha sin caídas a 3–4 FPS en M4 Pro #23) y VIctory-macOS sube al 62,4% (casa de empeños y persecución fluvial tras prisión en M1 Max 32 GB #662, 17 min estables en M1 Pro 16 GB #781 y PRs abiertos #832–#835 hacia D3D12 directo en Metal sin D3DMetal).",
+    "fr": "Deux runtimes privés Native Metal rejoignent le tracker via GitHub : Leonida Native de LakshanSivakumar entre à 55,5 % (Issue #3, M5 Pro 48 Go, prologue jouable à ~4 FPS natifs + sessions de 10+ min avec Xbox/DS4/DualSense, sauvegarde après prison en blanc à 5,9 FPS) et BareMetal de prex-xo entre à 35,0 % (Issue #2, M5 Pro 24 Go, boucle du monde à 4–6 FPS sous Rosetta 2 + voie ARM64 pure expérimentale, image encore noire). En Fast Track, Halfwave monte à 64,2 % (15 Macs dont M4 Max 128 Go DualSense #21 et 15 min de bateau sans crash à 3–4 FPS sur M4 Pro #23) et VIctory-macOS passe à 62,4 % (prêteur sur gages et poursuite fluviale après prison sur M1 Max 32 Go #662, 17 min stables sur M1 Pro 16 Go #781, et PR ouvertes #832–#835 ciblant D3D12 directement sur Metal sans D3DMetal).",
+    "de": "Zwei private Native-Metal-Laufzeiten treten über GitHub-Issues bei: LakshanSivakumars Leonida Native startet bei 55,5 % (Issue #3, M5 Pro 48 GB, begehbarer Prolog bei ~4 nativen FPS + 10+ Min. mit Xbox/DS4/DualSense, weißer Save nach Gefängnis bei 5,9 FPS) und prex-xos BareMetal bei 35,0 % (Issue #2, M5 Pro 24 GB, 4–6 FPS Weltschleife unter Rosetta 2 + experimenteller reiner ARM64-Pfad, Bild noch schwarz). Im Fast Track steigt Halfwave auf 64,2 % (15 Macs inkl. M4 Max 128 GB DualSense #21 und 15 Min. absturzfreie Bootsfahrt bei 3–4 FPS auf M4 Pro #23) und VIctory-macOS auf 62,4 % (Pfandhaus-Überfall & Flussjagd nach dem Gefängnis auf M1 Max 32 GB #662, 17 Min. stabil auf M1 Pro 16 GB #781 sowie offene PRs #832–#835 für D3D12 direkt auf Metal ohne D3DMetal).",
+    "pt": "Dois runtimes privados Native Metal entram via Issues no GitHub: o Leonida Native de LakshanSivakumar estreia com 55,5% (Issue #3, M5 Pro 48 GB, prólogo jogável a ~4 FPS nativos + rodadas de 10+ min com Xbox/DS4/DualSense, save pós-prisão em branco a 5,9 FPS) e o BareMetal de prex-xo entra com 35,0% (Issue #2, M5 Pro 24 GB, loop do mundo a 4–6 FPS sob Rosetta 2 + caminho ARM64 puro experimental, imagem ainda preta). No Fast Track, o Halfwave sobe para 64,2% (15 Macs incluindo M4 Max 128 GB com DualSense #21 e 15 min de barco sem quedas a 3–4 FPS no M4 Pro #23) e o VIctory-macOS sobe para 62,4% (assalto à casa de penhores e perseguição no rio após a prisão no M1 Max 32 GB #662, 17 min estáveis no M1 Pro 16 GB #781 e PRs abertos #832–#835 levando D3D12 direto ao Metal sem D3DMetal)."
   }
 }
