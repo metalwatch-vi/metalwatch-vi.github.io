@@ -1,5 +1,12 @@
 [
   {
+    "date": "29 Nov 08:05",
+    "timestamp": "2026-11-29T08:05:00Z",
+    "tag": "Fast Track",
+    "title": "MacBox jumps to 40.0% on Halfwave engine, Halfwave hits 63.7% (M1 Pro 16 GB 2+ FPS), VIctory-macOS lands async compute",
+    "text": "MacBox (40.0%, up from 25.0%) replaced its legacy XCL backend with a pinned Halfwave Wine/D3DMetal engine and rendered the 3D prison prologue corridor on M5 Max 64 GB (35064f5; severe geometry artifacts remain, FPS unmeasured). Halfwave rises to 63.7% (94c6b0f): PR #19 enabled VICTORY_VIEW_INLINE=all by default, tripling 16 GB M1 Pro runs to 2.0–2.2 FPS (15 min) while restoring TV/phone DSP audio and deep interview-room shadows. VIctory-macOS (61.5%) merged async compute (#759), memory-pressure release (#754), default ray skip (#763), and HostCommands refactors (#766/#768), with M2 Air 16 GB reaching 1–2 FPS (#140). xcl-mac (27.0%) shipped 30 FPS intro/setup video (run15-planes), and Xenora (9.8%) passed XTRE Metal session tests (#1525)."
+  },
+  {
     "date": "28 Nov 19:45",
     "timestamp": "2026-11-28T19:45:16Z",
     "tag": "Fast Track",
@@ -51,15 +58,5 @@
     "date": "27 Nov 13:21",
     "tag": "Native Metal",
     "text": "Native-Victory-macOS lands the lighting pass on main (60baf130) with integer SV_Target outputs; boot/menus confirmed fixed on M3 Max and M3 Pro 18 GB reaches prologue audio."
-  },
-  {
-    "date": "27 Nov 13:26",
-    "tag": "Fast Track",
-    "text": "ScarlettMac climbs to 56.1%: verified Prologue controls on M3 Max (29254ee), M5 Max 128 GB measurements (#14), DirectStorage fence fix and Wine Retina guidance merged."
-  },
-  {
-    "date": "27 Nov 13:24",
-    "tag": "Fast Track",
-    "text": "VIctory-macOS merges 14 memory/latency PRs in 2h: macOS memory-pressure reclamation (#530), 256 KiB loose windows on <=32 GB Macs (#544) and lock-free VirtualProtect (#541)."
   }
 ]

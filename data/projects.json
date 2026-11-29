@@ -223,14 +223,14 @@
     "verification": "Groundwork",
     "repo_status": "GitHub Live",
     "is_private": false,
-    "reviewed_date": "2026-11-28",
-    "stats_line": "★ 172 · Wave32 VOP3 compares (#1043) + BMI1/2 merged · AVX2/FMA3/F16C open",
+    "reviewed_date": "2026-11-29",
+    "stats_line": "★ 173 · XTRE Metal session tests green (#1525/#1528) · Wave32 VOP1 (#799) · msvcp140",
     "scoring": {
       "playable": false
     },
     "score": 9.8,
     "milestone": "Groundwork (threaded Metal fixture)",
-    "summary": "Clean-room pure ARM64 + Native Metal runtime (no Wine, no Rosetta 2). Merged Wave32 VOP3 ordered binary32 compares (#1043), scalar BMI1/BMI2 (#1100), _spawnve (#1049), robustness context handling (#1005) and Winsock/WinHTTP loopback (#1106–#1110). Open PRs push FMA3 (#1152), AVX2 cross-lane (#1154), F16C (#1155), guest-visible xaudio2_9.dll (#1153) and M4-verified VOP1 conversions (#799). Still pre-boot on the retail title.",
+    "summary": "Clean-room pure ARM64 + Native Metal runtime (no Wine, no Rosetta 2). Merged XTRE persistent-session orchestration (#1522–#1528, passing scripts/test-gpu.sh on Apple Silicon with Metal validation), Wave32 VOP1 conversions (#799), VOP3 compares (#1043), BMI1/2 (#1100), and msvcp140.dll basic_ios/basic_iostream bindings (#1529/#1536) clearing first Scarlett PE probe blockers. Still pre-boot on the retail title.",
     "submetrics": {
       "progress": {
         "label": "BusyBox + threaded fixture",
@@ -251,8 +251,8 @@
     },
     "works": [
       "Pure ARM64 + Native Metal clean-room design (no Wine, no Rosetta 2)",
-      "Merged multi-threaded Win32 synthetic guest fixture rendering native Metal frames (#991) plus real x86-64 BusyBox PE32+ applets (#929)",
-      "Merged Wave32 VOP3 compares (#1043), BMI1/BMI2 (#1100), VirtualProtect (#989), CMPXCHG8B/16B (#993), Metal RT BLAS (#839) & XAudio2 core (#924)",
+      "Merged XTRE native Metal graphics startup & persistent-session tests (#1525/#1528), BusyBox PE32+ (#929) & multi-threaded fixture (#991)",
+      "Merged Wave32 VOP1 (#799) & VOP3 (#1043), BMI1/2 (#1100), msvcp140 Scarlett startup bindings (#1529/#1536), Metal RT BLAS (#839) & XAudio2 (#924)",
       "762 canonical runtime services, 825 import aliases and 1,100+ workspace tests"
     ],
     "blocking": [
@@ -274,44 +274,44 @@
     "verification": "Verified",
     "repo_status": "GitHub Live",
     "is_private": false,
-    "reviewed_date": "2026-11-28",
-    "stats_line": "★ 35 · public main-mac (648036d) · 13 Macs M1–M5 · 2.0–3.4 FPS play (6.1 FPS PR #8)",
+    "reviewed_date": "2026-11-29",
+    "stats_line": "★ 68 · main-mac (94c6b0f) · M1 Pro 16 GB 2.0–2.2 FPS · M4 Pro 2.8–4.9 FPS · TV/phone audio",
     "scoring": {
       "playable": true,
       "story": 0.05,
-      "rendering": 0.6,
+      "rendering": 0.65,
       "fps_avg": 3.5,
       "stability": 0.35
     },
-    "score": 63.0,
-    "milestone": "Playable · 2.0–3.4 FPS + saves/free roam (multi-Mac)",
-    "summary": "Verified across 13 Macs (M1 Pro 16 GB to M5 Max 48 GB). M4 Pro 48 GB averages 2.9–3.4 FPS in the prison cell (2.0 FPS median over a 9-min boat driving run at 1080p); M5 Pro 24 GB reaches 4.1 FPS median (243 ms, commit 5493962). Screen reflections and zero-copy physical aliasing stage 2 merged; ~30% of runs hit a slow GPU-wait state (25/84) and ~1/27 hit a watchdog crash.",
+    "score": 63.7,
+    "milestone": "Playable · 2.0–4.3 FPS + saves/free roam (multi-Mac)",
+    "summary": "Public fork of VIctory-macOS (main-mac, 94c6b0f) verified across M1 Pro 16 GB to M5 Pro 24 GB. PR #19 enabled VICTORY_VIEW_INLINE=all by default, tripling 16 GB M1 Pro prison runs to 2.0–2.2 FPS (15-min runs), while TV/phone mono DSP audio (23c0957), deep interview-room shadows, fog, light shafts, water wake, reflections, and 69/69 Metal checks work. M1 Max 64 GB reaches 2.8–2.9 FPS and M4 Pro 48 GB hits 2.8–4.3 FPS (2.0 FPS boat drive, 4.4–5.0 FPS cutscenes; 6.1 FPS PR #8).",
     "submetrics": {
       "story": {
         "label": "Opening + boat drive / saves",
         "pct": 10
       },
       "rendering": {
-        "label": "Reflections, water & 69/69 Metal",
-        "pct": 60
+        "label": "Shadows, fog, water & TV/phone DSP",
+        "pct": 65
       },
       "performance": {
-        "label": "2.0–3.4 FPS M4 Pro (6.1 PR #8)",
+        "label": "2.0–4.3 FPS (16G M1P 2.2 · PR #8 6.1)",
         "pct": 12
       },
       "stability": {
-        "label": "13 Macs M1–M5 · 9–21m runs",
+        "label": "M1–M5 15m+ runs · ~1/3 slow state",
         "pct": 35
       }
     },
     "works": [
       "Public main-mac repo (648036d) verified across 13 Macs (M1 Pro 16 GB to M5 Pro 24 GB): player control, saved games and free roam work",
-      "Sunlight, shadows, characters, sky-on-water reflections and boat wake/spray active; 69/69 Metal shader checks pass (660/660 victory-gpu Wine tests in PR #6)",
-      "M4 Pro 48 GB (Series X, 1080p): 3.1–3.4 FPS cell, 4.9 FPS boat cutscene, 2.0 FPS median over 9-min boat-driving play; M2 Pro 32 GB 2.7 FPS (10 stall-free runs)",
+      "TV/phone mono DSP audio (23c0957), sunlit shadows, fog, light shafts, water wake/reflections & 69/69 Metal checks work (660/660 Wine tests PR #6)",
+      "M1 Pro 16 GB tripled to 2.0–2.2 FPS (15m runs, 720p); M1 Max 64 GB 2.8–2.9 FPS; M4 Pro 48 GB 2.8–4.3 FPS prison, 4.4–5.0 FPS cutscene, 2.0 FPS boat drive",
       "M5 Pro 24 GB hit 6.1 FPS (163 ms, 21 min crash-free) in draft PR #8; opt-in RT reflection pass and BVH builder work on Mac"
     ],
     "blocking": [
-      "Submission waiting & macOS wired GPU memory eviction (3–13 GB) dominate ~500 ms frames where Metal GPU is busy only 75–100 ms",
+      "About 1/3 of runs (25/84) hit a slow submission-wait state (~2.2 FPS) and ~1/27 trigger watchdog exit; M4 Max 36 GB macOS 26.6.2 black freeze reported",
       "Hard system reboots reported on 36 GB M4 Max Studio without tight memory flags (r/macgaming); M1 Pro 16 GB runs 0.6–0.9 FPS (#7)",
       "Still bound by CrossOver Wine + Rosetta 2 + D3DMetal overhead compared to Native Metal's long-term ceiling"
     ]
@@ -330,8 +330,8 @@
     "verification": "Verified",
     "repo_status": "GitHub Live",
     "is_private": false,
-    "reviewed_date": "2026-11-28",
-    "stats_line": "★ 324 · #655/#668–#670/#675 merged · 3.4 FPS M4 Pro #131 · 6 FPS M1 Max 32 GB #662",
+    "reviewed_date": "2026-11-29",
+    "stats_line": "★ 366 · #759 async compute + #754 mem + #763 ray skip · M2 Air 16G 1–2 FPS · M1 Max 32G 2.5–6 FPS",
     "scoring": {
       "playable": true,
       "story": 0.0,
@@ -341,7 +341,7 @@
     },
     "score": 61.5,
     "milestone": "Playable (3.4–6 FPS · multi-Mac)",
-    "summary": "Merged Halfwave game-side switches (#708), six VIctory-NVIDIA fixes (#704), wave64 mask recovery (#707), and 2 GiB D3DMetal raw views (#700). M5 Pro 24 GB runs at 3.5 FPS (283 ms, commit 2738044, 24 GB preset #711); single-reporter M1 Max 32 GB progressed past the prison cell into the pawn shop robbery sequence on Series S (commit 64ade10, #662, pending second-Mac verification).",
+    "summary": "Main (cd7c210) landed async compute (#759), default unified-memory copy release (#754), default unbuilt-BVH ray skip (#763, clearing indoor pink/orange probe noise), Wave64 loop fixes (#709), and HostCommands/HostMemory refactors (#766/#768). M2 Air 16 GB reached ~1–2 FPS in Series S (#140), M1 Max 32 GB logs 2.5–2.6 FPS on current main (#662) and ~420 ms on Ahmet-Dedeler's macOS branch (#771), while M4 Pro 48 GB holds 3.4 FPS (#131).",
     "builds_on_this": [
       {
         "name": "Halfwave (halfwave50)",
@@ -376,18 +376,18 @@
         "pct": 12
       },
       "stability": {
-        "label": "Multi-Mac M1–M5 · #673 saves",
+        "label": "Multi-Mac M1–M5 · #754 RAM guard",
         "pct": 35
       }
     },
     "works": [
       "M4 Pro 48 GB measured 3.4 FPS (296 ms avg, GPU time halved 216 -> 109 ms) on main (#131); M1 Max 32 GB hit 6 FPS under 10 GB RAM with 8 GB GPU budget (#662)",
-      "M1 Pro 16 GB (Series S 1080p) reached outdoor gameplay HUD on d1609d9 (#632); full M1 Max 64 GB benchmark log merged (#676)",
-      "Merged #655 (Wave64 CS_ShadowTileClassify), #668 (pipeline book/warm), #669 (zero-copy loose alias), #670 (frame record/replay), #675 (disjoint spans) & #685",
+      "M2 Air 16 GB reached Series S world at ~1–2 FPS (#140); M1 Pro 16 GB outdoor HUD (#632); M1 Max 32 GB 2.5–2.6 FPS on main (#662) & M1 Max 64 GB log (#676)",
+      "Merged #759 (async compute), #754 (pressure copy release), #763 (default ray skip), #709 (Wave64 loops), #668/#669/#670 & #766/#768 backend refactor",
       "69/69 Metal shader checks pass; M5 Pro 24 GB & M3 Max 48 GB reached up to 6.1 FPS on cherry-picked #664 branch"
     ],
     "blocking": [
-      "Lighting flicker and visual artifacts still being bisected on main cade9e0 (#131); memory switches not yet default for <=32 GB Macs (#662)",
+      "Water buoyancy / wave readback still broken on main (#757, working on Ahmet branch); lighting flicker under bisection (#131)",
       "16–18 GB Macs still hit duplicate physical-page host copies (#554) and Rosetta EmulateForward hangs (#632)",
       "Wine + Rosetta + D3DMetal CPU/memory sync overhead still caps throughput vs Native Metal potential"
     ]
@@ -501,6 +501,56 @@
     ]
   },
   {
+    "id": "macbox",
+    "name": "MacBox",
+    "initials": "MB",
+    "accent": "#6366f1",
+    "repo": "aykhanium/MacBox",
+    "url": "https://github.com/aykhanium/MacBox",
+    "mirror_url": "",
+    "track": "fast_track",
+    "dump": "Xbox Series",
+    "upstream": "Pinned Halfwave engine (was XCL)",
+    "verification": "Self-reported",
+    "repo_status": "GitHub Live",
+    "is_private": false,
+    "reviewed_date": "2026-11-29",
+    "stats_line": "★ 250 · switched to pinned Halfwave Wine engine (35064f5) · M5 Max 64 GB prison corridor",
+    "scoring": {
+      "playable": false
+    },
+    "score": 40.0,
+    "milestone": "In the world (corridor · M5 Max 64 GB)",
+    "summary": "Rebuilt around a pinned Halfwave engine under CrossOver Wine 26.3, Rosetta 2, and D3DMetal (35064f5; the Python launcher is native, but the engine remains x86-64 Wine). Verified 26-second footage on an M5 Max 64 GB (u/Waste_Soil_7673) shows two animated characters in the 3D prison prologue corridor with lighting and camera movement, though severe head/hair corruption, missing geometry, and stuttering remain.",
+    "submetrics": {
+      "progress": {
+        "label": "Prison corridor (M5 Max 64 GB)",
+        "pct": 80
+      },
+      "rendering": {
+        "label": "3D lit corridor · corrupted heads",
+        "pct": 40
+      },
+      "performance": {
+        "label": "Unmeasured (visible stutter)",
+        "pct": 10
+      },
+      "stability": {
+        "label": "1,008 native / 1,758 Wine tests",
+        "pct": 35
+      }
+    },
+    "works": [
+      "Switched from legacy XCL to a pinned Halfwave Wine/D3DMetal engine (35064f5) with automated macOS launcher tooling",
+      "M5 Max 64 GB footage shows the 3D prison prologue corridor with two animated characters, scene lighting, and camera movement",
+      "Maintainer reports 37 launcher tests, 1,008 native engine tests, and 1,758 Wine engine tests passing"
+    ],
+    "blocking": [
+      "Severe visual defects in 3D scenes: corrupted heads/hair, missing guard head geometry, floating mesh fragments, and visible stutter",
+      "No native FPS benchmark or verified interactive player controls yet; advertised 75% progress is an unverified maintainer estimate"
+    ]
+  },
+  {
     "id": "solarthis-fork",
     "name": "Solarthis M5 Fork",
     "initials": "SO",
@@ -563,22 +613,22 @@
     "verification": "Self-reported",
     "repo_status": "GitHub Live",
     "is_private": false,
-    "reviewed_date": "2026-11-27",
-    "stats_line": "★ 19 · 22 Mac checks · Stage 6 telemetry",
+    "reviewed_date": "2026-11-29",
+    "stats_line": "★ 25 · v0.1.0-stage6.4-run15-planes · 30 FPS intro mural & setup video",
     "scoring": {
       "playable": false
     },
     "score": 27.0,
     "milestone": "Menus / Loading",
-    "summary": "Latest verified release v0.1.0-stage6.4-menu fixes dual-source blending refusals during intro and menu presentation (~21.5 FPS frame progression). Score remains at Menus / Loading pending verified 3D world-frame evidence beyond the README Stage 6 label.",
+    "summary": "Consolidates macOS XCL patches under Rosetta 2 + CrossOver Wine + D3DMetal (Fast Track, despite \"XCL Mac Native\" branding). Tag v0.1.0-stage6.4-run15-planes added a 70s video fixing the frozen 30 FPS loop, showing the animated intro mural, setup screen, and legal text at 30 FPS. Still blocked before interactive main menu / 3D gameplay on DISPATCHX and Scarlett Display Planes.",
     "submetrics": {
       "progress": {
-        "label": "Stage 6 telemetry",
+        "label": "v0.1.0-stage6.4 (30 FPS setup)",
         "pct": 54
       },
       "rendering": {
-        "label": "Unverified 3D",
-        "pct": 25
+        "label": "30 FPS intro/setup · no 3D world",
+        "pct": 28
       },
       "performance": {
         "label": "Unmeasured",
@@ -591,60 +641,11 @@
     },
     "works": [
       "Consolidates 22 community Mac subsystem checks on top of upstream XCL",
-      "Telemetry logs report Stage 6 loading progression on Apple M5 Pro"
+      "Tag run15-planes (70s video) fixes frozen screen loop, rendering intro mural, setup, and legal screens at 30 FPS via dual-source & UMA patches"
     ],
     "blocking": [
-      "No publicly verified 3D world rendering results yet",
+      "Runs under Rosetta 2 + Wine + D3DMetal (Fast Track), still stuck before main menu / 3D world on DISPATCHX and Scarlett Display Planes",
       "Low recent commit velocity compared to VIctory-macOS and ScarlettMac"
-    ]
-  },
-  {
-    "id": "macbox",
-    "name": "MacBox",
-    "initials": "MB",
-    "accent": "#6366f1",
-    "repo": "aykhanium/MacBox",
-    "url": "https://github.com/aykhanium/MacBox",
-    "mirror_url": "",
-    "track": "fast_track",
-    "dump": "Xbox Series",
-    "upstream": "Derivative of xcl-dev/xcl",
-    "verification": "Self-reported",
-    "repo_status": "GitHub Live",
-    "is_private": false,
-    "reviewed_date": "2026-11-27",
-    "stats_line": "★ 201 · PR #5 sparse-window D3DMetal deadlock fix open · M5 Max menus",
-    "scoring": {
-      "playable": false
-    },
-    "score": 25.0,
-    "milestone": "First frame",
-    "summary": "XCL derivative for Apple Silicon using CrossOver + Rosetta 2 + D3DMetal. Reached logo, account selector and legal screen on M5 Max 64 GB with 2,689 compute pipelines prepared.",
-    "submetrics": {
-      "progress": {
-        "label": "Legal / loading",
-        "pct": 50
-      },
-      "rendering": {
-        "label": "2D menus & logos",
-        "pct": 30
-      },
-      "performance": {
-        "label": "N/A",
-        "pct": 10
-      },
-      "stability": {
-        "label": "Stalls on load",
-        "pct": 20
-      }
-    },
-    "works": [
-      "Renders boot logo, account selector and legal/T&C screen on M5 Max 64 GB",
-      "Prepares 2,689 compute pipelines through D3DMetal"
-    ],
-    "blocking": [
-      "Stalls/crashes on loading screen before interactive main menu; public branch omits private BCPack work",
-      "Stalled at ~256 draws in sparse windows under D3DMetal (PR #5 opened 27 Nov to queue forget_buffer instead of waiting for STATE)"
     ]
   }
 ]

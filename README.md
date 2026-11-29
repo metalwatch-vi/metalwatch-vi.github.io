@@ -3,8 +3,8 @@
 > **Every serious attempt to run, translate or recompile the leaked Xbox Series and PS5 builds on Apple Silicon, separating Native Metal / ARM64 from Fast-Track Wine.**
 
 - **Live dashboard:** https://metalwatch-vi.github.io/
-- **Last updated (UTC):** `2026-11-28T19:45:16Z`
-- **Audit log:** `ops/runs/2026-11-28_1945.md`
+- **Last updated (UTC):** `2026-11-29T08:05:00Z`
+- **Audit log:** `ops/runs/2026-11-29_0805.md`
 - **Policy:** Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.
 
 ## Native Metal Race (Zero Wine · Direct to Metal / ARM64)
@@ -21,13 +21,13 @@
 
 | Project | Dump | Upstream | Score | Milestone | Repo |
 | :--- | :---: | :--- | :---: | :--- | :--- |
-| **Halfwave (VIctory-macOS)** | Xbox Series | Fork of VIctory-macOS | **63.0%** | Playable · 2.0–3.4 FPS + saves/free roam (multi-Mac) | [halfwave50/VIctory-macOS-halfwave50](https://github.com/halfwave50/VIctory-macOS-halfwave50) |
+| **Halfwave (VIctory-macOS)** | Xbox Series | Fork of VIctory-macOS | **63.7%** | Playable · 2.0–4.3 FPS + saves/free roam (multi-Mac) | [halfwave50/VIctory-macOS-halfwave50](https://github.com/halfwave50/VIctory-macOS-halfwave50) |
 | **VIctory-macOS** | Xbox Series | Tracks Marvisak/VIctory | **61.5%** | Playable (3.4–6 FPS · multi-Mac) | [pragyaangaur/VIctory-macOS](https://github.com/pragyaangaur/VIctory-macOS) |
 | **ScarlettMac** | Xbox Series | Based on xcl-dev/xcl & VIctory | **56.7%** | Playable (Prologue controls + BVH · ~3–4 FPS) | [paveledits/ScarlettMac](https://github.com/paveledits/ScarlettMac) |
 | **64bitMango VIctory-macOS** | Xbox Series | Fork of VIctory-macOS | **54.8%** | Playable (4–6 FPS M5 Pro) | [64bitmango/VIctory-macOS](https://github.com/64bitmango/VIctory-macOS) |
+| **MacBox** | Xbox Series | Pinned Halfwave engine (was XCL) | **40.0%** | In the world (corridor · M5 Max 64 GB) | [aykhanium/MacBox](https://github.com/aykhanium/MacBox) |
 | **Solarthis M5 Fork** | Xbox Series | Fork of VIctory-macOS (bf99e728) | **40.0%** | In the world (Apple M5) | [Private / Unlisted · cited in VIctory-macOS #496](https://github.com/pragyaangaur/VIctory-macOS/issues/496) |
 | **xcl-mac** | Xbox Series | Based on xcl-dev/xcl | **27.0%** | Menus / Loading | [utkarshxdev/xcl-mac](https://github.com/utkarshxdev/xcl-mac) |
-| **MacBox** | Xbox Series | Derivative of xcl-dev/xcl | **25.0%** | First frame | [aykhanium/MacBox](https://github.com/aykhanium/MacBox) |
 
 ## PC Ceiling Reference (PortWatch Live)
 

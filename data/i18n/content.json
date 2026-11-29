@@ -2553,5 +2553,285 @@
     "fr": "Vérification de la matrice Halfwave sur 13 Mac (4,1 FPS M5 Pro 24 Go, 2,0 FPS sur 9 min en bateau M4 Pro), fusions #704/#707/#708 sur VIctory-macOS plus progression individuelle au prêteur sur gages en Series S (#662), mélange UI ScarlettMac (#22), session monde de 934 s sur M4 Max 128 Go (#614) et PR MetalFX SR (#636) sur Native-Victory, et persistance 404 avec miroir pour avatarmanz. Aucun score modifié.",
     "de": "Verifizierte 13-Mac-Matrix bei Halfwave (4,1 FPS M5 Pro 24 GB, 2,0 FPS 9-min-Bootsfahrt M4 Pro), VIctory-macOS-Merges #704/#707/#708 samt Einzelbericht zum Pfandhaus-Fortschritt im Series-S-Profil (#662), ScarlettMac-UI-Blending (#22), Native-Victory-934-s-Weltlauf auf M4 Max 128 GB (#614) und MetalFX-SR-PR (#636) sowie anhaltender 404-Mirror-Status für avatarmanz. Keine Bewertungsänderungen.",
     "pt": "Verificada a matriz de 13 Macs do Halfwave (4,1 FPS no M5 Pro 24 GB, 2,0 FPS em 9 min de barco no M4 Pro), merges #704/#707/#708 no VIctory-macOS mais progressão de relator único na loja de penhores no Series S (#662), composição de UI no ScarlettMac (#22), sessão de 934 s no M4 Max 128 GB (#614) e PR MetalFX SR (#636) no Native-Victory, e persistência 404 com mirror do avatarmanz. Nenhuma pontuação alterada."
+  },
+  "2d0e073cc087": {
+    "en": "MacBox jumps to 40.0% on Halfwave engine, Halfwave hits 63.7% (M1 Pro 16 GB 2+ FPS), VIctory-macOS lands async compute",
+    "es": "MacBox sube a 40,0% con motor Halfwave, Halfwave alcanza 63,7% (M1 Pro 16 GB 2+ FPS) y VIctory-macOS integra compute asíncrono",
+    "fr": "MacBox bondit à 40,0 % sur moteur Halfwave, Halfwave atteint 63,7 % (M1 Pro 16 Go 2+ FPS) et VIctory-macOS intègre le compute asynchrone",
+    "de": "MacBox springt auf 40,0 % mit Halfwave-Engine, Halfwave erreicht 63,7 % (M1 Pro 16 GB 2+ FPS) und VIctory-macOS integriert Async Compute",
+    "pt": "MacBox salta para 40,0% com motor Halfwave, Halfwave chega a 63,7% (M1 Pro 16 GB 2+ FPS) e VIctory-macOS integra compute assíncrono"
+  },
+  "62e916159a0c": {
+    "en": "MacBox (40.0%, up from 25.0%) replaced its legacy XCL backend with a pinned Halfwave Wine/D3DMetal engine and rendered the 3D prison prologue corridor on M5 Max 64 GB (35064f5; severe geometry artifacts remain, FPS unmeasured). Halfwave rises to 63.7% (94c6b0f): PR #19 enabled VICTORY_VIEW_INLINE=all by default, tripling 16 GB M1 Pro runs to 2.0–2.2 FPS (15 min) while restoring TV/phone DSP audio and deep interview-room shadows. VIctory-macOS (61.5%) merged async compute (#759), memory-pressure release (#754), default ray skip (#763), and HostCommands refactors (#766/#768), with M2 Air 16 GB reaching 1–2 FPS (#140). xcl-mac (27.0%) shipped 30 FPS intro/setup video (run15-planes), and Xenora (9.8%) passed XTRE Metal session tests (#1525).",
+    "es": "MacBox (40,0%, desde 25,0%) sustituyó su backend XCL antiguo por un motor Halfwave Wine/D3DMetal fijado y renderizó el pasillo 3D de la prisión en M5 Max 64 GB (35064f5; persisten fallos graves de geometría y sin FPS medidos). Halfwave sube a 63,7% (94c6b0f): el PR #19 activó VICTORY_VIEW_INLINE=all por defecto, triplicando el M1 Pro 16 GB a 2,0–2,2 FPS (15 min) y recuperando audio DSP de TV/teléfono y sombras profundas. VIctory-macOS (61,5%) fusionó compute asíncrono (#759), liberación de copias por presión de RAM (#754), salto de rayos por defecto (#763) y refactor HostCommands (#766/#768), con M2 Air 16 GB logrando 1–2 FPS (#140). xcl-mac (27,0%) mostró vídeo de intro/setup a 30 FPS (run15-planes) y Xenora (9,8%) pasó los tests XTRE en Metal (#1525).",
+    "fr": "MacBox (40,0 %, contre 25,0 %) a remplacé son ancien moteur XCL par une version figée de Halfwave Wine/D3DMetal et a affiché le couloir 3D de la prison sur M5 Max 64 Go (35064f5 ; défauts géométriques majeurs, FPS non mesurés). Halfwave monte à 63,7 % (94c6b0f) : la PR #19 active VICTORY_VIEW_INLINE=all par défaut, triplant le M1 Pro 16 Go à 2,0–2,2 FPS (15 min) tout en rétablissant l'audio DSP TV/téléphone et les ombres profondes. VIctory-macOS (61,5 %) a fusionné le compute asynchrone (#759), la libération sous pression mémoire (#754), le saut de rayons par défaut (#763) et le refactor HostCommands (#766/#768), avec un M2 Air 16 Go atteignant 1–2 FPS (#140). xcl-mac (27,0 %) a publié une vidéo intro/setup à 30 FPS (run15-planes) et Xenora (9,8 %) a validé les tests de session XTRE Metal (#1525).",
+    "de": "MacBox (40,0 %, zuvor 25,0 %) ersetzte sein altes XCL-Backend durch eine gepinnte Halfwave-Wine/D3DMetal-Engine und renderte den 3D-Gefängniskorridor auf einem M5 Max 64 GB (35064f5; schwere Geometriefehler bleiben, FPS ungemessen). Halfwave steigt auf 63,7 % (94c6b0f): PR #19 aktivierte VICTORY_VIEW_INLINE=all standardmäßig, verdreifachte 16-GB-M1-Pro-Läufe auf 2,0–2,2 FPS (15 Min.) und stellte TV-/Telefon-DSP-Audio sowie tiefe Schatten wieder her. VIctory-macOS (61,5 %) mergte Async Compute (#759), Speicher-Freigabe unter Druck (#754), Standard-Ray-Skip (#763) und HostCommands-Refactors (#766/#768); ein M2 Air 16 GB erreichte 1–2 FPS (#140). xcl-mac (27,0 %) zeigte ein 30-FPS-Intro-/Setup-Video (run15-planes), und Xenora (9,8 %) bestand XTRE-Metal-Tests (#1525).",
+    "pt": "MacBox (40,0%, antes 25,0%) substituiu seu antigo backend XCL por um motor Halfwave Wine/D3DMetal fixado e renderizou o corredor 3D da prisão no M5 Max 64 GB (35064f5; falhas graves de geometria permanecem, FPS não medidos). Halfwave sobe para 63,7% (94c6b0f): o PR #19 ativou VICTORY_VIEW_INLINE=all por padrão, triplicando o M1 Pro 16 GB para 2,0–2,2 FPS (15 min) e restaurando áudio DSP de TV/telefone e sombras profundas. VIctory-macOS (61,5%) fundiu compute assíncrono (#759), liberação sob pressão de memória (#754), salto de raios padrão (#763) e refatoração HostCommands (#766/#768), com M2 Air 16 GB chegando a 1–2 FPS (#140). xcl-mac (27,0%) publicou vídeo de intro/setup a 30 FPS (run15-planes) e Xenora (9,8%) passou nos testes XTRE em Metal (#1525)."
+  },
+  "d0a34906bfa7": {
+    "en": "★ 68 · main-mac (94c6b0f) · M1 Pro 16 GB 2.0–2.2 FPS · M4 Pro 2.8–4.9 FPS · TV/phone audio",
+    "es": "★ 68 · main-mac (94c6b0f) · M1 Pro 16 GB 2,0–2,2 FPS · M4 Pro 2,8–4,9 FPS · audio TV/móvil",
+    "fr": "★ 68 · main-mac (94c6b0f) · M1 Pro 16 Go 2,0–2,2 FPS · M4 Pro 2,8–4,9 FPS · audio TV/téléphone",
+    "de": "★ 68 · main-mac (94c6b0f) · M1 Pro 16 GB 2,0–2,2 FPS · M4 Pro 2,8–4,9 FPS · TV-/Telefon-Audio",
+    "pt": "★ 68 · main-mac (94c6b0f) · M1 Pro 16 GB 2,0–2,2 FPS · M4 Pro 2,8–4,9 FPS · áudio TV/telefone"
+  },
+  "8709a9c9c5b6": {
+    "en": "Public fork of VIctory-macOS (main-mac, 94c6b0f) verified across M1 Pro 16 GB to M5 Pro 24 GB. PR #19 enabled VICTORY_VIEW_INLINE=all by default, tripling 16 GB M1 Pro prison runs to 2.0–2.2 FPS (15-min runs), while TV/phone mono DSP audio (23c0957), deep interview-room shadows, fog, light shafts, water wake, reflections, and 69/69 Metal checks work. M1 Max 64 GB reaches 2.8–2.9 FPS and M4 Pro 48 GB hits 2.8–4.3 FPS (2.0 FPS boat drive, 4.4–5.0 FPS cutscenes; 6.1 FPS PR #8).",
+    "es": "Fork público de VIctory-macOS (main-mac, 94c6b0f) verificado desde M1 Pro 16 GB hasta M5 Pro 24 GB. El PR #19 activó VICTORY_VIEW_INLINE=all por defecto, triplicando las sesiones de celda en M1 Pro 16 GB a 2,0–2,2 FPS (15 min), mientras funcionan audio DSP mono de TV/teléfono (23c0957), sombras profundas, niebla, haces de luz, estela de agua, reflejos y 69/69 checks Metal. M1 Max 64 GB alcanza 2,8–2,9 FPS y M4 Pro 48 GB logra 2,8–4,3 FPS (2,0 FPS en lancha, 4,4–5,0 FPS en cinemáticas; 6,1 FPS en PR #8).",
+    "fr": "Fork public de VIctory-macOS (main-mac, 94c6b0f) vérifié du M1 Pro 16 Go au M5 Pro 24 Go. La PR #19 active VICTORY_VIEW_INLINE=all par défaut, triplant le M1 Pro 16 Go en cellule à 2,0–2,2 FPS (15 min), tandis que l'audio DSP TV/téléphone (23c0957), les ombres profondes, le brouillard, les rayons lumineux, le sillage, les reflets et 69/69 tests Metal fonctionnent. Le M1 Max 64 Go atteint 2,8–2,9 FPS et le M4 Pro 48 Go 2,8–4,3 FPS (2,0 FPS en bateau, 4,4–5,0 FPS en cinématiques ; 6,1 FPS PR #8).",
+    "de": "Öffentlicher Fork von VIctory-macOS (main-mac, 94c6b0f), verifiziert von M1 Pro 16 GB bis M5 Pro 24 GB. PR #19 aktivierte VICTORY_VIEW_INLINE=all standardmäßig und verdreifachte 16-GB-M1-Pro-Läufe in der Zelle auf 2,0–2,2 FPS (15 Min.); TV-/Telefon-Mono-DSP-Audio (23c0957), tiefe Schatten, Nebel, Lichtstrahlen, Kielwasser, Reflexionen und 69/69 Metal-Checks funktionieren. M1 Max 64 GB erreicht 2,8–2,9 FPS und M4 Pro 48 GB 2,8–4,3 FPS (2,0 FPS Boot, 4,4–5,0 FPS Cutscenes; 6,1 FPS PR #8).",
+    "pt": "Fork público do VIctory-macOS (main-mac, 94c6b0f) verificado de M1 Pro 16 GB a M5 Pro 24 GB. O PR #19 ativou VICTORY_VIEW_INLINE=all por padrão, triplicando o M1 Pro 16 GB na cela para 2,0–2,2 FPS (15 min), enquanto áudio DSP mono de TV/telefone (23c0957), sombras profundas, neblina, feixes de luz, rastro na água, reflexos e 69/69 testes Metal funcionam. M1 Max 64 GB chega a 2,8–2,9 FPS e M4 Pro 48 GB marca 2,8–4,3 FPS (2,0 FPS de barco, 4,4–5,0 FPS em cutscenes; 6,1 FPS no PR #8)."
+  },
+  "69b9e204bad8": {
+    "en": "Shadows, fog, water & TV/phone DSP",
+    "es": "Sombras, niebla, agua y DSP TV/móvil",
+    "fr": "Ombres, brouillard, eau et DSP TV/tél",
+    "de": "Schatten, Nebel, Wasser & TV-/Tel.-DSP",
+    "pt": "Sombras, neblina, água e DSP TV/tel"
+  },
+  "625b573708c9": {
+    "en": "2.0–4.3 FPS (16G M1P 2.2 · PR #8 6.1)",
+    "es": "2,0–4,3 FPS (16G M1P 2,2 · PR #8 6,1)",
+    "fr": "2,0–4,3 FPS (16G M1P 2,2 · PR #8 6,1)",
+    "de": "2,0–4,3 FPS (16G M1P 2,2 · PR #8 6,1)",
+    "pt": "2,0–4,3 FPS (16G M1P 2,2 · PR #8 6,1)"
+  },
+  "cc4ee8849a5d": {
+    "en": "M1–M5 15m+ runs · ~1/3 slow state",
+    "es": "M1–M5 15m+ · ~1/3 estado lento",
+    "fr": "M1–M5 15m+ · ~1/3 état lent",
+    "de": "M1–M5 15m+ · ~1/3 langsamer Zustand",
+    "pt": "M1–M5 15m+ · ~1/3 estado lento"
+  },
+  "3876dfb5780c": {
+    "en": "TV/phone mono DSP audio (23c0957), sunlit shadows, fog, light shafts, water wake/reflections & 69/69 Metal checks work (660/660 Wine tests PR #6)",
+    "es": "Audio DSP mono de TV/teléfono (23c0957), sombras solares, niebla, haces de luz, estela/reflejos en agua y 69/69 checks Metal funcionando (660/660 tests Wine PR #6)",
+    "fr": "Audio DSP mono TV/téléphone (23c0957), ombres solaires, brouillard, rayons lumineux, sillage/reflets et 69/69 tests Metal opérationnels (660/660 tests Wine PR #6)",
+    "de": "TV-/Telefon-Mono-DSP-Audio (23c0957), Sonnenlicht-Schatten, Nebel, Lichtstrahlen, Kielwasser/Reflexionen & 69/69 Metal-Checks aktiv (660/660 Wine-Tests PR #6)",
+    "pt": "Áudio DSP mono de TV/telefone (23c0957), sombras solares, neblina, feixes de luz, rastro/reflexos na água e 69/69 testes Metal funcionando (660/660 testes Wine PR #6)"
+  },
+  "3e57a28a84f5": {
+    "en": "M1 Pro 16 GB tripled to 2.0–2.2 FPS (15m runs, 720p); M1 Max 64 GB 2.8–2.9 FPS; M4 Pro 48 GB 2.8–4.3 FPS prison, 4.4–5.0 FPS cutscene, 2.0 FPS boat drive",
+    "es": "M1 Pro 16 GB triplicado a 2,0–2,2 FPS (sesiones 15m, 720p); M1 Max 64 GB 2,8–2,9 FPS; M4 Pro 48 GB 2,8–4,3 FPS celda, 4,4–5,0 FPS cinemática, 2,0 FPS lancha",
+    "fr": "M1 Pro 16 Go triplé à 2,0–2,2 FPS (15 min, 720p) ; M1 Max 64 Go 2,8–2,9 FPS ; M4 Pro 48 Go 2,8–4,3 FPS cellule, 4,4–5,0 FPS cinématique, 2,0 FPS bateau",
+    "de": "M1 Pro 16 GB verdreifacht auf 2,0–2,2 FPS (15 Min., 720p); M1 Max 64 GB 2,8–2,9 FPS; M4 Pro 48 GB 2,8–4,3 FPS Zelle, 4,4–5,0 FPS Cutscene, 2,0 FPS Boot",
+    "pt": "M1 Pro 16 GB triplicado para 2,0–2,2 FPS (15m, 720p); M1 Max 64 GB 2,8–2,9 FPS; M4 Pro 48 GB 2,8–4,3 FPS cela, 4,4–5,0 FPS cutscene, 2,0 FPS barco"
+  },
+  "53a74fa9802f": {
+    "en": "About 1/3 of runs (25/84) hit a slow submission-wait state (~2.2 FPS) and ~1/27 trigger watchdog exit; M4 Max 36 GB macOS 26.6.2 black freeze reported",
+    "es": "Alrededor de 1/3 de las sesiones (25/84) entran en espera lenta de envíos (~2,2 FPS) y ~1/27 disparan cierre watchdog; reportado bloqueo en negro en M4 Max 36 GB macOS 26.6.2",
+    "fr": "Environ 1/3 des sessions (25/84) tombent dans un état d'attente lent (~2,2 FPS) et ~1/27 déclenchent un arrêt watchdog ; gel noir signalé sur M4 Max 36 Go macOS 26.6.2",
+    "de": "Etwa 1/3 der Läufe (25/84) fällt in einen langsamen Submission-Wait-Zustand (~2,2 FPS) und ~1/27 triggern einen Watchdog-Exit; schwarzer Freeze auf M4 Max 36 GB macOS 26.6.2 gemeldet",
+    "pt": "Cerca de 1/3 das sessões (25/84) entra em estado lento de espera (~2,2 FPS) e ~1/27 disparam encerramento watchdog; travamento preto relatado no M4 Max 36 GB macOS 26.6.2"
+  },
+  "4ed51c2e9436": {
+    "en": "★ 366 · #759 async compute + #754 mem + #763 ray skip · M2 Air 16G 1–2 FPS · M1 Max 32G 2.5–6 FPS",
+    "es": "★ 366 · #759 compute asíncrono + #754 mem + #763 ray skip · M2 Air 16G 1–2 FPS · M1 Max 32G 2,5–6 FPS",
+    "fr": "★ 366 · #759 compute asynchrone + #754 mém + #763 ray skip · M2 Air 16G 1–2 FPS · M1 Max 32G 2,5–6 FPS",
+    "de": "★ 366 · #759 Async Compute + #754 Mem + #763 Ray-Skip · M2 Air 16G 1–2 FPS · M1 Max 32G 2,5–6 FPS",
+    "pt": "★ 366 · #759 compute assíncrono + #754 mem + #763 ray skip · M2 Air 16G 1–2 FPS · M1 Max 32G 2,5–6 FPS"
+  },
+  "7ae722923fa9": {
+    "en": "Main (cd7c210) landed async compute (#759), default unified-memory copy release (#754), default unbuilt-BVH ray skip (#763, clearing indoor pink/orange probe noise), Wave64 loop fixes (#709), and HostCommands/HostMemory refactors (#766/#768). M2 Air 16 GB reached ~1–2 FPS in Series S (#140), M1 Max 32 GB logs 2.5–2.6 FPS on current main (#662) and ~420 ms on Ahmet-Dedeler's macOS branch (#771), while M4 Pro 48 GB holds 3.4 FPS (#131).",
+    "es": "Main (cd7c210) integró compute asíncrono (#759), liberación de copias por presión de memoria unificada (#754), salto de rayos sin BVH por defecto (#763, limpiando el ruido rosa/naranja interior), arreglos de bucles Wave64 (#709) y refactor HostCommands/HostMemory (#766/#768). M2 Air 16 GB alcanzó ~1–2 FPS en Series S (#140), M1 Max 32 GB registra 2,5–2,6 FPS en el main actual (#662) y ~420 ms en la rama macOS de Ahmet-Dedeler (#771), mientras M4 Pro 48 GB mantiene 3,4 FPS (#131).",
+    "fr": "Main (cd7c210) a intégré le compute asynchrone (#759), la libération par défaut des copies sous pression mémoire (#754), l'omission par défaut des rayons sans BVH (#763, supprimant le bruit rose/orange intérieur), les correctifs de boucles Wave64 (#709) et la refonte HostCommands/HostMemory (#766/#768). Un M2 Air 16 Go atteint ~1–2 FPS en Series S (#140), un M1 Max 32 Go mesure 2,5–2,6 FPS sur main (#662) et ~420 ms sur la branche macOS d'Ahmet-Dedeler (#771), tandis que le M4 Pro 48 Go reste à 3,4 FPS (#131).",
+    "de": "Main (cd7c210) integrierte Async Compute (#759), standardmäßige Kopien-Freigabe bei Speicherdruck (#754), Standard-Ray-Skip ohne BVH (#763, entfernt pink/oranges Probe-Rauschen innen), Wave64-Schleifenfixes (#709) und HostCommands/HostMemory-Refactors (#766/#768). Ein M2 Air 16 GB erreichte ~1–2 FPS in Series S (#140), ein M1 Max 32 GB liegt auf aktuellem main bei 2,5–2,6 FPS (#662) und ~420 ms auf Ahmet-Dedelers macOS-Branch (#771), während M4 Pro 48 GB 3,4 FPS hält (#131).",
+    "pt": "A main (cd7c210) integrou compute assíncrono (#759), liberação padrão de cópias sob pressão de memória (#754), salto padrão de raios sem BVH (#763, limpando ruído rosa/laranja interno), correções de loops Wave64 (#709) e refatoração HostCommands/HostMemory (#766/#768). M2 Air 16 GB alcançou ~1–2 FPS em Series S (#140), M1 Max 32 GB marca 2,5–2,6 FPS na main atual (#662) e ~420 ms no branch macOS de Ahmet-Dedeler (#771), enquanto M4 Pro 48 GB mantém 3,4 FPS (#131)."
+  },
+  "33e3ac8b686c": {
+    "en": "Multi-Mac M1–M5 · #754 RAM guard",
+    "es": "Multi-Mac M1–M5 · guarda RAM #754",
+    "fr": "Multi-Mac M1–M5 · garde RAM #754",
+    "de": "Multi-Mac M1–M5 · #754 RAM-Guard",
+    "pt": "Multi-Mac M1–M5 · limite RAM #754"
+  },
+  "5650daf297ff": {
+    "en": "M2 Air 16 GB reached Series S world at ~1–2 FPS (#140); M1 Pro 16 GB outdoor HUD (#632); M1 Max 32 GB 2.5–2.6 FPS on main (#662) & M1 Max 64 GB log (#676)",
+    "es": "M2 Air 16 GB alcanzó el mundo Series S a ~1–2 FPS (#140); M1 Pro 16 GB HUD exterior (#632); M1 Max 32 GB 2,5–2,6 FPS en main (#662) y registro M1 Max 64 GB (#676)",
+    "fr": "M2 Air 16 Go atteint le monde Series S à ~1–2 FPS (#140) ; M1 Pro 16 Go HUD extérieur (#632) ; M1 Max 32 Go 2,5–2,6 FPS sur main (#662) et journal M1 Max 64 Go (#676)",
+    "de": "M2 Air 16 GB erreichte die Series-S-Welt mit ~1–2 FPS (#140); M1 Pro 16 GB Outdoor-HUD (#632); M1 Max 32 GB 2,5–2,6 FPS auf main (#662) & M1-Max-64-GB-Log (#676)",
+    "pt": "M2 Air 16 GB alcançou o mundo Series S a ~1–2 FPS (#140); M1 Pro 16 GB HUD externo (#632); M1 Max 32 GB 2,5–2,6 FPS na main (#662) e log M1 Max 64 GB (#676)"
+  },
+  "bd8a56c430c5": {
+    "en": "Merged #759 (async compute), #754 (pressure copy release), #763 (default ray skip), #709 (Wave64 loops), #668/#669/#670 & #766/#768 backend refactor",
+    "es": "Fusionados #759 (compute asíncrono), #754 (liberación por presión), #763 (salto de rayos por defecto), #709 (bucles Wave64), #668/#669/#670 y refactor de backend #766/#768",
+    "fr": "Fusionnés : #759 (compute asynchrone), #754 (libération sous pression), #763 (saut de rayons par défaut), #709 (boucles Wave64), #668/#669/#670 et refonte backend #766/#768",
+    "de": "Gemergt: #759 (Async Compute), #754 (Druck-Freigabe), #763 (Standard-Ray-Skip), #709 (Wave64-Schleifen), #668/#669/#670 & Backend-Refactor #766/#768",
+    "pt": "Fundidos #759 (compute assíncrono), #754 (liberação por pressão), #763 (salto de raios padrão), #709 (loops Wave64), #668/#669/#670 e refatoração de backend #766/#768"
+  },
+  "ba9f4b06bf77": {
+    "en": "Water buoyancy / wave readback still broken on main (#757, working on Ahmet branch); lighting flicker under bisection (#131)",
+    "es": "La flotabilidad y lectura de olas del agua siguen rotas en main (#757, funciona en la rama de Ahmet); parpadeo de luz bajo bisección (#131)",
+    "fr": "La flottabilité de l'eau / lecture des vagues reste cassée sur main (#757, fonctionnelle sur la branche d'Ahmet) ; scintillement lumineux en cours d'isolation (#131)",
+    "de": "Wasserauftrieb / Wellen-Readback auf main weiterhin defekt (#757, funktioniert auf Ahmets Branch); Lichtflackern in Analyse (#131)",
+    "pt": "Flutuabilidade da água e leitura de ondas seguem quebradas na main (#757, funciona no branch do Ahmet); cintilação de luz em isolamento (#131)"
+  },
+  "85bdf48ac201": {
+    "en": "Pinned Halfwave engine (was XCL)",
+    "es": "Motor Halfwave fijado (antes XCL)",
+    "fr": "Moteur Halfwave figé (anciennement XCL)",
+    "de": "Gepinnte Halfwave-Engine (zuvor XCL)",
+    "pt": "Motor Halfwave fixado (antes XCL)"
+  },
+  "02f906335898": {
+    "en": "★ 250 · switched to pinned Halfwave Wine engine (35064f5) · M5 Max 64 GB prison corridor",
+    "es": "★ 250 · cambia a motor Halfwave Wine fijado (35064f5) · pasillo prisión M5 Max 64 GB",
+    "fr": "★ 250 · passage au moteur Halfwave Wine figé (35064f5) · couloir prison M5 Max 64 Go",
+    "de": "★ 250 · Wechsel auf gepinnte Halfwave-Wine-Engine (35064f5) · Gefängniskorridor M5 Max 64 GB",
+    "pt": "★ 250 · mudou para motor Halfwave Wine fixado (35064f5) · corredor prisão M5 Max 64 GB"
+  },
+  "fb63cc38f400": {
+    "en": "In the world (corridor · M5 Max 64 GB)",
+    "es": "En el mundo (pasillo · M5 Max 64 GB)",
+    "fr": "Dans le monde (couloir · M5 Max 64 Go)",
+    "de": "In der Welt (Korridor · M5 Max 64 GB)",
+    "pt": "No mundo (corredor · M5 Max 64 GB)"
+  },
+  "93371ddd7ce3": {
+    "en": "Rebuilt around a pinned Halfwave engine under CrossOver Wine 26.3, Rosetta 2, and D3DMetal (35064f5; the Python launcher is native, but the engine remains x86-64 Wine). Verified 26-second footage on an M5 Max 64 GB (u/Waste_Soil_7673) shows two animated characters in the 3D prison prologue corridor with lighting and camera movement, though severe head/hair corruption, missing geometry, and stuttering remain.",
+    "es": "Reconstruido sobre un motor Halfwave fijado bajo CrossOver Wine 26.3, Rosetta 2 y D3DMetal (35064f5; el launcher Python es nativo, pero el motor sigue siendo Wine x86-64). El vídeo verificado de 26s en un M5 Max 64 GB (u/Waste_Soil_7673) muestra dos personajes animados en el pasillo 3D del prólogo de la prisión con iluminación y movimiento de cámara, aunque persisten corrupción grave en cabezas/pelo, geometría faltante y tirones.",
+    "fr": "Reconstruit autour d'un moteur Halfwave figé sous CrossOver Wine 26.3, Rosetta 2 et D3DMetal (35064f5 ; le lanceur Python est natif, mais le moteur reste Wine x86-64). Une vidéo vérifiée de 26 s sur M5 Max 64 Go (u/Waste_Soil_7673) montre deux personnages animés dans le couloir 3D du prologue de la prison avec éclairage et mouvement de caméra, malgré une corruption sévère des têtes/cheveux, de la géométrie manquante et des saccades.",
+    "de": "Auf eine gepinnte Halfwave-Engine unter CrossOver Wine 26.3, Rosetta 2 und D3DMetal umgebaut (35064f5; der Python-Launcher ist nativ, die Engine bleibt aber x86-64 Wine). Verifiziertes 26-Sekunden-Material auf einem M5 Max 64 GB (u/Waste_Soil_7673) zeigt zwei animierte Charaktere im 3D-Gefängniskorridor mit Beleuchtung und Kamerabewegung, allerdings mit starken Kopf-/Haarfehlern, fehlender Geometrie und Rucklern.",
+    "pt": "Reconstruído sobre um motor Halfwave fixado sob CrossOver Wine 26.3, Rosetta 2 e D3DMetal (35064f5; o launcher Python é nativo, mas o motor segue em Wine x86-64). Vídeo verificado de 26s no M5 Max 64 GB (u/Waste_Soil_7673) mostra dois personagens animados no corredor 3D do prólogo da prisão com iluminação e movimento de câmera, mas há corrupção severa de cabeças/cabelo, geometria ausente e engasgos."
+  },
+  "7895d9cafa44": {
+    "en": "Prison corridor (M5 Max 64 GB)",
+    "es": "Pasillo prisión (M5 Max 64 GB)",
+    "fr": "Couloir prison (M5 Max 64 Go)",
+    "de": "Gefängniskorridor (M5 Max 64 GB)",
+    "pt": "Corredor prisão (M5 Max 64 GB)"
+  },
+  "cb5b01121259": {
+    "en": "3D lit corridor · corrupted heads",
+    "es": "Pasillo 3D iluminado · cabezas rotas",
+    "fr": "Couloir 3D éclairé · têtes corrompues",
+    "de": "Beleuchteter 3D-Korridor · kaputte Köpfe",
+    "pt": "Corredor 3D iluminado · cabeças corrompidas"
+  },
+  "aedf4f366895": {
+    "en": "Unmeasured (visible stutter)",
+    "es": "Sin medir (tirones visibles)",
+    "fr": "Non mesuré (saccades visibles)",
+    "de": "Ungemessen (sichtbares Ruckeln)",
+    "pt": "Não medido (engasgos visíveis)"
+  },
+  "2edeb685d062": {
+    "en": "1,008 native / 1,758 Wine tests",
+    "es": "1.008 tests nativos / 1.758 Wine",
+    "fr": "1 008 tests natifs / 1 758 Wine",
+    "de": "1.008 Native- / 1.758 Wine-Tests",
+    "pt": "1.008 testes nativos / 1.758 Wine"
+  },
+  "c3561e75e22e": {
+    "en": "Switched from legacy XCL to a pinned Halfwave Wine/D3DMetal engine (35064f5) with automated macOS launcher tooling",
+    "es": "Cambió de XCL antiguo a un motor Halfwave Wine/D3DMetal fijado (35064f5) con launcher automatizado para macOS",
+    "fr": "Passage de l'ancien XCL à un moteur Halfwave Wine/D3DMetal figé (35064f5) avec lanceur macOS automatisé",
+    "de": "Wechsel von altem XCL auf eine gepinnte Halfwave-Wine/D3DMetal-Engine (35064f5) mit automatisiertem macOS-Launcher",
+    "pt": "Mudou do XCL legado para um motor Halfwave Wine/D3DMetal fixado (35064f5) com launcher automatizado para macOS"
+  },
+  "fef3a730e867": {
+    "en": "M5 Max 64 GB footage shows the 3D prison prologue corridor with two animated characters, scene lighting, and camera movement",
+    "es": "Captura en M5 Max 64 GB muestra el pasillo 3D de la prisión con dos personajes animados, iluminación de escena y movimiento de cámara",
+    "fr": "Une capture sur M5 Max 64 Go montre le couloir 3D de la prison avec deux personnages animés, l'éclairage de scène et les mouvements de caméra",
+    "de": "Aufnahmen auf M5 Max 64 GB zeigen den 3D-Gefängniskorridor mit zwei animierten Charakteren, Szenenbeleuchtung und Kamerabewegung",
+    "pt": "Vídeo no M5 Max 64 GB mostra o corredor 3D da prisão com dois personagens animados, iluminação da cena e movimento de câmera"
+  },
+  "05d4021f3c53": {
+    "en": "Maintainer reports 37 launcher tests, 1,008 native engine tests, and 1,758 Wine engine tests passing",
+    "es": "El autor reporta 37 tests del launcher, 1.008 del motor nativo y 1.758 del motor Wine pasando",
+    "fr": "Le mainteneur rapporte 37 tests lanceur, 1 008 tests moteur natif et 1 758 tests moteur Wine réussis",
+    "de": "Maintainer meldet 37 Launcher-Tests, 1.008 native Engine-Tests und 1.758 Wine-Engine-Tests als bestanden",
+    "pt": "Mantenedor relata 37 testes do launcher, 1.008 testes de motor nativo e 1.758 testes de motor Wine passando"
+  },
+  "b5cc2e62cc0f": {
+    "en": "Severe visual defects in 3D scenes: corrupted heads/hair, missing guard head geometry, floating mesh fragments, and visible stutter",
+    "es": "Defectos visuales graves en escenas 3D: cabezas/pelo corruptos, geometría de cabeza faltante en guardia, fragmentos flotantes y tirones visibles",
+    "fr": "Défauts visuels majeurs en 3D : têtes/cheveux corrompus, tête de garde manquante, fragments de maillage flottants et saccades visibles",
+    "de": "Schwere Grafikfehler in 3D-Szenen: fehlerhafte Köpfe/Haare, fehlende Kopfgeometrie bei Wache, schwebende Mesh-Fragmente und sichtbares Ruckeln",
+    "pt": "Defeitos visuais graves em 3D: cabeças/cabelo corrompidos, geometria faltante na cabeça do guarda, fragmentos flutuantes e engasgos visíveis"
+  },
+  "0ce5eb4e8605": {
+    "en": "No native FPS benchmark or verified interactive player controls yet; advertised 75% progress is an unverified maintainer estimate",
+    "es": "Aún sin benchmark de FPS nativos ni controles interactivos verificados; el 75% anunciado es una estimación no verificada del autor",
+    "fr": "Pas encore de benchmark FPS natifs ni de contrôles interactifs vérifiés ; les 75 % affichés sont une estimation non vérifiée du mainteneur",
+    "de": "Noch kein nativer FPS-Benchmark und keine verifizierte Spielersteuerung; beworbene 75 % Fortschritt sind eine unbestätigte Autorenschätzung",
+    "pt": "Ainda sem benchmark de FPS nativos nem controles interativos verificados; 75% divulgados são uma estimativa não verificada do autor"
+  },
+  "c75ac7780aa1": {
+    "en": "★ 25 · v0.1.0-stage6.4-run15-planes · 30 FPS intro mural & setup video",
+    "es": "★ 25 · v0.1.0-stage6.4-run15-planes · vídeo intro mural y setup a 30 FPS",
+    "fr": "★ 25 · v0.1.0-stage6.4-run15-planes · vidéo mural d'intro et setup 30 FPS",
+    "de": "★ 25 · v0.1.0-stage6.4-run15-planes · 30-FPS-Intro-Mural- & Setup-Video",
+    "pt": "★ 25 · v0.1.0-stage6.4-run15-planes · vídeo mural de intro e setup a 30 FPS"
+  },
+  "2081fdab1e21": {
+    "en": "Consolidates macOS XCL patches under Rosetta 2 + CrossOver Wine + D3DMetal (Fast Track, despite \"XCL Mac Native\" branding). Tag v0.1.0-stage6.4-run15-planes added a 70s video fixing the frozen 30 FPS loop, showing the animated intro mural, setup screen, and legal text at 30 FPS. Still blocked before interactive main menu / 3D gameplay on DISPATCHX and Scarlett Display Planes.",
+    "es": "Consolida parches macOS de XCL bajo Rosetta 2 + CrossOver Wine + D3DMetal (Fast Track, pese al nombre \"XCL Mac Native\"). El tag v0.1.0-stage6.4-run15-planes añadió un vídeo de 70s corrigiendo el bucle congelado, mostrando el mural animado de intro, ajuste y textos legales a 30 FPS reales. Sigue bloqueado antes del menú principal / 3D por DISPATCHX y Scarlett Display Planes.",
+    "fr": "Consolide les correctifs macOS d'XCL sous Rosetta 2 + CrossOver Wine + D3DMetal (Fast Track, malgré l'appellation « XCL Mac Native »). Le tag v0.1.0-stage6.4-run15-planes a apporté une vidéo de 70 s corrigeant la boucle figée et affichant la fresque d'intro, la configuration et les mentions légales à 30 FPS. Toujours bloqué avant le menu principal / 3D sur DISPATCHX et Scarlett Display Planes.",
+    "de": "Bündelt macOS-XCL-Patches unter Rosetta 2 + CrossOver Wine + D3DMetal (Fast Track, trotz „XCL Mac Native“-Namen). Tag v0.1.0-stage6.4-run15-planes lieferte ein 70s-Video, das die eingefrorene Schleife behebt und Intro-Mural, Setup und Rechtstexte mit echten 30 FPS rendert. Weiterhin vor Hauptmenü / 3D durch DISPATCHX und Scarlett Display Planes blockiert.",
+    "pt": "Consolida patches macOS do XCL sob Rosetta 2 + CrossOver Wine + D3DMetal (Fast Track, apesar do nome \"XCL Mac Native\"). A tag v0.1.0-stage6.4-run15-planes trouxe vídeo de 70s corrigindo o loop congelado, exibindo o mural animado de intro, setup e telas legais a 30 FPS reais. Ainda bloqueado antes do menu principal / 3D em DISPATCHX e Scarlett Display Planes."
+  },
+  "809751bf9549": {
+    "en": "v0.1.0-stage6.4 (30 FPS setup)",
+    "es": "v0.1.0-stage6.4 (setup 30 FPS)",
+    "fr": "v0.1.0-stage6.4 (setup 30 FPS)",
+    "de": "v0.1.0-stage6.4 (30-FPS-Setup)",
+    "pt": "v0.1.0-stage6.4 (setup 30 FPS)"
+  },
+  "c749cde5890f": {
+    "en": "30 FPS intro/setup · no 3D world",
+    "es": "Intro/setup 30 FPS · sin mundo 3D",
+    "fr": "Intro/setup 30 FPS · sans monde 3D",
+    "de": "30-FPS-Intro/Setup · keine 3D-Welt",
+    "pt": "Intro/setup 30 FPS · sem mundo 3D"
+  },
+  "1b0878e6d016": {
+    "en": "Tag run15-planes (70s video) fixes frozen screen loop, rendering intro mural, setup, and legal screens at 30 FPS via dual-source & UMA patches",
+    "es": "El tag run15-planes (vídeo 70s) corrige el bucle congelado, renderizando mural de intro, ajuste y textos legales a 30 FPS mediante parches dual-source y UMA",
+    "fr": "Le tag run15-planes (vidéo 70 s) corrige l'écran figé en rendant la fresque d'intro, la configuration et les mentions légales à 30 FPS via des correctifs dual-source et UMA",
+    "de": "Tag run15-planes (70s-Video) behebt den eingefrorenen Bildschirm und rendert Intro-Mural, Setup und Rechtstexte über Dual-Source- & UMA-Patches mit 30 FPS",
+    "pt": "Tag run15-planes (vídeo 70s) corrige a tela congelada, renderizando mural de intro, setup e telas legais a 30 FPS via patches dual-source e UMA"
+  },
+  "9589ff73184d": {
+    "en": "Runs under Rosetta 2 + Wine + D3DMetal (Fast Track), still stuck before main menu / 3D world on DISPATCHX and Scarlett Display Planes",
+    "es": "Corre bajo Rosetta 2 + Wine + D3DMetal (Fast Track); sigue atascado antes del menú principal / mundo 3D en DISPATCHX y Scarlett Display Planes",
+    "fr": "Tourne sous Rosetta 2 + Wine + D3DMetal (Fast Track), toujours bloqué avant le menu principal / monde 3D sur DISPATCHX et Scarlett Display Planes",
+    "de": "Läuft unter Rosetta 2 + Wine + D3DMetal (Fast Track), weiterhin vor dem Hauptmenü / 3D durch DISPATCHX und Scarlett Display Planes blockiert",
+    "pt": "Roda sob Rosetta 2 + Wine + D3DMetal (Fast Track), ainda travado antes do menu principal / mundo 3D em DISPATCHX e Scarlett Display Planes"
+  },
+  "930234e25604": {
+    "en": "★ 173 · XTRE Metal session tests green (#1525/#1528) · Wave32 VOP1 (#799) · msvcp140",
+    "es": "★ 173 · tests de sesión XTRE Metal en verde (#1525/#1528) · Wave32 VOP1 (#799) · msvcp140",
+    "fr": "★ 173 · tests de session XTRE Metal au vert (#1525/#1528) · Wave32 VOP1 (#799) · msvcp140",
+    "de": "★ 173 · XTRE-Metal-Session-Tests grün (#1525/#1528) · Wave32 VOP1 (#799) · msvcp140",
+    "pt": "★ 173 · testes de sessão XTRE Metal aprovados (#1525/#1528) · Wave32 VOP1 (#799) · msvcp140"
+  },
+  "4ece85661cfd": {
+    "en": "Clean-room pure ARM64 + Native Metal runtime (no Wine, no Rosetta 2). Merged XTRE persistent-session orchestration (#1522–#1528, passing scripts/test-gpu.sh on Apple Silicon with Metal validation), Wave32 VOP1 conversions (#799), VOP3 compares (#1043), BMI1/2 (#1100), and msvcp140.dll basic_ios/basic_iostream bindings (#1529/#1536) clearing first Scarlett PE probe blockers. Still pre-boot on the retail title.",
+    "es": "Runtime clean-room ARM64 puro + Metal nativo (sin Wine ni Rosetta 2). Fusionó orquestación de sesión persistente XTRE (#1522–#1528, pasando scripts/test-gpu.sh en Apple Silicon con validación Metal), conversiones Wave32 VOP1 (#799), comparaciones VOP3 (#1043), BMI1/2 (#1100) y enlaces msvcp140.dll basic_ios/basic_iostream (#1529/#1536) que desbloquean la sonda PE Scarlett. Aún pre-arranque en el título comercial.",
+    "fr": "Runtime clean-room pur ARM64 + Metal natif (sans Wine ni Rosetta 2). A fusionné l'orchestration de session persistante XTRE (#1522–#1528, réussissant scripts/test-gpu.sh sur Apple Silicon avec validation Metal), les conversions Wave32 VOP1 (#799), comparaisons VOP3 (#1043), BMI1/2 (#1100) et liaisons msvcp140.dll basic_ios/basic_iostream (#1529/#1536) débloquant les premiers imports Scarlett. Toujours pré-démarrage sur le jeu commercial.",
+    "de": "Clean-Room-Runtime in reinem ARM64 + nativem Metal (ohne Wine, ohne Rosetta 2). Mergte XTRE-Persistent-Session-Orchestrierung (#1522–#1528, besteht scripts/test-gpu.sh auf Apple Silicon mit Metal-Validierung), Wave32-VOP1-Konvertierungen (#799), VOP3-Vergleiche (#1043), BMI1/2 (#1100) und msvcp140.dll basic_ios/basic_iostream (#1529/#1536), die erste Scarlett-PE-Probe-Blocker lösen. Noch vor dem Boot des Retail-Titels.",
+    "pt": "Runtime clean-room ARM64 puro + Metal nativo (sem Wine nem Rosetta 2). Fundiu orquestração de sessão persistente XTRE (#1522–#1528, passando scripts/test-gpu.sh no Apple Silicon com validação Metal), conversões Wave32 VOP1 (#799), comparadores VOP3 (#1043), BMI1/2 (#1100) e ligações msvcp140.dll basic_ios/basic_iostream (#1529/#1536) liberando bloqueios iniciais da sonda PE Scarlett. Ainda pré-boot no título comercial."
+  },
+  "1661f8d1dc3f": {
+    "en": "Merged XTRE native Metal graphics startup & persistent-session tests (#1525/#1528), BusyBox PE32+ (#929) & multi-threaded fixture (#991)",
+    "es": "Fusionados arranque gráfico XTRE Metal nativo y tests de sesión persistente (#1525/#1528), BusyBox PE32+ (#929) y fixture multihilo (#991)",
+    "fr": "Fusionnés : démarrage graphique XTRE Metal natif et tests de session persistante (#1525/#1528), BusyBox PE32+ (#929) et fixture multithread (#991)",
+    "de": "Gemergt: nativer XTRE-Metal-Grafikstart & Persistent-Session-Tests (#1525/#1528), BusyBox PE32+ (#929) & Multithread-Fixture (#991)",
+    "pt": "Fundidos inicialização gráfica XTRE Metal nativo e testes de sessão persistente (#1525/#1528), BusyBox PE32+ (#929) e fixture multithread (#991)"
+  },
+  "5978e30c5491": {
+    "en": "Merged Wave32 VOP1 (#799) & VOP3 (#1043), BMI1/2 (#1100), msvcp140 Scarlett startup bindings (#1529/#1536), Metal RT BLAS (#839) & XAudio2 (#924)",
+    "es": "Fusionados Wave32 VOP1 (#799) y VOP3 (#1043), BMI1/2 (#1100), enlaces msvcp140 de arranque Scarlett (#1529/#1536), Metal RT BLAS (#839) y XAudio2 (#924)",
+    "fr": "Fusionnés : Wave32 VOP1 (#799) et VOP3 (#1043), BMI1/2 (#1100), liaisons de démarrage Scarlett msvcp140 (#1529/#1536), Metal RT BLAS (#839) et XAudio2 (#924)",
+    "de": "Gemergt: Wave32 VOP1 (#799) & VOP3 (#1043), BMI1/2 (#1100), msvcp140 Scarlett-Startup-Bindings (#1529/#1536), Metal RT BLAS (#839) & XAudio2 (#924)",
+    "pt": "Fundidos Wave32 VOP1 (#799) e VOP3 (#1043), BMI1/2 (#1100), ligações msvcp140 de boot Scarlett (#1529/#1536), Metal RT BLAS (#839) e XAudio2 (#924)"
+  },
+  "e679b3eff4cd": {
+    "en": "Playable · 2.0–4.3 FPS + saves/free roam (multi-Mac)",
+    "es": "Jugable · 2,0–4,3 FPS + partidas/free roam (multi-Mac)",
+    "fr": "Jouable · 2,0–4,3 FPS + sauvegardes/exploration (multi-Mac)",
+    "de": "Spielbar · 2,0–4,3 FPS + Spielstände/Free Roam (Multi-Mac)",
+    "pt": "Jogável · 2,0–4,3 FPS + saves/free roam (multi-Mac)"
   }
 }
