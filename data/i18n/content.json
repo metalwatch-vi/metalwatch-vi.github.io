@@ -3157,5 +3157,215 @@
     "fr": "Deux runtimes privés Native Metal rejoignent le tracker via GitHub : Leonida Native de LakshanSivakumar entre à 55,5 % (Issue #3, M5 Pro 48 Go, prologue jouable à ~4 FPS natifs + sessions de 10+ min avec Xbox/DS4/DualSense, sauvegarde après prison en blanc à 5,9 FPS) et BareMetal de prex-xo entre à 35,0 % (Issue #2, M5 Pro 24 Go, boucle du monde à 4–6 FPS sous Rosetta 2 + voie ARM64 pure expérimentale, image encore noire). En Fast Track, Halfwave monte à 64,2 % (15 Macs dont M4 Max 128 Go DualSense #21 et 15 min de bateau sans crash à 3–4 FPS sur M4 Pro #23) et VIctory-macOS passe à 62,4 % (prêteur sur gages et poursuite fluviale après prison sur M1 Max 32 Go #662, 17 min stables sur M1 Pro 16 Go #781, et PR ouvertes #832–#835 ciblant D3D12 directement sur Metal sans D3DMetal).",
     "de": "Zwei private Native-Metal-Laufzeiten treten über GitHub-Issues bei: LakshanSivakumars Leonida Native startet bei 55,5 % (Issue #3, M5 Pro 48 GB, begehbarer Prolog bei ~4 nativen FPS + 10+ Min. mit Xbox/DS4/DualSense, weißer Save nach Gefängnis bei 5,9 FPS) und prex-xos BareMetal bei 35,0 % (Issue #2, M5 Pro 24 GB, 4–6 FPS Weltschleife unter Rosetta 2 + experimenteller reiner ARM64-Pfad, Bild noch schwarz). Im Fast Track steigt Halfwave auf 64,2 % (15 Macs inkl. M4 Max 128 GB DualSense #21 und 15 Min. absturzfreie Bootsfahrt bei 3–4 FPS auf M4 Pro #23) und VIctory-macOS auf 62,4 % (Pfandhaus-Überfall & Flussjagd nach dem Gefängnis auf M1 Max 32 GB #662, 17 Min. stabil auf M1 Pro 16 GB #781 sowie offene PRs #832–#835 für D3D12 direkt auf Metal ohne D3DMetal).",
     "pt": "Dois runtimes privados Native Metal entram via Issues no GitHub: o Leonida Native de LakshanSivakumar estreia com 55,5% (Issue #3, M5 Pro 48 GB, prólogo jogável a ~4 FPS nativos + rodadas de 10+ min com Xbox/DS4/DualSense, save pós-prisão em branco a 5,9 FPS) e o BareMetal de prex-xo entra com 35,0% (Issue #2, M5 Pro 24 GB, loop do mundo a 4–6 FPS sob Rosetta 2 + caminho ARM64 puro experimental, imagem ainda preta). No Fast Track, o Halfwave sobe para 64,2% (15 Macs incluindo M4 Max 128 GB com DualSense #21 e 15 min de barco sem quedas a 3–4 FPS no M4 Pro #23) e o VIctory-macOS sobe para 62,4% (assalto à casa de penhores e perseguição no rio após a prisão no M1 Max 32 GB #662, 17 min estáveis no M1 Pro 16 GB #781 e PRs abertos #832–#835 levando D3D12 direto ao Metal sem D3DMetal)."
+  },
+  "4c7861957017": {
+    "es": "Sesiones de 15 min en prisión a 720p (por defecto en PR #19); límite extremo de 16 GB",
+    "fr": "Sessions de 15 min en prison en 720p (PR #19 par défaut) ; limite extrême de 16 Go",
+    "de": "15-Min.-Gefängnisläufe in 720p (PR #19 Standard); 16-GB-Extremgrenze",
+    "pt": "Sessões de 15 min na prisão em 720p (padrão PR #19); limite extremo de 16 GB"
+  },
+  "008c1fb83ecf": {
+    "es": "2,0–2,2 FPS",
+    "fr": "2,0–2,2 FPS",
+    "de": "2,0–2,2 FPS",
+    "pt": "2,0–2,2 FPS"
+  },
+  "e20315106dc8": {
+    "es": "Sesión de 17 min en mundo abierto con swap plano usando límites de 4 GB de GPU",
+    "fr": "Session de 17 min en monde ouvert avec swap stable via budget GPU de 4 Go",
+    "de": "17-Min.-Weltlauf mit konstantem Swap über 4-GB-GPU-Budget-Schalter",
+    "pt": "Execução de 17 min no mundo aberto com swap estável usando limites de 4 GB na GPU"
+  },
+  "9d7e20ae3a64": {
+    "es": "1–2 FPS",
+    "fr": "1–2 FPS",
+    "de": "1–2 FPS",
+    "pt": "1–2 FPS"
+  },
+  "f5637e7189ae": {
+    "es": "Jugado más allá de la prisión hasta el robo en la casa de empeños y persecución en lancha",
+    "fr": "Joué au-delà de la prison jusqu'au braquage du prêteur et la poursuite en hydroglisseur",
+    "de": "Über das Gefängnis hinaus bis zum Pfandhaus-Überfall und der Sumpfboot-Verfolgung gespielt",
+    "pt": "Jogado além da prisão até o assalto à casa de penhores e perseguição de aerobarco"
+  },
+  "49ad293baeeb": {
+    "es": "2,5–6,0 FPS",
+    "fr": "2,5–6,0 FPS",
+    "de": "2,5–6,0 FPS",
+    "pt": "2,5–6,0 FPS"
+  },
+  "def364f364a8": {
+    "es": "Controles en celda del prólogo, 134–160 ms, MetalFX temporal, sesiones de 200–240 s (privado)",
+    "fr": "Contrôles en cellule du prologue, 134–160 ms, MetalFX temporel, sessions de 200–240 s (privé)",
+    "de": "Steuerung in Prologzelle, 134–160 ms, MetalFX temporal, 200–240-s-Läufe (privat)",
+    "pt": "Controles na cela do prólogo, 134–160 ms, MetalFX temporal, rodadas de 200–240 s (privado)"
+  },
+  "56509d530287": {
+    "es": "6,3–7,0 FPS",
+    "fr": "6,3–7,0 FPS",
+    "de": "6,3–7,0 FPS",
+    "pt": "6,3–7,0 FPS"
+  },
+  "378ecff1c534": {
+    "es": "Referencia en celda de prisión en macOS 27.2; añadido a la tabla oficial multi-Mac",
+    "fr": "Référence en cellule de prison sur macOS 27.2 ; ajouté au tableau officiel multi-Mac",
+    "de": "Gefängniszellen-Baseline unter macOS 27.2; in offizielle Multi-Mac-Tabelle aufgenommen",
+    "pt": "Referência na cela da prisão no macOS 27.2; adicionado à tabela oficial multi-Mac"
+  },
+  "4c181bb04b35": {
+    "es": "2,8–2,9 FPS",
+    "fr": "2,8–2,9 FPS",
+    "de": "2,8–2,9 FPS",
+    "pt": "2,8–2,9 FPS"
+  },
+  "710cf5f7ecef": {
+    "es": "Alcanzó mundo 3D a 720p con escala de renderizado 0,5 y preset 16gb",
+    "fr": "A atteint le monde 3D en 720p avec échelle de rendu 0,5 et préréglage 16gb",
+    "de": "Erreichte 3D-Welt in 720p mit 0,5-Renderskalierung und 16gb-Preset",
+    "pt": "Atingiu o mundo 3D em 720p com escala de renderização 0,5 e preset 16gb"
+  },
+  "02d232cf653f": {
+    "es": "Renderizó mundo 3D iluminado en 18 GB de RAM unificada con correcciones del PR #6",
+    "fr": "Rendu du monde 3D éclairé sur 18 Go de RAM unifiée avec correctifs de la PR #6",
+    "de": "Beleuchtete 3D-Welt auf 18 GB Unified RAM mit PR-#6-Fixes gerendert",
+    "pt": "Renderizou mundo 3D iluminado em 18 GB de RAM unificada com correções do PR #6"
+  },
+  "b1cf67323330": {
+    "es": "Mundo 3D iluminado",
+    "fr": "Monde 3D éclairé",
+    "de": "Beleuchtete 3D-Welt",
+    "pt": "Mundo 3D iluminado"
+  },
+  "8164263d9476": {
+    "es": "Sesión en ventana de 6 min con datos completos y cero excepciones (GPU al 12%)",
+    "fr": "Session fenêtrée de 6 min avec données complètes et zéro exception (GPU à 12 %)",
+    "de": "6-Min.-Fensterlauf mit vollständigen Daten ohne Ausnahmen (GPU 12 % ausgelastet)",
+    "pt": "Execução em janela de 6 min com dados completos e zero exceções (GPU em 12%)"
+  },
+  "7a3217826a77": {
+    "es": "6 min estable",
+    "fr": "6 min stable",
+    "de": "6 Min. stabil",
+    "pt": "6 min estável"
+  },
+  "cc901f8db4b4": {
+    "es": "Movimiento del prólogo y controles de cámara verificados + 53/53 pasadas BVH",
+    "fr": "Mouvement du prologue et contrôles caméra vérifiés + 53/53 passes BVH",
+    "de": "Prolog-Bewegung & Kamerasteuerung verifiziert + 53/53 BVH-Durchläufe",
+    "pt": "Movimento no prólogo e controles de câmera verificados + 53/53 passes BVH"
+  },
+  "bd1495a3365e": {
+    "es": "3–4 FPS",
+    "fr": "3–4 FPS",
+    "de": "3–4 FPS",
+    "pt": "3–4 FPS"
+  },
+  "c4dc02c3834f": {
+    "es": "Mundo abierto iluminado, HUD y controles durante 1–3 min usando 12–13,5 GiB de RAM total",
+    "fr": "Monde ouvert éclairé, HUD et contrôles pendant 1–3 min avec 12–13,5 Gio de RAM totale",
+    "de": "Beleuchtete offene Welt, HUD & Steuerung für 1–3 Min. bei 12–13,5 GiB Gesamt-RAM",
+    "pt": "Mundo aberto iluminado, HUD e controles por 1–3 min usando 12–13,5 GiB de RAM total"
+  },
+  "fadcb0d7a102": {
+    "es": "1,8–3,0 FPS",
+    "fr": "1,8–3,0 FPS",
+    "de": "1,8–3,0 FPS",
+    "pt": "1,8–3,0 FPS"
+  },
+  "ece7f1fe9bac": {
+    "es": "15 min (900 s) en lancha sin caídas a 3–4 FPS; 5,1 FPS en cinemáticas (7,5 FPS S/720p)",
+    "fr": "15 min (900 s) en bateau sans crash à 3–4 FPS ; 5,1 FPS en cinématique (7,5 FPS S/720p)",
+    "de": "15 Min. (900 s) absturzfreie Bootsfahrt bei 3–4 FPS; 5,1 FPS Zwischensequenzen (7,5 FPS S/720p)",
+    "pt": "15 min (900 s) de barco sem quedas a 3–4 FPS; 5,1 FPS em cutscenes (7,5 FPS S/720p)"
+  },
+  "971183da7665": {
+    "es": "3,2–4,3 FPS",
+    "fr": "3,2–4,3 FPS",
+    "de": "3,2–4,3 FPS",
+    "pt": "3,2–4,3 FPS"
+  },
+  "75c66f342712": {
+    "es": "Tiempo de frame medio de 296 ms (109 ms GPU) en la rama main",
+    "fr": "Temps d'image moyen de 296 ms (109 ms GPU) sur la branche main",
+    "de": "296 ms Ø Framezeit (109 ms GPU) auf dem main-Branch",
+    "pt": "Tempo médio de quadro de 296 ms (109 ms GPU) no branch main"
+  },
+  "960102b9f52f": {
+    "es": "3,4 FPS",
+    "fr": "3,4 FPS",
+    "de": "3,4 FPS",
+    "pt": "3,4 FPS"
+  },
+  "f4789bc72ea3": {
+    "es": "Celda de prisión sin caídas (233–328 ms) con DualSense funcional vía SDL2",
+    "fr": "Cellule de prison sans crash (233–328 ms) avec DualSense fonctionnelle via SDL2",
+    "de": "Absturzfreie Gefängniszelle (233–328 ms) mit funktionierendem DualSense via SDL2",
+    "pt": "Cela da prisão sem quedas (233–328 ms) com DualSense funcionando via SDL2"
+  },
+  "113616f86532": {
+    "es": "Celda del prólogo alcanzada con el preset dedicado VICTORY_SET=m5air-16gb",
+    "fr": "Cellule du prologue atteinte avec le préréglage dédié VICTORY_SET=m5air-16gb",
+    "de": "Prologzelle mit dediziertem Preset VICTORY_SET=m5air-16gb erreicht",
+    "pt": "Cela do prólogo alcançada com o preset dedicado VICTORY_SET=m5air-16gb"
+  },
+  "7864176b7882": {
+    "es": "4,1 FPS en main-mac; 6,1 FPS (163 ms, 21 min sin caídas) en el borrador PR #8",
+    "fr": "4,1 FPS sur main-mac ; 6,1 FPS (163 ms, 21 min sans crash) dans la PR brouillon #8",
+    "de": "4,1 FPS auf main-mac; 6,1 FPS (163 ms, 21 Min. absturzfrei) im Entwurfs-PR #8",
+    "pt": "4,1 FPS no main-mac; 6,1 FPS (163 ms, 21 min sem quedas) no rascunho PR #8"
+  },
+  "dd75eb0b575b": {
+    "es": "4,1–6,1 FPS",
+    "fr": "4,1–6,1 FPS",
+    "de": "4,1–6,1 FPS",
+    "pt": "4,1–6,1 FPS"
+  },
+  "bb779ba9cc70": {
+    "es": "Bucle de mundo alcanzado (167–250 ms, caídas a ~2 FPS); imagen aún en negro (privado)",
+    "fr": "Boucle du monde atteinte (167–250 ms, chutes ~2 FPS) ; image encore noire (privé)",
+    "de": "Weltschleife erreicht (167–250 ms, Einbrüche ~2 FPS); Bild noch schwarz (privat)",
+    "pt": "Loop do mundo atingido (167–250 ms, quedas ~2 FPS); imagem ainda preta (privado)"
+  },
+  "dd80ed483c50": {
+    "es": "4–6 FPS (negro)",
+    "fr": "4–6 FPS (noir)",
+    "de": "4–6 FPS (schwarz)",
+    "pt": "4–6 FPS (preto)"
+  },
+  "77e28ac01ed1": {
+    "es": "Prólogo recorrible 10+ min con Xbox/DS4/DualSense; save de mundo blanco a 5,9 FPS (privado)",
+    "fr": "Prologue jouable 10+ min avec Xbox/DS4/DualSense ; sauvegarde monde blanc à 5,9 FPS (privé)",
+    "de": "Begehbarer Prolog 10+ Min. mit Xbox/DS4/DualSense; weißer Welt-Save bei 5,9 FPS (privat)",
+    "pt": "Prólogo jogável por 10+ min com Xbox/DS4/DualSense; save de mundo branco a 5,9 FPS (privado)"
+  },
+  "753260ab95d0": {
+    "es": "~4,0 FPS",
+    "fr": "~4,0 FPS",
+    "de": "~4,0 FPS",
+    "pt": "~4,0 FPS"
+  },
+  "8cdf4abb1de5": {
+    "es": "Mundo iluminado limpio con 0 errores de GPU en el borrador sin fusionar PR #437",
+    "fr": "Monde éclairé propre avec 0 erreur GPU sur la PR brouillon non fusionnée #437",
+    "de": "Sauber beleuchtete Welt mit 0 GPU-Fehlern im ungemergten Entwurfs-PR #437",
+    "pt": "Mundo iluminado limpo com 0 erros de GPU no rascunho não mesclado PR #437"
+  },
+  "8038cf32a69b": {
+    "es": "~3,0 FPS",
+    "fr": "~3,0 FPS",
+    "de": "~3,0 FPS",
+    "pt": "~3,0 FPS"
+  },
+  "6ba55b65cfce": {
+    "es": "Pasillo 3D de prisión sobre motor Wine fijado de Halfwave (persisten defectos de geometría)",
+    "fr": "Couloir 3D de prison sur moteur Wine épinglé de Halfwave (défauts géométriques persistants)",
+    "de": "3D-Gefängniskorridor auf gepinnter Halfwave-Wine-Engine (Geometriefehler bestehen)",
+    "pt": "Corredor 3D da prisão no motor Wine fixado do Halfwave (defeitos de geometria permanecem)"
+  },
+  "b6003558ba45": {
+    "es": "En mundo 3D",
+    "fr": "Dans le monde 3D",
+    "de": "In der 3D-Welt",
+    "pt": "No mundo 3D"
   }
 }

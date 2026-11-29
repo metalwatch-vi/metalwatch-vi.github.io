@@ -186,15 +186,16 @@
     return `<span class="av-txt">${esc(initials)}</span>${avImg}`;
   }
 
-  // Filters & sorting for race cards
-  let activeDump = 'all';
+  // Visibility filter (All / Open-Source / Private) & sorting for race cards
+  let activeVis = 'all';
   let activeSort = 'score';
 
   function renderCards(track, mountId, immediateBars) {
     const mount = document.getElementById(mountId);
     if (!mount) return;
     let items = DATA.projects.filter(p => p.track === track);
-    if (activeDump !== 'all') items = items.filter(p => p.dump.toLowerCase().includes(activeDump));
+    if (activeVis === 'public') items = items.filter(p => !p.is_private);
+    else if (activeVis === 'private') items = items.filter(p => Boolean(p.is_private));
     items.sort((a, b) => activeSort === 'name' ? a.name.localeCompare(b.name) : b.score - a.score);
 
     if (!items.length) {
@@ -349,11 +350,11 @@
     renderCards('fast_track', 'fast-list', immediateBars);
   }
 
-  document.querySelectorAll('[data-dump-filter]').forEach(btn => {
+  document.querySelectorAll('[data-vis-filter]').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('[data-dump-filter]').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('[data-vis-filter]').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      activeDump = btn.dataset.dumpFilter;
+      activeVis = btn.dataset.visFilter;
       renderAllTracks(true);
     });
   });
@@ -464,6 +465,73 @@
       </article>`;
     }).join('');
   }
+
+  // Curated Tested-on-Mac (M1-M5) filter + sort
+  let mtFamily = 'all';
+  let mtTrack = 'all';
+  let mtSortKey = 'default';
+  let mtSortDir = -1;
+
+  function renderMacTests() {
+    const tbody = document.getElementById('mt-tbody');
+    if (!tbody) return;
+    let rows = (DATA.mac_tests || []).slice();
+    if (mtFamily !== 'all') rows = rows.filter(r => r.family === mtFamily);
+    if (mtTrack !== 'all') rows = rows.filter(r => r.track === mtTrack);
+    if (mtSortKey !== 'default') {
+      rows.sort((a, b) => (Number(a[mtSortKey] || 0) - Number(b[mtSortKey] || 0)) * mtSortDir);
+    }
+    if (!rows.length) {
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:22px;color:var(--text-3)">${esc(t('mt_empty'))}</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = rows.map(r => {
+      const stackPill = r.track === 'native'
+        ? `<span class="pill native mt-pill">${esc(t('mt_stack_native'))}</span>`
+        : `<span class="pill fast mt-pill">${esc(t('mt_stack_fast'))}</span>`;
+      const isVer = r.status === 'Verified';
+      const statusPill = isVer
+        ? `<span class="pill verified mt-pill">${esc(t('ver_verified'))}</span>`
+        : `<span class="pill warn mt-pill">${esc(t('ver_self'))}</span>`;
+      return `
+      <tr>
+        <td class="hw-chip-name">${esc(r.mac)}</td>
+        <td class="num-cell">${Number(r.ram_gb)} GB</td>
+        <td class="hw-chip-name">${esc(r.project)}</td>
+        <td>${stackPill}</td>
+        <td class="num-cell">${esc(r.profile)}</td>
+        <td class="num-cell">${esc(tr(r.fps_label))}</td>
+        <td>${statusPill}</td>
+        <td>${esc(tr(r.notes))}</td>
+        <td><a class="mt-src" href="${esc(r.source_url)}" target="_blank" rel="noopener">${esc(r.source_label)} ↗</a></td>
+      </tr>`;
+    }).join('');
+  }
+
+  document.querySelectorAll('[data-mt-family]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-mt-family]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      mtFamily = btn.dataset.mtFamily;
+      renderMacTests();
+    });
+  });
+  document.querySelectorAll('[data-mt-track]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-mt-track]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      mtTrack = btn.dataset.mtTrack;
+      renderMacTests();
+    });
+  });
+  document.querySelectorAll('th[data-mt-sort]').forEach(th => {
+    th.addEventListener('click', () => {
+      const key = th.dataset.mtSort;
+      if (mtSortKey === key) mtSortDir *= -1;
+      else { mtSortKey = key; mtSortDir = -1; }
+      renderMacTests();
+    });
+  });
 
   // Hardware table filter + sort
   let hwGroup = 'all';
@@ -618,6 +686,7 @@
     renderPs5Cards();
     const keepVisible = Boolean(isUserSwitch || barsRevealedOnce);
     renderAllTracks(keepVisible);
+    renderMacTests();
     renderHardware(keepVisible);
     renderLangMenu();
   }

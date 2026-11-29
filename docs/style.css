@@ -1099,6 +1099,37 @@ table.hw-table tr:hover td { background: var(--card-hover); }
 .inline-bar { width: 76px; height: 4px; border-radius: 999px; background: #202030; margin-top: 5px; overflow: hidden; }
 .inline-bar-fill { height: 100%; background: var(--grad); border-radius: 999px; transition: width .9s cubic-bezier(.22,1,.36,1); }
 
+/* CURATED MAC TESTS COMPACT HELPERS (reuses .hw-table & .pill tokens) */
+.mt-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: rgba(236, 72, 153, 0.16);
+  border: 1px solid rgba(236, 72, 153, 0.55);
+  white-space: nowrap;
+  transition: background .15s, border-color .15s, transform .15s;
+}
+.mt-cta:hover {
+  background: rgba(236, 72, 153, 0.28);
+  border-color: rgba(236, 72, 153, 0.85);
+  transform: translateY(-1px);
+}
+[data-theme="light"] .mt-cta { color: #be185d; background: rgba(236, 72, 153, 0.10); }
+.mt-pill { font-size: 0.7rem; padding: 2px 8px; white-space: nowrap; display: inline-block; }
+.mt-src {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--pink);
+  white-space: nowrap;
+}
+.mt-src:hover { text-decoration: underline; text-underline-offset: 3px; }
+
 /* METHODOLOGY / SCORING SECTION */
 .scoring-grid {
   display: grid;

@@ -28,7 +28,7 @@ def text_hash(text):
     return hashlib.sha256(str(text).strip().encode("utf-8")).hexdigest()[:12]
 
 
-def collect_dynamic_strings(projects, pc_refs, ps5_tools, changelog, hardware):
+def collect_dynamic_strings(projects, pc_refs, ps5_tools, changelog, hardware, mac_tests=None):
     """
     Collect every unique English dynamic string that appears in data/*.json.
     Why: Keeps all source data files clean English-only and enables incremental
@@ -75,10 +75,14 @@ def collect_dynamic_strings(projects, pc_refs, ps5_tools, changelog, hardware):
     for hw in hardware:
         add(hw.get("verdict"))
 
+    for mt in (mac_tests or []):
+        add(mt.get("notes"))
+        add(mt.get("fps_label"))
+
     return out
 
 
-def build_i18n_payload(projects, pc_refs, ps5_tools, changelog, hardware):
+def build_i18n_payload(projects, pc_refs, ps5_tools, changelog, hardware, mac_tests=None):
     """
     Build the embedded 2-layer i18n bundle (ui + active content hashes) and check coverage.
     Why: Only active strings are serialized into docs/index.html (stale historical hashes
@@ -94,7 +98,7 @@ def build_i18n_payload(projects, pc_refs, ps5_tools, changelog, hardware):
         with open(content_path, "r", encoding="utf-8") as f:
             content_cache = json.load(f)
 
-    needed = collect_dynamic_strings(projects, pc_refs, ps5_tools, changelog, hardware)
+    needed = collect_dynamic_strings(projects, pc_refs, ps5_tools, changelog, hardware, mac_tests)
     active_content = {}
     missing = []
     target_langs = ("es", "fr", "de", "pt")
@@ -1269,6 +1273,37 @@ table.hw-table tr:hover td { background: var(--card-hover); }
 .inline-bar { width: 76px; height: 4px; border-radius: 999px; background: #202030; margin-top: 5px; overflow: hidden; }
 .inline-bar-fill { height: 100%; background: var(--grad); border-radius: 999px; transition: width .9s cubic-bezier(.22,1,.36,1); }
 
+/* CURATED MAC TESTS COMPACT HELPERS (reuses .hw-table & .pill tokens) */
+.mt-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: rgba(236, 72, 153, 0.16);
+  border: 1px solid rgba(236, 72, 153, 0.55);
+  white-space: nowrap;
+  transition: background .15s, border-color .15s, transform .15s;
+}
+.mt-cta:hover {
+  background: rgba(236, 72, 153, 0.28);
+  border-color: rgba(236, 72, 153, 0.85);
+  transform: translateY(-1px);
+}
+[data-theme="light"] .mt-cta { color: #be185d; background: rgba(236, 72, 153, 0.10); }
+.mt-pill { font-size: 0.7rem; padding: 2px 8px; white-space: nowrap; display: inline-block; }
+.mt-src {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--pink);
+  white-space: nowrap;
+}
+.mt-src:hover { text-decoration: underline; text-underline-offset: 3px; }
+
 /* METHODOLOGY / SCORING SECTION */
 .scoring-grid {
   display: grid;
@@ -1604,15 +1639,16 @@ APP_JS = r"""
     return `<span class="av-txt">${esc(initials)}</span>${avImg}`;
   }
 
-  // Filters & sorting for race cards
-  let activeDump = 'all';
+  // Visibility filter (All / Open-Source / Private) & sorting for race cards
+  let activeVis = 'all';
   let activeSort = 'score';
 
   function renderCards(track, mountId, immediateBars) {
     const mount = document.getElementById(mountId);
     if (!mount) return;
     let items = DATA.projects.filter(p => p.track === track);
-    if (activeDump !== 'all') items = items.filter(p => p.dump.toLowerCase().includes(activeDump));
+    if (activeVis === 'public') items = items.filter(p => !p.is_private);
+    else if (activeVis === 'private') items = items.filter(p => Boolean(p.is_private));
     items.sort((a, b) => activeSort === 'name' ? a.name.localeCompare(b.name) : b.score - a.score);
 
     if (!items.length) {
@@ -1767,11 +1803,11 @@ APP_JS = r"""
     renderCards('fast_track', 'fast-list', immediateBars);
   }
 
-  document.querySelectorAll('[data-dump-filter]').forEach(btn => {
+  document.querySelectorAll('[data-vis-filter]').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('[data-dump-filter]').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('[data-vis-filter]').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      activeDump = btn.dataset.dumpFilter;
+      activeVis = btn.dataset.visFilter;
       renderAllTracks(true);
     });
   });
@@ -1882,6 +1918,73 @@ APP_JS = r"""
       </article>`;
     }).join('');
   }
+
+  // Curated Tested-on-Mac (M1-M5) filter + sort
+  let mtFamily = 'all';
+  let mtTrack = 'all';
+  let mtSortKey = 'default';
+  let mtSortDir = -1;
+
+  function renderMacTests() {
+    const tbody = document.getElementById('mt-tbody');
+    if (!tbody) return;
+    let rows = (DATA.mac_tests || []).slice();
+    if (mtFamily !== 'all') rows = rows.filter(r => r.family === mtFamily);
+    if (mtTrack !== 'all') rows = rows.filter(r => r.track === mtTrack);
+    if (mtSortKey !== 'default') {
+      rows.sort((a, b) => (Number(a[mtSortKey] || 0) - Number(b[mtSortKey] || 0)) * mtSortDir);
+    }
+    if (!rows.length) {
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:22px;color:var(--text-3)">${esc(t('mt_empty'))}</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = rows.map(r => {
+      const stackPill = r.track === 'native'
+        ? `<span class="pill native mt-pill">${esc(t('mt_stack_native'))}</span>`
+        : `<span class="pill fast mt-pill">${esc(t('mt_stack_fast'))}</span>`;
+      const isVer = r.status === 'Verified';
+      const statusPill = isVer
+        ? `<span class="pill verified mt-pill">${esc(t('ver_verified'))}</span>`
+        : `<span class="pill warn mt-pill">${esc(t('ver_self'))}</span>`;
+      return `
+      <tr>
+        <td class="hw-chip-name">${esc(r.mac)}</td>
+        <td class="num-cell">${Number(r.ram_gb)} GB</td>
+        <td class="hw-chip-name">${esc(r.project)}</td>
+        <td>${stackPill}</td>
+        <td class="num-cell">${esc(r.profile)}</td>
+        <td class="num-cell">${esc(tr(r.fps_label))}</td>
+        <td>${statusPill}</td>
+        <td>${esc(tr(r.notes))}</td>
+        <td><a class="mt-src" href="${esc(r.source_url)}" target="_blank" rel="noopener">${esc(r.source_label)} ↗</a></td>
+      </tr>`;
+    }).join('');
+  }
+
+  document.querySelectorAll('[data-mt-family]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-mt-family]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      mtFamily = btn.dataset.mtFamily;
+      renderMacTests();
+    });
+  });
+  document.querySelectorAll('[data-mt-track]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-mt-track]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      mtTrack = btn.dataset.mtTrack;
+      renderMacTests();
+    });
+  });
+  document.querySelectorAll('th[data-mt-sort]').forEach(th => {
+    th.addEventListener('click', () => {
+      const key = th.dataset.mtSort;
+      if (mtSortKey === key) mtSortDir *= -1;
+      else { mtSortKey = key; mtSortDir = -1; }
+      renderMacTests();
+    });
+  });
 
   // Hardware table filter + sort
   let hwGroup = 'all';
@@ -2036,6 +2139,7 @@ APP_JS = r"""
     renderPs5Cards();
     const keepVisible = Boolean(isUserSwitch || barsRevealedOnce);
     renderAllTracks(keepVisible);
+    renderMacTests();
     renderHardware(keepVisible);
     renderLangMenu();
   }
@@ -2204,7 +2308,7 @@ LOCK_BADGE_SVG = (
 )
 
 
-def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware, i18n_payload):
+def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware, mac_tests, i18n_payload):
     native_best = max((p for p in projects if p["track"] == "native"), key=lambda x: x["score"])
     fast_best = max((p for p in projects if p["track"] == "fast_track"), key=lambda x: x["score"])
     overall = fast_best if fast_best["score"] >= native_best["score"] else native_best
@@ -2344,6 +2448,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
             "ps5_tools": ps5_tools,
             "changelog": changelog,
             "hardware": hardware,
+            "mac_tests": mac_tests,
             "i18n": i18n_payload,
         },
         ensure_ascii=False,
@@ -2351,6 +2456,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
 
     gh_url = f'https://github.com/{meta["repo_slug"]}'
     bench_issue = f'{gh_url}/issues/new?template=benchmark_report.yml'
+    choose_issue = f'{gh_url}/issues/new/choose'
     suggest_issue = f'{gh_url}/issues/new?template=suggest_repo.yml'
 
     # Dynamic orange hero verdict & compact canonical tier aligned with overall score
@@ -2427,6 +2533,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         <nav class="nav-links">
           <a href="#native-race" data-i18n="nav_native">Native Metal</a>
           <a href="#fast-race" data-i18n="nav_fast">Fast Track</a>
+          <a href="#mac-tests" data-i18n="nav_mac_tests">Mac Tests</a>
           <a href="#pc-ceiling" data-i18n="nav_pc_ps5">PC &amp; PS5</a>
           <a href="#hardware" data-i18n="nav_hardware">Hardware</a>
           <a href="#scoring" data-i18n="nav_scoring">Scoring</a>
@@ -2566,9 +2673,9 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         </div>
         <div class="controls">
           <div class="seg-pills">
-            <button class="seg-btn active" data-dump-filter="all" data-i18n="filter_all">All</button>
-            <button class="seg-btn" data-dump-filter="xbox" data-i18n="filter_xbox">Xbox Series</button>
-            <button class="seg-btn" data-dump-filter="ps5" data-i18n="filter_ps5">PS5</button>
+            <button class="seg-btn active" data-vis-filter="all" data-i18n="filter_all">All</button>
+            <button class="seg-btn" data-vis-filter="public" data-i18n="filter_public">Open-Source</button>
+            <button class="seg-btn" data-vis-filter="private" data-i18n="filter_private">Private</button>
           </div>
           <select id="sort-select" class="sort-select" aria-label="Sort projects">
             <option value="score" data-i18n="sort_progress">Sort: Progress</option>
@@ -2588,6 +2695,51 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         </div>
       </div>
       <div id="fast-list" class="race-list"></div>
+    </section>
+
+    <section class="section-block" id="mac-tests">
+      <div class="sec-head">
+        <div>
+          <div class="micro-kicker" data-i18n="mt_kicker">CURATED LAB · REAL APPLE SILICON MEASUREMENTS (NO FRAME GEN)</div>
+          <h2 class="sec-title" data-i18n="mt_title">Tested on Mac (M1–M5)</h2>
+          <p class="sec-sub" data-i18n="mt_sub">Audited native FPS and stability runs reported by developers and testers across Apple Silicon chips. Every entry is manually reviewed before publishing — zero unverified claims or Frame Generation.</p>
+        </div>
+        <div class="controls">
+          <div class="seg-pills">
+            <button class="seg-btn active" data-mt-family="all" data-i18n="filter_all">All</button>
+            <button class="seg-btn" data-mt-family="m1">M1</button>
+            <button class="seg-btn" data-mt-family="m2">M2</button>
+            <button class="seg-btn" data-mt-family="m3">M3</button>
+            <button class="seg-btn" data-mt-family="m4">M4</button>
+            <button class="seg-btn" data-mt-family="m5">M5</button>
+          </div>
+          <div class="seg-pills">
+            <button class="seg-btn active" data-mt-track="all" data-i18n="mt_track_all">All stacks</button>
+            <button class="seg-btn" data-mt-track="native" data-i18n="mt_track_native">Native Metal</button>
+            <button class="seg-btn" data-mt-track="fast_track" data-i18n="mt_track_fast">Wine / Fast Track</button>
+          </div>
+          <a class="mt-cta" href="{choose_issue}" target="_blank" rel="noopener" data-i18n="mt_cta">Submit Mac Test →</a>
+        </div>
+      </div>
+
+      <div class="hw-table-wrap">
+        <table class="hw-table">
+          <thead>
+            <tr>
+              <th data-i18n="mt_col_mac">Mac / Chip</th>
+              <th data-mt-sort="ram_gb" data-i18n="mt_col_ram">RAM ↕</th>
+              <th data-i18n="mt_col_project">Project</th>
+              <th data-i18n="mt_col_stack">Stack</th>
+              <th data-i18n="mt_col_profile">Profile</th>
+              <th data-mt-sort="fps_sort" data-i18n="mt_col_fps">Native FPS ↕</th>
+              <th data-i18n="mt_col_status">Verification</th>
+              <th data-i18n="mt_col_notes">Observed Result</th>
+              <th data-i18n="mt_col_source">Proof</th>
+            </tr>
+          </thead>
+          <tbody id="mt-tbody"></tbody>
+        </table>
+      </div>
     </section>
 
     <section class="dashed-box" id="pc-ceiling">
@@ -2816,7 +2968,8 @@ def main():
     changelog = load_json("changelog.json")
     history = load_json("history.json")
     hardware = load_json("hardware.json")
-    i18n_payload, needed_dyn, missing_dyn = build_i18n_payload(projects, pc_refs, ps5_tools, changelog, hardware)
+    mac_tests = load_json("mac_tests.json")
+    i18n_payload, needed_dyn, missing_dyn = build_i18n_payload(projects, pc_refs, ps5_tools, changelog, hardware, mac_tests)
 
     ui_en = (i18n_payload.get("ui") or {}).get("en") or {}
     missing_ui = []
@@ -2838,7 +2991,7 @@ def main():
     with open(os.path.join(DOCS_DIR, "app.js"), "w", encoding="utf-8") as f:
         f.write(APP_JS.strip() + "\n")
     with open(os.path.join(DOCS_DIR, "index.html"), "w", encoding="utf-8") as f:
-        f.write(build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware, i18n_payload))
+        f.write(build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware, mac_tests, i18n_payload))
     with open(os.path.join(ROOT, "README.md"), "w", encoding="utf-8") as f:
         f.write(build_readme(meta, projects, pc_refs, ps5_tools))
 
