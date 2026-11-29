@@ -46,7 +46,7 @@
   },
   {
     "family": "m1",
-    "mac": "M1 Max (24c GPU)",
+    "mac": "M1 Max",
     "ram_gb": 64,
     "project": "Maré (arnaldocarpi)",
     "track": "native",
@@ -76,7 +76,7 @@
   },
   {
     "family": "m2",
-    "mac": "M2 Air",
+    "mac": "M2",
     "ram_gb": 16,
     "project": "VIctory-macOS",
     "track": "fast_track",
@@ -84,7 +84,7 @@
     "fps_sort": 1.5,
     "fps_label": "1–2 FPS",
     "status": "Verified",
-    "notes": "Reached 3D world at 720p with 0.5 render scale and 16gb preset",
+    "notes": "MacBook Air 16 GB reached 3D world at 720p (0.5 render scale, 16gb preset)",
     "source_label": "#140",
     "source_url": "https://github.com/pragyaangaur/VIctory-macOS/issues/140",
     "date": "2026-11-29"
@@ -132,6 +132,21 @@
     "notes": "Verified prologue movement & camera controls + 53/53 BVH passes",
     "source_label": "PR #20",
     "source_url": "https://github.com/paveledits/ScarlettMac/pull/20",
+    "date": "2026-11-28"
+  },
+  {
+    "family": "m3",
+    "mac": "M3 Ultra",
+    "ram_gb": 64,
+    "project": "Halfwave (XEN mod)",
+    "track": "fast_track",
+    "profile": "Xbox Series",
+    "fps_sort": 8.1,
+    "fps_label": "8.1 FPS",
+    "status": "Self-reported",
+    "notes": "Prison sequence at 8.1 FPS median under CrossOver Wine + D3DMetal (local build)",
+    "source_label": "#15",
+    "source_url": "https://github.com/halfwave50/VIctory-macOS-halfwave50/issues/15",
     "date": "2026-11-28"
   },
   {
@@ -196,7 +211,7 @@
   },
   {
     "family": "m5",
-    "mac": "M5 Air",
+    "mac": "M5",
     "ram_gb": 16,
     "project": "VIctory-macOS",
     "track": "fast_track",
@@ -204,7 +219,7 @@
     "fps_sort": 1.5,
     "fps_label": "1–2 FPS",
     "status": "Verified",
-    "notes": "Prologue cell reached with dedicated VICTORY_SET=m5air-16gb preset",
+    "notes": "MacBook Air 16 GB reached prologue cell with VICTORY_SET=m5air-16gb preset",
     "source_label": "#782",
     "source_url": "https://github.com/pragyaangaur/VIctory-macOS/pull/782",
     "date": "2026-11-29"

@@ -482,7 +482,7 @@
       rows.sort((a, b) => (Number(a[mtSortKey] || 0) - Number(b[mtSortKey] || 0)) * mtSortDir);
     }
     if (!rows.length) {
-      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:22px;color:var(--text-3)">${esc(t('mt_empty'))}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:22px;color:var(--text-3)">${esc(t('mt_empty'))}</td></tr>`;
       return;
     }
     tbody.innerHTML = rows.map(r => {
@@ -499,10 +499,9 @@
         <td class="num-cell">${Number(r.ram_gb)} GB</td>
         <td class="hw-chip-name">${esc(r.project)}</td>
         <td>${stackPill}</td>
-        <td class="num-cell">${esc(r.profile)}</td>
-        <td class="num-cell">${esc(tr(r.fps_label))}</td>
+        <td class="num-cell"><div>${esc(tr(r.fps_label))}</div><div class="mt-prof">${esc(r.profile)}</div></td>
         <td>${statusPill}</td>
-        <td>${esc(tr(r.notes))}</td>
+        <td class="mt-notes">${esc(tr(r.notes))}</td>
         <td><a class="mt-src" href="${esc(r.source_url)}" target="_blank" rel="noopener">${esc(r.source_label)} ↗</a></td>
       </tr>`;
     }).join('');

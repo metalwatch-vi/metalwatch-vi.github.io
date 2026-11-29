@@ -1295,6 +1295,9 @@ table.hw-table tr:hover td { background: var(--card-hover); }
 }
 [data-theme="light"] .mt-cta { color: #be185d; background: rgba(236, 72, 153, 0.10); }
 .mt-pill { font-size: 0.7rem; padding: 2px 8px; white-space: nowrap; display: inline-block; }
+.mt-prof { font-family: var(--font-mono); font-size: 0.67rem; color: var(--text-3); margin-top: 2px; }
+table.mt-table th, table.mt-table td { padding: 11px 11px; }
+td.mt-notes { min-width: 240px; line-height: 1.45; }
 .mt-src {
   font-family: var(--font-mono);
   font-size: 0.76rem;
@@ -1935,7 +1938,7 @@ APP_JS = r"""
       rows.sort((a, b) => (Number(a[mtSortKey] || 0) - Number(b[mtSortKey] || 0)) * mtSortDir);
     }
     if (!rows.length) {
-      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:22px;color:var(--text-3)">${esc(t('mt_empty'))}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:22px;color:var(--text-3)">${esc(t('mt_empty'))}</td></tr>`;
       return;
     }
     tbody.innerHTML = rows.map(r => {
@@ -1952,10 +1955,9 @@ APP_JS = r"""
         <td class="num-cell">${Number(r.ram_gb)} GB</td>
         <td class="hw-chip-name">${esc(r.project)}</td>
         <td>${stackPill}</td>
-        <td class="num-cell">${esc(r.profile)}</td>
-        <td class="num-cell">${esc(tr(r.fps_label))}</td>
+        <td class="num-cell"><div>${esc(tr(r.fps_label))}</div><div class="mt-prof">${esc(r.profile)}</div></td>
         <td>${statusPill}</td>
-        <td>${esc(tr(r.notes))}</td>
+        <td class="mt-notes">${esc(tr(r.notes))}</td>
         <td><a class="mt-src" href="${esc(r.source_url)}" target="_blank" rel="noopener">${esc(r.source_label)} ↗</a></td>
       </tr>`;
     }).join('');
@@ -2511,7 +2513,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v={text_hash(STYLE_CSS)[:8]}">
 </head>
 <body>
   <header class="topbar">
@@ -2558,7 +2560,8 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
       <div class="hero-grid">
         <div>
           <div class="hero-pills">
-            <a class="hero-cta glow" href="{bench_issue}" target="_blank" rel="noopener" data-i18n="cta_benchmark">Submit Mac Benchmark</a>
+            <a class="hero-cta glow" href="#mac-tests" data-i18n="cta_mac_tests">Tested on Mac (M1–M6) ↓</a>
+            <a class="hero-cta" href="{bench_issue}" target="_blank" rel="noopener" data-i18n="cta_benchmark">Submit Mac Benchmark</a>
             <a class="hero-cta" href="{gh_url}" target="_blank" rel="noopener" data-i18n="cta_star">Star on GitHub ★</a>
           </div>
           <h1 class="hero-title">
@@ -2701,7 +2704,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
       <div class="sec-head">
         <div>
           <div class="micro-kicker" data-i18n="mt_kicker">CURATED LAB · REAL APPLE SILICON MEASUREMENTS (NO FRAME GEN)</div>
-          <h2 class="sec-title" data-i18n="mt_title">Tested on Mac (M1–M5)</h2>
+          <h2 class="sec-title" data-i18n="mt_title">Tested on Mac (M1–M6)</h2>
           <p class="sec-sub" data-i18n="mt_sub">Audited native FPS and stability runs reported by developers and testers across Apple Silicon chips. Every entry is manually reviewed before publishing — zero unverified claims or Frame Generation.</p>
         </div>
         <div class="controls">
@@ -2712,6 +2715,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
             <button class="seg-btn" data-mt-family="m3">M3</button>
             <button class="seg-btn" data-mt-family="m4">M4</button>
             <button class="seg-btn" data-mt-family="m5">M5</button>
+            <button class="seg-btn" data-mt-family="m6">M6</button>
           </div>
           <div class="seg-pills">
             <button class="seg-btn active" data-mt-track="all" data-i18n="mt_track_all">All stacks</button>
@@ -2723,14 +2727,13 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
       </div>
 
       <div class="hw-table-wrap">
-        <table class="hw-table">
+        <table class="hw-table mt-table">
           <thead>
             <tr>
               <th data-i18n="mt_col_mac">Mac / Chip</th>
               <th data-mt-sort="ram_gb" data-i18n="mt_col_ram">RAM ↕</th>
               <th data-i18n="mt_col_project">Project</th>
               <th data-i18n="mt_col_stack">Stack</th>
-              <th data-i18n="mt_col_profile">Profile</th>
               <th data-mt-sort="fps_sort" data-i18n="mt_col_fps">Native FPS ↕</th>
               <th data-i18n="mt_col_status">Verification</th>
               <th data-i18n="mt_col_notes">Observed Result</th>
@@ -2904,7 +2907,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
 
   <div id="pin-popover" class="pin-popover" aria-hidden="true"></div>
   <script>window.METALWATCH_DATA = {payload};</script>
-  <script src="app.js"></script>
+  <script src="app.js?v={text_hash(APP_JS)[:8]}"></script>
 </body>
 </html>
 """

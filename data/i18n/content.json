@@ -3367,5 +3367,29 @@
     "fr": "Dans le monde 3D",
     "de": "In der 3D-Welt",
     "pt": "No mundo 3D"
+  },
+  "928416348f0e": {
+    "es": "MacBook Air de 16 GB alcanzó el mundo 3D a 720p (escala de renderizado 0,5, preset 16gb)",
+    "fr": "MacBook Air 16 Go a atteint le monde 3D en 720p (échelle de rendu 0,5, préréglage 16gb)",
+    "de": "MacBook Air 16 GB erreichte die 3D-Welt in 720p (0,5 Renderskalierung, 16gb-Preset)",
+    "pt": "MacBook Air 16 GB atingiu o mundo 3D em 720p (escala de renderização 0,5, preset 16gb)"
+  },
+  "425c2d4f3e72": {
+    "es": "Secuencia de prisión a 8,1 FPS de mediana bajo CrossOver Wine + D3DMetal (build local)",
+    "fr": "Séquence de prison à 8,1 FPS médian sous CrossOver Wine + D3DMetal (build locale)",
+    "de": "Gefängnissequenz bei 8,1 FPS Median unter CrossOver Wine + D3DMetal (lokaler Build)",
+    "pt": "Sequência da prisão a 8,1 FPS de mediana sob CrossOver Wine + D3DMetal (build local)"
+  },
+  "f619f0ff0c92": {
+    "es": "8,1 FPS",
+    "fr": "8,1 FPS",
+    "de": "8,1 FPS",
+    "pt": "8,1 FPS"
+  },
+  "5f9bedeb1ec6": {
+    "es": "MacBook Air de 16 GB alcanzó la celda del prólogo con el preset VICTORY_SET=m5air-16gb",
+    "fr": "MacBook Air 16 Go a atteint la cellule du prologue avec le préréglage VICTORY_SET=m5air-16gb",
+    "de": "MacBook Air 16 GB erreichte die Prologzelle mit dem Preset VICTORY_SET=m5air-16gb",
+    "pt": "MacBook Air 16 GB atingiu a cela do prólogo com o preset VICTORY_SET=m5air-16gb"
   }
 }

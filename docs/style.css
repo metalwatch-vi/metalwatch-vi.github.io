@@ -1121,6 +1121,9 @@ table.hw-table tr:hover td { background: var(--card-hover); }
 }
 [data-theme="light"] .mt-cta { color: #be185d; background: rgba(236, 72, 153, 0.10); }
 .mt-pill { font-size: 0.7rem; padding: 2px 8px; white-space: nowrap; display: inline-block; }
+.mt-prof { font-family: var(--font-mono); font-size: 0.67rem; color: var(--text-3); margin-top: 2px; }
+table.mt-table th, table.mt-table td { padding: 11px 11px; }
+td.mt-notes { min-width: 240px; line-height: 1.45; }
 .mt-src {
   font-family: var(--font-mono);
   font-size: 0.76rem;
