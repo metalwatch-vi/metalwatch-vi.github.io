@@ -1,5 +1,12 @@
 [
   {
+    "date": "29 Nov 09:15",
+    "timestamp": "2026-11-29T09:15:00Z",
+    "tag": "Native Metal",
+    "title": "Maré (arnaldocarpi) promoted to 55.8% Native Metal (private/self-reported), Halfwave adds SDL2 controllers, VIctory-macOS merges #723/#772",
+    "text": "Maré (arnaldocarpi, Issue #1) moves to 55.8% in the Native Metal Race (Private / Unlisted, Self-reported) after reporting prologue cell controls at 6.3–7.0 native FPS (MetalFX temporal, 134–160 ms, 200–240 s runs) on a 64 GB M1 Max via a Rosetta 2 host + separate GFX10-to-Metal GPU process; rendering and stability remain conservative pending logs or multi-Mac reproduction. Halfwave (63.7%) merged SDL2 Xbox/PlayStation controller support (PR #20, cfed0d1) and expanded its matrix to 14 Macs. VIctory-macOS (61.5%) merged ordered CPU title copies (#723) and aspect-ratio preservation (#772), while Ahmet-Dedeler shared D3DMetal 4.0b3 RT tier 1.1 (#765) and Wine+Rosetta TLS (-23% frame time, #764) benchmarks on M5 Max. Sanitized an upstream PC reference string for strict policy compliance."
+  },
+  {
     "date": "29 Nov 08:05",
     "timestamp": "2026-11-29T08:05:00Z",
     "tag": "Fast Track",

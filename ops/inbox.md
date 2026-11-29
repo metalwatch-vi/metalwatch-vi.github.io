@@ -1,3 +1,5 @@
-# Manual Radar Inbox
+# MetalWatch-VI Manual Radar Capture
+- **Capturado (UTC):** `` · **Items:** 0
+- **Política:** solo texto técnico; enlaces de descargas/repacks censurados automáticamente.
 
-Paste Firefox Violentmonkey Clipper captures or manual notes here. This file is cleared after each ingested audit run.
+_(Vacío — pega aquí notas manuales o usa Firefox Violentmonkey Clipper.)_

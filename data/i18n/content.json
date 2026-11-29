@@ -2833,5 +2833,119 @@
     "fr": "Jouable · 2,0–4,3 FPS + sauvegardes/exploration (multi-Mac)",
     "de": "Spielbar · 2,0–4,3 FPS + Spielstände/Free Roam (Multi-Mac)",
     "pt": "Jogável · 2,0–4,3 FPS + saves/free roam (multi-Mac)"
+  },
+  "b53cf874eff2": {
+    "es": "Compilación privada mostrada en el directo \"VI Modding Stream\" de NotNozy en Rumble. Luce muy parecida a la build de AvatarManz; su autor cifra el progreso de historia en el 80%. Corre en una tarjeta AMD. Código no público y base desconocida.",
+    "fr": "Build privée montrée sur le stream \"VI Modding Stream\" de NotNozy sur Rumble. Elle ressemble beaucoup à la build d'AvatarManz ; l'auteur estime l'avancement de l'histoire à 80 %. Tourne sur une carte AMD. Code non public et base inconnue.",
+    "de": "Privater Build, gezeigt in NotNozys \"VI Modding Stream\" auf Rumble. Sieht dem Build von AvatarManz sehr ähnlich; der Autor bewertet den Story-Fortschritt mit 80 %. Läuft auf einer AMD-Karte. Code nicht öffentlich, Basis unbekannt.",
+    "pt": "Compilação privada mostrada na transmissão \"VI Modding Stream\" de NotNozy no Rumble. Parece muito com a build de AvatarManz; o autor avalia o progresso da história em 80%. Roda em uma placa AMD. Código não público e base desconhecida."
+  },
+  "913e3e031b40": {
+    "es": "Jugable (~6,5 FPS · 1 Mac autorreportado · Native Metal)",
+    "fr": "Jouable (~6,5 FPS · 1 Mac auto-déclaré · Native Metal)",
+    "de": "Spielbar (~6,5 FPS · 1 Mac selbstgemeldet · Native Metal)",
+    "pt": "Jogável (~6,5 FPS · 1 Mac autorrelatado · Native Metal)"
+  },
+  "73f7e5dadc74": {
+    "es": "Port privado independiente en Native Metal llamado Maré (cero Wine, cero CrossOver, cero D3DMetal) que ejecuta el binario x86-64 de Xbox Series bajo Rosetta 2 con un proceso GPU separado de GFX10 a Metal. Su autor reporta control del jugador en la celda del prólogo en un M1 Max de 64 GB (GPU 24 núcleos, macOS 27.2.1, perfil Series S) a 6,3–7,0 FPS nativos (134–160 ms, MetalFX temporal, sin Frame Gen) en sesiones de 200–240 s sin caídas. La nota aplica pesos conservadores sin verificar a falta de código público, logs de texto o reproducción en varios Mac.",
+    "fr": "Portage privé indépendant Native Metal nommé Maré (zéro Wine, zéro CrossOver, zéro D3DMetal) exécutant le binaire x86-64 Xbox Series sous Rosetta 2 avec un processus GPU séparé GFX10 vers Metal. L'auteur signale un contrôle joueur dans la cellule du prologue sur un M1 Max 64 Go (GPU 24 cœurs, macOS 27.2.1, profil Series S) à 6,3–7,0 FPS natifs (134–160 ms, MetalFX temporel, sans Frame Gen) sur des sessions de 200–240 s sans crash. Le score utilise des pondérations prudentes non vérifiées en l'absence de code public, de journaux texte ou de reproduction multi-Mac.",
+    "de": "Unabhängiger privater Native-Metal-Port namens Maré (kein Wine, kein CrossOver, kein D3DMetal), der die x86-64-Xbox-Series-Binärdatei unter Rosetta 2 mit einem separaten GFX10-zu-Metal-GPU-Prozess ausführt. Der Autor meldet Spielersteuerung in der Prolog-Zelle auf einem 64 GB M1 Max (24-Kern-GPU, macOS 27.2.1, Series-S-Profil) bei 6,3–7,0 nativen FPS (134–160 ms, MetalFX temporal, ohne Frame Gen) über absturzfreie 200–240-s-Läufe. Die Wertung nutzt konservative, unverifizierte Gewichte bis öffentlicher Code, Text-Logs oder Multi-Mac-Reproduktionen vorliegen.",
+    "pt": "Porte privado independente em Native Metal chamado Maré (zero Wine, zero CrossOver, zero D3DMetal) que executa o binário x86-64 de Xbox Series sob Rosetta 2 com um processo de GPU separado de GFX10 para Metal. O autor relata controle do jogador na cela do prólogo em um M1 Max de 64 GB (GPU de 24 núcleos, macOS 27.2.1, perfil Series S) a 6,3–7,0 FPS nativos (134–160 ms, MetalFX temporal, sem Frame Gen) em rodadas de 200–240 s sem quedas. A pontuação usa pesos conservadores não verificados enquanto faltam código público, logs de texto ou reprodução em múltiplos Macs."
+  },
+  "e3df124cc0b4": {
+    "es": "Control en celda del prólogo (1 Mac)",
+    "fr": "Contrôle cellule du prologue (1 Mac)",
+    "de": "Steuerung Prolog-Zelle (1 Mac)",
+    "pt": "Controle na cela do prólogo (1 Mac)"
+  },
+  "ef4a0a3ed811": {
+    "es": "Mundo iluminado + RTGI (sin verificar)",
+    "fr": "Monde éclairé + RTGI (non vérifié)",
+    "de": "Beleuchtete Welt + RTGI (unverifiziert)",
+    "pt": "Mundo iluminado + RTGI (não verificado)"
+  },
+  "f1a58105b1c9": {
+    "es": "6,3–7,0 FPS (MetalFX · M1 Max)",
+    "fr": "6,3–7,0 FPS (MetalFX · M1 Max)",
+    "de": "6,3–7,0 FPS (MetalFX · M1 Max)",
+    "pt": "6,3–7,0 FPS (MetalFX · M1 Max)"
+  },
+  "e362ed63fa49": {
+    "es": "Sesiones de 200–240 s (sin verificar)",
+    "fr": "Sessions de 200–240 s (non vérifié)",
+    "de": "Läufe von 200–240 s (unverifiziert)",
+    "pt": "Rodadas de 200–240 s (não verificado)"
+  },
+  "6c20c71d4daa": {
+    "es": "Arquitectura independiente sin Wine: proceso host propio en Rosetta 2 más un proceso GPU separado que traduce shaders GFX10 directo a Metal",
+    "fr": "Architecture indépendante sans Wine : processus hôte dédié sous Rosetta 2 plus un processus GPU séparé traduisant les shaders GFX10 directement en Metal",
+    "de": "Unabhängige Architektur ohne Wine: eigener Rosetta-2-Host-Prozess plus separater GPU-Prozess mit direkter GFX10-zu-Metal-Shader-Übersetzung",
+    "pt": "Arquitetura independente sem Wine: processo hospedeiro próprio no Rosetta 2 mais um processo de GPU separado traduzindo shaders GFX10 direto para Metal"
+  },
+  "3cbbfe1e49b8": {
+    "es": "El autor reporta movimiento y cámara interactivos en la celda del prólogo en M1 Max 64 GB (GPU 24c, Series S) a 6,3–7,0 FPS nativos (134–160 ms, MetalFX temporal, sin Frame Gen; 30 FPS solo CPU con dibujo apagado)",
+    "fr": "L'auteur signale mouvement et caméra interactifs dans la cellule du prologue sur M1 Max 64 Go (GPU 24 cœurs, Series S) à 6,3–7,0 FPS natifs (134–160 ms, MetalFX temporel, sans Frame Gen ; 30 FPS CPU seul rendu coupé)",
+    "de": "Autor meldet interaktive Bewegung und Kamerasteuerung in der Prolog-Zelle auf M1 Max 64 GB (24-Kern-GPU, Series S) bei 6,3–7,0 nativen FPS (134–160 ms, MetalFX temporal, ohne Frame Gen; 30 FPS nur CPU ohne Rendering)",
+    "pt": "Autor relata movimento e controle de câmera interativos na cela do prólogo em M1 Max 64 GB (GPU 24c, Series S) a 6,3–7,0 FPS nativos (134–160 ms, MetalFX temporal, sem Frame Gen; 30 FPS só CPU com desenho desligado)"
+  },
+  "c28c1e77d5cf": {
+    "es": "Reporta mundo 3D iluminado con iluminación indirecta por ray tracing en Metal, cascadas de sombras solares, reflejos, texturas mip en streaming, rostros/pelo animados, audio decodificado y sesiones de 200–240 s (~2.280 frames) sin fallos de página en GPU",
+    "fr": "Signale un monde 3D éclairé avec éclairage indirect par ray tracing Metal, cascades d'ombres solaires, reflets, textures mip en streaming, visages/cheveux animés, audio décodé et sessions de 200–240 s (~2 280 images) sans défaut de page GPU",
+    "de": "Meldet beleuchtete 3D-Welt mit Metal-Raytracing-Indirektlicht, Sonnenschatten-Kaskaden, Reflexionen, Streaming-Mip-Texturen, animierten Gesichtern/Haaren, dekodiertem Audio und 200–240-s-Läufen (~2.280 Frames) ohne GPU-Page-Faults",
+    "pt": "Relata mundo 3D iluminado com luz indireta por ray tracing via Metal, cascatas de sombra solar, reflexos, texturas mip em fluxo, rostos/cabelo animados, áudio decodificado e rodadas de 200–240 s (~2.280 quadros) sem falhas de página na GPU"
+  },
+  "f1c40bbe5cba": {
+    "es": "Repositorio privado mantenido offline por temor a DMCA: todavía sin código público, logs de texto del backend ni verificación independiente en un segundo Mac",
+    "fr": "Dépôt privé maintenu hors ligne par crainte de DMCA : aucun code public, journal texte du backend ou vérification indépendante sur un second Mac pour l'instant",
+    "de": "Privates Repository bleibt aus DMCA-Sorge offline: noch kein öffentlicher Code, keine Backend-Textlogs und keine unabhängige Prüfung auf einem zweiten Mac",
+    "pt": "Repositório privado mantido offline por receio de DMCA: ainda sem código público, logs de texto do backend ou verificação independente em um segundo Mac"
+  },
+  "e88955fd3e75": {
+    "es": "Las submétricas de renderizado y estabilidad se mantienen conservadoras bajo la rúbrica de PortWatch hasta que haya logs reproducibles o pruebas multi-Mac",
+    "fr": "Les sous-métriques de rendu et de stabilité restent prudentes selon le barème PortWatch tant qu'il n'y a pas de journaux reproductibles ou de tests multi-Mac",
+    "de": "Rendering- und Stabilitäts-Teilwerte bleiben gemäß PortWatch-Rubrik konservativ, bis reproduzierbare Logs oder Multi-Mac-Tests vorliegen",
+    "pt": "As submétricas de renderização e estabilidade permanecem conservadoras na rubrica do PortWatch até existirem logs reproduzíveis ou testes multi-Mac"
+  },
+  "838ef2e1128b": {
+    "es": "Limitado por GPU muy por debajo de 30 FPS en M1 Max (sin RT por hardware en Apple7); varios interiores aún se ven demasiado oscuros",
+    "fr": "Limité par le GPU bien en dessous de 30 FPS sur M1 Max (pas de RT matériel sur Apple7) ; plusieurs intérieurs restent trop sombres",
+    "de": "Auf dem M1 Max klar GPU-limitiert weit unter 30 FPS (kein Hardware-RT auf Apple7); einige Innenräume erscheinen noch zu dunkel",
+    "pt": "Limitado pela GPU muito abaixo de 30 FPS no M1 Max (sem RT por hardware no Apple7); vários interiores ainda ficam escuros demais"
+  },
+  "e0c084892cae": {
+    "es": "Fork público de VIctory-macOS (main-mac, cfed0d1) verificado en 14 Macs desde M1 Pro 16 GB hasta M5 Pro 24 GB. El PR #20 añadió soporte de mandos SDL2 en Wine (Xbox inalámbrico y DualShock 4), mientras el PR #19 activó VICTORY_VIEW_INLINE=all por defecto, triplicando el M1 Pro 16 GB a 2,0–2,2 FPS (sesiones de 15 min). Funcionan el audio DSP mono de TV/teléfono (23c0957), opciones ray-skip/alpha-light, sombras profundas, niebla, reflejos en agua y 69/69 pruebas Metal; M4 Pro 48 GB alcanza 2,8–4,3 FPS (2,0 FPS en lancha, 4,4–5,0 FPS cinemáticas; 6,1 FPS en PR #8).",
+    "fr": "Fork public de VIctory-macOS (main-mac, cfed0d1) vérifié sur 14 Macs, du M1 Pro 16 Go au M5 Pro 24 Go. La PR #20 ajoute le support manette SDL2 dans Wine (Xbox sans fil et DualShock 4), tandis que la PR #19 active VICTORY_VIEW_INLINE=all par défaut, triplant le M1 Pro 16 Go à 2,0–2,2 FPS (sessions de 15 min). L'audio DSP mono TV/téléphone (23c0957), les options ray-skip/alpha-light, les ombres profondes, le brouillard, les reflets d'eau et 69/69 tests Metal fonctionnent ; un M4 Pro 48 Go atteint 2,8–4,3 FPS (2,0 FPS en bateau, 4,4–5,0 FPS en cinématique ; 6,1 FPS PR #8).",
+    "de": "Öffentlicher Fork von VIctory-macOS (main-mac, cfed0d1), verifiziert auf 14 Macs vom M1 Pro 16 GB bis M5 Pro 24 GB. PR #20 ergänzte SDL2-Controller-Unterstützung in Wine (Xbox Wireless & DualShock 4), während PR #19 VICTORY_VIEW_INLINE=all standardmäßig aktivierte und den 16 GB M1 Pro auf 2,0–2,2 FPS (15-Min.-Läufe) verdreifachte. TV-/Telefon-Mono-DSP-Audio (23c0957), optionale Ray-Skip-/Alpha-Light-Schalter, tiefe Schatten, Nebel, Wasserreflexionen und 69/69 Metal-Checks laufen; ein M4 Pro 48 GB erreicht 2,8–4,3 FPS (2,0 FPS Boot, 4,4–5,0 FPS Zwischensequenzen; 6,1 FPS PR #8).",
+    "pt": "Fork público do VIctory-macOS (main-mac, cfed0d1) verificado em 14 Macs, do M1 Pro 16 GB ao M5 Pro 24 GB. O PR #20 adicionou suporte a controles SDL2 no Wine (Xbox sem fio e DualShock 4), enquanto o PR #19 ativou VICTORY_VIEW_INLINE=all por padrão, triplicando o M1 Pro 16 GB para 2,0–2,2 FPS (rodadas de 15 min). Áudio DSP mono de TV/telefone (23c0957), opções ray-skip/alpha-light, sombras profundas, névoa, reflexos na água e 69/69 verificações Metal funcionam; o M4 Pro 48 GB chega a 2,8–4,3 FPS (2,0 FPS no barco, 4,4–5,0 FPS cutscenes; 6,1 FPS no PR #8)."
+  },
+  "74d51d46440c": {
+    "es": "Repo público main-mac (cfed0d1) verificado en 14 Macs (M1 Pro 16 GB a M5 Pro 24 GB): funcionan control del jugador, mandos Xbox/PlayStation por SDL2 (PR #20), partidas guardadas y exploración libre",
+    "fr": "Dépôt public main-mac (cfed0d1) vérifié sur 14 Macs (M1 Pro 16 Go à M5 Pro 24 Go) : contrôle joueur, manettes Xbox/PlayStation via SDL2 (PR #20), sauvegardes et exploration libre fonctionnent",
+    "de": "Öffentliches main-mac-Repo (cfed0d1) auf 14 Macs (M1 Pro 16 GB bis M5 Pro 24 GB) verifiziert: Spielersteuerung, SDL2-Xbox-/PlayStation-Controller (PR #20), Spielstände und freies Erkunden funktionieren",
+    "pt": "Repo público main-mac (cfed0d1) verificado em 14 Macs (M1 Pro 16 GB a M5 Pro 24 GB): controle do jogador, controles Xbox/PlayStation via SDL2 (PR #20), saves e exploração livre funcionam"
+  },
+  "db5d42dd36a6": {
+    "es": "Reinicios forzosos reportados en M4 Max Studio 36 GB sin límites estrictos de memoria (r/macgaming), y macOS 26.6.2 sufre bloqueos en pantalla negra tras la carga en M4 Max 36 GB (se recomienda macOS 27.2+)",
+    "fr": "Redémarrages brutaux signalés sur M4 Max Studio 36 Go sans limites mémoire strictes (r/macgaming), et macOS 26.6.2 subit des gels écran noir après chargement sur M4 Max 36 Go (macOS 27.2+ recommandé)",
+    "de": "Harte Systemneustarts auf dem M4 Max Studio 36 GB ohne strenge Speicher-Flags gemeldet (r/macgaming), und macOS 26.6.2 zeigt Schwarzbild-Freezes nach dem Laden auf M4 Max 36 GB (macOS 27.2+ empfohlen)",
+    "pt": "Reinicializações forçadas relatadas no M4 Max Studio 36 GB sem flags rígidas de memória (r/macgaming), e o macOS 26.6.2 apresenta congelamentos em tela preta após o carregamento no M4 Max 36 GB (macOS 27.2+ recomendado)"
+  },
+  "b643826de060": {
+    "es": "Main (8e1c08e) integró preservación de relación de aspecto (#772), orden de copias CPU del título (#723), cómputo asíncrono (#759), liberación de copias en memoria unificada (#754), omisión por defecto de rayos sin BVH (#763), correcciones de bucles Wave64 (#709) y refactorizaciones HostCommands/HostMemory (#766/#768). Un M2 Air 16 GB logra ~1–2 FPS en Series S (#140), M1 Max 32 GB marca ~441 ms en main frente a ~420 ms en la rama macOS de Ahmet-Dedeler (#771) y M4 Pro 48 GB mantiene 3,4 FPS (#131). Ahmet-Dedeler publicó además hallazgos de RT tier 1.1 en D3DMetal 4.0b3 (#765) y sobrecoste TLS en Wine+Rosetta (-23% de tiempo por frame, #764).",
+    "fr": "Main (8e1c08e) a fusionné la préservation du ratio d'affichage (#772), l'ordonnancement des copies CPU (#723), le compute asynchrone (#759), la libération par défaut des copies mémoire unifiée (#754), l'exclusion des rayons sans BVH (#763), des correctifs de boucles Wave64 (#709) et les refontes HostCommands/HostMemory (#766/#768). Un M2 Air 16 Go atteint ~1–2 FPS en Series S (#140), un M1 Max 32 Go mesure ~441 ms sur main contre ~420 ms sur la branche macOS d'Ahmet-Dedeler (#771) et un M4 Pro 48 Go tient 3,4 FPS (#131). Ahmet-Dedeler a aussi publié des pistes sur le RT tier 1.1 de D3DMetal 4.0b3 (#765) et le surcoût TLS sous Wine+Rosetta (-23 % de temps d'image, #764).",
+    "de": "Main (8e1c08e) übernahm Seitenverhältnis-Erhalt (#772), geordnete CPU-Titelkopien (#723), Async Compute (#759), standardmäßige Freigabe von Unified-Memory-Kopien (#754), Ray-Skip ohne BVH (#763), Wave64-Schleifen-Fixes (#709) und HostCommands/HostMemory-Refactorings (#766/#768). Ein M2 Air 16 GB erreicht ~1–2 FPS in Series S (#140), ein M1 Max 32 GB misst ~441 ms auf main gegenüber ~420 ms auf Ahmet-Dedelers macOS-Branch (#771) und ein M4 Pro 48 GB hält 3,4 FPS (#131). Ahmet-Dedeler teilte zudem D3DMetal-4.0b3-RT-Tier-1.1-Daten (#765) und Wine+Rosetta-TLS-Messungen (-23 % Frame-Zeit, #764).",
+    "pt": "Main (8e1c08e) integrou preservação da proporção de tela (#772), ordenação de cópias CPU do título (#723), computação assíncrona (#759), liberação padrão de cópias em memória unificada (#754), salto de raios sem BVH (#763), correções de loops Wave64 (#709) e refatorações HostCommands/HostMemory (#766/#768). Um M2 Air 16 GB chega a ~1–2 FPS em Series S (#140), um M1 Max 32 GB marca ~441 ms na main contra ~420 ms no branch macOS de Ahmet-Dedeler (#771) e o M4 Pro 48 GB mantém 3,4 FPS (#131). Ahmet-Dedeler também publicou dados de RT tier 1.1 no D3DMetal 4.0b3 (#765) e sobrecarga TLS no Wine+Rosetta (-23% no tempo de quadro, #764)."
+  },
+  "60a2acf3d21d": {
+    "es": "Fusionados #772 (relación de aspecto), #723 (orden de copias CPU), #759 (cómputo asíncrono), #754 (liberación bajo presión), #763 (omisión de rayos por defecto), #709 (bucles Wave64) y refactor de backend #766/#768",
+    "fr": "Fusionnés : #772 (ratio d'image), #723 (ordre des copies CPU), #759 (compute asynchrone), #754 (libération sous pression), #763 (ray-skip par défaut), #709 (boucles Wave64) et refonte backend #766/#768",
+    "de": "Gemergt: #772 (Seitenverhältnis), #723 (CPU-Kopierreihenfolge), #759 (Async Compute), #754 (Speicherdruck-Freigabe), #763 (Standard-Ray-Skip), #709 (Wave64-Schleifen) & Backend-Refactoring #766/#768",
+    "pt": "Mesclados #772 (proporção de tela), #723 (ordem de cópias CPU), #759 (computação assíncrona), #754 (liberação sob pressão), #763 (salto de raios padrão), #709 (loops Wave64) e refatoração de backend #766/#768"
+  },
+  "9ee9702f408c": {
+    "es": "Maré (arnaldocarpi, Issue #1) sube al 55,8% en la Native Metal Race (Private / Unlisted, Autorreportado) tras documentar control en la celda del prólogo a 6,3–7,0 FPS nativos (MetalFX temporal, 134–160 ms, sesiones de 200–240 s) en un M1 Max de 64 GB mediante host Rosetta 2 y proceso GPU GFX10 a Metal; renderizado y estabilidad se mantienen conservadores a falta de logs o reproducción multi-Mac. Halfwave (63,7%) fusionó soporte de mandos Xbox/PlayStation vía SDL2 (PR #20, cfed0d1) y amplió su matriz a 14 Macs. VIctory-macOS (61,5%) fusionó orden de copias CPU (#723) y relación de aspecto (#772), mientras Ahmet-Dedeler compartió mediciones en M5 Max de D3DMetal 4.0b3 RT tier 1.1 (#765) y TLS en Wine+Rosetta (-23% de tiempo por frame, #764). Se saneó además una cadena heredada de referencia PC por cumplimiento estricto de política.",
+    "fr": "Maré (arnaldocarpi, Issue #1) passe à 55,8 % dans la Native Metal Race (Private / Unlisted, Auto-déclaré) après avoir rapporté le contrôle dans la cellule du prologue à 6,3–7,0 FPS natifs (MetalFX temporel, 134–160 ms, sessions de 200–240 s) sur un M1 Max 64 Go via un hôte Rosetta 2 et un processus GPU GFX10 vers Metal ; rendu et stabilité restent prudents en attendant des journaux ou une vérification multi-Mac. Halfwave (63,7 %) a fusionné le support manettes Xbox/PlayStation via SDL2 (PR #20, cfed0d1) et étendu sa matrice à 14 Macs. VIctory-macOS (61,5 %) a intégré l'ordonnancement des copies CPU (#723) et le ratio d'affichage (#772), tandis qu'Ahmet-Dedeler a partagé des mesures M5 Max sur D3DMetal 4.0b3 RT tier 1.1 (#765) et le coût TLS sous Wine+Rosetta (-23 % de temps d'image, #764). Une chaîne de référence PC a été nettoyée pour respecter strictement la politique du site.",
+    "de": "Maré (arnaldocarpi, Issue #1) steigt in der Native Metal Race auf 55,8 % (Private / Unlisted, Selbstgemeldet), nachdem Steuerung in der Prolog-Zelle bei 6,3–7,0 nativen FPS (MetalFX temporal, 134–160 ms, 200–240-s-Läufe) auf einem 64 GB M1 Max über einen Rosetta-2-Host plus separaten GFX10-zu-Metal-GPU-Prozess gemeldet wurde; Rendering und Stabilität bleiben bis zu Logs oder Multi-Mac-Tests konservativ. Halfwave (63,7 %) mergte SDL2-Xbox-/PlayStation-Controller-Support (PR #20, cfed0d1) und erweiterte die Matrix auf 14 Macs. VIctory-macOS (61,5 %) mergte geordnete CPU-Kopien (#723) und Seitenverhältnis-Erhalt (#772), während Ahmet-Dedeler M5-Max-Messungen zu D3DMetal 4.0b3 RT Tier 1.1 (#765) und Wine+Rosetta-TLS (-23 % Frame-Zeit, #764) teilte. Zudem wurde ein PC-Referenztext streng richtlinienkonform bereinigt.",
+    "pt": "Maré (arnaldocarpi, Issue #1) sobe para 55,8% na Native Metal Race (Private / Unlisted, Autorrelatado) após relatar controle na cela do prólogo a 6,3–7,0 FPS nativos (MetalFX temporal, 134–160 ms, rodadas de 200–240 s) em um M1 Max de 64 GB via hospedeiro Rosetta 2 + processo de GPU GFX10 para Metal; renderização e estabilidade seguem conservadoras aguardando logs ou reprodução multi-Mac. O Halfwave (63,7%) mesclou suporte a controles Xbox/PlayStation via SDL2 (PR #20, cfed0d1) e expandiu sua matriz para 14 Macs. O VIctory-macOS (61,5%) mesclou ordenação de cópias CPU (#723) e preservação de proporção (#772), enquanto Ahmet-Dedeler compartilhou medições em M5 Max de D3DMetal 4.0b3 RT tier 1.1 (#765) e sobrecarga TLS no Wine+Rosetta (-23% no tempo de quadro, #764). Uma string de referência PC também foi higienizada por conformidade estrita de política."
   }
 }
