@@ -8,6 +8,8 @@ import hashlib
 import html
 import json
 import os
+import secrets
+import struct
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -240,16 +242,16 @@ a { color: inherit; text-decoration: none; }
   border-bottom-color: rgba(15, 15, 25, 0.08);
 }
 .topbar-inner {
-  max-width: 1180px;
+  max-width: 1220px;
   height: 100%;
   margin: 0 auto;
   padding: 0 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 16px;
 }
-.brand-group { display: flex; align-items: center; gap: 32px; }
+.brand-group { display: flex; align-items: center; gap: 24px; min-width: 0; }
 .brand {
   display: flex;
   align-items: center;
@@ -257,6 +259,8 @@ a { color: inherit; text-decoration: none; }
   font-weight: 800;
   font-size: 1.05rem;
   letter-spacing: -0.02em;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .brand-ring { width: 24px; height: 24px; flex-shrink: 0; }
 .brand-vi {
@@ -266,16 +270,18 @@ a { color: inherit; text-decoration: none; }
   color: transparent;
   font-weight: 900;
 }
-.nav-links { display: flex; align-items: center; gap: 22px; font-size: 0.9rem; color: var(--text-2); }
+.nav-links { display: flex; align-items: center; gap: 16px; font-size: 0.86rem; color: var(--text-2); }
+.nav-links a { white-space: nowrap; }
 .nav-links a:hover { color: var(--text); }
-.topbar-right { display: flex; align-items: center; gap: 10px; }
+.topbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .live-pill {
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   color: var(--text-2);
-  padding: 6px 10px;
+  padding: 6px 6px;
+  white-space: nowrap;
 }
 .live-dot {
   width: 7px;
@@ -299,6 +305,7 @@ a { color: inherit; text-decoration: none; }
   color: var(--text-2);
   font-size: 0.8rem;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   transition: border-color .15s, color .15s;
 }
@@ -1358,6 +1365,51 @@ td.mt-notes { max-width: 285px; line-height: 1.4; font-size: 0.81rem; }
   white-space: nowrap;
 }
 .mt-src:hover { text-decoration: underline; text-underline-offset: 3px; }
+tr.mt-extra.is-collapsed { display: none; }
+
+/* COMPACT COLLAPSIBLE TECHNICAL FAQ */
+.faq-list { display: flex; flex-direction: column; gap: 10px; }
+.faq-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  transition: border-color .15s;
+}
+.faq-item:hover, .faq-item[open] { border-color: var(--border-strong); }
+.faq-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px 20px;
+  cursor: pointer;
+}
+.faq-summary::-webkit-details-marker { display: none; }
+.faq-q {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.4;
+}
+.faq-chev {
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--pink);
+  flex-shrink: 0;
+  transition: transform .15s ease;
+}
+.faq-item[open] .faq-chev { transform: rotate(45deg); }
+.faq-a {
+  padding: 0 20px 16px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  font-size: 0.86rem;
+  color: var(--text-2);
+  line-height: 1.62;
+}
 
 /* METHODOLOGY / SCORING SECTION */
 .scoring-grid {
@@ -1446,6 +1498,9 @@ td.mt-notes { max-width: 285px; line-height: 1.4; font-size: 0.81rem; }
 .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
 .footer-links a:hover { color: var(--text); text-decoration: underline; }
 
+@media (max-width: 1120px) {
+  .nav-links { display: none; }
+}
 @media (max-width: 1020px) {
   .overall-top { grid-template-columns: minmax(0, 1fr); gap: 18px; }
 }
@@ -1529,23 +1584,11 @@ APP_JS = r"""
     });
   }
 
-  function detectInitialLang() {
-    try {
-      const saved = localStorage.getItem('mw-lang');
-      if (saved && SUPPORTED_LANGS.includes(saved)) return saved;
-    } catch (_) {}
-    const navList = (typeof navigator !== 'undefined' && Array.isArray(navigator.languages) && navigator.languages.length)
-      ? navigator.languages
-      : [(typeof navigator !== 'undefined' && navigator.language) || 'en'];
-    for (let i = 0; i < navList.length; i++) {
-      const code = String(navList[i] || '').toLowerCase().slice(0, 2);
-      if (SUPPORTED_LANGS.includes(code)) return code;
-    }
-    return 'en';
-  }
-
-  let activeLang = detectInitialLang();
-  let barsRevealedOnce = false;
+  const PAGE_LANG = (DATA && DATA.page_lang && SUPPORTED_LANGS.includes(DATA.page_lang))
+    ? DATA.page_lang
+    : 'en';
+  let activeLang = PAGE_LANG;
+  let barsRevealedOnce = true;
   const cardExpandedState = {};
 
   function t(key) {
@@ -1791,8 +1834,8 @@ APP_JS = r"""
             <div class="rc-rank">${idx + 1}</div>
             <div class="rc-avatar" style="--accent:${esc(p.accent)}">${avatarHtml(p.initials, p.repo, p.is_private, p.use_github_avatar)}</div>
             <div>
-              <div class="rc-name">${esc(p.name)}</div>
-              <a class="rc-repo" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.repo)}</a>
+              <h3 class="rc-name">${esc(p.name)}</h3>
+              <a class="rc-repo" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(p.repo)}</a>
             </div>
           </div>
           <div class="rc-score-box">
@@ -1831,7 +1874,7 @@ APP_JS = r"""
             <div class="rc-footer-actions">
               <span class="rc-reviewed">${esc(t('reviewed'))} ${esc(p.reviewed_date || '2026-11-27')}</span>
               <button class="rc-btn rc-toggle-btn" type="button" aria-expanded="${!startCollapsed}">${esc(startCollapsed ? t('btn_details') : t('btn_hide_details'))}</button>
-              <a class="rc-btn" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(extLabel)}</a>
+              <a class="rc-btn" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(extLabel)}</a>
             </div>
           </div>
         </div>
@@ -1931,8 +1974,8 @@ APP_JS = r"""
           <div class="mini-id">
             <div class="mini-av">${avatarHtml(r.initials, r.repo, isPriv)}</div>
             <div>
-              <div class="mini-name">${esc(r.name)}</div>
-              <a class="mini-sub" href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.repo)}</a>
+              <h3 class="mini-name">${esc(r.name)}</h3>
+              <a class="mini-sub" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.repo)}</a>
             </div>
           </div>
           <div>
@@ -1961,8 +2004,8 @@ APP_JS = r"""
           <div class="mini-id">
             <div class="mini-av">${avatarHtml(item.initials, item.repo, isPriv)}</div>
             <div>
-              <div class="mini-name">${esc(item.name)}</div>
-              <a class="mini-sub" href="${esc(item.url)}" target="_blank" rel="noopener">${esc(item.repo)}</a>
+              <h3 class="mini-name">${esc(item.name)}</h3>
+              <a class="mini-sub" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${esc(item.repo)}</a>
             </div>
           </div>
           <div>
@@ -2026,7 +2069,7 @@ APP_JS = r"""
         <td class="num-cell"><div>${esc(tr(r.fps_label))}</div><div class="mt-prof">${esc(r.profile)}</div></td>
         <td>${statusPill}</td>
         <td class="mt-notes">${esc(tr(r.notes))}</td>
-        <td><a class="mt-src" href="${esc(r.source_url)}" target="_blank" rel="noopener">${esc(r.source_label)} ↗</a></td>
+        <td><a class="mt-src" href="${esc(r.source_url)}" target="_blank" rel="noopener noreferrer">${esc(r.source_label)} ↗</a></td>
       </tr>`;
     }).join('');
 
@@ -2183,52 +2226,17 @@ APP_JS = r"""
     });
   });
 
-  // Language switcher menu + global translation application
+  // Language switcher menu (pre-rendered real <a> links for 5 static localized routes;
+  // zero client-side auto-redirect so Googlebot/Bingbot index every hreflang cleanly).
   const langBtn = document.getElementById('lang-btn');
-  const langCodeEl = document.getElementById('lang-code');
   const langMenu = document.getElementById('lang-menu');
 
-  function renderLangMenu() {
-    if (!langMenu) return;
-    langMenu.innerHTML = SUPPORTED_LANGS.map(code =>
-      `<button class="lang-opt ${code === activeLang ? 'active' : ''}" type="button" role="menuitem" data-lang="${code}">
-        <span>${esc(LANG_LABELS[code])}</span>
-        <span class="lang-opt-code">${code.toUpperCase()}</span>
-      </button>`
-    ).join('');
-  }
-
-  function applyLanguage(lang, isUserSwitch) {
-    activeLang = SUPPORTED_LANGS.includes(lang) ? lang : 'en';
-    root.setAttribute('lang', activeLang);
-    document.title = t('page_title');
-    if (langCodeEl) langCodeEl.textContent = activeLang.toUpperCase();
-
-    document.querySelectorAll('[data-i18n]').forEach(el => {
-      const key = el.getAttribute('data-i18n');
-      if (key) el.textContent = t(key);
+  // Offline file:// compatibility: append index.html to relative folder links only on file://
+  if (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:') {
+    document.querySelectorAll('.lang-opt[href], a.brand[href]').forEach(a => {
+      const h = a.getAttribute('href');
+      if (h && h.endsWith('/')) a.setAttribute('href', h + 'index.html');
     });
-
-    // Update pin hover labels in place so keyboard/screen-reader text stays current too
-    document.querySelectorAll('.bar-pin').forEach(pin => {
-      const copy = resolvePinCopy(pin);
-      const tipEl = pin.querySelector('.pin-tip');
-      if (tipEl) tipEl.textContent = copy.title;
-      pin.dataset.popTitle = copy.title;
-      pin.dataset.popSub = copy.sub;
-    });
-
-    syncThemeBtn();
-    updateAge();
-    renderOverallDynamic();
-    renderTicker();
-    renderPcCards();
-    renderPs5Cards();
-    const keepVisible = Boolean(isUserSwitch || barsRevealedOnce);
-    renderAllTracks(keepVisible);
-    renderMacTests();
-    renderHardware(keepVisible);
-    renderLangMenu();
   }
 
   function closeLangMenu() {
@@ -2249,10 +2257,8 @@ APP_JS = r"""
     langMenu.addEventListener('click', (e) => {
       const opt = e.target.closest('[data-lang]');
       if (!opt) return;
-      const nextLang = opt.dataset.lang;
-      try { localStorage.setItem('mw-lang', nextLang); } catch (_) {}
+      try { localStorage.setItem('mw-lang', opt.dataset.lang); } catch (_) {}
       closeLangMenu();
-      applyLanguage(nextLang, true);
     });
     document.addEventListener('click', (e) => {
       if (!e.target.closest('.lang-wrap')) closeLangMenu();
@@ -2261,8 +2267,6 @@ APP_JS = r"""
       if (e.key === 'Escape') closeLangMenu();
     });
   }
-
-  applyLanguage(activeLang, false);
 })();
 """
 
@@ -2410,21 +2414,492 @@ LOCK_BADGE_SVG = (
 )
 
 
-def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware, mac_tests, i18n_payload):
-    native_best = max((p for p in projects if p["track"] == "native"), key=lambda x: x["score"])
-    fast_best = max((p for p in projects if p["track"] == "fast_track"), key=lambda x: x["score"])
+LANG_LABELS = {
+    "en": "English",
+    "es": "Español",
+    "fr": "Français",
+    "de": "Deutsch",
+    "pt": "Português",
+}
+OG_LOCALES = {
+    "en": "en_US",
+    "es": "es_ES",
+    "fr": "fr_FR",
+    "de": "de_DE",
+    "pt": "pt_BR",
+}
+
+
+def read_jpeg_size(path, fallback=(2400, 1491)):
+    """Pure-stdlib JPEG SOF dimension parser for accurate og:image metadata and zero CLS."""
+    try:
+        with open(path, "rb") as f:
+            if f.read(2) != b"\xff\xd8":
+                return fallback
+            while True:
+                b = f.read(1)
+                if not b:
+                    break
+                while b != b"\xff":
+                    b = f.read(1)
+                    if not b:
+                        return fallback
+                while b == b"\xff":
+                    b = f.read(1)
+                    if not b:
+                        return fallback
+                marker = b[0]
+                if marker in (0xD8, 0xD9, 0x01) or (0xD0 <= marker <= 0xD7):
+                    continue
+                seg_len = struct.unpack(">H", f.read(2))[0]
+                if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+                    _prec, h, w = struct.unpack(">BHH", f.read(5))
+                    if w > 0 and h > 0:
+                        return (w, h)
+                    return fallback
+                f.seek(seg_len - 2, os.SEEK_CUR)
+    except OSError:
+        return fallback
+    return fallback
+
+
+def lang_canonical_url(site_root, lang):
+    return f"{site_root}/" if lang == "en" else f"{site_root}/{lang}/"
+
+
+def lang_relative_href(current_lang, target_lang):
+    if current_lang == "en":
+        return "./" if target_lang == "en" else f"{target_lang}/"
+    if target_lang == "en":
+        return "../"
+    return "./" if target_lang == current_lang else f"../{target_lang}/"
+
+
+def slice_i18n_for_lang(i18n_payload, lang):
+    """Slim embedded window.METALWATCH_DATA.i18n to only the active route's language."""
+    ui_all = i18n_payload.get("ui") or {}
+    merged_ui = dict(ui_all.get("en") or {})
+    if lang != "en":
+        for k, v in (ui_all.get(lang) or {}).items():
+            if isinstance(v, str) and v.strip():
+                merged_ui[k] = v
+    if lang == "en":
+        return {"ui": {"en": merged_ui}, "content": {}}
+    slim_content = {}
+    for h, entry in (i18n_payload.get("content") or {}).items():
+        slim_content[h] = {"en": entry.get("en", ""), lang: entry.get(lang, entry.get("en", ""))}
+    return {"ui": {lang: merged_ui}, "content": slim_content}
+
+
+def make_translators(i18n_payload, lang):
+    ui_all = i18n_payload.get("ui") or {}
+    en_ui = ui_all.get("en") or {}
+    lang_ui = ui_all.get(lang) or {}
+    by_en = {}
+    for entry in (i18n_payload.get("content") or {}).values():
+        en_s = str(entry.get("en", "")).strip()
+        if en_s:
+            by_en[en_s] = entry
+
+    def t_py(key):
+        val = lang_ui.get(key)
+        if isinstance(val, str) and val != "":
+            return val
+        return str(en_ui.get(key, key))
+
+    def tr_py(en_text):
+        if en_text is None:
+            return ""
+        s = str(en_text).strip()
+        if not s or lang == "en":
+            return str(en_text)
+        entry = by_en.get(s)
+        return str(entry.get(lang) or en_text) if entry else str(en_text)
+
+    def ver_key_py(ver):
+        v = str(ver or "").lower()
+        if "verified" in v:
+            return "ver_verified"
+        if "provisional" in v:
+            return "ver_provisional"
+        if "self" in v:
+            return "ver_self"
+        if "documented" in v:
+            return "ver_documented"
+        if "groundwork" in v:
+            return "ver_groundwork"
+        return ""
+
+    def tr_hw_py(val):
+        s = str(val or "").strip()
+        mapping = {
+            "Yes": "yes",
+            "No": "no",
+            "Yes (Gen 3)": "yes_gen3",
+            "Yes + PSSR": "yes_pssr",
+            "Enhanced": "enhanced",
+            "Geometry Eng.": "geom_eng",
+        }
+        return t_py(mapping[s]) if s in mapping else s
+
+    return t_py, tr_py, ver_key_py, tr_hw_py
+
+
+def render_cards_html(projects, track, t_py, tr_py, ver_key_py):
+    items = sorted((p for p in projects if p["track"] == track), key=lambda x: -float(x["score"]))
+    if not items:
+        return f'<div class="race-card"><p class="rc-summary" style="margin:0">{html.escape(t_py("no_projects"))}</p></div>'
+
+    milestones = [
+        t_py("ms_groundwork"),
+        t_py("ms_exe"),
+        t_py("ms_first_frame"),
+        t_py("ms_main_menu"),
+        t_py("ms_in_world"),
+        t_py("ms_playable"),
+    ]
+    out = []
+    for idx, p in enumerate(items):
+        score = float(p["score"])
+        segs = (
+            f'<div class="seg6-fill" style="width:{score:.1f}%" data-width="{score:.1f}%"></div>'
+            '<div class="master-ticks">'
+            '<span class="master-tick" style="left:10%"></span>'
+            '<span class="master-tick" style="left:20%"></span>'
+            '<span class="master-tick" style="left:30%"></span>'
+            '<span class="master-tick" style="left:40%"></span>'
+            '<span class="master-tick" style="left:50%"></span>'
+            '</div>'
+        )
+        dots = "".join(
+            f'<span class="{"on" if score >= (1 if i == 0 else i * 10) else ""}"><i></i>{html.escape(m)}</span>'
+            for i, m in enumerate(milestones)
+        )
+        if p.get("pill_override"):
+            track_badge = f'<span class="pill native">{html.escape(t_py(p["pill_override"]))}</span>'
+        elif p["track"] == "native":
+            track_badge = f'<span class="pill native">{html.escape(t_py("pill_native"))}</span>'
+        else:
+            track_badge = f'<span class="pill fast">{html.escape(t_py("pill_fast"))}</span>'
+        dump_badge = (
+            f'<span class="pill ps5">{html.escape(t_py("pill_ps5"))}</span>'
+            if p.get("dump") == "PS5"
+            else f'<span class="pill xbox">{html.escape(t_py("pill_xbox"))}</span>'
+        )
+        priv_badge = f'<span class="pill private">{html.escape(t_py("pill_private"))}</span>' if p.get("is_private") else ""
+        ver_cls = "verified" if p.get("verification") == "Verified" else "warn"
+        vk = ver_key_py(p.get("verification"))
+        ver_label = t_py(vk) if vk else str(p.get("verification", ""))
+        mirror_pill = (
+            f'<a class="pill link" href="{html.escape(p["mirror_url"])}" target="_blank" rel="noopener noreferrer">{html.escape(t_py("pill_mirror"))}</a>'
+            if p.get("mirror_url")
+            else ""
+        )
+        sm = p.get("submetrics") or {}
+        first_lbl = t_py("sm_story") if sm.get("story") else t_py("sm_progress")
+        first_obj = sm.get("story") or sm.get("progress") or {"label": "—", "pct": 0}
+        sm_rows = [
+            (first_lbl, first_obj),
+            (t_py("sm_rendering"), sm.get("rendering") or {"label": "—", "pct": 0}),
+            (t_py("sm_performance"), sm.get("performance") or {"label": "—", "pct": 0}),
+            (t_py("sm_stability"), sm.get("stability") or {"label": "—", "pct": 0}),
+        ]
+        sm_html = "".join(
+            f'<div><div class="sm-head"><span class="sm-name">{html.escape(lbl)}</span>'
+            f'<span class="sm-val">{html.escape(tr_py(obj.get("label", "—")))}</span></div>'
+            f'<div class="sm-track"><div class="sm-fill" style="width:{float(obj.get("pct", 0)):.0f}%" data-width="{float(obj.get("pct", 0)):.0f}%"></div></div></div>'
+            for lbl, obj in sm_rows
+        )
+        builds_list = p.get("builds_on_this") or []
+        if builds_list:
+            b_rows = "".join(
+                f'<div class="builds-row">'
+                f'<span class="builds-name">{html.escape(b["name"])}</span>'
+                f'<span class="builds-type {"priv" if "private" in str(b.get("type", "")).lower() else ""}">{html.escape(tr_py(b.get("type", "")))}</span>'
+                f'<span class="builds-ms">{html.escape(tr_py(b.get("milestone", "")))}</span>'
+                f'<span class="builds-score">{float(b.get("score", 0)):.1f}%</span>'
+                f'</div>'
+                for b in builds_list
+            )
+            builds_html = f'<div class="builds-box"><div class="builds-head">{html.escape(t_py("builds_on_this"))}</div>{b_rows}</div>'
+        else:
+            builds_html = ""
+
+        start_collapsed = idx >= 3
+        ext_label = t_py("btn_thread") if p.get("is_private") else t_py("btn_github")
+        use_gh_av = p.get("use_github_avatar", True) is not False
+        owner = github_owner(p.get("repo"), p.get("is_private"), use_gh_av)
+        works_li = "".join(f"<li>{html.escape(tr_py(w))}</li>" for w in (p.get("works") or []))
+        block_li = "".join(f"<li>{html.escape(tr_py(b))}</li>" for b in (p.get("blocking") or []))
+        out.append(
+            f'<article class="race-card" id="proj-{html.escape(p["id"])}">'
+            f'<div class="rc-top">'
+            f'<div class="rc-left">'
+            f'<div class="rc-rank">{idx + 1}</div>'
+            f'<div class="rc-avatar" style="--accent:{html.escape(p["accent"])}">{avatar_img_html(p["initials"], owner, use_gh_av)}</div>'
+            f'<div><h3 class="rc-name">{html.escape(p["name"])}</h3>'
+            f'<a class="rc-repo" href="{html.escape(p["url"])}" target="_blank" rel="noopener noreferrer">{html.escape(p["repo"])}</a></div>'
+            f'</div>'
+            f'<div class="rc-score-box"><div class="rc-score">{score:.1f}<span>%</span></div>'
+            f'<div class="rc-milestone">{html.escape(tr_py(p["milestone"]))}</div></div>'
+            f'</div>'
+            f'<div class="rc-body-indent">'
+            f'<div class="pill-row">{track_badge}{priv_badge}{dump_badge}'
+            f'<span class="pill">{html.escape(p["upstream"])}</span>'
+            f'<span class="pill {ver_cls}">{html.escape(ver_label)}</span>{mirror_pill}</div>'
+            f'<p class="rc-summary">{html.escape(tr_py(p["summary"]))}</p>'
+            f'{builds_html}'
+            f'<div class="seg6-bar">{segs}</div>'
+            f'<div class="seg6-dots">{dots}</div>'
+            f'<div class="submetrics">{sm_html}</div>'
+            f'<div class="rc-details {"is-collapsed" if start_collapsed else ""}">'
+            f'<div class="wb-grid">'
+            f'<div><div class="wb-title">{html.escape(t_py("what_works"))}</div><ul class="wb-list works">{works_li}</ul></div>'
+            f'<div><div class="wb-title">{html.escape(t_py("whats_blocking"))}</div><ul class="wb-list blocking">{block_li}</ul></div>'
+            f'</div></div>'
+            f'<div class="rc-footer">'
+            f'<div class="rc-stats-line">{html.escape(p.get("stats_line") or p["repo"])}</div>'
+            f'<div class="rc-footer-actions">'
+            f'<span class="rc-reviewed">{html.escape(t_py("reviewed"))} {html.escape(p.get("reviewed_date") or "2026-11-27")}</span>'
+            f'<button class="rc-btn rc-toggle-btn" type="button" aria-expanded="{"false" if start_collapsed else "true"}">{html.escape(t_py("btn_details") if start_collapsed else t_py("btn_hide_details"))}</button>'
+            f'<a class="rc-btn" href="{html.escape(p["url"])}" target="_blank" rel="noopener noreferrer">{html.escape(ext_label)}</a>'
+            f'</div></div></div></article>'
+        )
+    return "".join(out)
+
+
+def render_mac_tests_html(mac_tests, t_py, tr_py, preview_limit=8):
+    if not mac_tests:
+        return f'<tr><td colspan="8" style="text-align:center;padding:22px;color:var(--text-3)">{html.escape(t_py("mt_empty"))}</td></tr>', False, ""
+    rows = []
+    for idx, r in enumerate(mac_tests):
+        if r["track"] == "native":
+            stack_pill = f'<span class="pill native mt-pill">{html.escape(t_py("mt_stack_native"))}</span>'
+        elif r["track"] == "hybrid":
+            stack_pill = f'<span class="pill native mt-pill">{html.escape(t_py("mt_stack_hybrid"))}</span>'
+        else:
+            stack_pill = f'<span class="pill fast mt-pill">{html.escape(t_py("mt_stack_fast"))}</span>'
+        status_pill = (
+            f'<span class="pill verified mt-pill">{html.escape(t_py("ver_verified"))}</span>'
+            if r.get("status") == "Verified"
+            else f'<span class="pill warn mt-pill">{html.escape(t_py("ver_self"))}</span>'
+        )
+        tr_cls = ' class="mt-extra is-collapsed"' if idx >= preview_limit else ""
+        rows.append(
+            f'<tr{tr_cls}>'
+            f'<td class="hw-chip-name">{html.escape(r["mac"])}</td>'
+            f'<td class="num-cell">{int(r["ram_gb"])} GB</td>'
+            f'<td class="mt-proj">{html.escape(r["project"])}</td>'
+            f'<td>{stack_pill}</td>'
+            f'<td class="num-cell"><div>{html.escape(tr_py(r["fps_label"]))}</div><div class="mt-prof">{html.escape(r["profile"])}</div></td>'
+            f'<td>{status_pill}</td>'
+            f'<td class="mt-notes">{html.escape(tr_py(r["notes"]))}</td>'
+            f'<td><a class="mt-src" href="{html.escape(r["source_url"])}" target="_blank" rel="noopener noreferrer">{html.escape(r["source_label"])} ↗</a></td>'
+            f'</tr>'
+        )
+    needs_more = len(mac_tests) > preview_limit
+    btn_txt = t_py("mt_show_all").replace("{n}", str(len(mac_tests))).replace("{k}", str(preview_limit)) if needs_more else ""
+    return "".join(rows), needs_more, btn_txt
+
+
+def render_hardware_html(hardware, tr_py, tr_hw_py):
+    max_tflops = 33.2
+    max_bw = 1200.0
+    rows = []
+    for r in hardware:
+        tf_pct = min(100.0, (float(r["tflops"]) / max_tflops) * 100.0)
+        bw_pct = min(100.0, (float(r["bw"]) / max_bw) * 100.0)
+        row_cls = ' class="console-row"' if r.get("group") == "console" else ""
+        rows.append(
+            f'<tr{row_cls}>'
+            f'<td class="hw-chip-name">{html.escape(r["name"])}</td>'
+            f'<td>{html.escape(r["cpu"])} / {html.escape(r["gpu"])}</td>'
+            f'<td class="num-cell">{float(r["tflops"]):.1f} TF<div class="inline-bar"><div class="inline-bar-fill" style="width:{tf_pct:.1f}%" data-width="{tf_pct:.1f}%"></div></div></td>'
+            f'<td>{html.escape(r["ram_note"])}</td>'
+            f'<td class="num-cell">{r["bw"]} GB/s<div class="inline-bar"><div class="inline-bar-fill" style="width:{bw_pct:.1f}%" data-width="{bw_pct:.1f}%"></div></div></td>'
+            f'<td>{html.escape(tr_hw_py(r["hw_rt"]))} / {html.escape(tr_hw_py(r["mesh"]))}</td>'
+            f'<td class="num-cell">{html.escape(r["simd"])}</td>'
+            f'<td>{html.escape(tr_py(r["verdict"]))}</td>'
+            f'</tr>'
+        )
+    return "".join(rows)
+
+
+def render_faq_html(t_py):
+    items = []
+    for i in range(1, 7):
+        q = t_py(f"faq_q{i}")
+        a = t_py(f"faq_a{i}")
+        items.append(
+            f'<details class="faq-item">'
+            f'<summary class="faq-summary"><h3 class="faq-q">{html.escape(q)}</h3><span class="faq-chev" aria-hidden="true">+</span></summary>'
+            f'<div class="faq-a"><p>{html.escape(a)}</p></div>'
+            f'</details>'
+        )
+    return (
+        f'<section class="section-block" id="faq">'
+        f'<div class="sec-head"><div>'
+        f'<div class="micro-kicker" data-i18n="faq_kicker">{html.escape(t_py("faq_kicker"))}</div>'
+        f'<h2 class="sec-title" data-i18n="faq_title">{html.escape(t_py("faq_title"))}</h2>'
+        f'<p class="sec-sub" data-i18n="faq_sub">{html.escape(t_py("faq_sub"))}</p>'
+        f'</div></div>'
+        f'<div class="faq-list">{"".join(items)}</div>'
+        f'</section>'
+    )
+
+
+def build_jsonld(meta, projects, mac_tests, lang, site_root, canonical_url, page_title, page_desc, t_py, tr_py):
+    ranked = sorted(projects, key=lambda x: -float(x["score"]))
+    item_list_elements = []
+    for pos, p in enumerate(ranked, start=1):
+        track_lbl = t_py("pill_native") if p["track"] == "native" else (t_py(p["pill_override"]) if p.get("pill_override") else t_py("pill_fast"))
+        item_list_elements.append(
+            {
+                "@type": "ListItem",
+                "position": pos,
+                "name": p["name"],
+                "url": f"{canonical_url}#proj-{p['id']}",
+                "description": f"{float(p['score']):.1f}% · {track_lbl} · {tr_py(p['milestone'])} ({p['repo']})",
+            }
+        )
+    faq_entities = [
+        {
+            "@type": "Question",
+            "name": t_py(f"faq_q{i}"),
+            "acceptedAnswer": {"@type": "Answer", "text": t_py(f"faq_a{i}")},
+        }
+        for i in range(1, 7)
+    ]
+    date_pub = meta.get("date_published_utc") or meta.get("dump_released_utc") or meta["last_updated_utc"]
+    graph = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "WebSite",
+                "@id": f"{site_root}/#website",
+                "url": f"{site_root}/",
+                "name": "MetalWatch VI",
+                "inLanguage": list(SUPPORTED_LANGS),
+                "description": page_desc,
+                "publisher": {"@type": "Organization", "name": "MetalWatch-VI", "url": f"{site_root}/"},
+            },
+            {
+                "@type": "WebPage",
+                "@id": f"{canonical_url}#webpage",
+                "url": canonical_url,
+                "name": page_title,
+                "description": page_desc,
+                "inLanguage": lang,
+                "isPartOf": {"@id": f"{site_root}/#website"},
+                "datePublished": date_pub,
+                "dateModified": meta["last_updated_utc"],
+                "isAccessibleForFree": True,
+                "about": [
+                    {"@type": "Thing", "name": "Apple Silicon (M1, M2, M3, M4, M5)"},
+                    {"@type": "Thing", "name": "Apple Metal graphics API"},
+                    {"@type": "Thing", "name": "macOS CrossOver Wine and D3DMetal"},
+                    {"@type": "Thing", "name": "Xbox Series X|S 1.0.2.1 compatibility layers"},
+                    {"@type": "Thing", "name": "PlayStation 5 PPSA38500 compatibility layers"},
+                ],
+            },
+            {
+                "@type": "ItemList",
+                "@id": f"{canonical_url}#projects",
+                "name": f"MetalWatch VI — {t_py('native_title')} & {t_py('fast_title')}",
+                "numberOfItems": len(item_list_elements),
+                "itemListElement": item_list_elements,
+            },
+            {
+                "@type": "Dataset",
+                "@id": f"{canonical_url}#mac-tests-dataset",
+                "name": f"MetalWatch VI — {t_py('mt_title')}",
+                "description": t_py("mt_sub"),
+                "url": f"{canonical_url}#mac-tests",
+                "inLanguage": lang,
+                "datePublished": date_pub,
+                "dateModified": meta["last_updated_utc"],
+                "isAccessibleForFree": True,
+                "keywords": [
+                    "Apple Silicon",
+                    "macOS",
+                    "Native Metal",
+                    "D3DMetal",
+                    "CrossOver Wine",
+                    "ARM64 AOT",
+                    "Rosetta 2",
+                    "M1 Max",
+                    "M3 Pro",
+                    "M4 Max",
+                    "M5 Pro",
+                    "Unified Memory",
+                    "Native FPS",
+                ],
+                "variableMeasured": [
+                    "Apple Silicon Chip",
+                    "Unified Memory (GB)",
+                    "macOS Version",
+                    "Graphics & Translation Stack",
+                    "Console Profile",
+                    "Native FPS / Frame Time",
+                    "Verification Status",
+                ],
+                "creator": {"@type": "Organization", "name": "MetalWatch-VI", "url": f"{site_root}/"},
+            },
+            {
+                "@type": "FAQPage",
+                "@id": f"{canonical_url}#faq-schema",
+                "inLanguage": lang,
+                "mainEntity": faq_entities,
+            },
+        ],
+    }
+    return json.dumps(graph, ensure_ascii=False).replace("</", "<\\/")
+
+
+def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware, mac_tests, i18n_payload, lang="en", img_size=(2400, 1491)):
+    t_py, tr_py, ver_key_py, tr_hw_py = make_translators(i18n_payload, lang)
+    site_root = meta["site_url"].rstrip("/")
+    canonical_url = lang_canonical_url(site_root, lang)
+    asset_prefix = "" if lang == "en" else "../"
+    img_w, img_h = img_size
+
+    native_projs = [p for p in projects if p["track"] == "native"]
+    fast_projs = [p for p in projects if p["track"] == "fast_track"]
+    native_best = max(native_projs, key=lambda x: x["score"])
+    fast_best = max(fast_projs, key=lambda x: x["score"])
     overall = fast_best if fast_best["score"] >= native_best["score"] else native_best
     pc_top = max(pc_refs, key=lambda x: x["score"])
     booting = sum(1 for p in projects if p["score"] >= 20)
 
-    # Build two separate non-overlapping pin stages: 1) Native Metal Race, 2) Fast Track & Hybrid + PC #1
+    page_title = t_py("seo_title_tpl")
+    page_desc = t_py("seo_desc_tpl").format(
+        total=len(projects),
+        native_count=len(native_projs),
+        fast_count=len(fast_projs),
+        top_score=f"{overall['score']:.1f}",
+        tests_count=len(mac_tests),
+    )
+
+    hreflang_tags = "\n  ".join(
+        [
+            f'<link rel="alternate" hreflang="{lc}" href="{html.escape(lang_canonical_url(site_root, lc))}">'
+            for lc in SUPPORTED_LANGS
+        ]
+        + [f'<link rel="alternate" hreflang="x-default" href="{html.escape(site_root + "/")}">']
+    )
+    og_alt_locales = "\n  ".join(
+        f'<meta property="og:locale:alternate" content="{OG_LOCALES[lc]}">'
+        for lc in SUPPORTED_LANGS
+        if lc != lang
+    )
+
     def render_track_pins(track_projects, leader_id, include_pc=False):
         raw_pins = []
         for p in track_projects:
             sm = p.get("submetrics") or {}
-            perf_lbl = (sm.get("performance") or {}).get("label", "")
-            track_lbl = "Private / Unlisted" if p.get("is_private") else ("Native Metal" if p["track"] == "native" else "Fast Track")
-            sub_parts = [p["milestone"], track_lbl]
+            perf_lbl = tr_py((sm.get("performance") or {}).get("label", ""))
+            track_lbl = t_py("pop_private") if p.get("is_private") else (t_py("pop_native") if p["track"] == "native" else t_py("pop_fast"))
+            sub_parts = [tr_py(p["milestone"]), track_lbl]
             if perf_lbl:
                 sub_parts.append(perf_lbl)
             use_gh_av = p.get("use_github_avatar", True) is not False
@@ -2452,7 +2927,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
                     "cls": "bar-pin",
                     "accent": "#fb923c",
                     "tip": f'PC #1: {pc_top["name"]} · {pc_top["score"]:.1f}%',
-                    "sub": f'PC #1 Ceiling · {pc_top["name"]} · {pc_top["fps"]} {pc_top["gpu"]}',
+                    "sub": f'{t_py("pop_pc_ceiling")} · {pc_top["name"]} · {pc_top["fps"]} {pc_top["gpu"]}',
                     "initials": pc_top.get("initials", "PC"),
                     "owner": github_owner(pc_top.get("repo"), False, True),
                     "use_github_avatar": True,
@@ -2485,17 +2960,21 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
             )
         return "".join(p_html), "".join(d_html), "".join(paths)
 
-    native_projs = [p for p in projects if p["track"] == "native"]
-    fast_projs = [p for p in projects if p["track"] == "fast_track"]
     nat_pins_html, nat_dots_str, nat_lines_svg = render_track_pins(native_projs, native_best["id"], include_pc=False)
     fast_pins_html, fast_dots_str, fast_lines_svg = render_track_pins(fast_projs, fast_best["id"], include_pc=True)
 
     ticker_html = "".join(
         f'<div class="ticker-item"><span class="ticker-dot"></span><div class="ticker-text">'
-        f'<span class="ticker-date">{html.escape(c["date"])}</span>'
-        f'{html.escape(c["text"])}</div></div>'
+        f'<time class="ticker-date" datetime="{html.escape(c.get("timestamp") or meta["last_updated_utc"])}">{html.escape(c["date"])}</time>'
+        f'{html.escape(tr_py(c["text"]))}</div></div>'
         for c in changelog
     )
+
+    native_cards_html = render_cards_html(projects, "native", t_py, tr_py, ver_key_py)
+    fast_cards_html = render_cards_html(projects, "fast_track", t_py, tr_py, ver_key_py)
+    mt_rows_html, mt_needs_more, mt_more_txt = render_mac_tests_html(mac_tests, t_py, tr_py, preview_limit=8)
+    hw_rows_html = render_hardware_html(hardware, tr_py, tr_hw_py)
+    faq_html = render_faq_html(t_py)
 
     pc_cards_html = "".join(
         f"""<article class="mini-card">
@@ -2503,21 +2982,21 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
             <div class="mini-id">
               <div class="mini-av">{avatar_img_html(r["initials"], github_owner(r.get("repo"), "private" in r.get("milestone", "").lower()))}</div>
               <div>
-                <div class="mini-name">{html.escape(r["name"])}</div>
-                <a class="mini-sub" href="{html.escape(r["url"])}" target="_blank" rel="noopener">{html.escape(r["repo"])}</a>
+                <h3 class="mini-name">{html.escape(r["name"])}</h3>
+                <a class="mini-sub" href="{html.escape(r["url"])}" target="_blank" rel="noopener noreferrer">{html.escape(r["repo"])}</a>
               </div>
             </div>
             <div>
               <div class="mini-pct">{r["score"]:.1f}%</div>
-              <div class="mini-ms">{html.escape(r["milestone"])}</div>
+              <div class="mini-ms">{html.escape(tr_py(r["milestone"]))}</div>
             </div>
           </div>
           <div class="pill-row" style="margin:0">
             <span class="pill fast">{html.escape(r["gpu"])}</span>
             <span class="pill verified">{html.escape(r["fps"])}</span>
-            <span class="pill">{html.escape(r["status"])}</span>
+            <span class="pill">{html.escape(tr_py(r["status"]))}</span>
           </div>
-          <p class="mini-desc">{html.escape(r["summary"])}</p>
+          <p class="mini-desc">{html.escape(tr_py(r["summary"]))}</p>
         </article>"""
         for r in pc_refs
     )
@@ -2526,28 +3005,37 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         f"""<article class="mini-card">
           <div class="mini-top">
             <div class="mini-id">
-              <div class="mini-av">{avatar_img_html(t["initials"], github_owner(t.get("repo"), "private" in t.get("badge", "").lower()))}</div>
+              <div class="mini-av">{avatar_img_html(item["initials"], github_owner(item.get("repo"), "private" in item.get("badge", "").lower()))}</div>
               <div>
-                <div class="mini-name">{html.escape(t["name"])}</div>
-                <a class="mini-sub" href="{html.escape(t["url"])}" target="_blank" rel="noopener">{html.escape(t["repo"])}</a>
+                <h3 class="mini-name">{html.escape(item["name"])}</h3>
+                <a class="mini-sub" href="{html.escape(item["url"])}" target="_blank" rel="noopener noreferrer">{html.escape(item["repo"])}</a>
               </div>
             </div>
             <div>
-              <div class="mini-pct">{(f'{t["score"]:.1f}%' if t["score"] is not None else 'TOOL')}</div>
-              <div class="mini-ms">{html.escape(t["milestone"])}</div>
+              <div class="mini-pct">{(f'{item["score"]:.1f}%' if item["score"] is not None else html.escape(t_py("tool_label")))}</div>
+              <div class="mini-ms">{html.escape(tr_py(item["milestone"]))}</div>
             </div>
           </div>
           <div class="pill-row" style="margin:0">
-            <span class="pill ps5">{html.escape(t["badge"])}</span>
-            <span class="pill">{html.escape(t["stack"])}</span>
+            <span class="pill ps5">{html.escape(tr_py(item["badge"]))}</span>
+            <span class="pill">{html.escape(tr_py(item["stack"]))}</span>
           </div>
-          <p class="mini-desc">{html.escape(t["summary"])}</p>
+          <p class="mini-desc">{html.escape(tr_py(item["summary"]))}</p>
         </article>"""
-        for t in ps5_tools
+        for item in ps5_tools
     )
 
+    lang_menu_html = "".join(
+        f'<a class="lang-opt {"active" if lc == lang else ""}" role="menuitem" '
+        f'href="{html.escape(lang_relative_href(lang, lc))}" hreflang="{lc}" lang="{lc}" data-lang="{lc}">'
+        f'<span>{html.escape(LANG_LABELS[lc])}</span><span class="lang-opt-code">{lc.upper()}</span></a>'
+        for lc in SUPPORTED_LANGS
+    )
+
+    slim_i18n = slice_i18n_for_lang(i18n_payload, lang)
     payload = json.dumps(
         {
+            "page_lang": lang,
             "meta": meta,
             "projects": projects,
             "pc_refs": pc_refs,
@@ -2555,76 +3043,91 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
             "changelog": changelog,
             "hardware": hardware,
             "mac_tests": mac_tests,
-            "i18n": i18n_payload,
+            "i18n": slim_i18n,
         },
         ensure_ascii=False,
     ).replace("</", "<\\/")
+
+    jsonld_str = build_jsonld(meta, projects, mac_tests, lang, site_root, canonical_url, page_title, page_desc, t_py, tr_py)
 
     gh_url = f'https://github.com/{meta["repo_slug"]}'
     bench_issue = f'{gh_url}/issues/new?template=benchmark_report.yml'
     choose_issue = f'{gh_url}/issues/new/choose'
     suggest_issue = f'{gh_url}/issues/new?template=suggest_repo.yml'
 
-    # Dynamic orange hero verdict & compact canonical tier aligned with overall score
     ov_score = float(overall["score"])
     if ov_score >= 75:
-        hero_verdict, verdict_key = "Mostly.", "verdict_mostly"
+        verdict_key = "verdict_mostly"
     elif ov_score >= 50:
-        hero_verdict, verdict_key = "Early playable.", "verdict_early_playable"
+        verdict_key = "verdict_early_playable"
     elif ov_score >= 40:
-        hero_verdict, verdict_key = "In the world.", "verdict_in_world"
+        verdict_key = "verdict_in_world"
     else:
-        hero_verdict, verdict_key = "Not yet.", "verdict_not_yet"
+        verdict_key = "verdict_not_yet"
 
     if ov_score >= 50:
-        overall_tier_key, overall_tier_en = "ms_playable", "Playable"
+        overall_tier_key = "ms_playable"
     elif ov_score >= 40:
-        overall_tier_key, overall_tier_en = "ms_in_world", "In the world"
+        overall_tier_key = "ms_in_world"
     elif ov_score >= 30:
-        overall_tier_key, overall_tier_en = "ms_main_menu", "Main menu"
+        overall_tier_key = "ms_main_menu"
     elif ov_score >= 20:
-        overall_tier_key, overall_tier_en = "ms_first_frame", "First frame"
+        overall_tier_key = "ms_first_frame"
     elif ov_score >= 10:
-        overall_tier_key, overall_tier_en = "ms_exe", "Exe runs"
+        overall_tier_key = "ms_exe"
     else:
-        overall_tier_key, overall_tier_en = "ms_groundwork", "Groundwork"
+        overall_tier_key = "ms_groundwork"
+
+    sync_utc = meta.get("portwatch_synced_utc", meta["last_updated_utc"])
+    pc_sub_text = f'{t_py("pc_sub_prefix")} ({sync_utc}) {t_py("pc_sub_suffix")}'
+    leader_html = (
+        f'{html.escape(t_py("leader_fast"))}: <strong>{html.escape(fast_best["name"])}</strong> '
+        f'({fast_best["score"]:.1f}% · {html.escape(tr_py(fast_best["milestone"]))}) · '
+        f'{html.escape(t_py("leader_native"))}: <strong>{html.escape(native_best["name"])}</strong> ({native_best["score"]:.1f}%).'
+    )
 
     return f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="{lang}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MetalWatch VI — Apple Silicon Native Metal & Fast-Track Compatibility Tracker</title>
-  <meta name="description" content="{html.escape(meta['tagline'])}">
-  <!-- Social embed cards (X/Discord/Reddit) & SVG ring favicon; zero visual impact on page layout -->
-  <link rel="canonical" href="{html.escape(meta['site_url'])}">
+  <title>{html.escape(page_title)}</title>
+  <meta name="description" content="{html.escape(page_desc)}">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="canonical" href="{html.escape(canonical_url)}">
+  {hreflang_tags}
+  <link rel="alternate" type="application/atom+xml" title="MetalWatch-VI Changelog" href="{html.escape(site_root)}/feed.xml">
   <meta name="theme-color" content="#0a0a10">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='28' y2='28' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%238b5cf6'/%3E%3Cstop offset='52%25' stop-color='%23ec4899'/%3E%3Cstop offset='100%25' stop-color='%23fb923c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='28' height='28' rx='7' fill='%230a0a10'/%3E%3Ccircle cx='14' cy='14' r='9' fill='none' stroke='url(%23g)' stroke-width='3.6' stroke-dasharray='45 12' stroke-linecap='round'/%3E%3C/svg%3E">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="MetalWatch VI">
-  <meta property="og:title" content="MetalWatch VI — Apple Silicon Compatibility Tracker (Native Metal vs Fast Track)">
-  <meta property="og:description" content="{html.escape(meta['tagline'])}">
-  <meta property="og:url" content="{html.escape(meta['site_url'])}">
-  <meta property="og:image" content="{html.escape(meta['site_url'].rstrip('/'))}/assets/miami-night.jpg">
-  <meta property="og:image:width" content="2400">
-  <meta property="og:image:height" content="1491">
-  <meta property="og:image:alt" content="MetalWatch VI Apple Silicon Native Metal and Fast-Track compatibility tracker">
+  <meta property="og:locale" content="{OG_LOCALES[lang]}">
+  {og_alt_locales}
+  <meta property="og:title" content="{html.escape(page_title)}">
+  <meta property="og:description" content="{html.escape(page_desc)}">
+  <meta property="og:url" content="{html.escape(canonical_url)}">
+  <meta property="og:image" content="{html.escape(site_root)}/assets/miami-night.jpg">
+  <meta property="og:image:width" content="{img_w}">
+  <meta property="og:image:height" content="{img_h}">
+  <meta property="og:image:alt" content="{html.escape(t_py('og_image_alt'))}">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="MetalWatch VI — Apple Silicon Compatibility Tracker">
-  <meta name="twitter:description" content="{html.escape(meta['tagline'])}">
-  <meta name="twitter:image" content="{html.escape(meta['site_url'].rstrip('/'))}/assets/miami-night.jpg">
-  <meta name="twitter:image:alt" content="MetalWatch VI Apple Silicon Native Metal and Fast-Track compatibility tracker">
+  <meta name="twitter:title" content="{html.escape(page_title)}">
+  <meta name="twitter:description" content="{html.escape(page_desc)}">
+  <meta name="twitter:image" content="{html.escape(site_root)}/assets/miami-night.jpg">
+  <meta name="twitter:image:alt" content="{html.escape(t_py('og_image_alt'))}">
+  <link rel="preload" as="image" href="{asset_prefix}assets/miami-night.jpg" fetchpriority="high">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v={text_hash(STYLE_CSS)[:8]}">
+  <link rel="stylesheet" href="{asset_prefix}style.css?v={text_hash(STYLE_CSS)[:8]}">
+  <script type="application/ld+json">{jsonld_str}</script>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand-group">
-        <a href="#" class="brand">
-          <svg class="brand-ring" viewBox="0 0 28 28" fill="none">
+        <a href="./" class="brand">
+          <svg class="brand-ring" viewBox="0 0 28 28" fill="none" aria-hidden="true">
             <defs>
               <linearGradient id="logoGrad" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
                 <stop offset="0%" stop-color="#8b5cf6"/>
@@ -2636,21 +3139,22 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
           </svg>
           <span>MetalWatch <span class="brand-vi">VI</span></span>
         </a>
-        <nav class="nav-links">
-          <a href="#native-race" data-i18n="nav_native">Native Metal</a>
-          <a href="#fast-race" data-i18n="nav_fast">Fast Track</a>
-          <a href="#mac-tests" data-i18n="nav_mac_tests">Mac Tests</a>
-          <a href="#pc-ceiling" data-i18n="nav_pc_ps5">PC &amp; PS5</a>
-          <a href="#hardware" data-i18n="nav_hardware">Hardware</a>
-          <a href="#scoring" data-i18n="nav_scoring">Scoring</a>
-          <a href="#changelog" data-i18n="nav_log">Log</a>
+        <nav class="nav-links" aria-label="Primary">
+          <a href="#native-race" data-i18n="nav_native">{html.escape(t_py("nav_native"))}</a>
+          <a href="#fast-race" data-i18n="nav_fast">{html.escape(t_py("nav_fast"))}</a>
+          <a href="#mac-tests" data-i18n="nav_mac_tests">{html.escape(t_py("nav_mac_tests"))}</a>
+          <a href="#pc-ceiling" data-i18n="nav_pc_ps5">{html.escape(t_py("nav_pc_ps5"))}</a>
+          <a href="#hardware" data-i18n="nav_hardware">{html.escape(t_py("nav_hardware"))}</a>
+          <a href="#scoring" data-i18n="nav_scoring">{html.escape(t_py("nav_scoring"))}</a>
+          <a href="#faq" data-i18n="nav_faq">{html.escape(t_py("nav_faq"))}</a>
+          <a href="#changelog" data-i18n="nav_log">{html.escape(t_py("nav_log"))}</a>
         </nav>
       </div>
       <div class="topbar-right">
-        <div class="live-pill"><span class="live-dot"></span><span id="updated-rel" data-i18n="updated_recently">Updated recently</span></div>
+        <div class="live-pill"><span class="live-dot"></span><time id="updated-rel" datetime="{html.escape(meta['last_updated_utc'])}" data-i18n="updated_recently">{html.escape(t_py("updated_recently"))}</time></div>
         <div class="lang-wrap">
-          <button id="lang-btn" class="icon-btn lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Language selector">🌐 <span id="lang-code">EN</span> ▾</button>
-          <div id="lang-menu" class="lang-menu" role="menu" aria-hidden="true"></div>
+          <button id="lang-btn" class="icon-btn lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Language selector">🌐 <span id="lang-code">{lang.upper()}</span> ▾</button>
+          <div id="lang-menu" class="lang-menu" role="menu" aria-hidden="true">{lang_menu_html}</div>
         </div>
         <button id="theme-toggle" class="icon-btn circle" type="button" aria-label="Toggle theme">☾</button>
       </div>
@@ -2664,43 +3168,43 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
       <div class="hero-grid">
         <div>
           <div class="hero-pills">
-            <a class="hero-cta glow" href="#mac-tests" data-i18n="cta_mac_tests">Tested on Mac (M1–M6) ↓</a>
-            <a class="hero-cta" href="{bench_issue}" target="_blank" rel="noopener" data-i18n="cta_benchmark">Submit Mac Benchmark</a>
-            <a class="hero-cta" href="{gh_url}" target="_blank" rel="noopener" data-i18n="cta_star">Star on GitHub ★</a>
+            <a class="hero-cta glow" href="#mac-tests" data-i18n="cta_mac_tests">{html.escape(t_py("cta_mac_tests"))}</a>
+            <a class="hero-cta" href="{bench_issue}" target="_blank" rel="noopener noreferrer" data-i18n="cta_benchmark">{html.escape(t_py("cta_benchmark"))}</a>
+            <a class="hero-cta" href="{gh_url}" target="_blank" rel="noopener noreferrer" data-i18n="cta_star">{html.escape(t_py("cta_star"))}</a>
           </div>
           <h1 class="hero-title">
-            <span data-i18n="hero_line1">Does VI run</span><br><span data-i18n="hero_line2">on Apple Silicon?</span><span class="hero-verdict" id="hero-verdict" data-i18n="{verdict_key}">{html.escape(hero_verdict)}</span>
+            <span data-i18n="hero_line1">{html.escape(t_py("hero_line1"))}</span><br><span data-i18n="hero_line2">{html.escape(t_py("hero_line2"))}</span><span class="hero-verdict" id="hero-verdict" data-i18n="{verdict_key}">{html.escape(t_py(verdict_key))}</span>
           </h1>
-          <p class="hero-sub" data-i18n="hero_tagline">{html.escape(meta["tagline"])}</p>
+          <p class="hero-sub" data-i18n="hero_tagline">{html.escape(t_py("hero_tagline"))}</p>
         </div>
 
         <div class="hero-right">
           <div class="timer-card">
-            <div class="kicker-row"><span class="kicker-dot"></span><span data-i18n="timer_kicker">EXECUTABLE RELEASED</span></div>
+            <div class="kicker-row"><span class="kicker-dot"></span><span data-i18n="timer_kicker">{html.escape(t_py("timer_kicker"))}</span></div>
             <div class="countdown">
-              <div class="cd-unit"><span class="cd-num" id="cd-d">03</span><span class="cd-lbl" data-i18n="cd_days">DAYS</span></div>
+              <div class="cd-unit"><span class="cd-num" id="cd-d">03</span><span class="cd-lbl" data-i18n="cd_days">{html.escape(t_py("cd_days"))}</span></div>
               <span class="cd-sep">:</span>
-              <div class="cd-unit"><span class="cd-num" id="cd-h">00</span><span class="cd-lbl" data-i18n="cd_hours">HOURS</span></div>
+              <div class="cd-unit"><span class="cd-num" id="cd-h">00</span><span class="cd-lbl" data-i18n="cd_hours">{html.escape(t_py("cd_hours"))}</span></div>
               <span class="cd-sep">:</span>
-              <div class="cd-unit"><span class="cd-num" id="cd-m">00</span><span class="cd-lbl" data-i18n="cd_min">MIN</span></div>
+              <div class="cd-unit"><span class="cd-num" id="cd-m">00</span><span class="cd-lbl" data-i18n="cd_min">{html.escape(t_py("cd_min"))}</span></div>
               <span class="cd-sep">:</span>
-              <div class="cd-unit"><span class="cd-num" id="cd-s">00</span><span class="cd-lbl" data-i18n="cd_sec">SEC</span></div>
+              <div class="cd-unit"><span class="cd-num" id="cd-s">00</span><span class="cd-lbl" data-i18n="cd_sec">{html.escape(t_py("cd_sec"))}</span></div>
             </div>
-            <p class="timer-note" data-i18n="timer_note">Time since console build surfaced. Native Metal and Fast-Track Mac projects are iterating by the hour.</p>
-            <div class="timer-foot" data-i18n="timer_foot">Xbox dump: 23 Nov 2026 · PS5 dump watch: 26 Nov 2026</div>
+            <p class="timer-note" data-i18n="timer_note">{html.escape(t_py("timer_note"))}</p>
+            <div class="timer-foot" data-i18n="timer_foot">{html.escape(t_py("timer_foot"))}</div>
           </div>
 
           <div class="pinned-card">
             <div class="pinned-head">
-              <span class="pinned-tag" data-i18n="pinned_tag">PINNED · WHY NATIVE MATTERS</span>
-              <span class="pinned-badge" data-i18n="pinned_badge">APPLE SILICON</span>
+              <span class="pinned-tag" data-i18n="pinned_tag">{html.escape(t_py("pinned_tag"))}</span>
+              <span class="pinned-badge" data-i18n="pinned_badge">{html.escape(t_py("pinned_badge"))}</span>
             </div>
-            <div class="pinned-title" data-i18n="pinned_title">Fast Track shows frames first. Native Metal wins the war.</div>
-            <p class="pinned-body" data-i18n="pinned_body">Wine + Rosetta + D3DMetal hit 2–6 FPS today, but pay a brutal CPU/memory tax. Native Metal (and pure ARM64) takes longer to mature, yet is the only path to real playable frame rates on Mac.</p>
+            <div class="pinned-title" data-i18n="pinned_title">{html.escape(t_py("pinned_title"))}</div>
+            <p class="pinned-body" data-i18n="pinned_body">{html.escape(t_py("pinned_body"))}</p>
             <div class="pinned-metrics">
-              <a href="#native-race" class="pinned-chip" data-i18n="pinned_chip_1">12.3 GB on 16 GB M4 (Native) ↓</a>
-              <a href="#fast-race" class="pinned-chip" data-i18n="pinned_chip_2">6–8 FPS Zero-Copy &amp; Hybrid ↓</a>
-              <a href="#mac-tests" class="pinned-chip" data-i18n="pinned_chip_3">27 M1–M6 Mac Benchmarks ↓</a>
+              <a href="#native-race" class="pinned-chip" data-i18n="pinned_chip_1">{html.escape(t_py("pinned_chip_1"))}</a>
+              <a href="#fast-race" class="pinned-chip" data-i18n="pinned_chip_2">{html.escape(t_py("pinned_chip_2"))}</a>
+              <a href="#mac-tests" class="pinned-chip" data-i18n="pinned_chip_3">{html.escape(t_py("pinned_chip_3"))}</a>
             </div>
           </div>
         </div>
@@ -2712,24 +3216,21 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
     <section class="overall-card">
       <div class="overall-top">
         <div>
-          <div class="micro-kicker" data-i18n="overall_kicker">OVERALL PROGRESS · CLOSEST APPLE SILICON EFFORT</div>
+          <div class="micro-kicker" data-i18n="overall_kicker">{html.escape(t_py("overall_kicker"))}</div>
           <div class="giant-pct">{overall["score"]:.1f}<span>%</span></div>
-          <p class="leader-line" id="leader-line">
-            Fast Track leader: <strong>{html.escape(fast_best["name"])}</strong> ({fast_best["score"]:.1f}% · {html.escape(fast_best["milestone"])})
-            · Best Native Metal: <strong>{html.escape(native_best["name"])}</strong> ({native_best["score"]:.1f}%).
-          </p>
+          <p class="leader-line" id="leader-line">{leader_html}</p>
         </div>
         <div class="stat-tiles">
-          <div class="stat-tile"><div class="stat-val" id="stat-furthest-val" data-i18n="{overall_tier_key}">{overall_tier_en}</div><div class="stat-lbl" data-i18n="stat_furthest">Furthest milestone</div></div>
-          <div class="stat-tile"><div class="stat-val">{native_best["score"]:.1f}%</div><div class="stat-lbl" data-i18n="stat_best_native">Best Native Metal</div></div>
-          <div class="stat-tile"><div class="stat-val">{booting} / {len(projects)}</div><div class="stat-lbl" data-i18n="stat_render_frames">Render frames</div></div>
-          <div class="stat-tile"><div class="stat-val">{pc_top["score"]:.1f}%</div><div class="stat-lbl" data-i18n="stat_pc_ceiling">PC #1 ceiling</div></div>
+          <div class="stat-tile"><div class="stat-val" id="stat-furthest-val" data-i18n="{overall_tier_key}">{html.escape(t_py(overall_tier_key))}</div><div class="stat-lbl" data-i18n="stat_furthest">{html.escape(t_py("stat_furthest"))}</div></div>
+          <div class="stat-tile"><div class="stat-val">{native_best["score"]:.1f}%</div><div class="stat-lbl" data-i18n="stat_best_native">{html.escape(t_py("stat_best_native"))}</div></div>
+          <div class="stat-tile"><div class="stat-val">{booting} / {len(projects)}</div><div class="stat-lbl" data-i18n="stat_render_frames">{html.escape(t_py("stat_render_frames"))}</div></div>
+          <div class="stat-tile"><div class="stat-val">{pc_top["score"]:.1f}%</div><div class="stat-lbl" data-i18n="stat_pc_ceiling">{html.escape(t_py("stat_pc_ceiling"))}</div></div>
         </div>
       </div>
 
       <div class="bar-track-block">
         <div class="bar-track-head">
-          <span class="bar-track-title" data-i18n="bar_native_title">1. NATIVE METAL RACE · ZERO WINE · DIRECT TO METAL / ARM64</span>
+          <span class="bar-track-title" data-i18n="bar_native_title">{html.escape(t_py("bar_native_title"))}</span>
           <span class="bar-track-pct">{native_best['score']:.1f}%</span>
         </div>
         <div class="bar-stage">
@@ -2739,7 +3240,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
             {nat_pins_html}
           </div>
           <div class="master-track">
-            <div class="master-fill" style="width:0%" data-width="{native_best['score']:.1f}%"></div>
+            <div class="master-fill" style="width:{native_best['score']:.1f}%" data-width="{native_best['score']:.1f}%"></div>
             <div class="master-ticks">
               <span class="master-tick" style="left:10%"></span>
               <span class="master-tick" style="left:20%"></span>
@@ -2753,7 +3254,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
 
       <div class="bar-track-block">
         <div class="bar-track-head">
-          <span class="bar-track-title" data-i18n="bar_fast_title">2. FAST TRACK &amp; HYBRID RACE · WINE + D3DMETAL / DIRECT METAL</span>
+          <span class="bar-track-title" data-i18n="bar_fast_title">{html.escape(t_py("bar_fast_title"))}</span>
           <span class="bar-track-pct" style="color:var(--orange)">{fast_best['score']:.1f}%</span>
         </div>
         <div class="bar-stage">
@@ -2763,7 +3264,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
             {fast_pins_html}
           </div>
           <div class="master-track">
-            <div class="master-fill" style="width:0%;background:var(--grad-warm)" data-width="{fast_best['score']:.1f}%"></div>
+            <div class="master-fill" style="width:{fast_best['score']:.1f}%;background:var(--grad-warm)" data-width="{fast_best['score']:.1f}%"></div>
             <div class="master-ticks">
               <span class="master-tick" style="left:10%"></span>
               <span class="master-tick" style="left:20%"></span>
@@ -2773,23 +3274,23 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
             </div>
           </div>
         <div class="milestone-row">
-          <div class="ms-item"><span class="ms-pct">0%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_groundwork">Groundwork</span></span></div>
-          <div class="ms-item"><span class="ms-pct">10%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_exe">Exe runs</span></span></div>
-          <div class="ms-item"><span class="ms-pct">20%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_first_frame">First frame</span></span></div>
-          <div class="ms-item"><span class="ms-pct">30%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_main_menu">Main menu</span></span></div>
-          <div class="ms-item"><span class="ms-pct">40%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_in_world">In the world</span></span></div>
-          <div class="ms-item"><span class="ms-pct">50%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_playable_full">Playable · Story · Rendering · Performance · Stability</span></span></div>
-          <div class="ms-item ms-end"><span class="ms-pct">100%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_complete">Complete</span></span></div>
+          <div class="ms-item"><span class="ms-pct">0%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_groundwork">{html.escape(t_py("ms_groundwork"))}</span></span></div>
+          <div class="ms-item"><span class="ms-pct">10%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_exe">{html.escape(t_py("ms_exe"))}</span></span></div>
+          <div class="ms-item"><span class="ms-pct">20%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_first_frame">{html.escape(t_py("ms_first_frame"))}</span></span></div>
+          <div class="ms-item"><span class="ms-pct">30%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_main_menu">{html.escape(t_py("ms_main_menu"))}</span></span></div>
+          <div class="ms-item"><span class="ms-pct">40%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_in_world">{html.escape(t_py("ms_in_world"))}</span></span></div>
+          <div class="ms-item"><span class="ms-pct">50%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_playable_full">{html.escape(t_py("ms_playable_full"))}</span></span></div>
+          <div class="ms-item ms-end"><span class="ms-pct">100%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_complete">{html.escape(t_py("ms_complete"))}</span></span></div>
         </div>
         </div>
       </div>
 
       <div class="spark-wrap">
         <div class="spark-head">
-          <span data-i18n="spark_title">Apple Silicon leader score, day by day</span>
+          <span data-i18n="spark_title">{html.escape(t_py("spark_title"))}</span>
           <div class="spark-legend">
-            <span id="spark-fast-lbl" style="color:#fb923c">— Fast Track ({fast_best["score"]:.1f}%)</span>
-            <span id="spark-native-lbl" style="color:#ec4899">--- Native Metal ({native_best["score"]:.1f}%)</span>
+            <span id="spark-fast-lbl" style="color:#fb923c">{html.escape(t_py("spark_fast"))} ({fast_best["score"]:.1f}%)</span>
+            <span id="spark-native-lbl" style="color:#ec4899">{html.escape(t_py("spark_native"))} ({native_best["score"]:.1f}%)</span>
           </div>
         </div>
         {build_sparkline_svg(history)}
@@ -2797,53 +3298,53 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
     </section>
 
     <div class="ticker-bar" id="changelog">
-      <div class="ticker-lbl" data-i18n="ticker_label">WHAT CHANGED</div>
+      <div class="ticker-lbl" data-i18n="ticker_label">{html.escape(t_py("ticker_label"))}</div>
       <div class="ticker-scroll" id="ticker-scroll">{ticker_html}</div>
     </div>
 
     <section class="section-block" id="native-race">
       <div class="sec-head">
         <div>
-          <div class="micro-kicker" data-i18n="native_kicker">PRIORITY TRACK · ZERO WINE · DIRECT TO METAL &amp; ARM64</div>
-          <h2 class="sec-title" data-i18n="native_title">Native Metal Race</h2>
-          <p class="sec-sub" data-i18n="native_sub">No CrossOver, no Wine, no D3DMetal overhead. These projects translate GPU work directly to Apple Metal — and in Xenora or Native-Victory PR #115, target pure ARM64 execution without Rosetta 2. Slower today, highest ceiling on Mac.</p>
+          <div class="micro-kicker" data-i18n="native_kicker">{html.escape(t_py("native_kicker"))}</div>
+          <h2 class="sec-title" data-i18n="native_title">{html.escape(t_py("native_title"))}</h2>
+          <p class="sec-sub" data-i18n="native_sub">{html.escape(t_py("native_sub"))}</p>
         </div>
         <div class="controls">
           <div class="seg-pills">
-            <button class="seg-btn active" data-vis-filter="all" data-i18n="filter_all">All</button>
-            <button class="seg-btn" data-vis-filter="public" data-i18n="filter_public">Open-Source</button>
-            <button class="seg-btn" data-vis-filter="private" data-i18n="filter_private">Private</button>
+            <button class="seg-btn active" data-vis-filter="all" data-i18n="filter_all">{html.escape(t_py("filter_all"))}</button>
+            <button class="seg-btn" data-vis-filter="public" data-i18n="filter_public">{html.escape(t_py("filter_public"))}</button>
+            <button class="seg-btn" data-vis-filter="private" data-i18n="filter_private">{html.escape(t_py("filter_private"))}</button>
           </div>
           <select id="sort-select" class="sort-select" aria-label="Sort projects">
-            <option value="score" data-i18n="sort_progress">Sort: Progress</option>
-            <option value="name" data-i18n="sort_name">Sort: Name</option>
+            <option value="score" data-i18n="sort_progress">{html.escape(t_py("sort_progress"))}</option>
+            <option value="name" data-i18n="sort_name">{html.escape(t_py("sort_name"))}</option>
           </select>
         </div>
       </div>
-      <div id="native-list" class="race-list"></div>
+      <div id="native-list" class="race-list">{native_cards_html}</div>
     </section>
 
     <section class="section-block" id="fast-race">
       <div class="sec-head">
         <div>
-          <div class="micro-kicker" data-i18n="fast_kicker">FAST TRACK · ROSETTA 2 + CROSSOVER WINE + D3DMETAL</div>
-          <h2 class="sec-title" data-i18n="fast_title">Fast Track Race</h2>
-          <p class="sec-sub" data-i18n="fast_sub">Earliest playable frames in the 3D world today by riding Windows VIctory/XCL upstream through CrossOver and D3DMetal 4.0b3 — trading long-term headroom for speed to first visuals.</p>
+          <div class="micro-kicker" data-i18n="fast_kicker">{html.escape(t_py("fast_kicker"))}</div>
+          <h2 class="sec-title" data-i18n="fast_title">{html.escape(t_py("fast_title"))}</h2>
+          <p class="sec-sub" data-i18n="fast_sub">{html.escape(t_py("fast_sub"))}</p>
         </div>
       </div>
-      <div id="fast-list" class="race-list"></div>
+      <div id="fast-list" class="race-list">{fast_cards_html}</div>
     </section>
 
     <section class="section-block" id="mac-tests">
       <div class="sec-head">
         <div>
-          <div class="micro-kicker" data-i18n="mt_kicker">CURATED LAB · REAL APPLE SILICON MEASUREMENTS (NO FRAME GEN)</div>
-          <h2 class="sec-title" data-i18n="mt_title">Tested on Mac (M1–M6)</h2>
-          <p class="sec-sub" data-i18n="mt_sub">Audited native FPS and stability runs reported by developers and testers across Apple Silicon chips. Every entry is manually reviewed before publishing — zero unverified claims or Frame Generation.</p>
+          <div class="micro-kicker" data-i18n="mt_kicker">{html.escape(t_py("mt_kicker"))}</div>
+          <h2 class="sec-title" data-i18n="mt_title">{html.escape(t_py("mt_title"))}</h2>
+          <p class="sec-sub" data-i18n="mt_sub">{html.escape(t_py("mt_sub"))}</p>
         </div>
         <div class="controls">
           <div class="seg-pills">
-            <button class="seg-btn active" data-mt-family="all" data-i18n="filter_all">All</button>
+            <button class="seg-btn active" data-mt-family="all" data-i18n="filter_all">{html.escape(t_py("filter_all"))}</button>
             <button class="seg-btn" data-mt-family="m1">M1</button>
             <button class="seg-btn" data-mt-family="m2">M2</button>
             <button class="seg-btn" data-mt-family="m3">M3</button>
@@ -2852,11 +3353,11 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
             <button class="seg-btn" data-mt-family="m6">M6</button>
           </div>
           <div class="seg-pills">
-            <button class="seg-btn active" data-mt-track="all" data-i18n="mt_track_all">All stacks</button>
-            <button class="seg-btn" data-mt-track="native" data-i18n="mt_track_native">Native Metal</button>
-            <button class="seg-btn" data-mt-track="fast_track" data-i18n="mt_track_fast">Wine / Fast Track</button>
+            <button class="seg-btn active" data-mt-track="all" data-i18n="mt_track_all">{html.escape(t_py("mt_track_all"))}</button>
+            <button class="seg-btn" data-mt-track="native" data-i18n="mt_track_native">{html.escape(t_py("mt_track_native"))}</button>
+            <button class="seg-btn" data-mt-track="fast_track" data-i18n="mt_track_fast">{html.escape(t_py("mt_track_fast"))}</button>
           </div>
-          <a class="mt-cta" href="{choose_issue}" target="_blank" rel="noopener" data-i18n="mt_cta">Submit Mac Test →</a>
+          <a class="mt-cta" href="{choose_issue}" target="_blank" rel="noopener noreferrer" data-i18n="mt_cta">{html.escape(t_py("mt_cta"))}</a>
         </div>
       </div>
 
@@ -2864,36 +3365,36 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         <table class="hw-table mt-table">
           <thead>
             <tr>
-              <th data-i18n="mt_col_mac">Mac / Chip</th>
-              <th data-mt-sort="ram_gb" data-i18n="mt_col_ram">RAM ↕</th>
-              <th data-i18n="mt_col_project">Project</th>
-              <th data-i18n="mt_col_stack">Stack</th>
-              <th data-mt-sort="fps_sort" data-i18n="mt_col_fps">Native FPS ↕</th>
-              <th data-i18n="mt_col_status">Verification</th>
-              <th data-i18n="mt_col_notes">Observed Result</th>
-              <th data-i18n="mt_col_source">Proof</th>
+              <th scope="col" data-i18n="mt_col_mac">{html.escape(t_py("mt_col_mac"))}</th>
+              <th scope="col" data-mt-sort="ram_gb" data-i18n="mt_col_ram">{html.escape(t_py("mt_col_ram"))}</th>
+              <th scope="col" data-i18n="mt_col_project">{html.escape(t_py("mt_col_project"))}</th>
+              <th scope="col" data-i18n="mt_col_stack">{html.escape(t_py("mt_col_stack"))}</th>
+              <th scope="col" data-mt-sort="fps_sort" data-i18n="mt_col_fps">{html.escape(t_py("mt_col_fps"))}</th>
+              <th scope="col" data-i18n="mt_col_status">{html.escape(t_py("mt_col_status"))}</th>
+              <th scope="col" data-i18n="mt_col_notes">{html.escape(t_py("mt_col_notes"))}</th>
+              <th scope="col" data-i18n="mt_col_source">{html.escape(t_py("mt_col_source"))}</th>
             </tr>
           </thead>
-          <tbody id="mt-tbody"></tbody>
+          <tbody id="mt-tbody">{mt_rows_html}</tbody>
         </table>
-        <div id="mt-more-wrap" class="mt-more-wrap" style="display:none">
-          <button id="mt-more-btn" class="mt-more-btn" type="button"></button>
+        <div id="mt-more-wrap" class="mt-more-wrap" style="display:{"block" if mt_needs_more else "none"}">
+          <button id="mt-more-btn" class="mt-more-btn" type="button">{html.escape(mt_more_txt)}</button>
         </div>
       </div>
     </section>
 
     <section class="dashed-box" id="pc-ceiling">
       <div class="dashed-head">
-        <h2 class="dashed-title" data-i18n="pc_title">PC Ceiling Reference · PortWatch Top 4</h2>
-        <p class="dashed-sub" id="pc-sub">Auto-synced with PortWatch ({html.escape(meta.get("portwatch_synced_utc", meta["last_updated_utc"]))}) across public &amp; private PC builds so Apple Silicon users can gauge how far Mac trails the overall PC ceiling.</p>
+        <h2 class="dashed-title" data-i18n="pc_title">{html.escape(t_py("pc_title"))}</h2>
+        <p class="dashed-sub" id="pc-sub">{html.escape(pc_sub_text)}</p>
       </div>
       <div class="mini-grid" id="pc-grid">{pc_cards_html}</div>
     </section>
 
     <section class="dashed-box" id="ps5-watch">
       <div class="dashed-head">
-        <h2 class="dashed-title" data-i18n="ps5_title">PS5 Dump Watch &amp; Native Tools</h2>
-        <p class="dashed-sub" data-i18n="ps5_sub">Tracking whether the newly surfaced Nov 26 PS5 build gains Apple Silicon traction via MoltenVK/Metal compared to Xbox Series dumps, plus unscored Mac asset tools.</p>
+        <h2 class="dashed-title" data-i18n="ps5_title">{html.escape(t_py("ps5_title"))}</h2>
+        <p class="dashed-sub" data-i18n="ps5_sub">{html.escape(t_py("ps5_sub"))}</p>
       </div>
       <div class="mini-grid" id="ps5-grid">{ps5_cards_html}</div>
     </section>
@@ -2901,41 +3402,41 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
     <section class="section-block" id="hardware">
       <div class="sec-head">
         <div>
-          <div class="micro-kicker" data-i18n="hw_kicker">HARDWARE REALITY · APPLE SILICON VS. XBOX SERIES &amp; PS5</div>
-          <h2 class="sec-title" data-i18n="hw_title">Hardware Readiness Matrix</h2>
-          <p class="sec-sub" data-i18n="hw_sub">Comparing unified memory capacity, bandwidth, FP32 TFLOPS, hardware Ray Tracing / Mesh Shaders and GPU SIMD width (Wave32 vs. Wave64) against target consoles. Click numeric headers to sort.</p>
+          <div class="micro-kicker" data-i18n="hw_kicker">{html.escape(t_py("hw_kicker"))}</div>
+          <h2 class="sec-title" data-i18n="hw_title">{html.escape(t_py("hw_title"))}</h2>
+          <p class="sec-sub" data-i18n="hw_sub">{html.escape(t_py("hw_sub"))}</p>
         </div>
         <div class="seg-pills">
-          <button class="seg-btn active" data-hw-filter="all" data-i18n="hw_filter_all">All</button>
-          <button class="seg-btn" data-hw-filter="console" data-i18n="hw_filter_console">Consoles</button>
-          <button class="seg-btn" data-hw-filter="m2m3" data-i18n="hw_filter_m2m3">M2–M3</button>
-          <button class="seg-btn" data-hw-filter="m4" data-i18n="hw_filter_m4">M4</button>
-          <button class="seg-btn" data-hw-filter="m5m6" data-i18n="hw_filter_m5m6">M5–M6</button>
+          <button class="seg-btn active" data-hw-filter="all" data-i18n="hw_filter_all">{html.escape(t_py("hw_filter_all"))}</button>
+          <button class="seg-btn" data-hw-filter="console" data-i18n="hw_filter_console">{html.escape(t_py("hw_filter_console"))}</button>
+          <button class="seg-btn" data-hw-filter="m2m3" data-i18n="hw_filter_m2m3">{html.escape(t_py("hw_filter_m2m3"))}</button>
+          <button class="seg-btn" data-hw-filter="m4" data-i18n="hw_filter_m4">{html.escape(t_py("hw_filter_m4"))}</button>
+          <button class="seg-btn" data-hw-filter="m5m6" data-i18n="hw_filter_m5m6">{html.escape(t_py("hw_filter_m5m6"))}</button>
         </div>
       </div>
 
       <div class="hw-thresholds">
-        <div class="hw-th"><div class="hw-th-v" style="color:var(--red)" data-i18n="hw_th1_v">16 GB RAM</div><div class="hw-th-l" data-i18n="hw_th1_l">Breaking limit (world heap alone uses 17–18 GB; Series S only)</div></div>
-        <div class="hw-th"><div class="hw-th-v" style="color:var(--gold)" data-i18n="hw_th2_v">24 GB RAM</div><div class="hw-th-l" data-i18n="hw_th2_l">Practical testing floor (Series S playable; 32–48+ GB for Series X)</div></div>
-        <div class="hw-th"><div class="hw-th-v" style="color:var(--pink)" data-i18n="hw_th3_v">M3 / M4+</div><div class="hw-th-l" data-i18n="hw_th3_l">Architecture cutoff (HW Ray Tracing + Mesh Shaders; M1/M2 lack both)</div></div>
-        <div class="hw-th"><div class="hw-th-v" style="color:var(--purple)" data-i18n="hw_th4_v">Wave32 vs 64</div><div class="hw-th-l" data-i18n="hw_th4_l">Apple GPUs are 32-lane SIMD vs RDNA2 Wave64 (major shader cost)</div></div>
+        <div class="hw-th"><div class="hw-th-v" style="color:var(--red)" data-i18n="hw_th1_v">{html.escape(t_py("hw_th1_v"))}</div><div class="hw-th-l" data-i18n="hw_th1_l">{html.escape(t_py("hw_th1_l"))}</div></div>
+        <div class="hw-th"><div class="hw-th-v" style="color:var(--gold)" data-i18n="hw_th2_v">{html.escape(t_py("hw_th2_v"))}</div><div class="hw-th-l" data-i18n="hw_th2_l">{html.escape(t_py("hw_th2_l"))}</div></div>
+        <div class="hw-th"><div class="hw-th-v" style="color:var(--pink)" data-i18n="hw_th3_v">{html.escape(t_py("hw_th3_v"))}</div><div class="hw-th-l" data-i18n="hw_th3_l">{html.escape(t_py("hw_th3_l"))}</div></div>
+        <div class="hw-th"><div class="hw-th-v" style="color:var(--purple)" data-i18n="hw_th4_v">{html.escape(t_py("hw_th4_v"))}</div><div class="hw-th-l" data-i18n="hw_th4_l">{html.escape(t_py("hw_th4_l"))}</div></div>
       </div>
 
       <div class="hw-table-wrap">
         <table class="hw-table">
           <thead>
             <tr>
-              <th data-i18n="hw_col_platform">Platform / Chip</th>
-              <th data-i18n="hw_col_cpugpu">CPU / GPU</th>
-              <th data-sort="tflops" data-i18n="hw_col_tflops">FP32 TFLOPS ↕</th>
-              <th data-sort="ram_gb" data-i18n="hw_col_memory">Memory ↕</th>
-              <th data-sort="bw" data-i18n="hw_col_bw">Bandwidth ↕</th>
-              <th data-i18n="hw_col_rtmesh">HW RT / Mesh</th>
-              <th data-i18n="hw_col_simd">SIMD</th>
-              <th data-i18n="hw_col_verdict">Real-World Verdict</th>
+              <th scope="col" data-i18n="hw_col_platform">{html.escape(t_py("hw_col_platform"))}</th>
+              <th scope="col" data-i18n="hw_col_cpugpu">{html.escape(t_py("hw_col_cpugpu"))}</th>
+              <th scope="col" data-sort="tflops" data-i18n="hw_col_tflops">{html.escape(t_py("hw_col_tflops"))}</th>
+              <th scope="col" data-sort="ram_gb" data-i18n="hw_col_memory">{html.escape(t_py("hw_col_memory"))}</th>
+              <th scope="col" data-sort="bw" data-i18n="hw_col_bw">{html.escape(t_py("hw_col_bw"))}</th>
+              <th scope="col" data-i18n="hw_col_rtmesh">{html.escape(t_py("hw_col_rtmesh"))}</th>
+              <th scope="col" data-i18n="hw_col_simd">{html.escape(t_py("hw_col_simd"))}</th>
+              <th scope="col" data-i18n="hw_col_verdict">{html.escape(t_py("hw_col_verdict"))}</th>
             </tr>
           </thead>
-          <tbody id="hw-tbody"></tbody>
+          <tbody id="hw-tbody">{hw_rows_html}</tbody>
         </table>
       </div>
     </section>
@@ -2943,66 +3444,30 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
     <section class="section-block" id="scoring">
       <div class="sec-head">
         <div>
-          <div class="micro-kicker" data-i18n="sc_kicker">METHODOLOGY</div>
-          <h2 class="sec-title" data-i18n="sc_title">How the progress bar works</h2>
-          <p class="sec-sub" data-i18n="sc_sub">Aligned mathematically with PortWatch VI so Apple Silicon scores are directly comparable to x86-64 PC builds.</p>
+          <div class="micro-kicker" data-i18n="sc_kicker">{html.escape(t_py("sc_kicker"))}</div>
+          <h2 class="sec-title" data-i18n="sc_title">{html.escape(t_py("sc_title"))}</h2>
+          <p class="sec-sub" data-i18n="sc_sub">{html.escape(t_py("sc_sub"))}</p>
         </div>
       </div>
       <div class="scoring-grid">
         <div class="scoring-card">
           <div class="sc-list">
-            <div class="sc-row">
-              <div class="sc-pct">0–10</div>
-              <div>
-                <div class="sc-title" data-i18n="sc_0_title">Groundwork</div>
-                <div class="sc-desc" data-i18n="sc_0_desc">Loader &amp; system libraries, shader translation, graphics layer, and proof on another title.</div>
-              </div>
-            </div>
-            <div class="sc-row">
-              <div class="sc-pct">10</div>
-              <div>
-                <div class="sc-title" data-i18n="sc_10_title">Exe runs</div>
-                <div class="sc-desc" data-i18n="sc_10_desc">Title binary executes on Apple Silicon via Rosetta 2 or native ARM64 recompiler.</div>
-              </div>
-            </div>
-            <div class="sc-row">
-              <div class="sc-pct">20</div>
-              <div>
-                <div class="sc-title" data-i18n="sc_20_title">First frame</div>
-                <div class="sc-desc" data-i18n="sc_20_desc">First rendered visual output (boot logo, splash, or legal screen) reaches display.</div>
-              </div>
-            </div>
-            <div class="sc-row">
-              <div class="sc-pct">30</div>
-              <div>
-                <div class="sc-title" data-i18n="sc_30_title">Main menu</div>
-                <div class="sc-desc" data-i18n="sc_30_desc">Interactive title menus and settings navigate cleanly.</div>
-              </div>
-            </div>
-            <div class="sc-row">
-              <div class="sc-pct">40</div>
-              <div>
-                <div class="sc-title" data-i18n="sc_40_title">In the world</div>
-                <div class="sc-desc" data-i18n="sc_40_desc">3D world geometry and lighting render in-engine on Apple Silicon.</div>
-              </div>
-            </div>
-            <div class="sc-row">
-              <div class="sc-pct">50</div>
-              <div>
-                <div class="sc-title" data-i18n="sc_50_title">Playable</div>
-                <div class="sc-desc" data-i18n="sc_50_desc">Player controls a character in the world.</div>
-              </div>
-            </div>
+            <div class="sc-row"><div class="sc-pct">0–10</div><div><div class="sc-title" data-i18n="sc_0_title">{html.escape(t_py("sc_0_title"))}</div><div class="sc-desc" data-i18n="sc_0_desc">{html.escape(t_py("sc_0_desc"))}</div></div></div>
+            <div class="sc-row"><div class="sc-pct">10</div><div><div class="sc-title" data-i18n="sc_10_title">{html.escape(t_py("sc_10_title"))}</div><div class="sc-desc" data-i18n="sc_10_desc">{html.escape(t_py("sc_10_desc"))}</div></div></div>
+            <div class="sc-row"><div class="sc-pct">20</div><div><div class="sc-title" data-i18n="sc_20_title">{html.escape(t_py("sc_20_title"))}</div><div class="sc-desc" data-i18n="sc_20_desc">{html.escape(t_py("sc_20_desc"))}</div></div></div>
+            <div class="sc-row"><div class="sc-pct">30</div><div><div class="sc-title" data-i18n="sc_30_title">{html.escape(t_py("sc_30_title"))}</div><div class="sc-desc" data-i18n="sc_30_desc">{html.escape(t_py("sc_30_desc"))}</div></div></div>
+            <div class="sc-row"><div class="sc-pct">40</div><div><div class="sc-title" data-i18n="sc_40_title">{html.escape(t_py("sc_40_title"))}</div><div class="sc-desc" data-i18n="sc_40_desc">{html.escape(t_py("sc_40_desc"))}</div></div></div>
+            <div class="sc-row"><div class="sc-pct">50</div><div><div class="sc-title" data-i18n="sc_50_title">{html.escape(t_py("sc_50_title"))}</div><div class="sc-desc" data-i18n="sc_50_desc">{html.escape(t_py("sc_50_desc"))}</div></div></div>
             <div class="sc-row">
               <div class="sc-pct">50–100</div>
               <div>
-                <div class="sc-title" data-i18n="sc_50_100_title">Playing well: four tracks</div>
-                <div class="sc-desc" data-i18n="sc_50_100_desc">Only counted once a project crosses the 50% Playable gate (50 pts total):</div>
+                <div class="sc-title" data-i18n="sc_50_100_title">{html.escape(t_py("sc_50_100_title"))}</div>
+                <div class="sc-desc" data-i18n="sc_50_100_desc">{html.escape(t_py("sc_50_100_desc"))}</div>
                 <div class="sc-subtracks">
-                  <div class="sc-track-pill"><strong data-i18n="sc_t_story_t">Story progress · 17.5 pts</strong><span data-i18n="sc_t_story_d">Opening through full campaign</span></div>
-                  <div class="sc-track-pill"><strong data-i18n="sc_t_render_t">Rendering · 12.5 pts</strong><span data-i18n="sc_t_render_d">World, lighting, shadows &amp; effects</span></div>
-                  <div class="sc-track-pill"><strong data-i18n="sc_t_perf_t">Performance · 10 pts</strong><span data-i18n="sc_t_perf_d">Avg Native FPS ÷ 30 (capped at 1.0)</span></div>
-                  <div class="sc-track-pill"><strong data-i18n="sc_t_stab_t">Stability · 10 pts</strong><span data-i18n="sc_t_stab_d">Crash-free sustained runtime</span></div>
+                  <div class="sc-track-pill"><strong data-i18n="sc_t_story_t">{html.escape(t_py("sc_t_story_t"))}</strong><span data-i18n="sc_t_story_d">{html.escape(t_py("sc_t_story_d"))}</span></div>
+                  <div class="sc-track-pill"><strong data-i18n="sc_t_render_t">{html.escape(t_py("sc_t_render_t"))}</strong><span data-i18n="sc_t_render_d">{html.escape(t_py("sc_t_render_d"))}</span></div>
+                  <div class="sc-track-pill"><strong data-i18n="sc_t_perf_t">{html.escape(t_py("sc_t_perf_t"))}</strong><span data-i18n="sc_t_perf_d">{html.escape(t_py("sc_t_perf_d"))}</span></div>
+                  <div class="sc-track-pill"><strong data-i18n="sc_t_stab_t">{html.escape(t_py("sc_t_stab_t"))}</strong><span data-i18n="sc_t_stab_d">{html.escape(t_py("sc_t_stab_d"))}</span></div>
                 </div>
               </div>
             </div>
@@ -3010,56 +3475,205 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         </div>
 
         <div class="scoring-card">
-          <div class="micro-kicker" data-i18n="sc_gw_kicker">PRE-EXECUTABLE BREAKDOWN</div>
-          <h3 style="font-size:1.08rem;font-weight:800;letter-spacing:-0.02em" data-i18n="sc_gw_title">Groundwork, weighted</h3>
-          <p class="sc-desc" style="margin-top:4px" data-i18n="sc_gw_sub">Projects still below Exe runs (10%) are scored across four foundational subsystems:</p>
+          <div class="micro-kicker" data-i18n="sc_gw_kicker">{html.escape(t_py("sc_gw_kicker"))}</div>
+          <h3 style="font-size:1.08rem;font-weight:800;letter-spacing:-0.02em" data-i18n="sc_gw_title">{html.escape(t_py("sc_gw_title"))}</h3>
+          <p class="sc-desc" style="margin-top:4px" data-i18n="sc_gw_sub">{html.escape(t_py("sc_gw_sub"))}</p>
           <div class="sc-weights">
-            <div class="sc-weight-row"><span data-i18n="sc_w_loader">Loader &amp; system libraries</span><span class="sc-weight-pts" data-i18n="sc_pts_2">2 pts</span></div>
-            <div class="sc-weight-row"><span data-i18n="sc_w_shader">Shader translation</span><span class="sc-weight-pts" data-i18n="sc_pts_2_8">2.8 pts</span></div>
-            <div class="sc-weight-row"><span data-i18n="sc_w_graphics">Graphics layer</span><span class="sc-weight-pts" data-i18n="sc_pts_3_2">3.2 pts</span></div>
-            <div class="sc-weight-row"><span data-i18n="sc_w_proven">Proven on another game</span><span class="sc-weight-pts" data-i18n="sc_pts_2">2 pts</span></div>
+            <div class="sc-weight-row"><span data-i18n="sc_w_loader">{html.escape(t_py("sc_w_loader"))}</span><span class="sc-weight-pts" data-i18n="sc_pts_2">{html.escape(t_py("sc_pts_2"))}</span></div>
+            <div class="sc-weight-row"><span data-i18n="sc_w_shader">{html.escape(t_py("sc_w_shader"))}</span><span class="sc-weight-pts" data-i18n="sc_pts_2_8">{html.escape(t_py("sc_pts_2_8"))}</span></div>
+            <div class="sc-weight-row"><span data-i18n="sc_w_graphics">{html.escape(t_py("sc_w_graphics"))}</span><span class="sc-weight-pts" data-i18n="sc_pts_3_2">{html.escape(t_py("sc_pts_3_2"))}</span></div>
+            <div class="sc-weight-row"><span data-i18n="sc_w_proven">{html.escape(t_py("sc_w_proven"))}</span><span class="sc-weight-pts" data-i18n="sc_pts_2">{html.escape(t_py("sc_pts_2"))}</span></div>
           </div>
           <p class="sc-policy">
-            <span data-i18n="sc_policy_pre">Native FPS only; Frame Gen reported separately. Partial steps count half. Maintain a project and think it's mis-scored?</span> <a href="{bench_issue}" target="_blank" rel="noopener" data-i18n="sc_policy_link">Open an issue</a> <span data-i18n="sc_policy_post">with a link to your evidence.</span>
+            <span data-i18n="sc_policy_pre">{html.escape(t_py("sc_policy_pre"))}</span> <a href="{bench_issue}" target="_blank" rel="noopener noreferrer" data-i18n="sc_policy_link">{html.escape(t_py("sc_policy_link"))}</a> <span data-i18n="sc_policy_post">{html.escape(t_py("sc_policy_post"))}</span>
           </p>
         </div>
       </div>
     </section>
+
+    {faq_html}
   </main>
 
   <footer class="footer">
     <div class="footer-inner">
       <div>
-        <div data-i18n="footer_disclaimer">{html.escape(meta["disclaimer"])}</div>
-        <div style="margin-top:4px"><span data-i18n="footer_photo">{html.escape(meta["photo_credit"])}</span> · <span data-i18n="footer_updated">Last updated UTC:</span> {html.escape(meta["last_updated_utc"])}</div>
+        <div data-i18n="footer_disclaimer">{html.escape(t_py("footer_disclaimer"))}</div>
+        <div style="margin-top:4px"><span data-i18n="footer_photo">{html.escape(t_py("footer_photo"))}</span> · <span data-i18n="footer_updated">{html.escape(t_py("footer_updated"))}</span> <time datetime="{html.escape(meta['last_updated_utc'])}">{html.escape(meta["last_updated_utc"])}</time></div>
       </div>
       <div class="footer-links">
-        <a href="{gh_url}/blob/main/{meta['latest_audit']}" target="_blank" rel="noopener" data-i18n="footer_audit">Latest Audit Log</a>
-        <a href="{bench_issue}" target="_blank" rel="noopener" data-i18n="footer_submit">Submit Mac Test</a>
-        <a href="{suggest_issue}" target="_blank" rel="noopener" data-i18n="footer_suggest">Suggest Repo</a>
-        <a href="{gh_url}" target="_blank" rel="noopener">GitHub</a>
+        <a href="{gh_url}/blob/main/{meta['latest_audit']}" target="_blank" rel="noopener noreferrer" data-i18n="footer_audit">{html.escape(t_py("footer_audit"))}</a>
+        <a href="{bench_issue}" target="_blank" rel="noopener noreferrer" data-i18n="footer_submit">{html.escape(t_py("footer_submit"))}</a>
+        <a href="{suggest_issue}" target="_blank" rel="noopener noreferrer" data-i18n="footer_suggest">{html.escape(t_py("footer_suggest"))}</a>
+        <a href="{asset_prefix}feed.xml" data-i18n="footer_feed">{html.escape(t_py("footer_feed"))}</a>
+        <a href="{gh_url}" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
     </div>
   </footer>
 
   <div id="pin-popover" class="pin-popover" aria-hidden="true"></div>
   <script>window.METALWATCH_DATA = {payload};</script>
-  <script src="app.js?v={text_hash(APP_JS)[:8]}"></script>
+  <script src="{asset_prefix}app.js?v={text_hash(APP_JS)[:8]}" defer></script>
 </body>
 </html>
 """
 
 
-def build_readme(meta, projects, pc_refs, ps5_tools):
+def build_robots_txt(site_root):
+    return (
+        "# MetalWatch-VI — Open technical compatibility tracker\n"
+        "User-agent: *\n"
+        "Allow: /\n\n"
+        "User-agent: Googlebot\n"
+        "Allow: /\n\n"
+        "User-agent: Bingbot\n"
+        "Allow: /\n\n"
+        "User-agent: Applebot\n"
+        "Allow: /\n\n"
+        "User-agent: OAI-SearchBot\n"
+        "Allow: /\n\n"
+        "User-agent: PerplexityBot\n"
+        "Allow: /\n\n"
+        f"Sitemap: {site_root}/sitemap.xml\n"
+    )
+
+
+def build_sitemap_xml(meta, site_root):
+    lastmod = html.escape(meta["last_updated_utc"])
+    alt_links = "\n".join(
+        [
+            f'    <xhtml:link rel="alternate" hreflang="{lc}" href="{html.escape(lang_canonical_url(site_root, lc))}"/>'
+            for lc in SUPPORTED_LANGS
+        ]
+        + [f'    <xhtml:link rel="alternate" hreflang="x-default" href="{html.escape(site_root + "/")}"/>']
+    )
+    url_blocks = []
+    for lc in SUPPORTED_LANGS:
+        loc = html.escape(lang_canonical_url(site_root, lc))
+        prio = "1.0" if lc == "en" else "0.9"
+        url_blocks.append(
+            f"  <url>\n"
+            f"    <loc>{loc}</loc>\n"
+            f"    <lastmod>{lastmod}</lastmod>\n"
+            f"    <changefreq>daily</changefreq>\n"
+            f"    <priority>{prio}</priority>\n"
+            f"{alt_links}\n"
+            f"  </url>"
+        )
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n'
+        '        xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+        + "\n".join(url_blocks)
+        + "\n</urlset>\n"
+    )
+
+
+def build_atom_feed(meta, changelog, site_root):
+    updated = html.escape(meta["last_updated_utc"])
+    entries = []
+    for idx, c in enumerate((changelog or [])[:25]):
+        ts = str(c.get("timestamp") or meta["last_updated_utc"])
+        title = str(c.get("title") or c.get("text") or "MetalWatch-VI Update")[:140]
+        summary = str(c.get("text") or "")
+        entry_id = f"{site_root}/#changelog-{text_hash(ts + title + str(idx))}"
+        entries.append(
+            "  <entry>\n"
+            f"    <id>{html.escape(entry_id)}</id>\n"
+            f"    <title>{html.escape(title)}</title>\n"
+            f"    <updated>{html.escape(ts)}</updated>\n"
+            f'    <link rel="alternate" href="{html.escape(site_root)}/#changelog"/>\n'
+            f"    <summary>{html.escape(summary)}</summary>\n"
+            "  </entry>"
+        )
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<feed xmlns="http://www.w3.org/2005/Atom">\n'
+        f"  <id>{html.escape(site_root)}/</id>\n"
+        "  <title>MetalWatch VI — Apple Silicon Compatibility Changelog</title>\n"
+        f"  <subtitle>{html.escape(meta['tagline'])}</subtitle>\n"
+        f"  <updated>{updated}</updated>\n"
+        f'  <link rel="self" type="application/atom+xml" href="{html.escape(site_root)}/feed.xml"/>\n'
+        f'  <link rel="alternate" type="text/html" href="{html.escape(site_root)}/"/>\n'
+        "  <author><name>MetalWatch-VI</name></author>\n"
+        + "\n".join(entries)
+        + "\n</feed>\n"
+    )
+
+
+def build_llms_txt(meta, projects, pc_refs, ps5_tools, mac_tests, site_root):
+    native_top = sorted((p for p in projects if p["track"] == "native"), key=lambda x: -x["score"])[:6]
+    fast_top = sorted((p for p in projects if p["track"] == "fast_track"), key=lambda x: -x["score"])[:6]
+    lines = [
+        "# MetalWatch-VI",
+        "",
+        f"> {meta['tagline']}",
+        "",
+        f"- Canonical URL: {site_root}/",
+        f"- Localized editions: {site_root}/ (EN), {site_root}/es/ (ES), {site_root}/fr/ (FR), {site_root}/de/ (DE), {site_root}/pt/ (PT)",
+        f"- Last updated (UTC): {meta['last_updated_utc']}",
+        f"- Tracked Apple Silicon projects: {len(projects)} | Audited M1–M6 Mac benchmarks: {len(mac_tests)}",
+        f"- Policy: {meta['disclaimer']}",
+        "",
+        "## Key Hardware & RAM Thresholds (Apple Silicon)",
+        "- 16 GB unified RAM: extreme breaking limit (Wine+D3DMetal heap ~17–18 GB; Series S 720p only; select Native Metal builds fit in ~12.3 GB).",
+        "- 24 GB unified RAM: practical testing floor for Series S.",
+        "- 32–48+ GB unified RAM: comfortable headroom for Series S and Series X.",
+        "- M3/M4/M5+ cutoff: hardware Ray Tracing and hardware Mesh Shaders (absent on M1/M2); all Apple GPUs use Wave32 vs console RDNA2 Wave64.",
+        "",
+        "## Top Native Metal Track (Zero Wine · Direct to Metal / ARM64)",
+    ]
+    for p in native_top:
+        lines.append(f"- {p['name']} — {p['score']:.1f}% ({p['verification']}): {p['milestone']} | {site_root}/#proj-{p['id']}")
+    lines += [
+        "",
+        "## Top Fast Track & Hybrid Track (Rosetta 2 + Wine + D3DMetal / Direct Metal)",
+    ]
+    for p in fast_top:
+        lines.append(f"- {p['name']} — {p['score']:.1f}% ({p['verification']}): {p['milestone']} | {site_root}/#proj-{p['id']}")
+    lines += [
+        "",
+        "## PC Ceiling Reference (PortWatch Live Top 4)",
+    ]
+    for r in pc_refs[:4]:
+        lines.append(f"- {r['name']} — {r['score']:.1f}% ({r['fps']} · {r['gpu']} · {r['status']})")
+    lines += [
+        "",
+        "## Structured Endpoints",
+        f"- Sitemap: {site_root}/sitemap.xml",
+        f"- Atom Changelog Feed: {site_root}/feed.xml",
+        f"- Audited Mac Benchmarks: {site_root}/#mac-tests",
+        f"- Hardware Readiness Matrix: {site_root}/#hardware",
+        f"- PortWatch Scoring Methodology: {site_root}/#scoring",
+        f"- Technical FAQ: {site_root}/#faq",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def build_readme(meta, projects, pc_refs, ps5_tools, mac_tests=None):
+    site_root = meta["site_url"].rstrip("/")
+    lang_links = " · ".join(
+        f"[{lc.upper()}]({lang_canonical_url(site_root, lc)})" for lc in SUPPORTED_LANGS
+    )
     lines = [
         "# MetalWatch VI",
         "",
         f"> **{meta['tagline']}**",
         "",
-        f"- **Live dashboard:** {meta['site_url']}",
+        f"- **Live dashboard:** [{site_root}/]({site_root}/) ({lang_links})",
+        f"- **Audited Mac benchmarks:** [{len(mac_tests or [])} M1–M6 hardware tests]({site_root}/#mac-tests) · [Atom Feed]({site_root}/feed.xml)",
         f"- **Last updated (UTC):** `{meta['last_updated_utc']}`",
         f"- **Audit log:** `{meta['latest_audit']}`",
         f"- **Policy:** {meta['disclaimer']}",
+        "",
+        "## Apple Silicon Unified RAM & GPU Floors",
+        "",
+        "| Hardware Tier | Role | Technical Reality |",
+        "| :--- | :--- | :--- |",
+        "| **16 GB Unified RAM** | Extreme limit | Wine + D3DMetal world heap hits ~17–18 GB (Series S 720p only); select Native Metal builds run ~12.3 GB |",
+        "| **24 GB Unified RAM** | Practical floor | Usable Series S testing without severe swap stalls |",
+        "| **32–48+ GB Unified RAM** | Comfortable | Headroom for Series S and Series X profiles |",
+        "| **Apple M3 / M4 / M5+** | Architecture cutoff | Hardware Ray Tracing + Mesh Shaders (absent on M1/M2); Wave32 vs RDNA2 Wave64 |",
         "",
         "## Native Metal Race (Zero Wine · Direct to Metal / ARM64)",
         "",
@@ -3070,7 +3684,7 @@ def build_readme(meta, projects, pc_refs, ps5_tools):
         lines.append(f"| **{p['name']}** | {p['dump']} | {p['upstream']} | **{p['score']:.1f}%** | {p['milestone']} | [{p['repo']}]({p['url']}) |")
     lines += [
         "",
-        "## Fast Track Race (Rosetta 2 + CrossOver Wine + D3DMetal)",
+        "## Fast Track Race (Rosetta 2 + CrossOver Wine + D3DMetal / Hybrid Direct Metal)",
         "",
         "| Project | Dump | Upstream | Score | Milestone | Repo |",
         "| :--- | :---: | :--- | :---: | :--- | :--- |",
@@ -3100,6 +3714,7 @@ def build_readme(meta, projects, pc_refs, ps5_tools):
 
 def main():
     print_missing = "--i18n-missing" in sys.argv[1:]
+    meta_path = os.path.join(DATA_DIR, "meta.json")
     meta = load_json("meta.json")
     projects = load_json("projects.json")
     validate_project_scores(projects)
@@ -3126,19 +3741,51 @@ def main():
             print(f"UI:{item['lang']}\t{item['key']}")
         return
 
+    # Persist a stable IndexNow key in data/meta.json only if missing
+    indexnow_key = str(meta.get("indexnow_key") or "").strip()
+    if not indexnow_key:
+        indexnow_key = secrets.token_hex(16)
+        meta["indexnow_key"] = indexnow_key
+        with open(meta_path, "w", encoding="utf-8") as f:
+            json.dump(meta, f, indent=2, ensure_ascii=False)
+            f.write("\n")
+
+    site_root = meta["site_url"].rstrip("/")
+    img_size = read_jpeg_size(os.path.join(DOCS_DIR, "assets", "miami-night.jpg"))
+
+    with open(os.path.join(DOCS_DIR, ".nojekyll"), "w", encoding="utf-8") as f:
+        f.write("")
     with open(os.path.join(DOCS_DIR, "style.css"), "w", encoding="utf-8") as f:
         f.write(STYLE_CSS.strip() + "\n")
     with open(os.path.join(DOCS_DIR, "app.js"), "w", encoding="utf-8") as f:
         f.write(APP_JS.strip() + "\n")
-    with open(os.path.join(DOCS_DIR, "index.html"), "w", encoding="utf-8") as f:
-        f.write(build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware, mac_tests, i18n_payload))
+    with open(os.path.join(DOCS_DIR, "robots.txt"), "w", encoding="utf-8") as f:
+        f.write(build_robots_txt(site_root))
+    with open(os.path.join(DOCS_DIR, "sitemap.xml"), "w", encoding="utf-8") as f:
+        f.write(build_sitemap_xml(meta, site_root))
+    with open(os.path.join(DOCS_DIR, "feed.xml"), "w", encoding="utf-8") as f:
+        f.write(build_atom_feed(meta, changelog, site_root))
+    with open(os.path.join(DOCS_DIR, "llms.txt"), "w", encoding="utf-8") as f:
+        f.write(build_llms_txt(meta, projects, pc_refs, ps5_tools, mac_tests, site_root))
+    with open(os.path.join(DOCS_DIR, f"{indexnow_key}.txt"), "w", encoding="utf-8") as f:
+        f.write(indexnow_key)
+
+    built_pages = []
+    for lc in SUPPORTED_LANGS:
+        out_dir = DOCS_DIR if lc == "en" else os.path.join(DOCS_DIR, lc)
+        os.makedirs(out_dir, exist_ok=True)
+        out_file = os.path.join(out_dir, "index.html")
+        with open(out_file, "w", encoding="utf-8") as f:
+            f.write(build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware, mac_tests, i18n_payload, lang=lc, img_size=img_size))
+        built_pages.append(os.path.relpath(out_file, ROOT))
+
     with open(os.path.join(ROOT, "README.md"), "w", encoding="utf-8") as f:
-        f.write(build_readme(meta, projects, pc_refs, ps5_tools))
+        f.write(build_readme(meta, projects, pc_refs, ps5_tools, mac_tests))
 
     total_dyn = len(needed_dyn)
     covered_dyn = total_dyn - len(missing_dyn)
     pct = 100.0 if total_dyn == 0 else (covered_dyn / total_dyn) * 100.0
-    print("Build OK: docs/index.html, docs/style.css, docs/app.js, README.md")
+    print(f"Build OK: {', '.join(built_pages)}, docs/style.css, docs/app.js, docs/robots.txt, docs/sitemap.xml, docs/feed.xml, docs/llms.txt, docs/{indexnow_key}.txt, README.md")
     print(f"i18n coverage: {pct:.0f}% ({covered_dyn}/{total_dyn} dynamic strings, {len(missing_dyn)} dynamic + {len(missing_ui)} UI missing across EN/ES/FR/DE/PT)")
 
 

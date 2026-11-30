@@ -2,10 +2,20 @@
 
 > **Every serious attempt to run, translate or recompile the leaked Xbox Series and PS5 builds on Apple Silicon, separating Native Metal / ARM64 from Fast-Track Wine.**
 
-- **Live dashboard:** https://metalwatch-vi.github.io/
+- **Live dashboard:** [https://metalwatch-vi.github.io/](https://metalwatch-vi.github.io/) ([EN](https://metalwatch-vi.github.io/) · [ES](https://metalwatch-vi.github.io/es/) · [FR](https://metalwatch-vi.github.io/fr/) · [DE](https://metalwatch-vi.github.io/de/) · [PT](https://metalwatch-vi.github.io/pt/))
+- **Audited Mac benchmarks:** [32 M1–M6 hardware tests](https://metalwatch-vi.github.io/#mac-tests) · [Atom Feed](https://metalwatch-vi.github.io/feed.xml)
 - **Last updated (UTC):** `2026-11-30T09:10:00Z`
 - **Audit log:** `ops/runs/2026-11-30_0910.md`
 - **Policy:** Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.
+
+## Apple Silicon Unified RAM & GPU Floors
+
+| Hardware Tier | Role | Technical Reality |
+| :--- | :--- | :--- |
+| **16 GB Unified RAM** | Extreme limit | Wine + D3DMetal world heap hits ~17–18 GB (Series S 720p only); select Native Metal builds run ~12.3 GB |
+| **24 GB Unified RAM** | Practical floor | Usable Series S testing without severe swap stalls |
+| **32–48+ GB Unified RAM** | Comfortable | Headroom for Series S and Series X profiles |
+| **Apple M3 / M4 / M5+** | Architecture cutoff | Hardware Ray Tracing + Mesh Shaders (absent on M1/M2); Wave32 vs RDNA2 Wave64 |
 
 ## Native Metal Race (Zero Wine · Direct to Metal / ARM64)
 
@@ -24,7 +34,7 @@
 | **XSXEmu** | Xbox Series | Independent (Rust) | **10.0%** | Exe runs | [daeken/XSXEmu](https://github.com/daeken/XSXEmu) |
 | **Xenora** | Xbox Series | Clean-Room (No Wine / No Rosetta) | **9.8%** | Groundwork (threaded Metal fixture) | [ranveersoni98/Xenora](https://github.com/ranveersoni98/Xenora) |
 
-## Fast Track Race (Rosetta 2 + CrossOver Wine + D3DMetal)
+## Fast Track Race (Rosetta 2 + CrossOver Wine + D3DMetal / Hybrid Direct Metal)
 
 | Project | Dump | Upstream | Score | Milestone | Repo |
 | :--- | :---: | :--- | :---: | :--- | :--- |

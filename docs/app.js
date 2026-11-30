@@ -21,23 +21,11 @@
     });
   }
 
-  function detectInitialLang() {
-    try {
-      const saved = localStorage.getItem('mw-lang');
-      if (saved && SUPPORTED_LANGS.includes(saved)) return saved;
-    } catch (_) {}
-    const navList = (typeof navigator !== 'undefined' && Array.isArray(navigator.languages) && navigator.languages.length)
-      ? navigator.languages
-      : [(typeof navigator !== 'undefined' && navigator.language) || 'en'];
-    for (let i = 0; i < navList.length; i++) {
-      const code = String(navList[i] || '').toLowerCase().slice(0, 2);
-      if (SUPPORTED_LANGS.includes(code)) return code;
-    }
-    return 'en';
-  }
-
-  let activeLang = detectInitialLang();
-  let barsRevealedOnce = false;
+  const PAGE_LANG = (DATA && DATA.page_lang && SUPPORTED_LANGS.includes(DATA.page_lang))
+    ? DATA.page_lang
+    : 'en';
+  let activeLang = PAGE_LANG;
+  let barsRevealedOnce = true;
   const cardExpandedState = {};
 
   function t(key) {
@@ -283,8 +271,8 @@
             <div class="rc-rank">${idx + 1}</div>
             <div class="rc-avatar" style="--accent:${esc(p.accent)}">${avatarHtml(p.initials, p.repo, p.is_private, p.use_github_avatar)}</div>
             <div>
-              <div class="rc-name">${esc(p.name)}</div>
-              <a class="rc-repo" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.repo)}</a>
+              <h3 class="rc-name">${esc(p.name)}</h3>
+              <a class="rc-repo" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(p.repo)}</a>
             </div>
           </div>
           <div class="rc-score-box">
@@ -323,7 +311,7 @@
             <div class="rc-footer-actions">
               <span class="rc-reviewed">${esc(t('reviewed'))} ${esc(p.reviewed_date || '2026-11-27')}</span>
               <button class="rc-btn rc-toggle-btn" type="button" aria-expanded="${!startCollapsed}">${esc(startCollapsed ? t('btn_details') : t('btn_hide_details'))}</button>
-              <a class="rc-btn" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(extLabel)}</a>
+              <a class="rc-btn" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(extLabel)}</a>
             </div>
           </div>
         </div>
@@ -423,8 +411,8 @@
           <div class="mini-id">
             <div class="mini-av">${avatarHtml(r.initials, r.repo, isPriv)}</div>
             <div>
-              <div class="mini-name">${esc(r.name)}</div>
-              <a class="mini-sub" href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.repo)}</a>
+              <h3 class="mini-name">${esc(r.name)}</h3>
+              <a class="mini-sub" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.repo)}</a>
             </div>
           </div>
           <div>
@@ -453,8 +441,8 @@
           <div class="mini-id">
             <div class="mini-av">${avatarHtml(item.initials, item.repo, isPriv)}</div>
             <div>
-              <div class="mini-name">${esc(item.name)}</div>
-              <a class="mini-sub" href="${esc(item.url)}" target="_blank" rel="noopener">${esc(item.repo)}</a>
+              <h3 class="mini-name">${esc(item.name)}</h3>
+              <a class="mini-sub" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${esc(item.repo)}</a>
             </div>
           </div>
           <div>
@@ -518,7 +506,7 @@
         <td class="num-cell"><div>${esc(tr(r.fps_label))}</div><div class="mt-prof">${esc(r.profile)}</div></td>
         <td>${statusPill}</td>
         <td class="mt-notes">${esc(tr(r.notes))}</td>
-        <td><a class="mt-src" href="${esc(r.source_url)}" target="_blank" rel="noopener">${esc(r.source_label)} ↗</a></td>
+        <td><a class="mt-src" href="${esc(r.source_url)}" target="_blank" rel="noopener noreferrer">${esc(r.source_label)} ↗</a></td>
       </tr>`;
     }).join('');
 
@@ -675,52 +663,17 @@
     });
   });
 
-  // Language switcher menu + global translation application
+  // Language switcher menu (pre-rendered real <a> links for 5 static localized routes;
+  // zero client-side auto-redirect so Googlebot/Bingbot index every hreflang cleanly).
   const langBtn = document.getElementById('lang-btn');
-  const langCodeEl = document.getElementById('lang-code');
   const langMenu = document.getElementById('lang-menu');
 
-  function renderLangMenu() {
-    if (!langMenu) return;
-    langMenu.innerHTML = SUPPORTED_LANGS.map(code =>
-      `<button class="lang-opt ${code === activeLang ? 'active' : ''}" type="button" role="menuitem" data-lang="${code}">
-        <span>${esc(LANG_LABELS[code])}</span>
-        <span class="lang-opt-code">${code.toUpperCase()}</span>
-      </button>`
-    ).join('');
-  }
-
-  function applyLanguage(lang, isUserSwitch) {
-    activeLang = SUPPORTED_LANGS.includes(lang) ? lang : 'en';
-    root.setAttribute('lang', activeLang);
-    document.title = t('page_title');
-    if (langCodeEl) langCodeEl.textContent = activeLang.toUpperCase();
-
-    document.querySelectorAll('[data-i18n]').forEach(el => {
-      const key = el.getAttribute('data-i18n');
-      if (key) el.textContent = t(key);
+  // Offline file:// compatibility: append index.html to relative folder links only on file://
+  if (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:') {
+    document.querySelectorAll('.lang-opt[href], a.brand[href]').forEach(a => {
+      const h = a.getAttribute('href');
+      if (h && h.endsWith('/')) a.setAttribute('href', h + 'index.html');
     });
-
-    // Update pin hover labels in place so keyboard/screen-reader text stays current too
-    document.querySelectorAll('.bar-pin').forEach(pin => {
-      const copy = resolvePinCopy(pin);
-      const tipEl = pin.querySelector('.pin-tip');
-      if (tipEl) tipEl.textContent = copy.title;
-      pin.dataset.popTitle = copy.title;
-      pin.dataset.popSub = copy.sub;
-    });
-
-    syncThemeBtn();
-    updateAge();
-    renderOverallDynamic();
-    renderTicker();
-    renderPcCards();
-    renderPs5Cards();
-    const keepVisible = Boolean(isUserSwitch || barsRevealedOnce);
-    renderAllTracks(keepVisible);
-    renderMacTests();
-    renderHardware(keepVisible);
-    renderLangMenu();
   }
 
   function closeLangMenu() {
@@ -741,10 +694,8 @@
     langMenu.addEventListener('click', (e) => {
       const opt = e.target.closest('[data-lang]');
       if (!opt) return;
-      const nextLang = opt.dataset.lang;
-      try { localStorage.setItem('mw-lang', nextLang); } catch (_) {}
+      try { localStorage.setItem('mw-lang', opt.dataset.lang); } catch (_) {}
       closeLangMenu();
-      applyLanguage(nextLang, true);
     });
     document.addEventListener('click', (e) => {
       if (!e.target.closest('.lang-wrap')) closeLangMenu();
@@ -753,6 +704,4 @@
       if (e.key === 'Escape') closeLangMenu();
     });
   }
-
-  applyLanguage(activeLang, false);
 })();

@@ -1,0 +1,45 @@
+# MetalWatch-VI
+
+> Every serious attempt to run, translate or recompile the leaked Xbox Series and PS5 builds on Apple Silicon, separating Native Metal / ARM64 from Fast-Track Wine.
+
+- Canonical URL: https://metalwatch-vi.github.io/
+- Localized editions: https://metalwatch-vi.github.io/ (EN), https://metalwatch-vi.github.io/es/ (ES), https://metalwatch-vi.github.io/fr/ (FR), https://metalwatch-vi.github.io/de/ (DE), https://metalwatch-vi.github.io/pt/ (PT)
+- Last updated (UTC): 2026-11-30T09:10:00Z
+- Tracked Apple Silicon projects: 24 | Audited M1–M6 Mac benchmarks: 32
+- Policy: Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.
+
+## Key Hardware & RAM Thresholds (Apple Silicon)
+- 16 GB unified RAM: extreme breaking limit (Wine+D3DMetal heap ~17–18 GB; Series S 720p only; select Native Metal builds fit in ~12.3 GB).
+- 24 GB unified RAM: practical testing floor for Series S.
+- 32–48+ GB unified RAM: comfortable headroom for Series S and Series X.
+- M3/M4/M5+ cutoff: hardware Ray Tracing and hardware Mesh Shaders (absent on M1/M2); all Apple GPUs use Wave32 vs console RDNA2 Wave64.
+
+## Top Native Metal Track (Zero Wine · Direct to Metal / ARM64)
+- Maré (arnaldocarpi) — 55.8% (Self-reported): Playable (~6.5 FPS · 1 Mac self-reported · Native Metal) | https://metalwatch-vi.github.io/#proj-arnaldocarpi-native-port
+- Leonida Native (LakshanSivakumar) — 55.5% (Self-reported): Playable (~4 FPS prologue + saves · 1 Mac self-reported · Native Metal) | https://metalwatch-vi.github.io/#proj-leonida-native
+- Deya012 Native Metal (16 GB) — 54.8% (Self-reported): Playable (2–3 FPS on 16 GB M4 · 30m no-OOM · Native Metal) | https://metalwatch-vi.github.io/#proj-deya012-macos-metal
+- VIa (Mandy-MacOS) — 54.3% (Self-reported): Playable (~2 FPS · 1 Mac self-reported · Native Metal) | https://metalwatch-vi.github.io/#proj-via-mandy-macos
+- Native-Victory-macOS — 45.0% (Verified): In the world (lit world · dev moving private) | https://metalwatch-vi.github.io/#proj-native-victory-macos
+- shitisix Native-Victory (ARM64) — 45.0% (Self-reported): In the world (~3.5 FPS · 283 ms Series X · AOT ARM64 + Native Metal) | https://metalwatch-vi.github.io/#proj-shitisix-native-victory
+
+## Top Fast Track & Hybrid Track (Rosetta 2 + Wine + D3DMetal / Direct Metal)
+- Halfwave (VIctory-macOS) — 64.2% (Verified): Playable · 2.0–4.3 FPS + 15m boat drive (16 Macs) | https://metalwatch-vi.github.io/#proj-halfwave50-fork
+- Ahmet VIctory (mac-newbase) — 64.0% (Verified): Playable · 5.7–7.7 FPS median open world (M5 Max · Zero-Copy) | https://metalwatch-vi.github.io/#proj-ahmet-mac-newbase
+- VIctory-macOS — 62.4% (Verified): Playable (past prison · 2–6 FPS · multi-Mac) | https://metalwatch-vi.github.io/#proj-victory-macos
+- ScarlettMac — 56.7% (Verified): Playable (Prologue controls + BVH · ~3–4 FPS) | https://metalwatch-vi.github.io/#proj-scarlettmac
+- 64bitMango VIctory-macOS — 54.8% (Self-reported): Playable (4–6 FPS M5 Pro) | https://metalwatch-vi.github.io/#proj-64bitmango-victory-macos
+- MetalVI — 45.0% (Verified): In the world (lit 3D · ~0.8 FPS · 2 Macs · Hybrid Direct Metal) | https://metalwatch-vi.github.io/#proj-metalvi
+
+## PC Ceiling Reference (PortWatch Live Top 4)
+- Belobug — 91.3% (22 FPS avg · AMD RX 9070 XT 16 GB · GitHub 404 (cause unknown) · Mirror live)
+- VIctory-NVIDIA — 90.0% (20 FPS avg · NVIDIA · GitHub Public)
+- CGBJ — 89.6% (25 FPS avg · NVIDIA 16 GB VRAM · No public code / GitHub 404)
+- NotNozy — 87.1% (16 FPS avg · AMD · No public code · Rumble)
+
+## Structured Endpoints
+- Sitemap: https://metalwatch-vi.github.io/sitemap.xml
+- Atom Changelog Feed: https://metalwatch-vi.github.io/feed.xml
+- Audited Mac Benchmarks: https://metalwatch-vi.github.io/#mac-tests
+- Hardware Readiness Matrix: https://metalwatch-vi.github.io/#hardware
+- PortWatch Scoring Methodology: https://metalwatch-vi.github.io/#scoring
+- Technical FAQ: https://metalwatch-vi.github.io/#faq
