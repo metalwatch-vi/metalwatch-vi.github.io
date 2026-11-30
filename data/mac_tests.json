@@ -166,6 +166,21 @@
   },
   {
     "family": "m3",
+    "mac": "M3 Pro (12C/18C)",
+    "ram_gb": 18,
+    "project": "VIctory-macOS",
+    "track": "fast_track",
+    "profile": "Series S",
+    "fps_sort": 2.5,
+    "fps_label": "2–3 FPS",
+    "status": "Verified",
+    "notes": "Rosetta 2 + Wine + D3DMetal 4.0b3 (ce70393) on macOS 27.2.1; 32 min world run without a crash",
+    "source_label": "#881",
+    "source_url": "https://github.com/pragyaangaur/VIctory-macOS/issues/881",
+    "date": "2026-11-30"
+  },
+  {
+    "family": "m3",
     "mac": "M3 Pro",
     "ram_gb": 18,
     "project": "ScarlettMac",
@@ -372,6 +387,36 @@
     "notes": "185–259 ms heavy-frame medians (4,000+ draws) across story, intro & free roam saves (720p)",
     "source_label": "1dd70d3",
     "source_url": "https://github.com/Solarthis/victory-macos-m5",
+    "date": "2026-11-30"
+  },
+  {
+    "family": "m5",
+    "mac": "M5 Pro (18C/20C)",
+    "ram_gb": 48,
+    "project": "BareMetalVI",
+    "track": "native",
+    "profile": "Series X",
+    "fps_sort": 4.3,
+    "fps_label": "~4.3 FPS",
+    "status": "Verified",
+    "notes": "Native Metal (dev 753d6d41) on macOS 27.0; 4.29–4.30 FPS across 240 s runs (#413/#414)",
+    "source_label": "#413/#414",
+    "source_url": "https://github.com/BareMetalVI/BareMetalVI/issues/413",
+    "date": "2026-11-30"
+  },
+  {
+    "family": "m5",
+    "mac": "M5 Pro (18C/20C)",
+    "ram_gb": 48,
+    "project": "Halfwave",
+    "track": "fast_track",
+    "profile": "Series S (720p)",
+    "fps_sort": 3.9,
+    "fps_label": "~3.4–3.9 FPS",
+    "status": "Verified",
+    "notes": "Rosetta 2 + Wine + D3DMetal 4.0b3 (main-mac a8aecd4b) on macOS 27.2.1; prison cell 720p (291 ms baseline -> 255.6 ms with 8 switches)",
+    "source_label": "#26",
+    "source_url": "https://github.com/halfwave50/VIctory-macOS-halfwave50/issues/26",
     "date": "2026-11-30"
   },
   {

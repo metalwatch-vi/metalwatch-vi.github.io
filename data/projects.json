@@ -1,5 +1,62 @@
 [
   {
+    "id": "baremetalvi",
+    "name": "BareMetalVI",
+    "initials": "BM",
+    "accent": "#ec4899",
+    "repo": "BareMetalVI/BareMetalVI",
+    "url": "https://github.com/BareMetalVI/BareMetalVI",
+    "mirror_url": "",
+    "track": "native",
+    "visibility": "public",
+    "dump": "Xbox Series",
+    "source_profile": "Xbox Series S & X (1.0.2.1)",
+    "upstream": "Public successor to LakshanSivakumar/Native-Victory-macOS (consolidating froziiik, bulbulogludemir, and AnastasisKon ports); Zero Wine / Direct Metal",
+    "verification": "Verified",
+    "repo_status": "GitHub Live",
+    "is_private": false,
+    "reviewed_date": "2026-11-30",
+    "last_verified_utc": "2026-11-30T12:17:38Z",
+    "stats_line": "dev (753d6d41) · M5 Pro 48 GB (Series X) · ~4.3 FPS (240 s) · 40,316/40,644 shaders (99%) · save-load fixed",
+    "scoring": {
+      "playable": true,
+      "story": 0.15,
+      "rendering": 0.15,
+      "fps_avg": 4.3,
+      "stability": 0.15
+    },
+    "score": 57.4,
+    "milestone": "Playable (~4.3 FPS · 99% shaders · saves · Native Metal)",
+    "summary": "Zero-Wine, zero-D3DMetal native macOS Metal port on branch dev. Boots opening movie, full-speed menus with sound and controller input, loads into the opening story scene with dialogue, and fixes the white-world save-load bug on default settings (#313). Full 30 Nov shader sweep translates 40,316/40,644 containers (99%, #377); froziiik GPU/Metal ports cut host texture copies by 0.5–0.7 GB (#306). Multi-contributor verified at ~4.29–4.30 FPS across 240 s runs on M5 Pro 48 GB (dev 753d6d41, #413/#414); outdoors looks close to right while indoor bounced lighting still requires experimental BAREMETAL_BVH_BUILDER=1.",
+    "submetrics": {
+      "story": {
+        "label": "Opening story + saves (#313)",
+        "pct": 94
+      },
+      "rendering": {
+        "label": "40,316/40,644 shaders (99%, #377)",
+        "pct": 15
+      },
+      "performance": {
+        "label": "~4.3 FPS (240 s · M5 Pro 48G)",
+        "pct": 14
+      },
+      "stability": {
+        "label": "Multi-contributor 240 s (#413/#414)",
+        "pct": 15
+      }
+    },
+    "works": [
+      "Zero Wine, zero D3DMetal native macOS Metal port on branch dev (753d6d41), consolidating froziiik, bulbulogludemir, and AnastasisKon ports as the public successor to Native-Victory-macOS",
+      "Multi-contributor verified (Olima34, bulbulogludemir, LakshanSivakumar) at ~4.29–4.30 FPS across 240 s runs on M5 Pro 48 GB (#413/#414) with full-speed menus, sound, controller input, and opening story dialogue",
+      "Full 30 Nov shader sweep translates 40,316/40,644 containers (99%, #377); fixes white-world save-load bug on default settings (#313); froziiik GPU/Metal ports cut host texture copies by 0.5–0.7 GB (#306)"
+    ],
+    "blocking": [
+      "Indoor bounced lighting still requires experimental BAREMETAL_BVH_BUILDER=1",
+      "Remaining 328/40,644 shader containers (~1%) un-translated in the 30 Nov sweep (#377)"
+    ]
+  },
+  {
     "id": "arnaldocarpi-native-port",
     "name": "Maré (arnaldocarpi)",
     "initials": "MA",
@@ -79,7 +136,7 @@
     },
     "score": 55.5,
     "milestone": "Playable (~4 FPS prologue + saves · 1 Mac self-reported · Native Metal)",
-    "summary": "Private Native Metal successor to Native-Victory-macOS by LakshanSivakumar (zero Wine, zero D3DMetal; Rosetta 2 x86-64 host translating GFX10 shaders directly to Metal, commits deb3d975 / 67a0d31d). Author reports walking the prison prologue in a window with keyboard, Xbox, DS4, and DualSense controllers at ~4 native FPS on an M5 Pro 48 GB (Series S, 10+ min crash-free), plus loading saved games past the prison (5.9 FPS at 720p, though 3D world drew white). Scored conservatively on the ~4 FPS rendered walk pending logs or multi-Mac verification.",
+    "summary": "Private Native Metal successor to Native-Victory-macOS by LakshanSivakumar (zero Wine, zero D3DMetal; Rosetta 2 x86-64 host translating GFX10 shaders directly to Metal, commits deb3d975 / 67a0d31d). Author reports walking the prison prologue in a window with keyboard, Xbox, DS4, and DualSense controllers at ~4 native FPS on an M5 Pro 48 GB (Series S, 10+ min crash-free), plus loading saved games past the prison (5.9 FPS at 720p, though 3D world drew white). Scored conservatively on the ~4 FPS rendered walk pending logs or multi-Mac verification. Note: BareMetalVI/BareMetalVI is now the new public team repository where LakshanSivakumar and contributors are actively landing changes.",
     "submetrics": {
       "progress": {
         "label": "Prologue walk + saves load (1 Mac)",
@@ -236,13 +293,13 @@
     "is_private": false,
     "use_github_avatar": false,
     "reviewed_date": "2026-11-30",
-    "stats_line": "★ 146 · public repo alive (PRs #656/#657, #660/#661) · private dev moved to Leonida Native (55.5%)",
+    "stats_line": "★ 146 · public dev consolidated into BareMetalVI/BareMetalVI (Olima34 #100/#545) · private dev in Leonida Native (55.5%)",
     "scoring": {
       "playable": false
     },
     "score": 45.0,
-    "milestone": "In the world (lit world · dev moving private)",
-    "summary": "M4 Max 128 GB ran the Series X world for 934 s (3,678 frames; 0.8–1.0 FPS in world, zero first-chance exceptions on commit 26817285, #614; no interactive controls confirmed). Community PR #636 adds an opt-in MetalFX Super Resolution pass over FidelityFX; core dev moving private (#578). Public repo continues receiving community PRs (#656/#657 contiguous shader page-table coalescing tested on M5 Pro; #660/#661 2D Metal stencil SRV binding) and hardware reports (#658 M5 Max 48 GB reaching first cutscene with missing character shaders).",
+    "milestone": "In the world (consolidated into BareMetalVI/BareMetalVI)",
+    "summary": "M4 Max 128 GB ran the Series X world for 934 s (3,678 frames; 0.8–1.0 FPS in world, zero first-chance exceptions on commit 26817285, #614; no interactive controls confirmed). Active public development has consolidated into BareMetalVI/BareMetalVI (confirmed by Olima34 on PRs #100 and #545 on 2026-11-30). Community PR #636 adds an opt-in MetalFX Super Resolution pass over FidelityFX; prior public PRs included #656/#657 (contiguous shader page-table coalescing tested on M5 Pro), #660/#661 (2D Metal stencil SRV binding), and #658 (M5 Max 48 GB reaching first cutscene with missing character shaders).",
     "submetrics": {
       "progress": {
         "label": "Lit world · #437 3.0 FPS draft",
@@ -274,6 +331,12 @@
       "24 GB texture copies still grow to ~7.5 GiB (#356); M5 Pro 24 GB black screen after setup menu (#569); #547/#577 open"
     ],
     "builds_on_this": [
+      {
+        "name": "BareMetalVI/BareMetalVI",
+        "type": "Public successor",
+        "milestone": "Playable",
+        "score": 57.4
+      },
       {
         "name": "Leonida Native (LakshanSivakumar)",
         "type": "Private / Unlisted",
@@ -358,13 +421,13 @@
     "repo_status": "GitHub Live",
     "is_private": false,
     "reviewed_date": "2026-11-30",
-    "stats_line": "★ 1 · 43b5cf0 · #68 GPU shader timing + 2cf2478 wait-all sync · M3 Pro 18G 1,116 ms residency ON",
+    "stats_line": "★ 1 · 37421d8..94f62bb (#8) · wave64 mesh lane fixes · M3 Pro 18G #10 swap bottleneck (1,116 ms residency ON)",
     "scoring": {
       "playable": false
     },
     "score": 42.5,
     "milestone": "In the world (21m native Metal opening · 4–5 FPS on 36 GB)",
-    "summary": "Public Native Metal Xbox Series S runtime in Rust (43b5cf0; zero Wine, zero CrossOver, zero D3DMetal) running title x86-64 code under Rosetta 2 with Apple Metal Shader Converter 3.0+ and MetalFX upscaling. Merged GPU shader timing (#68) and wait-all sync fix ported from shitisix/native-victory-macos (2cf2478), alongside single-pass heap entry mirroring (~19% faster world frames, #74) and stencil views/twins (#67). M3 Pro 18 GB Series S re-measurement (#10) logged 1,116 ms median with Metal residency sets ON vs 1,428 ms OFF (~13.2 GB footprint, swap-limited vs 4–5 FPS on 36 GB Macs) and confirmed MTLTexture setPurgeableState: always returns NonVolatile on macOS 26 SDK. Runs still hit the 30 s title watchdog at 4.6–12.4 min (#4).",
+    "summary": "Public Native Metal Xbox Series S runtime in Rust (43b5cf0; zero Wine, zero CrossOver, zero D3DMetal) running title x86-64 code under Rosetta 2 with Apple Metal Shader Converter 3.0+ and MetalFX upscaling. Merged GPU shader timing (#68) and wait-all sync fix ported from shitisix/native-victory-macos (2cf2478), alongside single-pass heap entry mirroring (~19% faster world frames, #74) and stencil views/twins (#67). Pushed wave64 mesh first-lane and lane-0 LDS count fixes (37421d8..94f62bb, #8) targeting stretched geometry. Issue #10 diagnoses 18 GB M3 Pro swap bottleneck (10–12 GB footprint paging at 0.2–1 FPS vs 4–5 FPS on 36 GB; residency sets on: 1,116 ms vs off: 1,428 ms median). Runs still hit the 30 s title watchdog at 4.6–12.4 min (#4).",
     "submetrics": {
       "progress": {
         "label": "21-min 3D opening (Series S)",
@@ -497,7 +560,7 @@
     "name": "Mangrove (PerceptionSilent5111)",
     "initials": "MG",
     "accent": "#c026d3",
-    "repo": "Private / Unlisted · r/macgaming Update 2 (414↑)",
+    "repo": "Private / Unlisted · Mangrove (r/macgaming Update 2, 453↑)",
     "url": "https://www.reddit.com/r/macgaming/comments/1y8bhyd/",
     "mirror_url": "",
     "track": "native",
@@ -507,13 +570,13 @@
     "repo_status": "Private / Unlisted",
     "is_private": true,
     "reviewed_date": "2026-11-30",
-    "stats_line": "Private / Unlisted · r/macgaming (259↑ + 444↑) · Pure ARM64 + Metal · intro video/text + full audio",
+    "stats_line": "Private / Unlisted · r/macgaming Update 2 (453↑) · Pure ARM64 + Metal · intro video/text + audio",
     "scoring": {
       "playable": false
     },
     "score": 22.0,
     "milestone": "First frame & audio (Pure ARM64 static recomp · Private)",
-    "summary": "Private from-scratch static recompilation project (now named Mangrove, r/macgaming Update 2 with 444 upvotes) translating the Xbox Series executable directly to native Apple Silicon ARM64 and Apple Metal with zero Rosetta 2, zero Wine, and zero CrossOver (not based on VIctory). Renders the opening video and intro text (\"TWO YEARS AGO\") with fully working audio implemented in Update 2; screen remains blank afterward while the author translates the remaining mesh shaders (targeting M3+ Macs). r/macgaming Update 2 (444 upvotes) confirms audio working, shader translation underway, invite-only contributor server opening, and M3+ Apple Silicon requirement for now.",
+    "summary": "Private from-scratch static recompilation project named Mangrove (author u/PerceptionSilent5111, r/macgaming Update 2, 453↑). Pure ARM64 static recompilation (no Rosetta/Wine/CrossOver), M3+ target for now; audio working, shader translation in progress. Renders the opening video and intro text (\"TWO YEARS AGO\") with fully working audio implemented in Update 2; screen remains blank afterward while the remaining mesh shaders are translated.",
     "submetrics": {
       "progress": {
         "label": "Intro video/text + working audio",
@@ -658,7 +721,7 @@
     "repo_status": "GitHub Live",
     "is_private": false,
     "reviewed_date": "2026-11-30",
-    "stats_line": "★ 91 · main-mac (a8aecd4) · 16 Macs · 15m boat drive 3–4 FPS (#23) · M1 Pro 32G #25",
+    "stats_line": "★ 91 · main-mac (a8aecd4b) · 17 Macs · M5 Pro 48G ~3.9 FPS (#26) · M1 Pro 32G #25",
     "scoring": {
       "playable": true,
       "story": 0.05,
@@ -667,8 +730,8 @@
       "stability": 0.4
     },
     "score": 64.2,
-    "milestone": "Playable · 2.0–4.3 FPS + 15m boat drive (16 Macs)",
-    "summary": "Public fork of VIctory-macOS (main-mac, a8aecd4) verified across 16 Macs from M1 Pro 16 GB to M4 Max 128 GB. Completed a 900 s (15-min) crash-free boat drive on M4 Pro 48 GB at 3–4 FPS (#23), added DualSense + Xbox wireless controller support via SDL2 (#20/#21), and merged VICTORY_LANDER=2 multi-flight relay and ordered free-page runs (#22). 16th verified Mac reported (#25, M1 Pro 32 GB, macOS 26.7.3, GPTK 4.0b3, 76dc2d6) with 720p instrumentation and prison-cell frame 70 replay validation of open PRs #5 (~5% faster cold shader retranslation) and #10 (VICTORY_COPY_BACK_SPANS=1: ~124–125 ms vs ~130–152 ms). Closed #7 (M1 Pro lock reconvergence reduced world frames from 3.3–4.5 s to 1.1–1.6 s). Landed opt-in VICTORY_READ_MARKS, VICTORY_QUAD_SWAP, and VICTORY_LANDER=2 relay flags (a8aecd4, off by default).",
+    "milestone": "Playable · 2.0–4.3 FPS + 15m boat drive (17 Macs)",
+    "summary": "Public fork of VIctory-macOS (main-mac, a8aecd4b) verified across 17 Macs from M1 Pro 16 GB to M4 Max 128 GB and M5 Pro 48 GB. Completed a 900 s (15-min) crash-free boat drive on M4 Pro 48 GB at 3–4 FPS (#23), added DualSense + Xbox wireless controller support via SDL2 (#20/#21), and merged VICTORY_LANDER=2 multi-flight relay and ordered free-page runs (#22). Two new independent main-mac test reports: M5 Pro 48 GB (#26, a8aecd4b, 291 ms baseline -> 255.6 ms / ~3.9 FPS with eight switches in prison cell) and M1 Pro 32 GB (#25, 76dc2d6, ~130.5 ms prison-cell replay, validating PR #5 ~5% faster shader retranslation and PR #10 VICTORY_COPY_BACK_SPANS=1). Closed #7 (M1 Pro lock reconvergence reduced world frames from 3.3–4.5 s to 1.1–1.6 s).",
     "submetrics": {
       "story": {
         "label": "Opening + boat drive / saves",
@@ -770,7 +833,7 @@
     "repo_status": "GitHub Live",
     "is_private": false,
     "reviewed_date": "2026-11-30",
-    "stats_line": "★ 388 · main (ce70393) · M4 Max 128G 11–12 FPS (#850/#829) · HostBackend (#815) · #221/#835 Metal world load",
+    "stats_line": "★ 388 · main (ce70393) · 1–12 FPS open world · M3 Pro 18G 32m (#881) · #832 winemetal + #878 DualSense · #835 Metal",
     "scoring": {
       "playable": true,
       "story": 0.05,
@@ -779,8 +842,8 @@
       "stability": 0.35
     },
     "score": 62.4,
-    "milestone": "Playable (past prison · 2–6 FPS · multi-Mac)",
-    "summary": "Main (ce70393) plays past prison into pawn shop robbery and river chase on M1 Max 32 GB (#662) and runs 17 min flat-swap on 16 GB M1 Pro (#781). README updated (#850) with single-reporter Apple M4 Max 128 GB test (#829: 32 FPS menus, 11–12 FPS prologue world after warm on Series S with VICTORY_SET=m5pro VICTORY_UPSCALER=6; score held at 62.4% pending frame-time logs/multi-Mac replication at that tier, while M1 Max 32 GB #771/#619 remains ~2.3 FPS). Merged HostBackend/VICTORY_HOST trait split (#793, #807, #815), VICTORY_BVH_BOUNDS (#863), and opt-in far-layer SLOD skips (#856). Under #221/#835, VIctory's custom D3D12-on-Metal d3d12.dll (2vv22mchg6-star + LeonMarzollDev) now clears menus into world load on M5 Pro (headless, no swapchain yet).",
+    "milestone": "Playable (1–12 FPS open world · multi-Mac)",
+    "summary": "Main (ce70393) README headline now cites 1–12 FPS open world (11–12 FPS warm world / 32 FPS menus on M4 Max 128 GB #829; 1 FPS open-world drive on M1 Max 32 GB #662) and runs 17 min flat-swap on 16 GB M1 Pro (#781). New M3 Pro 18 GB report (#881, ce70393, Series S) achieved 2–3 FPS world and 32 minutes without a crash. Merged into main: #832 (DXMT winemetal bridge, Milestone 1 of #221 unified-memory Metal backend), #789 (VICTORY_MAX_FLIGHTS=N), #727 (VICTORY_SLOT_STRIPES=1), and #878 (automatic DualSense Bluetooth fix via DisableHidraw=1). Open PR #835 (d3d12.dll on Metal, #221 M4) added per-queue MTLCommandQueue (a272dce4) and fixed ExecuteIndirect pass ordering (13db41c9).",
     "builds_on_this": [
       {
         "name": "Halfwave (halfwave50)",
@@ -981,7 +1044,7 @@
     },
     "score": 45.0,
     "milestone": "In the world (lit 3D · ~0.8 FPS · 2 Macs · Hybrid Direct Metal)",
-    "summary": "First public hybrid runtime to turn off D3DMetal and D3D12 host recording by default (4386377): runs x86-64 game code and Win32 HLE under Rosetta 2 + Wine, but sends draws straight to Apple Metal via a custom victorymetal.so unixlib, in-process Metal Shader Converter (all 25,758/25,758 corpus shaders translated), and zero-copy unified memory. Independently reproduced on a second Mac (#23, Apple M1 Max 32 GB, macOS 27.3, Series X 720p): native victorymetal.so reaches the 3D prologue scene before hitting ~25.5 GB wired-memory OOM (kIOGPUCommandBufferCallbackErrorOutOfMemory). S3a Timeline command-buffer batching landed (4386377) alongside active l3-native branch work (a7c8789–5e32a3a) importing victory-platform/native loader and libvictorymetal.dylib toward a Wine-free path. Author still marks build not playable (~0.8 FPS on M1 Max 64 GB).",
+    "summary": "First public hybrid runtime to turn off D3DMetal and D3D12 host recording by default (4386377): runs x86-64 game code and Win32 HLE under Rosetta 2 + Wine, but sends draws straight to Apple Metal via a custom victorymetal.so unixlib, in-process Metal Shader Converter (all 25,758/25,758 corpus shaders translated), and zero-copy unified memory. Independently reproduced on a second Mac (#23, Apple M1 Max 32 GB, macOS 27.3, Series X 720p): native victorymetal.so reaches the 3D prologue scene before hitting ~25.5 GB wired-memory OOM (kIOGPUCommandBufferCallbackErrorOutOfMemory). S3a Timeline command-buffer batching landed (4386377) alongside active l3-native branch work (a7c8789–5e32a3a) importing victory-platform/native loader and libvictorymetal.dylib toward a Wine-free path. Author still marks build not playable (~0.8 FPS on M1 Max 64 GB). Author added a README warning (d666422, 30 Nov) flagging over 5B Claude Opus 5.5 tokens (~$3,000) spent and calling the effort unstable, despite landing L3 POSIX host support in victory-hle (0f98187).",
     "submetrics": {
       "progress": {
         "label": "Lit 3D world & cutscene (Series X)",
@@ -1276,13 +1339,13 @@
     "repo_status": "GitHub Live",
     "is_private": false,
     "reviewed_date": "2026-11-30",
-    "stats_line": "★ 8 · 9acd450 · Boot -> Picture (#723/#724) · gfx10-translate 1,535/4,331 shaders · first-run menus",
+    "stats_line": "★ 8 · main (663c8597) · #732–#743 BX_CONSOLE_SHADERS=1 · experiment/menus draws first-run menu art",
     "scoring": {
       "playable": false
     },
     "score": 25.0,
-    "milestone": "Picture / First-run menus (gfx10-translate · M5 32 GB)",
-    "summary": "Independent open-source Xbox Series (Scarlett) compatibility layer for Apple Silicon (9acd450; native ARM64 Rust launcher/diagnostics + cross-compiled C++20 PE32+ shims under CrossOver 26.3 and D3DMetal). Official roadmap advanced from Boot to Picture (#723, #724). Merged standalone GFX10.3 shader translator gfx10-translate onto main (#714, #725–#728, #731; 1,535 of 4,331 target-build shaders translating offline), DirectStorage physical-page zlib/BCPack hooks (#707, #709, #710), and CopyTextureRegionX + remap-retry fixes (#730), progressing through first-run menus under scripted input (#722; 3/11 runs reaching 210 s timeout). Held at 25.0% until draw-time shader translation in bx_shader_bridge.dll (#720) lands on main.",
+    "milestone": "Picture / First-run menus (BX_CONSOLE_SHADERS=1 · M5 32 GB)",
+    "summary": "Independent open-source Xbox Series (Scarlett) compatibility layer for Apple Silicon (main 663c8597; native ARM64 Rust launcher/diagnostics + cross-compiled C++20 PE32+ shims under CrossOver 26.3 and D3DMetal). PRs #732–#743 merged runtime console shader translation (BX_CONSOLE_SHADERS=1) with disk cache, title-copied descriptors, and runtime root signature layouts (main 663c8597). Main still shows mostly black frames with dark menu bars pending placed texture uploads (#745) and compute shader translation (#746); experiment/menus draws first-run menu art.",
     "submetrics": {
       "progress": {
         "label": "Picture / first-run menus (#722)",

@@ -1,9 +1,9 @@
-METALWATCH-VI WIRE — 2026-11-30T09:10:00Z
+METALWATCH-VI WIRE — 2026-11-30T12:17:38Z
 Dashboard: https://metalwatch-vi.github.io/ (EN · ES · FR · DE · PT)
-Native Metal #1: Maré (arnaldocarpi) (55.8% · Self-reported) — Playable (~6.5 FPS · 1 Mac self-reported · Native Metal)
-Fast Track #1:   Halfwave (VIctory-macOS) (64.2% · Verified) — Playable · 2.0–4.3 FPS + 15m boat drive (16 Macs)
+Native Metal #1: BareMetalVI (57.4% · Verified) — Playable (~4.3 FPS · 99% shaders · saves · Native Metal)
+Fast Track #1:   Halfwave (VIctory-macOS) (64.2% · Verified) — Playable · 2.0–4.3 FPS + 15m boat drive (17 Macs)
 PC #1 Ceiling:   Belobug (91.3% · 22 FPS avg · AMD RX 9070 XT 16 GB)
-Coverage: 24 Apple Silicon projects (20 open-source, 4 private) · 32 audited M1-M6 Mac benchmarks
+Coverage: 25 Apple Silicon projects (21 open-source, 4 private) · 35 audited M1-M6 Mac benchmarks
 
 Latest updates:
 - [30 Nov 09:10] Rustory VI (35.0% Native) & PigBun Victory (40.0% Hybrid) promoted; MetalVI Verified (2 Macs), BetterXen 25.0%

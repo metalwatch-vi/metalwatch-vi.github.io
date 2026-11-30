@@ -1,3 +1,3 @@
-# MetalWatch-VI Manual Radar Inbox
-
-<!-- Paste Firefox Violentmonkey Clipper captures here (or let ~/Desktop/Radar_MetalWatch.command auto-save them from clipboard). Triaged and cleared after each run. -->
+# MetalWatch-VI Manual Radar Capture
+- **Capturado (UTC):** `(vacío — listo para nueva captura de Firefox Clipper)`
+- **Política:** solo texto técnico; enlaces de descargas/repacks censurados automáticamente.

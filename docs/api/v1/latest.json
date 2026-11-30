@@ -2,31 +2,31 @@
   "schema_version": "1.0",
   "project": "MetalWatch-VI",
   "site_url": "https://metalwatch-vi.github.io/",
-  "last_updated_utc": "2026-11-30T09:10:00Z",
-  "portwatch_synced_utc": "2026-11-30T07:51:25.628Z",
+  "last_updated_utc": "2026-11-30T12:17:38Z",
+  "portwatch_synced_utc": "2026-11-30T10:38:11.931Z",
   "policy": "Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.",
   "counts": {
-    "projects_total": 24,
-    "projects_public": 20,
+    "projects_total": 25,
+    "projects_public": 21,
     "projects_private": 4,
-    "native_track": 12,
+    "native_track": 13,
     "fast_track": 12,
-    "mac_tests": 32
+    "mac_tests": 35
   },
   "leaders": {
     "native": {
-      "id": "arnaldocarpi-native-port",
-      "name": "Maré (arnaldocarpi)",
-      "score": 55.8,
-      "verification": "Self-reported",
-      "milestone": "Playable (~6.5 FPS · 1 Mac self-reported · Native Metal)"
+      "id": "baremetalvi",
+      "name": "BareMetalVI",
+      "score": 57.4,
+      "verification": "Verified",
+      "milestone": "Playable (~4.3 FPS · 99% shaders · saves · Native Metal)"
     },
     "fast_track": {
       "id": "halfwave50-fork",
       "name": "Halfwave (VIctory-macOS)",
       "score": 64.2,
       "verification": "Verified",
-      "milestone": "Playable · 2.0–4.3 FPS + 15m boat drive (16 Macs)"
+      "milestone": "Playable · 2.0–4.3 FPS + 15m boat drive (17 Macs)"
     },
     "pc_ceiling": {
       "name": "Belobug",
@@ -72,7 +72,7 @@
       "verification": "Verified",
       "score": 64.2,
       "playable": true,
-      "milestone": "Playable · 2.0–4.3 FPS + 15m boat drive (16 Macs)",
+      "milestone": "Playable · 2.0–4.3 FPS + 15m boat drive (17 Macs)",
       "reviewed_date": "2026-11-30",
       "permalink": "https://metalwatch-vi.github.io/#proj-halfwave50-fork",
       "badge_url": "https://metalwatch-vi.github.io/badges/halfwave50-fork.svg"
@@ -108,10 +108,28 @@
       "verification": "Verified",
       "score": 62.4,
       "playable": true,
-      "milestone": "Playable (past prison · 2–6 FPS · multi-Mac)",
+      "milestone": "Playable (1–12 FPS open world · multi-Mac)",
       "reviewed_date": "2026-11-30",
       "permalink": "https://metalwatch-vi.github.io/#proj-victory-macos",
       "badge_url": "https://metalwatch-vi.github.io/badges/victory-macos.svg"
+    },
+    {
+      "id": "baremetalvi",
+      "name": "BareMetalVI",
+      "repo": "BareMetalVI/BareMetalVI",
+      "url": "https://github.com/BareMetalVI/BareMetalVI",
+      "mirror_url": "",
+      "track": "native",
+      "dump": "Xbox Series",
+      "upstream": "Public successor to LakshanSivakumar/Native-Victory-macOS (consolidating froziiik, bulbulogludemir, and AnastasisKon ports); Zero Wine / Direct Metal",
+      "is_private": false,
+      "verification": "Verified",
+      "score": 57.4,
+      "playable": true,
+      "milestone": "Playable (~4.3 FPS · 99% shaders · saves · Native Metal)",
+      "reviewed_date": "2026-11-30",
+      "permalink": "https://metalwatch-vi.github.io/#proj-baremetalvi",
+      "badge_url": "https://metalwatch-vi.github.io/badges/baremetalvi.svg"
     },
     {
       "id": "scarlettmac",
@@ -234,7 +252,7 @@
       "verification": "Verified",
       "score": 45.0,
       "playable": false,
-      "milestone": "In the world (lit world · dev moving private)",
+      "milestone": "In the world (consolidated into BareMetalVI/BareMetalVI)",
       "reviewed_date": "2026-11-30",
       "permalink": "https://metalwatch-vi.github.io/#proj-native-victory-macos",
       "badge_url": "https://metalwatch-vi.github.io/badges/native-victory-macos.svg"
@@ -432,7 +450,7 @@
       "verification": "Self-reported",
       "score": 25.0,
       "playable": false,
-      "milestone": "Picture / First-run menus (gfx10-translate · M5 32 GB)",
+      "milestone": "Picture / First-run menus (BX_CONSOLE_SHADERS=1 · M5 32 GB)",
       "reviewed_date": "2026-11-30",
       "permalink": "https://metalwatch-vi.github.io/#proj-betterxen",
       "badge_url": "https://metalwatch-vi.github.io/badges/betterxen.svg"
@@ -440,7 +458,7 @@
     {
       "id": "mangrove-static-recomp",
       "name": "Mangrove (PerceptionSilent5111)",
-      "repo": "Private / Unlisted · r/macgaming Update 2 (414↑)",
+      "repo": "Private / Unlisted · Mangrove (r/macgaming Update 2, 453↑)",
       "url": "https://www.reddit.com/r/macgaming/comments/1y8bhyd/",
       "mirror_url": "",
       "track": "native",
@@ -660,6 +678,21 @@
     },
     {
       "family": "m3",
+      "mac": "M3 Pro (12C/18C)",
+      "ram_gb": 18,
+      "project": "VIctory-macOS",
+      "track": "fast_track",
+      "profile": "Series S",
+      "fps_sort": 2.5,
+      "fps_label": "2–3 FPS",
+      "status": "Verified",
+      "notes": "Rosetta 2 + Wine + D3DMetal 4.0b3 (ce70393) on macOS 27.2.1; 32 min world run without a crash",
+      "source_label": "#881",
+      "source_url": "https://github.com/pragyaangaur/VIctory-macOS/issues/881",
+      "date": "2026-11-30"
+    },
+    {
+      "family": "m3",
       "mac": "M3 Pro",
       "ram_gb": 18,
       "project": "ScarlettMac",
@@ -866,6 +899,36 @@
       "notes": "185–259 ms heavy-frame medians (4,000+ draws) across story, intro & free roam saves (720p)",
       "source_label": "1dd70d3",
       "source_url": "https://github.com/Solarthis/victory-macos-m5",
+      "date": "2026-11-30"
+    },
+    {
+      "family": "m5",
+      "mac": "M5 Pro (18C/20C)",
+      "ram_gb": 48,
+      "project": "BareMetalVI",
+      "track": "native",
+      "profile": "Series X",
+      "fps_sort": 4.3,
+      "fps_label": "~4.3 FPS",
+      "status": "Verified",
+      "notes": "Native Metal (dev 753d6d41) on macOS 27.0; 4.29–4.30 FPS across 240 s runs (#413/#414)",
+      "source_label": "#413/#414",
+      "source_url": "https://github.com/BareMetalVI/BareMetalVI/issues/413",
+      "date": "2026-11-30"
+    },
+    {
+      "family": "m5",
+      "mac": "M5 Pro (18C/20C)",
+      "ram_gb": 48,
+      "project": "Halfwave",
+      "track": "fast_track",
+      "profile": "Series S (720p)",
+      "fps_sort": 3.9,
+      "fps_label": "~3.4–3.9 FPS",
+      "status": "Verified",
+      "notes": "Rosetta 2 + Wine + D3DMetal 4.0b3 (main-mac a8aecd4b) on macOS 27.2.1; prison cell 720p (291 ms baseline -> 255.6 ms with 8 switches)",
+      "source_label": "#26",
+      "source_url": "https://github.com/halfwave50/VIctory-macOS-halfwave50/issues/26",
       "date": "2026-11-30"
     },
     {
