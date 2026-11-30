@@ -3506,6 +3506,8 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         <a href="{bench_issue}" target="_blank" rel="noopener noreferrer" data-i18n="footer_submit">{html.escape(t_py("footer_submit"))}</a>
         <a href="{suggest_issue}" target="_blank" rel="noopener noreferrer" data-i18n="footer_suggest">{html.escape(t_py("footer_suggest"))}</a>
         <a href="{asset_prefix}feed.xml" data-i18n="footer_feed">{html.escape(t_py("footer_feed"))}</a>
+        <a href="{asset_prefix}api/v1/latest.json">API</a>
+        <a href="{asset_prefix}latest.txt">latest.txt</a>
         <a href="{gh_url}" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
     </div>
@@ -3641,6 +3643,180 @@ def build_atom_feed(meta, changelog, site_root):
     )
 
 
+def _badge_text_width(text):
+    """Estimate crisp Verdana 11px width in pixels (stdlib-only, zero font deps)."""
+    narrow = set("ilI1.,:;|!'`· ")
+    wide = set("MWmw%@#&")
+    total = 0.0
+    for ch in str(text):
+        if ch in narrow:
+            total += 4.2
+        elif ch in wide:
+            total += 9.4
+        elif ch.isupper():
+            total += 7.4
+        else:
+            total += 6.3
+    return int(round(total)) + 14
+
+
+def render_badge_svg(label, value, color="#ec4899"):
+    """Generate a lightweight, shields-style static SVG badge with MetalWatch VI dark theme."""
+    lw = max(72, _badge_text_width(label))
+    rw = max(56, _badge_text_width(value))
+    tw = lw + rw
+    lx = lw / 2.0
+    rx = lw + (rw / 2.0)
+    lbl_esc = html.escape(str(label))
+    val_esc = html.escape(str(value))
+    col_esc = html.escape(str(color))
+    aria = html.escape(f"{label}: {value}")
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{tw}" height="20" role="img" aria-label="{aria}">'
+        f'<title>{aria}</title>'
+        f'<linearGradient id="s" x2="0" y2="100%">'
+        f'<stop offset="0" stop-color="#fff" stop-opacity=".12"/>'
+        f'<stop offset="1" stop-opacity=".16"/>'
+        f'</linearGradient>'
+        f'<clipPath id="r"><rect width="{tw}" height="20" rx="3" fill="#fff"/></clipPath>'
+        f'<g clip-path="url(#r)">'
+        f'<rect width="{lw}" height="20" fill="#111119"/>'
+        f'<rect x="{lw}" width="{rw}" height="20" fill="{col_esc}"/>'
+        f'<rect width="{tw}" height="20" fill="url(#s)"/>'
+        f'</g>'
+        f'<g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" text-rendering="geometricPrecision" font-size="11">'
+        f'<text aria-hidden="true" x="{lx:.1f}" y="15" fill="#010101" fill-opacity=".35">{lbl_esc}</text>'
+        f'<text x="{lx:.1f}" y="14" fill="#f4f4f8">{lbl_esc}</text>'
+        f'<text aria-hidden="true" x="{rx:.1f}" y="15" fill="#010101" fill-opacity=".35">{val_esc}</text>'
+        f'<text x="{rx:.1f}" y="14" fill="#ffffff" font-weight="700">{val_esc}</text>'
+        f'</g></svg>\n'
+    )
+
+
+def build_badges(projects, mac_tests):
+    """Build per-project and track-summary SVG badges keyed by filename."""
+    badges = {}
+    for p in projects:
+        score = float(p["score"])
+        is_ver = p.get("verification") == "Verified"
+        if p.get("pill_override") == "pill_hybrid":
+            tag, col = ("Hybrid ✓" if is_ver else "Hybrid"), "#a855f7"
+        elif p["track"] == "native":
+            tag, col = ("Native ✓" if is_ver else "Native"), "#db2777"
+        else:
+            tag, col = ("Verified ✓" if is_ver else "Fast Track"), "#ea580c"
+        badges[f"{p['id']}.svg"] = render_badge_svg("MetalWatch VI", f"{score:.1f}% · {tag}", col)
+
+    native_best = max((p for p in projects if p["track"] == "native"), key=lambda x: x["score"])
+    fast_best = max((p for p in projects if p["track"] == "fast_track"), key=lambda x: x["score"])
+    badges["native-leader.svg"] = render_badge_svg("Native Metal #1", f"{native_best['name']} {native_best['score']:.1f}%", "#db2777")
+    badges["fast-leader.svg"] = render_badge_svg("Fast Track #1", f"{fast_best['name']} {fast_best['score']:.1f}%", "#ea580c")
+    badges["benchmarks.svg"] = render_badge_svg("Mac Benchmarks", f"{len(mac_tests)} audited M1-M6", "#7c3aed")
+    return badges
+
+
+def build_api_latest_json(meta, projects, pc_refs, ps5_tools, changelog, mac_tests, site_root):
+    """Build clean, versioned static JSON API (docs/api/v1/latest.json) for launchers, bots & trackers."""
+    native_sorted = sorted((p for p in projects if p["track"] == "native"), key=lambda x: -float(x["score"]))
+    fast_sorted = sorted((p for p in projects if p["track"] == "fast_track"), key=lambda x: -float(x["score"]))
+    native_best = native_sorted[0]
+    fast_best = fast_sorted[0]
+    pub_count = sum(1 for p in projects if not p.get("is_private"))
+    priv_count = len(projects) - pub_count
+
+    proj_out = []
+    for p in sorted(projects, key=lambda x: -float(x["score"])):
+        proj_out.append({
+            "id": p["id"],
+            "name": p["name"],
+            "repo": p["repo"],
+            "url": p["url"],
+            "mirror_url": p.get("mirror_url") or "",
+            "track": "hybrid" if p.get("pill_override") == "pill_hybrid" else p["track"],
+            "dump": p["dump"],
+            "upstream": p["upstream"],
+            "is_private": bool(p.get("is_private")),
+            "verification": p["verification"],
+            "score": float(p["score"]),
+            "playable": bool((p.get("scoring") or {}).get("playable")),
+            "milestone": p["milestone"],
+            "reviewed_date": p.get("reviewed_date") or "",
+            "permalink": f"{site_root}/#proj-{p['id']}",
+            "badge_url": f"{site_root}/badges/{p['id']}.svg",
+        })
+
+    payload = {
+        "schema_version": "1.0",
+        "project": "MetalWatch-VI",
+        "site_url": f"{site_root}/",
+        "last_updated_utc": meta["last_updated_utc"],
+        "portwatch_synced_utc": meta.get("portwatch_synced_utc", meta["last_updated_utc"]),
+        "policy": meta["disclaimer"],
+        "counts": {
+            "projects_total": len(projects),
+            "projects_public": pub_count,
+            "projects_private": priv_count,
+            "native_track": len(native_sorted),
+            "fast_track": len(fast_sorted),
+            "mac_tests": len(mac_tests),
+        },
+        "leaders": {
+            "native": {"id": native_best["id"], "name": native_best["name"], "score": float(native_best["score"]), "verification": native_best["verification"], "milestone": native_best["milestone"]},
+            "fast_track": {"id": fast_best["id"], "name": fast_best["name"], "score": float(fast_best["score"]), "verification": fast_best["verification"], "milestone": fast_best["milestone"]},
+            "pc_ceiling": pc_refs[0] if pc_refs else None,
+        },
+        "endpoints": {
+            "wire": f"{site_root}/latest.txt",
+            "feed": f"{site_root}/feed.xml",
+            "llms": f"{site_root}/llms.txt",
+            "badges_summary": {
+                "native_leader": f"{site_root}/badges/native-leader.svg",
+                "fast_leader": f"{site_root}/badges/fast-leader.svg",
+                "benchmarks": f"{site_root}/badges/benchmarks.svg",
+            },
+        },
+        "projects": proj_out,
+        "mac_tests": mac_tests,
+        "pc_refs": pc_refs,
+        "ps5_tools": ps5_tools,
+        "recent_changelog": (changelog or [])[:8],
+    }
+    return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
+
+
+def build_latest_txt(meta, projects, pc_refs, changelog, mac_tests, site_root):
+    """Generate a compact plain-text wire (docs/latest.txt) for journalists, X accounts, YouTubers & curl."""
+    native_best = max((p for p in projects if p["track"] == "native"), key=lambda x: x["score"])
+    fast_best = max((p for p in projects if p["track"] == "fast_track"), key=lambda x: x["score"])
+    pc_top = max(pc_refs, key=lambda x: x["score"])
+    pub_n = sum(1 for p in projects if not p.get("is_private"))
+    priv_n = len(projects) - pub_n
+    gh_url = f"https://github.com/{meta['repo_slug']}"
+
+    lines = [
+        f"METALWATCH-VI WIRE — {meta['last_updated_utc']}",
+        f"Dashboard: {site_root}/ (EN · ES · FR · DE · PT)",
+        f"Native Metal #1: {native_best['name']} ({native_best['score']:.1f}% · {native_best['verification']}) — {native_best['milestone']}",
+        f"Fast Track #1:   {fast_best['name']} ({fast_best['score']:.1f}% · {fast_best['verification']}) — {fast_best['milestone']}",
+        f"PC #1 Ceiling:   {pc_top['name']} ({pc_top['score']:.1f}% · {pc_top['fps']} · {pc_top['gpu']})",
+        f"Coverage: {len(projects)} Apple Silicon projects ({pub_n} open-source, {priv_n} private) · {len(mac_tests)} audited M1-M6 Mac benchmarks",
+        "",
+        "Latest updates:",
+    ]
+    for c in (changelog or [])[:3]:
+        headline = str(c.get("title") or c.get("text") or "").strip()
+        if len(headline) > 150:
+            headline = headline[:147].rstrip() + "..."
+        lines.append(f"- [{c.get('date', '')}] {headline}")
+    lines += [
+        "",
+        f"JSON API: {site_root}/api/v1/latest.json",
+        f"Submit Mac test or private fork: {gh_url}/issues/new/choose",
+        "Policy: Text metadata & public benchmarks only. Zero game files, binaries, shaders, keys, screenshots, videos, or download links.",
+    ]
+    return "\n".join(lines) + "\n"
+
+
 def build_llms_txt(meta, projects, pc_refs, ps5_tools, mac_tests, site_root):
     native_top = sorted((p for p in projects if p["track"] == "native"), key=lambda x: -x["score"])[:6]
     fast_top = sorted((p for p in projects if p["track"] == "fast_track"), key=lambda x: -x["score"])[:6]
@@ -3681,6 +3857,9 @@ def build_llms_txt(meta, projects, pc_refs, ps5_tools, mac_tests, site_root):
         "",
         "## Structured Endpoints",
         f"- Sitemap: {site_root}/sitemap.xml",
+        f"- JSON API (v1): {site_root}/api/v1/latest.json",
+        f"- Plain-Text Wire: {site_root}/latest.txt",
+        f"- Live SVG Badges: {site_root}/badges/<project-id>.svg",
         f"- Atom Changelog Feed: {site_root}/feed.xml",
         f"- Audited Mac Benchmarks: {site_root}/#mac-tests",
         f"- Hardware Readiness Matrix: {site_root}/#hardware",
@@ -3749,7 +3928,22 @@ def build_readme(meta, projects, pc_refs, ps5_tools, mac_tests=None):
     for t in ps5_tools:
         sc = f"{t['score']:.1f}%" if t["score"] is not None else "Tool"
         lines.append(f"- **{t['name']}** ({t['badge']}, {sc}): {t['summary']}")
-    lines.append("")
+    lines += [
+        "",
+        "## Live README Badges, JSON API & Press Wire",
+        "",
+        "Maintainers can embed an auto-updating MetalWatch-VI SVG badge in their repository README (rebuilt automatically on every verified update):",
+        "",
+        "```markdown",
+        f"[![MetalWatch VI]({site_root}/badges/<project-id>.svg)]({site_root}/#proj-<project-id>)",
+        "```",
+        "",
+        f"- **Summary badges:** `badges/native-leader.svg` · `badges/fast-leader.svg` · `badges/benchmarks.svg`",
+        f"- **Static JSON API (bots, launchers & trackers):** [`api/v1/latest.json`]({site_root}/api/v1/latest.json)",
+        f"- **Plain-text briefing wire (10-line summary):** [`latest.txt`]({site_root}/latest.txt)",
+        f"- **Private / Unlisted Mac fork?** [Register or update via GitHub Issue](https://github.com/{meta['repo_slug']}/issues/new?template=private_fork.yml) — no public code required.",
+        "",
+    ]
     return "\n".join(lines)
 
 
@@ -3813,6 +4007,21 @@ def main():
         f.write(build_atom_feed(meta, changelog, site_root))
     with open(os.path.join(DOCS_DIR, "llms.txt"), "w", encoding="utf-8") as f:
         f.write(build_llms_txt(meta, projects, pc_refs, ps5_tools, mac_tests, site_root))
+    with open(os.path.join(DOCS_DIR, "latest.txt"), "w", encoding="utf-8") as f:
+        f.write(build_latest_txt(meta, projects, pc_refs, changelog, mac_tests, site_root))
+    api_dir = os.path.join(DOCS_DIR, "api", "v1")
+    os.makedirs(api_dir, exist_ok=True)
+    with open(os.path.join(api_dir, "latest.json"), "w", encoding="utf-8") as f:
+        f.write(build_api_latest_json(meta, projects, pc_refs, ps5_tools, changelog, mac_tests, site_root))
+    badges_dir = os.path.join(DOCS_DIR, "badges")
+    os.makedirs(badges_dir, exist_ok=True)
+    badges = build_badges(projects, mac_tests)
+    for fname, svg_txt in badges.items():
+        with open(os.path.join(badges_dir, fname), "w", encoding="utf-8") as f:
+            f.write(svg_txt)
+    for existing in os.listdir(badges_dir):
+        if existing.endswith(".svg") and existing not in badges:
+            os.remove(os.path.join(badges_dir, existing))
     with open(os.path.join(DOCS_DIR, f"{indexnow_key}.txt"), "w", encoding="utf-8") as f:
         f.write(indexnow_key)
 
@@ -3831,7 +4040,7 @@ def main():
     total_dyn = len(needed_dyn)
     covered_dyn = total_dyn - len(missing_dyn)
     pct = 100.0 if total_dyn == 0 else (covered_dyn / total_dyn) * 100.0
-    print(f"Build OK: {', '.join(built_pages)}, docs/404.html, docs/style.css, docs/app.js, docs/robots.txt, docs/sitemap.xml, docs/feed.xml, docs/llms.txt, docs/{indexnow_key}.txt, README.md")
+    print(f"Build OK: {', '.join(built_pages)}, docs/404.html, docs/style.css, docs/app.js, docs/robots.txt, docs/sitemap.xml, docs/feed.xml, docs/llms.txt, docs/latest.txt, docs/api/v1/latest.json, docs/badges/ ({len(badges)} SVGs), docs/{indexnow_key}.txt, README.md")
     mem_file = os.path.join(ROOT, "ops", "MEMORY.md")
     if os.path.exists(mem_file):
         mem_lines = sum(1 for _ in open(mem_file, "r", encoding="utf-8"))

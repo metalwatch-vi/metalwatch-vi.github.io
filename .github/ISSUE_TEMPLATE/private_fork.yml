@@ -1,0 +1,73 @@
+name: Register Private / Unlisted Mac Fork
+description: List or update a private / unlisted Apple Silicon build on MetalWatch-VI without publishing source code.
+title: "[Private Fork] "
+labels: ["private-fork"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### Private / Unlisted Apple Silicon Submission
+        MetalWatch-VI integrates private Mac ports directly into the **Native Metal** or **Fast Track** leaderboard with `Private / Unlisted` + `Self-reported` badges.
+        **Strict Anti-DMCA policy:** Text technical observations only. Do NOT upload or link game files, executables, shaders, keys, screenshots, videos, or repacks.
+
+        **Optional 1-line Mac hardware check (paste output below):**
+        ```bash
+        printf "Chip: %s\nRAM: %d GB\nmacOS: %s (%s)\n" "$(sysctl -n machdep.cpu.brand_string)" "$(( $(sysctl -n hw.memsize) / 1073741824 ))" "$(sw_vers -productVersion)" "$(sw_vers -buildVersion)" && system_profiler SPDisplaysDataType 2>/dev/null | awk -F": " '/Total Number of Cores/{print "GPU cores:", $2; exit}'
+        ```
+  - type: input
+    id: name
+    attributes:
+      label: Project / Fork Name & Author Handle
+      placeholder: "e.g., Maré (author @handle)"
+    validations:
+      required: true
+  - type: dropdown
+    id: track
+    attributes:
+      label: Execution Track & Graphics Stack
+      options:
+        - "Native Metal (Zero Wine · Direct to Metal · Rosetta 2)"
+        - "Native Metal (Zero Wine · Pure ARM64 AOT / Static Recomp)"
+        - "Hybrid (Wine + Rosetta 2 · Direct Metal, No D3DMetal)"
+        - "Fast Track (Rosetta 2 + CrossOver/Wine + D3DMetal)"
+    validations:
+      required: true
+  - type: input
+    id: upstream
+    attributes:
+      label: Upstream Lineage (if any)
+      placeholder: "e.g., Independent, fork of Native-Victory-macOS, fork of VIctory-macOS, etc."
+    validations:
+      required: true
+  - type: textarea
+    id: hardware
+    attributes:
+      label: Mac Hardware, RAM & macOS Version
+      description: Paste the 1-line Terminal command output above, plus console profile (Series S / Series X / PS5) and resolution.
+      placeholder: "Chip: Apple M4 Pro | RAM: 24 GB | macOS: 27.2.1 | GPU cores: 20 | Profile: Series S 720p"
+    validations:
+      required: true
+  - type: textarea
+    id: milestone
+    attributes:
+      label: Observed Milestone, Native FPS & Stability
+      description: Distinguish boot/menu/world/playable controls. Report Native FPS separately from any upscaler or Frame Gen, plus run duration and known defects.
+    validations:
+      required: true
+  - type: input
+    id: testers
+    attributes:
+      label: Looking for Testers or Collaborators? (Optional)
+      description: Optional note if you want Mac testers (e.g., M3/M4/M5 24–64 GB) and a public contact handle (Discord/X/GitHub).
+      placeholder: "e.g., Looking for M4/M5 24 GB testers — DM @handle on Discord"
+    validations:
+      required: false
+  - type: checkboxes
+    id: policy
+    attributes:
+      label: Anti-DMCA & Verification Policy
+      options:
+        - label: "I confirm this report contains ZERO game files, binaries, shaders, keys, screenshots, videos, repacks, or download links."
+          required: true
+        - label: "I understand single-Mac private reports receive Self-reported verification and conservative rubric weights until logs or multi-Mac reproduction exist."
+          required: true

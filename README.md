@@ -66,3 +66,16 @@
 - **KytyPS5** (PS5 Dump Watch, 12.0%): Windows/Vulkan test reports (#2600, #2604 on build 61db2f8 / local 028dbb97) log PPSA38500 (v01.002.001, FW 12.00) reaching core init/logo and building Vulkan shader cache before crashing; a community fork resolved a VideoOut stub without passing the crash. No macOS/MoltenVK VI milestone yet (official repo previously closed VI status tickets).
 - **Metaspero** (PS5 Mac ARM64 Watch, Tool): Native ARM64 macOS fork of KytyPS5 replacing Rosetta 2 with integrated FEXCore and MoltenVK (v0.2.0, Nov 26). Does not boot PPSA38500 yet and remains gated by MoltenVK mesh-shader support, but watched as the primary Rosetta-free Apple Silicon PS5 path.
 - **6stars** (Tool · Unscored, Tool): Independent native Swift + Metal viewer that renders extracted map geometry, vegetation and weather natively on Apple Silicon. Useful for format inspection, not a console runtime.
+
+## Live README Badges, JSON API & Press Wire
+
+Maintainers can embed an auto-updating MetalWatch-VI SVG badge in their repository README (rebuilt automatically on every verified update):
+
+```markdown
+[![MetalWatch VI](https://metalwatch-vi.github.io/badges/<project-id>.svg)](https://metalwatch-vi.github.io/#proj-<project-id>)
+```
+
+- **Summary badges:** `badges/native-leader.svg` · `badges/fast-leader.svg` · `badges/benchmarks.svg`
+- **Static JSON API (bots, launchers & trackers):** [`api/v1/latest.json`](https://metalwatch-vi.github.io/api/v1/latest.json)
+- **Plain-text briefing wire (10-line summary):** [`latest.txt`](https://metalwatch-vi.github.io/latest.txt)
+- **Private / Unlisted Mac fork?** [Register or update via GitHub Issue](https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new?template=private_fork.yml) — no public code required.

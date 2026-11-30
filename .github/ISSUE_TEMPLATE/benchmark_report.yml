@@ -6,6 +6,13 @@ body:
   - type: markdown
     attributes:
       value: |
+        **Fast 1-line Mac hardware check (paste output in your report — leaks zero personal info):**
+        ```bash
+        printf "Chip: %s\nRAM: %d GB\nmacOS: %s (%s)\n" "$(sysctl -n machdep.cpu.brand_string)" "$(( $(sysctl -n hw.memsize) / 1073741824 ))" "$(sw_vers -productVersion)" "$(sw_vers -buildVersion)" && system_profiler SPDisplaysDataType 2>/dev/null | awk -F": " '/Total Number of Cores/{print "GPU cores:", $2; exit}'
+        ```
+  - type: markdown
+    attributes:
+      value: |
         ### Strict Rules (Anti-DMCA & Anti-Noise)
         - **TEXT ONLY:** Zero game files, binaries, shaders, keys, screenshots, videos, repacks, or download links. Violations are deleted and blocked immediately.
         - **NO TECH SUPPORT:** Do not ask how to install or whether your Mac can run it — check the [Hardware Matrix](https://metalwatch-vi.github.io/#hardware).

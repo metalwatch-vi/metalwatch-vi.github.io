@@ -38,6 +38,9 @@
 
 ## Structured Endpoints
 - Sitemap: https://metalwatch-vi.github.io/sitemap.xml
+- JSON API (v1): https://metalwatch-vi.github.io/api/v1/latest.json
+- Plain-Text Wire: https://metalwatch-vi.github.io/latest.txt
+- Live SVG Badges: https://metalwatch-vi.github.io/badges/<project-id>.svg
 - Atom Changelog Feed: https://metalwatch-vi.github.io/feed.xml
 - Audited Mac Benchmarks: https://metalwatch-vi.github.io/#mac-tests
 - Hardware Readiness Matrix: https://metalwatch-vi.github.io/#hardware
