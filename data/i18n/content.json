@@ -3391,5 +3391,287 @@
     "fr": "MacBook Air 16 Go a atteint la cellule du prologue avec le préréglage VICTORY_SET=m5air-16gb",
     "de": "MacBook Air 16 GB erreichte die Prologzelle mit dem Preset VICTORY_SET=m5air-16gb",
     "pt": "MacBook Air 16 GB atingiu a cela do prólogo com o preset VICTORY_SET=m5air-16gb"
+  },
+  "2f6493effb3c": {
+    "es": "En el mundo (apertura Metal nativa de 21 min · 4–5 FPS en 36 GB)",
+    "fr": "Dans le monde (ouverture Metal native de 21 min · 4–5 FPS sur 36 Go)",
+    "de": "In der Welt (21 Min. native Metal-Eröffnung · 4–5 FPS auf 36 GB)",
+    "pt": "No mundo (abertura Metal nativa de 21 min · 4–5 FPS em 36 GB)"
+  },
+  "94cc9e28dc3c": {
+    "es": "Runtime público Native Metal para Xbox Series S en Rust (cero Wine, cero CrossOver, cero D3DMetal) que ejecuta el código x86-64 del título bajo Rosetta 2 con Apple Metal Shader Converter 3.0+ y reescalado MetalFX (720p internos). En un M3 Pro de 18 GB (compilación 85459998), la apertura se ejecutó en ventana durante 21 minutos con un 0,8 % de draws descartados, modelos de personajes/cielo limpios y swap estable (huella de 12–13 GB, 0,2–0,8 FPS debido a la paginación en 18 GB), mientras que los Mac de 36 GB reportan 4–5 FPS nativos. La iluminación del suelo y los controles de juego aún no se alcanzan.",
+    "fr": "Runtime public Native Metal Xbox Series S en Rust (zéro Wine, zéro CrossOver, zéro D3DMetal) exécutant le code x86-64 du titre sous Rosetta 2 avec Apple Metal Shader Converter 3.0+ et mise à l'échelle MetalFX (720p interne). Sur un M3 Pro 18 Go (build 85459998), l'ouverture a tourné en fenêtre pendant 21 minutes avec 0,8 % de draws ignorés, des modèles de personnages/ciel propres et un swap stable (empreinte de 12–13 Go, 0,2–0,8 FPS dus à la pagination sur 18 Go), tandis que les Mac 36 Go rapportent 4–5 FPS natifs. L'éclairage du sol et les contrôles de jeu ne sont pas encore atteints.",
+    "de": "Öffentliche Native-Metal-Runtime für Xbox Series S in Rust (ohne Wine, ohne CrossOver, ohne D3DMetal), die den x86-64-Code des Titels unter Rosetta 2 mit Apple Metal Shader Converter 3.0+ und MetalFX-Upscaling (720p intern) ausführt. Auf einem 18-GB-M3-Pro (Build 85459998) lief die Eröffnung 21 Minuten lang im Fenster mit 0,8 % verworfenen Draws, sauberen Charakter-/Himmelsmodellen und konstantem Swap (12–13 GB Speicherbedarf, 0,2–0,8 FPS durch 18-GB-Paging), während 36-GB-Macs 4–5 native FPS melden. Bodenbeleuchtung und Spielsteuerung werden noch nicht erreicht.",
+    "pt": "Runtime público Native Metal para Xbox Series S em Rust (zero Wine, zero CrossOver, zero D3DMetal) executando o código x86-64 do título sob Rosetta 2 com Apple Metal Shader Converter 3.0+ e upscaling MetalFX (720p interno). Em um M3 Pro de 18 GB (build 85459998), a abertura rodou em janela por 21 minutos com 0,8% de draws descartados, modelos de personagens/céu limpos e swap estável (pegada de 12–13 GB, 0,2–0,8 FPS devido à paginação em 18 GB), enquanto Macs de 36 GB relatam 4–5 FPS nativos. Iluminação do solo e controles de jogo ainda não são alcançados."
+  },
+  "47f72bde3ff8": {
+    "es": "Cero Wine, CrossOver o D3DMetal: servicios Xbox/Win32 en Rust bajo Rosetta 2 enviando gráficos directamente a Metal con reescalado de 720p a MetalFX",
+    "fr": "Zéro Wine, CrossOver ou D3DMetal : services Xbox/Win32 en Rust sous Rosetta 2 envoyant les graphismes directement à Metal avec mise à l'échelle 720p vers MetalFX",
+    "de": "Kein Wine, CrossOver oder D3DMetal: Rust-Xbox/Win32-Dienste unter Rosetta 2 senden Grafik direkt an Metal mit 720p-zu-MetalFX-Upscaling",
+    "pt": "Zero Wine, CrossOver ou D3DMetal: serviços Xbox/Win32 em Rust sob Rosetta 2 enviando gráficos diretamente para o Metal com upscaling de 720p para MetalFX"
+  },
+  "ef80ebbbb847": {
+    "es": "Funcionó 21 minutos en ventana en un M3 Pro de 18 GB (85459998) con huella de 12–13 GB y swap sin crecimiento; solo el 0,8 % de los draws se descartaron por shaders rechazados",
+    "fr": "A tourné 21 minutes en fenêtre sur un M3 Pro 18 Go (85459998) avec une empreinte de 12–13 Go et un swap stable ; seulement 0,8 % des draws ignorés pour shaders refusés",
+    "de": "Lief 21 Minuten im Fenster auf einem 18-GB-M3-Pro (85459998) mit 12–13 GB Speicherbedarf und nicht wachsendem Swap; nur 0,8 % der Draws wegen abgelehnter Shader verworfen",
+    "pt": "Rodou 21 minutos em janela em um M3 Pro de 18 GB (85459998) com pegada de 12–13 GB e swap sem crescimento; apenas 0,8% dos draws descartados por shaders recusados"
+  },
+  "f0fff5b0cdc8": {
+    "es": "Corregidos huecos en buffer-views (eliminando picos/fragmentos en modelos) y caídas de cómputo al compilar pipelines; Macs de 36 GB reportan ~4–5 FPS nativos en la apertura",
+    "fr": "Correction des trous de buffer-view (éliminant les pics/éclats de modèles) et des pertes de calcul lors de la compilation de pipelines ; les Mac 36 Go rapportent ~4–5 FPS natifs à l'ouverture",
+    "de": "Buffer-View-Lücken (keine Modellspitzen/-splitter mehr) und Compute-Ausfälle bei Pipeline-Kompilierung behoben; 36-GB-Macs melden ~4–5 native FPS in der Eröffnung",
+    "pt": "Corrigidas lacunas em buffer-views (eliminando picos/estilhaços em modelos) e quedas de computação na compilação de pipelines; Macs de 36 GB relatam ~4–5 FPS nativos na abertura"
+  },
+  "711b83ec0900": {
+    "es": "Aún no se alcanzan los controles de juego (las ejecuciones terminan en el watchdog del título tras ~21 minutos)",
+    "fr": "Contrôles de jeu pas encore atteints (les exécutions s'arrêtent au watchdog du titre après ~21 minutes)",
+    "de": "Spielsteuerung noch nicht erreicht (Läufe enden nach ~21 Minuten am Watchdog des Titels)",
+    "pt": "Controles de jogo ainda não alcançados (execuções encerram no watchdog do título após ~21 minutos)"
+  },
+  "f6c32647c152": {
+    "es": "El suelo bajo el cielo sigue sin iluminar (corrección de espera de cómputo GI en verificación) y las sombras aún no están confirmadas en pantalla",
+    "fr": "Le sol sous le ciel reste non éclairé (correctif d'attente de calcul GI en cours de vérification) et les ombres ne sont pas encore confirmées à l'écran",
+    "de": "Der Boden unter dem Himmel bleibt unbeleuchtet (GI-Compute-Wait-Fix wird verifiziert) und Schatten sind auf dem Bildschirm noch nicht bestätigt",
+    "pt": "O solo sob o céu permanece sem iluminação (correção de espera de computação GI em verificação) e sombras ainda não estão confirmadas na tela"
+  },
+  "456c6914e633": {
+    "es": "Los Mac de 18 GB están limitados por memoria debido a la paginación swap a 0,2–0,8 FPS (la huella objetivo es ~9 GB)",
+    "fr": "Les Mac 18 Go sont limités en mémoire par la pagination swap à 0,2–0,8 FPS (l'empreinte cible est ~9 Go)",
+    "de": "18-GB-Macs sind durch Swap-Paging bei 0,2–0,8 FPS speicherlimitiert (Ziel-Footprint liegt bei ~9 GB)",
+    "pt": "Macs de 18 GB ficam limitados por memória devido à paginação swap a 0,2–0,8 FPS (a pegada alvo é ~9 GB)"
+  },
+  "871bf014e2c7": {
+    "es": "Apertura 3D de 21 min (Series S)",
+    "fr": "Ouverture 3D de 21 min (Series S)",
+    "de": "21-Min.-3D-Eröffnung (Series S)",
+    "pt": "Abertura 3D de 21 min (Series S)"
+  },
+  "16a3e3071db5": {
+    "es": "Modelos y cielo limpios · suelo sin luz",
+    "fr": "Modèles et ciel propres · sol non éclairé",
+    "de": "Modelle & Himmel sauber · Boden unbeleuchtet",
+    "pt": "Modelos e céu limpos · solo sem luz"
+  },
+  "54b53afb760a": {
+    "es": "0,2–0,8 FPS 18G · 4–5 FPS 36G",
+    "fr": "0,2–0,8 FPS 18 Go · 4–5 FPS 36 Go",
+    "de": "0,2–0,8 FPS 18 GB · 4–5 FPS 36 GB",
+    "pt": "0,2–0,8 FPS 18G · 4–5 FPS 36G"
+  },
+  "a9b58365e3d6": {
+    "es": "Ejecución de 21 min · swap estable (12–13 GB)",
+    "fr": "Session de 21 min · swap stable (12–13 Go)",
+    "de": "21-Min.-Lauf · konstanter Swap (12–13 GB)",
+    "pt": "Execução de 21 min · swap estável (12–13 GB)"
+  },
+  "c36d98b322ad": {
+    "es": "Jugable · 5,7–7,7 FPS de mediana en mundo abierto (M5 Max · Zero-Copy)",
+    "fr": "Jouable · 5,7–7,7 FPS médians en monde ouvert (M5 Max · Zero-Copy)",
+    "de": "Spielbar · 5,7–7,7 FPS Median Open World (M5 Max · Zero-Copy)",
+    "pt": "Jogável · 5,7–7,7 FPS de mediana em mundo aberto (M5 Max · Zero-Copy)"
+  },
+  "01aef43bf4d0": {
+    "es": "Rama pública de ingeniería para macOS (mac-newbase) de Ahmet-Dedeler basada en avatarmanz/VIctory-7900XTX con una capa personalizada zero-copy mach_vm_remap (VICTORY_ALIAS=1, reduciendo por sí sola los fotogramas del mundo de 901 a 555 ms) y un parche rbtree de vistas en wineserver. En un M5 Max de 64 GB (CrossOver 26.3, D3DMetal 4.0b3, Series S), ejecuta el prólogo y el mundo abierto a 6–8 FPS nativos (5,7–7,7 FPS de mediana en 5 sesiones, hasta ~10 FPS en escenas ligeras, 133 ms de mediana en Series X) con ropa, pelo, coches, neumáticos, vídeo de TV, audio DSP mono y 21 mesh shaders de Metal >32 KiB enlazados. Reproducido de forma independiente en M1 Max de 32 GB (#771, ~420 ms).",
+    "fr": "Branche publique d'ingénierie macOS (mac-newbase) par Ahmet-Dedeler basée sur avatarmanz/VIctory-7900XTX avec une couche personnalisée zero-copy mach_vm_remap (VICTORY_ALIAS=1, réduisant à elle seule les images du monde de 901 à 555 ms) et un correctif rbtree des vues wineserver. Sur un M5 Max 64 Go (CrossOver 26.3, D3DMetal 4.0b3, Series S), elle fait tourner le prologue et le monde ouvert à 6–8 FPS natifs (5,7–7,7 FPS médians sur 5 sessions, jusqu'à ~10 FPS dans les scènes légères, 133 ms de médiane sur Series X) avec vêtements, cheveux, voitures, pneus, vidéo TV, audio DSP mono et 21 mesh shaders Metal >32 KiB liés. Reproduit indépendamment sur M1 Max 32 Go (#771, ~420 ms).",
+    "de": "Öffentlicher macOS-Engineering-Branch (mac-newbase) von Ahmet-Dedeler auf Basis von avatarmanz/VIctory-7900XTX mit eigener mach_vm_remap-Zero-Copy-Schicht (VICTORY_ALIAS=1, senkt Welt-Frames allein von 901 auf 555 ms) und einem rbtree-Wineserver-View-Patch. Auf einem M5 Max 64 GB (CrossOver 26.3, D3DMetal 4.0b3, Series S) laufen Prolog und Open World mit 6–8 nativen FPS (5,7–7,7 FPS Median über 5 Sitzungen, bis ~10 FPS in leichten Szenen, 133 ms Series-X-Median) samt Kleidung, Haaren, Autos, Reifen, TV-Video, Mono-DSP-Audio und 21 verknüpften >32-KiB-Metal-Mesh-Shadern. Unabhängig reproduziert auf M1 Max 32 GB (#771, ~420 ms).",
+    "pt": "Branch pública de engenharia para macOS (mac-newbase) por Ahmet-Dedeler baseada em avatarmanz/VIctory-7900XTX com uma camada personalizada zero-copy mach_vm_remap (VICTORY_ALIAS=1, reduzindo sozinha os quadros do mundo de 901 para 555 ms) e um patch rbtree de views no wineserver. Em um M5 Max de 64 GB (CrossOver 26.3, D3DMetal 4.0b3, Series S), roda o prólogo e o mundo aberto a 6–8 FPS nativos (5,7–7,7 FPS de mediana em 5 sessões, até ~10 FPS em cenas leves, 133 ms de mediana no Series X) com roupas, cabelo, carros, pneus, vídeo de TV, áudio DSP mono e 21 mesh shaders Metal >32 KiB vinculados. Reproduzido de forma independente em M1 Max 32 GB (#771, ~420 ms)."
+  },
+  "cae59db86e76": {
+    "es": "Memoria unificada zero-copy en D3DMetal mediante mach_vm_remap (VICTORY_ALIAS=1, _POOL=1, _TILES=1) más VICTORY_INPLACE_KEEP_OUT corrigiendo la condición de carrera del búfer de materiales de 174 MB",
+    "fr": "Mémoire unifiée zero-copy sur D3DMetal via mach_vm_remap (VICTORY_ALIAS=1, _POOL=1, _TILES=1) plus VICTORY_INPLACE_KEEP_OUT corrigeant la course critique du tampon de matériaux de 174 Mo",
+    "de": "Zero-Copy-Unified-Memory auf D3DMetal via mach_vm_remap (VICTORY_ALIAS=1, _POOL=1, _TILES=1) plus VICTORY_INPLACE_KEEP_OUT zur Behebung der 174-MB-Materialpuffer-Race-Condition",
+    "pt": "Memória unificada zero-copy no D3DMetal via mach_vm_remap (VICTORY_ALIAS=1, _POOL=1, _TILES=1) mais VICTORY_INPLACE_KEEP_OUT corrigindo a condição de corrida do buffer de materiais de 174 MB"
+  },
+  "1fc6a068a990": {
+    "es": "Mediana medida de 5,7–7,7 FPS nativos (6–8 FPS, picos de ~10 FPS) en prólogo y mundo abierto en M5 Max 64 GB (Series S) y reproducido a ~2,4 FPS (420 ms) en M1 Max 32 GB (#771)",
+    "fr": "Médiane mesurée de 5,7–7,7 FPS natifs (6–8 FPS, pics à ~10 FPS) dans le prologue et le monde ouvert sur M5 Max 64 Go (Series S) et reproduit à ~2,4 FPS (420 ms) sur M1 Max 32 Go (#771)",
+    "de": "Gemessene 5,7–7,7 native FPS im Median (6–8 FPS, Spitzen ~10 FPS) in Prolog & Open World auf M5 Max 64 GB (Series S) und reproduziert mit ~2,4 FPS (420 ms) auf M1 Max 32 GB (#771)",
+    "pt": "Mediana medida de 5,7–7,7 FPS nativos (6–8 FPS, picos de ~10 FPS) no prólogo e mundo aberto em M5 Max 64 GB (Series S) e reproduzido a ~2,4 FPS (420 ms) em M1 Max 32 GB (#771)"
+  },
+  "b85139fda4fb": {
+    "es": "Enlazados 21 pares de shaders mesh/pixel que superaban el límite de 32 KiB de Metal (reflejos en espejos, charcos, calcomanías de peatones) y restaurado el audio DSP de TV, llamadas y reverberación",
+    "fr": "Liaison de 21 paires de shaders mesh/pixel dépassant la limite de 32 Kio de Metal (reflets de miroirs, flaques, décalcomanies de piétons) et restauration de l'audio DSP TV, appels et réverbération",
+    "de": "21 Mesh/Pixel-Shader-Paare über Metals 32-KiB-Limit verknüpft (Spiegelreflexionen, Pfützen, Fußgänger-Decals) sowie TV-, Telefonat- und Hall-DSP-Audio wiederhergestellt",
+    "pt": "Vinculados 21 pares de shaders mesh/pixel que excediam o limite de 32 KiB do Metal (reflexos em espelhos, poças, decalques de pedestres) e restaurado o áudio DSP de TV, chamadas e reverberação"
+  },
+  "2564ff6d97fe": {
+    "es": "Incluye parche opcional de árbol rojo-negro para vistas de wineserver en CrossOver 26.3 (reduciendo fotogramas del mundo de 3,6–8 s a 1,4–2,4 s) y parche de seguimiento de audio Bluetooth predeterminado",
+    "fr": "Inclut un correctif optionnel d'arbre rouge-noir pour les vues wineserver de CrossOver 26.3 (réduisant les images du monde de 3,6–8 s à 1,4–2,4 s) et un correctif de suivi audio Bluetooth par défaut",
+    "de": "Enthält optionalen Rot-Schwarz-Baum-View-Patch für CrossOver 26.3 wineserver (senkt Welt-Frames von 3,6–8 s auf 1,4–2,4 s) und Bluetooth-Standard-Audio-Follow-Patch",
+    "pt": "Inclui patch opcional de árvore rubro-negra para views do wineserver no CrossOver 26.3 (reduzindo quadros do mundo de 3,6–8 s para 1,4–2,4 s) e patch de acompanhamento de áudio Bluetooth padrão"
+  },
+  "74c665ec74e9": {
+    "es": "Requiere VICTORY_LATE_WAIT=0 (esperar en cada envío de GPU) para evitar reinicios de GPU en macOS y congelamientos de ventana (#442)",
+    "fr": "Nécessite VICTORY_LATE_WAIT=0 (attente sur chaque soumission GPU) pour éviter les redémarrages GPU de macOS et les gels de fenêtre (#442)",
+    "de": "Erfordert VICTORY_LATE_WAIT=0 (Warten bei jeder GPU-Übermittlung), um macOS-GPU-Neustarts und Fenster-Freezes zu verhindern (#442)",
+    "pt": "Requer VICTORY_LATE_WAIT=0 (aguardar em cada envio de GPU) para evitar reinicializações de GPU no macOS e travamentos de janela (#442)"
+  },
+  "dd0480c40bf1": {
+    "es": "Usa una pasada ambiental sustituta de luz del cielo (VICTORY_AMBIENT=1) mientras el constructor completo de ray-tracing permanece desactivado",
+    "fr": "Utilise une passe ambiante de lumière du ciel de substitution (VICTORY_AMBIENT=1) tant que le constructeur complet de ray-tracing reste désactivé",
+    "de": "Nutzt einen Ersatz-Himmelslicht-Ambient-Pass (VICTORY_AMBIENT=1), solange der vollständige Raytracing-Builder deaktiviert bleibt",
+    "pt": "Usa um passe ambiente substituto de luz do céu (VICTORY_AMBIENT=1) enquanto o construtor completo de ray-tracing permanece desativado"
+  },
+  "e6c178e5810a": {
+    "es": "Todavía paga la sobrecarga de grabación thread_local! de Wine + Rosetta (medida en 310–370 ns/acceso en #764)",
+    "fr": "Paie toujours le surcoût d'enregistrement thread_local! de Wine + Rosetta (mesuré à 310–370 ns/accès dans #764)",
+    "de": "Zahlt weiterhin den Wine + Rosetta thread_local! Aufzeichnungs-Overhead (gemessen mit 310–370 ns/Zugriff in #764)",
+    "pt": "Ainda paga a sobrecarga de gravação thread_local! de Wine + Rosetta (medida em 310–370 ns/acesso em #764)"
+  },
+  "31fdb5bcf5dd": {
+    "es": "Prólogo + mundo abierto",
+    "fr": "Prologue + monde ouvert",
+    "de": "Prolog + Open World",
+    "pt": "Prólogo + mundo aberto"
+  },
+  "5450a5182af6": {
+    "es": "Ropa, pelo, coches, TV y 21 fixes mesh",
+    "fr": "Vêtements, cheveux, voitures, TV et 21 correctifs mesh",
+    "de": "Kleidung, Haare, Autos, TV & 21 Mesh-Fixes",
+    "pt": "Roupas, cabelo, carros, TV e 21 correções mesh"
+  },
+  "e9851cefd8c9": {
+    "es": "5,7–7,7 FPS M5 Max · 2,4 FPS M1 Max",
+    "fr": "5,7–7,7 FPS M5 Max · 2,4 FPS M1 Max",
+    "de": "5,7–7,7 FPS M5 Max · 2,4 FPS M1 Max",
+    "pt": "5,7–7,7 FPS M5 Max · 2,4 FPS M1 Max"
+  },
+  "7dfead567528": {
+    "es": "5 sesiones medidas · LATE_WAIT=0",
+    "fr": "5 sessions mesurées · LATE_WAIT=0",
+    "de": "5 gemessene Sitzungen · LATE_WAIT=0",
+    "pt": "5 sessões medidas · LATE_WAIT=0"
+  },
+  "60cd7bca72ab": {
+    "es": "En el mundo (3D iluminado · ~0,8 FPS · Hybrid Direct Metal, Sin D3DMetal)",
+    "fr": "Dans le monde (3D éclairée · ~0,8 FPS · Hybrid Direct Metal, Sans D3DMetal)",
+    "de": "In der Welt (beleuchtetes 3D · ~0,8 FPS · Hybrid Direct Metal, Ohne D3DMetal)",
+    "pt": "No mundo (3D iluminado · ~0,8 FPS · Hybrid Direct Metal, Sem D3DMetal)"
+  },
+  "a297a19412ab": {
+    "es": "Primer runtime híbrido público que desactiva D3DMetal y la grabación de host D3D12 por defecto (247a43a): ejecuta el código x86-64 del juego y HLE Win32 bajo Rosetta 2 + Wine, pero envía los draws directamente a Apple Metal mediante una unixlib personalizada victorymetal (derivada de DXMT), Metal Shader Converter en proceso (25.758/25.760 shaders traducidos) y memoria unificada zero-copy (newBufferWithBytesNoCopy + MTLResidencySet). Encaja 24/24 pipelines mesh sobre el límite de 32 KiB de Metal y renderiza un mundo 3D iluminado (calles, personajes, coches, follaje) a ~0,8 FPS nativos (~1,2 s/fotograma con fusión de pasadas) en un M1 Max de 64 GB (Series X). Aún no es jugable.",
+    "fr": "Premier runtime hybride public à désactiver D3DMetal et l'enregistrement hôte D3D12 par défaut (247a43a) : exécute le code x86-64 du jeu et le HLE Win32 sous Rosetta 2 + Wine, mais envoie les draws directement à Apple Metal via une unixlib personnalisée victorymetal (dérivée de DXMT), Metal Shader Converter in-process (25 758/25 760 shaders traduits) et mémoire unifiée zero-copy (newBufferWithBytesNoCopy + MTLResidencySet). Adapte 24/24 pipelines mesh dépassant la limite de 32 Kio de Metal et restitue un monde 3D éclairé (rues, personnages, voitures, feuillage) à ~0,8 FPS natifs (~1,2 s/image avec fusion de passes) sur un M1 Max 64 Go (Series X). Pas encore jouable.",
+    "de": "Erste öffentliche Hybrid-Runtime, die D3DMetal und D3D12-Host-Recording standardmäßig deaktiviert (247a43a): führt x86-64-Spielcode und Win32-HLE unter Rosetta 2 + Wine aus, sendet Draws aber direkt an Apple Metal über eine eigene victorymetal-Unixlib (DXMT-abgeleitet), In-Process-Metal-Shader-Converter (25.758/25.760 Shader übersetzt) und Zero-Copy-Unified-Memory (newBufferWithBytesNoCopy + MTLResidencySet). Passt alle 24/24 Mesh-Pipelines über Metals 32-KiB-Limit an und rendert eine beleuchtete 3D-Welt (Straßen, Charaktere, Autos, Vegetation) mit ~0,8 nativen FPS (~1,2 s/Frame mit Pass-Merging) auf einem M1 Max 64 GB (Series X). Noch nicht spielbar.",
+    "pt": "Primeiro runtime híbrido público a desativar D3DMetal e a gravação de host D3D12 por padrão (247a43a): executa o código x86-64 do jogo e HLE Win32 sob Rosetta 2 + Wine, mas envia os draws diretamente ao Apple Metal via unixlib personalizada victorymetal (derivada do DXMT), Metal Shader Converter em processo (25.758/25.760 shaders traduzidos) e memória unificada zero-copy (newBufferWithBytesNoCopy + MTLResidencySet). Ajusta 24/24 pipelines mesh acima do limite de 32 KiB do Metal e renderiza um mundo 3D iluminado (ruas, personagens, carros, folhagem) a ~0,8 FPS nativos (~1,2 s/quadro com fusão de passes) em um M1 Max 64 GB (Series X). Ainda não é jogável."
+  },
+  "6cd3588730e4": {
+    "es": "Omite D3DMetal y la preparación de host D3D12 por defecto: renderizado Metal directo mediante victorymetal unixlib, línea temporal MTLSharedEvent y spans zero-copy newBufferWithBytesNoCopy",
+    "fr": "Contourne D3DMetal et la préparation hôte D3D12 par défaut : rendu Metal direct via victorymetal unixlib, chronologie MTLSharedEvent et plages zero-copy newBufferWithBytesNoCopy",
+    "de": "Umgeht D3DMetal und D3D12-Host-Prepare standardmäßig: direktes Metal-Rendering über victorymetal-Unixlib, MTLSharedEvent-Timeline und Zero-Copy-newBufferWithBytesNoCopy-Spans",
+    "pt": "Contorna D3DMetal e a preparação de host D3D12 por padrão: renderização Metal direta via victorymetal unixlib, linha do tempo MTLSharedEvent e spans zero-copy newBufferWithBytesNoCopy"
+  },
+  "421f6648c83a": {
+    "es": "Traduce 25.758 de 25.760 shaders del corpus en proceso mediante Apple Metal Shader Converter y encaja los 24/24 pipelines mesh que superan el límite de salida de 32 KiB de Metal",
+    "fr": "Traduit 25 758 des 25 760 shaders du corpus in-process via Apple Metal Shader Converter et adapte les 24/24 pipelines mesh dépassant la limite de sortie de 32 Kio de Metal",
+    "de": "Übersetzt 25.758 von 25.760 Korpus-Shadern In-Process über Apple Metal Shader Converter und passt alle 24/24 Mesh-Pipelines über Metals 32-KiB-Ausgabelimit an",
+    "pt": "Traduz 25.758 de 25.760 shaders do corpus em processo via Apple Metal Shader Converter e ajusta todos os 24/24 pipelines mesh que excedem o limite de saída de 32 KiB do Metal"
+  },
+  "e5be3eeca906": {
+    "es": "Renderiza el G-buffer 3D completo y volúmenes de luz totales (personajes iluminados, calles, coches, árboles) en M1 Max 64 GB (Series X), reduciendo a la mitad el tiempo de fotograma de 2,4 s a 1,2 s (~0,8 FPS) mediante fusión de pasadas",
+    "fr": "Restitue le G-buffer 3D complet et les volumes lumineux complets (personnages éclairés, rues, voitures, arbres) sur M1 Max 64 Go (Series X), réduisant de moitié le temps d'image de 2,4 s à 1,2 s (~0,8 FPS) par fusion de passes",
+    "de": "Rendert vollständigen 3D-G-Buffer und volle Lichtvolumen (beleuchtete Charaktere, Straßen, Autos, Bäume) auf M1 Max 64 GB (Series X) und halbiert die Frame-Zeit per Pass-Merging von 2,4 s auf 1,2 s (~0,8 FPS)",
+    "pt": "Renderiza o G-buffer 3D completo e volumes de luz totais (personagens iluminados, ruas, carros, árvores) em M1 Max 64 GB (Series X), reduzindo pela metade o tempo de quadro de 2,4 s para 1,2 s (~0,8 FPS) via fusão de passes"
+  },
+  "031ce683eb4d": {
+    "es": "La compilación anticipada de pipelines en workers reduce la pausa al entrar en 3D de 16–17 s a ~5,5 s; el supervisor de seguridad GPU evita congelamientos de WindowServer en macOS",
+    "fr": "La compilation anticipée de pipelines par workers réduit le blocage à l'entrée 3D de 16–17 s à ~5,5 s ; le superviseur de sécurité GPU évite les gels de WindowServer sur macOS",
+    "de": "Vorab-Kompilierung von Pipelines durch Worker senkt den 3D-Einstiegs-Stall von 16–17 s auf ~5,5 s; ein GPU-Sicherheits-Supervisor verhindert macOS-WindowServer-Freezes",
+    "pt": "A compilação antecipada de pipelines em workers reduz a trava na entrada 3D de 16–17 s para ~5,5 s; o supervisor de segurança da GPU evita travamentos do WindowServer no macOS"
+  },
+  "76ff19f7863f": {
+    "es": "Aún no es jugable (~0,8 FPS nativos en M1 Max 64 GB): 0,55 s de trabajo GPU más ~0,65 s de espera a lo largo de ~2.000 command buffers por fotograma",
+    "fr": "Pas encore jouable (~0,8 FPS natifs sur M1 Max 64 Go) : 0,55 s de travail GPU plus ~0,65 s d'attente sur ~2 000 command buffers par image",
+    "de": "Noch nicht spielbar (~0,8 native FPS auf M1 Max 64 GB): 0,55 s GPU-Arbeit plus ~0,65 s Wartezeit über ~2.000 Command-Buffer pro Frame",
+    "pt": "Ainda não é jogável (~0,8 FPS nativos em M1 Max 64 GB): 0,55 s de trabalho de GPU mais ~0,65 s de espera ao longo de ~2.000 command buffers por quadro"
+  },
+  "007c945881df": {
+    "es": "La exposición y el bloom siguen siendo imprecisos en escenas nocturnas de calles 3D (saturados de brillo; bajo investigación con paquetes de fotogramas 3D offline)",
+    "fr": "L'exposition et le bloom restent imprécis dans les scènes nocturnes de rues 3D (noyés dans le halo ; en cours d'analyse avec des captures de trames 3D hors ligne)",
+    "de": "Belichtung und Bloom bleiben in nächtlichen 3D-Straßenszenen ungenau (überstrahlt; wird mit Offline-3D-Frame-Paketen untersucht)",
+    "pt": "Exposição e bloom continuam imprecisos em cenas noturnas de ruas 3D (afogados em brilho; sob investigação com pacotes de quadros 3D offline)"
+  },
+  "ceced6a82129": {
+    "es": "El hashing de texturas en CPU por fotograma sigue activo porque macOS no ofrece una fuente write-watch en espacio de usuario para reemplazarlo",
+    "fr": "Le hachage CPU des textures par image reste actif car macOS ne fournit aucune source write-watch en espace utilisateur pour le remplacer",
+    "de": "CPU-Textur-Hashing pro Frame bleibt aktiv, da macOS keine User-Space-Write-Watch-Quelle als Ersatz bietet",
+    "pt": "O hashing de texturas na CPU por quadro permanece ativo porque o macOS não fornece uma fonte write-watch em espaço de usuário para substituí-lo"
+  },
+  "16758f5a1018": {
+    "es": "Mundo 3D iluminado y cinemática (Series X)",
+    "fr": "Monde 3D éclairé et cinématique (Series X)",
+    "de": "Beleuchtete 3D-Welt & Zwischensequenz (Series X)",
+    "pt": "Mundo 3D iluminado e cena (Series X)"
+  },
+  "02362f9a38e2": {
+    "es": "G-buffer iluminado + 24/24 mesh 32 KiB",
+    "fr": "G-buffer éclairé + 24/24 mesh 32 Kio",
+    "de": "Beleuchteter G-Buffer + 24/24 32-KiB-Mesh-Fit",
+    "pt": "G-buffer iluminado + 24/24 mesh 32 KiB"
+  },
+  "38a73b5944c4": {
+    "es": "~0,8 FPS (1,2 s/fotograma · M1 Max 64G)",
+    "fr": "~0,8 FPS (1,2 s/image · M1 Max 64 Go)",
+    "de": "~0,8 FPS (1,2 s/Frame · M1 Max 64 GB)",
+    "pt": "~0,8 FPS (1,2 s/quadro · M1 Max 64G)"
+  },
+  "1023f89c6b53": {
+    "es": "Fusible GPU y supervisor (0 congelamientos)",
+    "fr": "Fusible GPU et superviseur (0 gel)",
+    "de": "GPU-Zeit-Sicherung & Supervisor (0 Freezes)",
+    "pt": "Fusível de tempo GPU e supervisor (0 travamentos)"
+  },
+  "8792fd79c4e6": {
+    "es": "Tres repositorios públicos de Apple Silicon se unen al tablero tras auditorías profundas de código fuente y README: (1) Ahmet-Dedeler/VIctory (mac-newbase) entra en Fast Track con 64,0 % (Verified), alcanzando una mediana de 5,7–7,7 FPS nativos (6–8 FPS, picos de ~10 FPS) en el mundo abierto en M5 Max 64 GB mediante zero-copy mach_vm_remap (VICTORY_ALIAS=1), vistas rbtree de wineserver y 21 correcciones mesh Metal >32 KiB (reproducido en M1 Max 32 GB en #771). (2) Aoody743/MetalVI entra con 45,0 % y la nueva etiqueta Híbrido · Wine + Metal directo (Sin D3DMetal): desactiva D3DMetal por defecto, renderizando directo a Metal mediante una unixlib personalizada victorymetal, Metal Shader Converter en proceso (24/24 mesh shaders >32 KiB ajustados) y spans zero-copy newBufferWithBytesNoCopy (~0,8 FPS en mundo 3D iluminado en M1 Max 64 GB). (3) AeroUp/scarlettmac-native se une a Native Metal Race con 42,5 % (cero Wine, Rust + Rosetta + MetalFX), completando ejecuciones en ventana de 21 min en la apertura 3D en M3 Pro de 18 GB (12–13 GB con swap estable) y 4–5 FPS en Macs de 36 GB.",
+    "fr": "Trois dépôts publics Apple Silicon rejoignent le tableau après des audits approfondis du code source et du README : (1) Ahmet-Dedeler/VIctory (mac-newbase) entre en Fast Track à 64,0 % (Verified), atteignant une médiane de 5,7–7,7 FPS natifs (6–8 FPS, pics à ~10 FPS) en monde ouvert sur M5 Max 64 Go via zero-copy mach_vm_remap (VICTORY_ALIAS=1), vues rbtree wineserver et 21 correctifs mesh Metal >32 Kio (reproduit sur M1 Max 32 Go dans #771). (2) Aoody743/MetalVI entre à 45,0 % avec le nouveau badge Hybride · Wine + Metal direct (Sans D3DMetal) : il désactive D3DMetal par défaut, effectuant le rendu directement vers Metal via une unixlib personnalisée victorymetal, Metal Shader Converter in-process (24/24 mesh shaders >32 Kio adaptés) et plages zero-copy newBufferWithBytesNoCopy (~0,8 FPS en monde 3D éclairé sur M1 Max 64 Go). (3) AeroUp/scarlettmac-native rejoint la Native Metal Race à 42,5 % (zéro Wine, Rust + Rosetta + MetalFX), achevant des sessions fenêtrées de 21 min dans l'ouverture 3D sur M3 Pro 18 Go (12–13 Go avec swap stable) et 4–5 FPS sur Mac 36 Go.",
+    "de": "Drei öffentliche Apple-Silicon-Repositories treten nach eingehenden Quellcode- und README-Audits dem Board bei: (1) Ahmet-Dedeler/VIctory (mac-newbase) steigt mit 64,0 % (Verified) in den Fast Track ein und erreicht im Median 5,7–7,7 native FPS (6–8 FPS, Spitzen ~10 FPS) in der Open World auf M5 Max 64 GB via mach_vm_remap-Zero-Copy (VICTORY_ALIAS=1), Wineserver-rbtree-Views und 21 >32-KiB-Metal-Mesh-Fixes (reproduziert auf M1 Max 32 GB in #771). (2) Aoody743/MetalVI steigt mit 45,0 % und dem neuen Badge Hybrid · Wine + Direkt-Metal (Ohne D3DMetal) ein: Es deaktiviert D3DMetal standardmäßig und rendert direkt in Metal über eine eigene victorymetal-Unixlib, In-Process-Metal-Shader-Converter (24/24 >32-KiB-Mesh-Shader angepasst) und Zero-Copy-newBufferWithBytesNoCopy-Spans (~0,8 FPS beleuchtete 3D-Welt auf M1 Max 64 GB). (3) AeroUp/scarlettmac-native tritt dem Native Metal Race mit 42,5 % bei (ohne Wine, Rust + Rosetta + MetalFX) und absolviert 21-minütige 3D-Eröffnungsläufe im Fenster auf 18-GB-M3-Pro (12–13 GB konstanter Swap) sowie 4–5 FPS auf 36-GB-Macs.",
+    "pt": "Três repositórios públicos Apple Silicon entram no painel após auditorias profundas de código-fonte e README: (1) Ahmet-Dedeler/VIctory (mac-newbase) entra no Fast Track com 64,0% (Verified), atingindo mediana de 5,7–7,7 FPS nativos (6–8 FPS, picos de ~10 FPS) no mundo aberto em M5 Max 64 GB via zero-copy mach_vm_remap (VICTORY_ALIAS=1), views rbtree do wineserver e 21 correções mesh Metal >32 KiB (reproduzido em M1 Max 32 GB em #771). (2) Aoody743/MetalVI entra com 45,0% e o novo selo Híbrido · Wine + Metal direto (Sem D3DMetal): desativa D3DMetal por padrão, renderizando direto para Metal via unixlib personalizada victorymetal, Metal Shader Converter em processo (24/24 mesh shaders >32 KiB ajustados) e spans zero-copy newBufferWithBytesNoCopy (~0,8 FPS em mundo 3D iluminado no M1 Max 64 GB). (3) AeroUp/scarlettmac-native junta-se à Native Metal Race com 42,5% (zero Wine, Rust + Rosetta + MetalFX), completando execuções em janela de 21 min na abertura 3D em M3 Pro 18 GB (12–13 GB swap estável) e 4–5 FPS em Macs de 36 GB."
+  },
+  "ac3653989627": {
+    "es": "Mundo 3D iluminado y cinemática mediante zero-copy directo victorymetal (sin D3DMetal; 24/24 mesh 32 KiB ajustados)",
+    "fr": "Monde 3D éclairé et cinématique via zero-copy direct victorymetal (sans D3DMetal ; 24/24 mesh 32 Kio adaptés)",
+    "de": "Beleuchtete 3D-Welt & Zwischensequenz über direktes victorymetal-Zero-Copy (ohne D3DMetal; 24/24 32-KiB-Mesh-Fit)",
+    "pt": "Mundo 3D iluminado e cena via zero-copy direto victorymetal (sem D3DMetal; 24/24 mesh 32 KiB ajustados)"
+  },
+  "0fc66730e5ba": {
+    "es": "~0,8 FPS",
+    "fr": "~0,8 FPS",
+    "de": "~0,8 FPS",
+    "pt": "~0,8 FPS"
+  },
+  "862bf8e005a7": {
+    "es": "Ejecución de apertura Metal nativa de 21 min (12–13 GB RAM, swap estable, 0,8 % draws descartados; limitado por paginación en 18 GB)",
+    "fr": "Session d'ouverture Metal native de 21 min (12–13 Go RAM, swap stable, 0,8 % draws ignorés ; limité par pagination sur 18 Go)",
+    "de": "21-Min.-native-Metal-Eröffnungslauf (12–13 GB RAM, konstanter Swap, 0,8 % verworfene Draws; Paging-limitiert auf 18 GB)",
+    "pt": "Execução de abertura Metal nativa de 21 min (12–13 GB RAM, swap estável, 0,8% draws descartados; limitado por paginação em 18 GB)"
+  },
+  "2169bef8992f": {
+    "es": "0,2–0,8 FPS",
+    "fr": "0,2–0,8 FPS",
+    "de": "0,2–0,8 FPS",
+    "pt": "0,2–0,8 FPS"
+  },
+  "5bdfb573e31e": {
+    "es": "Apertura Native Metal en Series S con reescalado de 720p a MetalFX (evita la paginación swap de 18 GB)",
+    "fr": "Ouverture Native Metal sur Series S avec mise à l'échelle 720p vers MetalFX (évite la pagination swap de 18 Go)",
+    "de": "Native-Metal-Series-S-Eröffnung mit 720p-zu-MetalFX-Upscaling (vermeidet 18-GB-Swap-Paging)",
+    "pt": "Abertura Native Metal no Series S com upscaling de 720p para MetalFX (evita paginação swap de 18 GB)"
+  },
+  "aee863ca1fdf": {
+    "es": "4–5 FPS",
+    "fr": "4–5 FPS",
+    "de": "4–5 FPS",
+    "pt": "4–5 FPS"
+  },
+  "1952af455ca0": {
+    "es": "6–8 FPS en mundo abierto (hasta ~10 FPS en escenas ligeras) con zero-copy mach_vm_remap y 21 fixes mesh >32 KiB",
+    "fr": "6–8 FPS en monde ouvert (jusqu'à ~10 FPS en scènes légères) avec zero-copy mach_vm_remap et 21 correctifs mesh >32 Kio",
+    "de": "6–8 FPS Open World (bis ~10 FPS in leichten Szenen) mit mach_vm_remap-Zero-Copy & 21 >32-KiB-Mesh-Fixes",
+    "pt": "6–8 FPS em mundo aberto (até ~10 FPS em cenas leves) com zero-copy mach_vm_remap e 21 correções mesh >32 KiB"
+  },
+  "a26b2deca68c": {
+    "es": "5,7–7,7 FPS",
+    "fr": "5,7–7,7 FPS",
+    "de": "5,7–7,7 FPS",
+    "pt": "5,7–7,7 FPS"
   }
 }

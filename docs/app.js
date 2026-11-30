@@ -221,9 +221,11 @@
         const thresh = i === 0 ? 1 : i * 10;
         return `<span class="${p.score >= thresh ? 'on' : ''}"><i></i>${esc(m)}</span>`;
       }).join('');
-      const trackBadge = p.track === 'native'
-        ? `<span class="pill native">${esc(t('pill_native'))}</span>`
-        : `<span class="pill fast">${esc(t('pill_fast'))}</span>`;
+      const trackBadge = p.pill_override
+        ? `<span class="pill native">${esc(t(p.pill_override))}</span>`
+        : (p.track === 'native'
+          ? `<span class="pill native">${esc(t('pill_native'))}</span>`
+          : `<span class="pill fast">${esc(t('pill_fast'))}</span>`);
       const dumpBadge = p.dump === 'PS5'
         ? `<span class="pill ps5">${esc(t('pill_ps5'))}</span>`
         : `<span class="pill xbox">${esc(t('pill_xbox'))}</span>`;
@@ -477,7 +479,7 @@
     if (!tbody) return;
     let rows = (DATA.mac_tests || []).slice();
     if (mtFamily !== 'all') rows = rows.filter(r => r.family === mtFamily);
-    if (mtTrack !== 'all') rows = rows.filter(r => r.track === mtTrack);
+    if (mtTrack !== 'all') rows = rows.filter(r => mtTrack === 'fast_track' ? (r.track === 'fast_track' || r.track === 'hybrid') : r.track === mtTrack);
     if (mtSortKey !== 'default') {
       rows.sort((a, b) => (Number(a[mtSortKey] || 0) - Number(b[mtSortKey] || 0)) * mtSortDir);
     }
@@ -488,7 +490,9 @@
     tbody.innerHTML = rows.map(r => {
       const stackPill = r.track === 'native'
         ? `<span class="pill native mt-pill">${esc(t('mt_stack_native'))}</span>`
-        : `<span class="pill fast mt-pill">${esc(t('mt_stack_fast'))}</span>`;
+        : (r.track === 'hybrid'
+          ? `<span class="pill native mt-pill">${esc(t('mt_stack_hybrid'))}</span>`
+          : `<span class="pill fast mt-pill">${esc(t('mt_stack_fast'))}</span>`);
       const isVer = r.status === 'Verified';
       const statusPill = isVer
         ? `<span class="pill verified mt-pill">${esc(t('ver_verified'))}</span>`

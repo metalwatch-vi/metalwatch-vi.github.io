@@ -1,5 +1,12 @@
 [
   {
+    "date": "30 Nov 00:25",
+    "timestamp": "2026-11-30T00:25:00Z",
+    "tag": "Native Metal",
+    "title": "Added Ahmet VIctory mac-newbase (64.0%), MetalVI Hybrid Direct Metal (45.0%, zero D3DMetal), and ScarlettMac Native (42.5%)",
+    "text": "Three public Apple Silicon repositories join the board after deep source and README audits: (1) Ahmet-Dedeler/VIctory (mac-newbase) enters Fast Track at 64.0% (Verified), achieving 5.7–7.7 native FPS median (6–8 FPS, peaks ~10 FPS) in the open world on M5 Max 64 GB via mach_vm_remap zero-copy (VICTORY_ALIAS=1), rbtree wineserver views, and 21 >32 KiB Metal mesh fixes (reproduced on M1 Max 32 GB in #771). (2) Aoody743/MetalVI enters at 45.0% with a new Hybrid · Wine + Direct Metal (No D3DMetal) badge: it turns off D3DMetal by default, rendering straight to Metal via a custom victorymetal unixlib, in-process Metal Shader Converter (24/24 >32 KiB mesh shaders fit), and zero-copy newBufferWithBytesNoCopy spans (~0.8 FPS lit 3D world on M1 Max 64 GB). (3) AeroUp/scarlettmac-native joins the Native Metal Race at 42.5% (zero Wine, Rust + Rosetta + MetalFX), completing 21-min windowed 3D opening runs on 18 GB M3 Pro (12–13 GB flat swap) and 4–5 FPS on 36 GB Macs."
+  },
+  {
     "date": "29 Nov 23:10",
     "timestamp": "2026-11-29T23:10:00Z",
     "tag": "Native Metal",

@@ -75,6 +75,21 @@
     "date": "2026-11-29"
   },
   {
+    "family": "m1",
+    "mac": "M1 Max",
+    "ram_gb": 64,
+    "project": "MetalVI (Aoody743)",
+    "track": "hybrid",
+    "profile": "Series X",
+    "fps_sort": 0.8,
+    "fps_label": "~0.8 FPS",
+    "status": "Self-reported",
+    "notes": "Lit 3D world & cutscene via direct victorymetal zero-copy (no D3DMetal; 24/24 32 KiB mesh fit)",
+    "source_label": "247a43a",
+    "source_url": "https://github.com/Aoody743/MetalVI",
+    "date": "2026-11-30"
+  },
+  {
     "family": "m2",
     "mac": "M2",
     "ram_gb": 16,
@@ -103,6 +118,36 @@
     "source_label": "PR #6",
     "source_url": "https://github.com/paveledits/ScarlettMac/pull/6",
     "date": "2026-11-28"
+  },
+  {
+    "family": "m3",
+    "mac": "M3 Pro",
+    "ram_gb": 18,
+    "project": "ScarlettMac Native",
+    "track": "native",
+    "profile": "Series S",
+    "fps_sort": 0.5,
+    "fps_label": "0.2–0.8 FPS",
+    "status": "Self-reported",
+    "notes": "21-min native Metal opening run (12–13 GB RAM, flat swap, 0.8% dropped draws; paging-bound on 18 GB)",
+    "source_label": "85459998",
+    "source_url": "https://github.com/AeroUp/scarlettmac-native",
+    "date": "2026-11-29"
+  },
+  {
+    "family": "m3",
+    "mac": "M3 Max",
+    "ram_gb": 36,
+    "project": "ScarlettMac Native",
+    "track": "native",
+    "profile": "Series S",
+    "fps_sort": 4.5,
+    "fps_label": "4–5 FPS",
+    "status": "Self-reported",
+    "notes": "Native Metal Series S opening with 720p-to-MetalFX upscaling (avoids 18 GB swap paging)",
+    "source_label": "README",
+    "source_url": "https://github.com/AeroUp/scarlettmac-native",
+    "date": "2026-11-29"
   },
   {
     "family": "m3",
@@ -267,6 +312,21 @@
     "notes": "Walkable prologue 10+ min with Xbox/DS4/DualSense; 5.9 FPS white-world save (private)",
     "source_label": "Issue #3",
     "source_url": "https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/3",
+    "date": "2026-11-29"
+  },
+  {
+    "family": "m5",
+    "mac": "M5 Max",
+    "ram_gb": 64,
+    "project": "Ahmet VIctory (mac-newbase)",
+    "track": "fast_track",
+    "profile": "Series S",
+    "fps_sort": 6.7,
+    "fps_label": "5.7–7.7 FPS",
+    "status": "Verified",
+    "notes": "6–8 FPS open world (up to ~10 FPS light scenes) with mach_vm_remap zero-copy & 21 >32 KiB mesh fixes",
+    "source_label": "mac-newbase",
+    "source_url": "https://github.com/Ahmet-Dedeler/VIctory/blob/mac-newbase/mac/README.md",
     "date": "2026-11-29"
   },
   {

@@ -228,6 +228,57 @@
     ]
   },
   {
+    "id": "scarlettmac-native",
+    "name": "ScarlettMac Native",
+    "initials": "SN",
+    "accent": "#0ea5e9",
+    "repo": "AeroUp/scarlettmac-native",
+    "url": "https://github.com/AeroUp/scarlettmac-native",
+    "mirror_url": "",
+    "track": "native",
+    "dump": "Xbox Series",
+    "upstream": "Native Metal fork of ScarlettMac (Rust + Rosetta · No Wine)",
+    "verification": "Self-reported",
+    "repo_status": "GitHub Live",
+    "is_private": false,
+    "reviewed_date": "2026-11-30",
+    "stats_line": "★ 1 · 40388f0 · 21m native Metal run M3 Pro 18 GB (0.2–0.8 FPS) · 4–5 FPS on 36 GB Macs",
+    "scoring": {
+      "playable": false
+    },
+    "score": 42.5,
+    "milestone": "In the world (21m native Metal opening · 4–5 FPS on 36 GB)",
+    "summary": "Public Native Metal Xbox Series S runtime in Rust (zero Wine, zero CrossOver, zero D3DMetal) running title x86-64 code under Rosetta 2 with Apple Metal Shader Converter 3.0+ and MetalFX upscaling (720p internal). On an 18 GB M3 Pro (build 85459998), the opening ran in a window for 21 minutes with 0.8% dropped draws, clean character/sky models, and flat swap (12–13 GB footprint, 0.2–0.8 FPS due to 18 GB paging), while 36 GB Macs report 4–5 native FPS. Ground lighting and gameplay controls are not reached yet.",
+    "submetrics": {
+      "progress": {
+        "label": "21-min 3D opening (Series S)",
+        "pct": 85
+      },
+      "rendering": {
+        "label": "Models & sky clean · ground unlit",
+        "pct": 38
+      },
+      "performance": {
+        "label": "0.2–0.8 FPS 18G · 4–5 FPS 36G",
+        "pct": 15
+      },
+      "stability": {
+        "label": "21-min run · flat swap (12–13 GB)",
+        "pct": 35
+      }
+    },
+    "works": [
+      "Zero Wine, CrossOver, or D3DMetal: Rust Xbox/Win32 services under Rosetta 2 sending graphics straight to Metal with 720p-to-MetalFX upscaling",
+      "Ran 21 minutes in-window on an 18 GB M3 Pro (85459998) with 12–13 GB footprint and non-growing swap; only 0.8% of draws dropped by refused shaders",
+      "Fixed buffer-view holes (eliminating model spikes/shards) and pipeline-compile compute drops; 36 GB Macs report ~4–5 native FPS in the opening"
+    ],
+    "blocking": [
+      "Gameplay controls not reached yet (runs end at the title watchdog after ~21 minutes)",
+      "Ground below the sky remains unlit (GI compute wait fix being verified) and shadows are not confirmed on screen yet",
+      "18 GB Macs are memory-bound by swap paging at 0.2–0.8 FPS (target footprint is ~9 GB)"
+    ]
+  },
+  {
     "id": "baremetal-native",
     "name": "BareMetal (prex-xo)",
     "initials": "BM",
@@ -435,6 +486,62 @@
     ]
   },
   {
+    "id": "ahmet-mac-newbase",
+    "name": "Ahmet VIctory (mac-newbase)",
+    "initials": "AD",
+    "accent": "#10b981",
+    "repo": "Ahmet-Dedeler/VIctory",
+    "url": "https://github.com/Ahmet-Dedeler/VIctory/tree/mac-newbase",
+    "mirror_url": "",
+    "track": "fast_track",
+    "dump": "Xbox Series",
+    "upstream": "Fork of avatarmanz/VIctory-7900XTX + mach_vm_remap Mac layer",
+    "verification": "Verified",
+    "repo_status": "GitHub Live",
+    "is_private": false,
+    "reviewed_date": "2026-11-30",
+    "stats_line": "mac-newbase (+65 commits) · mach_vm_remap zero-copy · M5 Max 64G 5.7–7.7 FPS median · M1 Max 32G 2.4 FPS",
+    "scoring": {
+      "playable": true,
+      "story": 0.05,
+      "rendering": 0.65,
+      "fps_avg": 6.0,
+      "stability": 0.3
+    },
+    "score": 64.0,
+    "milestone": "Playable · 5.7–7.7 FPS median open world (M5 Max · Zero-Copy)",
+    "summary": "Public macOS engineering branch (mac-newbase) by Ahmet-Dedeler built on avatarmanz/VIctory-7900XTX with a custom mach_vm_remap zero-copy layer (VICTORY_ALIAS=1, cutting world frames from 901 to 555 ms alone) and an rbtree wineserver view patch. On an M5 Max 64 GB (CrossOver 26.3, D3DMetal 4.0b3, Series S), it plays the prologue and open world at 6–8 native FPS (5.7–7.7 FPS median across 5 sessions, up to ~10 FPS in light scenes, 133 ms Series X median) with clothes, hair, cars, tires, TV video, mono DSP audio, and 21 >32 KiB Metal mesh shaders linked. Independently reproduced on M1 Max 32 GB (#771, ~420 ms).",
+    "submetrics": {
+      "story": {
+        "label": "Prologue + open world",
+        "pct": 10
+      },
+      "rendering": {
+        "label": "Clothes, hair, cars, TV & 21 mesh fixes",
+        "pct": 65
+      },
+      "performance": {
+        "label": "5.7–7.7 FPS M5 Max · 2.4 FPS M1 Max",
+        "pct": 20
+      },
+      "stability": {
+        "label": "5 measured sessions · LATE_WAIT=0",
+        "pct": 30
+      }
+    },
+    "works": [
+      "Zero-copy unified memory on D3DMetal via mach_vm_remap (VICTORY_ALIAS=1, _POOL=1, _TILES=1) plus VICTORY_INPLACE_KEEP_OUT fixing the 174 MB material buffer race",
+      "Measured 5.7–7.7 native FPS median (6–8 FPS, peaks ~10 FPS) in prologue & open world on M5 Max 64 GB (Series S) and reproduced at ~2.4 FPS (420 ms) on M1 Max 32 GB (#771)",
+      "Linked 21 mesh/pixel shader pairs exceeding Metal's 32 KiB limit (mirror reflections, puddles, ped decals) and restored TV, phone-call, and reverb DSP audio",
+      "Ships optional CrossOver 26.3 wineserver red-black tree view patch (cutting world frames from 3.6–8 s to 1.4–2.4 s) and Bluetooth default-audio follow patch"
+    ],
+    "blocking": [
+      "Requires VICTORY_LATE_WAIT=0 (waiting on every GPU submission) to prevent macOS GPU restarts and window freezes (#442)",
+      "Uses a stand-in sky-light ambient pass (VICTORY_AMBIENT=1) while the full ray-tracing builder remains disabled",
+      "Still pays Wine + Rosetta thread_local! recording overhead (measured at 310–370 ns/access in #764)"
+    ]
+  },
+  {
     "id": "victory-macos",
     "name": "VIctory-macOS",
     "initials": "VM",
@@ -478,6 +585,12 @@
         "type": "Private / Unlisted",
         "milestone": "In the world",
         "score": 40.0
+      },
+      {
+        "name": "MetalVI (Aoody743 · Direct Metal)",
+        "type": "Public fork",
+        "milestone": "In the world",
+        "score": 45.0
       }
     ],
     "submetrics": {
@@ -563,6 +676,14 @@
       "Per-frame CPU work caps world runs at ~3–4 FPS even with zero swap on 48–128 GB Macs (#16/#18); queue wait-order PR #21 open for Prestream stalls (#19)",
       "13 of 25 tracked crashes fault inside D3DMetal 3.0 view-heap CPU handles (#19); synthetic test title passes 44/50 on M3 Max / M4 Pro / M5 Max (#10/#12)",
       "Black dialogue opening on 128 GB M5 Max (#14/#17) and darker exact-lighting interior room still under tuning"
+    ],
+    "builds_on_this": [
+      {
+        "name": "ScarlettMac Native (AeroUp)",
+        "type": "Public fork",
+        "milestone": "In the world",
+        "score": 42.5
+      }
     ]
   },
   {
@@ -616,6 +737,59 @@
     "blocking": [
       "~380 commits behind upstream VIctory-macOS (#31); independent multi-Mac verification pending",
       "Still relies on Wine + Rosetta + D3DMetal stack rather than direct Native Metal"
+    ]
+  },
+  {
+    "id": "metalvi",
+    "name": "MetalVI",
+    "initials": "MV",
+    "accent": "#06b6d4",
+    "repo": "Aoody743/MetalVI",
+    "url": "https://github.com/Aoody743/MetalVI",
+    "mirror_url": "",
+    "track": "fast_track",
+    "pill_override": "pill_hybrid",
+    "dump": "Xbox Series",
+    "upstream": "VIctory fork + custom victorymetal unixlib (No D3DMetal)",
+    "verification": "Self-reported",
+    "repo_status": "GitHub Live",
+    "is_private": false,
+    "reviewed_date": "2026-11-30",
+    "stats_line": "★ 12 · 247a43a · Wine HLE + Direct Metal (zero D3DMetal) · 24/24 32 KiB mesh fit · ~0.8 FPS M1 Max 64G",
+    "scoring": {
+      "playable": false
+    },
+    "score": 45.0,
+    "milestone": "In the world (lit 3D · ~0.8 FPS · Hybrid Direct Metal, No D3DMetal)",
+    "summary": "First public hybrid runtime to turn off D3DMetal and D3D12 host recording by default (247a43a): runs x86-64 game code and Win32 HLE under Rosetta 2 + Wine, but sends draws straight to Apple Metal via a custom victorymetal unixlib (DXMT-derived), in-process Metal Shader Converter (25,758/25,760 shaders translated), and zero-copy unified memory (newBufferWithBytesNoCopy + MTLResidencySet). Fits 24/24 mesh pipelines over Metal's 32 KiB limit and renders a lit 3D world (streets, characters, cars, foliage) at ~0.8 native FPS (~1.2 s/frame with pass merging) on an M1 Max 64 GB (Series X). Not playable yet.",
+    "submetrics": {
+      "progress": {
+        "label": "Lit 3D world & cutscene (Series X)",
+        "pct": 90
+      },
+      "rendering": {
+        "label": "Lit G-buffer + 24/24 32 KiB mesh fit",
+        "pct": 62
+      },
+      "performance": {
+        "label": "~0.8 FPS (1.2 s/frame · M1 Max 64G)",
+        "pct": 8
+      },
+      "stability": {
+        "label": "GPU-time fuse & supervisor (0 freezes)",
+        "pct": 35
+      }
+    },
+    "works": [
+      "Bypasses D3DMetal & D3D12 host prepare by default: direct Metal rendering via victorymetal unixlib, MTLSharedEvent timeline, and zero-copy newBufferWithBytesNoCopy spans",
+      "Translates 25,758 of 25,760 corpus shaders in-process via Apple Metal Shader Converter and fits all 24/24 mesh pipelines exceeding Metal's 32 KiB output limit",
+      "Renders complete 3D G-buffer and full light volumes (lit characters, streets, cars, trees) on M1 Max 64 GB (Series X), halving frame time from 2.4 s to 1.2 s (~0.8 FPS) via pass merging",
+      "Ahead-of-time worker pipeline compilation cuts 3D entry stall from 16–17 s to ~5.5 s; GPU safety supervisor prevents macOS WindowServer freezes"
+    ],
+    "blocking": [
+      "Not playable yet (~0.8 native FPS on M1 Max 64 GB): 0.55 s GPU work plus ~0.65 s waiting across ~2,000 command buffers per frame",
+      "Exposure and bloom remain inaccurate in 3D night street scenes (drowning in glow; under investigation with offline 3D frame packages)",
+      "Per-frame CPU texture hashing remains active because macOS provides no user-space write-watch source to replace it"
     ]
   },
   {

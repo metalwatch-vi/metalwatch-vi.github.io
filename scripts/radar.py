@@ -33,6 +33,10 @@ REQUEST_DELAY = 0.12
 # Always-on Mac & PS5 watch repos even if data/*.json has not promoted them yet
 EXTRA_MAC_WATCH = (
     "halfwave50/VIctory-macOS-halfwave50",
+    "Aoody743/MetalVI",
+    "AeroUp/scarlettmac-native",
+    "MacosPorters/betterxen",
+    "Ahmet-Dedeler/VIctory",
 )
 EXTRA_PS5_WATCH = (
     "alamshafil/metaspero",  # Native ARM64 macOS PS5 emulator (KytyPS5 + FEXCore + MoltenVK)
@@ -57,6 +61,8 @@ CORE_MAC_FORK_PARENTS = (
     "paveledits/ScarlettMac",
     "ranveersoni98/Xenora",
     "ProjectLeonida/Mandy-MacOS",  # Official Native Metal macOS host (VIa)
+    "Aoody743/MetalVI",
+    "AeroUp/scarlettmac-native",
 )
 BOT_LOGINS = {"coderabbitai", "github-actions", "dependabot", "renovate", "mergify"}
 

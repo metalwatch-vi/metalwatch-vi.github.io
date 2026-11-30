@@ -199,7 +199,9 @@
     "mt_empty": "No audited Mac test reports match this filter yet.",
     "mt_stack_native": "Native Metal",
     "mt_stack_fast": "Wine + D3DMetal",
-    "cta_mac_tests": "Tested on Mac (M1–M6) ↓"
+    "cta_mac_tests": "Tested on Mac (M1–M6) ↓",
+    "pill_hybrid": "Hybrid · Wine + Direct Metal (No D3DMetal)",
+    "mt_stack_hybrid": "Wine + Direct Metal"
   },
   "es": {
     "page_title": "MetalWatch VI — Rastreador de compatibilidad Native Metal y Fast-Track en Apple Silicon",
@@ -401,7 +403,9 @@
     "mt_empty": "Aún no hay informes de pruebas en Mac auditados para este filtro.",
     "mt_stack_native": "Native Metal",
     "mt_stack_fast": "Wine + D3DMetal",
-    "cta_mac_tests": "Probado en Mac (M1–M6) ↓"
+    "cta_mac_tests": "Probado en Mac (M1–M6) ↓",
+    "pill_hybrid": "Híbrido · Wine + Metal directo (Sin D3DMetal)",
+    "mt_stack_hybrid": "Wine + Metal directo"
   },
   "fr": {
     "page_title": "MetalWatch VI — Suivi de compatibilité Apple Silicon Native Metal & Fast-Track",
@@ -603,7 +607,9 @@
     "mt_empty": "Aucun rapport de test Mac audité ne correspond encore à ce filtre.",
     "mt_stack_native": "Native Metal",
     "mt_stack_fast": "Wine + D3DMetal",
-    "cta_mac_tests": "Testé sur Mac (M1–M6) ↓"
+    "cta_mac_tests": "Testé sur Mac (M1–M6) ↓",
+    "pill_hybrid": "Hybride · Wine + Metal direct (Sans D3DMetal)",
+    "mt_stack_hybrid": "Wine + Metal direct"
   },
   "de": {
     "page_title": "MetalWatch VI — Apple Silicon Native Metal & Fast-Track Kompatibilitätstracker",
@@ -805,7 +811,9 @@
     "mt_empty": "Noch keine geprüften Mac-Testberichte für diesen Filter.",
     "mt_stack_native": "Native Metal",
     "mt_stack_fast": "Wine + D3DMetal",
-    "cta_mac_tests": "Getestet auf Mac (M1–M6) ↓"
+    "cta_mac_tests": "Getestet auf Mac (M1–M6) ↓",
+    "pill_hybrid": "Hybrid · Wine + Direkt-Metal (Ohne D3DMetal)",
+    "mt_stack_hybrid": "Wine + Direkt-Metal"
   },
   "pt": {
     "page_title": "MetalWatch VI — Rastreador de compatibilidade Apple Silicon Native Metal & Fast-Track",
@@ -1007,6 +1015,8 @@
     "mt_empty": "Ainda não há relatórios de testes Mac auditados para este filtro.",
     "mt_stack_native": "Native Metal",
     "mt_stack_fast": "Wine + D3DMetal",
-    "cta_mac_tests": "Testado no Mac (M1–M6) ↓"
+    "cta_mac_tests": "Testado no Mac (M1–M6) ↓",
+    "pill_hybrid": "Híbrido · Wine + Metal direto (Sem D3DMetal)",
+    "mt_stack_hybrid": "Wine + Metal direto"
   }
 }
