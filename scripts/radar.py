@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MetalWatch-VI real-time radar v2.1 (100% Python 3.9+ stdlib, zero external deps).
+MetalWatch-VI real-time radar v2.2 (100% Python 3.9+ stdlib, zero external deps).
 Reads tracked repos from data/*.json, fetches GitHub (ETag 304, prioritized Apple Silicon
 benchmarks, ETag-cached README delta diffs, non-default branch push fallback, github/dmca),
 PortWatch live tracker.json (preserving mirror_url/404 status), git.gtahub.st fallback,
@@ -35,8 +35,26 @@ EXTRA_MAC_WATCH = (
     "halfwave50/VIctory-macOS-halfwave50",
     "Aoody743/MetalVI",
     "AeroUp/scarlettmac-native",
+    "Deya012/gta6-macos-metal",
+    "shitisix/native-victory-macos",
+    "fabriziodee/3r1-Graphics-macOS",
+    "Solarthis/victory-macos-m5",
+    "jussisma/VIctory-Metal",
+    "AnastasisKon/Native-Victory-macOS",
     "MacosPorters/betterxen",
-    "Ahmet-Dedeler/VIctory",
+    "dazacode/vilauncher",
+)
+# Specific non-default feature branches actively developing Mac/Metal backends
+EXTRA_MAC_BRANCH_WATCH = (
+    ("Ahmet-Dedeler/VIctory", "mac-newbase"),
+    ("ottco-dev/VIctory-macOS-halfwave50", "cherrypicker-ottco-native"),
+    ("2vv22mchg6-star/VIctory-macOS", "metal/m4-d3d12"),
+    ("LeonMarzollDev/VIctory-macOS", "fix/d3d12-from-gta-runs"),
+)
+RE_DISCOVER_RELEVANT = re.compile(
+    r"\b(vi?ctory|scarlett|leonida|mandy|xcl|xenora|xsxemu|kyty|metaspero|anyps5|ppsa|gta|"
+    r"rage|rpf|rdna|gfx10|baremetal|halfwave|foxhound|winemetal|victorymetal|3r1|vicehex|veyra)\b",
+    re.I,
 )
 EXTRA_PS5_WATCH = (
     "alamshafil/metaspero",  # Native ARM64 macOS PS5 emulator (KytyPS5 + FEXCore + MoltenVK)
@@ -986,7 +1004,7 @@ def fetch_portwatch(cache, existing_pc_refs=None):
                         for p in cand:
                             if isinstance(p, dict):
                                 combined.append((p, True))
-                for scout_key in ("watchlist", "candidates", "scout"):
+                for scout_key in ("watchlist", "candidates", "scout", "tools", "changes"):
                     cand = data.get(scout_key)
                     if isinstance(cand, list):
                         for p in cand:
@@ -1055,18 +1073,20 @@ def fetch_portwatch(cache, existing_pc_refs=None):
 
 
 def build_private_signal_queries(since_dt):
-    """Build 2 domain-scoped GitHub issue search queries so unrelated repos are excluded."""
+    """Build GitHub issue search queries with <=4 ORs each to avoid GitHub API HTTP 422."""
     date_str = since_dt.strftime("%Y-%m-%d")
     return [
         (
-            "Mac Private Fork Signals",
-            f'("halfwave50" OR "Solarthis" OR "64bitmango" OR "arnaldocarpi") '
-            f'(VIctory OR macOS OR Metal OR D3DMetal OR "Apple Silicon" OR Series) updated:>={date_str}',
+            "Mac Private & Hybrid Signals (A)",
+            f'("halfwave50" OR "Solarthis" OR "arnaldocarpi" OR "BareMetal" OR "winemetal") updated:>={date_str}',
+        ),
+        (
+            "Mac Private & Hybrid Signals (B)",
+            f'("victorymetal" OR "leonida-native" OR "mach_vm_remap" OR "Deya012" OR "jussisma") updated:>={date_str}',
         ),
         (
             "PS5 Private Fork Signals",
-            f'("Shadowdog" OR "PPSA38500" OR "Axellito" OR "AnyPS5" OR "Frozzy" OR "Metaspero") '
-            f'(PS5 OR Kyty OR KytyPS5 OR MoltenVK OR Metal OR macOS OR VI) updated:>={date_str}',
+            f'("Shadowdog" OR "PPSA38500" OR "AnyPS5" OR "Metaspero" OR "ps5-mvfg") updated:>={date_str}',
         ),
     ]
 
@@ -1117,19 +1137,28 @@ def scan_private_fork_signals(private_watch, fetched_text_blocks, since_dt, now,
 
 
 def build_discover_queries(since_dt):
-    """Build GitHub repo search queries with fork:true so downstream forks are surfaced."""
+    """
+    Build GitHub repo search queries with <=4 OR operators each.
+    Why: GitHub /search/repositories rejects >5 OR operators with HTTP 422 and does not
+    support parenthesized (A OR B) (C OR D) boolean AND grouping.
+    """
     date_str = since_dt.strftime("%Y-%m-%d")
     return [
         (
-            "Xbox / Mac / Metal (Forks)",
-            # Include Leonida/Mandy keywords to surface downstream macOS forks of ProjectLeonida
-            f'fork:true (VIctory OR Scarlett OR XCL OR RDNA2 OR D3DMetal OR libmetalirconverter OR MetalFX OR Halfwave OR Foxhound OR Leonida OR Mandy) '
-            f'(macOS OR Metal OR "Apple Silicon" OR ARM64 OR GPTK) pushed:>={date_str}',
+            "Mac Port Lineages (VIctory / Native / Scarlett / Mandy / Xenora)",
+            f'fork:true (VIctory-macOS OR Native-Victory-macOS OR ScarlettMac OR Mandy-MacOS OR Xenora) pushed:>={date_str}',
         ),
         (
-            "PS5 / Mac / MoltenVK (Forks)",
-            f'fork:true (KytyPS5 OR Metaspero OR AnyPS5 OR PPSA38500 OR PS5) '
-            f'(macOS OR Metal OR MoltenVK OR "Apple Silicon" OR ARM64) pushed:>={date_str}',
+            "Direct Metal & GPTK Backends (D3DMetal / MetalFX / winemetal / victorymetal)",
+            f'fork:true (D3DMetal OR MetalFX OR libmetalirconverter OR winemetal OR victorymetal) pushed:>={date_str}',
+        ),
+        (
+            "VIctory & Scarlett macOS Standalone Repos",
+            f'fork:true VIctory macOS pushed:>={date_str}',
+        ),
+        (
+            "PS5 / MoltenVK / AnyPS5 / PPSA38500 Repos",
+            f'fork:true (KytyPS5 OR Metaspero OR AnyPS5 OR PPSA38500) pushed:>={date_str}',
         ),
     ]
 
@@ -1193,25 +1222,32 @@ def discover_gtahub_catalog(now, known_lower):
 
 def discover_repos(since_dt, now, gh_headers, cache, known_lower):
     out = []
+    seen_disc = set(known_lower)
     for label, q in build_discover_queries(since_dt):
         url = "https://api.github.com/search/repositories?" + urllib.parse.urlencode(
-            {"q": q, "sort": "updated", "order": "desc", "per_page": 10}
+            {"q": q, "sort": "updated", "order": "desc", "per_page": 15}
         )
         code, data, _, _ = fetch_json(url, gh_headers, cache=cache)
         if code in (200, 304) and isinstance(data, dict):
             found = []
             for item in data.get("items") or []:
                 full = item.get("full_name", "")
-                if not full or full.lower() in known_lower:
+                if not full or full.lower() in seen_disc:
                     continue
+                desc_raw = item.get("description") or ""
+                if not RE_DISCOVER_RELEVANT.search(f"{full} {desc_raw}"):
+                    continue
+                seen_disc.add(full.lower())
                 stars = item.get("stargazers_count", 0)
                 pdt = parse_iso(item.get("pushed_at"))
-                desc = clean(item.get("description") or "", 130)
+                desc = clean(desc_raw, 135)
                 found.append(f"- **`{full}`** (⭐ {stars}, push {time_ago(pdt, now)}): {desc}")
             if found:
                 out.append(f"### Discovery · {label}\n" + "\n".join(found))
-    out.extend(check_mac_forks(since_dt, now, gh_headers, cache, known_lower))
-    out.extend(discover_gtahub_catalog(now, known_lower))
+        elif code not in (200, 304):
+            out.append(f"### Discovery · {label}\n- ⚠️ GitHub Search HTTP {code}")
+    out.extend(check_mac_forks(since_dt, now, gh_headers, cache, seen_disc))
+    out.extend(discover_gtahub_catalog(now, seen_disc))
     return out if out else ["_Sin repos nuevos relevantes fuera de la lista actual._"]
 
 
@@ -1298,6 +1334,30 @@ def main():
         mac_ps5_blocks.append((slug, lines_repo))
         mac_section.extend(lines_repo)
         mac_section.append("")
+
+    for b_slug, b_name in EXTRA_MAC_BRANCH_WATCH:
+        print(f"Consultando rama {b_slug}@{b_name}...", file=sys.stderr)
+        c_url = f"https://api.github.com/repos/{b_slug}/commits?sha={urllib.parse.quote(b_name)}&per_page=8"
+        c_code, commits, rh, hit = fetch_json(c_url, gh_headers, cache=cache)
+        gh_stats["rem"] = get_header(rh, "X-RateLimit-Remaining") or gh_stats["rem"]
+        if hit:
+            gh_stats["hits"] += 1
+        if c_code in (200, 304) and isinstance(commits, list):
+            gh_stats["ok"] += 1
+            b_lines = [f"### `{b_slug}` (rama `{b_name}`)"]
+            recent_c = []
+            for c in commits:
+                co = c.get("commit") or {}
+                dt = parse_iso((co.get("committer") or {}).get("date") or (co.get("author") or {}).get("date"))
+                if dt and dt >= since_dt:
+                    sha = (c.get("sha") or "")[:7]
+                    msg = clean((co.get("message") or "").splitlines()[0], 135)
+                    recent_c.append(f"- `{sha}` ({time_ago(dt, now)}) **{msg}**")
+            b_lines.extend(recent_c if recent_c else ["_Sin commits nuevos en esta rama en la ventana._"])
+            fetched_text_blocks.append((f"{b_slug}@{b_name}", b_lines))
+            mac_ps5_blocks.append((f"{b_slug}@{b_name}", b_lines))
+            mac_section.extend(b_lines)
+            mac_section.append("")
 
     ps5_section = ["## PS5 Watch & Tools"]
     for slug in ps5_repos:

@@ -110,6 +110,61 @@
     ]
   },
   {
+    "id": "deya012-macos-metal",
+    "name": "Deya012 Native Metal (16 GB)",
+    "initials": "DY",
+    "accent": "#d946ef",
+    "repo": "Deya012/gta6-macos-metal",
+    "url": "https://github.com/Deya012/gta6-macos-metal",
+    "mirror_url": "",
+    "track": "native",
+    "dump": "Xbox Series",
+    "upstream": "Public 16 GB continuation fork of Native-Victory-macOS",
+    "verification": "Self-reported",
+    "repo_status": "GitHub Live",
+    "is_private": false,
+    "reviewed_date": "2026-11-30",
+    "stats_line": "21da6d5 (v0.1.0) · 16 GB Apple M4 · 2–3 FPS playable prison yard · 30m runs (~12.3 GB RAM, 0 OOM)",
+    "scoring": {
+      "playable": true,
+      "story": 0.0,
+      "rendering": 0.2,
+      "fps_avg": 2.5,
+      "stability": 0.15
+    },
+    "score": 54.8,
+    "milestone": "Playable (2–3 FPS on 16 GB M4 · 30m no-OOM · Native Metal)",
+    "summary": "Public Native Metal continuation fork of Native-Victory-macOS (21da6d5, v0.1.0; zero Wine, zero CrossOver, zero D3DMetal) tuned specifically for 16 GB Apple Silicon Macs. On a 16 GB Apple M4 (720p), author reports a playable prologue prison yard with player control, audio, keyboard, and controllers at 2–3 native FPS over 30-minute runs with zero out-of-memory errors (holding total memory at ~12.3 GB), plus an experimental pure ARM64 recompiled path (no Rosetta 2) holding a 7-minute world run.",
+    "submetrics": {
+      "progress": {
+        "label": "Playable prison yard (16 GB M4)",
+        "pct": 92
+      },
+      "rendering": {
+        "label": "Lit yard · spikes & missing walls",
+        "pct": 20
+      },
+      "performance": {
+        "label": "2–3 FPS at 720p (16 GB M4)",
+        "pct": 8
+      },
+      "stability": {
+        "label": "30-min runs at ~12.3 GB (0 OOM)",
+        "pct": 15
+      }
+    },
+    "works": [
+      "Zero Wine or D3DMetal: native Rust macOS host translating GPU work straight to Metal and holding total memory at ~12.3 GB on a 16 GB M4 over 30-minute runs with zero OOM errors",
+      "Playable prologue prison yard on 16 GB M4 at 2–3 native FPS (720p) with working player controls, ~30 FPS menus, audio, keyboard, and gamepads",
+      "Experimental pure ARM64 recompiled binary (no Rosetta 2) reaches the 3D world and held a 7-minute run; ships macOS launcher app (21da6d5)"
+    ],
+    "blocking": [
+      "Single-Mac self-reported result (16 GB M4) pending independent multi-Mac verification",
+      "About 240 shaders remain refused during a 30-minute prologue run, causing polygon spikes, dark characters, and missing buildings/walls",
+      "Crashes in roughly 1 of 3 runs (at 25–30 minutes) when the prologue streams its next cutscene"
+    ]
+  },
+  {
     "id": "via-mandy-macos",
     "name": "VIa (Mandy-MacOS)",
     "initials": "VA",
@@ -224,7 +279,68 @@
         "type": "Private / Unlisted",
         "milestone": "Playable",
         "score": 55.5
+      },
+      {
+        "name": "Deya012 Native Metal (16 GB)",
+        "type": "Public fork",
+        "milestone": "Playable",
+        "score": 54.8
+      },
+      {
+        "name": "shitisix Native-Victory (AOT ARM64)",
+        "type": "Public fork",
+        "milestone": "In the world",
+        "score": 45.0
       }
+    ]
+  },
+  {
+    "id": "shitisix-native-victory",
+    "name": "shitisix Native-Victory (ARM64)",
+    "initials": "SH",
+    "accent": "#a855f7",
+    "repo": "shitisix/native-victory-macos",
+    "url": "https://github.com/shitisix/native-victory-macos",
+    "mirror_url": "",
+    "track": "native",
+    "dump": "Xbox Series",
+    "upstream": "AOT ARM64 + Native Metal fork of Native-Victory-macOS",
+    "verification": "Self-reported",
+    "repo_status": "GitHub Live",
+    "is_private": false,
+    "reviewed_date": "2026-11-30",
+    "stats_line": "★ 3 · 8d77ef7 · AOT x86-64->ARM64 default (Rosetta fallback) · 2.6–3.8 FPS in world",
+    "scoring": {
+      "playable": false
+    },
+    "score": 45.0,
+    "milestone": "In the world (2.6–3.8 FPS · AOT ARM64 + Native Metal)",
+    "summary": "Public Native Metal working tree built on Native-Victory-macOS (8d77ef7; zero Wine, zero CrossOver, zero GPTK) where the title's x86-64 code is recompiled ahead of time (AOT) to ARM64 by default (using Rosetta 2 only as a fallback). Adds a GFX10 interpreter and shader judge, frame profiler, capture/replay tooling, and sync fixes. Boots story mode into the 3D world at 2.6–3.8 native FPS, though the author explicitly labels it not playable yet due to unlifted functions and visual defects.",
+    "submetrics": {
+      "progress": {
+        "label": "AOT ARM64 boots into 3D world",
+        "pct": 90
+      },
+      "rendering": {
+        "label": "3D world · face/hair & LDS issues",
+        "pct": 48
+      },
+      "performance": {
+        "label": "2.6–3.8 FPS in world (AOT ARM64)",
+        "pct": 12
+      },
+      "stability": {
+        "label": "Traps on unlifted ARM64 functions",
+        "pct": 25
+      }
+    },
+    "works": [
+      "Ahead-of-time (AOT) x86-64 to ARM64 recompilation runs in-process by default without Wine, CrossOver, or D3DMetal (Rosetta 2 kept only as fallback)",
+      "Loads story mode and runs in the 3D world at 2.6–3.8 native FPS with a custom GFX10 shader judge, frame profiler, and safe issue-log reporter (scripts/report.sh)"
+    ],
+    "blocking": [
+      "Explicitly marked not playable yet: several title functions are not lifted to ARM64 yet and halt the run with a trap when reached",
+      "Shaders still detour through GFX10 -> DXIL -> Apple Metal Shader Converter (LDS value-returning atomics refused unless VICTORY_LDS_ORDER_RELAX=1), and Series S FSR 4 is not yet replaced by MetalFX"
     ]
   },
   {
@@ -582,12 +698,18 @@
       },
       {
         "name": "Solarthis M5 fork",
-        "type": "Private / Unlisted",
+        "type": "Public fork",
         "milestone": "In the world",
-        "score": 40.0
+        "score": 45.0
       },
       {
         "name": "MetalVI (Aoody743 · Direct Metal)",
+        "type": "Public fork",
+        "milestone": "In the world",
+        "score": 45.0
+      },
+      {
+        "name": "3r1 Graphics macOS (V5)",
         "type": "Public fork",
         "milestone": "In the world",
         "score": 45.0
@@ -793,6 +915,106 @@
     ]
   },
   {
+    "id": "solarthis-fork",
+    "name": "Solarthis M5 Fork",
+    "initials": "SO",
+    "accent": "#a855f7",
+    "repo": "Solarthis/victory-macos-m5",
+    "url": "https://github.com/Solarthis/victory-macos-m5",
+    "mirror_url": "",
+    "track": "fast_track",
+    "dump": "Xbox Series",
+    "upstream": "Fork of VIctory-macOS (bf99e72 · M5 study)",
+    "verification": "Self-reported",
+    "repo_status": "GitHub Live",
+    "is_private": false,
+    "reviewed_date": "2026-11-30",
+    "stats_line": "Public repo (1dd70d3) · MacBook Pro M5 24 GB (Series S 720p) · 4–5 FPS heavy scenes (185–259 ms)",
+    "scoring": {
+      "playable": false
+    },
+    "score": 45.0,
+    "milestone": "In the world (4–5 FPS heavy scenes · M5 24 GB study)",
+    "summary": "Now public on GitHub (Solarthis/victory-macos-m5, 1dd70d3): Apple Silicon M5 performance study and VIctory-macOS fork tested on a 24 GB MacBook Pro M5 (Mac17,2, 10c CPU/10c GPU, macOS 26.6, CrossOver Wine + D3DMetal 4.0b3, Series S 720p). Renders the 3D world accurately across long runs at 4–5 native FPS in heavy scenes (4,000+ draws: 185–190 ms story start with VICTORY_PUMP_ON_RETIRE, 259 ms free roam, 281 ms intro). Active work paused by author after publishing full frame-budget breakdown (~94 ms CPU prep/frame) for downstream developers.",
+    "submetrics": {
+      "progress": {
+        "label": "Story, intro & free roam saves (M5)",
+        "pct": 90
+      },
+      "rendering": {
+        "label": "Correct 3D world picture (720p)",
+        "pct": 55
+      },
+      "performance": {
+        "label": "4–5 FPS heavy scenes (185–259 ms)",
+        "pct": 16
+      },
+      "stability": {
+        "label": "Clean exits across long M5 runs",
+        "pct": 35
+      }
+    },
+    "works": [
+      "Publicly released code, unmerged patches, and M5 frame-budget breakdown (Solarthis/victory-macos-m5, 1dd70d3)",
+      "Renders the 3D world cleanly on a 24 GB MacBook Pro M5 (Series S 720p) at 4–5 native FPS across 4,000+ draw heavy scenes (185–190 ms story save with VICTORY_PUMP_ON_RETIRE, 259 ms free roam)",
+      "Isolated per-frame bottleneck: ~94 ms CPU page-protection/copy preparation across ~9 sequential GPU submissions (4,500 draws + 4,000 compute dispatches)"
+    ],
+    "blocking": [
+      "Author paused active development after publishing findings; categorizes 4–5 FPS as not playable yet (target was 30 FPS)",
+      "Sequential submission waits and ~94 ms/frame CPU page-copy preparation under Wine + D3DMetal still cap frame rate"
+    ]
+  },
+  {
+    "id": "3r1-graphics-macos",
+    "name": "3r1 Graphics macOS (V5)",
+    "initials": "3R",
+    "accent": "#f97316",
+    "repo": "fabriziodee/3r1-Graphics-macOS",
+    "url": "https://github.com/fabriziodee/3r1-Graphics-macOS",
+    "mirror_url": "",
+    "track": "fast_track",
+    "dump": "Xbox Series",
+    "upstream": "VIctory + Graphics V5 patches (CrossOver + D3DMetal)",
+    "verification": "Self-reported",
+    "repo_status": "GitHub Live",
+    "is_private": false,
+    "reviewed_date": "2026-11-30",
+    "stats_line": "★ 3 · c38eb32 · M1 Max 32 GB (Series S 1080p@50%) · 7.2 FPS median over 29m 44s boat telemetry",
+    "scoring": {
+      "playable": false
+    },
+    "score": 45.0,
+    "milestone": "In the world (boat scene 7.2 FPS median · M1 Max 32 GB)",
+    "summary": "Public Apple Silicon compatibility and performance fork (c38eb32, formerly Leonida-macOS) combining a pinned VIctory base with two Graphics V5 patches and automated Setup.command / Play.command scripts under CrossOver 26.3 and D3DMetal. On a 32 GB M1 Max (Series S, 1080p output at 50% render scale), a 29 min 44 s world telemetry span in the boat scene recorded a 7.2 native FPS median (8.0 FPS 5-min median, 9.8 FPS peak) with visible water waves and reflections. Scored at 45.0% because the author notes the draw-threshold telemetry samples do not verify continuous player input yet.",
+    "submetrics": {
+      "progress": {
+        "label": "Boat scene water & reflections",
+        "pct": 90
+      },
+      "rendering": {
+        "label": "Waves & reflections visible (V5)",
+        "pct": 52
+      },
+      "performance": {
+        "label": "7.2 FPS median (29m) · 9.8 peak",
+        "pct": 24
+      },
+      "stability": {
+        "label": "29m 44s span (dips to 1.7 FPS)",
+        "pct": 35
+      }
+    },
+    "works": [
+      "Reached the boat scene with restored water waves and reflections on a 32 GB M1 Max (Series S, 1080p at 50% render scale)",
+      "Logged a 7.2 native FPS median across a 29 min 44 s draw-filtered world telemetry span (8.0 FPS 5-min median, 9.8 FPS peak; 6.7 FPS median on 55% texture budget)",
+      "Ships one-step macOS Setup.command and Play.command launchers with optional FastWine support"
+    ],
+    "blocking": [
+      "Author explicitly notes that draw-threshold telemetry samples do not prove continuous player input or session-wide stability yet (held below 50% Playable gate)",
+      "Temporary frame-rate drops to 1.7 FPS observed and independent multi-Mac reproduction is still pending"
+    ]
+  },
+  {
     "id": "macbox",
     "name": "MacBox",
     "initials": "MB",
@@ -840,55 +1062,6 @@
     "blocking": [
       "Severe visual defects in 3D scenes: corrupted heads/hair, missing guard head geometry, floating mesh fragments, and visible stutter",
       "No native FPS benchmark or verified interactive player controls yet; advertised 75% progress is an unverified maintainer estimate"
-    ]
-  },
-  {
-    "id": "solarthis-fork",
-    "name": "Solarthis M5 Fork",
-    "initials": "SO",
-    "accent": "#a855f7",
-    "repo": "Private / Unlisted · cited in VIctory-macOS #496",
-    "url": "https://github.com/pragyaangaur/VIctory-macOS/issues/496",
-    "mirror_url": "",
-    "track": "fast_track",
-    "dump": "Xbox Series",
-    "upstream": "Fork of VIctory-macOS (bf99e728)",
-    "verification": "Self-reported",
-    "repo_status": "Private / Unlisted",
-    "is_private": true,
-    "reviewed_date": "2026-11-27",
-    "stats_line": "Private / Unlisted · Apple M5 Series S · tracked via #496",
-    "scoring": {
-      "playable": false
-    },
-    "score": 40.0,
-    "milestone": "In the world (Apple M5)",
-    "summary": "Private/local fork of VIctory-macOS tested on base Apple M5 (Series S profile, CrossOver 26.3 + D3DMetal 4.0b3), documenting stand-in lighting, 20 verified gated wave64 lockstep shaders and memory pool-exhaustion diagnostics (#496).",
-    "submetrics": {
-      "story": {
-        "label": "World entry",
-        "pct": 0
-      },
-      "rendering": {
-        "label": "Stand-in lit world",
-        "pct": 22
-      },
-      "performance": {
-        "label": "Base M5 Series S",
-        "pct": 8
-      },
-      "stability": {
-        "label": "Pool exhaustion analysis",
-        "pct": 12
-      }
-    },
-    "works": [
-      "Renders the 3D world on base Apple M5 (Series S profile) with stand-in lighting (#496)",
-      "Verified 20 gated wave64 lockstep compute shaders and published memory refresh/pool diagnostics"
-    ],
-    "blocking": [
-      "Private local fork — no public repo URL",
-      "No player-controlled gameplay FPS benchmark published yet"
     ]
   },
   {

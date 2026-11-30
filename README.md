@@ -3,8 +3,8 @@
 > **Every serious attempt to run, translate or recompile the leaked Xbox Series and PS5 builds on Apple Silicon, separating Native Metal / ARM64 from Fast-Track Wine.**
 
 - **Live dashboard:** https://metalwatch-vi.github.io/
-- **Last updated (UTC):** `2026-11-30T00:25:00Z`
-- **Audit log:** `ops/runs/2026-11-29_2310.md`
+- **Last updated (UTC):** `2026-11-30T01:10:00Z`
+- **Audit log:** `ops/runs/2026-11-30_0110.md`
 - **Policy:** Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.
 
 ## Native Metal Race (Zero Wine · Direct to Metal / ARM64)
@@ -13,8 +13,10 @@
 | :--- | :---: | :--- | :---: | :--- | :--- |
 | **Maré (arnaldocarpi)** | Xbox Series | Independent · Rosetta 2 host + GFX10-to-Metal (No Wine) | **55.8%** | Playable (~6.5 FPS · 1 Mac self-reported · Native Metal) | [Private / Unlisted · author arnaldocarpi (Issue #1)](https://www.reddit.com/r/macgaming/comments/1y7xwap/) |
 | **Leonida Native (LakshanSivakumar)** | Xbox Series | Private successor to Native-Victory-macOS (Rosetta 2 + Metal) | **55.5%** | Playable (~4 FPS prologue + saves · 1 Mac self-reported · Native Metal) | [Private / Unlisted · LakshanSivakumar/leonida-native-macos (Issue #3)](https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/3) |
+| **Deya012 Native Metal (16 GB)** | Xbox Series | Public 16 GB continuation fork of Native-Victory-macOS | **54.8%** | Playable (2–3 FPS on 16 GB M4 · 30m no-OOM · Native Metal) | [Deya012/gta6-macos-metal](https://github.com/Deya012/gta6-macos-metal) |
 | **VIa (Mandy-MacOS)** | Xbox Series | Official macOS host of ProjectLeonida/mandy | **54.3%** | Playable (~2 FPS · 1 Mac self-reported · Native Metal) | [ProjectLeonida/Mandy-MacOS](https://github.com/ProjectLeonida/Mandy-MacOS) |
 | **Native-Victory-macOS** | Xbox Series | Fork of Marvisak/VIctory | **45.0%** | In the world (lit world · dev moving private) | [LakshanSivakumar/Native-Victory-macOS](https://github.com/LakshanSivakumar/Native-Victory-macOS) |
+| **shitisix Native-Victory (ARM64)** | Xbox Series | AOT ARM64 + Native Metal fork of Native-Victory-macOS | **45.0%** | In the world (2.6–3.8 FPS · AOT ARM64 + Native Metal) | [shitisix/native-victory-macos](https://github.com/shitisix/native-victory-macos) |
 | **ScarlettMac Native** | Xbox Series | Native Metal fork of ScarlettMac (Rust + Rosetta · No Wine) | **42.5%** | In the world (21m native Metal opening · 4–5 FPS on 36 GB) | [AeroUp/scarlettmac-native](https://github.com/AeroUp/scarlettmac-native) |
 | **BareMetal (prex-xo)** | Xbox Series | Private Native Metal (Rosetta 2 + exp. ARM64 · No Wine) | **35.0%** | World load (black screen · 4–6 FPS · 1 Mac private) | [Private / Unlisted · commit 4970b597 (Issue #2)](https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/2) |
 | **XSXEmu** | Xbox Series | Independent (Rust) | **10.0%** | Exe runs | [daeken/XSXEmu](https://github.com/daeken/XSXEmu) |
@@ -30,8 +32,9 @@
 | **ScarlettMac** | Xbox Series | Based on xcl-dev/xcl & VIctory | **56.7%** | Playable (Prologue controls + BVH · ~3–4 FPS) | [paveledits/ScarlettMac](https://github.com/paveledits/ScarlettMac) |
 | **64bitMango VIctory-macOS** | Xbox Series | Fork of VIctory-macOS | **54.8%** | Playable (4–6 FPS M5 Pro) | [64bitmango/VIctory-macOS](https://github.com/64bitmango/VIctory-macOS) |
 | **MetalVI** | Xbox Series | VIctory fork + custom victorymetal unixlib (No D3DMetal) | **45.0%** | In the world (lit 3D · ~0.8 FPS · Hybrid Direct Metal, No D3DMetal) | [Aoody743/MetalVI](https://github.com/Aoody743/MetalVI) |
+| **Solarthis M5 Fork** | Xbox Series | Fork of VIctory-macOS (bf99e72 · M5 study) | **45.0%** | In the world (4–5 FPS heavy scenes · M5 24 GB study) | [Solarthis/victory-macos-m5](https://github.com/Solarthis/victory-macos-m5) |
+| **3r1 Graphics macOS (V5)** | Xbox Series | VIctory + Graphics V5 patches (CrossOver + D3DMetal) | **45.0%** | In the world (boat scene 7.2 FPS median · M1 Max 32 GB) | [fabriziodee/3r1-Graphics-macOS](https://github.com/fabriziodee/3r1-Graphics-macOS) |
 | **MacBox** | Xbox Series | Pinned Halfwave engine (was XCL) | **40.0%** | In the world (corridor · M5 Max 64 GB) | [aykhanium/MacBox](https://github.com/aykhanium/MacBox) |
-| **Solarthis M5 Fork** | Xbox Series | Fork of VIctory-macOS (bf99e728) | **40.0%** | In the world (Apple M5) | [Private / Unlisted · cited in VIctory-macOS #496](https://github.com/pragyaangaur/VIctory-macOS/issues/496) |
 | **xcl-mac** | Xbox Series | Based on xcl-dev/xcl | **27.0%** | Menus / Loading | [utkarshxdev/xcl-mac](https://github.com/utkarshxdev/xcl-mac) |
 
 ## PC Ceiling Reference (PortWatch Live)

@@ -1,5 +1,12 @@
 [
   {
+    "date": "30 Nov 01:10",
+    "timestamp": "2026-11-30T01:10:00Z",
+    "tag": "Native Metal",
+    "title": "Deya012 Native Metal hits 54.8% (16 GB M4 playable prologue), shitisix AOT ARM64 & 3r1 Graphics V5 join at 45.0%, Solarthis goes public at 45.0%",
+    "text": "Deep GitHub discovery after fixing the >5-OR search limit surfaced four public Apple Silicon repositories: (1) Deya012/gta6-macos-metal enters the Native Metal Race at 54.8% (Self-reported): a public continuation fork of Native-Victory-macOS running the prologue prison yard with player control at 2–3 native FPS (720p) on a 16 GB Apple M4 over 30-minute runs with zero OOM (~12.3 GB RAM), plus an experimental pure ARM64 path holding a 7-min world run. (2) shitisix/native-victory-macos joins Native Metal at 45.0% (★ 3), recompiling x86-64 to ARM64 ahead-of-time (AOT) by default and running in the 3D world at 2.6–3.8 native FPS. (3) Solarthis/victory-macos-m5 is now a public GitHub repo and rises from 40.0% to 45.0%, documenting 4–5 native FPS heavy-frame medians (185–259 ms) across story, intro, and free roam saves on a 24 GB MacBook Pro M5. (4) fabriziodee/3r1-Graphics-macOS (Graphics V5) joins Fast Track at 45.0% (★ 3), logging a 7.2 native FPS median over a 29m 44s boat scene telemetry span on M1 Max 32 GB."
+  },
+  {
     "date": "30 Nov 00:25",
     "timestamp": "2026-11-30T00:25:00Z",
     "tag": "Native Metal",

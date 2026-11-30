@@ -18,7 +18,16 @@
     "leonida-native-macos",
     "BareMetal",
     "sudomota",
-    "Leonardo"
+    "Leonardo",
+    "Deya012",
+    "shitisix",
+    "jussisma",
+    "VIctory-Metal",
+    "3r1-Graphics",
+    "AnastasisKon",
+    "froziiik",
+    "ottco",
+    "cherrypicker"
   ],
   "apple_silicon_tech_leads": [
     "libmetalirconverter",
@@ -26,7 +35,12 @@
     "MetalFX",
     "MoltenVK",
     "GPTK 4",
-    "vilauncher"
+    "vilauncher",
+    "winemetal",
+    "victorymetal",
+    "mach_vm_remap",
+    "ViceHex",
+    "Veyra"
   ],
   "ps5_private": [
     "Shadowdog",

@@ -3673,5 +3673,305 @@
     "fr": "5,7–7,7 FPS",
     "de": "5,7–7,7 FPS",
     "pt": "5,7–7,7 FPS"
+  },
+  "61060f2fc47c": {
+    "es": "Jugable (2–3 FPS en M4 16 GB · 30 min sin OOM · Native Metal)",
+    "fr": "Jouable (2–3 FPS sur M4 16 Go · 30 min sans OOM · Native Metal)",
+    "de": "Spielbar (2–3 FPS auf M4 16 GB · 30 Min. ohne OOM · Native Metal)",
+    "pt": "Jogável (2–3 FPS em M4 16 GB · 30 min sem OOM · Native Metal)"
+  },
+  "3a01071ca402": {
+    "es": "Fork público de continuación Native Metal de Native-Victory-macOS (21da6d5, v0.1.0; cero Wine, cero CrossOver, cero D3DMetal) optimizado específicamente para Mac Apple Silicon de 16 GB. En un Apple M4 de 16 GB (720p), el autor reporta un patio de prisión del prólogo jugable con control del jugador, audio, teclado y mandos a 2–3 FPS nativos durante sesiones de 30 minutos con cero errores de falta de memoria (manteniendo la memoria total en ~12,3 GB), además de una ruta experimental recompilada ARM64 pura (sin Rosetta 2) que mantiene una ejecución en el mundo de 7 minutos.",
+    "fr": "Fork public de continuation Native Metal de Native-Victory-macOS (21da6d5, v0.1.0 ; zéro Wine, zéro CrossOver, zéro D3DMetal) optimisé spécifiquement pour les Mac Apple Silicon 16 Go. Sur un Apple M4 16 Go (720p), l'auteur rapporte une cour de prison du prologue jouable avec contrôle du joueur, audio, clavier et manettes à 2–3 FPS natifs sur des sessions de 30 minutes sans aucune erreur de mémoire insuffisante (maintenant la mémoire totale à ~12,3 Go), plus un chemin expérimental recompilé ARM64 pur (sans Rosetta 2) tenant 7 minutes dans le monde.",
+    "de": "Öffentlicher Native-Metal-Fortsetzungs-Fork von Native-Victory-macOS (21da6d5, v0.1.0; ohne Wine, ohne CrossOver, ohne D3DMetal), speziell abgestimmt auf 16-GB-Apple-Silicon-Macs. Auf einem 16-GB-Apple-M4 (720p) meldet der Autor einen spielbaren Prolog-Gefängnishof mit Spielersteuerung, Audio, Tastatur und Controllern bei 2–3 nativen FPS über 30-Minuten-Läufe ohne Out-of-Memory-Fehler (Gesamtspeicher bei ~12,3 GB), plus einen experimentellen reinen ARM64-Rekompilierten Pfad (ohne Rosetta 2) mit einem 7-Minuten-Weltlauf.",
+    "pt": "Fork público de continuação Native Metal do Native-Victory-macOS (21da6d5, v0.1.0; zero Wine, zero CrossOver, zero D3DMetal) ajustado especificamente para Macs Apple Silicon de 16 GB. Em um Apple M4 de 16 GB (720p), o autor relata um pátio de prisão do prólogo jogável com controle do jogador, áudio, teclado e controles a 2–3 FPS nativos em execuções de 30 minutos com zero erros de falta de memória (mantendo a memória total em ~12,3 GB), além de um caminho experimental recompilado ARM64 puro (sem Rosetta 2) sustentando 7 minutos no mundo."
+  },
+  "fb1682ff2dff": {
+    "es": "Cero Wine o D3DMetal: host nativo macOS en Rust que traduce el trabajo GPU directamente a Metal y mantiene la memoria total en ~12,3 GB en un M4 de 16 GB durante sesiones de 30 minutos con cero errores OOM",
+    "fr": "Zéro Wine ou D3DMetal : hôte natif macOS en Rust traduisant le travail GPU directement vers Metal et maintenant la mémoire totale à ~12,3 Go sur un M4 16 Go pendant 30 minutes sans erreur OOM",
+    "de": "Kein Wine oder D3DMetal: nativer Rust-macOS-Host, der GPU-Arbeit direkt in Metal übersetzt und den Gesamtspeicher auf einem 16-GB-M4 über 30-Minuten-Läufe ohne OOM-Fehler bei ~12,3 GB hält",
+    "pt": "Zero Wine ou D3DMetal: host nativo macOS em Rust traduzindo trabalho de GPU diretamente para Metal e mantendo a memória total em ~12,3 GB em um M4 de 16 GB durante execuções de 30 minutos com zero erros OOM"
+  },
+  "0bd6b9e87b79": {
+    "es": "Patio de prisión del prólogo jugable en M4 de 16 GB a 2–3 FPS nativos (720p) con controles de jugador funcionales, menús a ~30 FPS, audio, teclado y mandos",
+    "fr": "Cour de prison du prologue jouable sur M4 16 Go à 2–3 FPS natifs (720p) avec contrôles du joueur fonctionnels, menus à ~30 FPS, audio, clavier et manettes",
+    "de": "Spielbarer Prolog-Gefängnishof auf 16-GB-M4 mit 2–3 nativen FPS (720p) samt funktionierender Spielersteuerung, ~30-FPS-Menüs, Audio, Tastatur und Gamepads",
+    "pt": "Pátio de prisão do prólogo jogável em M4 de 16 GB a 2–3 FPS nativos (720p) com controles do jogador funcionando, menus a ~30 FPS, áudio, teclado e gamepads"
+  },
+  "c0f09fdb532f": {
+    "es": "Binario experimental recompilado a ARM64 puro (sin Rosetta 2) alcanza el mundo 3D y mantuvo una ejecución de 7 minutos; incluye app lanzadora para macOS (21da6d5)",
+    "fr": "Un binaire expérimental recompilé en ARM64 pur (sans Rosetta 2) atteint le monde 3D et a tenu 7 minutes ; inclut une application de lancement macOS (21da6d5)",
+    "de": "Experimentelle reine ARM64-rekompilierte Binary (ohne Rosetta 2) erreicht die 3D-Welt und hielt einen 7-Minuten-Lauf; enthält macOS-Launcher-App (21da6d5)",
+    "pt": "Binário experimental recompilado para ARM64 puro (sem Rosetta 2) alcança o mundo 3D e sustentou uma execução de 7 minutos; inclui app launcher para macOS (21da6d5)"
+  },
+  "4bded44b8a4c": {
+    "es": "Resultado autorreportado en un solo Mac (M4 de 16 GB) pendiente de verificación independiente en múltiples Mac",
+    "fr": "Résultat auto-déclaré sur un seul Mac (M4 16 Go) en attente de vérification indépendante sur plusieurs Mac",
+    "de": "Selbstgemeldetes Einzel-Mac-Ergebnis (16 GB M4), unabhängige Multi-Mac-Verifizierung steht noch aus",
+    "pt": "Resultado autorrelatado em um único Mac (M4 de 16 GB) aguardando verificação independente em múltiplos Macs"
+  },
+  "7250f6f3ecb3": {
+    "es": "Unos 240 shaders siguen siendo rechazados durante una ejecución del prólogo de 30 minutos, causando picos poligonales, personajes oscuros y edificios/muros faltantes",
+    "fr": "Environ 240 shaders restent refusés pendant une session de prologue de 30 minutes, provoquant des pics polygonaux, des personnages sombres et des bâtiments/murs manquants",
+    "de": "Etwa 240 Shader werden während eines 30-minütigen Prolog-Laufs weiterhin abgelehnt, was Polygonspitzen, dunkle Charaktere und fehlende Gebäude/Wände verursacht",
+    "pt": "Cerca de 240 shaders permanecem recusados durante uma execução do prólogo de 30 minutos, causando picos poligonais, personagens escuros e prédios/paredes ausentes"
+  },
+  "78b3e8654d12": {
+    "es": "Falla en aproximadamente 1 de cada 3 ejecuciones (a los 25–30 minutos) cuando el prólogo carga en streaming su siguiente cinemática",
+    "fr": "Plante dans environ 1 session sur 3 (à 25–30 minutes) lorsque le prologue charge en streaming sa cinématique suivante",
+    "de": "Stürzt in etwa 1 von 3 Läufen ab (nach 25–30 Minuten), wenn der Prolog seine nächste Zwischensequenz streamt",
+    "pt": "Trava em aproximadamente 1 de cada 3 execuções (aos 25–30 minutos) quando o prólogo faz streaming da próxima cena"
+  },
+  "6ebf58a23786": {
+    "es": "Patio de prisión jugable (M4 16 GB)",
+    "fr": "Cour de prison jouable (M4 16 Go)",
+    "de": "Spielbarer Gefängnishof (16 GB M4)",
+    "pt": "Pátio de prisão jogável (M4 16 GB)"
+  },
+  "0b7fd67a2d9d": {
+    "es": "Patio iluminado · picos y muros faltantes",
+    "fr": "Cour éclairée · pics et murs manquants",
+    "de": "Beleuchteter Hof · Spitzen & fehlende Wände",
+    "pt": "Pátio iluminado · picos e paredes ausentes"
+  },
+  "b792b3017614": {
+    "es": "2–3 FPS a 720p (M4 16 GB)",
+    "fr": "2–3 FPS à 720p (M4 16 Go)",
+    "de": "2–3 FPS bei 720p (16 GB M4)",
+    "pt": "2–3 FPS a 720p (M4 16 GB)"
+  },
+  "81e06745f051": {
+    "es": "Sesiones de 30 min a ~12,3 GB (0 OOM)",
+    "fr": "Sessions de 30 min à ~12,3 Go (0 OOM)",
+    "de": "30-Min.-Läufe bei ~12,3 GB (0 OOM)",
+    "pt": "Execuções de 30 min a ~12,3 GB (0 OOM)"
+  },
+  "f59c9ad33efe": {
+    "es": "En el mundo (2,6–3,8 FPS · AOT ARM64 + Native Metal)",
+    "fr": "Dans le monde (2,6–3,8 FPS · AOT ARM64 + Native Metal)",
+    "de": "In der Welt (2,6–3,8 FPS · AOT ARM64 + Native Metal)",
+    "pt": "No mundo (2,6–3,8 FPS · AOT ARM64 + Native Metal)"
+  },
+  "7682819c80ad": {
+    "es": "Árbol de trabajo público Native Metal basado en Native-Victory-macOS (8d77ef7; cero Wine, cero CrossOver, cero GPTK) donde el código x86-64 del título se recompila anticipadamente (AOT) a ARM64 por defecto (usando Rosetta 2 solo como respaldo). Añade un intérprete GFX10 y juez de shaders, perfilador de fotogramas, herramientas de captura/reproducción y correcciones de sincronización. Arranca el modo historia en el mundo 3D a 2,6–3,8 FPS nativos, aunque el autor indica explícitamente que aún no es jugable debido a funciones sin elevar y defectos visuales.",
+    "fr": "Arborescence de travail publique Native Metal basée sur Native-Victory-macOS (8d77ef7 ; zéro Wine, zéro CrossOver, zéro GPTK) où le code x86-64 du titre est recompilé à l'avance (AOT) vers ARM64 par défaut (Rosetta 2 en repli uniquement). Ajoute un interpréteur GFX10 et un juge de shaders, un profileur d'images, des outils de capture/relecture et des correctifs de synchronisation. Lance le mode histoire dans le monde 3D à 2,6–3,8 FPS natifs, bien que l'auteur précise qu'il n'est pas encore jouable en raison de fonctions non portées et de défauts visuels.",
+    "de": "Öffentlicher Native-Metal-Arbeitsbaum auf Basis von Native-Victory-macOS (8d77ef7; ohne Wine, ohne CrossOver, ohne GPTK), bei dem der x86-64-Code des Titels standardmäßig vorab (AOT) nach ARM64 rekompiliert wird (Rosetta 2 nur als Fallback). Fügt einen GFX10-Interpreter und Shader-Judge, Frame-Profiler, Capture/Replay-Tools und Sync-Fixes hinzu. Startet den Story-Modus in die 3D-Welt mit 2,6–3,8 nativen FPS, wobei der Autor ihn wegen noch nicht gelifteter Funktionen und visueller Fehler ausdrücklich als noch nicht spielbar einstuft.",
+    "pt": "Árvore de trabalho pública Native Metal construída sobre o Native-Victory-macOS (8d77ef7; zero Wine, zero CrossOver, zero GPTK) onde o código x86-64 do título é recompilado antecipadamente (AOT) para ARM64 por padrão (usando Rosetta 2 apenas como fallback). Adiciona um interpretador GFX10 e juiz de shaders, profiler de quadros, ferramentas de captura/replay e correções de sincronização. Inicia o modo história no mundo 3D a 2,6–3,8 FPS nativos, embora o autor o marque explicitamente como ainda não jogável devido a funções não elevadas e defeitos visuais."
+  },
+  "a6283db5c40d": {
+    "es": "La recompilación anticipada (AOT) de x86-64 a ARM64 se ejecuta en proceso por defecto sin Wine, CrossOver ni D3DMetal (Rosetta 2 solo como respaldo)",
+    "fr": "La recompilation anticipée (AOT) x86-64 vers ARM64 s'exécute in-process par défaut sans Wine, CrossOver ni D3DMetal (Rosetta 2 en repli uniquement)",
+    "de": "Vorab-Rekompilation (AOT) von x86-64 nach ARM64 läuft standardmäßig In-Process ohne Wine, CrossOver oder D3DMetal (Rosetta 2 nur als Fallback)",
+    "pt": "Recompilação antecipada (AOT) de x86-64 para ARM64 roda em processo por padrão sem Wine, CrossOver ou D3DMetal (Rosetta 2 mantido apenas como fallback)"
+  },
+  "fee831b228cc": {
+    "es": "Carga el modo historia y se ejecuta en el mundo 3D a 2,6–3,8 FPS nativos con un juez de shaders GFX10 personalizado, perfilador de fotogramas y reporte seguro de logs (scripts/report.sh)",
+    "fr": "Charge le mode histoire et tourne dans le monde 3D à 2,6–3,8 FPS natifs avec un juge de shaders GFX10 personnalisé, un profileur d'images et un outil sûr de rapport de logs (scripts/report.sh)",
+    "de": "Lädt den Story-Modus und läuft in der 3D-Welt mit 2,6–3,8 nativen FPS samt eigenem GFX10-Shader-Judge, Frame-Profiler und sicherem Issue-Log-Reporter (scripts/report.sh)",
+    "pt": "Carrega o modo história e roda no mundo 3D a 2,6–3,8 FPS nativos com juiz de shaders GFX10 personalizado, profiler de quadros e relator seguro de logs (scripts/report.sh)"
+  },
+  "756c871f7969": {
+    "es": "Marcado explícitamente como no jugable aún: varias funciones del título aún no están elevadas a ARM64 y detienen la ejecución con un trap al alcanzarse",
+    "fr": "Explicitement marqué comme pas encore jouable : plusieurs fonctions du titre ne sont pas encore portées vers ARM64 et arrêtent l'exécution par un trap lorsqu'elles sont atteintes",
+    "de": "Ausdrücklich als noch nicht spielbar markiert: Mehrere Titelfunktionen sind noch nicht nach ARM64 geliftet und stoppen den Lauf bei Erreichen mit einem Trap",
+    "pt": "Explicitamente marcado como ainda não jogável: várias funções do título ainda não foram elevadas para ARM64 e interrompem a execução com um trap quando atingidas"
+  },
+  "f17a51f304fa": {
+    "es": "Los shaders siguen pasando por GFX10 -> DXIL -> Apple Metal Shader Converter (atómicas LDS con retorno de valor rechazadas salvo VICTORY_LDS_ORDER_RELAX=1), y FSR 4 de Series S aún no se reemplaza por MetalFX",
+    "fr": "Les shaders passent toujours par GFX10 -> DXIL -> Apple Metal Shader Converter (atomiques LDS à valeur de retour refusées sauf VICTORY_LDS_ORDER_RELAX=1), et FSR 4 de Series S n'est pas encore remplacé par MetalFX",
+    "de": "Shader laufen weiterhin über GFX10 -> DXIL -> Apple Metal Shader Converter (wertzurückgebende LDS-Atomics abgelehnt außer bei VICTORY_LDS_ORDER_RELAX=1), und Series-S-FSR-4 ist noch nicht durch MetalFX ersetzt",
+    "pt": "Shaders ainda desviam por GFX10 -> DXIL -> Apple Metal Shader Converter (atômicas LDS com retorno de valor recusadas salvo VICTORY_LDS_ORDER_RELAX=1), e FSR 4 do Series S ainda não foi substituído pelo MetalFX"
+  },
+  "5df686fa5ea6": {
+    "es": "AOT ARM64 arranca al mundo 3D",
+    "fr": "AOT ARM64 démarre dans le monde 3D",
+    "de": "AOT ARM64 startet in 3D-Welt",
+    "pt": "AOT ARM64 inicia no mundo 3D"
+  },
+  "4efeb3857a82": {
+    "es": "Mundo 3D · fallos en cara/pelo y LDS",
+    "fr": "Monde 3D · défauts visage/cheveux et LDS",
+    "de": "3D-Welt · Gesicht/Haar & LDS-Probleme",
+    "pt": "Mundo 3D · falhas de rosto/cabelo e LDS"
+  },
+  "5bb65e08de90": {
+    "es": "2,6–3,8 FPS en mundo (AOT ARM64)",
+    "fr": "2,6–3,8 FPS dans le monde (AOT ARM64)",
+    "de": "2,6–3,8 FPS in Welt (AOT ARM64)",
+    "pt": "2,6–3,8 FPS no mundo (AOT ARM64)"
+  },
+  "ae4d4a70900d": {
+    "es": "Traps en funciones ARM64 sin elevar",
+    "fr": "Traps sur fonctions ARM64 non portées",
+    "de": "Traps bei ungelifteten ARM64-Funktionen",
+    "pt": "Traps em funções ARM64 não elevadas"
+  },
+  "c44ec73cdbc1": {
+    "es": "En el mundo (4–5 FPS escenas pesadas · estudio M5 24 GB)",
+    "fr": "Dans le monde (4–5 FPS scènes lourdes · étude M5 24 Go)",
+    "de": "In der Welt (4–5 FPS schwere Szenen · M5 24 GB Studie)",
+    "pt": "No mundo (4–5 FPS cenas pesadas · estudo M5 24 GB)"
+  },
+  "efd88361bf54": {
+    "es": "Ahora público en GitHub (Solarthis/victory-macos-m5, 1dd70d3): estudio de rendimiento Apple Silicon M5 y fork de VIctory-macOS probado en un MacBook Pro M5 de 24 GB (Mac17,2, CPU 10c/GPU 10c, macOS 26.6, CrossOver Wine + D3DMetal 4.0b3, Series S 720p). Renderiza el mundo 3D con precisión en sesiones largas a 4–5 FPS nativos en escenas pesadas (más de 4.000 draws: 185–190 ms al inicio de historia con VICTORY_PUMP_ON_RETIRE, 259 ms en modo libre, 281 ms en intro). Trabajo activo pausado por el autor tras publicar el desglose completo del presupuesto de fotograma (~94 ms de preparación CPU/fotograma) para desarrolladores posteriores.",
+    "fr": "Désormais public sur GitHub (Solarthis/victory-macos-m5, 1dd70d3) : étude de performance Apple Silicon M5 et fork de VIctory-macOS testé sur un MacBook Pro M5 24 Go (Mac17,2, CPU 10c/GPU 10c, macOS 26.6, CrossOver Wine + D3DMetal 4.0b3, Series S 720p). Restitue fidèlement le monde 3D sur de longues sessions à 4–5 FPS natifs dans les scènes lourdes (plus de 4 000 draws : 185–190 ms au début de l'histoire avec VICTORY_PUMP_ON_RETIRE, 259 ms en exploration libre, 281 ms en intro). Travail actif mis en pause par l'auteur après publication de l'analyse complète du budget d'image (~94 ms de préparation CPU/image) pour les développeurs suivants.",
+    "de": "Jetzt öffentlich auf GitHub (Solarthis/victory-macos-m5, 1dd70d3): Apple-Silicon-M5-Leistungsstudie und VIctory-macOS-Fork, getestet auf einem 24-GB-MacBook-Pro-M5 (Mac17,2, 10c CPU/10c GPU, macOS 26.6, CrossOver Wine + D3DMetal 4.0b3, Series S 720p). Rendert die 3D-Welt über lange Läufe hinweg korrekt mit 4–5 nativen FPS in schweren Szenen (4.000+ Draws: 185–190 ms Story-Start mit VICTORY_PUMP_ON_RETIRE, 259 ms Free Roam, 281 ms Intro). Aktive Arbeit vom Autor pausiert nach Veröffentlichung der vollständigen Frame-Budget-Aufschlüsselung (~94 ms CPU-Vorbereitung/Frame) für nachfolgende Entwickler.",
+    "pt": "Agora público no GitHub (Solarthis/victory-macos-m5, 1dd70d3): estudo de desempenho Apple Silicon M5 e fork do VIctory-macOS testado em um MacBook Pro M5 de 24 GB (Mac17,2, CPU 10c/GPU 10c, macOS 26.6, CrossOver Wine + D3DMetal 4.0b3, Series S 720p). Renderiza o mundo 3D com precisão em execuções longas a 4–5 FPS nativos em cenas pesadas (4.000+ draws: 185–190 ms início da história com VICTORY_PUMP_ON_RETIRE, 259 ms modo livre, 281 ms intro). Trabalho ativo pausado pelo autor após publicar o detalhamento completo do orçamento de quadro (~94 ms de preparação CPU/quadro) para desenvolvedores seguintes."
+  },
+  "d9118ff78e90": {
+    "es": "Código publicado públicamente, parches sin fusionar y desglose de presupuesto de fotograma en M5 (Solarthis/victory-macos-m5, 1dd70d3)",
+    "fr": "Code publié publiquement, correctifs non fusionnés et analyse du budget d'image sur M5 (Solarthis/victory-macos-m5, 1dd70d3)",
+    "de": "Code, ungemergte Patches und M5-Frame-Budget-Aufschlüsselung öffentlich freigegeben (Solarthis/victory-macos-m5, 1dd70d3)",
+    "pt": "Código liberado publicamente, patches não mesclados e detalhamento de orçamento de quadro no M5 (Solarthis/victory-macos-m5, 1dd70d3)"
+  },
+  "4b08651b201b": {
+    "es": "Renderiza el mundo 3D limpiamente en un MacBook Pro M5 de 24 GB (Series S 720p) a 4–5 FPS nativos en escenas pesadas de más de 4.000 draws (185–190 ms en partida de historia con VICTORY_PUMP_ON_RETIRE, 259 ms en modo libre)",
+    "fr": "Restitue proprement le monde 3D sur un MacBook Pro M5 24 Go (Series S 720p) à 4–5 FPS natifs dans des scènes lourdes de plus de 4 000 draws (185–190 ms en sauvegarde histoire avec VICTORY_PUMP_ON_RETIRE, 259 ms en exploration libre)",
+    "de": "Rendert die 3D-Welt sauber auf einem 24-GB-MacBook-Pro-M5 (Series S 720p) mit 4–5 nativen FPS in schweren Szenen mit über 4.000 Draws (185–190 ms Story-Save mit VICTORY_PUMP_ON_RETIRE, 259 ms Free Roam)",
+    "pt": "Renderiza o mundo 3D com clareza em um MacBook Pro M5 de 24 GB (Series S 720p) a 4–5 FPS nativos em cenas pesadas com mais de 4.000 draws (185–190 ms no save da história com VICTORY_PUMP_ON_RETIRE, 259 ms no modo livre)"
+  },
+  "7223df6f27ff": {
+    "es": "Cuello de botella por fotograma aislado: ~94 ms de preparación CPU de protección/copia de páginas a lo largo de ~9 envíos GPU secuenciales (4.500 draws + 4.000 dispatches de cómputo)",
+    "fr": "Goulot d'étranglement par image isolé : ~94 ms de préparation CPU de protection/copie de pages sur ~9 soumissions GPU séquentielles (4 500 draws + 4 000 dispatches de calcul)",
+    "de": "Pro-Frame-Engpass isoliert: ~94 ms CPU-Seitenschutz-/Kopiervorbereitung über ~9 sequenzielle GPU-Übermittlungen (4.500 Draws + 4.000 Compute-Dispatches)",
+    "pt": "Gargalo por quadro isolado: ~94 ms de preparação CPU de proteção/cópia de páginas ao longo de ~9 envios sequenciais de GPU (4.500 draws + 4.000 dispatches de computação)"
+  },
+  "f94cf26c016d": {
+    "es": "El autor pausó el desarrollo activo tras publicar sus hallazgos; clasifica 4–5 FPS como aún no jugable (el objetivo era 30 FPS)",
+    "fr": "L'auteur a mis en pause le développement actif après publication de ses résultats ; classe 4–5 FPS comme pas encore jouable (l'objectif était 30 FPS)",
+    "de": "Autor pausierte die aktive Entwicklung nach Veröffentlichung der Ergebnisse; stuft 4–5 FPS als noch nicht spielbar ein (Ziel waren 30 FPS)",
+    "pt": "O autor pausou o desenvolvimento ativo após publicar as descobertas; classifica 4–5 FPS como ainda não jogável (a meta era 30 FPS)"
+  },
+  "a834d6267859": {
+    "es": "Las esperas de envío secuenciales y ~94 ms/fotograma de preparación CPU de copia de páginas bajo Wine + D3DMetal siguen limitando la tasa de fotogramas",
+    "fr": "Les attentes de soumission séquentielles et ~94 ms/image de préparation CPU de copie de pages sous Wine + D3DMetal limitent toujours la fréquence d'images",
+    "de": "Sequenzielle Submission-Waits und ~94 ms/Frame CPU-Seitenkopier-Vorbereitung unter Wine + D3DMetal begrenzen weiterhin die Bildrate",
+    "pt": "Esperas sequenciais de envio e ~94 ms/quadro de preparação CPU de cópia de páginas sob Wine + D3DMetal ainda limitam a taxa de quadros"
+  },
+  "45f1dd3d287f": {
+    "es": "Partidas historia, intro y modo libre (M5)",
+    "fr": "Sauvegardes histoire, intro et libre (M5)",
+    "de": "Story-, Intro- & Free-Roam-Saves (M5)",
+    "pt": "Saves história, intro e modo livre (M5)"
+  },
+  "064301a950d2": {
+    "es": "Imagen correcta del mundo 3D (720p)",
+    "fr": "Image correcte du monde 3D (720p)",
+    "de": "Korrektes 3D-Weltbild (720p)",
+    "pt": "Imagem correta do mundo 3D (720p)"
+  },
+  "21850771170a": {
+    "es": "4–5 FPS escenas pesadas (185–259 ms)",
+    "fr": "4–5 FPS scènes lourdes (185–259 ms)",
+    "de": "4–5 FPS schwere Szenen (185–259 ms)",
+    "pt": "4–5 FPS cenas pesadas (185–259 ms)"
+  },
+  "6503070a3dc2": {
+    "es": "Salidas limpias en sesiones largas M5",
+    "fr": "Sorties propres sur longues sessions M5",
+    "de": "Saubere Exits über lange M5-Läufe",
+    "pt": "Saídas limpas em sessões longas M5"
+  },
+  "453ae27afe65": {
+    "es": "En el mundo (escena del barco 7,2 FPS mediana · M1 Max 32 GB)",
+    "fr": "Dans le monde (scène du bateau 7,2 FPS médiane · M1 Max 32 Go)",
+    "de": "In der Welt (Bootsszene 7,2 FPS Median · M1 Max 32 GB)",
+    "pt": "No mundo (cena do barco 7,2 FPS mediana · M1 Max 32 GB)"
+  },
+  "340f4d834a5a": {
+    "es": "Fork público de compatibilidad y rendimiento para Apple Silicon (c38eb32, antes Leonida-macOS) que combina una base VIctory fijada con dos parches Graphics V5 y scripts automatizados Setup.command / Play.command bajo CrossOver 26.3 y D3DMetal. En un M1 Max de 32 GB (Series S, salida 1080p al 50 % de escala de renderizado), un tramo de telemetría del mundo de 29 min 44 s en la escena del barco registró una mediana de 7,2 FPS nativos (mediana de 5 min de 8,0 FPS, pico de 9,8 FPS) con olas de agua y reflejos visibles. Puntuado con 45,0 % porque el autor señala que las muestras de telemetría por umbral de draws aún no verifican entrada continua del jugador.",
+    "fr": "Fork public de compatibilité et de performance Apple Silicon (c38eb32, anciennement Leonida-macOS) combinant une base VIctory épinglée avec deux correctifs Graphics V5 et des scripts automatisés Setup.command / Play.command sous CrossOver 26.3 et D3DMetal. Sur un M1 Max 32 Go (Series S, sortie 1080p à 50 % d'échelle de rendu), une plage de télémétrie du monde de 29 min 44 s dans la scène du bateau a enregistré une médiane de 7,2 FPS natifs (médiane 5 min à 8,0 FPS, pic à 9,8 FPS) avec vagues et reflets visibles. Noté à 45,0 % car l'auteur précise que les échantillons de télémétrie par seuil de draws ne prouvent pas encore une entrée joueur continue.",
+    "de": "Öffentlicher Apple-Silicon-Kompatibilitäts- und Leistungs-Fork (c38eb32, ehemals Leonida-macOS), der eine gepinnte VIctory-Basis mit zwei Graphics-V5-Patches und automatisierten Setup.command-/Play.command-Skripten unter CrossOver 26.3 und D3DMetal kombiniert. Auf einem 32-GB-M1-Max (Series S, 1080p-Ausgabe bei 50 % Renderskalierung) verzeichnete eine 29 Min. 44 s lange Welt-Telemetriespanne in der Bootsszene einen Median von 7,2 nativen FPS (8,0 FPS 5-Min.-Median, 9,8 FPS Spitze) mit sichtbaren Wasserwellen und Reflexionen. Mit 45,0 % bewertet, da der Autor anmerkt, dass die Draw-Schwellenwert-Telemetrie noch keine kontinuierliche Spielereingabe belegt.",
+    "pt": "Fork público de compatibilidade e desempenho para Apple Silicon (c38eb32, anteriormente Leonida-macOS) combinando uma base VIctory fixada com dois patches Graphics V5 e scripts automatizados Setup.command / Play.command sob CrossOver 26.3 e D3DMetal. Em um M1 Max de 32 GB (Series S, saída 1080p a 50% de escala de renderização), um intervalo de telemetria de mundo de 29 min 44 s na cena do barco registrou mediana de 7,2 FPS nativos (mediana de 5 min de 8,0 FPS, pico de 9,8 FPS) com ondas na água e reflexos visíveis. Pontuado em 45,0% porque o autor observa que as amostras de telemetria por limite de draws ainda não verificam entrada contínua do jogador."
+  },
+  "a61509e9753d": {
+    "es": "Alcanzó la escena del barco con olas de agua y reflejos restaurados en un M1 Max de 32 GB (Series S, 1080p al 50 % de escala de renderizado)",
+    "fr": "A atteint la scène du bateau avec vagues et reflets restaurés sur un M1 Max 32 Go (Series S, 1080p à 50 % d'échelle de rendu)",
+    "de": "Erreichte die Bootsszene mit wiederhergestellten Wasserwellen und Reflexionen auf einem 32-GB-M1-Max (Series S, 1080p bei 50 % Renderskalierung)",
+    "pt": "Alcançou a cena do barco com ondas na água e reflexos restaurados em um M1 Max de 32 GB (Series S, 1080p a 50% de escala de renderização)"
+  },
+  "ee411cbb4f11": {
+    "es": "Registró una mediana de 7,2 FPS nativos en un tramo de telemetría del mundo filtrado por draws de 29 min 44 s (mediana de 5 min de 8,0 FPS, pico de 9,8 FPS; 6,7 FPS de mediana con presupuesto de texturas al 55 %)",
+    "fr": "A enregistré une médiane de 7,2 FPS natifs sur une plage de télémétrie du monde filtrée par draws de 29 min 44 s (médiane 5 min à 8,0 FPS, pic à 9,8 FPS ; 6,7 FPS de médiane avec budget textures à 55 %)",
+    "de": "Protokollierte einen Median von 7,2 nativen FPS über eine Draw-gefilterte 29-Min.-44-s-Welt-Telemetriespanne (8,0 FPS 5-Min.-Median, 9,8 FPS Spitze; 6,7 FPS Median bei 55 % Texturbudget)",
+    "pt": "Registrou mediana de 7,2 FPS nativos em um intervalo de telemetria de mundo filtrado por draws de 29 min 44 s (mediana de 5 min de 8,0 FPS, pico de 9,8 FPS; 6,7 FPS de mediana com orçamento de texturas em 55%)"
+  },
+  "f5c359ae2cbf": {
+    "es": "Incluye lanzadores macOS de un solo paso Setup.command y Play.command con soporte opcional de FastWine",
+    "fr": "Inclut des lanceurs macOS en une étape Setup.command et Play.command avec prise en charge optionnelle de FastWine",
+    "de": "Enthält einstufige macOS-Launcher Setup.command und Play.command mit optionaler FastWine-Unterstützung",
+    "pt": "Inclui lançadores macOS em passo único Setup.command e Play.command com suporte opcional a FastWine"
+  },
+  "9fe85c5e3232": {
+    "es": "El autor señala explícitamente que las muestras de telemetría por umbral de draws aún no demuestran entrada continua del jugador ni estabilidad de toda la sesión (mantenido bajo el umbral jugable del 50 %)",
+    "fr": "L'auteur précise explicitement que les échantillons de télémétrie par seuil de draws ne prouvent pas encore une entrée joueur continue ni la stabilité sur toute la session (maintenu sous le seuil jouable de 50 %)",
+    "de": "Der Autor weist ausdrücklich darauf hin, dass Draw-Schwellenwert-Telemetrieproben noch keine kontinuierliche Spielereingabe oder Sitzungsstabilität belegen (unter der 50-%-Spielbar-Grenze gehalten)",
+    "pt": "O autor observa explicitamente que amostras de telemetria por limite de draws ainda não comprovam entrada contínua do jogador nem estabilidade em toda a sessão (mantido abaixo da linha de 50% Jogável)"
+  },
+  "f563eefc239f": {
+    "es": "Se observaron caídas temporales a 1,7 FPS y la reproducción independiente en múltiples Mac sigue pendiente",
+    "fr": "Des chutes temporaires à 1,7 FPS ont été observées et la reproduction indépendante sur plusieurs Mac reste en attente",
+    "de": "Vorübergehende Einbrüche auf 1,7 FPS beobachtet und unabhängige Multi-Mac-Reproduktion steht noch aus",
+    "pt": "Quedas temporárias para 1,7 FPS observadas e reprodução independente em múltiplos Macs ainda pendente"
+  },
+  "43c56d1adf47": {
+    "es": "Agua y reflejos en escena del barco",
+    "fr": "Eau et reflets dans la scène du bateau",
+    "de": "Bootsszene Wasser & Reflexionen",
+    "pt": "Água e reflexos na cena do barco"
+  },
+  "729a5f47c79f": {
+    "es": "Olas y reflejos visibles (V5)",
+    "fr": "Vagues et reflets visibles (V5)",
+    "de": "Wellen & Reflexionen sichtbar (V5)",
+    "pt": "Ondas e reflexos visíveis (V5)"
+  },
+  "f5576491d6c4": {
+    "es": "7,2 FPS mediana (29m) · 9,8 pico",
+    "fr": "7,2 FPS médiane (29m) · 9,8 pic",
+    "de": "7,2 FPS Median (29m) · 9,8 Spitze",
+    "pt": "7,2 FPS mediana (29m) · 9,8 pico"
+  },
+  "cf6a0f7da742": {
+    "es": "Tramo de 29m 44s (baja a 1,7 FPS)",
+    "fr": "Plage de 29m 44s (chutes à 1,7 FPS)",
+    "de": "29m 44s Spanne (Einbrüche auf 1,7 FPS)",
+    "pt": "Trecho de 29m 44s (cai a 1,7 FPS)"
+  },
+  "da17d7ab43d9": {
+    "es": "El descubrimiento profundo en GitHub tras corregir el límite de >5 OR en búsquedas sacó a la luz cuatro repositorios públicos de Apple Silicon: (1) Deya012/gta6-macos-metal entra en Native Metal Race con 54,8 % (Self-reported): un fork público de continuación de Native-Victory-macOS que ejecuta el patio de prisión del prólogo con control del jugador a 2–3 FPS nativos (720p) en un Apple M4 de 16 GB durante sesiones de 30 minutos con cero OOM (~12,3 GB RAM), más una ruta ARM64 pura experimental con 7 min en el mundo. (2) shitisix/native-victory-macos se une a Native Metal con 45,0 % (★ 3), recompilando x86-64 a ARM64 anticipadamente (AOT) por defecto y ejecutando en el mundo 3D a 2,6–3,8 FPS nativos. (3) Solarthis/victory-macos-m5 es ahora un repo público en GitHub y sube de 40,0 % a 45,0 %, documentando medianas de 4–5 FPS nativos en fotogramas pesados (185–259 ms) en partidas de historia, intro y modo libre en un MacBook Pro M5 de 24 GB. (4) fabriziodee/3r1-Graphics-macOS (Graphics V5) se une a Fast Track con 45,0 % (★ 3), registrando una mediana de 7,2 FPS nativos en un tramo de telemetría de 29m 44s de la escena del barco en M1 Max 32 GB.",
+    "fr": "La découverte approfondie sur GitHub après correction de la limite de >5 OR dans la recherche a fait émerger quatre dépôts publics Apple Silicon : (1) Deya012/gta6-macos-metal entre dans la Native Metal Race à 54,8 % (Self-reported) : un fork public de continuation de Native-Victory-macOS exécutant la cour de prison du prologue avec contrôle joueur à 2–3 FPS natifs (720p) sur un Apple M4 16 Go pendant 30 minutes sans OOM (~12,3 Go RAM), plus un chemin expérimental ARM64 pur tenant 7 min dans le monde. (2) shitisix/native-victory-macos rejoint Native Metal à 45,0 % (★ 3), recompilant x86-64 vers ARM64 à l'avance (AOT) par défaut et tournant dans le monde 3D à 2,6–3,8 FPS natifs. (3) Solarthis/victory-macos-m5 est désormais un dépôt GitHub public et passe de 40,0 % à 45,0 %, documentant des médianes de 4–5 FPS natifs sur images lourdes (185–259 ms) dans des sauvegardes histoire, intro et libre sur un MacBook Pro M5 24 Go. (4) fabriziodee/3r1-Graphics-macOS (Graphics V5) rejoint le Fast Track à 45,0 % (★ 3), enregistrant une médiane de 7,2 FPS natifs sur une plage de télémétrie de 29m 44s dans la scène du bateau sur M1 Max 32 Go.",
+    "de": "Die tiefgehende GitHub-Entdeckung nach Behebung des >5-OR-Suchlimits förderte vier öffentliche Apple-Silicon-Repositories zutage: (1) Deya012/gta6-macos-metal steigt mit 54,8 % (Self-reported) ins Native Metal Race ein: ein öffentlicher Fortsetzungs-Fork von Native-Victory-macOS, der den Prolog-Gefängnishof mit Spielersteuerung bei 2–3 nativen FPS (720p) auf einem 16-GB-Apple-M4 über 30-Minuten-Läufe ohne OOM (~12,3 GB RAM) ausführt, plus ein experimenteller reiner ARM64-Pfad mit 7-Min.-Weltlauf. (2) shitisix/native-victory-macos tritt Native Metal mit 45,0 % (★ 3) bei, rekompiliert x86-64 standardmäßig vorab (AOT) nach ARM64 und läuft in der 3D-Welt mit 2,6–3,8 nativen FPS. (3) Solarthis/victory-macos-m5 ist jetzt ein öffentliches GitHub-Repo und steigt von 40,0 % auf 45,0 %, mit dokumentierten 4–5 nativen FPS Heavy-Frame-Medianen (185–259 ms) über Story-, Intro- und Free-Roam-Saves auf einem 24-GB-MacBook-Pro-M5. (4) fabriziodee/3r1-Graphics-macOS (Graphics V5) tritt dem Fast Track mit 45,0 % (★ 3) bei und protokolliert einen Median von 7,2 nativen FPS über eine 29m-44s-Telemetriespanne in der Bootsszene auf M1 Max 32 GB.",
+    "pt": "A descoberta profunda no GitHub após corrigir o limite de >5 OR na busca revelou quatro repositórios públicos Apple Silicon: (1) Deya012/gta6-macos-metal entra na Native Metal Race com 54,8% (Self-reported): um fork público de continuação do Native-Victory-macOS rodando o pátio de prisão do prólogo com controle do jogador a 2–3 FPS nativos (720p) em um Apple M4 de 16 GB por 30 minutos com zero OOM (~12,3 GB RAM), além de um caminho experimental ARM64 puro sustentando 7 min no mundo. (2) shitisix/native-victory-macos junta-se ao Native Metal com 45,0% (★ 3), recompilando x86-64 para ARM64 antecipadamente (AOT) por padrão e rodando no mundo 3D a 2,6–3,8 FPS nativos. (3) Solarthis/victory-macos-m5 agora é um repositório público no GitHub e sobe de 40,0% para 45,0%, documentando medianas de 4–5 FPS nativos em quadros pesados (185–259 ms) em saves de história, intro e modo livre em um MacBook Pro M5 de 24 GB. (4) fabriziodee/3r1-Graphics-macOS (Graphics V5) junta-se ao Fast Track com 45,0% (★ 3), registrando mediana de 7,2 FPS nativos em um intervalo de telemetria de 29m 44s na cena do barco em M1 Max 32 GB."
+  },
+  "8442e7631be4": {
+    "es": "Tramo de telemetría de 29m 44s en escena del barco (mediana 5 min 8,0 FPS, pico 9,8 FPS; agua y reflejos a 1080p/50 %)",
+    "fr": "Plage de télémétrie de 29m 44s dans la scène du bateau (médiane 5 min 8,0 FPS, pic 9,8 FPS ; eau et reflets à 1080p/50 %)",
+    "de": "29m-44s-Bootsszene-Telemetriespanne (8,0 FPS 5-Min.-Median, 9,8 FPS Spitze; Wasser & Reflexionen bei 1080p/50 %)",
+    "pt": "Intervalo de telemetria de 29m 44s na cena do barco (mediana 5 min 8,0 FPS, pico 9,8 FPS; água e reflexos a 1080p/50%)"
+  },
+  "71db8c037612": {
+    "es": "7,2 FPS mediana",
+    "fr": "7,2 FPS médiane",
+    "de": "7,2 FPS Median",
+    "pt": "7,2 FPS mediana"
+  },
+  "ea1b6aeeea28": {
+    "es": "Patio de prisión del prólogo jugable durante 30 min en M4 de 16 GB con cero OOM (~12,3 GB RAM, 720p)",
+    "fr": "Cour de prison du prologue jouable pendant 30 min sur M4 16 Go sans OOM (~12,3 Go RAM, 720p)",
+    "de": "Spielbarer Prolog-Gefängnishof für 30 Min. auf 16-GB-M4 ohne OOM (~12,3 GB RAM, 720p)",
+    "pt": "Pátio de prisão do prólogo jogável por 30 min em M4 de 16 GB com zero OOM (~12,3 GB RAM, 720p)"
+  },
+  "cb967ac6e795": {
+    "es": "2–3 FPS",
+    "fr": "2–3 FPS",
+    "de": "2–3 FPS",
+    "pt": "2–3 FPS"
+  },
+  "03195ebaf3e6": {
+    "es": "Medianas de 185–259 ms en fotogramas pesados (4.000+ draws) en partidas de historia, intro y modo libre (720p)",
+    "fr": "Médianes de 185–259 ms sur images lourdes (4 000+ draws) en sauvegardes histoire, intro et libre (720p)",
+    "de": "185–259 ms Heavy-Frame-Mediane (4.000+ Draws) über Story-, Intro- & Free-Roam-Saves (720p)",
+    "pt": "Medianas de 185–259 ms em quadros pesados (4.000+ draws) em saves de história, intro e modo livre (720p)"
   }
 }

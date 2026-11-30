@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MetalWatch-VI Clipper (X + Reddit)
 // @namespace    https://metalwatch-vi.github.io/
-// @version      1.4.0
+// @version      1.5.0
 // @description  Captura suave y deduplicada de X y Reddit para MetalWatch-VI: Quote Tweets, expansión fiable de "Leer más", filtro técnico en FitGirl /top/?t=day y blindaje anti-DMCA.
 // @match        https://x.com/*
 // @match        https://twitter.com/*
@@ -75,11 +75,11 @@
   // --- FILTROS TEMÁTICOS POR TIPO DE FUENTE + ANTI-MEME ---
   // Nivel 1: proyectos, forks/devs conocidos y términos inequívocos de escena VI/Mac/PS5.
   const RE_PRIMARY =
-    /\b(gta\s*(6|vi|six)|gtavi|grand\s+theft\s+auto\s*(6|vi)|leonida|port\s*gellhorn|vi?ctory|native-victory|scarlettmac|scarlett\s*x|macbox|xcl-?mac|xcl\b|xenora|xsxemu|kytyps5|kyty\b|anyps5|portwatch|belobug|avatarmanz|dexnom|cgbj|halfwave\d*|solarthis|64bitmango|arnaldocarpi|notnozy|darkworldhm|doomsday|suri\b|sixm\b|axellito|stas\b|oplite|firme|shadowdog|rorodev|megafork|xyon|n37-fresh|ppsa38500|gtahub|6stars|wave64|rdna\s*2|foxhound|marvisak|pragyaangaur|lakshansivakumar|paveledits|trustno1-coder|libmetalirconverter|d3dmetal\s*4)\b/i;
+    /\b(gta\s*(6|vi|six)|gtavi|grand\s+theft\s+auto\s*(6|vi)|leonida|port\s*gellhorn|vi?ctory|native-victory|scarlettmac|scarlett\s*x|macbox|xcl-?mac|xcl\b|xenora|xsxemu|kytyps5|kyty\b|anyps5|metaspero|portwatch|metalwatch|belobug|avatarmanz|dexnom|cgbj|halfwave\d*|solarthis|64bitmango|arnaldocarpi|mar[eé]\b|baremetal|metalvi|aoody743|3r1|deya012|shitisix|jussisma|anastasiskon|froziiik|ottco|cherrypicker|aeroup|betterxen|vilauncher|viportlive|vicehex|veyra|whiplash|hotscarlett|hotdaduska|kelvaroq|lobomfz|vilocity|klbf|notnozy|darkworldhm|doomsday|suri\b|sixm\b|axellito|stas\b|oplite|firme|shadowdog|rorodev|megafork|xyon|n37-fresh|ppsa38500|gtahub|6stars|percy6stars|sixng|wave64|rdna\s*2|gfx10|foxhound|marvisak|pragyaangaur|lakshansivakumar|paveledits|trustno1-coder|ahmet-dedeler|libmetalirconverter|winemetal|victorymetal|mach_vm_remap|d3dmetal\s*[34]?)\b/i;
 
   // Extra específico para r/macgaming (captura hilos que evitan escribir "GTA 6" por moderación/DMCA).
   const RE_MACGAMING_EXTRA =
-    /\b(xbox\s*series|series\s*[sx]\s*(dump|build|emu)|ps5\s*(dump|build|emu)|leaked\s*(console|xbox|ps5)\s*build|vice\s*city|recompiler)\b/i;
+    /\b(xbox\s*series|series\s*[sx]\s*(dump|build|emu|port|profile)|ps5\s*(dump|build|emu|port)|leaked\s*(console|xbox|ps5|build|game)|vice\s*city|race\s+and\s+chase|most\s+hyped\s+game|2026\s+open[- ]world|recompil(er|ation)|native\s+metal\s+port|direct\s+to\s+metal|shader\s+refusal|mesh\s+shader|winemetal|victorymetal|metal\s+shader\s+converter|mach_vm_remap|zero[- ]copy|dstorage|directstorage)\b/i;
 
   // Para r/FitGirlRepack NO basta decir "GTA 6": exigimos señal técnica/port/Mac/PS5/DMCA real.
   const RE_FITGIRL_TECH =
@@ -99,7 +99,7 @@
     /(magnet:|torrent|1337x|rutracker|fitgirl-repacks\.site|dodi-repacks|fuckingfast|gofile\.io|mega\.nz|mediafire|pixeldrain|buzzheavier|qiwi\.gg|1fichier|rapidgator|anonfiles|\.pkg\b|\.exe\b|\.iso\b)/i;
 
   // Dominios técnicos que sí queremos preservar si aparecen como enlace en Reddit/X.
-  const RE_TECH_URL = /^https?:\/\/(?:github\.com|git\.gtahub\.st|portwatch-vi\.xyz|x\.com|twitter\.com|www\.reddit\.com|old\.reddit\.com)\//i;
+  const RE_TECH_URL = /^https?:\/\/(?:github\.com|gist\.github\.com|gitlab\.com|git\.gtahub\.st|portwatch-vi\.xyz|doesleonidaboot\.com|metalwatch-vi\.github\.io|x\.com|twitter\.com|www\.reddit\.com|old\.reddit\.com)\//i;
 
   // --- UTILIDADES ---
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -716,7 +716,7 @@
       </button>
       <div id="mw-clipper-panel">
         <div class="mw-head">
-          <div class="mw-brand">MetalWatch <span>VI</span> Clipper v1.4</div>
+          <div class="mw-brand">MetalWatch <span>VI</span> Clipper v1.5</div>
           <button class="mw-min" id="mw-close" title="Minimizar">✕</button>
         </div>
         <div class="mw-src" id="mw-src-info">Detectando fuente…</div>
