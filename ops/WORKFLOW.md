@@ -28,15 +28,15 @@ Checklist operativo diario para mantener **MetalWatch-VI** actualizado sin despe
 
 ---
 
-## 3. Chat Editor / Arquitecto -> Antigravity (Hydrogen Low)
+## 3. Chat Editor / Arquitecto -> Antigravity (Hydrogen Medium)
 1. Pega el contenido de **`briefing_ia.md`** junto con **`ops/PROMPT_EDITOR.md`** en el chat Editor externo.
 2. El chat Editor te devolverá:
    - Un resumen en español con los cambios verificados.
-   - Un bloque de instrucciones exactas para **Antigravity (modelo Hydrogen Low)** con:
+   - Un bloque de instrucciones exactas para **Antigravity (modelo Hydrogen Medium)** con:
      - Cambios en `data/*.json` (siempre en **inglés limpio**).
      - Nuevo archivo de auditoría `ops/runs/YYYY-MM-DD_HHMM.md` + limpieza de `ops/inbox.md`.
      - Bloque listo para pegar en `data/i18n/content.json` **solo** para los textos en inglés nuevos o editados (`es`, `fr`, `de`, `pt` con su hash `sha256[:12]`).
-3. Pega ese bloque en **Antigravity (Hydrogen Low)** y deja que ejecute y valide:
+3. Pega ese bloque en **Antigravity (Hydrogen Medium)** y deja que ejecute y valide:
    - `python3 scripts/build.py --i18n-missing` *(debe devolver 0 faltantes)*
    - `python3 scripts/build.py` *(debe mostrar `i18n coverage: 100%`)*
    - `python3 -m py_compile scripts/build.py scripts/radar.py`
@@ -49,3 +49,8 @@ Checklist operativo diario para mantener **MetalWatch-VI** actualizado sin despe
 - **El Clipper no aparece o duplica líneas:** confirma en Violentmonkey que la versión instalada es **`1.2.2`** (reinstala desde `tools/metalwatch-clipper.user.js`) y usa **`Clear`** tras pegar en `ops/inbox.md`.
 - **Faltan traducciones tras editar `data/*.json`:** ejecuta `python3 scripts/build.py --i18n-missing` para listar únicamente los hashes nuevos y genera solo esas entradas en `data/i18n/content.json` (no re-traduzcas todo el archivo).
 - **PC Top 4 no se actualiza o marca fallo de seguridad:** `radar.py` bloquea la escritura si todas las puntuaciones son `100.0%` o si falla el fetch; vuelve a ejecutar `Radar_MetalWatch.command` o revisa PortWatch manualmente.
+
+## Automated 5-Language SSG, SEO & IndexNow
+- `python3 scripts/build.py` outputs pre-rendered HTML for `/`, `/es/`, `/fr/`, `/de/`, `/pt/`, plus `docs/404.html`, `docs/sitemap.xml`, `docs/feed.xml`, `docs/llms.txt`, `docs/robots.txt`, and `docs/<indexnow_key>.txt`.
+- `.github/workflows/indexnow.yml` automatically submits all 5 URLs to IndexNow (Bing, Copilot, DuckDuckGo) after every successful GitHub Pages `page_build` — nothing to run manually after `git push`.
+- Keep `ops/MEMORY.md` under 100 lines; Neon writes English data edits only and Antigravity (`Hydrogen Medium`) translates missing i18n keys incrementally.

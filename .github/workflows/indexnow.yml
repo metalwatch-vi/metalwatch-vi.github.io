@@ -1,0 +1,30 @@
+name: IndexNow Ping on Pages Deploy
+
+on:
+  page_build:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow-ping
+  cancel-in-progress: true
+
+jobs:
+  indexnow:
+    if: github.event_name == 'workflow_dispatch' || github.event.build.status == 'built'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Verify live IndexNow key and submit 5 localized URLs
+        run: |
+          KEY=$(python3 -c 'import json; print(json.load(open("data/meta.json"))["indexnow_key"])')
+          for attempt in 1 2 3 4; do
+            if curl -sSfI "https://metalwatch-vi.github.io/${KEY}.txt" >/dev/null 2>&1; then
+              python3 scripts/indexnow.py && exit 0
+            fi
+            sleep 15
+          done
+          exit 1

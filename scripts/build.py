@@ -376,7 +376,7 @@ a { color: inherit; text-decoration: none; }
 .hero-bg {
   position: absolute;
   inset: 0;
-  background: url('assets/miami-night.jpg') center 52% / cover no-repeat;
+  background: url('__HERO_BG_FILE__') center 52% / cover no-repeat;
   filter: saturate(1.26) contrast(1.06) brightness(1.0);
   transform: scale(1.08);
   will-change: transform;
@@ -2856,12 +2856,13 @@ def build_jsonld(meta, projects, mac_tests, lang, site_root, canonical_url, page
     return json.dumps(graph, ensure_ascii=False).replace("</", "<\\/")
 
 
-def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware, mac_tests, i18n_payload, lang="en", img_size=(2400, 1491)):
+def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware, mac_tests, i18n_payload, lang="en", img_size=(2400, 1491), hero_bg_file="assets/miami-night.jpg", css_ver=""):
     t_py, tr_py, ver_key_py, tr_hw_py = make_translators(i18n_payload, lang)
     site_root = meta["site_url"].rstrip("/")
     canonical_url = lang_canonical_url(site_root, lang)
     asset_prefix = "" if lang == "en" else "../"
     img_w, img_h = img_size
+    css_v = css_ver or text_hash(STYLE_CSS.replace("__HERO_BG_FILE__", hero_bg_file))[:8]
 
     native_projs = [p for p in projects if p["track"] == "native"]
     fast_projs = [p for p in projects if p["track"] == "fast_track"]
@@ -3115,11 +3116,11 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
   <meta name="twitter:description" content="{html.escape(page_desc)}">
   <meta name="twitter:image" content="{html.escape(site_root)}/assets/miami-night.jpg">
   <meta name="twitter:image:alt" content="{html.escape(t_py('og_image_alt'))}">
-  <link rel="preload" as="image" href="{asset_prefix}assets/miami-night.jpg" fetchpriority="high">
+  <link rel="preload" as="image" href="{asset_prefix}{hero_bg_file}" fetchpriority="high">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{asset_prefix}style.css?v={text_hash(STYLE_CSS)[:8]}">
+  <link rel="stylesheet" href="{asset_prefix}style.css?v={css_v}">
   <script type="application/ld+json">{jsonld_str}</script>
 </head>
 <body>
@@ -3204,7 +3205,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
             <div class="pinned-metrics">
               <a href="#native-race" class="pinned-chip" data-i18n="pinned_chip_1">{html.escape(t_py("pinned_chip_1"))}</a>
               <a href="#fast-race" class="pinned-chip" data-i18n="pinned_chip_2">{html.escape(t_py("pinned_chip_2"))}</a>
-              <a href="#mac-tests" class="pinned-chip" data-i18n="pinned_chip_3">{html.escape(t_py("pinned_chip_3"))}</a>
+              <a href="#mac-tests" class="pinned-chip" data-i18n="pinned_chip_3">{html.escape(t_py("pinned_chip_3").replace("{n}", str(len(mac_tests))))}</a>
             </div>
           </div>
         </div>
@@ -3518,6 +3519,46 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
 """
 
 
+def build_404_html(meta, css_ver):
+    gh_url = f'https://github.com/{meta["repo_slug"]}'
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 — Page Not Found | MetalWatch VI</title>
+  <meta name="robots" content="noindex, follow">
+  <meta name="theme-color" content="#0a0a10">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='28' y2='28' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%238b5cf6'/%3E%3Cstop offset='52%25' stop-color='%23ec4899'/%3E%3Cstop offset='100%25' stop-color='%23fb923c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='28' height='28' rx='7' fill='%230a0a10'/%3E%3Ccircle cx='14' cy='14' r='9' fill='none' stroke='url(%23g)' stroke-width='3.6' stroke-dasharray='45 12' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css?v={css_ver}">
+  <script>try{{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}}catch(_){{}}</script>
+</head>
+<body>
+  <main class="container" style="min-height:86vh;display:flex;align-items:center;justify-content:center;padding:48px 24px">
+    <div class="overall-card" style="margin-top:0;max-width:650px;width:100%;text-align:center">
+      <div class="micro-kicker">HTTP 404 · ROUTE NOT FOUND</div>
+      <h1 class="giant-pct" style="margin:6px auto 12px">404</h1>
+      <p class="rc-summary" style="margin-bottom:22px">This MetalWatch-VI URL does not exist. Jump to any localized Apple Silicon tracker edition or audited benchmark section:</p>
+      <div class="hero-pills" style="justify-content:center;margin-bottom:14px">
+        <a class="hero-cta glow" href="/">English (/)</a>
+        <a class="hero-cta" href="/es/">Español (/es/)</a>
+        <a class="hero-cta" href="/fr/">Français (/fr/)</a>
+        <a class="hero-cta" href="/de/">Deutsch (/de/)</a>
+        <a class="hero-cta" href="/pt/">Português (/pt/)</a>
+      </div>
+      <div class="hero-pills" style="justify-content:center;margin-bottom:0">
+        <a class="pinned-chip" href="/#native-race">Native Metal Race</a>
+        <a class="pinned-chip" href="/#mac-tests">Tested on Mac (M1–M6)</a>
+        <a class="pinned-chip" href="/#hardware">Hardware Matrix</a>
+        <a class="pinned-chip" href="{gh_url}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
+"""
+
+
 def build_robots_txt(site_root):
     return (
         "# MetalWatch-VI — Open technical compatibility tracker\n"
@@ -3661,7 +3702,7 @@ def build_readme(meta, projects, pc_refs, ps5_tools, mac_tests=None):
         f"> **{meta['tagline']}**",
         "",
         f"- **Live dashboard:** [{site_root}/]({site_root}/) ({lang_links})",
-        f"- **Audited Mac benchmarks:** [{len(mac_tests or [])} M1–M6 hardware tests]({site_root}/#mac-tests) · [Atom Feed]({site_root}/feed.xml)",
+        f"- **Direct sections:** [Native Metal]({site_root}/#native-race) · [Fast Track]({site_root}/#fast-race) · [{len(mac_tests or [])} Mac Benchmarks]({site_root}/#mac-tests) · [Hardware Matrix]({site_root}/#hardware) · [Scoring]({site_root}/#scoring) · [FAQ]({site_root}/#faq) · [Atom Feed]({site_root}/feed.xml) · [llms.txt]({site_root}/llms.txt)",
         f"- **Last updated (UTC):** `{meta['last_updated_utc']}`",
         f"- **Audit log:** `{meta['latest_audit']}`",
         f"- **Policy:** {meta['disclaimer']}",
@@ -3681,7 +3722,7 @@ def build_readme(meta, projects, pc_refs, ps5_tools, mac_tests=None):
         "| :--- | :---: | :--- | :---: | :--- | :--- |",
     ]
     for p in sorted((x for x in projects if x["track"] == "native"), key=lambda x: -x["score"]):
-        lines.append(f"| **{p['name']}** | {p['dump']} | {p['upstream']} | **{p['score']:.1f}%** | {p['milestone']} | [{p['repo']}]({p['url']}) |")
+        lines.append(f"| **{p['name']}** | {p['dump']} | {p['upstream']} | [**{p['score']:.1f}%**]({site_root}/#proj-{p['id']}) | {p['milestone']} | [{p['repo']}]({p['url']}) |")
     lines += [
         "",
         "## Fast Track Race (Rosetta 2 + CrossOver Wine + D3DMetal / Hybrid Direct Metal)",
@@ -3690,7 +3731,7 @@ def build_readme(meta, projects, pc_refs, ps5_tools, mac_tests=None):
         "| :--- | :---: | :--- | :---: | :--- | :--- |",
     ]
     for p in sorted((x for x in projects if x["track"] == "fast_track"), key=lambda x: -x["score"]):
-        lines.append(f"| **{p['name']}** | {p['dump']} | {p['upstream']} | **{p['score']:.1f}%** | {p['milestone']} | [{p['repo']}]({p['url']}) |")
+        lines.append(f"| **{p['name']}** | {p['dump']} | {p['upstream']} | [**{p['score']:.1f}%**]({site_root}/#proj-{p['id']}) | {p['milestone']} | [{p['repo']}]({p['url']}) |")
     lines += [
         "",
         "## PC Ceiling Reference (PortWatch Live)",
@@ -3752,11 +3793,16 @@ def main():
 
     site_root = meta["site_url"].rstrip("/")
     img_size = read_jpeg_size(os.path.join(DOCS_DIR, "assets", "miami-night.jpg"))
+    hero_bg_file = "assets/miami-night.webp" if os.path.exists(os.path.join(DOCS_DIR, "assets", "miami-night.webp")) else "assets/miami-night.jpg"
+    resolved_css = STYLE_CSS.replace("__HERO_BG_FILE__", hero_bg_file).strip() + "\n"
+    css_ver = text_hash(resolved_css)[:8]
 
     with open(os.path.join(DOCS_DIR, ".nojekyll"), "w", encoding="utf-8") as f:
         f.write("")
     with open(os.path.join(DOCS_DIR, "style.css"), "w", encoding="utf-8") as f:
-        f.write(STYLE_CSS.strip() + "\n")
+        f.write(resolved_css)
+    with open(os.path.join(DOCS_DIR, "404.html"), "w", encoding="utf-8") as f:
+        f.write(build_404_html(meta, css_ver))
     with open(os.path.join(DOCS_DIR, "app.js"), "w", encoding="utf-8") as f:
         f.write(APP_JS.strip() + "\n")
     with open(os.path.join(DOCS_DIR, "robots.txt"), "w", encoding="utf-8") as f:
@@ -3776,7 +3822,7 @@ def main():
         os.makedirs(out_dir, exist_ok=True)
         out_file = os.path.join(out_dir, "index.html")
         with open(out_file, "w", encoding="utf-8") as f:
-            f.write(build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware, mac_tests, i18n_payload, lang=lc, img_size=img_size))
+            f.write(build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware, mac_tests, i18n_payload, lang=lc, img_size=img_size, hero_bg_file=hero_bg_file, css_ver=css_ver))
         built_pages.append(os.path.relpath(out_file, ROOT))
 
     with open(os.path.join(ROOT, "README.md"), "w", encoding="utf-8") as f:
@@ -3785,7 +3831,12 @@ def main():
     total_dyn = len(needed_dyn)
     covered_dyn = total_dyn - len(missing_dyn)
     pct = 100.0 if total_dyn == 0 else (covered_dyn / total_dyn) * 100.0
-    print(f"Build OK: {', '.join(built_pages)}, docs/style.css, docs/app.js, docs/robots.txt, docs/sitemap.xml, docs/feed.xml, docs/llms.txt, docs/{indexnow_key}.txt, README.md")
+    print(f"Build OK: {', '.join(built_pages)}, docs/404.html, docs/style.css, docs/app.js, docs/robots.txt, docs/sitemap.xml, docs/feed.xml, docs/llms.txt, docs/{indexnow_key}.txt, README.md")
+    mem_file = os.path.join(ROOT, "ops", "MEMORY.md")
+    if os.path.exists(mem_file):
+        mem_lines = sum(1 for _ in open(mem_file, "r", encoding="utf-8"))
+        if mem_lines > 100:
+            print(f"WARN: ops/MEMORY.md has {mem_lines} lines (>100 anti-snowball target); consolidate superseded bullets.")
     print(f"i18n coverage: {pct:.0f}% ({covered_dyn}/{total_dyn} dynamic strings, {len(missing_dyn)} dynamic + {len(missing_ui)} UI missing across EN/ES/FR/DE/PT)")
 
 
