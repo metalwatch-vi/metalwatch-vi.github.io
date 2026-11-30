@@ -31,6 +31,21 @@
   },
   {
     "family": "m1",
+    "mac": "M1 Pro",
+    "ram_gb": 32,
+    "project": "Halfwave",
+    "track": "fast_track",
+    "profile": "Series S (720p)",
+    "fps_sort": 0.0,
+    "fps_label": "~124–135 ms/f",
+    "status": "Verified",
+    "notes": "main-mac @ 76dc2d6 on macOS 26.7.3 (GPTK 4.0b3); 16th confirmed Mac; instrumented world run + prison-cell frame 70 replay (~130.5–134.7 ms baseline; ~124.3–125.5 ms with VICTORY_COPY_BACK_SPANS=1)",
+    "source_label": "#25",
+    "source_url": "https://github.com/halfwave50/VIctory-macOS-halfwave50/issues/25",
+    "date": "2026-11-30"
+  },
+  {
+    "family": "m1",
     "mac": "M1 Max",
     "ram_gb": 32,
     "project": "3r1 Graphics macOS",
@@ -58,6 +73,36 @@
     "source_label": "#662",
     "source_url": "https://github.com/pragyaangaur/VIctory-macOS/issues/662",
     "date": "2026-11-29"
+  },
+  {
+    "family": "m1",
+    "mac": "M1 Max",
+    "ram_gb": 32,
+    "project": "MetalVI (Aoody743)",
+    "track": "hybrid",
+    "profile": "Series X (720p)",
+    "fps_sort": 0.0,
+    "fps_label": "3D prologue (OOM)",
+    "status": "Verified",
+    "notes": "Hybrid · CrossOver Wine + Direct Metal (victorymetal.so, No D3DMetal) on macOS 27.3; independent 2nd-Mac confirmation reaching 3D prologue scene before ~25.5 GB wired-memory OOM (kIOGPUCommandBufferCallbackErrorOutOfMemory)",
+    "source_label": "#23",
+    "source_url": "https://github.com/Aoody743/MetalVI/issues/23",
+    "date": "2026-11-30"
+  },
+  {
+    "family": "m1",
+    "mac": "M1 Max",
+    "ram_gb": 32,
+    "project": "Ahmet VIctory (mac-newbase)",
+    "track": "fast_track",
+    "profile": "Series S",
+    "fps_sort": 2.4,
+    "fps_label": "~2.4 FPS (~420 ms)",
+    "status": "Verified",
+    "notes": "ports/ahmet-macos (Wine 11.0 + D3DMetal 4.0b3, macOS 27.2.1, prison cell save): ~2.4 FPS (~420 ms median) vs ~2.3 FPS (~441 ms) on VIctory-macOS main (same-Mac A/B, GPU-bound)",
+    "source_label": "#771",
+    "source_url": "https://github.com/pragyaangaur/VIctory-macOS/issues/771",
+    "date": "2026-11-30"
   },
   {
     "family": "m1",
@@ -279,7 +324,7 @@
     "fps_sort": 11.5,
     "fps_label": "11–12 FPS",
     "status": "Self-reported",
-    "notes": "Prologue world (82–94 ms, full pools) at 720p with 48 GB GPU budget; merged into official README (#850)",
+    "notes": "macOS 27.0.1 (VICTORY_SET=m5pro VICTORY_UPSCALER=6): 11–12 FPS prologue world (warm), 32 FPS menus; single tester #829 cited in upstream README (#850)",
     "source_label": "#829",
     "source_url": "https://github.com/pragyaangaur/VIctory-macOS/issues/829",
     "date": "2026-11-30"

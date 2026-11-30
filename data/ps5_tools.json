@@ -21,7 +21,7 @@
     "score": 12.0,
     "milestone": "Boots to menu (PC Win x64 · Mac unverified)",
     "stack": "C++ · x86-64 Rosetta 2 + MoltenVK (exp. macOS)",
-    "summary": "KytyPS5 official build 61db2f8 tested against PS5 Title ID PPSA38500 (v01.002.001, FW 12.00) on Windows hits a shader resource tracking error (#2604); maintainers still reject VI compatibility issues. Private PC/Linux PS5 forks report 12.4–15 FPS on RTX 5090 (death4two) and 4.6 FPS on RX 9060 XT (qualk), with zero Apple Silicon Metal milestones."
+    "summary": "Windows/Vulkan test reports (#2600, #2604 on build 61db2f8 / local 028dbb97) log PPSA38500 (v01.002.001, FW 12.00) reaching core init/logo and building Vulkan shader cache before crashing; a community fork resolved a VideoOut stub without passing the crash. No macOS/MoltenVK VI milestone yet (official repo previously closed VI status tickets)."
   },
   {
     "name": "Metaspero",

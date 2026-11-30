@@ -42,8 +42,7 @@ EXTRA_MAC_WATCH = (
     "jussisma/VIctory-Metal",
     "AnastasisKon/Native-Victory-macOS",
     "MacosPorters/betterxen",
-    "PigBun-AI/PigBun-Victory-Macos",
-    "starsix55/rustory-vi",
+    "BareMetalVI/BareMetalVI",
     "ZebeastSantaCruz83142069/VIctory-macOS831",
     "dazacode/vilauncher",
 )

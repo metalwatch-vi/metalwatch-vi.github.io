@@ -1,5 +1,12 @@
 [
   {
+    "date": "30 Nov 09:10",
+    "timestamp": "2026-11-30T09:10:00Z",
+    "tag": "Native Metal",
+    "title": "Rustory VI (35.0% Native) & PigBun Victory (40.0% Hybrid) promoted; MetalVI Verified (2 Macs), BetterXen 25.0%",
+    "text": "Promoted two new Apple Silicon runtimes: starsix55/rustory-vi enters Native Metal at 35.0% (Self-reported: zero-Wine Rust + Metal runtime reporting 20–30 FPS menus and prologue scene load with incomplete 3D world, a735066) and PigBun-AI/PigBun-Victory-Macos enters Fast Track with the Hybrid · Wine + Direct Metal (No D3DMetal) badge at 40.0% (Self-reported: foundation release drawing prologue room/doorway frames with HUD, 87918ec). Aoody743/MetalVI (45.0%) is upgraded to Verified (2 Macs) after an independent M1 Max 32 GB confirmation reached the 3D prologue before ~25.5 GB wired OOM (#23), while all 25,758/25,758 corpus shaders now translate and l3-native Wine-free work is underway. MacosPorters/betterxen rises to 25.0% after advancing from Boot to Picture (#723/#724) and merging gfx10-translate (1,535/4,331 target shaders). Added 4 hardware reports to #mac-tests (including VIctory-macOS #829 11–12 FPS M4 Max 128 GB Series S and Ahmet vs main M1 Max 32 GB A/B #771), while VIctory-macOS #221/#835 custom D3D12-on-Metal reached world load on M5 Pro (headless), shitisix measured a 283 ms (~3.5 FPS) ARM64 AOT Series X frame budget, and dazacode/vilauncher shipped v2.0."
+  },
+  {
     "date": "30 Nov 01:50",
     "timestamp": "2026-11-30T01:50:00Z",
     "tag": "Native Metal",
