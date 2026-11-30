@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MetalWatch-VI Clipper (X + Reddit)
 // @namespace    https://metalwatch-vi.github.io/
-// @version      1.5.0
+// @version      1.6.0
 // @description  Captura suave y deduplicada de X y Reddit para MetalWatch-VI: Quote Tweets, expansión fiable de "Leer más", filtro técnico en FitGirl /top/?t=day y blindaje anti-DMCA.
 // @match        https://x.com/*
 // @match        https://twitter.com/*
@@ -63,8 +63,8 @@
   const MAX_SCROLLS_REDDIT_NEW = 35;
   const MAX_SCROLLS_REDDIT_TOP = 16;
   const CONSECUTIVE_OLD_LIMIT = 3;
-  const MAX_REDDIT_DETAIL_FETCH = 12; // Máximo de hilos (los más votados) a enriquecer con cuerpo + top 3 comentarios
-  const MAX_FITGIRL_POSTS = 25;       // Tope de hilos técnicos de FitGirlRepack por pasada
+  const MAX_REDDIT_DETAIL_FETCH = 8;  // Máximo de hilos (los más votados) a enriquecer con cuerpo + top 2 comentarios
+  const MAX_FITGIRL_POSTS = 12;       // Tope de hilos técnicos de FitGirlRepack por pasada
   const MAX_SEEN_IDS = 200;           // Memoria por fuente para evitar duplicados en /top/?t=day
 
   // Claves de almacenamiento compartido entre pestañas en Violentmonkey.
@@ -89,10 +89,18 @@
   const RE_CTX_A = /\b(ps5\s*dump|xbox\s*series|recompil|compatibilit|emulat|dmca|takedown|rockstar|take-?two|private\s+build|wine|d3dmetal|moltenvk|shader\s*conv)\b/i;
   const RE_CTX_B = /\b(vi\b|vice\s*city|apple\s*silicon|macos|metal\b|m[1-6]\s*(pro|max|ultra|air)?|crossover|gptk|arm64|rosetta)\b/i;
 
-  // Anti-meme / anti-spam específico para r/FitGirlRepack (título y flair).
+  // Filtro específico para cuentas X curadas (@malexc_ai publica noticias de IA y de ports VI).
+  const RE_X_CURATED_KEEP =
+    /\b(gta|leonida|vi?ctory|portwatch|metalwatch|apple\s*silicon|macos|mac\b|metal\b|metalfx|d3dmetal|moltenvk|ps5|xbox|series\s*[sx]|fps|frame\s*gen|ray\s*trac|dxr|vram|unified|whiplash|foxhound|hotscarlett|op-?lite|vilauncher|sparkiv|vicehex|kyty|anyps5|dmca|takedown|rtx\s*\d{4}|rx\s*\d{4}|m[1-6]\b|shader|recompil|benchmark)\b/i;
+  const RE_X_OFFTOPIC =
+    /\b(qwen\s*code|cogact|hugging\s*face|arena\s*detection|inkling\s*2|glm-\d|facebook\s+account|good\s+night|time\s+to\s+get\s+some\s+sleep|i\s+meant\s+today\s+when\s+i\s+wake)\b/i;
+
+  // Anti-meme / anti-spam para Reddit (r/FitGirlRepack y r/macgaming).
   const RE_NOISE_FLAIR = /\b(meme|humor|humour|shitpost|joke|funny|fluff|rant)\b/i;
   const RE_FITGIRL_MEME =
-    /\b(banned|crazy theory|water supply|shower away|obsessed|cover for|cuckstar|sleep to skip|imagine if|eat his own|when does this guy|third protagonist|popcorn|meme|shitpost|fever dream|repack\s+when|when\s+repack|is\s+it\s+safe|false\s+positive|antivirus|torrent\s+link|download\s+link|magnet\s+link|where\s+to\s+download)\b/i;
+    /\b(banned|crazy theory|water supply|shower away|obsessed|cover for|cuckstar|sleep to skip|imagine if|eat his own|when does this guy|third protagonist|popcorn|meme|shitpost|fever dream|repack\s+when|when\s+repack|is\s+it\s+safe|false\s+positive|antivirus|torrent\s+link|download\s+link|magnet\s+link|where\s+to\s+download|can\s+we\s+ban|can\s+we\s+stop|don't\s+give\s+a\s+fuck|groyper|ddr3|13\s+months\s+left|john\s+ram|potato\s+build|the\s+truth\s+about|runs\s+worse\s+than)\b/i;
+  const RE_MACGAMING_NOISE =
+    /\b(powerbook\s+3400|in\s+firefox|iphone\s+18|without\s+a\s+license|god\s+of\s+war|overlord\s+in\s+hd|rickroll)\b/i;
 
   // Patrones prohibidos (blindaje anti-DMCA): jamás copiamos enlaces de descargas, torrents o repacks.
   const RE_FORBIDDEN_LINK =
@@ -381,7 +389,9 @@
         //    con texto/quote/card útil; en otras páginas X aplicamos passesTopicFilter.
         if (strictFilter) {
           if (isCuratedX) {
-            if (text.length < 8) continue;
+            if (text.length < 12) continue;
+            if (RE_X_OFFTOPIC.test(text) && !RE_X_CURATED_KEEP.test(text)) continue;
+            if (!RE_X_CURATED_KEEP.test(text)) continue;
           } else if (!passesTopicFilter(text, sourceKey)) {
             continue;
           }
@@ -492,10 +502,10 @@
       for (const node of commentNodes) {
         if (node.kind !== 't1' || !node.data) continue;
         if (isNoiseComment(node.data.author, node.data.body)) continue;
-        const cBody = sanitizeText(node.data.body || '', 280);
+        const cBody = sanitizeText(node.data.body || '', 200);
         if (!cBody) continue;
         topComments.push(`u/${node.data.author} (${node.data.score}↑): ${cBody}`);
-        if (topComments.length >= 3) break;
+        if (topComments.length >= 2) break;
       }
       return { selftext, extUrl, topComments };
     } catch {
@@ -553,6 +563,9 @@
         if (collected.has(p.id)) continue;
 
         if (isFitGirl && (RE_NOISE_FLAIR.test(p.flair || '') || RE_FITGIRL_MEME.test(p.title || ''))) {
+          continue;
+        }
+        if (sourceKey === 'reddit:r/macgaming' && RE_MACGAMING_NOISE.test(`${p.title || ''} ${p.bodyPreview || ''}`)) {
           continue;
         }
 
@@ -716,7 +729,7 @@
       </button>
       <div id="mw-clipper-panel">
         <div class="mw-head">
-          <div class="mw-brand">MetalWatch <span>VI</span> Clipper v1.5</div>
+          <div class="mw-brand">MetalWatch <span>VI</span> Clipper v1.6</div>
           <button class="mw-min" id="mw-close" title="Minimizar">✕</button>
         </div>
         <div class="mw-src" id="mw-src-info">Detectando fuente…</div>
