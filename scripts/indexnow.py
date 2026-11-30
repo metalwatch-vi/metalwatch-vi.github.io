@@ -18,6 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 META_PATH = os.path.join(ROOT, "data", "meta.json")
 ENDPOINT = "https://api.indexnow.org/indexnow"
 SUPPORTED_LANGS = ("en", "es", "fr", "de", "pt")
+CHIP_HUBS = ("m1", "m2", "m3", "m4", "m5")
 
 
 def main():
@@ -34,7 +35,7 @@ def main():
     parsed = urllib.parse.urlparse(site_root)
     host = parsed.netloc
     key_location = f"{site_root}/{key}.txt"
-    url_list = [f"{site_root}/" if lc == "en" else f"{site_root}/{lc}/" for lc in SUPPORTED_LANGS]
+    url_list = [f"{site_root}/" if lc == "en" else f"{site_root}/{lc}/" for lc in SUPPORTED_LANGS] + [f"{site_root}/{ck}/" for ck in CHIP_HUBS]
 
     payload = {
         "host": host,

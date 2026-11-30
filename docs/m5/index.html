@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apple M5 Compatibility &amp; Mac Benchmarks (VI / Leonida) — MetalWatch VI</title>
+  <meta name="description" content="Audited Apple M5 / M5 Pro / M5 Max compatibility for VI / Leonida: 9 Mac benchmarks (up to 6.7 native FPS, no Frame Gen), unified RAM limits, HW RT/Mesh status, and top Native Metal vs CrossOver/D3DMetal builds.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="canonical" href="https://metalwatch-vi.github.io/m5/">
+  <link rel="alternate" type="application/atom+xml" title="MetalWatch-VI Changelog" href="https://metalwatch-vi.github.io/feed.xml">
+  <meta name="theme-color" content="#0a0a10">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='28' y2='28' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%238b5cf6'/%3E%3Cstop offset='52%25' stop-color='%23ec4899'/%3E%3Cstop offset='100%25' stop-color='%23fb923c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='28' height='28' rx='7' fill='%230a0a10'/%3E%3Ccircle cx='14' cy='14' r='9' fill='none' stroke='url(%23g)' stroke-width='3.6' stroke-dasharray='45 12' stroke-linecap='round'/%3E%3C/svg%3E">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MetalWatch VI">
+  <meta property="og:title" content="Apple M5 Compatibility &amp; Mac Benchmarks (VI / Leonida) — MetalWatch VI">
+  <meta property="og:description" content="Audited Apple M5 / M5 Pro / M5 Max compatibility for VI / Leonida: 9 Mac benchmarks (up to 6.7 native FPS, no Frame Gen), unified RAM limits, HW RT/Mesh status, and top Native Metal vs CrossOver/D3DMetal builds.">
+  <meta property="og:url" content="https://metalwatch-vi.github.io/m5/">
+  <meta property="og:image" content="https://metalwatch-vi.github.io/assets/miami-night.jpg">
+  <meta property="og:image:width" content="2400">
+  <meta property="og:image:height" content="1491">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Apple M5 Compatibility &amp; Mac Benchmarks (VI / Leonida) — MetalWatch VI">
+  <meta name="twitter:description" content="Audited Apple M5 / M5 Pro / M5 Max compatibility for VI / Leonida: 9 Mac benchmarks (up to 6.7 native FPS, no Frame Gen), unified RAM limits, HW RT/Mesh status, and top Native Metal vs CrossOver/D3DMetal builds.">
+  <meta name="twitter:image" content="https://metalwatch-vi.github.io/assets/miami-night.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css?v=7ea8e012">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://metalwatch-vi.github.io/#website", "url": "https://metalwatch-vi.github.io/", "name": "MetalWatch VI"}, {"@type": "WebPage", "@id": "https://metalwatch-vi.github.io/m5/#webpage", "url": "https://metalwatch-vi.github.io/m5/", "name": "Apple M5 Compatibility & Mac Benchmarks (VI / Leonida) — MetalWatch VI", "description": "Audited Apple M5 / M5 Pro / M5 Max compatibility for VI / Leonida: 9 Mac benchmarks (up to 6.7 native FPS, no Frame Gen), unified RAM limits, HW RT/Mesh status, and top Native Metal vs CrossOver/D3DMetal builds.", "inLanguage": "en", "isPartOf": {"@id": "https://metalwatch-vi.github.io/#website"}, "datePublished": "2026-11-27T00:00:00Z", "dateModified": "2026-11-30T09:10:00Z"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MetalWatch VI", "item": "https://metalwatch-vi.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Apple M5 Compatibility", "item": "https://metalwatch-vi.github.io/m5/"}]}, {"@type": "Dataset", "@id": "https://metalwatch-vi.github.io/m5/#dataset", "name": "MetalWatch VI — Apple M5 Audited Mac Benchmarks", "description": "Audited Apple M5 / M5 Pro / M5 Max compatibility for VI / Leonida: 9 Mac benchmarks (up to 6.7 native FPS, no Frame Gen), unified RAM limits, HW RT/Mesh status, and top Native Metal vs CrossOver/D3DMetal builds.", "url": "https://metalwatch-vi.github.io/m5/", "inLanguage": "en", "dateModified": "2026-11-30T09:10:00Z", "isAccessibleForFree": true, "keywords": ["Apple M5", "M5 Pro", "M5 Max", "macOS", "Native Metal", "D3DMetal", "CrossOver Wine", "Native FPS"], "creator": {"@type": "Organization", "name": "MetalWatch-VI", "url": "https://metalwatch-vi.github.io/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the fastest verified FPS on Apple M5 / M5 Max?", "acceptedAnswer": {"@type": "Answer", "text": "Ahmet-Dedeler/VIctory (mac-newbase zero-copy via mach_vm_remap) reaches 5.7–7.7 native FPS median in the open world on M5 Max 64 GB, while 64bitmango and Solarthis report 4–6 FPS on 24 GB M5 / M5 Pro."}}, {"@type": "Question", "name": "How do Native Metal and independent layers run on M5?", "acceptedAnswer": {"@type": "Answer", "text": "Leonida Native (private) reports ~4 native FPS walkable prologue for 10+ min on M5 Pro 48 GB, BareMetal reaches the world loop at 4–6 FPS on M5 Pro 24 GB, and BetterXen boots to first visible screen + GameInput on M5 32 GB."}}, {"@type": "Question", "name": "Is 24 GB enough on an M5 / M5 Pro Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Yes for Series S testing: 24 GB sits right at the practical floor without catastrophic swap, though 48–128 GB gives noticeably smoother headroom for Series X profiles and shader caches."}}]}]}</script>
+  <script>try{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(_){}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a href="../" class="brand">
+          <svg class="brand-ring" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <defs><linearGradient id="logoGrad" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#8b5cf6"/><stop offset="52%" stop-color="#ec4899"/><stop offset="100%" stop-color="#fb923c"/></linearGradient></defs>
+            <circle cx="14" cy="14" r="10.5" stroke="url(#logoGrad)" stroke-width="3.6" stroke-dasharray="52 14" stroke-linecap="round"/>
+          </svg>
+          <span>MetalWatch <span class="brand-vi">VI</span></span>
+        </a>
+        <nav class="nav-links" aria-label="Chip guides">
+          <a href="../">← Full Tracker</a>
+          <a href="#benchmarks">M5 Benchmarks (9)</a>
+          <a href="#specs">M5 vs Consoles</a>
+          <a href="#stacks">Top Stacks</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+      </div>
+      <div class="topbar-right">
+        <div class="mc-hubs"><a class="mc-hub-pill " href="../m1/">M1</a><a class="mc-hub-pill " href="../m2/">M2</a><a class="mc-hub-pill " href="../m3/">M3</a><a class="mc-hub-pill " href="../m4/">M4</a><a class="mc-hub-pill active" href="../m5/">M5</a></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-wrap">
+    <section class="hub-hero">
+      <div class="hub-crumb"><a href="../">MetalWatch VI</a> / Apple M5 Compatibility Guide</div>
+      <div class="micro-kicker">APPLE SILICON HARDWARE GUIDE · UPDATED <time datetime="2026-11-30T09:10:00Z">2026-11-30T09:10:00Z</time></div>
+      <h1 class="hub-h1">Does VI run on Apple M5 / M5 Pro / M5 Max?</h1>
+      <p class="rc-summary" style="margin-bottom:16px">24 GB M5 / M5 Pro is the practical Series S floor (4–6 FPS across Fast Track &amp; Native Metal); 48–128 GB M5 Pro/Max leads current zero-copy Fast Track (5.7–7.7 FPS open world on Ahmet VIctory) and Native Metal.</p>
+      <div class="pill-row">
+        <span class="pill verified">HW Ray Tracing: Yes</span>
+        <span class="pill verified">HW Mesh Shaders: Yes</span>
+        <span class="pill">Apple10 GPU · Hardware Ray Tracing + Mesh Shaders · Fastest Apple Silicon CPU/GPU · Wave32</span>
+        <span class="pill native">9 Audited M5 Tests</span>
+      </div>
+      <div class="hero-pills" style="margin-bottom:0">
+        <a class="hero-cta glow" href="../?chip=m5#mac-tests">Filter Full Dashboard for M5 →</a>
+        <a class="hero-cta" href="https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new?template=benchmark_report.yml" target="_blank" rel="noopener noreferrer">Submit M5 Benchmark</a>
+      </div>
+    </section>
+
+    <section class="section-block" id="benchmarks">
+      <div class="sec-head"><div>
+        <div class="micro-kicker">AUDITED APPLE M5 MEASUREMENTS · NO FRAME GEN</div>
+        <h2 class="sec-title">Tested on Apple M5 (9 runs)</h2>
+      </div></div>
+      <div class="hw-table-wrap">
+        <table class="hw-table mt-table">
+          <thead><tr>
+            <th scope="col">Mac / Chip</th><th scope="col">RAM</th><th scope="col">Project</th><th scope="col">Stack</th>
+            <th scope="col">Native FPS</th><th scope="col">Verification</th><th scope="col">Observed Result</th><th scope="col">Proof</th>
+          </tr></thead>
+          <tbody><tr><td class="hw-chip-name">M5</td><td class="num-cell">16 GB</td><td class="mt-proj">VIctory-macOS</td><td><span class="pill fast mt-pill">Wine + D3DMetal</span></td><td class="num-cell"><div>1–2 FPS</div><div class="mt-prof">Series S</div></td><td><span class="pill verified mt-pill">Verified</span></td><td class="mt-notes">MacBook Air 16 GB reached prologue cell with VICTORY_SET=m5air-16gb preset</td><td><a class="mt-src" href="https://github.com/pragyaangaur/VIctory-macOS/pull/782" target="_blank" rel="noopener noreferrer">#782 ↗</a></td></tr><tr><td class="hw-chip-name">M5</td><td class="num-cell">24 GB</td><td class="mt-proj">Solarthis M5 Fork</td><td><span class="pill fast mt-pill">Wine + D3DMetal</span></td><td class="num-cell"><div>4–5 FPS</div><div class="mt-prof">Series S</div></td><td><span class="pill warn mt-pill">Self-reported</span></td><td class="mt-notes">185–259 ms heavy-frame medians (4,000+ draws) across story, intro &amp; free roam saves (720p)</td><td><a class="mt-src" href="https://github.com/Solarthis/victory-macos-m5" target="_blank" rel="noopener noreferrer">1dd70d3 ↗</a></td></tr><tr><td class="hw-chip-name">M5 Pro</td><td class="num-cell">24 GB</td><td class="mt-proj">Halfwave</td><td><span class="pill fast mt-pill">Wine + D3DMetal</span></td><td class="num-cell"><div>4.1–6.1 FPS</div><div class="mt-prof">Series S</div></td><td><span class="pill verified mt-pill">Verified</span></td><td class="mt-notes">4.1 FPS on main-mac; 6.1 FPS (163 ms, 21 min crash-free) in draft PR #8</td><td><a class="mt-src" href="https://github.com/halfwave50/VIctory-macOS-halfwave50/pull/8" target="_blank" rel="noopener noreferrer">PR #8 ↗</a></td></tr><tr><td class="hw-chip-name">M5 Pro</td><td class="num-cell">24 GB</td><td class="mt-proj">BareMetal (prex-xo)</td><td><span class="pill native mt-pill">Native Metal</span></td><td class="num-cell"><div>4–6 FPS (black)</div><div class="mt-prof">Series S</div></td><td><span class="pill warn mt-pill">Self-reported</span></td><td class="mt-notes">World loop reached (167–250 ms, dips ~2 FPS); picture still black (private)</td><td><a class="mt-src" href="https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/2" target="_blank" rel="noopener noreferrer">Issue #2 ↗</a></td></tr><tr><td class="hw-chip-name">M5</td><td class="num-cell">32 GB</td><td class="mt-proj">BetterXen</td><td><span class="pill fast mt-pill">Wine + D3DMetal</span></td><td class="num-cell"><div>First frame + input</div><div class="mt-prof">Series X</div></td><td><span class="pill warn mt-pill">Self-reported</span></td><td class="mt-notes">Boots retail build to first visible screen &amp; accepts GameInput button press; stops at tiled texture load</td><td><a class="mt-src" href="https://github.com/MacosPorters/betterxen/issues/708" target="_blank" rel="noopener noreferrer">#708 ↗</a></td></tr><tr><td class="hw-chip-name">M5 Pro</td><td class="num-cell">48 GB</td><td class="mt-proj">Leonida Native</td><td><span class="pill native mt-pill">Native Metal</span></td><td class="num-cell"><div>~4.0 FPS</div><div class="mt-prof">Series S</div></td><td><span class="pill warn mt-pill">Self-reported</span></td><td class="mt-notes">Walkable prologue 10+ min with Xbox/DS4/DualSense; 5.9 FPS white-world save (private)</td><td><a class="mt-src" href="https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/3" target="_blank" rel="noopener noreferrer">Issue #3 ↗</a></td></tr><tr><td class="hw-chip-name">M5 Max</td><td class="num-cell">64 GB</td><td class="mt-proj">Ahmet VIctory (mac-newbase)</td><td><span class="pill fast mt-pill">Wine + D3DMetal</span></td><td class="num-cell"><div>5.7–7.7 FPS</div><div class="mt-prof">Series S</div></td><td><span class="pill verified mt-pill">Verified</span></td><td class="mt-notes">6–8 FPS open world (up to ~10 FPS light scenes) with mach_vm_remap zero-copy &amp; 21 &gt;32 KiB mesh fixes</td><td><a class="mt-src" href="https://github.com/Ahmet-Dedeler/VIctory/blob/mac-newbase/mac/README.md" target="_blank" rel="noopener noreferrer">mac-newbase ↗</a></td></tr><tr><td class="hw-chip-name">M5 Max</td><td class="num-cell">64 GB</td><td class="mt-proj">Native-Victory-macOS</td><td><span class="pill native mt-pill">Native Metal</span></td><td class="num-cell"><div>~3.0 FPS</div><div class="mt-prof">Xbox Series</div></td><td><span class="pill verified mt-pill">Verified</span></td><td class="mt-notes">Clean lit world with 0 GPU errors on unmerged draft PR #437</td><td><a class="mt-src" href="https://github.com/LakshanSivakumar/Native-Victory-macOS/pull/437" target="_blank" rel="noopener noreferrer">PR #437 ↗</a></td></tr><tr><td class="hw-chip-name">M5 Max</td><td class="num-cell">64 GB</td><td class="mt-proj">MacBox</td><td><span class="pill fast mt-pill">Wine + D3DMetal</span></td><td class="num-cell"><div>In 3D world</div><div class="mt-prof">Xbox Series</div></td><td><span class="pill warn mt-pill">Self-reported</span></td><td class="mt-notes">3D prison corridor on pinned Halfwave Wine engine (geometry defects remain)</td><td><a class="mt-src" href="https://github.com/aykhanium/MacBox" target="_blank" rel="noopener noreferrer">35064f5 ↗</a></td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section-block" id="specs">
+      <div class="sec-head"><div>
+        <div class="micro-kicker">HARDWARE REALITY · M5 FAMILY VS TARGET CONSOLES</div>
+        <h2 class="sec-title">Apple M5 Hardware Matrix</h2>
+      </div></div>
+      <div class="hw-table-wrap">
+        <table class="hw-table">
+          <thead><tr>
+            <th scope="col">Platform / Chip</th><th scope="col">CPU / GPU</th><th scope="col">FP32 TFLOPS</th><th scope="col">Memory</th>
+            <th scope="col">Bandwidth</th><th scope="col">HW RT / Mesh</th><th scope="col">SIMD</th><th scope="col">Verdict</th>
+          </tr></thead>
+          <tbody><tr class="console-row"><td class="hw-chip-name">Xbox Series S</td><td>8c Zen 2 (3.6 GHz) / 20 CU RDNA 2</td><td class="num-cell">4.0 TF</td><td>10 GB GDDR6 (~8 GB game)</td><td class="num-cell">224 GB/s</td><td>Yes / Yes</td><td class="num-cell">Wave64/32</td><td>Target 1080p console baseline (used by 16–24 GB Macs)</td></tr><tr class="console-row"><td class="hw-chip-name">Xbox Series X</td><td>8c Zen 2 (3.8 GHz) / 52 CU RDNA 2</td><td class="num-cell">12.2 TF</td><td>16 GB GDDR6 (~13.5 GB game)</td><td class="num-cell">560 GB/s</td><td>Yes / Yes</td><td class="num-cell">Wave64/32</td><td>Primary Xbox dump baseline (560 GB/s fast pool)</td></tr><tr class="console-row"><td class="hw-chip-name">PlayStation 5</td><td>8c Zen 2 (3.5 GHz) / 36 CU RDNA 2</td><td class="num-cell">10.3 TF</td><td>16 GB GDDR6 (~12.5 GB game)</td><td class="num-cell">448 GB/s</td><td>Yes / Geometry Eng.</td><td class="num-cell">Wave64/32</td><td>Nov 26 PS5 dump baseline</td></tr><tr class="console-row"><td class="hw-chip-name">PlayStation 5 Pro</td><td>8c Zen 2 (3.85 GHz) / 60 CU RDNA 2/3</td><td class="num-cell">16.7 TF</td><td>16 GB GDDR6 + 2 GB DDR5 OS</td><td class="num-cell">576 GB/s</td><td>Enhanced / Yes + PSSR</td><td class="num-cell">Wave64/32</td><td>Console performance ceiling (576 GB/s)</td></tr><tr class=""><td class="hw-chip-name">Apple M5 (10c)</td><td>10-core / 10-core</td><td class="num-cell">4.2 TF</td><td>16 / 24 / 32 GB unified</td><td class="num-cell">153 GB/s</td><td>Yes (Gen 3) / Yes</td><td class="num-cell">Wave32</td><td>16 GB at limit; 24–32 GB viable for Series S</td></tr><tr class=""><td class="hw-chip-name">Apple M5 Pro (20c)</td><td>18-core / 20-core</td><td class="num-cell">8.3 TF</td><td>24 / 48 / 64 GB unified</td><td class="num-cell">307 GB/s</td><td>Yes (Gen 3) / Yes</td><td class="num-cell">Wave32</td><td>Proven test workhorse (~2 FPS on 24 GB Series S; 48 GB Series X)</td></tr><tr class=""><td class="hw-chip-name">Apple M5 Max (40c)</td><td>18-core / 40-core</td><td class="num-cell">16.6 TF</td><td>36–128 GB unified</td><td class="num-cell">614 GB/s</td><td>Yes (Gen 3) / Yes</td><td class="num-cell">Wave32</td><td>Beats PS5 Pro bandwidth (614 GB/s); verified full scene visuals</td></tr><tr class=""><td class="hw-chip-name">Apple M5 Ultra (80c)</td><td>36-core / 80-core</td><td class="num-cell">33.2 TF</td><td>96–512 GB unified</td><td class="num-cell">1200 GB/s</td><td>Yes (Gen 3) / Yes</td><td class="num-cell">Wave32</td><td>2x PS5 Pro TFLOPS &amp; 1.2 TB/s BW; software-bound only</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section-block" id="stacks">
+      <div class="sec-head"><div>
+        <div class="micro-kicker">LEADING COMPATIBILITY LAYERS FOR APPLE M5</div>
+        <h2 class="sec-title">Top Native Metal &amp; Fast Track Builds</h2>
+      </div></div>
+      <div class="mini-grid"><article class="mini-card"><div class="mini-top"><div><h3 class="mini-name"><a href="../#proj-arnaldocarpi-native-port">Maré (arnaldocarpi)</a></h3><div class="mini-sub">Private / Unlisted · author arnaldocarpi (Issue #1)</div></div><div><div class="mini-pct">55.8%</div><div class="mini-ms">Self-reported</div></div></div><p class="mini-desc">Playable (~6.5 FPS · 1 Mac self-reported · Native Metal)</p></article><article class="mini-card"><div class="mini-top"><div><h3 class="mini-name"><a href="../#proj-leonida-native">Leonida Native (LakshanSivakumar)</a></h3><div class="mini-sub">Private / Unlisted · LakshanSivakumar/leonida-native-macos (Issue #3)</div></div><div><div class="mini-pct">55.5%</div><div class="mini-ms">Self-reported</div></div></div><p class="mini-desc">Playable (~4 FPS prologue + saves · 1 Mac self-reported · Native Metal)</p></article><article class="mini-card"><div class="mini-top"><div><h3 class="mini-name"><a href="../#proj-deya012-macos-metal">Deya012 Native Metal (16 GB)</a></h3><div class="mini-sub">Deya012/gta6-macos-metal</div></div><div><div class="mini-pct">54.8%</div><div class="mini-ms">Self-reported</div></div></div><p class="mini-desc">Playable (2–3 FPS on 16 GB M4 · 30m no-OOM · Native Metal)</p></article><article class="mini-card"><div class="mini-top"><div><h3 class="mini-name"><a href="../#proj-via-mandy-macos">VIa (Mandy-MacOS)</a></h3><div class="mini-sub">ProjectLeonida/Mandy-MacOS</div></div><div><div class="mini-pct">54.3%</div><div class="mini-ms">Self-reported</div></div></div><p class="mini-desc">Playable (~2 FPS · 1 Mac self-reported · Native Metal)</p></article><article class="mini-card"><div class="mini-top"><div><h3 class="mini-name"><a href="../#proj-halfwave50-fork">Halfwave (VIctory-macOS)</a></h3><div class="mini-sub">halfwave50/VIctory-macOS-halfwave50</div></div><div><div class="mini-pct">64.2%</div><div class="mini-ms">Verified</div></div></div><p class="mini-desc">Playable · 2.0–4.3 FPS + 15m boat drive (16 Macs)</p></article><article class="mini-card"><div class="mini-top"><div><h3 class="mini-name"><a href="../#proj-ahmet-mac-newbase">Ahmet VIctory (mac-newbase)</a></h3><div class="mini-sub">Ahmet-Dedeler/VIctory</div></div><div><div class="mini-pct">64.0%</div><div class="mini-ms">Verified</div></div></div><p class="mini-desc">Playable · 5.7–7.7 FPS median open world (M5 Max · Zero-Copy)</p></article><article class="mini-card"><div class="mini-top"><div><h3 class="mini-name"><a href="../#proj-victory-macos">VIctory-macOS</a></h3><div class="mini-sub">pragyaangaur/VIctory-macOS</div></div><div><div class="mini-pct">62.4%</div><div class="mini-ms">Verified</div></div></div><p class="mini-desc">Playable (past prison · 2–6 FPS · multi-Mac)</p></article><article class="mini-card"><div class="mini-top"><div><h3 class="mini-name"><a href="../#proj-scarlettmac">ScarlettMac</a></h3><div class="mini-sub">paveledits/ScarlettMac</div></div><div><div class="mini-pct">56.7%</div><div class="mini-ms">Verified</div></div></div><p class="mini-desc">Playable (Prologue controls + BVH · ~3–4 FPS)</p></article></div>
+    </section>
+
+    <section class="section-block" id="faq">
+      <div class="sec-head"><div>
+        <div class="micro-kicker">APPLE M5 TECHNICAL FAQ</div>
+        <h2 class="sec-title">Frequently Asked Questions (M5)</h2>
+      </div></div>
+      <div class="faq-list"><details class="faq-item"><summary class="faq-summary"><h3 class="faq-q">What is the fastest verified FPS on Apple M5 / M5 Max?</h3><span class="faq-chev" aria-hidden="true">+</span></summary><div class="faq-a"><p>Ahmet-Dedeler/VIctory (mac-newbase zero-copy via mach_vm_remap) reaches 5.7–7.7 native FPS median in the open world on M5 Max 64 GB, while 64bitmango and Solarthis report 4–6 FPS on 24 GB M5 / M5 Pro.</p></div></details><details class="faq-item"><summary class="faq-summary"><h3 class="faq-q">How do Native Metal and independent layers run on M5?</h3><span class="faq-chev" aria-hidden="true">+</span></summary><div class="faq-a"><p>Leonida Native (private) reports ~4 native FPS walkable prologue for 10+ min on M5 Pro 48 GB, BareMetal reaches the world loop at 4–6 FPS on M5 Pro 24 GB, and BetterXen boots to first visible screen + GameInput on M5 32 GB.</p></div></details><details class="faq-item"><summary class="faq-summary"><h3 class="faq-q">Is 24 GB enough on an M5 / M5 Pro Mac?</h3><span class="faq-chev" aria-hidden="true">+</span></summary><div class="faq-a"><p>Yes for Series S testing: 24 GB sits right at the practical floor without catastrophic swap, though 48–128 GB gives noticeably smoother headroom for Series X profiles and shader caches.</p></div></details></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.</div>
+      <div class="footer-links">
+        <a href="../">Full Tracker (EN)</a>
+        <a href="../es/">ES</a><a href="../fr/">FR</a><a href="../de/">DE</a><a href="../pt/">PT</a>
+        <a href="../api/v1/latest.json">API</a>
+        <a href="../latest.txt">latest.txt</a>
+        <a href="https://github.com/metalwatch-vi/metalwatch-vi.github.io" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

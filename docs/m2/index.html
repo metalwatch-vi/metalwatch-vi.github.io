@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apple M2 Compatibility &amp; Mac Benchmarks (VI / Leonida) — MetalWatch VI</title>
+  <meta name="description" content="Audited Apple M2 / M2 Pro / M2 Max / M2 Ultra compatibility for VI / Leonida: 1 Mac benchmarks (up to 1.5 native FPS, no Frame Gen), unified RAM limits, HW RT/Mesh status, and top Native Metal vs CrossOver/D3DMetal builds.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="canonical" href="https://metalwatch-vi.github.io/m2/">
+  <link rel="alternate" type="application/atom+xml" title="MetalWatch-VI Changelog" href="https://metalwatch-vi.github.io/feed.xml">
+  <meta name="theme-color" content="#0a0a10">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='28' y2='28' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%238b5cf6'/%3E%3Cstop offset='52%25' stop-color='%23ec4899'/%3E%3Cstop offset='100%25' stop-color='%23fb923c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='28' height='28' rx='7' fill='%230a0a10'/%3E%3Ccircle cx='14' cy='14' r='9' fill='none' stroke='url(%23g)' stroke-width='3.6' stroke-dasharray='45 12' stroke-linecap='round'/%3E%3C/svg%3E">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MetalWatch VI">
+  <meta property="og:title" content="Apple M2 Compatibility &amp; Mac Benchmarks (VI / Leonida) — MetalWatch VI">
+  <meta property="og:description" content="Audited Apple M2 / M2 Pro / M2 Max / M2 Ultra compatibility for VI / Leonida: 1 Mac benchmarks (up to 1.5 native FPS, no Frame Gen), unified RAM limits, HW RT/Mesh status, and top Native Metal vs CrossOver/D3DMetal builds.">
+  <meta property="og:url" content="https://metalwatch-vi.github.io/m2/">
+  <meta property="og:image" content="https://metalwatch-vi.github.io/assets/miami-night.jpg">
+  <meta property="og:image:width" content="2400">
+  <meta property="og:image:height" content="1491">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Apple M2 Compatibility &amp; Mac Benchmarks (VI / Leonida) — MetalWatch VI">
+  <meta name="twitter:description" content="Audited Apple M2 / M2 Pro / M2 Max / M2 Ultra compatibility for VI / Leonida: 1 Mac benchmarks (up to 1.5 native FPS, no Frame Gen), unified RAM limits, HW RT/Mesh status, and top Native Metal vs CrossOver/D3DMetal builds.">
+  <meta name="twitter:image" content="https://metalwatch-vi.github.io/assets/miami-night.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css?v=7ea8e012">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://metalwatch-vi.github.io/#website", "url": "https://metalwatch-vi.github.io/", "name": "MetalWatch VI"}, {"@type": "WebPage", "@id": "https://metalwatch-vi.github.io/m2/#webpage", "url": "https://metalwatch-vi.github.io/m2/", "name": "Apple M2 Compatibility & Mac Benchmarks (VI / Leonida) — MetalWatch VI", "description": "Audited Apple M2 / M2 Pro / M2 Max / M2 Ultra compatibility for VI / Leonida: 1 Mac benchmarks (up to 1.5 native FPS, no Frame Gen), unified RAM limits, HW RT/Mesh status, and top Native Metal vs CrossOver/D3DMetal builds.", "inLanguage": "en", "isPartOf": {"@id": "https://metalwatch-vi.github.io/#website"}, "datePublished": "2026-11-27T00:00:00Z", "dateModified": "2026-11-30T09:10:00Z"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MetalWatch VI", "item": "https://metalwatch-vi.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Apple M2 Compatibility", "item": "https://metalwatch-vi.github.io/m2/"}]}, {"@type": "Dataset", "@id": "https://metalwatch-vi.github.io/m2/#dataset", "name": "MetalWatch VI — Apple M2 Audited Mac Benchmarks", "description": "Audited Apple M2 / M2 Pro / M2 Max / M2 Ultra compatibility for VI / Leonida: 1 Mac benchmarks (up to 1.5 native FPS, no Frame Gen), unified RAM limits, HW RT/Mesh status, and top Native Metal vs CrossOver/D3DMetal builds.", "url": "https://metalwatch-vi.github.io/m2/", "inLanguage": "en", "dateModified": "2026-11-30T09:10:00Z", "isAccessibleForFree": true, "keywords": ["Apple M2", "M2 Pro", "M2 Max", "macOS", "Native Metal", "D3DMetal", "CrossOver Wine", "Native FPS"], "creator": {"@type": "Organization", "name": "MetalWatch-VI", "url": "https://metalwatch-vi.github.io/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How does Apple M2 / M2 Pro / M2 Max perform with VI / Leonida?", "acceptedAnswer": {"@type": "Answer", "text": "M2 Pro and M2 Max (32 GB+) run current Fast Track builds (CrossOver Wine + D3DMetal 4.0b3) in the 3D world on Series S profiles, requiring VICTORY_UPSCALER=6 on VIctory-macOS to avoid world-load black screens or divide-by-zero traps (#619)."}}, {"@type": "Question", "name": "Does Apple M2 have hardware Ray Tracing or Mesh Shaders?", "acceptedAnswer": {"@type": "Answer", "text": "No. Hardware Ray Tracing and hardware Mesh Shaders arrived with Apple M3; M2 shares M1's lack of both hardware units alongside Wave32 SIMD width."}}, {"@type": "Question", "name": "How much unified RAM is recommended on an M2 Mac?", "acceptedAnswer": {"@type": "Answer", "text": "24 GB is the practical floor for Series S testing, while 32–64+ GB avoids swap pressure under Wine + D3DMetal."}}]}]}</script>
+  <script>try{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(_){}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a href="../" class="brand">
+          <svg class="brand-ring" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <defs><linearGradient id="logoGrad" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#8b5cf6"/><stop offset="52%" stop-color="#ec4899"/><stop offset="100%" stop-color="#fb923c"/></linearGradient></defs>
+            <circle cx="14" cy="14" r="10.5" stroke="url(#logoGrad)" stroke-width="3.6" stroke-dasharray="52 14" stroke-linecap="round"/>
+          </svg>
+          <span>MetalWatch <span class="brand-vi">VI</span></span>
+        </a>
+        <nav class="nav-links" aria-label="Chip guides">
+          <a href="../">← Full Tracker</a>
+          <a href="#benchmarks">M2 Benchmarks (1)</a>
+          <a href="#specs">M2 vs Consoles</a>
+          <a href="#stacks">Top Stacks</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+      </div>
+      <div class="topbar-right">
+        <div class="mc-hubs"><a class="mc-hub-pill " href="../m1/">M1</a><a class="mc-hub-pill active" href="../m2/">M2</a><a class="mc-hub-pill " href="../m3/">M3</a><a class="mc-hub-pill " href="../m4/">M4</a><a class="mc-hub-pill " href="../m5/">M5</a></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-wrap">
+    <section class="hub-hero">
+      <div class="hub-crumb"><a href="../">MetalWatch VI</a> / Apple M2 Compatibility Guide</div>
+      <div class="micro-kicker">APPLE SILICON HARDWARE GUIDE · UPDATED <time datetime="2026-11-30T09:10:00Z">2026-11-30T09:10:00Z</time></div>
+      <h1 class="hub-h1">Does VI run on Apple M2 / M2 Pro / M2 Max / M2 Ultra?</h1>
+      <p class="rc-summary" style="margin-bottom:16px">16 GB sits at the extreme limit; 24–32+ GB unified memory is recommended for Series S runs without severe swap stalls.</p>
+      <div class="pill-row">
+        <span class="pill warn">HW Ray Tracing: No</span>
+        <span class="pill warn">HW Mesh Shaders: No</span>
+        <span class="pill">Apple8 GPU · 32-lane SIMD (Wave32) · No HW Ray Tracing or Mesh Shaders</span>
+        <span class="pill native">1 Audited M2 Tests</span>
+      </div>
+      <div class="hero-pills" style="margin-bottom:0">
+        <a class="hero-cta glow" href="../?chip=m2#mac-tests">Filter Full Dashboard for M2 →</a>
+        <a class="hero-cta" href="https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new?template=benchmark_report.yml" target="_blank" rel="noopener noreferrer">Submit M2 Benchmark</a>
+      </div>
+    </section>
+
+    <section class="section-block" id="benchmarks">
+      <div class="sec-head"><div>
+        <div class="micro-kicker">AUDITED APPLE M2 MEASUREMENTS · NO FRAME GEN</div>
+        <h2 class="sec-title">Tested on Apple M2 (1 runs)</h2>
+      </div></div>
+      <div class="hw-table-wrap">
+        <table class="hw-table mt-table">
+          <thead><tr>
+            <th scope="col">Mac / Chip</th><th scope="col">RAM</th><th scope="col">Project</th><th scope="col">Stack</th>
+            <th scope="col">Native FPS</th><th scope="col">Verification</th><th scope="col">Observed Result</th><th scope="col">Proof</th>
+          </tr></thead>
+          <tbody><tr><td class="hw-chip-name">M2</td><td class="num-cell">16 GB</td><td class="mt-proj">VIctory-macOS</td><td><span class="pill fast mt-pill">Wine + D3DMetal</span></td><td class="num-cell"><div>1–2 FPS</div><div class="mt-prof">Series S</div></td><td><span class="pill verified mt-pill">Verified</span></td><td class="mt-notes">MacBook Air 16 GB reached 3D world at 720p (0.5 render scale, 16gb preset)</td><td><a class="mt-src" href="https://github.com/pragyaangaur/VIctory-macOS/issues/140" target="_blank" rel="noopener noreferrer">#140 ↗</a></td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section-block" id="specs">
+      <div class="sec-head"><div>
+        <div class="micro-kicker">HARDWARE REALITY · M2 FAMILY VS TARGET CONSOLES</div>
+        <h2 class="sec-title">Apple M2 Hardware Matrix</h2>
+      </div></div>
+      <div class="hw-table-wrap">
+        <table class="hw-table">
+          <thead><tr>
+            <th scope="col">Platform / Chip</th><th scope="col">CPU / GPU</th><th scope="col">FP32 TFLOPS</th><th scope="col">Memory</th>
+            <th scope="col">Bandwidth</th><th scope="col">HW RT / Mesh</th><th scope="col">SIMD</th><th scope="col">Verdict</th>
+          </tr></thead>
+          <tbody><tr class="console-row"><td class="hw-chip-name">Xbox Series S</td><td>8c Zen 2 (3.6 GHz) / 20 CU RDNA 2</td><td class="num-cell">4.0 TF</td><td>10 GB GDDR6 (~8 GB game)</td><td class="num-cell">224 GB/s</td><td>Yes / Yes</td><td class="num-cell">Wave64/32</td><td>Target 1080p console baseline (used by 16–24 GB Macs)</td></tr><tr class="console-row"><td class="hw-chip-name">Xbox Series X</td><td>8c Zen 2 (3.8 GHz) / 52 CU RDNA 2</td><td class="num-cell">12.2 TF</td><td>16 GB GDDR6 (~13.5 GB game)</td><td class="num-cell">560 GB/s</td><td>Yes / Yes</td><td class="num-cell">Wave64/32</td><td>Primary Xbox dump baseline (560 GB/s fast pool)</td></tr><tr class="console-row"><td class="hw-chip-name">PlayStation 5</td><td>8c Zen 2 (3.5 GHz) / 36 CU RDNA 2</td><td class="num-cell">10.3 TF</td><td>16 GB GDDR6 (~12.5 GB game)</td><td class="num-cell">448 GB/s</td><td>Yes / Geometry Eng.</td><td class="num-cell">Wave64/32</td><td>Nov 26 PS5 dump baseline</td></tr><tr class="console-row"><td class="hw-chip-name">PlayStation 5 Pro</td><td>8c Zen 2 (3.85 GHz) / 60 CU RDNA 2/3</td><td class="num-cell">16.7 TF</td><td>16 GB GDDR6 + 2 GB DDR5 OS</td><td class="num-cell">576 GB/s</td><td>Enhanced / Yes + PSSR</td><td class="num-cell">Wave64/32</td><td>Console performance ceiling (576 GB/s)</td></tr><tr class=""><td class="hw-chip-name">Apple M2 Pro (19c)</td><td>12-core / 19-core Apple8</td><td class="num-cell">6.8 TF</td><td>16 / 32 GB unified</td><td class="num-cell">200 GB/s</td><td>No / No</td><td class="num-cell">Wave32</td><td>Below cutoff: no HW RT/Mesh; Apple8 64-bit atomic hit</td></tr><tr class=""><td class="hw-chip-name">Apple M2 Max (38c)</td><td>12-core / 38-core Apple8</td><td class="num-cell">13.6 TF</td><td>32–96 GB unified</td><td class="num-cell">400 GB/s</td><td>No / No</td><td class="num-cell">Wave32</td><td>High RAM/BW but lacks HW RT &amp; Mesh Shaders</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section-block" id="stacks">
+      <div class="sec-head"><div>
+        <div class="micro-kicker">LEADING COMPATIBILITY LAYERS FOR APPLE M2</div>
+        <h2 class="sec-title">Top Native Metal &amp; Fast Track Builds</h2>
+      </div></div>
+      <div class="mini-grid"><article class="mini-card"><div class="mini-top"><div><h3 class="mini-name"><a href="../#proj-arnaldocarpi-native-port">Maré (arnaldocarpi)</a></h3><div class="mini-sub">Private / Unlisted · author arnaldocarpi (Issue #1)</div></div><div><div class="mini-pct">55.8%</div><div class="mini-ms">Self-reported</div></div></div><p class="mini-desc">Playable (~6.5 FPS · 1 Mac self-reported · Native Metal)</p></article><article class="mini-card"><div class="mini-top"><div><h3 class="mini-name"><a href="../#proj-leonida-native">Leonida Native (LakshanSivakumar)</a></h3><div class="mini-sub">Private / Unlisted · LakshanSivakumar/leonida-native-macos (Issue #3)</div></div><div><div class="mini-pct">55.5%</div><div class="mini-ms">Self-reported</div></div></div><p class="mini-desc">Playable (~4 FPS prologue + saves · 1 Mac self-reported · Native Metal)</p></article><article class="mini-card"><div class="mini-top"><div><h3 class="mini-name"><a href="../#proj-deya012-macos-metal">Deya012 Native Metal (16 GB)</a></h3><div class="mini-sub">Deya012/gta6-macos-metal</div></div><div><div class="mini-pct">54.8%</div><div class="mini-ms">Self-reported</div></div></div><p class="mini-desc">Playable (2–3 FPS on 16 GB M4 · 30m no-OOM · Native Metal)</p></article><article class="mini-card"><div class="mini-top"><div><h3 class="mini-name"><a href="../#proj-via-mandy-macos">VIa (Mandy-MacOS)</a></h3><div class="mini-sub">ProjectLeonida/Mandy-MacOS</div></div><div><div class="mini-pct">54.3%</div><div class="mini-ms">Self-reported</div></div></div><p class="mini-desc">Playable (~2 FPS · 1 Mac self-reported · Native Metal)</p></article><article class="mini-card"><div class="mini-top"><div><h3 class="mini-name"><a href="../#proj-halfwave50-fork">Halfwave (VIctory-macOS)</a></h3><div class="mini-sub">halfwave50/VIctory-macOS-halfwave50</div></div><div><div class="mini-pct">64.2%</div><div class="mini-ms">Verified</div></div></div><p class="mini-desc">Playable · 2.0–4.3 FPS + 15m boat drive (16 Macs)</p></article><article class="mini-card"><div class="mini-top"><div><h3 class="mini-name"><a href="../#proj-ahmet-mac-newbase">Ahmet VIctory (mac-newbase)</a></h3><div class="mini-sub">Ahmet-Dedeler/VIctory</div></div><div><div class="mini-pct">64.0%</div><div class="mini-ms">Verified</div></div></div><p class="mini-desc">Playable · 5.7–7.7 FPS median open world (M5 Max · Zero-Copy)</p></article><article class="mini-card"><div class="mini-top"><div><h3 class="mini-name"><a href="../#proj-victory-macos">VIctory-macOS</a></h3><div class="mini-sub">pragyaangaur/VIctory-macOS</div></div><div><div class="mini-pct">62.4%</div><div class="mini-ms">Verified</div></div></div><p class="mini-desc">Playable (past prison · 2–6 FPS · multi-Mac)</p></article><article class="mini-card"><div class="mini-top"><div><h3 class="mini-name"><a href="../#proj-scarlettmac">ScarlettMac</a></h3><div class="mini-sub">paveledits/ScarlettMac</div></div><div><div class="mini-pct">56.7%</div><div class="mini-ms">Verified</div></div></div><p class="mini-desc">Playable (Prologue controls + BVH · ~3–4 FPS)</p></article></div>
+    </section>
+
+    <section class="section-block" id="faq">
+      <div class="sec-head"><div>
+        <div class="micro-kicker">APPLE M2 TECHNICAL FAQ</div>
+        <h2 class="sec-title">Frequently Asked Questions (M2)</h2>
+      </div></div>
+      <div class="faq-list"><details class="faq-item"><summary class="faq-summary"><h3 class="faq-q">How does Apple M2 / M2 Pro / M2 Max perform with VI / Leonida?</h3><span class="faq-chev" aria-hidden="true">+</span></summary><div class="faq-a"><p>M2 Pro and M2 Max (32 GB+) run current Fast Track builds (CrossOver Wine + D3DMetal 4.0b3) in the 3D world on Series S profiles, requiring VICTORY_UPSCALER=6 on VIctory-macOS to avoid world-load black screens or divide-by-zero traps (#619).</p></div></details><details class="faq-item"><summary class="faq-summary"><h3 class="faq-q">Does Apple M2 have hardware Ray Tracing or Mesh Shaders?</h3><span class="faq-chev" aria-hidden="true">+</span></summary><div class="faq-a"><p>No. Hardware Ray Tracing and hardware Mesh Shaders arrived with Apple M3; M2 shares M1&#x27;s lack of both hardware units alongside Wave32 SIMD width.</p></div></details><details class="faq-item"><summary class="faq-summary"><h3 class="faq-q">How much unified RAM is recommended on an M2 Mac?</h3><span class="faq-chev" aria-hidden="true">+</span></summary><div class="faq-a"><p>24 GB is the practical floor for Series S testing, while 32–64+ GB avoids swap pressure under Wine + D3DMetal.</p></div></details></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.</div>
+      <div class="footer-links">
+        <a href="../">Full Tracker (EN)</a>
+        <a href="../es/">ES</a><a href="../fr/">FR</a><a href="../de/">DE</a><a href="../pt/">PT</a>
+        <a href="../api/v1/latest.json">API</a>
+        <a href="../latest.txt">latest.txt</a>
+        <a href="https://github.com/metalwatch-vi/metalwatch-vi.github.io" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -311,6 +311,7 @@
             <div class="rc-footer-actions">
               <span class="rc-reviewed">${esc(t('reviewed'))} ${esc(p.reviewed_date || '2026-11-27')}</span>
               <button class="rc-btn rc-toggle-btn" type="button" aria-expanded="${!startCollapsed}">${esc(startCollapsed ? t('btn_details') : t('btn_hide_details'))}</button>
+              <button class="rc-btn rc-badge-btn" type="button" data-badge-id="${esc(p.id)}">${esc(t('btn_badge'))}</button>
               <a class="rc-btn" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(extLabel)}</a>
             </div>
           </div>
@@ -320,11 +321,41 @@
     observeBars(mount, immediateBars);
   }
 
-  // Event delegation for collapsible details toggles
+  function copyTextClip(text, btn, idleLabel) {
+    const done = () => {
+      btn.textContent = t('btn_copied');
+      btn.classList.add('is-copied');
+      setTimeout(() => { btn.textContent = idleLabel; btn.classList.remove('is-copied'); }, 1800);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (_) {}
+        ta.remove(); done();
+      });
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      ta.remove(); done();
+    }
+  }
+
+  // Event delegation for collapsible details toggles & 1-click README SVG badge copy
   ['native-list', 'fast-list'].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
     el.addEventListener('click', (e) => {
+      const bBtn = e.target.closest('.rc-badge-btn');
+      if (bBtn) {
+        const pid = bBtn.dataset.badgeId;
+        if (!pid) return;
+        const rootUrl = String((DATA.meta && DATA.meta.site_url) || 'https://metalwatch-vi.github.io/').replace(/\/+$/, '');
+        const md = `[![MetalWatch VI](${rootUrl}/badges/${pid}.svg)](${rootUrl}/#proj-${pid})`;
+        copyTextClip(md, bBtn, t('btn_badge'));
+        return;
+      }
       const btn = e.target.closest('.rc-toggle-btn');
       if (!btn) return;
       const card = btn.closest('.race-card');
@@ -461,6 +492,7 @@
 
   // Curated Tested-on-Mac (M1-M6) filter + sort + top-8 collapsible preview
   let mtFamily = 'all';
+  let mtRamTier = 'all';
   let mtTrack = 'all';
   let mtSortKey = 'default';
   let mtSortDir = -1;
@@ -474,6 +506,11 @@
     if (!tbody) return;
     let rows = (DATA.mac_tests || []).slice();
     if (mtFamily !== 'all') rows = rows.filter(r => r.family === mtFamily);
+    if (mtRamTier !== 'all') {
+      const cap = mtRamTier === '16' ? 18 : (mtRamTier === '24' ? 24 : (mtRamTier === '32' ? 36 : 999));
+      if (cap < 999) rows = rows.filter(r => Number(r.ram_gb || 0) <= cap);
+      else rows = rows.filter(r => Number(r.ram_gb || 0) >= 48);
+    }
     if (mtTrack !== 'all') rows = rows.filter(r => mtTrack === 'fast_track' ? (r.track === 'fast_track' || r.track === 'hybrid') : r.track === mtTrack);
     if (mtSortKey !== 'default') {
       rows.sort((a, b) => (Number(a[mtSortKey] || 0) - Number(b[mtSortKey] || 0)) * mtSortDir);
@@ -529,14 +566,115 @@
     });
   }
 
+  const mcChipEl = document.getElementById('mc-chip');
+  const mcRamEl = document.getElementById('mc-ram');
+  const mcVerdictEl = document.getElementById('mc-verdict');
+  const mcCopyEl = document.getElementById('mc-copy');
+  const mcHubLinkEl = document.getElementById('mc-hub-link');
+
+  function updateMacChecker(pushUrl) {
+    if (!mcVerdictEl) return;
+    const chip = mtFamily;
+    const ram = mtRamTier;
+    if (mcChipEl && mcChipEl.value !== chip) mcChipEl.value = chip;
+    if (mcRamEl && mcRamEl.value !== ram) mcRamEl.value = ram;
+
+    if (chip === 'all' && ram === 'all') {
+      mcVerdictEl.textContent = t('mc_default');
+    } else {
+      const bits = [];
+      if (ram === '16') bits.push(t('mc_v_16'));
+      else if (ram === '24') bits.push(t('mc_v_24'));
+      else if (ram === '32') bits.push(t('mc_v_32'));
+      else if (ram === '48') bits.push(t('mc_v_48'));
+      if (chip !== 'all') {
+        const up = chip.toUpperCase();
+        const gk = (chip === 'm1' || chip === 'm2') ? 'mc_gpu_old' : 'mc_gpu_new';
+        bits.push(t(gk).replace('{chip}', up));
+      }
+      mcVerdictEl.textContent = bits.join(' ');
+    }
+
+    if (mcHubLinkEl) {
+      if (['m1', 'm2', 'm3', 'm4', 'm5'].includes(chip)) {
+        const pref = PAGE_LANG === 'en' ? '' : '../';
+        const isFile = window.location && window.location.protocol === 'file:';
+        mcHubLinkEl.href = pref + chip + '/' + (isFile ? 'index.html' : '');
+        mcHubLinkEl.textContent = t('mc_hub_cta').replace('{chip}', chip.toUpperCase());
+        mcHubLinkEl.style.display = 'inline-flex';
+      } else {
+        mcHubLinkEl.style.display = 'none';
+      }
+    }
+
+    if (pushUrl && window.location && /^https?:$/.test(window.location.protocol) && window.history && window.history.replaceState) {
+      const qs = new URLSearchParams();
+      if (chip !== 'all') qs.set('chip', chip);
+      if (ram !== 'all') qs.set('ram', ram);
+      const qStr = qs.toString();
+      const nextUrl = window.location.pathname + (qStr ? '?' + qStr : '') + '#mac-tests';
+      window.history.replaceState(null, '', nextUrl);
+    }
+  }
+
   document.querySelectorAll('[data-mt-family]').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('[data-mt-family]').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       mtFamily = btn.dataset.mtFamily;
+      updateMacChecker(true);
       renderMacTests();
     });
   });
+
+  if (mcChipEl) {
+    mcChipEl.addEventListener('change', () => {
+      mtFamily = mcChipEl.value;
+      document.querySelectorAll('[data-mt-family]').forEach(b => b.classList.toggle('active', b.dataset.mtFamily === mtFamily));
+      updateMacChecker(true);
+      renderMacTests();
+    });
+  }
+  if (mcRamEl) {
+    mcRamEl.addEventListener('change', () => {
+      mtRamTier = mcRamEl.value;
+      updateMacChecker(true);
+      renderMacTests();
+    });
+  }
+  if (mcCopyEl) {
+    mcCopyEl.addEventListener('click', () => {
+      const rootUrl = String((DATA.meta && DATA.meta.site_url) || 'https://metalwatch-vi.github.io/').replace(/\/+$/, '');
+      const base = PAGE_LANG === 'en' ? rootUrl + '/' : rootUrl + '/' + PAGE_LANG + '/';
+      const qs = new URLSearchParams();
+      if (mtFamily !== 'all') qs.set('chip', mtFamily);
+      if (mtRamTier !== 'all') qs.set('ram', mtRamTier);
+      const qStr = qs.toString();
+      copyTextClip(base + (qStr ? '?' + qStr : '') + '#mac-tests', mcCopyEl, t('mc_copy'));
+    });
+  }
+
+  // Hydrate shareable ?chip=m4&ram=16 query parameters on load
+  if (typeof window !== 'undefined' && window.location && window.location.search) {
+    const sp = new URLSearchParams(window.location.search);
+    const qChip = String(sp.get('chip') || '').toLowerCase();
+    const qRam = String(sp.get('ram') || '');
+    let changed = false;
+    if (['m1', 'm2', 'm3', 'm4', 'm5', 'm6'].includes(qChip)) {
+      mtFamily = qChip;
+      document.querySelectorAll('[data-mt-family]').forEach(b => b.classList.toggle('active', b.dataset.mtFamily === mtFamily));
+      changed = true;
+    }
+    if (['16', '24', '32', '48'].includes(qRam)) {
+      mtRamTier = qRam;
+      changed = true;
+    }
+    if (changed) {
+      mtExpanded = true;
+      updateMacChecker(false);
+      renderMacTests();
+    }
+  }
   document.querySelectorAll('[data-mt-track]').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('[data-mt-track]').forEach(b => b.classList.remove('active'));
@@ -670,7 +808,7 @@
 
   // Offline file:// compatibility: append index.html to relative folder links only on file://
   if (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:') {
-    document.querySelectorAll('.lang-opt[href], a.brand[href]').forEach(a => {
+    document.querySelectorAll('.lang-opt[href], a.brand[href], .mc-hub-pill[href]').forEach(a => {
       const h = a.getAttribute('href');
       if (h && h.endsWith('/')) a.setAttribute('href', h + 'index.html');
     });

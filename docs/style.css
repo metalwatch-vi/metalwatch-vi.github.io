@@ -1191,6 +1191,102 @@ td.mt-notes { max-width: 285px; line-height: 1.4; font-size: 0.81rem; }
 .mt-src:hover { text-decoration: underline; text-underline-offset: 3px; }
 tr.mt-extra.is-collapsed { display: none; }
 
+/* STICKY TOPBAR ANCHOR OFFSET + TARGET HIGHLIGHT (fixes #changelog & deep links) */
+.section-block, .dashed-box, .ticker-bar, .race-card { scroll-margin-top: 80px; }
+.ticker-bar:target, .race-card:target {
+  border-color: rgba(236, 72, 153, 0.72);
+  box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.22);
+}
+.rc-btn.is-copied {
+  border-color: rgba(52, 211, 153, 0.65);
+  color: var(--green);
+  background: rgba(52, 211, 153, 0.12);
+}
+
+/* COMPACT 1-LINE "CHECK YOUR MAC" BAR + CHIP HUB STRIP */
+.mac-checker {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 13px 16px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.mc-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.mc-lbl {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--pink);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.mc-hubs {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mc-hub-pill {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--card-2);
+  color: var(--text-2);
+  transition: border-color .15s, color .15s;
+}
+.mc-hub-pill:hover, .mc-hub-pill.active {
+  border-color: rgba(236, 72, 153, 0.55);
+  color: var(--text);
+}
+.mc-verdict-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-size: 0.83rem;
+  color: var(--text-2);
+  line-height: 1.45;
+}
+.mc-verdict-txt { flex: 1 1 320px; }
+.mc-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.hub-hero {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 28px 30px;
+  margin-top: 28px;
+}
+.hub-h1 {
+  font-size: clamp(2rem, 4.2vw, 3rem);
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  line-height: 1.06;
+  margin: 8px 0 12px;
+}
+.hub-crumb {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-3);
+  margin-bottom: 10px;
+}
+.hub-crumb a:hover { color: var(--text); text-decoration: underline; }
+
 /* COMPACT COLLAPSIBLE TECHNICAL FAQ */
 .faq-list { display: flex; flex-direction: column; gap: 10px; }
 .faq-item {
