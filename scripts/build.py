@@ -538,11 +538,18 @@ a { color: inherit; text-decoration: none; }
 .pinned-chip {
   font-family: var(--font-mono);
   font-size: 0.72rem;
-  padding: 4px 9px;
+  padding: 5px 10px;
   border-radius: 7px;
   background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   color: #e4e4f0;
+  transition: border-color .15s, background .15s, transform .15s;
+}
+a.pinned-chip:hover {
+  border-color: rgba(236, 72, 153, 0.65);
+  background: rgba(236, 72, 153, 0.16);
+  color: #ffffff;
+  transform: translateY(-1px);
 }
 
 /* OVERALL PROGRESS MASTER CARD (Screenshot 3 exact clone) */
@@ -613,7 +620,30 @@ a { color: inherit; text-decoration: none; }
 .stat-lbl { margin-top: 3px; font-size: 0.74rem; color: var(--text-3); }
 
 /* ANIMATED PROGRESS BAR + NON-OVERLAPPING FLOATING PROJECT AVATARS */
-.bar-stage { position: relative; padding-top: 66px; margin-bottom: 12px; }
+.bar-track-block { margin-top: 14px; }
+.bar-track-block:first-of-type { margin-top: 4px; }
+.bar-track-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 2px;
+}
+.bar-track-title {
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  color: var(--text-2);
+}
+.bar-track-pct {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--pink);
+  font-variant-numeric: tabular-nums;
+}
+.bar-stage { position: relative; padding-top: 62px; margin-bottom: 10px; }
 .bar-pins { position: absolute; left: 0; right: 0; top: 0; height: 66px; pointer-events: none; }
 .pin-connectors {
   position: absolute;
@@ -1046,24 +1076,24 @@ a { color: inherit; text-decoration: none; }
 .builds-ms { font-size: 0.76rem; color: var(--text-3); }
 .builds-score { font-family: var(--font-mono); font-weight: 800; color: var(--text); text-align: right; font-variant-numeric: tabular-nums; }
 
-/* 6-SEGMENT MILESTONE BAR (Screenshot 1 EXACT) */
+/* CONTINUOUS MILESTONE BAR ON PROJECT CARDS (1px ticks + unified left-to-right fill) */
 .seg6-bar {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr) 4.2fr;
-  gap: 4px;
-  height: 10px;
-  margin-bottom: 8px;
-}
-.seg6-cell {
-  background: #1d1d2b;
-  border-radius: 3px;
-  overflow: hidden;
   position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: #1d1d2b;
+  overflow: hidden;
+  margin-bottom: 8px;
+  border: 1px solid rgba(255,255,255,0.05);
 }
-[data-theme="light"] .seg6-cell { background: #e5e3ef; }
-.seg6-cell:first-child { border-radius: 999px 3px 3px 999px; }
-.seg6-cell:last-child { border-radius: 3px 999px 999px 3px; }
-.seg6-fill { height: 100%; background: var(--grad); border-radius: inherit; transition: width .9s cubic-bezier(.22,1,.36,1); }
+[data-theme="light"] .seg6-bar { background: #e5e3ef; }
+.seg6-fill {
+  position: relative;
+  height: 100%;
+  background: var(--grad);
+  border-radius: 999px;
+  transition: width .9s cubic-bezier(.22,1,.36,1);
+}
 .seg6-dots {
   display: flex;
   flex-wrap: wrap;
@@ -1296,8 +1326,30 @@ table.hw-table tr:hover td { background: var(--card-hover); }
 [data-theme="light"] .mt-cta { color: #be185d; background: rgba(236, 72, 153, 0.10); }
 .mt-pill { font-size: 0.7rem; padding: 2px 8px; white-space: nowrap; display: inline-block; }
 .mt-prof { font-family: var(--font-mono); font-size: 0.67rem; color: var(--text-3); margin-top: 2px; }
-table.mt-table th, table.mt-table td { padding: 11px 11px; }
-td.mt-notes { min-width: 240px; line-height: 1.45; }
+table.mt-table th, table.mt-table td { padding: 9px 8px; }
+table.mt-table th:first-child, table.mt-table td:first-child { padding-left: 14px; }
+table.mt-table th:last-child, table.mt-table td:last-child { padding-right: 14px; text-align: right; white-space: nowrap; }
+td.mt-proj { font-weight: 700; color: var(--text); max-width: 148px; white-space: normal; line-height: 1.25; }
+td.mt-notes { max-width: 285px; line-height: 1.4; font-size: 0.81rem; }
+.mt-more-wrap {
+  border-top: 1px solid var(--border);
+  background: var(--card-2);
+  padding: 8px 14px;
+  text-align: center;
+}
+.mt-more-btn {
+  background: transparent;
+  border: none;
+  color: var(--pink);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 12px;
+  border-radius: 999px;
+  transition: background .15s, color .15s;
+}
+.mt-more-btn:hover { background: rgba(236, 72, 153, 0.14); color: var(--text); }
 .mt-src {
   font-family: var(--font-mono);
   font-size: 0.76rem;
@@ -1668,11 +1720,14 @@ APP_JS = r"""
       t('ms_playable'),
     ];
     mount.innerHTML = items.map((p, idx) => {
-      const segs = [10, 20, 30, 40, 50, 100].map((cap, i) => {
-        const prev = i === 0 ? 0 : [10, 20, 30, 40, 50][i - 1];
-        const fill = Math.max(0, Math.min(100, ((p.score - prev) / (cap - prev)) * 100));
-        return `<div class="seg6-cell"><div class="seg6-fill" style="width:${immediateBars ? fill.toFixed(1) + '%' : '0%'}" data-width="${fill.toFixed(1)}%"></div></div>`;
-      }).join('');
+      const segs = `<div class="seg6-fill" style="width:${immediateBars ? p.score.toFixed(1) + '%' : '0%'}" data-width="${p.score.toFixed(1)}%"></div>
+        <div class="master-ticks">
+          <span class="master-tick" style="left:10%"></span>
+          <span class="master-tick" style="left:20%"></span>
+          <span class="master-tick" style="left:30%"></span>
+          <span class="master-tick" style="left:40%"></span>
+          <span class="master-tick" style="left:50%"></span>
+        </div>`;
       const dots = milestones.map((m, i) => {
         const thresh = i === 0 ? 1 : i * 10;
         return `<span class="${p.score >= thresh ? 'on' : ''}"><i></i>${esc(m)}</span>`;
@@ -1924,14 +1979,18 @@ APP_JS = r"""
     }).join('');
   }
 
-  // Curated Tested-on-Mac (M1-M5) filter + sort
+  // Curated Tested-on-Mac (M1-M6) filter + sort + top-8 collapsible preview
   let mtFamily = 'all';
   let mtTrack = 'all';
   let mtSortKey = 'default';
   let mtSortDir = -1;
+  let mtExpanded = false;
+  const MT_PREVIEW_LIMIT = 8;
 
   function renderMacTests() {
     const tbody = document.getElementById('mt-tbody');
+    const moreWrap = document.getElementById('mt-more-wrap');
+    const moreBtn = document.getElementById('mt-more-btn');
     if (!tbody) return;
     let rows = (DATA.mac_tests || []).slice();
     if (mtFamily !== 'all') rows = rows.filter(r => r.family === mtFamily);
@@ -1941,9 +2000,14 @@ APP_JS = r"""
     }
     if (!rows.length) {
       tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:22px;color:var(--text-3)">${esc(t('mt_empty'))}</td></tr>`;
+      if (moreWrap) moreWrap.style.display = 'none';
       return;
     }
-    tbody.innerHTML = rows.map(r => {
+    const totalRows = rows.length;
+    const needsCollapse = totalRows > MT_PREVIEW_LIMIT;
+    const shownRows = (needsCollapse && !mtExpanded) ? rows.slice(0, MT_PREVIEW_LIMIT) : rows;
+
+    tbody.innerHTML = shownRows.map(r => {
       const stackPill = r.track === 'native'
         ? `<span class="pill native mt-pill">${esc(t('mt_stack_native'))}</span>`
         : (r.track === 'hybrid'
@@ -1957,7 +2021,7 @@ APP_JS = r"""
       <tr>
         <td class="hw-chip-name">${esc(r.mac)}</td>
         <td class="num-cell">${Number(r.ram_gb)} GB</td>
-        <td class="hw-chip-name">${esc(r.project)}</td>
+        <td class="mt-proj">${esc(r.project)}</td>
         <td>${stackPill}</td>
         <td class="num-cell"><div>${esc(tr(r.fps_label))}</div><div class="mt-prof">${esc(r.profile)}</div></td>
         <td>${statusPill}</td>
@@ -1965,6 +2029,24 @@ APP_JS = r"""
         <td><a class="mt-src" href="${esc(r.source_url)}" target="_blank" rel="noopener">${esc(r.source_label)} ↗</a></td>
       </tr>`;
     }).join('');
+
+    if (moreWrap && moreBtn) {
+      if (needsCollapse) {
+        moreWrap.style.display = 'block';
+        const tmpl = mtExpanded ? t('mt_show_less') : t('mt_show_all');
+        moreBtn.textContent = tmpl.replace('{n}', String(totalRows)).replace('{k}', String(MT_PREVIEW_LIMIT));
+      } else {
+        moreWrap.style.display = 'none';
+      }
+    }
+  }
+
+  const mtMoreBtnEl = document.getElementById('mt-more-btn');
+  if (mtMoreBtnEl) {
+    mtMoreBtnEl.addEventListener('click', () => {
+      mtExpanded = !mtExpanded;
+      renderMacTests();
+    });
   }
 
   document.querySelectorAll('[data-mt-family]').forEach(btn => {
@@ -2043,7 +2125,6 @@ APP_JS = r"""
   });
 
   // Cursor-following white popover card & leader-pill suppression on overall progress bar pins
-  const barPinsWrap = document.querySelector('.bar-pins');
   const pinPopover = document.getElementById('pin-popover');
   function placePopover(e) {
     if (!pinPopover) return;
@@ -2085,7 +2166,7 @@ APP_JS = r"""
   }
   document.querySelectorAll('.bar-pin').forEach(pin => {
     pin.addEventListener('mouseenter', (e) => {
-      if (barPinsWrap) barPinsWrap.classList.add('has-hover');
+      const wrap = pin.closest('.bar-pins'); if (wrap) wrap.classList.add('has-hover');
       if (!pinPopover) return;
       const copy = resolvePinCopy(pin);
       pinPopover.innerHTML = `<div class="pin-pop-title">${esc(copy.title)}</div><div class="pin-pop-sub">${esc(copy.sub)}</div>`;
@@ -2095,7 +2176,7 @@ APP_JS = r"""
     });
     pin.addEventListener('mousemove', placePopover);
     pin.addEventListener('mouseleave', () => {
-      if (barPinsWrap) barPinsWrap.classList.remove('has-hover');
+      const wrap = pin.closest('.bar-pins'); if (wrap) wrap.classList.remove('has-hover');
       if (!pinPopover) return;
       pinPopover.classList.remove('is-open');
       pinPopover.setAttribute('aria-hidden', 'true');
@@ -2248,23 +2329,38 @@ def build_sparkline_svg(history):
     </svg>"""
 
 
-def separate_pin_positions(pins, min_gap=3.8, min_x=2.0, max_x=98.0):
+def separate_pin_positions(pins, min_gap=3.1, min_x=2.0, max_x=98.0):
     """
-    Push overlapping floating avatar pins apart horizontally while retaining true_pct anchors.
-    Why: Multiple Fast-Track forks cluster between 40% and 58%, so raw left:score% stacks avatars.
+    Symmetrically relax overlapping floating avatar pins left and right around cluster centers.
+    Why: One-way left-to-right pushing shoved 55-64% clusters out to 90%+ on the right.
+    Splitting into 2 track bars (Native Metal + Fast Track) and relaxing symmetrically keeps
+    every pin within a few percent of its true_pct anchor with near-vertical connector lines.
     """
     if not pins:
         return []
     ordered = sorted(pins, key=lambda p: p["true_pct"])
-    xs = [max(min_x, min(max_x, p["true_pct"])) for p in ordered]
-    for i in range(1, len(xs)):
-        if xs[i] - xs[i - 1] < min_gap:
-            xs[i] = xs[i - 1] + min_gap
-    if xs[-1] > max_x:
-        xs[-1] = max_x
-        for i in range(len(xs) - 2, -1, -1):
-            if xs[i + 1] - xs[i] < min_gap:
-                xs[i] = xs[i + 1] - min_gap
+    xs = [max(min_x, min(max_x, float(p["true_pct"]))) for p in ordered]
+    for _ in range(45):
+        moved = False
+        for i in range(len(xs) - 1):
+            overlap = min_gap - (xs[i + 1] - xs[i])
+            if overlap > 1e-4:
+                shift = 0.5 * overlap
+                xs[i] -= shift
+                xs[i + 1] += shift
+                moved = True
+        if xs[0] < min_x:
+            xs[0] = min_x
+        for i in range(1, len(xs)):
+            if xs[i] - xs[i - 1] < min_gap:
+                xs[i] = xs[i - 1] + min_gap
+        if xs[-1] > max_x:
+            xs[-1] = max_x
+            for i in range(len(xs) - 2, -1, -1):
+                if xs[i + 1] - xs[i] < min_gap:
+                    xs[i] = xs[i + 1] - min_gap
+        if not moved:
+            break
     for i in range(len(xs)):
         xs[i] = max(min_x, min(max_x, xs[i]))
     for p, disp in zip(ordered, xs):
@@ -2321,74 +2417,78 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
     pc_top = max(pc_refs, key=lambda x: x["score"])
     booting = sum(1 for p in projects if p["score"] >= 20)
 
-    # Non-overlapping floating avatar pins with curved Bezier SVG connectors to exact true %
-    raw_pins = []
-    for p in projects:
-        sm = p.get("submetrics") or {}
-        perf_lbl = (sm.get("performance") or {}).get("label", "")
-        track_lbl = "Private / Unlisted" if p.get("is_private") else ("Native Metal" if p["track"] == "native" else "Fast Track")
-        sub_parts = [p["milestone"], track_lbl]
-        if perf_lbl:
-            sub_parts.append(perf_lbl)
-        use_gh_av = p.get("use_github_avatar", True) is not False
-        raw_pins.append(
-            {
-                "true_pct": float(p["score"]),
-                "href": f'#proj-{p["id"]}',
-                "cls": "bar-pin pin-leader" if p["id"] == overall["id"] else "bar-pin",
-                "accent": p["accent"],
-                "tip": f'{p["name"]} · {p["score"]:.1f}%',
-                "sub": " · ".join(sub_parts),
-                "initials": p["initials"],
-                "owner": github_owner(p.get("repo"), p.get("is_private"), use_gh_av),
-                "use_github_avatar": use_gh_av,
-                "is_private": bool(p.get("is_private")),
-                "pin_kind": "project",
-                "pin_id": p["id"],
-            }
-        )
-    raw_pins.append(
-        {
-            "true_pct": float(pc_top["score"]),
-            "href": "#pc-ceiling",
-            "cls": "bar-pin",
-            "accent": "#fb923c",
-            "tip": f'PC #1: {pc_top["name"]} · {pc_top["score"]:.1f}%',
-            "sub": f'PC #1 Ceiling · {pc_top["name"]} · {pc_top["fps"]} {pc_top["gpu"]}',
-            "initials": pc_top.get("initials", "PC"),
-            "owner": github_owner(pc_top.get("repo"), False, True),
-            "use_github_avatar": True,
-            "is_private": False,
-            "pin_kind": "pc",
-            "pin_id": "",
-        }
-    )
-    placed_pins = separate_pin_positions(raw_pins)
-    pins_html = []
-    pin_dots_html = []
-    pin_paths = []
-    for pin in placed_pins:
-        lock_html = LOCK_BADGE_SVG if pin["is_private"] else ""
-        pins_html.append(
-            f'<a href="{html.escape(pin["href"])}" class="{pin["cls"]}" '
-            f'data-pin-kind="{pin["pin_kind"]}" data-pin-id="{html.escape(pin["pin_id"])}" '
-            f'data-pop-title="{html.escape(pin["tip"])}" data-pop-sub="{html.escape(pin["sub"])}" '
-            f'style="left:{pin["display_pct"]:.2f}%;--pin-color:{html.escape(pin["accent"])}">'
-            f'<span class="pin-tip">{html.escape(pin["tip"])}</span>'
-            f'<span class="pin-av-wrap"><span class="pin-avatar">{avatar_img_html(pin["initials"], pin["owner"], pin["use_github_avatar"])}</span>{lock_html}</span></a>'
-        )
-        pin_dots_html.append(
-            f'<span class="pin-dot" style="left:{pin["true_pct"]:.2f}%;--pin-color:{html.escape(pin["accent"])}"></span>'
-        )
-        x1 = pin["display_pct"] * 10.0
-        x2 = pin["true_pct"] * 10.0
-        pin_paths.append(
-            f'<path d="M {x1:.1f},0 C {x1:.1f},14.0 {x2:.1f},14.0 {x2:.1f},28.0" '
-            f'fill="none" stroke="{html.escape(pin["accent"])}" stroke-opacity="0.74" '
-            f'stroke-width="1.4" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>'
-        )
-    pin_lines_svg = "".join(pin_paths)
-    pin_dots_str = "".join(pin_dots_html)
+    # Build two separate non-overlapping pin stages: 1) Native Metal Race, 2) Fast Track & Hybrid + PC #1
+    def render_track_pins(track_projects, leader_id, include_pc=False):
+        raw_pins = []
+        for p in track_projects:
+            sm = p.get("submetrics") or {}
+            perf_lbl = (sm.get("performance") or {}).get("label", "")
+            track_lbl = "Private / Unlisted" if p.get("is_private") else ("Native Metal" if p["track"] == "native" else "Fast Track")
+            sub_parts = [p["milestone"], track_lbl]
+            if perf_lbl:
+                sub_parts.append(perf_lbl)
+            use_gh_av = p.get("use_github_avatar", True) is not False
+            raw_pins.append(
+                {
+                    "true_pct": float(p["score"]),
+                    "href": f'#proj-{p["id"]}',
+                    "cls": "bar-pin pin-leader" if p["id"] == leader_id else "bar-pin",
+                    "accent": p["accent"],
+                    "tip": f'{p["name"]} · {p["score"]:.1f}%',
+                    "sub": " · ".join(sub_parts),
+                    "initials": p["initials"],
+                    "owner": github_owner(p.get("repo"), p.get("is_private"), use_gh_av),
+                    "use_github_avatar": use_gh_av,
+                    "is_private": bool(p.get("is_private")),
+                    "pin_kind": "project",
+                    "pin_id": p["id"],
+                }
+            )
+        if include_pc:
+            raw_pins.append(
+                {
+                    "true_pct": float(pc_top["score"]),
+                    "href": "#pc-ceiling",
+                    "cls": "bar-pin",
+                    "accent": "#fb923c",
+                    "tip": f'PC #1: {pc_top["name"]} · {pc_top["score"]:.1f}%',
+                    "sub": f'PC #1 Ceiling · {pc_top["name"]} · {pc_top["fps"]} {pc_top["gpu"]}',
+                    "initials": pc_top.get("initials", "PC"),
+                    "owner": github_owner(pc_top.get("repo"), False, True),
+                    "use_github_avatar": True,
+                    "is_private": False,
+                    "pin_kind": "pc",
+                    "pin_id": "",
+                }
+            )
+        placed = separate_pin_positions(raw_pins)
+        p_html, d_html, paths = [], [], []
+        for pin in placed:
+            lock_html = LOCK_BADGE_SVG if pin["is_private"] else ""
+            p_html.append(
+                f'<a href="{html.escape(pin["href"])}" class="{pin["cls"]}" '
+                f'data-pin-kind="{pin["pin_kind"]}" data-pin-id="{html.escape(pin["pin_id"])}" '
+                f'data-pop-title="{html.escape(pin["tip"])}" data-pop-sub="{html.escape(pin["sub"])}" '
+                f'style="left:{pin["display_pct"]:.2f}%;--pin-color:{html.escape(pin["accent"])}">'
+                f'<span class="pin-tip">{html.escape(pin["tip"])}</span>'
+                f'<span class="pin-av-wrap"><span class="pin-avatar">{avatar_img_html(pin["initials"], pin["owner"], pin["use_github_avatar"])}</span>{lock_html}</span></a>'
+            )
+            d_html.append(
+                f'<span class="pin-dot" style="left:{pin["true_pct"]:.2f}%;--pin-color:{html.escape(pin["accent"])}"></span>'
+            )
+            x1 = pin["display_pct"] * 10.0
+            x2 = pin["true_pct"] * 10.0
+            paths.append(
+                f'<path d="M {x1:.1f},0 C {x1:.1f},14.0 {x2:.1f},14.0 {x2:.1f},28.0" '
+                f'fill="none" stroke="{html.escape(pin["accent"])}" stroke-opacity="0.74" '
+                f'stroke-width="1.4" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>'
+            )
+        return "".join(p_html), "".join(d_html), "".join(paths)
+
+    native_projs = [p for p in projects if p["track"] == "native"]
+    fast_projs = [p for p in projects if p["track"] == "fast_track"]
+    nat_pins_html, nat_dots_str, nat_lines_svg = render_track_pins(native_projs, native_best["id"], include_pc=False)
+    fast_pins_html, fast_dots_str, fast_lines_svg = render_track_pins(fast_projs, fast_best["id"], include_pc=True)
 
     ticker_html = "".join(
         f'<div class="ticker-item"><span class="ticker-dot"></span><div class="ticker-text">'
@@ -2598,9 +2698,9 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
             <div class="pinned-title" data-i18n="pinned_title">Fast Track shows frames first. Native Metal wins the war.</div>
             <p class="pinned-body" data-i18n="pinned_body">Wine + Rosetta + D3DMetal hit 2–6 FPS today, but pay a brutal CPU/memory tax. Native Metal (and pure ARM64) takes longer to mature, yet is the only path to real playable frame rates on Mac.</p>
             <div class="pinned-metrics">
-              <span class="pinned-chip" data-i18n="pinned_chip_1">16 GB RAM: Extreme limit</span>
-              <span class="pinned-chip" data-i18n="pinned_chip_2">24 GB+: Practical floor</span>
-              <span class="pinned-chip" data-i18n="pinned_chip_3">M3/M4+: HW RT &amp; Mesh</span>
+              <a href="#native-race" class="pinned-chip" data-i18n="pinned_chip_1">12.3 GB on 16 GB M4 (Native) ↓</a>
+              <a href="#fast-race" class="pinned-chip" data-i18n="pinned_chip_2">6–8 FPS Zero-Copy &amp; Hybrid ↓</a>
+              <a href="#mac-tests" class="pinned-chip" data-i18n="pinned_chip_3">27 M1–M6 Mac Benchmarks ↓</a>
             </div>
           </div>
         </div>
@@ -2627,22 +2727,51 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         </div>
       </div>
 
-      <div class="bar-stage">
-        <div class="bar-pins">
-          <svg class="pin-connectors" viewBox="0 0 1000 30" preserveAspectRatio="none">{pin_lines_svg}</svg>
-          {pin_dots_str}
-          {"".join(pins_html)}
+      <div class="bar-track-block">
+        <div class="bar-track-head">
+          <span class="bar-track-title" data-i18n="bar_native_title">1. NATIVE METAL RACE · ZERO WINE · DIRECT TO METAL / ARM64</span>
+          <span class="bar-track-pct">{native_best['score']:.1f}%</span>
         </div>
-        <div class="master-track">
-          <div class="master-fill" style="width:0%" data-width="{overall['score']:.1f}%"></div>
-          <div class="master-ticks">
-            <span class="master-tick" style="left:10%"></span>
-            <span class="master-tick" style="left:20%"></span>
-            <span class="master-tick" style="left:30%"></span>
-            <span class="master-tick" style="left:40%"></span>
-            <span class="master-tick" style="left:50%"></span>
+        <div class="bar-stage">
+          <div class="bar-pins">
+            <svg class="pin-connectors" viewBox="0 0 1000 30" preserveAspectRatio="none">{nat_lines_svg}</svg>
+            {nat_dots_str}
+            {nat_pins_html}
+          </div>
+          <div class="master-track">
+            <div class="master-fill" style="width:0%" data-width="{native_best['score']:.1f}%"></div>
+            <div class="master-ticks">
+              <span class="master-tick" style="left:10%"></span>
+              <span class="master-tick" style="left:20%"></span>
+              <span class="master-tick" style="left:30%"></span>
+              <span class="master-tick" style="left:40%"></span>
+              <span class="master-tick" style="left:50%"></span>
+            </div>
           </div>
         </div>
+      </div>
+
+      <div class="bar-track-block">
+        <div class="bar-track-head">
+          <span class="bar-track-title" data-i18n="bar_fast_title">2. FAST TRACK &amp; HYBRID RACE · WINE + D3DMETAL / DIRECT METAL</span>
+          <span class="bar-track-pct" style="color:var(--orange)">{fast_best['score']:.1f}%</span>
+        </div>
+        <div class="bar-stage">
+          <div class="bar-pins">
+            <svg class="pin-connectors" viewBox="0 0 1000 30" preserveAspectRatio="none">{fast_lines_svg}</svg>
+            {fast_dots_str}
+            {fast_pins_html}
+          </div>
+          <div class="master-track">
+            <div class="master-fill" style="width:0%;background:var(--grad-warm)" data-width="{fast_best['score']:.1f}%"></div>
+            <div class="master-ticks">
+              <span class="master-tick" style="left:10%"></span>
+              <span class="master-tick" style="left:20%"></span>
+              <span class="master-tick" style="left:30%"></span>
+              <span class="master-tick" style="left:40%"></span>
+              <span class="master-tick" style="left:50%"></span>
+            </div>
+          </div>
         <div class="milestone-row">
           <div class="ms-item"><span class="ms-pct">0%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_groundwork">Groundwork</span></span></div>
           <div class="ms-item"><span class="ms-pct">10%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_exe">Exe runs</span></span></div>
@@ -2651,6 +2780,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
           <div class="ms-item"><span class="ms-pct">40%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_in_world">In the world</span></span></div>
           <div class="ms-item"><span class="ms-pct">50%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_playable_full">Playable · Story · Rendering · Performance · Stability</span></span></div>
           <div class="ms-item ms-end"><span class="ms-pct">100%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_complete">Complete</span></span></div>
+        </div>
         </div>
       </div>
 
@@ -2746,6 +2876,9 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
           </thead>
           <tbody id="mt-tbody"></tbody>
         </table>
+        <div id="mt-more-wrap" class="mt-more-wrap" style="display:none">
+          <button id="mt-more-btn" class="mt-more-btn" type="button"></button>
+        </div>
       </div>
     </section>
 

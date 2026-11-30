@@ -212,11 +212,14 @@
       t('ms_playable'),
     ];
     mount.innerHTML = items.map((p, idx) => {
-      const segs = [10, 20, 30, 40, 50, 100].map((cap, i) => {
-        const prev = i === 0 ? 0 : [10, 20, 30, 40, 50][i - 1];
-        const fill = Math.max(0, Math.min(100, ((p.score - prev) / (cap - prev)) * 100));
-        return `<div class="seg6-cell"><div class="seg6-fill" style="width:${immediateBars ? fill.toFixed(1) + '%' : '0%'}" data-width="${fill.toFixed(1)}%"></div></div>`;
-      }).join('');
+      const segs = `<div class="seg6-fill" style="width:${immediateBars ? p.score.toFixed(1) + '%' : '0%'}" data-width="${p.score.toFixed(1)}%"></div>
+        <div class="master-ticks">
+          <span class="master-tick" style="left:10%"></span>
+          <span class="master-tick" style="left:20%"></span>
+          <span class="master-tick" style="left:30%"></span>
+          <span class="master-tick" style="left:40%"></span>
+          <span class="master-tick" style="left:50%"></span>
+        </div>`;
       const dots = milestones.map((m, i) => {
         const thresh = i === 0 ? 1 : i * 10;
         return `<span class="${p.score >= thresh ? 'on' : ''}"><i></i>${esc(m)}</span>`;
@@ -468,14 +471,18 @@
     }).join('');
   }
 
-  // Curated Tested-on-Mac (M1-M5) filter + sort
+  // Curated Tested-on-Mac (M1-M6) filter + sort + top-8 collapsible preview
   let mtFamily = 'all';
   let mtTrack = 'all';
   let mtSortKey = 'default';
   let mtSortDir = -1;
+  let mtExpanded = false;
+  const MT_PREVIEW_LIMIT = 8;
 
   function renderMacTests() {
     const tbody = document.getElementById('mt-tbody');
+    const moreWrap = document.getElementById('mt-more-wrap');
+    const moreBtn = document.getElementById('mt-more-btn');
     if (!tbody) return;
     let rows = (DATA.mac_tests || []).slice();
     if (mtFamily !== 'all') rows = rows.filter(r => r.family === mtFamily);
@@ -485,9 +492,14 @@
     }
     if (!rows.length) {
       tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:22px;color:var(--text-3)">${esc(t('mt_empty'))}</td></tr>`;
+      if (moreWrap) moreWrap.style.display = 'none';
       return;
     }
-    tbody.innerHTML = rows.map(r => {
+    const totalRows = rows.length;
+    const needsCollapse = totalRows > MT_PREVIEW_LIMIT;
+    const shownRows = (needsCollapse && !mtExpanded) ? rows.slice(0, MT_PREVIEW_LIMIT) : rows;
+
+    tbody.innerHTML = shownRows.map(r => {
       const stackPill = r.track === 'native'
         ? `<span class="pill native mt-pill">${esc(t('mt_stack_native'))}</span>`
         : (r.track === 'hybrid'
@@ -501,7 +513,7 @@
       <tr>
         <td class="hw-chip-name">${esc(r.mac)}</td>
         <td class="num-cell">${Number(r.ram_gb)} GB</td>
-        <td class="hw-chip-name">${esc(r.project)}</td>
+        <td class="mt-proj">${esc(r.project)}</td>
         <td>${stackPill}</td>
         <td class="num-cell"><div>${esc(tr(r.fps_label))}</div><div class="mt-prof">${esc(r.profile)}</div></td>
         <td>${statusPill}</td>
@@ -509,6 +521,24 @@
         <td><a class="mt-src" href="${esc(r.source_url)}" target="_blank" rel="noopener">${esc(r.source_label)} ↗</a></td>
       </tr>`;
     }).join('');
+
+    if (moreWrap && moreBtn) {
+      if (needsCollapse) {
+        moreWrap.style.display = 'block';
+        const tmpl = mtExpanded ? t('mt_show_less') : t('mt_show_all');
+        moreBtn.textContent = tmpl.replace('{n}', String(totalRows)).replace('{k}', String(MT_PREVIEW_LIMIT));
+      } else {
+        moreWrap.style.display = 'none';
+      }
+    }
+  }
+
+  const mtMoreBtnEl = document.getElementById('mt-more-btn');
+  if (mtMoreBtnEl) {
+    mtMoreBtnEl.addEventListener('click', () => {
+      mtExpanded = !mtExpanded;
+      renderMacTests();
+    });
   }
 
   document.querySelectorAll('[data-mt-family]').forEach(btn => {
@@ -587,7 +617,6 @@
   });
 
   // Cursor-following white popover card & leader-pill suppression on overall progress bar pins
-  const barPinsWrap = document.querySelector('.bar-pins');
   const pinPopover = document.getElementById('pin-popover');
   function placePopover(e) {
     if (!pinPopover) return;
@@ -629,7 +658,7 @@
   }
   document.querySelectorAll('.bar-pin').forEach(pin => {
     pin.addEventListener('mouseenter', (e) => {
-      if (barPinsWrap) barPinsWrap.classList.add('has-hover');
+      const wrap = pin.closest('.bar-pins'); if (wrap) wrap.classList.add('has-hover');
       if (!pinPopover) return;
       const copy = resolvePinCopy(pin);
       pinPopover.innerHTML = `<div class="pin-pop-title">${esc(copy.title)}</div><div class="pin-pop-sub">${esc(copy.sub)}</div>`;
@@ -639,7 +668,7 @@
     });
     pin.addEventListener('mousemove', placePopover);
     pin.addEventListener('mouseleave', () => {
-      if (barPinsWrap) barPinsWrap.classList.remove('has-hover');
+      const wrap = pin.closest('.bar-pins'); if (wrap) wrap.classList.remove('has-hover');
       if (!pinPopover) return;
       pinPopover.classList.remove('is-open');
       pinPopover.setAttribute('aria-hidden', 'true');
