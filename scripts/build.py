@@ -1385,11 +1385,11 @@ tr.mt-extra.is-collapsed { display: none; }
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 13px 16px;
+  padding: 11px 16px;
   margin-bottom: 14px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
 }
 .mc-top {
   display: flex;
@@ -1406,6 +1406,7 @@ tr.mt-extra.is-collapsed { display: none; }
   letter-spacing: 0.06em;
   white-space: nowrap;
 }
+.mc-hint { font-size: 0.82rem; color: var(--text-3); }
 .mc-hubs {
   margin-left: auto;
   display: flex;
@@ -1441,7 +1442,10 @@ tr.mt-extra.is-collapsed { display: none; }
   line-height: 1.45;
 }
 .mc-verdict-txt { flex: 1 1 320px; }
-.mc-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.mc-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.mt-hub-links { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin-top: 10px; padding: 0 4px; font-size: 0.78rem; color: var(--text-3); }
+.mt-hub-links a { font-family: var(--font-mono); font-weight: 600; color: var(--text-2); text-decoration: none; }
+.mt-hub-links a:hover { color: var(--pink); text-decoration: underline; }
 .hub-hero {
   background: var(--card);
   border: 1px solid var(--border);
@@ -2226,8 +2230,9 @@ APP_JS = r"""
     });
   }
 
-  const mcChipEl = document.getElementById('mc-chip');
   const mcRamEl = document.getElementById('mc-ram');
+  const mcHintEl = document.getElementById('mc-hint');
+  const mcVerdictRowEl = document.getElementById('mc-verdict-row');
   const mcVerdictEl = document.getElementById('mc-verdict');
   const mcCopyEl = document.getElementById('mc-copy');
   const mcHubLinkEl = document.getElementById('mc-hub-link');
@@ -2236,12 +2241,18 @@ APP_JS = r"""
     if (!mcVerdictEl) return;
     const chip = mtFamily;
     const ram = mtRamTier;
-    if (mcChipEl && mcChipEl.value !== chip) mcChipEl.value = chip;
     if (mcRamEl && mcRamEl.value !== ram) mcRamEl.value = ram;
 
     if (chip === 'all' && ram === 'all') {
-      mcVerdictEl.textContent = t('mc_default');
+      if (mcHintEl) {
+        mcHintEl.textContent = t('mc_default');
+        mcHintEl.style.display = '';
+      }
+      if (mcVerdictRowEl) mcVerdictRowEl.style.display = 'none';
+      mcVerdictEl.textContent = '';
     } else {
+      if (mcHintEl) mcHintEl.style.display = 'none';
+      if (mcVerdictRowEl) mcVerdictRowEl.style.display = 'flex';
       const bits = [];
       if (ram === '16') bits.push(t('mc_v_16'));
       else if (ram === '24') bits.push(t('mc_v_24'));
@@ -2251,6 +2262,7 @@ APP_JS = r"""
         const up = chip.toUpperCase();
         const gk = (chip === 'm1' || chip === 'm2') ? 'mc_gpu_old' : 'mc_gpu_new';
         bits.push(t(gk).replace('{chip}', up));
+        if (chip === 'm6') bits.push(t('mc_m6_note'));
       }
       mcVerdictEl.textContent = bits.join(' ');
     }
@@ -2287,14 +2299,6 @@ APP_JS = r"""
     });
   });
 
-  if (mcChipEl) {
-    mcChipEl.addEventListener('change', () => {
-      mtFamily = mcChipEl.value;
-      document.querySelectorAll('[data-mt-family]').forEach(b => b.classList.toggle('active', b.dataset.mtFamily === mtFamily));
-      updateMacChecker(true);
-      renderMacTests();
-    });
-  }
   if (mcRamEl) {
     mcRamEl.addEventListener('change', () => {
       mtRamTier = mcRamEl.value;
@@ -3614,14 +3618,6 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
       <div class="mac-checker" id="mac-checker">
         <div class="mc-top">
           <span class="mc-lbl" data-i18n="mc_label">{html.escape(t_py("mc_label"))}</span>
-          <select id="mc-chip" class="sort-select" aria-label="Apple Silicon chip">
-            <option value="all" data-i18n="mc_chip_all">{html.escape(t_py("mc_chip_all"))}</option>
-            <option value="m1">Apple M1 / Pro / Max / Ultra</option>
-            <option value="m2">Apple M2 / Pro / Max / Ultra</option>
-            <option value="m3">Apple M3 / Pro / Max / Ultra</option>
-            <option value="m4">Apple M4 / Pro / Max</option>
-            <option value="m5">Apple M5 / Pro / Max</option>
-          </select>
           <select id="mc-ram" class="sort-select" aria-label="Unified memory">
             <option value="all" data-i18n="mc_ram_all">{html.escape(t_py("mc_ram_all"))}</option>
             <option value="16">16–18 GB RAM</option>
@@ -3629,20 +3625,14 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
             <option value="32">32–36 GB RAM</option>
             <option value="48">48–128 GB RAM</option>
           </select>
-          <div class="mc-hubs" aria-label="Dedicated chip guides">
-            <a class="mc-hub-pill" href="{asset_prefix}m1/">M1</a>
-            <a class="mc-hub-pill" href="{asset_prefix}m2/">M2</a>
-            <a class="mc-hub-pill" href="{asset_prefix}m3/">M3</a>
-            <a class="mc-hub-pill" href="{asset_prefix}m4/">M4</a>
-            <a class="mc-hub-pill" href="{asset_prefix}m5/">M5</a>
-          </div>
-        </div>
-        <div class="mc-verdict-row">
-          <div class="mc-verdict-txt" id="mc-verdict" data-i18n="mc_default">{html.escape(t_py("mc_default"))}</div>
+          <span class="mc-hint" id="mc-hint" data-i18n="mc_default">{html.escape(t_py("mc_default"))}</span>
           <div class="mc-actions">
             <a id="mc-hub-link" class="rc-btn" href="{asset_prefix}m4/" style="display:none">Open guide →</a>
             <button id="mc-copy" class="rc-btn" type="button" data-i18n="mc_copy">{html.escape(t_py("mc_copy"))}</button>
           </div>
+        </div>
+        <div class="mc-verdict-row" id="mc-verdict-row" style="display:none">
+          <div class="mc-verdict-txt" id="mc-verdict"></div>
         </div>
       </div>
 
@@ -3666,6 +3656,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
           <button id="mt-more-btn" class="mt-more-btn" type="button">{html.escape(mt_more_txt)}</button>
         </div>
       </div>
+      <div class="mt-hub-links"><span data-i18n="mt_guides_label">{html.escape(t_py("mt_guides_label"))}</span> <a href="{asset_prefix}m1/">M1</a> · <a href="{asset_prefix}m2/">M2</a> · <a href="{asset_prefix}m3/">M3</a> · <a href="{asset_prefix}m4/">M4</a> · <a href="{asset_prefix}m5/">M5</a></div>
     </section>
 
     <section class="dashed-box" id="pc-ceiling">

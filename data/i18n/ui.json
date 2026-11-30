@@ -95,7 +95,7 @@
     "btn_github": "GitHub ↗",
     "pc_title": "PC Ceiling Reference · PortWatch Top 4",
     "pc_sub_prefix": "Auto-synced with PortWatch",
-    "pc_sub_suffix": "across public & private PC builds so Apple Silicon users can gauge how far Mac trails the overall PC ceiling.",
+    "pc_sub_suffix": "across public & private PC builds on the shared 50%-Playable rubric (PortWatch's public PC Lab leaderboard moved on Nov 30 to a separate 30%-Playable 1440p->4K scale).",
     "ps5_title": "PS5 Dump Watch & Native Tools",
     "ps5_sub": "Tracking whether the newly surfaced Nov 26 PS5 build gains Apple Silicon traction via MoltenVK/Metal compared to Xbox Series dumps, plus unscored Mac asset tools.",
     "tool_label": "TOOL",
@@ -233,13 +233,15 @@
     "mc_ram_all": "Any RAM",
     "mc_copy": "Copy link",
     "mc_hub_cta": "Open {chip} guide →",
-    "mc_default": "Pick your chip and unified RAM for an instant verdict, filtered benchmarks, and a shareable link.",
+    "mc_default": "Select a chip above + unified RAM for an instant verdict and shareable link.",
     "mc_v_16": "16 GB RAM = extreme breaking limit (Wine ~17–18 GB forces heavy swap; best path is Native Metal like Deya012 ~12.3 GB on Series S 720p).",
     "mc_v_24": "24 GB RAM = practical Series S testing floor across Fast Track and Native Metal without severe swap stalls.",
     "mc_v_32": "32–36 GB RAM = comfortable headroom for Series S and Series X testing across Native Metal and Fast Track.",
     "mc_v_48": "48+ GB RAM = zero memory bottleneck; ideal for Series X, zero-copy Fast Track, and Native Metal R&D.",
     "mc_gpu_old": "No hardware RT or Mesh Shaders on {chip} (heavier shader cost on Wave64→Wave32).",
-    "mc_gpu_new": "Hardware RT + Mesh Shaders supported on {chip} (still 32-lane SIMD vs console Wave64)."
+    "mc_gpu_new": "Hardware RT + Mesh Shaders supported on {chip} (still 32-lane SIMD vs console Wave64).",
+    "mt_guides_label": "Chip guides:",
+    "mc_m6_note": "No M6 retail benchmarks logged yet; expected hardware floor is 24 GB+ unified memory."
   },
   "es": {
     "page_title": "MetalWatch VI — Rastreador de compatibilidad Native Metal y Fast-Track en Apple Silicon",
@@ -337,7 +339,6 @@
     "btn_github": "GitHub ↗",
     "pc_title": "Referencia Techo PC · Top 4 PortWatch",
     "pc_sub_prefix": "Sincronizado con PortWatch",
-    "pc_sub_suffix": "entre builds PC públicas y privadas para medir cuánto dista Mac del techo global en PC.",
     "ps5_title": "Vigilancia Dump PS5 y Herramientas Nativas",
     "ps5_sub": "Seguimiento de si la build PS5 del 26 nov gana tracción en Apple Silicon vía MoltenVK/Metal frente a los dumps de Xbox Series, más herramientas Mac sin puntuar.",
     "tool_label": "HERR.",
@@ -475,13 +476,16 @@
     "mc_ram_all": "Cualquier RAM",
     "mc_copy": "Copiar enlace",
     "mc_hub_cta": "Abrir guía {chip} →",
-    "mc_default": "Elige tu chip y RAM unificada para ver el veredicto al instante, filtrar pruebas y copiar un enlace directo.",
     "mc_v_16": "16 GB RAM = límite extremo (Wine ~17–18 GB fuerza swap intenso; mejor vía hoy: Native Metal como Deya012 en ~12,3 GB, Series S 720p).",
     "mc_v_24": "24 GB RAM = mínimo práctico para pruebas en Series S tanto en Fast Track como en Native Metal.",
     "mc_v_32": "32–36 GB RAM = margen cómodo para probar Series S y Series X en Native Metal y Fast Track.",
     "mc_v_48": "48+ GB RAM = cero cuello de botella en memoria; ideal para Series X, Fast Track zero-copy y Native Metal.",
     "mc_gpu_old": "Sin Ray Tracing ni Mesh Shaders por hardware en {chip} (mayor coste de shaders Wave64→Wave32).",
-    "mc_gpu_new": "Ray Tracing y Mesh Shaders por hardware en {chip} (sigue siendo SIMD de 32 carriles frente a Wave64)."
+    "mc_gpu_new": "Ray Tracing y Mesh Shaders por hardware en {chip} (sigue siendo SIMD de 32 carriles frente a Wave64).",
+    "mc_default": "Selecciona un chip arriba y memoria unificada para ver el veredicto al instante y un enlace compartible.",
+    "mt_guides_label": "Guías por chip:",
+    "mc_m6_note": "Aún no hay benchmarks comerciales del M6 registrados; el mínimo de hardware esperado es de 24 GB+ de memoria unificada.",
+    "pc_sub_suffix": "entre compilaciones de PC públicas y privadas en la rúbrica compartida de 50 %-Jugable (la tabla pública de PC Lab de PortWatch pasó el 30 de nov a una escala separada de 30 %-Jugable 1440p->4K)."
   },
   "fr": {
     "page_title": "MetalWatch VI — Suivi de compatibilité Apple Silicon Native Metal & Fast-Track",
@@ -579,7 +583,6 @@
     "btn_github": "GitHub ↗",
     "pc_title": "Référence Plafond PC · Top 4 PortWatch",
     "pc_sub_prefix": "Synchronisé avec PortWatch",
-    "pc_sub_suffix": "sur les builds PC publiques et privées pour situer le Mac face au plafond PC.",
     "ps5_title": "Veille Dump PS5 & Outils Natifs",
     "ps5_sub": "Suivi de l'adoption Apple Silicon via MoltenVK/Metal pour la build PS5 du 26 nov. face aux dumps Xbox Series, plus outils Mac non notés.",
     "tool_label": "OUTIL",
@@ -717,13 +720,16 @@
     "mc_ram_all": "Toute RAM",
     "mc_copy": "Copier lien",
     "mc_hub_cta": "Guide {chip} →",
-    "mc_default": "Choisissez votre puce et RAM unifiée pour un verdict instantané, filtrer les tests et partager le lien.",
     "mc_v_16": "16 Go RAM = limite critique (Wine ~17–18 Go provoque du swap ; meilleure voie : Native Metal comme Deya012 à ~12,3 Go en Series S 720p).",
     "mc_v_24": "24 Go RAM = seuil pratique de test en Series S sur Fast Track et Native Metal sans swap sévère.",
     "mc_v_32": "32–36 Go RAM = marge confortable pour Series S et Series X sur Native Metal et Fast Track.",
     "mc_v_48": "48+ Go RAM = aucun goulot mémoire ; idéal pour Series X, Fast Track zero-copy et Native Metal.",
     "mc_gpu_old": "Pas de Ray Tracing ni Mesh Shaders matériels sur {chip} (surcoût Wave64→Wave32).",
-    "mc_gpu_new": "Ray Tracing et Mesh Shaders matériels sur {chip} (SIMD 32 voies face au Wave64 console)."
+    "mc_gpu_new": "Ray Tracing et Mesh Shaders matériels sur {chip} (SIMD 32 voies face au Wave64 console).",
+    "mc_default": "Sélectionnez une puce ci-dessus et la mémoire unifiée pour un verdict instantané et un lien partageable.",
+    "mt_guides_label": "Guides par puce :",
+    "mc_m6_note": "Aucun benchmark commercial M6 enregistré pour l'instant ; le seuil matériel attendu est de 24 Go+ de mémoire unifiée.",
+    "pc_sub_suffix": "parmi les builds PC publics et privés sur la grille partagée 50 %-Jouable (le classement public PC Lab de PortWatch est passé le 30 nov. à une échelle distincte 30 %-Jouable 1440p->4K)."
   },
   "de": {
     "page_title": "MetalWatch VI — Apple Silicon Native Metal & Fast-Track Kompatibilitätstracker",
@@ -821,7 +827,6 @@
     "btn_github": "GitHub ↗",
     "pc_title": "PC-Spitzenreferenz · PortWatch Top 4",
     "pc_sub_prefix": "Auto-synchronisiert mit PortWatch",
-    "pc_sub_suffix": "über öffentliche & private PC-Builds, damit Mac-Nutzer den Abstand zur PC-Spitze einordnen können.",
     "ps5_title": "PS5-Dump-Watch & Native Tools",
     "ps5_sub": "Beobachtet, ob der PS5-Build vom 26. Nov. via MoltenVK/Metal auf Apple Silicon Fuß fasst, plus unbewertete Mac-Inspektions-Tools.",
     "tool_label": "TOOL",
@@ -959,13 +964,16 @@
     "mc_ram_all": "Beliebiger RAM",
     "mc_copy": "Link kopieren",
     "mc_hub_cta": "{chip}-Guide →",
-    "mc_default": "Wähle Chip und Unified RAM für ein sofortiges Urteil, gefilterte Benchmarks und einen teilbaren Link.",
     "mc_v_16": "16 GB RAM = äußerstes Limit (Wine ~17–18 GB erzwingt starkes Swapping; beste Option: Native Metal wie Deya012 mit ~12,3 GB, Series S 720p).",
     "mc_v_24": "24 GB RAM = praktische Series-S-Untergrenze für Fast Track und Native Metal ohne starke Swap-Hänger.",
     "mc_v_32": "32–36 GB RAM = komfortabler Spielraum für Series S und Series X in Native Metal und Fast Track.",
     "mc_v_48": "48+ GB RAM = kein Speicherengpass; ideal für Series X, Zero-Copy Fast Track und Native Metal.",
     "mc_gpu_old": "Kein Hardware-RT und keine Mesh-Shader auf {chip} (höhere Shader-Kosten bei Wave64→Wave32).",
-    "mc_gpu_new": "Hardware-RT + Mesh-Shader auf {chip} unterstützt (weiterhin 32-Lane-SIMD vs. Konsolen-Wave64)."
+    "mc_gpu_new": "Hardware-RT + Mesh-Shader auf {chip} unterstützt (weiterhin 32-Lane-SIMD vs. Konsolen-Wave64).",
+    "mc_default": "Wähle oben einen Chip + gemeinsamen Arbeitsspeicher für ein sofortiges Urteil und einen teilbaren Link.",
+    "mt_guides_label": "Chip-Guides:",
+    "mc_m6_note": "Noch keine M6-Serien-Benchmarks erfasst; erwartete Hardware-Untergrenze liegt bei 24 GB+ gemeinsamem Speicher.",
+    "pc_sub_suffix": "über öffentliche und private PC-Builds auf der gemeinsamen 50-%-Spielbar-Skala (PortWatchs öffentliches PC-Lab-Leaderboard wechselte am 30. Nov. auf eine separate 30-%-Spielbar-Skala für 1440p->4K)."
   },
   "pt": {
     "page_title": "MetalWatch VI — Rastreador de compatibilidade Apple Silicon Native Metal & Fast-Track",
@@ -1063,7 +1071,6 @@
     "btn_github": "GitHub ↗",
     "pc_title": "Referência Teto PC · Top 4 PortWatch",
     "pc_sub_prefix": "Sincronizado com PortWatch",
-    "pc_sub_suffix": "entre builds PC públicas e privadas para medir a distância do Mac ao teto global do PC.",
     "ps5_title": "Vigia Dump PS5 e Ferramentas Nativas",
     "ps5_sub": "Acompanhando se a build PS5 de 26 nov ganha tração em Apple Silicon via MoltenVK/Metal frente aos dumps Xbox Series, além de ferramentas Mac sem pontuação.",
     "tool_label": "FERR.",
@@ -1201,12 +1208,15 @@
     "mc_ram_all": "Qualquer RAM",
     "mc_copy": "Copiar link",
     "mc_hub_cta": "Abrir guia {chip} →",
-    "mc_default": "Escolha seu chip e RAM unificada para ver o veredicto na hora, filtrar benchmarks e copiar um link direto.",
     "mc_v_16": "16 GB RAM = limite extremo (Wine ~17–18 GB força swap pesado; melhor caminho: Native Metal como Deya012 em ~12,3 GB, Series S 720p).",
     "mc_v_24": "24 GB RAM = piso prático para testes em Series S no Fast Track e Native Metal sem travamentos de swap.",
     "mc_v_32": "32–36 GB RAM = folga confortável para testar Series S e Series X no Native Metal e Fast Track.",
     "mc_v_48": "48+ GB RAM = zero gargalo de memória; ideal para Series X, Fast Track zero-copy e Native Metal.",
     "mc_gpu_old": "Sem Ray Tracing nem Mesh Shaders por hardware no {chip} (custo maior em Wave64→Wave32).",
-    "mc_gpu_new": "Ray Tracing e Mesh Shaders por hardware no {chip} (ainda SIMD de 32 pistas vs. Wave64 dos consoles)."
+    "mc_gpu_new": "Ray Tracing e Mesh Shaders por hardware no {chip} (ainda SIMD de 32 pistas vs. Wave64 dos consoles).",
+    "mc_default": "Selecione um chip acima e memória unificada para um veredicto instantâneo e link compartilhável.",
+    "mt_guides_label": "Guias por chip:",
+    "mc_m6_note": "Ainda não há benchmarks comerciais do M6 registrados; o mínimo de hardware esperado é de 24 GB+ de memória unificada.",
+    "pc_sub_suffix": "entre builds de PC públicas e privadas na rubrica compartilhada de 50%-Jogável (o ranking público PC Lab do PortWatch mudou em 30 de nov para uma escala separada de 30%-Jogável 1440p->4K)."
   }
 }

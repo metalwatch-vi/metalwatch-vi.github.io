@@ -1208,11 +1208,11 @@ tr.mt-extra.is-collapsed { display: none; }
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 13px 16px;
+  padding: 11px 16px;
   margin-bottom: 14px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
 }
 .mc-top {
   display: flex;
@@ -1229,6 +1229,7 @@ tr.mt-extra.is-collapsed { display: none; }
   letter-spacing: 0.06em;
   white-space: nowrap;
 }
+.mc-hint { font-size: 0.82rem; color: var(--text-3); }
 .mc-hubs {
   margin-left: auto;
   display: flex;
@@ -1264,7 +1265,10 @@ tr.mt-extra.is-collapsed { display: none; }
   line-height: 1.45;
 }
 .mc-verdict-txt { flex: 1 1 320px; }
-.mc-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.mc-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.mt-hub-links { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin-top: 10px; padding: 0 4px; font-size: 0.78rem; color: var(--text-3); }
+.mt-hub-links a { font-family: var(--font-mono); font-weight: 600; color: var(--text-2); text-decoration: none; }
+.mt-hub-links a:hover { color: var(--pink); text-decoration: underline; }
 .hub-hero {
   background: var(--card);
   border: 1px solid var(--border);

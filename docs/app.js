@@ -566,8 +566,9 @@
     });
   }
 
-  const mcChipEl = document.getElementById('mc-chip');
   const mcRamEl = document.getElementById('mc-ram');
+  const mcHintEl = document.getElementById('mc-hint');
+  const mcVerdictRowEl = document.getElementById('mc-verdict-row');
   const mcVerdictEl = document.getElementById('mc-verdict');
   const mcCopyEl = document.getElementById('mc-copy');
   const mcHubLinkEl = document.getElementById('mc-hub-link');
@@ -576,12 +577,18 @@
     if (!mcVerdictEl) return;
     const chip = mtFamily;
     const ram = mtRamTier;
-    if (mcChipEl && mcChipEl.value !== chip) mcChipEl.value = chip;
     if (mcRamEl && mcRamEl.value !== ram) mcRamEl.value = ram;
 
     if (chip === 'all' && ram === 'all') {
-      mcVerdictEl.textContent = t('mc_default');
+      if (mcHintEl) {
+        mcHintEl.textContent = t('mc_default');
+        mcHintEl.style.display = '';
+      }
+      if (mcVerdictRowEl) mcVerdictRowEl.style.display = 'none';
+      mcVerdictEl.textContent = '';
     } else {
+      if (mcHintEl) mcHintEl.style.display = 'none';
+      if (mcVerdictRowEl) mcVerdictRowEl.style.display = 'flex';
       const bits = [];
       if (ram === '16') bits.push(t('mc_v_16'));
       else if (ram === '24') bits.push(t('mc_v_24'));
@@ -591,6 +598,7 @@
         const up = chip.toUpperCase();
         const gk = (chip === 'm1' || chip === 'm2') ? 'mc_gpu_old' : 'mc_gpu_new';
         bits.push(t(gk).replace('{chip}', up));
+        if (chip === 'm6') bits.push(t('mc_m6_note'));
       }
       mcVerdictEl.textContent = bits.join(' ');
     }
@@ -627,14 +635,6 @@
     });
   });
 
-  if (mcChipEl) {
-    mcChipEl.addEventListener('change', () => {
-      mtFamily = mcChipEl.value;
-      document.querySelectorAll('[data-mt-family]').forEach(b => b.classList.toggle('active', b.dataset.mtFamily === mtFamily));
-      updateMacChecker(true);
-      renderMacTests();
-    });
-  }
   if (mcRamEl) {
     mcRamEl.addEventListener('change', () => {
       mtRamTier = mcRamEl.value;

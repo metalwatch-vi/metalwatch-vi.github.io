@@ -24,7 +24,7 @@
 
 ## Locked Design, Automation & Low-Token Workflow
 
-- **Visual Design LOCKED:** `#0a0a10` dark PortWatch UI (light toggle, `miami-night` hero, Inter + JetBrains Mono, 2-bar avatar pins, sparkline, ticker, visibility filter, `#mac-tests` M1–M6 table, hardware matrix, `#scoring`, compact `<details>` `#faq`). Do not redesign unless explicitly requested.
+- **Visual Design LOCKED:** `#0a0a10` dark PortWatch UI (light toggle, `miami-night` hero, Inter + JetBrains Mono, 2-bar avatar pins, sparkline, ticker, visibility filter, `#mac-tests` M1–M6 table, hardware matrix, `#scoring`, compact `<details>` `#faq`). Do not redesign unless explicitly requested. `#mac-checker` uses the single top chip bar + RAM selector + footer `.mt-hub-links` (`M1..M5`); `PC Ceiling` preserves the shared `50%-Playable` scale while noting PortWatch Lab's separate `30%-Playable` `1440p->4K` scale.
 - **Zero-Waste Role Split (Token Hygiene):**
   - **External Editor (Neon):** Writes **clean English ONLY** (`data/*.json` edits + concise Spanish owner summary + single indivisible instruction block without nested triple backticks). Never outputs 4-language translation walls.
   - **Local Executor — Antigravity (`Hydrogen Medium`):** Applies edits, runs `python3 scripts/build.py --i18n-missing`, translates **ONLY newly missing** hashes/UI keys (`es`, `fr`, `de`, `pt`) into `data/i18n/content.json` / `ui.json`, runs `build.py` + `py_compile`, and leaves Git commit/push to the owner.
