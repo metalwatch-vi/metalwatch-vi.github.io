@@ -3973,5 +3973,201 @@
     "fr": "Médianes de 185–259 ms sur images lourdes (4 000+ draws) en sauvegardes histoire, intro et libre (720p)",
     "de": "185–259 ms Heavy-Frame-Mediane (4.000+ Draws) über Story-, Intro- & Free-Roam-Saves (720p)",
     "pt": "Medianas de 185–259 ms em quadros pesados (4.000+ draws) em saves de história, intro e modo livre (720p)"
+  },
+  "afbf684a2522": {
+    "en": "Public Native Metal Xbox Series S runtime in Rust (40388f0; zero Wine, zero CrossOver, zero D3DMetal) running title x86-64 code under Rosetta 2 with Apple Metal Shader Converter 3.0+ and MetalFX upscaling. Merged a major train into main: single-pass heap entry mirroring (~19% faster world frames, #74), stencil views/twins enabling RT lighting work (#67), target sync by reason (#66), and 1.33x–1.96x faster shader translation (#69–#72). Ran 21 minutes in-window on an 18 GB M3 Pro (0.2–0.8 FPS due to swap paging, #10) while 36 GB Macs report 4–5 native FPS.",
+    "es": "Runtime público nativo en Metal para Xbox Series S escrito en Rust (40388f0; cero Wine, cero CrossOver, cero D3DMetal) que ejecuta código x86-64 del título bajo Rosetta 2 con Apple Metal Shader Converter 3.0+ y reescalado MetalFX. Fusionó un gran lote en main: espejo de entradas de heap en una sola pasada (~19 % más rápido en frames de mundo, #74), vistas/gemelos de stencil que habilitan trabajo de iluminación RT (#67), sincronización de targets por motivo (#66) y traducción de shaders 1.33x–1.96x más rápida (#69–#72). Corrió 21 minutos en ventana en un M3 Pro de 18 GB (0,2–0,8 FPS por paginación swap, #10), mientras que Macs de 36 GB reportan 4–5 FPS nativos.",
+    "fr": "Runtime public natif Metal pour Xbox Series S en Rust (40388f0 ; zéro Wine, zéro CrossOver, zéro D3DMetal) exécutant le code x86-64 du titre sous Rosetta 2 avec Apple Metal Shader Converter 3.0+ et mise à l'échelle MetalFX. A fusionné une importante série dans main : mise en miroir des entrées de heap en une passe (~19 % plus rapide sur les images du monde, #74), vues/jumeaux de stencil activant le travail d'éclairage RT (#67), synchronisation des cibles par motif (#66) et traduction de shaders 1,33x–1,96x plus rapide (#69–#72). A tourné 21 minutes en fenêtre sur un M3 Pro 18 Go (0,2–0,8 FPS à cause du swap, #10) tandis que les Mac 36 Go rapportent 4–5 FPS natifs.",
+    "de": "Öffentliche native Metal-Laufzeitumgebung für Xbox Series S in Rust (40388f0; kein Wine, kein CrossOver, kein D3DMetal), die x86-64-Titelcode unter Rosetta 2 mit Apple Metal Shader Converter 3.0+ und MetalFX-Upscaling ausführt. Großes Paket in main gemerged: Single-Pass-Heap-Entry-Mirroring (~19 % schnellere Welt-Frames, #74), Stencil-Views/Twins für RT-Beleuchtungsarbeit (#67), Target-Sync nach Grund (#66) sowie 1,33x–1,96x schnellere Shader-Übersetzung (#69–#72). Lief 21 Minuten im Fenster auf einem 18 GB M3 Pro (0,2–0,8 FPS durch Swap-Paging, #10), während 36-GB-Macs 4–5 native FPS melden.",
+    "pt": "Runtime público nativo em Metal para Xbox Series S em Rust (40388f0; zero Wine, zero CrossOver, zero D3DMetal) executando código x86-64 do título sob Rosetta 2 com Apple Metal Shader Converter 3.0+ e upscaling MetalFX. Fez merge de um grande lote na main: espelhamento de entradas de heap em passagem única (~19% mais rápido em frames de mundo, #74), views/gêmeos de stencil habilitando trabalho de iluminação RT (#67), sincronização de targets por motivo (#66) e tradução de shaders 1,33x–1,96x mais rápida (#69–#72). Rodou 21 minutos em janela num M3 Pro de 18 GB (0,2–0,8 FPS devido a paginação em swap, #10), enquanto Macs de 36 GB reportam 4–5 FPS nativos."
+  },
+  "44086e6a5250": {
+    "en": "First frame & audio (Pure ARM64 static recomp · Private)",
+    "es": "Primer frame y audio (Recomp. estática ARM64 pura · Privado)",
+    "fr": "Première image & audio (Recomp. statique ARM64 pure · Privé)",
+    "de": "Erstes Bild & Audio (Reine ARM64-Static-Recomp · Privat)",
+    "pt": "Primeiro frame e áudio (Recomp. estática ARM64 pura · Privado)"
+  },
+  "e8d9ac6fbdf0": {
+    "en": "Private from-scratch static recompilation project (now named Mangrove, r/macgaming Update 2 with 414 upvotes) translating the Xbox Series executable directly to native Apple Silicon ARM64 and Apple Metal with zero Rosetta 2, zero Wine, and zero CrossOver (not based on VIctory). Renders the opening video and intro text (\"TWO YEARS AGO\") with fully working audio implemented in Update 2; screen remains blank afterward while the author translates the remaining mesh shaders (targeting M3+ Macs).",
+    "es": "Proyecto privado de recompilación estática desde cero (ahora llamado Mangrove, Update 2 en r/macgaming con 414 votos positivos) que traduce el ejecutable de Xbox Series directamente a Apple Silicon ARM64 nativo y Apple Metal sin Rosetta 2, sin Wine y sin CrossOver (no basado en VIctory). Renderiza el vídeo de apertura y el texto introductorio (\"TWO YEARS AGO\") con audio totalmente funcional implementado en Update 2; la pantalla queda en blanco después mientras el autor traduce los mesh shaders restantes (orientado a Macs M3+).",
+    "fr": "Projet privé de recompilation statique from scratch (désormais nommé Mangrove, Update 2 sur r/macgaming avec 414 votes) traduisant l'exécutable Xbox Series directement vers Apple Silicon ARM64 natif et Apple Metal sans Rosetta 2, sans Wine ni CrossOver (non basé sur VIctory). Affiche la vidéo d'ouverture et le texte d'intro (\"TWO YEARS AGO\") avec un audio entièrement fonctionnel implémenté dans l'Update 2 ; l'écran reste noir ensuite pendant que l'auteur traduit les mesh shaders restants (ciblant les Mac M3+).",
+    "de": "Privates Static-Recompilation-Projekt von Grund auf (jetzt Mangrove genannt, r/macgaming Update 2 mit 414 Upvotes), das die Xbox-Series-Executable direkt in natives Apple-Silicon-ARM64 und Apple Metal übersetzt – ohne Rosetta 2, Wine oder CrossOver (nicht auf VIctory basierend). Rendert das Eröffnungsvideo und den Intro-Text (\"TWO YEARS AGO\") mit vollständig funktionierendem Audio aus Update 2; danach bleibt der Bildschirm leer, während der Autor die übrigen Mesh-Shader übersetzt (Ziel: M3+-Macs).",
+    "pt": "Projeto privado de recompilação estática do zero (agora chamado Mangrove, Update 2 no r/macgaming com 414 votos) traduzindo o executável de Xbox Series diretamente para Apple Silicon ARM64 nativo e Apple Metal com zero Rosetta 2, zero Wine e zero CrossOver (não baseado no VIctory). Renderiza o vídeo de abertura e o texto introdutório (\"TWO YEARS AGO\") com áudio totalmente funcional implementado no Update 2; a tela fica em branco depois enquanto o autor traduz os mesh shaders restantes (focado em Macs M3+)."
+  },
+  "708d89fc3447": {
+    "en": "Zero Rosetta 2, zero Wine, zero CrossOver, and zero D3DMetal: static recompilation to native ARM64 and Metal from scratch",
+    "es": "Cero Rosetta 2, cero Wine, cero CrossOver y cero D3DMetal: recompilación estática a ARM64 nativo y Metal desde cero",
+    "fr": "Zéro Rosetta 2, zéro Wine, zéro CrossOver et zéro D3DMetal : recompilation statique vers ARM64 natif et Metal from scratch",
+    "de": "Kein Rosetta 2, kein Wine, kein CrossOver und kein D3DMetal: statische Rekompilierung auf natives ARM64 und Metal von Grund auf",
+    "pt": "Zero Rosetta 2, zero Wine, zero CrossOver e zero D3DMetal: recompilação estática para ARM64 nativo e Metal do zero"
+  },
+  "0ca0c44e007a": {
+    "en": "Update 2 (29 Nov, 414 upvotes) demonstrated fully implemented and working audio alongside the opening movie and intro text sequence",
+    "es": "Update 2 (29 nov, 414 votos) demostró audio totalmente implementado y funcional junto con el vídeo de apertura y la secuencia de texto introductorio",
+    "fr": "L'Update 2 (29 nov., 414 votes) a démontré un audio entièrement implémenté et fonctionnel avec la cinématique d'ouverture et la séquence de texte d'intro",
+    "de": "Update 2 (29. Nov., 414 Upvotes) zeigte vollständig implementiertes und funktionierendes Audio zusammen mit dem Eröffnungsfilm und der Intro-Textsequenz",
+    "pt": "Update 2 (29 nov, 414 votos) demonstrou áudio totalmente implementado e funcional junto com o vídeo de abertura e a sequência de texto introdutório"
+  },
+  "1c04bf781e7c": {
+    "en": "Repository remains private (author recruiting M3+ contributors via invite-only server); no public code or hardware telemetry logs yet",
+    "es": "El repositorio sigue siendo privado (el autor recluta colaboradores con M3+ mediante servidor solo por invitación); aún no hay código público ni registros de telemetría de hardware",
+    "fr": "Le dépôt reste privé (l'auteur recrute des contributeurs M3+ via un serveur sur invitation uniquement) ; pas encore de code public ni de journaux de télémétrie matérielle",
+    "de": "Das Repository bleibt privat (Autor rekrutiert M3+-Mitwirkende über einen Invite-only-Server); noch kein öffentlicher Code oder Hardware-Telemetrie-Logs",
+    "pt": "O repositório permanece privado (autor recrutando colaboradores M3+ via servidor apenas por convite); ainda sem código público ou logs de telemetria de hardware"
+  },
+  "56d10c752719": {
+    "en": "Screen goes blank after opening intro text because the majority of console mesh shaders are not translated yet",
+    "es": "La pantalla queda en blanco tras el texto introductorio inicial porque la mayoría de los mesh shaders de consola aún no están traducidos",
+    "fr": "L'écran devient noir après le texte d'intro car la majorité des mesh shaders console ne sont pas encore traduits",
+    "de": "Der Bildschirm wird nach dem Intro-Text leer, da der Großteil der Konsolen-Mesh-Shader noch nicht übersetzt ist",
+    "pt": "A tela fica em branco após o texto introdutório inicial porque a maioria dos mesh shaders de console ainda não foi traduzida"
+  },
+  "e7a71fc89993": {
+    "en": "Intro video/text + working audio",
+    "es": "Vídeo/texto de intro + audio funcional",
+    "fr": "Vidéo/texte d'intro + audio fonctionnel",
+    "de": "Intro-Video/-Text + funktionierendes Audio",
+    "pt": "Vídeo/texto de intro + áudio funcional"
+  },
+  "684bbe174da3": {
+    "en": "2D intro · mesh shaders WIP",
+    "es": "Intro 2D · mesh shaders en progreso",
+    "fr": "Intro 2D · mesh shaders en cours",
+    "de": "2D-Intro · Mesh-Shader in Arbeit",
+    "pt": "Intro 2D · mesh shaders em andamento"
+  },
+  "d5ecc1aad263": {
+    "en": "Pure ARM64 (no Rosetta/Wine)",
+    "es": "ARM64 puro (sin Rosetta/Wine)",
+    "fr": "ARM64 pur (sans Rosetta/Wine)",
+    "de": "Reines ARM64 (ohne Rosetta/Wine)",
+    "pt": "ARM64 puro (sem Rosetta/Wine)"
+  },
+  "56377e9d835a": {
+    "en": "Early private build (M3+ target)",
+    "es": "Build privado temprano (objetivo M3+)",
+    "fr": "Build privé précoce (cible M3+)",
+    "de": "Früher privater Build (M3+-Ziel)",
+    "pt": "Build privado inicial (alvo M3+)"
+  },
+  "1457e54747c0": {
+    "en": "Main (81656b3) added two M4 Max 128 GB reports to the official README (#850: 30 FPS menus with 4.7 GB zero-copy alias #798, and 11–12 FPS prologue world at 720p Series S with a 48 GB GPU budget #829), tuned the 24 GB Mac preset (-14 ms/frame, #831), preserved title writes during live buffer remaps (#830), and merged HostPipelines (#807) and persistent BDD shader memoization (#814). Plays past prison into pawn shop robbery and river chase on M1 Max 32 GB (#662) and runs 17 min flat-swap on 16 GB M1 Pro (#781), while open PRs #832–#835 (b34238d) implement D3D12 directly on Metal via winemetal.",
+    "es": "Main (81656b3) añadió dos reportes de M4 Max 128 GB al README oficial (#850: menús a 30 FPS con alias zero-copy de 4,7 GB #798 y mundo del prólogo a 11–12 FPS en 720p Series S con presupuesto GPU de 48 GB #829), ajustó el preset de Mac de 24 GB (-14 ms/frame, #831), preservó escrituras del título durante remapeos de buffers en vivo (#830) y fusionó HostPipelines (#807) y memoización persistente de shaders BDD (#814). Juega más allá de la prisión hasta el atraco a la casa de empeños y la persecución por el río en M1 Max 32 GB (#662) y corre 17 min sin swap creciente en M1 Pro de 16 GB (#781), mientras los PRs abiertos #832–#835 (b34238d) implementan D3D12 directamente sobre Metal vía winemetal.",
+    "fr": "Main (81656b3) a ajouté deux rapports M4 Max 128 Go au README officiel (#850 : menus à 30 FPS avec alias zero-copy de 4,7 Go #798, et monde du prologue à 11–12 FPS en 720p Series S avec budget GPU de 48 Go #829), optimisé le préréglage Mac 24 Go (-14 ms/image, #831), préservé les écritures du titre lors des remappages de tampons à chaud (#830) et fusionné HostPipelines (#807) ainsi que la mémoïsation persistante de shaders BDD (#814). Jouable au-delà de la prison jusqu'au braquage du prêteur sur gages et la poursuite fluviale sur M1 Max 32 Go (#662), et tourne 17 min en swap plat sur M1 Pro 16 Go (#781), tandis que les PR ouvertes #832–#835 (b34238d) implémentent D3D12 directement sur Metal via winemetal.",
+    "de": "Main (81656b3) ergänzte zwei M4-Max-128-GB-Berichte im offiziellen README (#850: 30 FPS in Menüs mit 4,7-GB-Zero-Copy-Alias #798 und 11–12 FPS in der Prolog-Welt bei 720p Series S mit 48-GB-GPU-Budget #829), optimierte das 24-GB-Mac-Preset (-14 ms/Frame, #831), erhielt Titel-Schreibvorgänge bei Live-Buffer-Remaps (#830) und mergte HostPipelines (#807) sowie persistente BDD-Shader-Memoization (#814). Spielt über das Gefängnis hinaus bis zum Pfandhaus-Überfall und der Flussjagd auf M1 Max 32 GB (#662) und läuft 17 Min. mit flachem Swap auf 16 GB M1 Pro (#781), während offene PRs #832–#835 (b34238d) D3D12 direkt auf Metal via winemetal umsetzen.",
+    "pt": "Main (81656b3) adicionou dois relatórios de M4 Max 128 GB ao README oficial (#850: menus a 30 FPS com alias zero-copy de 4,7 GB #798 e mundo do prólogo a 11–12 FPS em 720p Series S com orçamento de GPU de 48 GB #829), ajustou o preset de Mac de 24 GB (-14 ms/frame, #831), preservou escritas do título durante remapeamentos de buffers ao vivo (#830) e fez merge de HostPipelines (#807) e memoização persistente de shaders BDD (#814). Joga além da prisão até o assalto à loja de penhores e a perseguição no rio no M1 Max 32 GB (#662) e roda 17 min em swap estável no M1 Pro de 16 GB (#781), enquanto os PRs abertos #832–#835 (b34238d) implementam D3D12 diretamente no Metal via winemetal."
+  },
+  "0d90d25f61cd": {
+    "en": "First frame & input (Apple M5 32 GB · Independent layer)",
+    "es": "Primer frame e input (Apple M5 32 GB · Capa independiente)",
+    "fr": "Première image & entrée (Apple M5 32 Go · Couche indépendante)",
+    "de": "Erstes Bild & Eingabe (Apple M5 32 GB · Unabhängige Schicht)",
+    "pt": "Primeiro frame e input (Apple M5 32 GB · Camada independente)"
+  },
+  "88515674294a": {
+    "en": "Independent open-source Xbox Series (Scarlett) compatibility layer for Apple Silicon (56783a3; native ARM64 Rust launcher/diagnostics + cross-compiled C++20 PE32+ shims for xmem, XCRDAPI, d3d12_xs, xg_xs, GameInput under CrossOver 26.3 and D3DMetal, plus its own Rust shader transpiler independent of VIctory #702). After merging 20+ bring-up PRs (#691–#713), an Apple M5 32 GB (macOS 27.2.1, Series X) boots the retail target build, renders the first visible screen (#697), accepts keyboard-backed GameInput button presses (#704, #712), and advances into DirectStorage/BCPack texture loading (#707–#710).",
+    "es": "Capa de compatibilidad open-source independiente para Xbox Series (Scarlett) en Apple Silicon (56783a3; lanzador/diagnóstico nativo ARM64 en Rust + shims C++20 PE32+ compilados de forma cruzada para xmem, XCRDAPI, d3d12_xs, xg_xs y GameInput bajo CrossOver 26.3 y D3DMetal, además de su propio transpilador de shaders en Rust independiente de VIctory #702). Tras fusionar más de 20 PRs de arranque (#691–#713), un Apple M5 32 GB (macOS 27.2.1, Series X) arranca la build comercial objetivo, renderiza la primera pantalla visible (#697), acepta pulsaciones de botones GameInput respaldadas por teclado (#704, #712) y avanza hacia la carga de texturas DirectStorage/BCPack (#707–#710).",
+    "fr": "Couche de compatibilité open-source indépendante Xbox Series (Scarlett) pour Apple Silicon (56783a3 ; lanceur/diagnostics natifs ARM64 en Rust + shims C++20 PE32+ compilés en croisé pour xmem, XCRDAPI, d3d12_xs, xg_xs, GameInput sous CrossOver 26.3 et D3DMetal, plus son propre transpileur de shaders Rust indépendant de VIctory #702). Après la fusion de 20+ PRs d'amorçage (#691–#713), un Apple M5 32 Go (macOS 27.2.1, Series X) démarre le build commercial cible, affiche le premier écran visible (#697), accepte les pressions de boutons GameInput via clavier (#704, #712) et progresse vers le chargement de textures DirectStorage/BCPack (#707–#710).",
+    "de": "Unabhängige Open-Source-Kompatibilitätsschicht für Xbox Series (Scarlett) auf Apple Silicon (56783a3; nativer ARM64-Rust-Launcher/Diagnose + kreuzkompilierte C++20-PE32+-Shims für xmem, XCRDAPI, d3d12_xs, xg_xs, GameInput unter CrossOver 26.3 und D3DMetal sowie eigener Rust-Shader-Transpiler unabhängig von VIctory #702). Nach dem Merge von 20+ Bring-up-PRs (#691–#713) bootet ein Apple M5 32 GB (macOS 27.2.1, Series X) den Retail-Ziel-Build, rendert den ersten sichtbaren Bildschirm (#697), akzeptiert tastaturgestützte GameInput-Tastendrücke (#704, #712) und schreitet bis zum DirectStorage/BCPack-Texturladen fort (#707–#710).",
+    "pt": "Camada de compatibilidade open-source independente para Xbox Series (Scarlett) no Apple Silicon (56783a3; launcher/diagnósticos nativos ARM64 em Rust + shims C++20 PE32+ compilados de forma cruzada para xmem, XCRDAPI, d3d12_xs, xg_xs e GameInput sob CrossOver 26.3 e D3DMetal, além de seu próprio transpilador de shaders em Rust independente do VIctory #702). Após fazer merge de mais de 20 PRs de bring-up (#691–#713), um Apple M5 32 GB (macOS 27.2.1, Series X) inicializa a build comercial alvo, renderiza a primeira tela visível (#697), aceita pressionamentos de botão GameInput via teclado (#704, #712) e avança para o carregamento de texturas DirectStorage/BCPack (#707–#710)."
+  },
+  "911c73e0b2b6": {
+    "en": "Independent non-VIctory codebase: native ARM64 Rust host CLI/launcher, C++20 mingw-w64 Xbox OS shims, and custom DXBC/RDNA2 shader transpiler (#702)",
+    "es": "Código independiente ajeno a VIctory: CLI/lanzador nativo ARM64 en Rust, shims de SO Xbox en C++20 mingw-w64 y transpilador propio DXBC/RDNA2 (#702)",
+    "fr": "Base de code indépendante hors VIctory : CLI/lanceur hôte ARM64 natif en Rust, shims OS Xbox C++20 mingw-w64 et transpileur de shaders DXBC/RDNA2 dédié (#702)",
+    "de": "Unabhängige Codebasis abseits von VIctory: nativer ARM64-Rust-Host-CLI/Launcher, C++20-mingw-w64-Xbox-OS-Shims und eigener DXBC/RDNA2-Shader-Transpiler (#702)",
+    "pt": "Base de código independente fora do VIctory: CLI/launcher nativo ARM64 em Rust, shims de SO Xbox em C++20 mingw-w64 e transpilador próprio DXBC/RDNA2 (#702)"
+  },
+  "4b7a673fd4be": {
+    "en": "On Apple M5 32 GB (CrossOver 26.3, Series X), boots the retail build, renders the first visible screen (#697/#698), and accepts keyboard-backed GameInput controller input (#704/#712)",
+    "es": "En Apple M5 32 GB (CrossOver 26.3, Series X), arranca la build comercial, renderiza la primera pantalla visible (#697/#698) y acepta entrada de mando GameInput respaldada por teclado (#704/#712)",
+    "fr": "Sur Apple M5 32 Go (CrossOver 26.3, Series X), démarre le build commercial, affiche le premier écran visible (#697/#698) et accepte les entrées manette GameInput via clavier (#704/#712)",
+    "de": "Auf Apple M5 32 GB (CrossOver 26.3, Series X) bootet es den Retail-Build, rendert den ersten sichtbaren Bildschirm (#697/#698) und akzeptiert tastaturgestützte GameInput-Controller-Eingaben (#704/#712)",
+    "pt": "No Apple M5 32 GB (CrossOver 26.3, Series X), inicializa a build comercial, renderiza a primeira tela visível (#697/#698) e aceita entrada de controle GameInput via teclado (#704/#712)"
+  },
+  "b8abf776d9f1": {
+    "en": "Merged atomic xmem page-remap guards (#691/#703), CLWB exception-storm mitigation (#694), DirectStorage physical-page/zlib/BCPack handling (#707/#709), and GDK xg texture layout sizing (#710)",
+    "es": "Fusionó guardas atómicas de remapeo de páginas xmem (#691/#703), mitigación de tormenta de excepciones CLWB (#694), manejo DirectStorage de páginas físicas/zlib/BCPack (#707/#709) y cálculo de layout de texturas GDK xg (#710)",
+    "fr": "A fusionné des gardes atomiques de remappage de pages xmem (#691/#703), l'atténuation des tempêtes d'exceptions CLWB (#694), la gestion DirectStorage pages physiques/zlib/BCPack (#707/#709) et le dimensionnement de layout texture GDK xg (#710)",
+    "de": "Atomare xmem-Page-Remap-Guards (#691/#703), CLWB-Exception-Storm-Mitigation (#694), DirectStorage-Physical-Page/zlib/BCPack-Handling (#707/#709) und GDK-xg-Texturlayout-Sizing (#710) gemerged",
+    "pt": "Fez merge de guardas atômicas de remapeamento de páginas xmem (#691/#703), mitigação de tempestade de exceções CLWB (#694), suporte DirectStorage para páginas físicas/zlib/BCPack (#707/#709) e dimensionamento de layout de texturas GDK xg (#710)"
+  },
+  "3df0057499f8": {
+    "en": "Stops during post-input loading because texture sizes are still reported linear where compressed tiled chunks are expected (#708)",
+    "es": "Se detiene durante la carga posterior al input porque los tamaños de textura aún se reportan lineales donde se esperan bloques tiled comprimidos (#708)",
+    "fr": "S'arrête pendant le chargement post-entrée car les tailles de textures sont encore rapportées de façon linéaire là où des blocs tuilés compressés sont attendus (#708)",
+    "de": "Stoppt beim Laden nach der Eingabe, da Texturgrößen noch linear gemeldet werden, wo komprimierte Tiled-Chunks erwartet werden (#708)",
+    "pt": "Para durante o carregamento pós-input porque os tamanhos de textura ainda são reportados de forma linear onde blocos tiled comprimidos são esperados (#708)"
+  },
+  "957fabb2bfc9": {
+    "en": "Custom console shader container translator (#672/#673) is still being built to draw 3D world pipelines",
+    "es": "El traductor propio de contenedores de shaders de consola (#672/#673) sigue en construcción para dibujar pipelines del mundo 3D",
+    "fr": "Le traducteur personnalisé de conteneurs de shaders console (#672/#673) est toujours en cours de développement pour dessiner les pipelines du monde 3D",
+    "de": "Eigener Konsolen-Shader-Container-Übersetzer (#672/#673) befindet sich noch im Aufbau, um 3D-Welt-Pipelines zu zeichnen",
+    "pt": "O tradutor próprio de contêineres de shaders de console (#672/#673) ainda está sendo construído para desenhar pipelines do mundo 3D"
+  },
+  "b923f5176de8": {
+    "en": "First visible screen + GameInput",
+    "es": "Primera pantalla visible + GameInput",
+    "fr": "Premier écran visible + GameInput",
+    "de": "Erster sichtbarer Bildschirm + GameInput",
+    "pt": "Primeira tela visível + GameInput"
+  },
+  "734ae8d0fc28": {
+    "en": "Full-screen rect pass + UI bind (#697)",
+    "es": "Pase rect pantalla completa + bind UI (#697)",
+    "fr": "Passe rect plein écran + bind UI (#697)",
+    "de": "Fullscreen-Rect-Pass + UI-Bind (#697)",
+    "pt": "Passe rect tela cheia + bind UI (#697)"
+  },
+  "954d4a5609af": {
+    "en": "CLWB trap storm fixed (#694)",
+    "es": "Tormenta de traps CLWB corregida (#694)",
+    "fr": "Tempête de traps CLWB corrigée (#694)",
+    "de": "CLWB-Trap-Sturm behoben (#694)",
+    "pt": "Tempestade de traps CLWB corrigida (#694)"
+  },
+  "375bec337519": {
+    "en": "Atomic xmem remap guard (#691/#703)",
+    "es": "Guarda atómica de remapeo xmem (#691/#703)",
+    "fr": "Garde atomique de remappage xmem (#691/#703)",
+    "de": "Atomarer xmem-Remap-Guard (#691/#703)",
+    "pt": "Guarda atômica de remapeamento xmem (#691/#703)"
+  },
+  "3e0d2921f7ee": {
+    "en": "BetterXen (MacosPorters/betterxen) enters Fast Track at 22.0% after merging 20+ PRs (#691–#713): an independent non-VIctory layer (ARM64 Rust launcher + C++20 PE32+ shims) that now boots the retail build to its first visible screen and accepts GameInput controller input on an Apple M5 32 GB (#697, #704, #708). Mangrove (PerceptionSilent5111, r/macgaming Update 2, 414↑) enters the Native Metal Race at 22.0% (Private / Unlisted): a from-scratch pure ARM64 + Metal static recompilation (no Rosetta 2, no Wine) demonstrating intro video/text and working audio. VIctory-macOS (62.4%) merged two M4 Max 128 GB reports into its official README (#850, including 11–12 FPS prologue world at 720p Series S #829) and tuned its 24 GB Mac preset (-14 ms/frame, #831), while ScarlettMac Native (42.5%) merged single-pass heap mirroring (~19% faster world frames, #74) and stencil RT views (#67).",
+    "es": "BetterXen (MacosPorters/betterxen) entra en Fast Track con 22,0 % tras fusionar más de 20 PRs (#691–#713): una capa independiente ajena a VIctory (lanzador ARM64 en Rust + shims C++20 PE32+) que ya arranca la build comercial hasta su primera pantalla visible y acepta entrada de mando GameInput en un Apple M5 32 GB (#697, #704, #708). Mangrove (PerceptionSilent5111, r/macgaming Update 2, 414↑) entra en la Carrera Metal Nativa con 22,0 % (Privado / No listado): una recompilación estática desde cero en ARM64 puro + Metal (sin Rosetta 2, sin Wine) que demuestra vídeo/texto de intro y audio funcional. VIctory-macOS (62,4 %) fusionó dos reportes de M4 Max 128 GB en su README oficial (#850, incluidos 11–12 FPS en el mundo del prólogo a 720p Series S #829) y ajustó su preset de Mac de 24 GB (-14 ms/frame, #831), mientras ScarlettMac Native (42,5 %) fusionó espejo de heap en una pasada (~19 % más rápido en frames de mundo, #74) y vistas stencil RT (#67).",
+    "fr": "BetterXen (MacosPorters/betterxen) entre dans la Fast Track à 22,0 % après avoir fusionné 20+ PRs (#691–#713) : une couche indépendante hors VIctory (lanceur ARM64 Rust + shims C++20 PE32+) qui démarre désormais le build commercial jusqu'à son premier écran visible et accepte les entrées manette GameInput sur un Apple M5 32 Go (#697, #704, #708). Mangrove (PerceptionSilent5111, r/macgaming Update 2, 414↑) entre dans la Course Metal Native à 22,0 % (Privé / Non répertorié) : une recompilation statique from scratch en ARM64 pur + Metal (sans Rosetta 2, sans Wine) démontrant vidéo/texte d'intro et audio fonctionnel. VIctory-macOS (62,4 %) a fusionné deux rapports M4 Max 128 Go dans son README officiel (#850, dont 11–12 FPS dans le monde du prologue en 720p Series S #829) et optimisé son préréglage Mac 24 Go (-14 ms/image, #831), tandis que ScarlettMac Native (42,5 %) a fusionné la mise en miroir du heap en une passe (~19 % plus rapide sur les images du monde, #74) et les vues stencil RT (#67).",
+    "de": "BetterXen (MacosPorters/betterxen) steigt nach dem Merge von 20+ PRs (#691–#713) mit 22,0 % in den Fast Track ein: eine unabhängige Schicht abseits von VIctory (ARM64-Rust-Launcher + C++20-PE32+-Shims), die nun den Retail-Build bis zum ersten sichtbaren Bildschirm bootet und GameInput-Controller-Eingaben auf einem Apple M5 32 GB akzeptiert (#697, #704, #708). Mangrove (PerceptionSilent5111, r/macgaming Update 2, 414↑) startet mit 22,0 % (Privat / Nicht gelistet) im Native Metal Race: eine reine ARM64- + Metal-Static-Recompilation von Grund auf (ohne Rosetta 2, ohne Wine), die Intro-Video/-Text und funktionierendes Audio zeigt. VIctory-macOS (62,4 %) mergte zwei M4-Max-128-GB-Berichte ins offizielle README (#850, darunter 11–12 FPS in der Prolog-Welt bei 720p Series S #829) und optimierte sein 24-GB-Mac-Preset (-14 ms/Frame, #831), während ScarlettMac Native (42,5 %) Single-Pass-Heap-Mirroring (~19 % schnellere Welt-Frames, #74) und Stencil-RT-Views (#67) mergte.",
+    "pt": "BetterXen (MacosPorters/betterxen) entra na Fast Track com 22,0% após fazer merge de mais de 20 PRs (#691–#713): uma camada independente fora do VIctory (launcher ARM64 em Rust + shims C++20 PE32+) que agora inicializa a build comercial até sua primeira tela visível e aceita entrada de controle GameInput em um Apple M5 32 GB (#697, #704, #708). Mangrove (PerceptionSilent5111, r/macgaming Update 2, 414↑) entra na Corrida Metal Nativa com 22,0% (Privado / Não listado): uma recompilação estática do zero em ARM64 puro + Metal (sem Rosetta 2, sem Wine) demonstrando vídeo/texto de intro e áudio funcional. VIctory-macOS (62,4%) fez merge de dois relatórios de M4 Max 128 GB em seu README oficial (#850, incluindo 11–12 FPS no mundo do prólogo em 720p Series S #829) e ajustou seu preset de Mac de 24 GB (-14 ms/frame, #831), enquanto ScarlettMac Native (42,5%) fez merge de espelhamento de heap em passagem única (~19% mais rápido em frames de mundo, #74) e views stencil RT (#67)."
+  },
+  "4aa4d8ec6d5f": {
+    "en": "Prologue world (82–94 ms, full pools) at 720p with 48 GB GPU budget; merged into official README (#850)",
+    "es": "Mundo del prólogo (82–94 ms, pools completos) a 720p con presupuesto GPU de 48 GB; fusionado en README oficial (#850)",
+    "fr": "Monde du prologue (82–94 ms, pools complets) en 720p avec budget GPU de 48 Go ; fusionné dans le README officiel (#850)",
+    "de": "Prolog-Welt (82–94 ms, volle Pools) bei 720p mit 48-GB-GPU-Budget; ins offizielle README gemerged (#850)",
+    "pt": "Mundo do prólogo (82–94 ms, pools completos) em 720p com orçamento de GPU de 48 GB; integrado ao README oficial (#850)"
+  },
+  "7fd8254bcb4e": {
+    "en": "11–12 FPS",
+    "es": "11–12 FPS",
+    "fr": "11–12 FPS",
+    "de": "11–12 FPS",
+    "pt": "11–12 FPS"
+  },
+  "45ba949834e6": {
+    "en": "Boots retail build to first visible screen & accepts GameInput button press; stops at tiled texture load",
+    "es": "Arranca la build comercial hasta la primera pantalla visible y acepta pulsación GameInput; se detiene en carga de texturas tiled",
+    "fr": "Démarre le build commercial jusqu'au premier écran visible et accepte l'appui GameInput ; s'arrête au chargement des textures tuilées",
+    "de": "Bootet Retail-Build bis zum ersten sichtbaren Bildschirm & akzeptiert GameInput-Tastendruck; stoppt beim Tiled-Texturladen",
+    "pt": "Inicializa a build comercial até a primeira tela visível e aceita botão GameInput; para no carregamento de texturas tiled"
+  },
+  "71d77bc173e3": {
+    "en": "First frame + input",
+    "es": "Primer frame + input",
+    "fr": "Première image + entrée",
+    "de": "Erstes Bild + Eingabe",
+    "pt": "Primeiro frame + input"
   }
 }

@@ -3,8 +3,8 @@
 > **Every serious attempt to run, translate or recompile the leaked Xbox Series and PS5 builds on Apple Silicon, separating Native Metal / ARM64 from Fast-Track Wine.**
 
 - **Live dashboard:** https://metalwatch-vi.github.io/
-- **Last updated (UTC):** `2026-11-30T01:10:00Z`
-- **Audit log:** `ops/runs/2026-11-30_0110.md`
+- **Last updated (UTC):** `2026-11-30T01:50:00Z`
+- **Audit log:** `ops/runs/2026-11-30_0150.md`
 - **Policy:** Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.
 
 ## Native Metal Race (Zero Wine · Direct to Metal / ARM64)
@@ -19,6 +19,7 @@
 | **shitisix Native-Victory (ARM64)** | Xbox Series | AOT ARM64 + Native Metal fork of Native-Victory-macOS | **45.0%** | In the world (2.6–3.8 FPS · AOT ARM64 + Native Metal) | [shitisix/native-victory-macos](https://github.com/shitisix/native-victory-macos) |
 | **ScarlettMac Native** | Xbox Series | Native Metal fork of ScarlettMac (Rust + Rosetta · No Wine) | **42.5%** | In the world (21m native Metal opening · 4–5 FPS on 36 GB) | [AeroUp/scarlettmac-native](https://github.com/AeroUp/scarlettmac-native) |
 | **BareMetal (prex-xo)** | Xbox Series | Private Native Metal (Rosetta 2 + exp. ARM64 · No Wine) | **35.0%** | World load (black screen · 4–6 FPS · 1 Mac private) | [Private / Unlisted · commit 4970b597 (Issue #2)](https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/2) |
+| **Mangrove (PerceptionSilent5111)** | Xbox Series | From-scratch ARM64 static recompilation (No Rosetta / No Wine) | **22.0%** | First frame & audio (Pure ARM64 static recomp · Private) | [Private / Unlisted · r/macgaming Update 2 (414↑)](https://www.reddit.com/r/macgaming/comments/1y8bhyd/) |
 | **XSXEmu** | Xbox Series | Independent (Rust) | **10.0%** | Exe runs | [daeken/XSXEmu](https://github.com/daeken/XSXEmu) |
 | **Xenora** | Xbox Series | Clean-Room (No Wine / No Rosetta) | **9.8%** | Groundwork (threaded Metal fixture) | [ranveersoni98/Xenora](https://github.com/ranveersoni98/Xenora) |
 
@@ -36,6 +37,7 @@
 | **3r1 Graphics macOS (V5)** | Xbox Series | VIctory + Graphics V5 patches (CrossOver + D3DMetal) | **45.0%** | In the world (boat scene 7.2 FPS median · M1 Max 32 GB) | [fabriziodee/3r1-Graphics-macOS](https://github.com/fabriziodee/3r1-Graphics-macOS) |
 | **MacBox** | Xbox Series | Pinned Halfwave engine (was XCL) | **40.0%** | In the world (corridor · M5 Max 64 GB) | [aykhanium/MacBox](https://github.com/aykhanium/MacBox) |
 | **xcl-mac** | Xbox Series | Based on xcl-dev/xcl | **27.0%** | Menus / Loading | [utkarshxdev/xcl-mac](https://github.com/utkarshxdev/xcl-mac) |
+| **BetterXen** | Xbox Series | Independent modular layer (Rust ARM64 + C++20 PE32+ · Non-VIctory) | **22.0%** | First frame & input (Apple M5 32 GB · Independent layer) | [MacosPorters/betterxen](https://github.com/MacosPorters/betterxen) |
 
 ## PC Ceiling Reference (PortWatch Live)
 

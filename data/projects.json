@@ -309,7 +309,7 @@
     "repo_status": "GitHub Live",
     "is_private": false,
     "reviewed_date": "2026-11-30",
-    "stats_line": "★ 3 · 8d77ef7 · AOT x86-64->ARM64 default (Rosetta fallback) · 2.6–3.8 FPS in world",
+    "stats_line": "★ 3 · 8d77ef7 · AOT ARM64 default · 693/773 compute oracle (#6) · hair/strands fixed (#1) · 2.6–3.8 FPS",
     "scoring": {
       "playable": false
     },
@@ -358,13 +358,13 @@
     "repo_status": "GitHub Live",
     "is_private": false,
     "reviewed_date": "2026-11-30",
-    "stats_line": "★ 1 · 40388f0 · 21m native Metal run M3 Pro 18 GB (0.2–0.8 FPS) · 4–5 FPS on 36 GB Macs",
+    "stats_line": "★ 1 · 40388f0 · #74 ~19% faster world frames + #67 stencil RT · 21m M3 Pro 18G · 4–5 FPS 36G",
     "scoring": {
       "playable": false
     },
     "score": 42.5,
     "milestone": "In the world (21m native Metal opening · 4–5 FPS on 36 GB)",
-    "summary": "Public Native Metal Xbox Series S runtime in Rust (zero Wine, zero CrossOver, zero D3DMetal) running title x86-64 code under Rosetta 2 with Apple Metal Shader Converter 3.0+ and MetalFX upscaling (720p internal). On an 18 GB M3 Pro (build 85459998), the opening ran in a window for 21 minutes with 0.8% dropped draws, clean character/sky models, and flat swap (12–13 GB footprint, 0.2–0.8 FPS due to 18 GB paging), while 36 GB Macs report 4–5 native FPS. Ground lighting and gameplay controls are not reached yet.",
+    "summary": "Public Native Metal Xbox Series S runtime in Rust (40388f0; zero Wine, zero CrossOver, zero D3DMetal) running title x86-64 code under Rosetta 2 with Apple Metal Shader Converter 3.0+ and MetalFX upscaling. Merged a major train into main: single-pass heap entry mirroring (~19% faster world frames, #74), stencil views/twins enabling RT lighting work (#67), target sync by reason (#66), and 1.33x–1.96x faster shader translation (#69–#72). Ran 21 minutes in-window on an 18 GB M3 Pro (0.2–0.8 FPS due to swap paging, #10) while 36 GB Macs report 4–5 native FPS.",
     "submetrics": {
       "progress": {
         "label": "21-min 3D opening (Series S)",
@@ -441,6 +441,55 @@
     "blocking": [
       "Picture remained black in the tested build (rendering still WIP) with frame rate dipping to ~2 FPS — held below 40% until visible 3D world frames render",
       "Private repository with no public code, logs, or independent second-Mac verification yet; no interactive controls confirmed"
+    ]
+  },
+  {
+    "id": "mangrove-static-recomp",
+    "name": "Mangrove (PerceptionSilent5111)",
+    "initials": "MG",
+    "accent": "#c026d3",
+    "repo": "Private / Unlisted · r/macgaming Update 2 (414↑)",
+    "url": "https://www.reddit.com/r/macgaming/comments/1y8bhyd/",
+    "mirror_url": "",
+    "track": "native",
+    "dump": "Xbox Series",
+    "upstream": "From-scratch ARM64 static recompilation (No Rosetta / No Wine)",
+    "verification": "Self-reported",
+    "repo_status": "Private / Unlisted",
+    "is_private": true,
+    "reviewed_date": "2026-11-30",
+    "stats_line": "Private / Unlisted · r/macgaming (259↑ + 414↑) · Pure ARM64 + Metal · intro video/text + full audio",
+    "scoring": {
+      "playable": false
+    },
+    "score": 22.0,
+    "milestone": "First frame & audio (Pure ARM64 static recomp · Private)",
+    "summary": "Private from-scratch static recompilation project (now named Mangrove, r/macgaming Update 2 with 414 upvotes) translating the Xbox Series executable directly to native Apple Silicon ARM64 and Apple Metal with zero Rosetta 2, zero Wine, and zero CrossOver (not based on VIctory). Renders the opening video and intro text (\"TWO YEARS AGO\") with fully working audio implemented in Update 2; screen remains blank afterward while the author translates the remaining mesh shaders (targeting M3+ Macs).",
+    "submetrics": {
+      "progress": {
+        "label": "Intro video/text + working audio",
+        "pct": 44
+      },
+      "rendering": {
+        "label": "2D intro · mesh shaders WIP",
+        "pct": 18
+      },
+      "performance": {
+        "label": "Pure ARM64 (no Rosetta/Wine)",
+        "pct": 15
+      },
+      "stability": {
+        "label": "Early private build (M3+ target)",
+        "pct": 15
+      }
+    },
+    "works": [
+      "Zero Rosetta 2, zero Wine, zero CrossOver, and zero D3DMetal: static recompilation to native ARM64 and Metal from scratch",
+      "Update 2 (29 Nov, 414 upvotes) demonstrated fully implemented and working audio alongside the opening movie and intro text sequence"
+    ],
+    "blocking": [
+      "Repository remains private (author recruiting M3+ contributors via invite-only server); no public code or hardware telemetry logs yet",
+      "Screen goes blank after opening intro text because the majority of console mesh shaders are not translated yet"
     ]
   },
   {
@@ -559,8 +608,8 @@
     "verification": "Verified",
     "repo_status": "GitHub Live",
     "is_private": false,
-    "reviewed_date": "2026-11-29",
-    "stats_line": "★ 86 · main-mac (42629d9) · 15 Macs · 15m boat drive 3–4 FPS (#23) · DualSense (#21)",
+    "reviewed_date": "2026-11-30",
+    "stats_line": "★ 91 · main-mac (a609da4) · 15 Macs · 15m boat drive 3–4 FPS (#23) · M1 Pro lock fix (#7)",
     "scoring": {
       "playable": true,
       "story": 0.05,
@@ -671,8 +720,8 @@
     "verification": "Verified",
     "repo_status": "GitHub Live",
     "is_private": false,
-    "reviewed_date": "2026-11-29",
-    "stats_line": "★ 382 · main (5d564a9) · pawn shop & river chase (#662) · 17m on 16G (#781) · Metal PRs #832–#835",
+    "reviewed_date": "2026-11-30",
+    "stats_line": "★ 388 · main (81656b3) · M4 Max 128G 11–12 FPS (#850) · pawn shop/river (#662) · Metal PRs #832–#835",
     "scoring": {
       "playable": true,
       "story": 0.05,
@@ -682,7 +731,7 @@
     },
     "score": 62.4,
     "milestone": "Playable (past prison · 2–6 FPS · multi-Mac)",
-    "summary": "Main (5d564a9) now plays past the prison prologue into the pawn shop robbery and river airboat chase on M1 Max 32 GB (#662, featured in official README), with M1 Pro 16 GB running 17 min flat-swap (#781), M5 Air 16 GB reaching the prologue (#782), and M5 Pro 64 GB averaging 3.6 FPS. Merged mono DSP audio (#784), threaded BCPack decode (#785), PresentX queueing (#776), barrier skip (#758), and prep-ahead (#787). Open PR stack #832–#835 (#221) implements a custom d3d12.dll directly over Metal via winemetal (bypassing D3DMetal).",
+    "summary": "Main (81656b3) added two M4 Max 128 GB reports to the official README (#850: 30 FPS menus with 4.7 GB zero-copy alias #798, and 11–12 FPS prologue world at 720p Series S with a 48 GB GPU budget #829), tuned the 24 GB Mac preset (-14 ms/frame, #831), preserved title writes during live buffer remaps (#830), and merged HostPipelines (#807) and persistent BDD shader memoization (#814). Plays past prison into pawn shop robbery and river chase on M1 Max 32 GB (#662) and runs 17 min flat-swap on 16 GB M1 Pro (#781), while open PRs #832–#835 (b34238d) implement D3D12 directly on Metal via winemetal.",
     "builds_on_this": [
       {
         "name": "Halfwave (halfwave50)",
@@ -877,7 +926,7 @@
     "repo_status": "GitHub Live",
     "is_private": false,
     "reviewed_date": "2026-11-30",
-    "stats_line": "★ 12 · 247a43a · Wine HLE + Direct Metal (zero D3DMetal) · 24/24 32 KiB mesh fit · ~0.8 FPS M1 Max 64G",
+    "stats_line": "★ 12 · 0257062 · Direct Metal timeline & binding locked default (zero D3DMetal) · ~0.8 FPS M1 Max 64G",
     "scoring": {
       "playable": false
     },
@@ -1111,6 +1160,56 @@
     "blocking": [
       "Runs under Rosetta 2 + Wine + D3DMetal (Fast Track), still stuck before main menu / 3D world on DISPATCHX and Scarlett Display Planes",
       "Low recent commit velocity compared to VIctory-macOS and ScarlettMac"
+    ]
+  },
+  {
+    "id": "betterxen",
+    "name": "BetterXen",
+    "initials": "BX",
+    "accent": "#3b82f6",
+    "repo": "MacosPorters/betterxen",
+    "url": "https://github.com/MacosPorters/betterxen",
+    "mirror_url": "",
+    "track": "fast_track",
+    "dump": "Xbox Series",
+    "upstream": "Independent modular layer (Rust ARM64 + C++20 PE32+ · Non-VIctory)",
+    "verification": "Self-reported",
+    "repo_status": "GitHub Live",
+    "is_private": false,
+    "reviewed_date": "2026-11-30",
+    "stats_line": "★ 8 · 56783a3 · 20+ PRs merged (#691–#713) · Apple M5 32 GB first visible screen + GameInput",
+    "scoring": {
+      "playable": false
+    },
+    "score": 22.0,
+    "milestone": "First frame & input (Apple M5 32 GB · Independent layer)",
+    "summary": "Independent open-source Xbox Series (Scarlett) compatibility layer for Apple Silicon (56783a3; native ARM64 Rust launcher/diagnostics + cross-compiled C++20 PE32+ shims for xmem, XCRDAPI, d3d12_xs, xg_xs, GameInput under CrossOver 26.3 and D3DMetal, plus its own Rust shader transpiler independent of VIctory #702). After merging 20+ bring-up PRs (#691–#713), an Apple M5 32 GB (macOS 27.2.1, Series X) boots the retail target build, renders the first visible screen (#697), accepts keyboard-backed GameInput button presses (#704, #712), and advances into DirectStorage/BCPack texture loading (#707–#710).",
+    "submetrics": {
+      "progress": {
+        "label": "First visible screen + GameInput",
+        "pct": 44
+      },
+      "rendering": {
+        "label": "Full-screen rect pass + UI bind (#697)",
+        "pct": 22
+      },
+      "performance": {
+        "label": "CLWB trap storm fixed (#694)",
+        "pct": 12
+      },
+      "stability": {
+        "label": "Atomic xmem remap guard (#691/#703)",
+        "pct": 25
+      }
+    },
+    "works": [
+      "Independent non-VIctory codebase: native ARM64 Rust host CLI/launcher, C++20 mingw-w64 Xbox OS shims, and custom DXBC/RDNA2 shader transpiler (#702)",
+      "On Apple M5 32 GB (CrossOver 26.3, Series X), boots the retail build, renders the first visible screen (#697/#698), and accepts keyboard-backed GameInput controller input (#704/#712)",
+      "Merged atomic xmem page-remap guards (#691/#703), CLWB exception-storm mitigation (#694), DirectStorage physical-page/zlib/BCPack handling (#707/#709), and GDK xg texture layout sizing (#710)"
+    ],
+    "blocking": [
+      "Stops during post-input loading because texture sizes are still reported linear where compressed tiled chunks are expected (#708)",
+      "Custom console shader container translator (#672/#673) is still being built to draw 3D world pipelines"
     ]
   }
 ]

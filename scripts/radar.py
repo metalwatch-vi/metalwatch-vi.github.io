@@ -42,6 +42,9 @@ EXTRA_MAC_WATCH = (
     "jussisma/VIctory-Metal",
     "AnastasisKon/Native-Victory-macOS",
     "MacosPorters/betterxen",
+    "PigBun-AI/PigBun-Victory-Macos",
+    "starsix55/rustory-vi",
+    "ZebeastSantaCruz83142069/VIctory-macOS831",
     "dazacode/vilauncher",
 )
 # Specific non-default feature branches actively developing Mac/Metal backends
@@ -1078,7 +1081,7 @@ def build_private_signal_queries(since_dt):
     return [
         (
             "Mac Private & Hybrid Signals (A)",
-            f'("halfwave50" OR "Solarthis" OR "arnaldocarpi" OR "BareMetal" OR "winemetal") updated:>={date_str}',
+            f'("halfwave50" OR "Solarthis" OR "arnaldocarpi" OR "prex-xo" OR "winemetal") updated:>={date_str}',
         ),
         (
             "Mac Private & Hybrid Signals (B)",
