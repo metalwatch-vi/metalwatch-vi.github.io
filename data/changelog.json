@@ -1,5 +1,12 @@
 [
   {
+    "date": "30 Nov 17:56",
+    "timestamp": "2026-11-30T17:56:00Z",
+    "tag": "Native Metal",
+    "title": "BareMetalVI leads Native Metal at 56.9% (ARM64 parity); Native-Victory 404 (mirror live); Halfwave M5 Pro 5.1-5.4 FPS (#4) & M5 16G 3.4 FPS",
+    "text": "BareMetalVI/BareMetalVI takes the Verified #1 spot in the Native Metal Race at 56.9% (~4.3 FPS across 240 s M5 Pro 48 GB runs, 99% shaders translated, save-load fixed; weights recalibrated from initial 57.4% to story 0.05 and rendering 0.25 for cross-track consistency) and reported ARM64 recompilation reaching parity with Rosetta (#464) alongside zero-copy texture PR #521. LakshanSivakumar/Native-Victory-macOS now returns GitHub HTTP 404 (cause unknown, 0 DMCA notices; read-only mirror live on git.gtahub.st). In Fast Track, Halfwave (64.2%) added a verified M5 Pro 24 GB Series X benchmark via Issue #4 (5.1-5.4 native FPS, 185-198 ms on 80b586d1 vs 191-195 ms on main-mac a8aecd4b, 7 crash-free runs; contributor fork ottco-dev/ApplePickerVI noted while canonical card name awaits upstream confirmation on #5), VIctory-macOS (62.4%) hit 3.4 FPS (295 ms) on a 16 GB M5 MacBook Air (#904) and merged HostExecution (#866), ScarlettMac Native merged #76 (6 compute shaders), BetterXen merged #749, and Xenora installed a hosted textured Metal renderer (49e3e5f)."
+  },
+  {
     "date": "30 Nov 09:10",
     "timestamp": "2026-11-30T09:10:00Z",
     "tag": "Native Metal",

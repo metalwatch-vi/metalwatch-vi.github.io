@@ -3099,6 +3099,19 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
     asset_prefix = "" if lang == "en" else "../"
     img_w, img_h = img_size
     css_v = css_ver or text_hash(STYLE_CSS.replace("__HERO_BG_FILE__", hero_bg_file))[:8]
+    gsc = str(meta.get("google_site_verification") or "").strip()
+    gc = str(meta.get("goatcounter_code") or "").strip()
+    gsc_tag = f'\n  <meta name="google-site-verification" content="{html.escape(gsc)}">' if gsc else ""
+    # Why: explicit https:// keeps local file:// previews clean without protocol-relative errors
+    gc_script = (
+        f'\n  <script data-goatcounter="https://{html.escape(gc)}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>'
+        if gc else ""
+    )
+    gc_path = "/" if lang == "en" else f"/{lang}/"
+    gc_noscript = (
+        f'\n  <noscript><img src="https://{html.escape(gc)}.goatcounter.com/count?p={gc_path}" alt="" width="1" height="1" style="position:absolute;left:-9999px"></noscript>'
+        if gc else ""
+    )
 
     native_projs = [p for p in projects if p["track"] == "native"]
     fast_projs = [p for p in projects if p["track"] == "fast_track"]
@@ -3330,7 +3343,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{html.escape(page_title)}</title>
   <meta name="description" content="{html.escape(page_desc)}">
-  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">{gsc_tag}
   <link rel="canonical" href="{html.escape(canonical_url)}">
   {hreflang_tags}
   <link rel="alternate" type="application/atom+xml" title="MetalWatch-VI Changelog" href="{html.escape(site_root)}/feed.xml">
@@ -3357,7 +3370,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{asset_prefix}style.css?v={css_v}">
-  <script type="application/ld+json">{jsonld_str}</script>
+  <script type="application/ld+json">{jsonld_str}</script>{gc_script}
 </head>
 <body>
   <header class="topbar">
@@ -3786,7 +3799,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
 
   <div id="pin-popover" class="pin-popover" aria-hidden="true"></div>
   <script>window.METALWATCH_DATA = {payload};</script>
-  <script src="{asset_prefix}app.js?v={text_hash(APP_JS)[:8]}" defer></script>
+  <script src="{asset_prefix}app.js?v={text_hash(APP_JS)[:8]}" defer></script>{gc_noscript}
 </body>
 </html>
 """
@@ -3869,6 +3882,15 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
     gh_url = f'https://github.com/{meta["repo_slug"]}'
     bench_issue = f'{gh_url}/issues/new?template=benchmark_report.yml'
     img_w, img_h = img_size
+    gc = str(meta.get("goatcounter_code") or "").strip()
+    gc_script = (
+        f'\n  <script data-goatcounter="https://{html.escape(gc)}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>'
+        if gc else ""
+    )
+    gc_noscript = (
+        f'\n  <noscript><img src="https://{html.escape(gc)}.goatcounter.com/count?p=/{chip_key}/" alt="" width="1" height="1" style="position:absolute;left:-9999px"></noscript>'
+        if gc else ""
+    )
 
     chip_tests = [r for r in mac_tests if str(r.get("family", "")).lower() == chip_key]
     best_fps = max((float(r.get("fps_sort") or 0.0) for r in chip_tests), default=0.0)
@@ -4016,7 +4038,7 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css?v={css_ver}">
   <script type="application/ld+json">{jsonld}</script>
-  <script>try{{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}}catch(_){{}}</script>
+  <script>try{{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}}catch(_){{}}</script>{gc_script}
 </head>
 <body>
   <header class="topbar">
@@ -4121,7 +4143,7 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
         <a href="{gh_url}" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
     </div>
-  </footer>
+  </footer>{gc_noscript}
 </body>
 </html>
 """

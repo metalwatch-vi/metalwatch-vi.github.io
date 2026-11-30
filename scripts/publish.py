@@ -16,6 +16,7 @@ import os
 import re
 import subprocess
 import sys
+from datetime import datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -78,7 +79,8 @@ def check_anti_dmca():
 def main():
     args = sys.argv[1:]
     dry_run = "--dry-run" in args
-    msg_args = [a for a in args if a != "--dry-run"]
+    allow_stale = "--allow-stale" in args
+    msg_args = [a for a in args if a not in ("--dry-run", "--allow-stale")]
     custom_msg = " ".join(msg_args).strip()
 
     # 1. Verify 0 missing i18n translations
@@ -103,6 +105,26 @@ def main():
     # 4. Build default commit message from meta.json + latest changelog title
     meta = json.loads((ROOT / "data" / "meta.json").read_text(encoding="utf-8"))
     changelog = json.loads((ROOT / "data" / "changelog.json").read_text(encoding="utf-8"))
+
+    # Why: prevent recycling stale commit titles and sparklines when meta.json advances without changelog/history (as happened in c96dc1f)
+    if not allow_stale:
+        meta_dt = datetime.fromisoformat(str(meta["last_updated_utc"]).replace("Z", "+00:00"))
+        if not changelog:
+            print("ABORT [Freshness Gate]: data/changelog.json is older than data/meta.json (update changelog.json or pass --allow-stale).", file=sys.stderr)
+            sys.exit(3)
+        cl_dt = datetime.fromisoformat(str(changelog[0]["timestamp"]).replace("Z", "+00:00"))
+        if meta_dt - cl_dt > timedelta(hours=2):
+            print("ABORT [Freshness Gate]: data/changelog.json is older than data/meta.json (update changelog.json or pass --allow-stale).", file=sys.stderr)
+            sys.exit(3)
+
+        projects = json.loads((ROOT / "data" / "projects.json").read_text(encoding="utf-8"))
+        history = json.loads((ROOT / "data" / "history.json").read_text(encoding="utf-8"))
+        max_native = max((float(p["score"]) for p in projects if p.get("track") == "native"), default=0.0)
+        max_fast = max((float(p["score"]) for p in projects if p.get("track") == "fast_track"), default=0.0)
+        if not history or abs(float(history[-1]["native"]) - max_native) > 0.05 or abs(float(history[-1]["fast"]) - max_fast) > 0.05:
+            print("ABORT [Freshness Gate]: data/history.json last entry does not match live track leaders in data/projects.json.", file=sys.stderr)
+            sys.exit(3)
+
     ts = str(meta.get("last_updated_utc") or "")[:16].replace("T", " ") + "Z"
     latest_title = str((changelog[0].get("title") if changelog else "") or "snapshot update").strip()
     if len(latest_title) > 88:

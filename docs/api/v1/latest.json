@@ -2,8 +2,8 @@
   "schema_version": "1.0",
   "project": "MetalWatch-VI",
   "site_url": "https://metalwatch-vi.github.io/",
-  "last_updated_utc": "2026-11-30T12:17:38Z",
-  "portwatch_synced_utc": "2026-11-30T10:38:11.931Z",
+  "last_updated_utc": "2026-11-30T17:56:00Z",
+  "portwatch_synced_utc": "2026-11-30T13:36:13.152Z",
   "policy": "Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.",
   "counts": {
     "projects_total": 25,
@@ -11,15 +11,15 @@
     "projects_private": 4,
     "native_track": 13,
     "fast_track": 12,
-    "mac_tests": 35
+    "mac_tests": 36
   },
   "leaders": {
     "native": {
       "id": "baremetalvi",
       "name": "BareMetalVI",
-      "score": 57.4,
+      "score": 56.9,
       "verification": "Verified",
-      "milestone": "Playable (~4.3 FPS · 99% shaders · saves · Native Metal)"
+      "milestone": "Playable (~4.3 FPS · ARM64 parity · 99% shaders · Native Metal)"
     },
     "fast_track": {
       "id": "halfwave50-fork",
@@ -124,9 +124,9 @@
       "upstream": "Public successor to LakshanSivakumar/Native-Victory-macOS (consolidating froziiik, bulbulogludemir, and AnastasisKon ports); Zero Wine / Direct Metal",
       "is_private": false,
       "verification": "Verified",
-      "score": 57.4,
+      "score": 56.9,
       "playable": true,
-      "milestone": "Playable (~4.3 FPS · 99% shaders · saves · Native Metal)",
+      "milestone": "Playable (~4.3 FPS · ARM64 parity · 99% shaders · Native Metal)",
       "reviewed_date": "2026-11-30",
       "permalink": "https://metalwatch-vi.github.io/#proj-baremetalvi",
       "badge_url": "https://metalwatch-vi.github.io/badges/baremetalvi.svg"
@@ -678,7 +678,7 @@
     },
     {
       "family": "m3",
-      "mac": "M3 Pro (12C/18C)",
+      "mac": "M3 Pro",
       "ram_gb": 18,
       "project": "VIctory-macOS",
       "track": "fast_track",
@@ -686,7 +686,7 @@
       "fps_sort": 2.5,
       "fps_label": "2–3 FPS",
       "status": "Verified",
-      "notes": "Rosetta 2 + Wine + D3DMetal 4.0b3 (ce70393) on macOS 27.2.1; 32 min world run without a crash",
+      "notes": "12C/18C · Rosetta 2 + Wine + D3DMetal 4.0b3 (ce70393) on macOS 27.2.1; 32 min world run without a crash",
       "source_label": "#881",
       "source_url": "https://github.com/pragyaangaur/VIctory-macOS/issues/881",
       "date": "2026-11-30"
@@ -878,13 +878,13 @@
       "project": "VIctory-macOS",
       "track": "fast_track",
       "profile": "Series S",
-      "fps_sort": 1.5,
-      "fps_label": "1–2 FPS",
+      "fps_sort": 3.4,
+      "fps_label": "3.4 FPS (295 ms)",
       "status": "Verified",
-      "notes": "MacBook Air 16 GB reached prologue cell with VICTORY_SET=m5air-16gb preset",
-      "source_label": "#782",
-      "source_url": "https://github.com/pragyaangaur/VIctory-macOS/pull/782",
-      "date": "2026-11-29"
+      "notes": "MacBook Air 16 GB prison cell on main 44d4fff with VICTORY_SET=m5air-16gb (up from 1-2 FPS in #782; +5% over 7da0ce0)",
+      "source_label": "#904",
+      "source_url": "https://github.com/pragyaangaur/VIctory-macOS/pull/904",
+      "date": "2026-11-30"
     },
     {
       "family": "m5",
@@ -903,7 +903,7 @@
     },
     {
       "family": "m5",
-      "mac": "M5 Pro (18C/20C)",
+      "mac": "M5 Pro",
       "ram_gb": 48,
       "project": "BareMetalVI",
       "track": "native",
@@ -911,14 +911,14 @@
       "fps_sort": 4.3,
       "fps_label": "~4.3 FPS",
       "status": "Verified",
-      "notes": "Native Metal (dev 753d6d41) on macOS 27.0; 4.29–4.30 FPS across 240 s runs (#413/#414)",
+      "notes": "18C/20C · Native Metal (dev 753d6d41) on macOS 27.0; 4.29–4.30 FPS across 240 s runs (#413/#414)",
       "source_label": "#413/#414",
       "source_url": "https://github.com/BareMetalVI/BareMetalVI/issues/413",
       "date": "2026-11-30"
     },
     {
       "family": "m5",
-      "mac": "M5 Pro (18C/20C)",
+      "mac": "M5 Pro",
       "ram_gb": 48,
       "project": "Halfwave",
       "track": "fast_track",
@@ -926,9 +926,24 @@
       "fps_sort": 3.9,
       "fps_label": "~3.4–3.9 FPS",
       "status": "Verified",
-      "notes": "Rosetta 2 + Wine + D3DMetal 4.0b3 (main-mac a8aecd4b) on macOS 27.2.1; prison cell 720p (291 ms baseline -> 255.6 ms with 8 switches)",
+      "notes": "18C/20C · Rosetta 2 + Wine + D3DMetal 4.0b3 (main-mac a8aecd4b) on macOS 27.2.1; prison cell 720p (291 ms baseline -> 255.6 ms with 8 switches)",
       "source_label": "#26",
       "source_url": "https://github.com/halfwave50/VIctory-macOS-halfwave50/issues/26",
+      "date": "2026-11-30"
+    },
+    {
+      "family": "m5",
+      "mac": "M5 Pro",
+      "ram_gb": 24,
+      "project": "Halfwave",
+      "track": "fast_track",
+      "profile": "Series X",
+      "fps_sort": 5.25,
+      "fps_label": "5.1–5.4 FPS",
+      "status": "Verified",
+      "notes": "Mac mini 16c GPU (macOS 27.2.1, play-24gb, 1080p@0.5): 185–198 ms (80b586d1) & 191–195 ms (main-mac a8aecd4b), 7 crash-free prison-cell runs; CPU-bound (~77–86 ms prep, ~59–61 ms GPU wait, ~29 ms copy-back)",
+      "source_label": "Issue #4",
+      "source_url": "https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/4",
       "date": "2026-11-30"
     },
     {
@@ -1164,6 +1179,13 @@
   ],
   "recent_changelog": [
     {
+      "date": "30 Nov 17:56",
+      "timestamp": "2026-11-30T17:56:00Z",
+      "tag": "Native Metal",
+      "title": "BareMetalVI leads Native Metal at 56.9% (ARM64 parity); Native-Victory 404 (mirror live); Halfwave M5 Pro 5.1-5.4 FPS (#4) & M5 16G 3.4 FPS",
+      "text": "BareMetalVI/BareMetalVI takes the Verified #1 spot in the Native Metal Race at 56.9% (~4.3 FPS across 240 s M5 Pro 48 GB runs, 99% shaders translated, save-load fixed; weights recalibrated from initial 57.4% to story 0.05 and rendering 0.25 for cross-track consistency) and reported ARM64 recompilation reaching parity with Rosetta (#464) alongside zero-copy texture PR #521. LakshanSivakumar/Native-Victory-macOS now returns GitHub HTTP 404 (cause unknown, 0 DMCA notices; read-only mirror live on git.gtahub.st). In Fast Track, Halfwave (64.2%) added a verified M5 Pro 24 GB Series X benchmark via Issue #4 (5.1-5.4 native FPS, 185-198 ms on 80b586d1 vs 191-195 ms on main-mac a8aecd4b, 7 crash-free runs; contributor fork ottco-dev/ApplePickerVI noted while canonical card name awaits upstream confirmation on #5), VIctory-macOS (62.4%) hit 3.4 FPS (295 ms) on a 16 GB M5 MacBook Air (#904) and merged HostExecution (#866), ScarlettMac Native merged #76 (6 compute shaders), BetterXen merged #749, and Xenora installed a hosted textured Metal renderer (49e3e5f)."
+    },
+    {
       "date": "30 Nov 09:10",
       "timestamp": "2026-11-30T09:10:00Z",
       "tag": "Native Metal",
@@ -1211,13 +1233,6 @@
       "tag": "Fast Track",
       "title": "MacBox jumps to 40.0% on Halfwave engine, Halfwave hits 63.7% (M1 Pro 16 GB 2+ FPS), VIctory-macOS lands async compute",
       "text": "MacBox (40.0%, up from 25.0%) replaced its legacy XCL backend with a pinned Halfwave Wine/D3DMetal engine and rendered the 3D prison prologue corridor on M5 Max 64 GB (35064f5; severe geometry artifacts remain, FPS unmeasured). Halfwave rises to 63.7% (94c6b0f): PR #19 enabled VICTORY_VIEW_INLINE=all by default, tripling 16 GB M1 Pro runs to 2.0–2.2 FPS (15 min) while restoring TV/phone DSP audio and deep interview-room shadows. VIctory-macOS (61.5%) merged async compute (#759), memory-pressure release (#754), default ray skip (#763), and HostCommands refactors (#766/#768), with M2 Air 16 GB reaching 1–2 FPS (#140). xcl-mac (27.0%) shipped 30 FPS intro/setup video (run15-planes), and Xenora (9.8%) passed XTRE Metal session tests (#1525)."
-    },
-    {
-      "date": "28 Nov 19:45",
-      "timestamp": "2026-11-28T19:45:16Z",
-      "tag": "Fast Track",
-      "title": "Multi-Mac Fast Track telemetry, Native-Victory 934 s world run, and MetalFX PR — scores held",
-      "text": "Verified 13-Mac Halfwave matrix (4.1 FPS M5 Pro 24 GB, 2.0 FPS 9-min boat run M4 Pro), VIctory-macOS #704/#707/#708 merges plus single-reporter Series S pawn shop progression (#662), ScarlettMac UI blending (#22), Native-Victory M4 Max 128 GB 934 s world run (#614) and MetalFX SR PR (#636), and avatarmanz 404 mirror persistence. No scores changed."
     }
   ]
 }

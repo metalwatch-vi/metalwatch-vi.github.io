@@ -4,9 +4,9 @@
 
 - **Live dashboard:** [https://metalwatch-vi.github.io/](https://metalwatch-vi.github.io/) ([EN](https://metalwatch-vi.github.io/) · [ES](https://metalwatch-vi.github.io/es/) · [FR](https://metalwatch-vi.github.io/fr/) · [DE](https://metalwatch-vi.github.io/de/) · [PT](https://metalwatch-vi.github.io/pt/))
 - **Chip guides:** [Apple M1](https://metalwatch-vi.github.io/m1/) · [Apple M2](https://metalwatch-vi.github.io/m2/) · [Apple M3](https://metalwatch-vi.github.io/m3/) · [Apple M4](https://metalwatch-vi.github.io/m4/) · [Apple M5](https://metalwatch-vi.github.io/m5/)
-- **Direct sections:** [Native Metal](https://metalwatch-vi.github.io/#native-race) · [Fast Track](https://metalwatch-vi.github.io/#fast-race) · [35 Mac Benchmarks](https://metalwatch-vi.github.io/#mac-tests) · [Hardware Matrix](https://metalwatch-vi.github.io/#hardware) · [Scoring](https://metalwatch-vi.github.io/#scoring) · [FAQ](https://metalwatch-vi.github.io/#faq) · [Atom Feed](https://metalwatch-vi.github.io/feed.xml) · [llms.txt](https://metalwatch-vi.github.io/llms.txt)
-- **Last updated (UTC):** `2026-11-30T12:17:38Z`
-- **Audit log:** `ops/runs/2026-11-30_1217.md`
+- **Direct sections:** [Native Metal](https://metalwatch-vi.github.io/#native-race) · [Fast Track](https://metalwatch-vi.github.io/#fast-race) · [36 Mac Benchmarks](https://metalwatch-vi.github.io/#mac-tests) · [Hardware Matrix](https://metalwatch-vi.github.io/#hardware) · [Scoring](https://metalwatch-vi.github.io/#scoring) · [FAQ](https://metalwatch-vi.github.io/#faq) · [Atom Feed](https://metalwatch-vi.github.io/feed.xml) · [llms.txt](https://metalwatch-vi.github.io/llms.txt)
+- **Last updated (UTC):** `2026-11-30T17:56:00Z`
+- **Audit log:** `ops/runs/2026-11-30_1756.md`
 - **Policy:** Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.
 
 ## Apple Silicon Unified RAM & GPU Floors
@@ -22,7 +22,7 @@
 
 | Project | Dump | Upstream | Score | Milestone | Repo |
 | :--- | :---: | :--- | :---: | :--- | :--- |
-| **BareMetalVI** | Xbox Series | Public successor to LakshanSivakumar/Native-Victory-macOS (consolidating froziiik, bulbulogludemir, and AnastasisKon ports); Zero Wine / Direct Metal | [**57.4%**](https://metalwatch-vi.github.io/#proj-baremetalvi) | Playable (~4.3 FPS · 99% shaders · saves · Native Metal) | [BareMetalVI/BareMetalVI](https://github.com/BareMetalVI/BareMetalVI) |
+| **BareMetalVI** | Xbox Series | Public successor to LakshanSivakumar/Native-Victory-macOS (consolidating froziiik, bulbulogludemir, and AnastasisKon ports); Zero Wine / Direct Metal | [**56.9%**](https://metalwatch-vi.github.io/#proj-baremetalvi) | Playable (~4.3 FPS · ARM64 parity · 99% shaders · Native Metal) | [BareMetalVI/BareMetalVI](https://github.com/BareMetalVI/BareMetalVI) |
 | **Maré (arnaldocarpi)** | Xbox Series | Independent · Rosetta 2 host + GFX10-to-Metal (No Wine) | [**55.8%**](https://metalwatch-vi.github.io/#proj-arnaldocarpi-native-port) | Playable (~6.5 FPS · 1 Mac self-reported · Native Metal) | [Private / Unlisted · author arnaldocarpi (Issue #1)](https://www.reddit.com/r/macgaming/comments/1y7xwap/) |
 | **Leonida Native (LakshanSivakumar)** | Xbox Series | Private successor to Native-Victory-macOS (Rosetta 2 + Metal) | [**55.5%**](https://metalwatch-vi.github.io/#proj-leonida-native) | Playable (~4 FPS prologue + saves · 1 Mac self-reported · Native Metal) | [Private / Unlisted · LakshanSivakumar/leonida-native-macos (Issue #3)](https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/3) |
 | **Deya012 Native Metal (16 GB)** | Xbox Series | Public 16 GB continuation fork of Native-Victory-macOS | [**54.8%**](https://metalwatch-vi.github.io/#proj-deya012-macos-metal) | Playable (2–3 FPS on 16 GB M4 · 30m no-OOM · Native Metal) | [Deya012/gta6-macos-metal](https://github.com/Deya012/gta6-macos-metal) |

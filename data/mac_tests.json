@@ -166,7 +166,7 @@
   },
   {
     "family": "m3",
-    "mac": "M3 Pro (12C/18C)",
+    "mac": "M3 Pro",
     "ram_gb": 18,
     "project": "VIctory-macOS",
     "track": "fast_track",
@@ -174,7 +174,7 @@
     "fps_sort": 2.5,
     "fps_label": "2–3 FPS",
     "status": "Verified",
-    "notes": "Rosetta 2 + Wine + D3DMetal 4.0b3 (ce70393) on macOS 27.2.1; 32 min world run without a crash",
+    "notes": "12C/18C · Rosetta 2 + Wine + D3DMetal 4.0b3 (ce70393) on macOS 27.2.1; 32 min world run without a crash",
     "source_label": "#881",
     "source_url": "https://github.com/pragyaangaur/VIctory-macOS/issues/881",
     "date": "2026-11-30"
@@ -366,13 +366,13 @@
     "project": "VIctory-macOS",
     "track": "fast_track",
     "profile": "Series S",
-    "fps_sort": 1.5,
-    "fps_label": "1–2 FPS",
+    "fps_sort": 3.4,
+    "fps_label": "3.4 FPS (295 ms)",
     "status": "Verified",
-    "notes": "MacBook Air 16 GB reached prologue cell with VICTORY_SET=m5air-16gb preset",
-    "source_label": "#782",
-    "source_url": "https://github.com/pragyaangaur/VIctory-macOS/pull/782",
-    "date": "2026-11-29"
+    "notes": "MacBook Air 16 GB prison cell on main 44d4fff with VICTORY_SET=m5air-16gb (up from 1-2 FPS in #782; +5% over 7da0ce0)",
+    "source_label": "#904",
+    "source_url": "https://github.com/pragyaangaur/VIctory-macOS/pull/904",
+    "date": "2026-11-30"
   },
   {
     "family": "m5",
@@ -391,7 +391,7 @@
   },
   {
     "family": "m5",
-    "mac": "M5 Pro (18C/20C)",
+    "mac": "M5 Pro",
     "ram_gb": 48,
     "project": "BareMetalVI",
     "track": "native",
@@ -399,14 +399,14 @@
     "fps_sort": 4.3,
     "fps_label": "~4.3 FPS",
     "status": "Verified",
-    "notes": "Native Metal (dev 753d6d41) on macOS 27.0; 4.29–4.30 FPS across 240 s runs (#413/#414)",
+    "notes": "18C/20C · Native Metal (dev 753d6d41) on macOS 27.0; 4.29–4.30 FPS across 240 s runs (#413/#414)",
     "source_label": "#413/#414",
     "source_url": "https://github.com/BareMetalVI/BareMetalVI/issues/413",
     "date": "2026-11-30"
   },
   {
     "family": "m5",
-    "mac": "M5 Pro (18C/20C)",
+    "mac": "M5 Pro",
     "ram_gb": 48,
     "project": "Halfwave",
     "track": "fast_track",
@@ -414,9 +414,24 @@
     "fps_sort": 3.9,
     "fps_label": "~3.4–3.9 FPS",
     "status": "Verified",
-    "notes": "Rosetta 2 + Wine + D3DMetal 4.0b3 (main-mac a8aecd4b) on macOS 27.2.1; prison cell 720p (291 ms baseline -> 255.6 ms with 8 switches)",
+    "notes": "18C/20C · Rosetta 2 + Wine + D3DMetal 4.0b3 (main-mac a8aecd4b) on macOS 27.2.1; prison cell 720p (291 ms baseline -> 255.6 ms with 8 switches)",
     "source_label": "#26",
     "source_url": "https://github.com/halfwave50/VIctory-macOS-halfwave50/issues/26",
+    "date": "2026-11-30"
+  },
+  {
+    "family": "m5",
+    "mac": "M5 Pro",
+    "ram_gb": 24,
+    "project": "Halfwave",
+    "track": "fast_track",
+    "profile": "Series X",
+    "fps_sort": 5.25,
+    "fps_label": "5.1–5.4 FPS",
+    "status": "Verified",
+    "notes": "Mac mini 16c GPU (macOS 27.2.1, play-24gb, 1080p@0.5): 185–198 ms (80b586d1) & 191–195 ms (main-mac a8aecd4b), 7 crash-free prison-cell runs; CPU-bound (~77–86 ms prep, ~59–61 ms GPU wait, ~29 ms copy-back)",
+    "source_label": "Issue #4",
+    "source_url": "https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/4",
     "date": "2026-11-30"
   },
   {
