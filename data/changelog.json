@@ -1,5 +1,12 @@
 [
   {
+    "date": "30 Nov 22:48",
+    "timestamp": "2026-11-30T22:48:08Z",
+    "tag": "Native Metal",
+    "title": "4 new Mac projects join (3r1 Native Metal 42.5%, AeroUp victory-mac 30.0%, florida_boot 20.0%, MetVL 12.0%); 3r1 V5 Verified & AnyPS5-ARM added",
+    "text": "Four newly discovered Apple Silicon projects enter the board (bringing the total to 29 Mac projects and 42 M1-M6 benchmarks): (1) fabriziodee/3r1-Native-Metal joins Fast Track with the Hybrid · Wine + Direct Metal badge at 42.5% (Self-reported: ARM64 native Metal UMA service + IOSurface zero-copy bridge running 3.3-4.1 native FPS in-world on M1 Max 32 GB while D3DMetal shadow work remains active, 5d3576a); (2) AeroUp/victory-mac enters Fast Track at 30.0% (Self-reported: WineHQ 11.0 + MoltenVK 1.4.2 translating 26,503/26,503 RDNA2 shaders to SPIR-V on M3 Pro 18 GB, reaching interactive first-run controller UI and 4K YUV intro decode without D3DMetal, 69ae030); (3) florida_boot (@JasonBotterill) enters Native Metal at 20.0% (Private / Unlisted: native ARM64 + Metal decompilation on a base M5 24 GB reaching loading-screen artwork and studio logo); and (4) cloverfield11/MetVL joins Native Metal at 12.0% (Wine-free Rosetta 2 Mach-O + CAMetalLayer host running 20+ title threads on a 16 GB M5 MacBook Air with monitorx/mwaitx hotpatches, picture still black). Among existing projects, 3r1 Graphics macOS (45.0%) is upgraded to Verified after yomariano reproduced world entry on an M5 Pro 64 GB (0.6-7.9 FPS, fixing a D3DMetal 3.0 fence hang in #30) and Pumpinator validated setup on an Apple M6 32 GB (#22/#29); BareMetalVI (56.9%, now on main) added a verified M2 Ultra 64 GB 300 s A/B run (#613); VIctory-macOS (62.4%) opened PR #919 (VICTORY_HOST=metal own D3D12 on winemetal, ~138 ms / ~7.2 FPS on M5 Max and 332 ms / ~3.0 FPS on M5 Pro 24 GB #221) plus #910 (MetalHost); Deya012 (54.8%) made native ARM64 its primary path (4496975); and AnyTogether/AnyPS5-ARM joins PS5 Dump Watch at 10.0% (documenting zachshallbetter's M4 Pro PPSA38500 relinker dry-run #27523)."
+  },
+  {
     "date": "30 Nov 17:56",
     "timestamp": "2026-11-30T17:56:00Z",
     "tag": "Native Metal",

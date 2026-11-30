@@ -4967,5 +4967,586 @@
     "fr": "5,1–5,4 FPS",
     "de": "5,1–5,4 FPS",
     "pt": "5,1–5,4 FPS"
+  },
+  "daf5b6fc739c": {
+    "en": "Zero-Wine, zero-D3DMetal native macOS Metal port now consolidated on branch main (f546486, ★ 44). Boots opening movie, full-speed menus with sound and controller input, loads into the opening story scene with dialogue, and fixes the white-world save-load bug on default settings (#313). ARM64 recompilation reached parity with Rosetta (#464), shader sweep reached 40,316/40,644 containers (99%, #377), and #553/#519 landed the milestone roadmap, macOS CI test build, and probe-tracer/BVH credits to bulbulogludemir/VIctory-Metal. Multi-contributor verified at ~4.29-4.30 FPS across 240 s runs on M5 Pro 48 GB (#413/#414), 300 s interleaved A/B world runs on M2 Ultra 64 GB (#613), and 138/138 ARM64 Metal Shader Converter 4.0 unit tests (#554); open work targets porting the 16 GB memory preset (#623), zero-copy linear textures (#521), and remaining VIctory-macOS optimizations (#628).",
+    "es": "Port nativo en Metal para macOS sin Wine ni D3DMetal ahora consolidado en la rama main (f546486, ★ 44). Arranca la película inicial, menús a velocidad completa con sonido y mando, carga en la escena inicial de historia con diálogos y corrige el fallo de mundo blanco al cargar partida en ajustes por defecto (#313). La recompilación ARM64 igualó a Rosetta (#464), el barrido de shaders alcanzó 40.316/40.644 contenedores (99 %, #377) y #553/#519 integraron la hoja de ruta de hitos, la compilación CI en macOS y créditos de probe-tracer/BVH a bulbulogludemir/VIctory-Metal. Verificado por múltiples colaboradores a ~4,29-4,30 FPS en sesiones de 240 s en M5 Pro 48 GB (#413/#414), pruebas A/B intercaladas de 300 s en el mundo en M2 Ultra 64 GB (#613) y 138/138 tests unitarios de Metal Shader Converter 4.0 ARM64 (#554); el trabajo abierto apunta al preset de memoria de 16 GB (#623), texturas lineales zero-copy (#521) y optimizaciones restantes de VIctory-macOS (#628).",
+    "fr": "Portage macOS natif Metal sans Wine ni D3DMetal désormais consolidé sur la branche main (f546486, ★ 44). Démarre la cinématique d'ouverture, les menus à pleine vitesse avec audio et manette, charge la scène d'ouverture avec dialogues et corrige le bug du monde blanc au chargement de sauvegarde par défaut (#313). La recompilation ARM64 a atteint la parité avec Rosetta (#464), le balayage des shaders a atteint 40 316/40 644 conteneurs (99 %, #377) et #553/#519 ont intégré la feuille de route, le build CI macOS et les crédits probe-tracer/BVH à bulbulogludemir/VIctory-Metal. Vérifié par plusieurs contributeurs à ~4,29-4,30 FPS sur des sessions de 240 s sur M5 Pro 48 Go (#413/#414), des sessions monde A/B entrelacées de 300 s sur M2 Ultra 64 Go (#613) et 138/138 tests unitaires Metal Shader Converter 4.0 ARM64 (#554) ; les travaux ouverts visent le préréglage mémoire 16 Go (#623), les textures linéaires zero-copy (#521) et les optimisations restantes de VIctory-macOS (#628).",
+    "de": "Nativer macOS-Metal-Port ohne Wine und ohne D3DMetal, jetzt konsolidiert auf dem Branch main (f546486, ★ 44). Bootet das Intro-Video, Menüs mit voller Geschwindigkeit samt Ton und Controller-Eingabe, lädt in die Eröffnungs-Storyszene mit Dialogen und behebt den Weiß-Welt-Speicherladefehler bei Standardeinstellungen (#313). Die ARM64-Rekompilation erreichte Parität mit Rosetta (#464), der Shader-Sweep erreichte 40.316/40.644 Container (99 %, #377) und #553/#519 brachten die Meilenstein-Roadmap, den macOS-CI-Testbuild sowie Probe-Tracer-/BVH-Credits an bulbulogludemir/VIctory-Metal. Von mehreren Beitragenden verifiziert mit ~4,29-4,30 FPS über 240-s-Läufe auf M5 Pro 48 GB (#413/#414), 300-s-A/B-Weltläufe auf M2 Ultra 64 GB (#613) und 138/138 ARM64-Metal-Shader-Converter-4.0-Unit-Tests (#554); offene Arbeiten zielen auf das 16-GB-Speicherpreset (#623), Zero-Copy-Linear-Texturen (#521) und verbleibende VIctory-macOS-Optimierungen (#628).",
+    "pt": "Port nativo em Metal para macOS sem Wine e sem D3DMetal agora consolidado no branch main (f546486, ★ 44). Inicia o vídeo de abertura, menus em velocidade total com som e controle, carrega na cena inicial da história com diálogos e corrige o bug do mundo branco ao carregar jogo nas configurações padrão (#313). A recompilação ARM64 atingiu paridade com Rosetta (#464), a varredura de shaders chegou a 40.316/40.644 contêineres (99 %, #377) e #553/#519 integraram o roteiro de marcos, build de teste CI no macOS e créditos de probe-tracer/BVH para bulbulogludemir/VIctory-Metal. Verificado por múltiplos colaboradores a ~4,29-4,30 FPS em execuções de 240 s no M5 Pro 48 GB (#413/#414), execuções A/B intercaladas de 300 s no mundo no M2 Ultra 64 GB (#613) e 138/138 testes unitários do Metal Shader Converter 4.0 ARM64 (#554); o trabalho aberto foca na predefinição de memória de 16 GB (#623), texturas lineares zero-copy (#521) e otimizações restantes do VIctory-macOS (#628)."
+  },
+  "cef35dc14638": {
+    "en": "Multi-contributor verified at ~4.29-4.30 FPS across 240 s runs on M5 Pro 48 GB (#413/#414), 300 s interleaved world runs on M2 Ultra 64 GB (#613), and 138/138 ARM64 Metal Shader Converter 4.0 lib tests (#554)",
+    "es": "Verificado por múltiples colaboradores a ~4,29-4,30 FPS en sesiones de 240 s en M5 Pro 48 GB (#413/#414), sesiones intercaladas de 300 s en el mundo en M2 Ultra 64 GB (#613) y 138/138 pruebas de librería ARM64 Metal Shader Converter 4.0 (#554)",
+    "fr": "Vérifié par plusieurs contributeurs à ~4,29-4,30 FPS sur des sessions de 240 s sur M5 Pro 48 Go (#413/#414), des sessions monde entrelacées de 300 s sur M2 Ultra 64 Go (#613) et 138/138 tests de bibliothèque ARM64 Metal Shader Converter 4.0 (#554)",
+    "de": "Von mehreren Beitragenden verifiziert mit ~4,29-4,30 FPS über 240-s-Läufe auf M5 Pro 48 GB (#413/#414), 300-s-Weltläufe auf M2 Ultra 64 GB (#613) und 138/138 ARM64-Metal-Shader-Converter-4.0-Lib-Tests (#554)",
+    "pt": "Verificado por múltiplos colaboradores a ~4,29-4,30 FPS em execuções de 240 s no M5 Pro 48 GB (#413/#414), execuções intercaladas de 300 s no mundo no M2 Ultra 64 GB (#613) e 138/138 testes de biblioteca ARM64 Metal Shader Converter 4.0 (#554)"
+  },
+  "fe73f05fdebf": {
+    "en": "Public Native Metal continuation fork of Native-Victory-macOS (9a69622; zero Wine, zero CrossOver, zero D3DMetal) tuned for 16 GB Apple Silicon Macs. On 30 Nov, author declared native ARM64 recompilation the primary path and discontinued Rosetta maintenance (4496975), shipped a redrawn launcher Play page (8c80aa3, 9a69622), reverted stale-descriptor-dword rules after GPU tests (d375e91), and qualified earlier speed/scenery claims (turning VICTORY_FOLLOW_CHANGED off by default in 468dae1/6131203 while confirming prison-yard scenery on a second run). On a 16 GB Apple M4 (720p), reports a playable prologue prison yard with player control, audio, keyboard, and controllers at 2-3 native FPS over 30-minute runs (~12.3 GB total RAM, zero OOM).",
+    "es": "Fork público de continuación Native Metal de Native-Victory-macOS (9a69622; sin Wine, sin CrossOver, sin D3DMetal) optimizado para Mac Apple Silicon de 16 GB. El 30 de nov, el autor declaró la recompilación nativa ARM64 como ruta principal y descontinuó el mantenimiento de Rosetta (4496975), lanzó una página Play rediseñada en el lanzador (8c80aa3, 9a69622), revirtió reglas stale-descriptor-dword tras pruebas GPU (d375e91) y matizó afirmaciones previas de velocidad/escenario (desactivando VICTORY_FOLLOW_CHANGED por defecto en 468dae1/6131203 mientras confirmaba el escenario del patio de la prisión en una segunda ejecución). En un Apple M4 de 16 GB (720p), reporta un patio de prisión del prólogo jugable con control del jugador, audio, teclado y mandos a 2-3 FPS nativos en sesiones de 30 minutos (~12,3 GB de RAM total, cero OOM).",
+    "fr": "Fork public de continuation Native Metal de Native-Victory-macOS (9a69622 ; sans Wine, sans CrossOver, sans D3DMetal) optimisé pour les Mac Apple Silicon 16 Go. Le 30 nov, l'auteur a déclaré la recompilation ARM64 native comme voie principale et arrêté la maintenance Rosetta (4496975), livré une page Play redessinée dans le lanceur (8c80aa3, 9a69622), annulé des règles stale-descriptor-dword après tests GPU (d375e91) et nuancé les gains de vitesse/décors précédents (désactivant VICTORY_FOLLOW_CHANGED par défaut dans 468dae1/6131203 tout en confirmant les décors de la cour de prison lors d'un second essai). Sur un Apple M4 16 Go (720p), rapporte une cour de prison du prologue jouable avec contrôle, audio, clavier et manettes à 2-3 FPS natifs sur des sessions de 30 minutes (~12,3 Go de RAM totale, zéro OOM).",
+    "de": "Öffentlicher Native-Metal-Fortsetzungs-Fork von Native-Victory-macOS (9a69622; ohne Wine, ohne CrossOver, ohne D3DMetal), abgestimmt auf 16-GB-Apple-Silicon-Macs. Am 30. Nov erklärte der Autor die native ARM64-Rekompilation zum Hauptpfad und stellte die Rosetta-Wartung ein (4496975), lieferte eine neu gestaltete Play-Seite im Launcher (8c80aa3, 9a69622), nahm Stale-Descriptor-Dword-Regeln nach GPU-Tests zurück (d375e91) und schränkte frühere Tempo-/Szenerie-Aussagen ein (VICTORY_FOLLOW_CHANGED standardmäßig aus in 468dae1/6131203, während die Gefängnishof-Szenerie in einem zweiten Lauf bestätigt wurde). Auf einem 16-GB-Apple-M4 (720p) wird ein spielbarer Prolog-Gefängnishof mit Spielersteuerung, Audio, Tastatur und Controllern bei 2-3 nativen FPS über 30-Minuten-Läufe gemeldet (~12,3 GB RAM gesamt, null OOM).",
+    "pt": "Fork público de continuação Native Metal do Native-Victory-macOS (9a69622; sem Wine, sem CrossOver, sem D3DMetal) ajustado para Macs Apple Silicon de 16 GB. Em 30 de nov, o autor declarou a recompilação nativa ARM64 como caminho principal e descontinuou a manutenção do Rosetta (4496975), lançou uma página Play redesenhada no launcher (8c80aa3, 9a69622), reverteu regras stale-descriptor-dword após testes de GPU (d375e91) e ponderou alegações anteriores de velocidade/cenário (desativando VICTORY_FOLLOW_CHANGED por padrão em 468dae1/6131203 enquanto confirmava o cenário do pátio da prisão em uma segunda execução). Em um Apple M4 de 16 GB (720p), relata um pátio da prisão do prólogo jogável com controle, áudio, teclado e controles a 2-3 FPS nativos em execuções de 30 minutos (~12,3 GB de RAM total, zero OOM)."
+  },
+  "b883dc94af18": {
+    "en": "Native ARM64 recompiled path is now the primary maintained runtime (4496975, discontinuing Rosetta maintenance) and ships an updated macOS launcher Play page (9a69622)",
+    "es": "La ruta recompilada nativa ARM64 es ahora el entorno de ejecución principal mantenido (4496975, descontinuando el mantenimiento de Rosetta) e incluye una página Play actualizada en el lanzador de macOS (9a69622)",
+    "fr": "La voie recompilée ARM64 native est désormais le runtime principal maintenu (4496975, arrêtant la maintenance Rosetta) et propose une page Play mise à jour dans le lanceur macOS (9a69622)",
+    "de": "Der native ARM64-rekompilierte Pfad ist nun die primär gepflegte Laufzeit (4496975, Rosetta-Wartung eingestellt) und liefert eine aktualisierte macOS-Launcher-Play-Seite (9a69622)",
+    "pt": "O caminho recompilado nativo ARM64 é agora o runtime principal mantido (4496975, descontinuando a manutenção do Rosetta) e traz uma página Play atualizada no launcher para macOS (9a69622)"
+  },
+  "705562f1bd6d": {
+    "en": "VICTORY_FOLLOW_CHANGED turned off by default after missing writes (6131203); ~240 refused shaders still cause polygon spikes, dark characters, and missing walls/floors",
+    "es": "VICTORY_FOLLOW_CHANGED desactivado por defecto tras escrituras perdidas (6131203); ~240 shaders rechazados siguen causando picos poligonales, personajes oscuros y paredes/suelos faltantes",
+    "fr": "VICTORY_FOLLOW_CHANGED désactivé par défaut après des écritures manquantes (6131203) ; ~240 shaders refusés causent encore des pics polygonaux, des personnages sombres et des murs/sols manquants",
+    "de": "VICTORY_FOLLOW_CHANGED nach fehlenden Schreibvorgängen standardmäßig deaktiviert (6131203); ~240 abgelehnte Shader verursachen noch Polygon-Spikes, dunkle Charaktere und fehlende Wände/Böden",
+    "pt": "VICTORY_FOLLOW_CHANGED desativado por padrão após escritas perdidas (6131203); ~240 shaders recusados ainda causam picos poligonais, personagens escuros e paredes/pisos ausentes"
+  },
+  "ecb93e1fc145": {
+    "en": "Public Native Metal Xbox Series S runtime in Rust (df057d2; zero Wine, zero CrossOver, zero D3DMetal) running title x86-64 code under Rosetta 2 with Apple Metal Shader Converter 3.0+ and MetalFX upscaling. Merged #76 (wide descriptor loads unlocking 6 compute programs), single-pass heap mirroring (#74), stencil views (#67), and wave64 mesh lane fixes (#8). Open PRs #81 (spilled lane-mask joins unlocking 96 of 133 refused compute programs), #80 (denormal flush), and #79/#82 (16 KiB texture reads + pooled buffers targeting the 385 MiB/frame texture read bottleneck where 36 GB Macs take 0.6-1.6 s/frame across 293 steady world frames). Author AeroUp also maintains the separate MoltenVK-based AeroUp/victory-mac port (30.0%).",
+    "es": "Entorno de ejecución público Native Metal para Xbox Series S en Rust (df057d2; sin Wine, sin CrossOver, sin D3DMetal) que ejecuta código x86-64 bajo Rosetta 2 con Apple Metal Shader Converter 3.0+ y reescalado MetalFX. Fusionó #76 (cargas de descriptores anchos que desbloquean 6 programas de cómputo), espejado de heap en una pasada (#74), vistas stencil (#67) y correcciones de carriles mesh wave64 (#8). PRs abiertos #81 (uniones spilled lane-mask que desbloquean 96 de 133 programas de cómputo rechazados), #80 (denormal flush) y #79/#82 (lecturas de textura de 16 KiB + búferes agrupados para el cuello de botella de 385 MiB/frame donde los Mac de 36 GB tardan 0,6-1,6 s/frame en 293 frames estables del mundo). El autor AeroUp también mantiene el port separado basado en MoltenVK AeroUp/victory-mac (30,0 %).",
+    "fr": "Runtime public Native Metal Xbox Series S en Rust (df057d2 ; sans Wine, sans CrossOver, sans D3DMetal) exécutant le code x86-64 sous Rosetta 2 avec Apple Metal Shader Converter 3.0+ et mise à l'échelle MetalFX. A fusionné #76 (chargements de descripteurs larges débloquant 6 programmes compute), miroir de tas en une passe (#74), vues stencil (#67) et correctifs de voies mesh wave64 (#8). PRs ouvertes #81 (jointures spilled lane-mask débloquant 96 des 133 programmes compute refusés), #80 (denormal flush) et #79/#82 (lectures de texture 16 Kio + tampons groupés ciblant le goulot de 385 Mio/image où les Mac 36 Go prennent 0,6-1,6 s/image sur 293 images monde stables). L'auteur AeroUp maintient aussi le portage distinct basé sur MoltenVK AeroUp/victory-mac (30,0 %).",
+    "de": "Öffentliche Native-Metal-Xbox-Series-S-Laufzeit in Rust (df057d2; ohne Wine, ohne CrossOver, ohne D3DMetal), die x86-64-Code unter Rosetta 2 mit Apple Metal Shader Converter 3.0+ und MetalFX-Upscaling ausführt. Gemerged: #76 (breite Descriptor-Loads, schaltet 6 Compute-Programme frei), Single-Pass-Heap-Mirroring (#74), Stencil-Views (#67) und Wave64-Mesh-Lane-Fixes (#8). Offene PRs #81 (Spilled-Lane-Mask-Joins, schaltet 96 von 133 abgelehnten Compute-Programmen frei), #80 (Denormal-Flush) und #79/#82 (16-KiB-Textur-Reads + gepoolte Puffer für den 385-MiB/Frame-Engpass, bei dem 36-GB-Macs 0,6-1,6 s/Frame über 293 stabile Weltframes brauchen). Autor AeroUp pflegt zudem den separaten MoltenVK-Port AeroUp/victory-mac (30,0 %).",
+    "pt": "Runtime público Native Metal para Xbox Series S em Rust (df057d2; sem Wine, sem CrossOver, sem D3DMetal) executando código x86-64 sob Rosetta 2 com Apple Metal Shader Converter 3.0+ e upscaling MetalFX. Integrou #76 (cargas de descritores largos desbloqueando 6 programas de computação), espelhamento de heap em passo único (#74), views stencil (#67) e correções de lanes mesh wave64 (#8). PRs abertos #81 (junções spilled lane-mask desbloqueando 96 de 133 programas de computação recusados), #80 (denormal flush) e #79/#82 (leituras de textura de 16 KiB + buffers em pool visando o gargalo de 385 MiB/frame onde Macs de 36 GB levam 0,6-1,6 s/frame em 293 frames estáveis do mundo). O autor AeroUp também mantém o port separado baseado em MoltenVK AeroUp/victory-mac (30,0 %)."
+  },
+  "2ba51b401e6e": {
+    "en": "Zero-Wine native Apple Silicon Rust runtime routing graphics straight to Metal (commit bdb05de). Reports boot movie playback, start/setup menus at 26.7 FPS (20-30 FPS) on Metal, and story mode loading into the prologue scene at ~0.3-2 native FPS on a 24 GB Mac while 3D world rendering remains incomplete. On 30 Nov, commits 2cd6dfe and bdb05de added a GPU run guard, indexed rects, typed view/mip reuse, off-lock shader compiles, TITLE lock bottleneck trimming, pool aliasing, and binary archive persistence.",
+    "es": "Entorno de ejecución nativo en Rust para Apple Silicon sin Wine que enruta gráficos directamente a Metal (commit bdb05de). Reporta reproducción de vídeo inicial, menús de inicio/configuración a 26,7 FPS (20-30 FPS) en Metal y carga del modo historia en la escena del prólogo a ~0,3-2 FPS nativos en un Mac de 24 GB mientras el renderizado 3D del mundo sigue incompleto. El 30 de nov, los commits 2cd6dfe y bdb05de añadieron guarda de ejecución GPU, rectángulos indexados, reutilización tipada de vistas/mip, compilación de shaders fuera de bloqueo, recorte del cuello de botella de bloqueo TITLE, aliasing de pools y persistencia de archivos binarios.",
+    "fr": "Runtime natif Rust pour Apple Silicon sans Wine routant les graphismes directement vers Metal (commit bdb05de). Signale la lecture de la vidéo de démarrage, des menus de départ/configuration à 26,7 FPS (20-30 FPS) sur Metal et le chargement du mode histoire dans la scène du prologue à ~0,3-2 FPS natifs sur un Mac 24 Go tandis que le rendu monde 3D reste incomplet. Le 30 nov, les commits 2cd6dfe et bdb05de ont ajouté une garde d'exécution GPU, des rects indexés, la réutilisation typée de vues/mip, la compilation de shaders hors verrou, la réduction du goulot TITLE lock, l'aliasing de pools et la persistance d'archives binaires.",
+    "de": "Wine-freie native Apple-Silicon-Rust-Laufzeit, die Grafik direkt an Metal leitet (Commit bdb05de). Meldet Boot-Video-Wiedergabe, Start-/Setup-Menüs mit 26,7 FPS (20-30 FPS) auf Metal und Laden des Story-Modus in die Prolog-Szene mit ~0,3-2 nativen FPS auf einem 24-GB-Mac, während das 3D-Welt-Rendering unvollständig bleibt. Am 30. Nov fügten die Commits 2cd6dfe und bdb05de einen GPU-Run-Guard, indizierte Rects, typisierte View-/Mip-Wiederverwendung, Off-Lock-Shader-Kompilierung, TITLE-Lock-Engpass-Kürzung, Pool-Aliasing und Binary-Archive-Persistenz hinzu.",
+    "pt": "Runtime nativo em Rust para Apple Silicon sem Wine roteando gráficos diretamente para Metal (commit bdb05de). Relata reprodução de vídeo inicial, menus de início/configuração a 26,7 FPS (20-30 FPS) no Metal e carregamento do modo história na cena do prólogo a ~0,3-2 FPS nativos em um Mac de 24 GB enquanto a renderização 3D do mundo permanece incompleta. Em 30 de nov, os commits 2cd6dfe e bdb05de adicionaram guarda de execução GPU, retângulos indexados, reutilização tipada de views/mip, compilação de shaders fora de lock, redução de gargalo do lock TITLE, aliasing de pools e persistência de arquivos binários."
+  },
+  "358c1bfc9902": {
+    "en": "Commits 2cd6dfe and bdb05de (30 Nov) added GPU run guards, off-lock shader compilation, pool aliasing, binary archive persistence, and TITLE lock trimming (~26.7 FPS menus, ~0.3-2 FPS incomplete prologue on 24 GB Mac)",
+    "es": "Los commits 2cd6dfe y bdb05de (30 nov) añadieron guardas de ejecución GPU, compilación de shaders fuera de bloqueo, aliasing de pools, persistencia de archivos binarios y recorte de bloqueo TITLE (~26,7 FPS en menús, ~0,3-2 FPS en prólogo incompleto en Mac 24 GB)",
+    "fr": "Les commits 2cd6dfe et bdb05de (30 nov) ont ajouté des gardes d'exécution GPU, la compilation de shaders hors verrou, l'aliasing de pools, la persistance d'archives binaires et la réduction du TITLE lock (~26,7 FPS menus, ~0,3-2 FPS prologue incomplet sur Mac 24 Go)",
+    "de": "Commits 2cd6dfe und bdb05de (30. Nov) fügten GPU-Run-Guards, Off-Lock-Shader-Kompilierung, Pool-Aliasing, Binary-Archive-Persistenz und TITLE-Lock-Kürzung hinzu (~26,7 FPS Menüs, ~0,3-2 FPS unvollständiger Prolog auf 24-GB-Mac)",
+    "pt": "Os commits 2cd6dfe e bdb05de (30 nov) adicionaram guardas de execução GPU, compilação de shaders fora de lock, aliasing de pools, persistência de arquivos binários e redução do lock TITLE (~26,7 FPS menus, ~0,3-2 FPS prólogo incompleto no Mac 24 GB)"
+  },
+  "a4c6c203dd7a": {
+    "en": "Private from-scratch static recompilation project named Mangrove (author u/PerceptionSilent5111, r/macgaming Update 1 & 2, 471↑). Pure ARM64 static recompilation (zero Rosetta 2, zero Wine, zero CrossOver) tested on an Apple M3 Max 36 GB (~2.2 GB RAM footprint in menus) with 6,271 distinct shader programs translated so far. Renders the opening video and intro text (\"TWO YEARS AGO\") with working audio implemented in Update 2; screen remains blank afterward while the remaining mesh shaders are translated.",
+    "es": "Proyecto privado de recompilación estática desde cero llamado Mangrove (autor u/PerceptionSilent5111, r/macgaming Update 1 y 2, 471↑). Recompilación estática ARM64 pura (sin Rosetta 2, sin Wine, sin CrossOver) probada en un Apple M3 Max 36 GB (~2,2 GB de huella de RAM en menús) con 6.271 programas de shader distintos traducidos hasta ahora. Renderiza el vídeo inicial y texto de intro (\"TWO YEARS AGO\") con audio funcional implementado en Update 2; la pantalla queda en blanco después mientras se traducen los mesh shaders restantes.",
+    "fr": "Projet privé de recompilation statique from-scratch nommé Mangrove (auteur u/PerceptionSilent5111, r/macgaming Update 1 & 2, 471↑). Recompilation statique ARM64 pure (zéro Rosetta 2, zéro Wine, zéro CrossOver) testée sur un Apple M3 Max 36 Go (~2,2 Go de RAM dans les menus) avec 6 271 programmes de shader distincts traduits à ce jour. Affiche la vidéo d'ouverture et le texte d'intro (\"TWO YEARS AGO\") avec audio fonctionnel ajouté dans Update 2 ; l'écran reste ensuite vide pendant la traduction des mesh shaders restants.",
+    "de": "Privates statisches Rekompilationsprojekt von Grund auf namens Mangrove (Autor u/PerceptionSilent5111, r/macgaming Update 1 & 2, 471↑). Reine ARM64-statische Rekompilation (kein Rosetta 2, kein Wine, kein CrossOver), getestet auf einem Apple M3 Max 36 GB (~2,2 GB RAM-Bedarf in Menüs) mit bisher 6.271 übersetzten unterschiedlichen Shader-Programmen. Rendert das Eröffnungsvideo und Intro-Text (\"TWO YEARS AGO\") mit funktionierendem Audio aus Update 2; danach bleibt der Bildschirm leer, während die restlichen Mesh-Shader übersetzt werden.",
+    "pt": "Projeto privado de recompilação estática do zero chamado Mangrove (autor u/PerceptionSilent5111, r/macgaming Update 1 & 2, 471↑). Recompilação estática ARM64 pura (zero Rosetta 2, zero Wine, zero CrossOver) testada em um Apple M3 Max 36 GB (~2,2 GB de RAM nos menus) com 6.271 programas de shader distintos traduzidos até agora. Renderiza o vídeo inicial e o texto de intro (\"TWO YEARS AGO\") com áudio funcional implementado no Update 2; a tela permanece em branco depois enquanto os mesh shaders restantes são traduzidos."
+  },
+  "48c9beb1167e": {
+    "en": "Tested on M3 Max 36 GB (~2.2 GB RAM in menus) with 6,271 distinct shader programs translated, rendering the opening movie, intro text sequence, and working audio (Update 2)",
+    "es": "Probado en M3 Max 36 GB (~2,2 GB RAM en menús) con 6.271 programas de shader distintos traducidos, renderizando la película inicial, secuencia de texto de intro y audio funcional (Update 2)",
+    "fr": "Testé sur M3 Max 36 Go (~2,2 Go RAM dans les menus) avec 6 271 programmes de shader distincts traduits, affichant la cinématique d'ouverture, la séquence de texte d'intro et l'audio fonctionnel (Update 2)",
+    "de": "Getestet auf M3 Max 36 GB (~2,2 GB RAM in Menüs) mit 6.271 übersetzten Shader-Programmen, rendert Eröffnungsfilm, Intro-Textsequenz und funktionierendes Audio (Update 2)",
+    "pt": "Testado no M3 Max 36 GB (~2,2 GB RAM nos menus) com 6.271 programas de shader distintos traduzidos, renderizando o filme inicial, sequência de texto de intro e áudio funcional (Update 2)"
+  },
+  "97f656a6f456": {
+    "en": "2D intro · 6,271 shaders translated",
+    "es": "Intro 2D · 6.271 shaders traducidos",
+    "fr": "Intro 2D · 6 271 shaders traduits",
+    "de": "2D-Intro · 6.271 Shader übersetzt",
+    "pt": "Intro 2D · 6.271 shaders traduzidos"
+  },
+  "7eba295f7ed9": {
+    "en": "First frame (loading art & logo · Base M5 24 GB · Native ARM64 + Metal)",
+    "es": "Primer fotograma (arte de carga y logo · M5 base 24 GB · ARM64 nativo + Metal)",
+    "fr": "Première image (visuel de chargement & logo · M5 de base 24 Go · ARM64 natif + Metal)",
+    "de": "Erstes Bild (Lade-Art & Logo · Basis-M5 24 GB · Natives ARM64 + Metal)",
+    "pt": "Primeiro frame (arte de carregamento e logo · M5 base 24 GB · ARM64 nativo + Metal)"
+  },
+  "f4d93710cb62": {
+    "en": "Private native ARM64 and Apple Metal decompilation/runtime (florida_boot) by @JasonBotterill (zero Wine, zero D3DMetal), demonstrated on 29-30 Nov on a base Apple M5 with 24 GB unified memory and corroborated by TweakTown. Terminal logs show 1,114 C runtime initializers executing into WinMain and initial application states before opening a native macOS window that cycles through loading-screen artwork and displays the opening studio logo. Scored at 20.0% (First frame) pending menu interaction, 3D world rendering, FPS telemetry, or public source code.",
+    "es": "Descompilación/entorno de ejecución privado nativo en ARM64 y Apple Metal (florida_boot) por @JasonBotterill (sin Wine, sin D3DMetal), demostrado el 29-30 de nov en un Apple M5 base con 24 GB de memoria unificada y corroborado por TweakTown. Los registros de terminal muestran 1.114 inicializadores del runtime C ejecutándose hasta WinMain y estados iniciales antes de abrir una ventana nativa de macOS que alterna ilustraciones de pantalla de carga y muestra el logo inicial del estudio. Puntuado en 20,0 % (Primer fotograma) pendiente de interacción con menús, renderizado 3D del mundo, telemetría FPS o código fuente público.",
+    "fr": "Décompilation/runtime privé natif ARM64 et Apple Metal (florida_boot) par @JasonBotterill (zéro Wine, zéro D3DMetal), présenté les 29-30 nov sur un Apple M5 de base avec 24 Go de mémoire unifiée et corroboré par TweakTown. Les journaux terminal montrent 1 114 initialiseurs du runtime C s'exécutant jusqu'à WinMain et les états initiaux avant d'ouvrir une fenêtre macOS native qui fait défiler les visuels de chargement et affiche le logo du studio. Noté à 20,0 % (Première image) en attendant l'interaction menu, le rendu 3D du monde, la télémétrie FPS ou le code source public.",
+    "de": "Private native ARM64- und Apple-Metal-Dekompilation/Laufzeit (florida_boot) von @JasonBotterill (ohne Wine, ohne D3DMetal), demonstriert am 29.–30. Nov auf einem Basis-Apple-M5 mit 24 GB Unified Memory und von TweakTown bestätigt. Terminal-Logs zeigen 1.114 C-Runtime-Initialisierer bis WinMain und erste Anwendungszustände, bevor sich ein natives macOS-Fenster öffnet, das Ladebildschirm-Grafiken durchwechselt und das Eröffnungs-Studiologo anzeigt. Bewertet mit 20,0 % (Erstes Bild), ausstehend sind Menü-Interaktion, 3D-Welt-Rendering, FPS-Telemetrie oder öffentlicher Quellcode.",
+    "pt": "Descompilação/runtime privado nativo em ARM64 e Apple Metal (florida_boot) por @JasonBotterill (zero Wine, zero D3DMetal), demonstrado em 29-30 de nov em um Apple M5 base com 24 GB de memória unificada e corroborado pelo TweakTown. Logs de terminal mostram 1.114 inicializadores do runtime C executando até WinMain e estados iniciais antes de abrir uma janela nativa do macOS que alterna artes de tela de carregamento e exibe o logo inicial do estúdio. Pontuado em 20,0 % (Primeiro frame) aguardando interação de menu, renderização 3D do mundo, telemetria de FPS ou código-fonte público."
+  },
+  "57efaf6d36b4": {
+    "en": "Zero Wine or D3DMetal: runs 1,114 C runtime initializers into WinMain on a base 24 GB Apple M5 via a native ARM64 + Metal harness (florida_boot)",
+    "es": "Sin Wine ni D3DMetal: ejecuta 1.114 inicializadores del runtime C hasta WinMain en un Apple M5 base de 24 GB mediante un harness nativo ARM64 + Metal (florida_boot)",
+    "fr": "Zéro Wine ou D3DMetal : exécute 1 114 initialiseurs du runtime C jusqu'à WinMain sur un Apple M5 de base 24 Go via un harnais natif ARM64 + Metal (florida_boot)",
+    "de": "Ohne Wine oder D3DMetal: führt 1.114 C-Runtime-Initialisierer bis WinMain auf einem Basis-24-GB-Apple-M5 über ein natives ARM64-+Metal-Harness aus (florida_boot)",
+    "pt": "Zero Wine ou D3DMetal: executa 1.114 inicializadores do runtime C até WinMain em um Apple M5 base de 24 GB via harness nativo ARM64 + Metal (florida_boot)"
+  },
+  "d50b766d2421": {
+    "en": "Opens a native macOS window rendering loading-screen artwork and the opening studio logo sequence",
+    "es": "Abre una ventana nativa de macOS que renderiza las ilustraciones de pantalla de carga y la secuencia inicial del logo del estudio",
+    "fr": "Ouvre une fenêtre macOS native affichant les visuels de l'écran de chargement et la séquence du logo d'ouverture du studio",
+    "de": "Öffnet ein natives macOS-Fenster, das Ladebildschirm-Grafiken und die Eröffnungs-Studiologo-Sequenz rendert",
+    "pt": "Abre uma janela nativa do macOS renderizando artes da tela de carregamento e a sequência inicial do logo do estúdio"
+  },
+  "692bab1b8ed2": {
+    "en": "Private/closed build with no public repository, text logs, or independent second-Mac verification yet",
+    "es": "Compilación privada/cerrada sin repositorio público, registros de texto ni verificación independiente en un segundo Mac todavía",
+    "fr": "Build privé/fermé sans dépôt public, journaux texte ni vérification indépendante sur un second Mac pour l'instant",
+    "de": "Privater/geschlossener Build ohne öffentliches Repository, Text-Logs oder unabhängige Zweit-Mac-Verifizierung bisher",
+    "pt": "Build privado/fechado sem repositório público, logs de texto ou verificação independente em um segundo Mac ainda"
+  },
+  "c26af3a62346": {
+    "en": "No interactive menus, 3D world rendering, or frame-rate telemetry demonstrated past the opening logo",
+    "es": "Sin menús interactivos, renderizado 3D del mundo ni telemetría de FPS demostrada más allá del logo inicial",
+    "fr": "Aucun menu interactif, rendu 3D du monde ou télémétrie FPS démontrés au-delà du logo d'ouverture",
+    "de": "Keine interaktiven Menüs, kein 3D-Welt-Rendering und keine FPS-Telemetrie über das Eröffnungslogo hinaus gezeigt",
+    "pt": "Sem menus interativos, renderização 3D do mundo ou telemetria de FPS demonstrada após o logo inicial"
+  },
+  "5dd09b34b3df": {
+    "en": "CRT init + loading art & logo",
+    "es": "Init CRT + arte de carga y logo",
+    "fr": "Init CRT + visuel de chargement & logo",
+    "de": "CRT-Init + Lade-Art & Logo",
+    "pt": "Init CRT + arte de carga e logo"
+  },
+  "1361679c7ffb": {
+    "en": "2D loading art & logo on Metal",
+    "es": "Arte de carga 2D y logo en Metal",
+    "fr": "Visuel de chargement 2D & logo sur Metal",
+    "de": "2D-Lade-Art & Logo auf Metal",
+    "pt": "Arte de carga 2D e logo no Metal"
+  },
+  "e70355397007": {
+    "en": "Base M5 24 GB (FPS undisclosed)",
+    "es": "M5 base 24 GB (FPS no revelados)",
+    "fr": "M5 de base 24 Go (FPS non communiqués)",
+    "de": "Basis-M5 24 GB (FPS nicht angegeben)",
+    "pt": "M5 base 24 GB (FPS não divulgado)"
+  },
+  "09b37e2bc808": {
+    "en": "15 s boot clip (private build)",
+    "es": "Clip de arranque de 15 s (build privado)",
+    "fr": "Clip de démarrage de 15 s (build privé)",
+    "de": "15-s-Boot-Clip (privater Build)",
+    "pt": "Clipe de boot de 15 s (build privado)"
+  },
+  "8c0b2507f5db": {
+    "en": "Exe runs (20+ title threads + CAMetalLayer loop on M5 16 GB · picture black)",
+    "es": "Exe arranca (20+ hilos del título + bucle CAMetalLayer en M5 16 GB · imagen en negro)",
+    "fr": "Exe démarre (20+ threads du titre + boucle CAMetalLayer sur M5 16 Go · image noire)",
+    "de": "Exe läuft (20+ Titel-Threads + CAMetalLayer-Loop auf M5 16 GB · Bild schwarz)",
+    "pt": "Exe roda (20+ threads do título + loop CAMetalLayer no M5 16 GB · imagem preta)"
+  },
+  "dd87a50d7076": {
+    "en": "Public Wine-free Rust macOS host (cloverfield11/MetVL, 644 commits) compiling a native x86_64-apple-darwin application bundle (MetVL.app) that loads the Xbox Series executable directly under Rosetta 2 without Wine or wineserver. Tested on a 16 GB M5 MacBook Air (Mac17,4, macOS 27.0): maps title memory via mach_vm_allocate/mach_vm_protect, sets GS:[0x30]/GS:[0x58] TEB/TLS via sys_thread_set_state, hotpatches Scarlett monitorx/mwaitx instructions and 6 null-guard RVAs, and sustains 16,384+ CAMetalLayer presentation loops across 20+ active title threads (~605.7 MB active RAM). Scored at 12.0% (Exe runs) because GPU draw calls are currently stubbed (black screen) while Phase 4 integrates standalone dlopen of D3DMetal.framework and libmetalirconverter.dylib.",
+    "es": "Host público en Rust para macOS sin Wine (cloverfield11/MetVL, 644 commits) que compila un paquete de aplicación nativo x86_64-apple-darwin (MetVL.app) para cargar el ejecutable de Xbox Series directamente bajo Rosetta 2 sin Wine ni wineserver. Probado en un MacBook Air M5 de 16 GB (Mac17,4, macOS 27.0): mapea memoria del título vía mach_vm_allocate/mach_vm_protect, configura TEB/TLS GS:[0x30]/GS:[0x58] vía sys_thread_set_state, parchea en caliente instrucciones Scarlett monitorx/mwaitx y 6 RVAs de guarda nula, y sostiene más de 16.384 bucles de presentación CAMetalLayer en 20+ hilos activos (~605,7 MB de RAM activa). Puntuado en 12,0 % (Exe arranca) porque las llamadas de dibujo GPU están simuladas (pantalla negra) mientras la Fase 4 integra dlopen independiente de D3DMetal.framework y libmetalirconverter.dylib.",
+    "fr": "Hôte macOS Rust public sans Wine (cloverfield11/MetVL, 644 commits) compilant un bundle d'application natif x86_64-apple-darwin (MetVL.app) qui charge l'exécutable Xbox Series directement sous Rosetta 2 sans Wine ni wineserver. Testé sur un MacBook Air M5 16 Go (Mac17,4, macOS 27.0) : mappe la mémoire du titre via mach_vm_allocate/mach_vm_protect, configure TEB/TLS GS:[0x30]/GS:[0x58] via sys_thread_set_state, patche à chaud les instructions Scarlett monitorx/mwaitx et 6 RVA de garde nulle, et maintient 16 384+ boucles de présentation CAMetalLayer sur 20+ threads actifs (~605,7 Mo de RAM active). Noté à 12,0 % (Exe démarre) car les appels GPU sont actuellement simulés (écran noir) en attendant que la Phase 4 intègre le dlopen autonome de D3DMetal.framework et libmetalirconverter.dylib.",
+    "de": "Öffentlicher Wine-freier Rust-macOS-Host (cloverfield11/MetVL, 644 Commits), der ein natives x86_64-apple-darwin-App-Bundle (MetVL.app) kompiliert und die Xbox-Series-Executable direkt unter Rosetta 2 ohne Wine oder wineserver lädt. Getestet auf einem 16-GB-M5-MacBook-Air (Mac17,4, macOS 27.0): mappt Titelspeicher über mach_vm_allocate/mach_vm_protect, setzt GS:[0x30]/GS:[0x58] TEB/TLS über sys_thread_set_state, hotpatcht Scarlett-monitorx/mwaitx-Instruktionen sowie 6 Null-Guard-RVAs und hält 16.384+ CAMetalLayer-Präsentationsschleifen über 20+ aktive Titel-Threads (~605,7 MB aktiver RAM). Bewertet mit 12,0 % (Exe läuft), da GPU-Draw-Calls derzeit gestubbt sind (schwarzer Bildschirm), während Phase 4 das eigenständige dlopen von D3DMetal.framework und libmetalirconverter.dylib integriert.",
+    "pt": "Host público em Rust para macOS sem Wine (cloverfield11/MetVL, 644 commits) compilando um pacote de aplicativo nativo x86_64-apple-darwin (MetVL.app) que carrega o executável Xbox Series diretamente sob Rosetta 2 sem Wine ou wineserver. Testado em um MacBook Air M5 de 16 GB (Mac17,4, macOS 27.0): mapeia memória do título via mach_vm_allocate/mach_vm_protect, define TEB/TLS GS:[0x30]/GS:[0x58] via sys_thread_set_state, aplica hotpatch em instruções Scarlett monitorx/mwaitx e 6 RVAs de guarda nula, e sustenta 16.384+ loops de apresentação CAMetalLayer em 20+ threads ativos (~605,7 MB de RAM ativa). Pontuado em 12,0 % (Exe roda) porque chamadas de desenho GPU estão atualmente simuladas (tela preta) enquanto a Fase 4 integra dlopen independente de D3DMetal.framework e libmetalirconverter.dylib."
+  },
+  "b0f81d9e8c24": {
+    "en": "Zero Wine or wineserver: native x86_64-apple-darwin Mach-O host under Rosetta 2 with mach_vm_allocate UMA mapping and sys_thread_set_state GS TEB/TLS setup",
+    "es": "Sin Wine ni wineserver: host Mach-O nativo x86_64-apple-darwin bajo Rosetta 2 con mapeo UMA mach_vm_allocate y configuración GS TEB/TLS vía sys_thread_set_state",
+    "fr": "Zéro Wine ni wineserver : hôte Mach-O natif x86_64-apple-darwin sous Rosetta 2 avec mappage UMA mach_vm_allocate et configuration GS TEB/TLS via sys_thread_set_state",
+    "de": "Ohne Wine oder wineserver: nativer x86_64-apple-darwin-Mach-O-Host unter Rosetta 2 mit mach_vm_allocate-UMA-Mapping und sys_thread_set_state-GS-TEB/TLS-Setup",
+    "pt": "Zero Wine ou wineserver: host Mach-O nativo x86_64-apple-darwin sob Rosetta 2 com mapeamento UMA mach_vm_allocate e configuração GS TEB/TLS via sys_thread_set_state"
+  },
+  "ea9dccdeb857": {
+    "en": "Hotpatches Scarlett monitorx/mwaitx instructions and 6 null-guard RVAs, sustaining 20+ active title threads and 16,384+ CAMetalLayer presentation frames on a 16 GB M5 MacBook Air (~605 MB RAM)",
+    "es": "Parchea en caliente instrucciones Scarlett monitorx/mwaitx y 6 RVAs de guarda nula, sosteniendo 20+ hilos activos del título y 16.384+ fotogramas de presentación CAMetalLayer en un MacBook Air M5 de 16 GB (~605 MB RAM)",
+    "fr": "Patche à chaud les instructions Scarlett monitorx/mwaitx et 6 RVA de garde nulle, maintenant 20+ threads actifs et 16 384+ images de présentation CAMetalLayer sur un MacBook Air M5 16 Go (~605 Mo RAM)",
+    "de": "Hotpatcht Scarlett-monitorx/mwaitx-Instruktionen und 6 Null-Guard-RVAs, hält 20+ aktive Titel-Threads und 16.384+ CAMetalLayer-Präsentationsframes auf einem 16-GB-M5-MacBook-Air (~605 MB RAM)",
+    "pt": "Aplica hotpatch em instruções Scarlett monitorx/mwaitx e 6 RVAs de guarda nula, sustentando 20+ threads ativos do título e 16.384+ frames de apresentação CAMetalLayer em um MacBook Air M5 de 16 GB (~605 MB RAM)"
+  },
+  "95ff7b0d9b9f": {
+    "en": "Non-Windows GPU draw calls are currently stubbed (screen remains black and WASAPI audio is muted); advertised 60 FPS metric reflects an empty CAMetalLayer loop rather than 3D rasterization",
+    "es": "Las llamadas de dibujo GPU no-Windows están actualmente simuladas (la pantalla permanece negra y el audio WASAPI silenciado); la métrica de 60 FPS refleja un bucle CAMetalLayer vacío en lugar de rasterización 3D",
+    "fr": "Les appels de dessin GPU non-Windows sont actuellement simulés (l'écran reste noir et l'audio WASAPI est coupé) ; la métrique 60 FPS reflète une boucle CAMetalLayer vide plutôt qu'une rastérisation 3D",
+    "de": "Nicht-Windows-GPU-Draw-Calls sind derzeit gestubbt (Bildschirm bleibt schwarz, WASAPI-Audio stumm); der angegebene 60-FPS-Wert spiegelt eine leere CAMetalLayer-Schleife statt 3D-Rasterung wider",
+    "pt": "Chamadas de desenho GPU não-Windows estão atualmente simuladas (tela permanece preta e áudio WASAPI mudo); a métrica de 60 FPS reflete um loop CAMetalLayer vazio em vez de rasterização 3D"
+  },
+  "9661c9490b06": {
+    "en": "Phase 4 pivot to dlopen-ing standalone D3DMetal.framework 4.0b3 + libmetalirconverter.dylib without Wine is still in progress",
+    "es": "El giro de Fase 4 hacia dlopen independiente de D3DMetal.framework 4.0b3 + libmetalirconverter.dylib sin Wine sigue en progreso",
+    "fr": "Le pivot Phase 4 vers le dlopen autonome de D3DMetal.framework 4.0b3 + libmetalirconverter.dylib sans Wine est toujours en cours",
+    "de": "Phase-4-Umstellung auf eigenständiges dlopen von D3DMetal.framework 4.0b3 + libmetalirconverter.dylib ohne Wine ist noch in Arbeit",
+    "pt": "A transição da Fase 4 para dlopen independente de D3DMetal.framework 4.0b3 + libmetalirconverter.dylib sem Wine ainda está em andamento"
+  },
+  "01ced7c3073d": {
+    "en": "Exe runs (20+ threads + Mach VM)",
+    "es": "Exe arranca (20+ hilos + Mach VM)",
+    "fr": "Exe démarre (20+ threads + Mach VM)",
+    "de": "Exe läuft (20+ Threads + Mach VM)",
+    "pt": "Exe roda (20+ threads + Mach VM)"
+  },
+  "f7819159797d": {
+    "en": "Empty CAMetalLayer (draws stubbed)",
+    "es": "CAMetalLayer vacío (dibujos simulados)",
+    "fr": "CAMetalLayer vide (dessins simulés)",
+    "de": "Leeres CAMetalLayer (Draws gestubbt)",
+    "pt": "CAMetalLayer vazio (desenhos simulados)"
+  },
+  "55ba3f7b9227": {
+    "en": "~605 MB RAM on M5 16 GB",
+    "es": "~605 MB RAM en M5 16 GB",
+    "fr": "~605 Mo RAM sur M5 16 Go",
+    "de": "~605 MB RAM auf M5 16 GB",
+    "pt": "~605 MB RAM no M5 16 GB"
+  },
+  "d4774d390f4b": {
+    "en": "16,384+ loops · monitorx patched",
+    "es": "16.384+ bucles · monitorx parcheado",
+    "fr": "16 384+ boucles · monitorx patché",
+    "de": "16.384+ Loops · monitorx gepatcht",
+    "pt": "16.384+ loops · monitorx corrigido"
+  },
+  "ec145fd01368": {
+    "en": "Clean-room pure ARM64 + Native Metal runtime (no Wine, no Rosetta 2; commit 245973d, ★ 189). Installed a hosted textured Metal renderer (49e3e5f, #1613), mirror-once addressing (b80545d), VOP3P packed 16-bit integer/dot-product shader ops (#2171), ARM64 DBT fence lowering (#2183), and circular-import PE loader PRs (#1962-#2067). Team posted on r/macgaming (1y9caq3) that an internal game ran, but per tracker evidence rules the score remains at 9.8% Groundwork until public commits or logs document retail VI startup.",
+    "es": "Entorno de ejecución clean-room ARM64 puro + Metal nativo (sin Wine, sin Rosetta 2; commit 245973d, ★ 189). Instaló un renderizador Metal texturizado alojado (49e3e5f, #1613), direccionamiento mirror-once (b80545d), operaciones shader VOP3P de enteros empaquetados de 16 bits/producto escalar (#2171), bajada de vallas DBT ARM64 (#2183) y PRs de carga PE con importación circular (#1962-#2067). El equipo publicó en r/macgaming (1y9caq3) que un juego interno funcionó, pero según las reglas de evidencia del rastreador la puntuación permanece en 9,8 % Base técnica hasta que commits o registros públicos documenten el arranque comercial de VI.",
+    "fr": "Runtime clean-room ARM64 pur + Metal natif (sans Wine, sans Rosetta 2 ; commit 245973d, ★ 189). A installé un moteur de rendu Metal texturé hébergé (49e3e5f, #1613), l'adressage mirror-once (b80545d), les opérations shader VOP3P entiers 16 bits/produit scalaire (#2171), l'abaissement de barrières DBT ARM64 (#2183) et les PR de chargement PE circulaire (#1962-#2067). L'équipe a publié sur r/macgaming (1y9caq3) qu'un jeu interne tournait, mais selon les règles de preuve du tracker le score reste à 9,8 % Bases techniques jusqu'à ce que des commits ou journaux publics documentent le démarrage commercial de VI.",
+    "de": "Clean-Room-reine ARM64- + Native-Metal-Laufzeit (ohne Wine, ohne Rosetta 2; Commit 245973d, ★ 189). Installierte einen gehosteten texturierten Metal-Renderer (49e3e5f, #1613), Mirror-Once-Adressierung (b80545d), gepackte 16-Bit-Integer-/Skalarprodukt-VOP3P-Shader-Ops (#2171), ARM64-DBT-Fence-Lowering (#2183) und PRs für zirkuläre PE-Imports (#1962-#2067). Das Team postete auf r/macgaming (1y9caq3), dass ein internes Spiel lief, doch gemäß den Nachweisregeln des Trackers bleibt der Score bei 9,8 % Grundlagenarbeit, bis öffentliche Commits oder Logs den Retail-VI-Start belegen.",
+    "pt": "Runtime clean-room ARM64 puro + Metal nativo (sem Wine, sem Rosetta 2; commit 245973d, ★ 189). Instalou um renderizador Metal texturizado hospedado (49e3e5f, #1613), endereçamento mirror-once (b80545d), operações de shader VOP3P de inteiros empacotados de 16 bits/produto escalar (#2171), redução de cercas DBT ARM64 (#2183) e PRs de carregador PE com importação circular (#1962-#2067). A equipe publicou no r/macgaming (1y9caq3) que um jogo interno rodou, mas pelas regras de evidência do rastreador a pontuação permanece em 9,8 % Base técnica até que commits ou logs públicos documentem a inicialização comercial do VI."
+  },
+  "2fce96bc3741": {
+    "en": "Main (2ccca96, ★ 424) runs 1-12 FPS open world across Apple Silicon Macs, hitting 295-313 ms (3.2-3.4 native FPS) on a 16 GB M5 MacBook Air in the prison cell (#904/#894), 32 min crash-free on 18 GB M3 Pro (#881), 3.8-5.1 FPS on M4 Max (#855), and reaching the prison gate corridor on a base 16 GB M4 (#917). On the direct-Metal front (#221), LeonMarzollDev opened PR #919 (VICTORY_HOST=metal, running VIctory's own D3D12 & DXGI on Metal via winemetal + Metal Shader Converter without D3DMetal, superseding #835) and reported ~138 ms (~7.2 native FPS) in the prologue on M5 Max, while 2vv22mchg6-star independently measured 332 ms (~3.0 FPS) on M5 Pro 24 GB (8b1f459d vs 275 ms on D3DMetal), and EleshVaishnav opened PR #910 (MetalHost zero-copy scaffold).",
+    "es": "Main (2ccca96, ★ 424) corre el mundo abierto a 1-12 FPS en Macs Apple Silicon, logrando 295-313 ms (3,2-3,4 FPS nativos) en un MacBook Air M5 de 16 GB en la celda (#904/#894), 32 min sin cierres en M3 Pro 18 GB (#881), 3,8-5,1 FPS en M4 Max (#855) y alcanzando el pasillo de la puerta de la prisión en un M4 base de 16 GB (#917). En el frente directo a Metal (#221), LeonMarzollDev abrió el PR #919 (VICTORY_HOST=metal, ejecutando el propio D3D12 y DXGI de VIctory sobre Metal vía winemetal + Metal Shader Converter sin D3DMetal, sustituyendo a #835) y reportó ~138 ms (~7,2 FPS nativos) en el prólogo en M5 Max, mientras 2vv22mchg6-star midió de forma independiente 332 ms (~3,0 FPS) en M5 Pro 24 GB (8b1f459d frente a 275 ms en D3DMetal) y EleshVaishnav abrió el PR #910 (andamiaje zero-copy MetalHost).",
+    "fr": "Main (2ccca96, ★ 424) fait tourner le monde ouvert à 1-12 FPS sur les Mac Apple Silicon, atteignant 295-313 ms (3,2-3,4 FPS natifs) sur un MacBook Air M5 16 Go dans la cellule (#904/#894), 32 min sans plantage sur M3 Pro 18 Go (#881), 3,8-5,1 FPS sur M4 Max (#855) et atteignant le couloir de la porte de prison sur un M4 de base 16 Go (#917). Sur le front Metal direct (#221), LeonMarzollDev a ouvert la PR #919 (VICTORY_HOST=metal, exécutant le propre D3D12 et DXGI de VIctory sur Metal via winemetal + Metal Shader Converter sans D3DMetal, remplaçant #835) et rapporté ~138 ms (~7,2 FPS natifs) dans le prologue sur M5 Max, tandis que 2vv22mchg6-star a mesuré indépendamment 332 ms (~3,0 FPS) sur M5 Pro 24 Go (8b1f459d contre 275 ms sur D3DMetal) et EleshVaishnav a ouvert la PR #910 (ébauche zero-copy MetalHost).",
+    "de": "Main (2ccca96, ★ 424) läuft mit 1-12 FPS Open World auf Apple-Silicon-Macs, erreicht 295-313 ms (3,2-3,4 native FPS) auf einem 16-GB-M5-MacBook-Air in der Gefängniszelle (#904/#894), 32 Min. absturzfrei auf M3 Pro 18 GB (#881), 3,8-5,1 FPS auf M4 Max (#855) und gelangt bis zum Gefängnistor-Korridor auf einem Basis-16-GB-M4 (#917). An der Direct-Metal-Front (#221) öffnete LeonMarzollDev PR #919 (VICTORY_HOST=metal, führt VIctorys eigenes D3D12 & DXGI über winemetal + Metal Shader Converter ohne D3DMetal auf Metal aus, ersetzt #835) und meldete ~138 ms (~7,2 native FPS) im Prolog auf M5 Max, während 2vv22mchg6-star unabhängig 332 ms (~3,0 FPS) auf M5 Pro 24 GB maß (8b1f459d vs. 275 ms auf D3DMetal) und EleshVaishnav PR #910 (MetalHost Zero-Copy-Gerüst) öffnete.",
+    "pt": "Main (2ccca96, ★ 424) roda mundo aberto a 1-12 FPS em Macs Apple Silicon, atingindo 295-313 ms (3,2-3,4 FPS nativos) em um MacBook Air M5 de 16 GB na cela (#904/#894), 32 min sem quedas no M3 Pro 18 GB (#881), 3,8-5,1 FPS no M4 Max (#855) e alcançando o corredor do portão da prisão em um M4 base de 16 GB (#917). Na frente direta para Metal (#221), LeonMarzollDev abriu o PR #919 (VICTORY_HOST=metal, rodando o próprio D3D12 e DXGI do VIctory no Metal via winemetal + Metal Shader Converter sem D3DMetal, substituindo #835) e relatou ~138 ms (~7,2 FPS nativos) no prólogo no M5 Max, enquanto 2vv22mchg6-star mediu independentemente 332 ms (~3,0 FPS) no M5 Pro 24 GB (8b1f459d vs 275 ms no D3DMetal) e EleshVaishnav abriu o PR #910 (estrutura zero-copy MetalHost)."
+  },
+  "82ecce33de80": {
+    "en": "Direct-Metal transition (#221): merged #832 (winemetal) & #866 (HostExecution); open PR #919 (VICTORY_HOST=metal own D3D12/DXGI on Metal) hits ~138 ms (~7.2 FPS) on M5 Max and 332 ms (~3.0 FPS) on M5 Pro 24 GB, alongside PR #910 (MetalHost zero-copy)",
+    "es": "Transición directa a Metal (#221): fusionados #832 (winemetal) y #866 (HostExecution); PR abierto #919 (VICTORY_HOST=metal propio D3D12/DXGI en Metal) logra ~138 ms (~7,2 FPS) en M5 Max y 332 ms (~3,0 FPS) en M5 Pro 24 GB, junto al PR #910 (MetalHost zero-copy)",
+    "fr": "Transition directe vers Metal (#221) : fusionnées #832 (winemetal) & #866 (HostExecution) ; PR ouverte #919 (VICTORY_HOST=metal propre D3D12/DXGI sur Metal) atteint ~138 ms (~7,2 FPS) sur M5 Max et 332 ms (~3,0 FPS) sur M5 Pro 24 Go, aux côtés de la PR #910 (MetalHost zero-copy)",
+    "de": "Direct-Metal-Übergang (#221): gemerged #832 (winemetal) & #866 (HostExecution); offener PR #919 (VICTORY_HOST=metal eigenes D3D12/DXGI auf Metal) erreicht ~138 ms (~7,2 FPS) auf M5 Max und 332 ms (~3,0 FPS) auf M5 Pro 24 GB, neben PR #910 (MetalHost Zero-Copy)",
+    "pt": "Transição direta para Metal (#221): integrados #832 (winemetal) e #866 (HostExecution); PR aberto #919 (VICTORY_HOST=metal próprio D3D12/DXGI no Metal) atinge ~138 ms (~7,2 FPS) no M5 Max e 332 ms (~3,0 FPS) no M5 Pro 24 GB, junto ao PR #910 (MetalHost zero-copy)"
+  },
+  "937674706eb6": {
+    "en": "Hybrid Metal fork",
+    "es": "Fork Metal híbrido",
+    "fr": "Fork Metal hybride",
+    "de": "Hybrider Metal-Fork",
+    "pt": "Fork Metal híbrido"
+  },
+  "29d8ec9248a5": {
+    "en": "Author added a 30 Nov README warning (d666422) calling the build unstable; night-street exposure/bloom and opaque indirect light (fixed in open PR #26 for D16_UNORM_S8_UINT stencil views) remain under tuning",
+    "es": "El autor añadió un aviso en el README el 30 nov (d666422) calificando el build de inestable; la exposición/bloom nocturna y la luz indirecta opaca (corregida en el PR abierto #26 para vistas stencil D16_UNORM_S8_UINT) siguen bajo ajuste",
+    "fr": "L'auteur a ajouté un avertissement README le 30 nov (d666422) qualifiant le build d'instable ; l'exposition/bloom de nuit et la lumière indirecte opaque (corrigée dans la PR ouverte #26 pour les vues stencil D16_UNORM_S8_UINT) restent en cours de réglage",
+    "de": "Der Autor fügte am 30. Nov eine README-Warnung (d666422) hinzu, die den Build als instabil bezeichnet; Nachtstraßen-Belichtung/Bloom und opakes indirektes Licht (behoben in offenem PR #26 für D16_UNORM_S8_UINT-Stencil-Views) werden weiter abgestimmt",
+    "pt": "O autor adicionou um aviso no README em 30 nov (d666422) chamando o build de instável; exposição/bloom noturno e luz indireta opaca (corrigida no PR aberto #26 para views stencil D16_UNORM_S8_UINT) seguem em ajuste"
+  },
+  "0e4389fdca0a": {
+    "en": "In the world (7.2–8 FPS M1 Max · Verified on M5 Pro 64 GB #30)",
+    "es": "En el mundo (7,2–8 FPS M1 Max · Verificado en M5 Pro 64 GB #30)",
+    "fr": "Dans le monde (7,2–8 FPS M1 Max · Vérifié sur M5 Pro 64 Go #30)",
+    "de": "In der Welt (7,2–8 FPS M1 Max · Verifiziert auf M5 Pro 64 GB #30)",
+    "pt": "No mundo (7,2–8 FPS M1 Max · Verificado no M5 Pro 64 GB #30)"
+  },
+  "33010b59c5d1": {
+    "en": "Public Apple Silicon compatibility and performance fork (0680379, ★ 8) combining a pinned VIctory base with Graphics V5 patches and automated Setup.command / Play.command scripts under CrossOver 26.3 and D3DMetal. Upgraded to Verified after independent tester yomariano reproduced 3D world entry on a 64 GB Apple M5 Pro (#22/#30, macOS 26.4, D3DMetal 3.0: 0.6 FPS cold median over 9 world samples and 7.9 FPS warm sample with FastWine + MSync, isolating and fixing a 16s+ D3DMetal 3.0 GPU fence hang in PR #30 and --cx-app Z: path in PR #28) and second tester Pumpinator validated game-free setup and shader checks on a 32 GB Apple M6 MacBook Pro (Mac18,1, #22/#29). On M1 Max 32 GB, author logs a 7.2 native FPS median over a 29m 44s boat telemetry span and ~7-8 FPS in free roam (30 FPS menus).",
+    "es": "Fork público de compatibilidad y rendimiento para Apple Silicon (0680379, ★ 8) que combina una base VIctory fijada con parches Graphics V5 y scripts automáticos Setup.command / Play.command bajo CrossOver 26.3 y D3DMetal. Ascendido a Verificado tras reproducir el tester independiente yomariano la entrada al mundo 3D en un Apple M5 Pro de 64 GB (#22/#30, macOS 26.4, D3DMetal 3.0: mediana fría de 0,6 FPS en 9 muestras del mundo y 7,9 FPS en muestra caliente con FastWine + MSync, aislando y corrigiendo un cuelgue de valla GPU de 16s+ en D3DMetal 3.0 en el PR #30 y la ruta --cx-app Z: en el PR #28) y validar el segundo tester Pumpinator la instalación sin juego y comprobaciones de shaders en un Apple M6 MacBook Pro de 32 GB (Mac18,1, #22/#29). En M1 Max 32 GB, el autor registra una mediana de 7,2 FPS nativos en un tramo de telemetría en barco de 29m 44s y ~7-8 FPS en exploración libre (30 FPS menús).",
+    "fr": "Fork public de compatibilité et de performance pour Apple Silicon (0680379, ★ 8) combinant une base VIctory figée avec les correctifs Graphics V5 et des scripts automatisés Setup.command / Play.command sous CrossOver 26.3 et D3DMetal. Promu Vérifié après que le testeur indépendant yomariano a reproduit l'entrée dans le monde 3D sur un Apple M5 Pro 64 Go (#22/#30, macOS 26.4, D3DMetal 3.0 : médiane à froid de 0,6 FPS sur 9 échantillons monde et 7,9 FPS à chaud avec FastWine + MSync, isolant et corrigeant un blocage de barrière GPU D3DMetal 3.0 de 16s+ dans la PR #30 et le chemin --cx-app Z: dans la PR #28) et qu'un second testeur Pumpinator a validé la configuration sans jeu et les vérifications de shaders sur un Apple M6 MacBook Pro 32 Go (Mac18,1, #22/#29). Sur M1 Max 32 Go, l'auteur enregistre une médiane de 7,2 FPS natifs sur 29m 44s de télémétrie en bateau et ~7-8 FPS en exploration libre (30 FPS menus).",
+    "de": "Öffentlicher Apple-Silicon-Kompatibilitäts- und Performance-Fork (0680379, ★ 8), der eine gepinnte VIctory-Basis mit Graphics-V5-Patches und automatisierten Setup.command-/Play.command-Skripten unter CrossOver 26.3 und D3DMetal kombiniert. Auf Verifiziert hochgestuft, nachdem der unabhängige Tester yomariano den 3D-Welteintritt auf einem 64-GB-Apple-M5-Pro reproduzierte (#22/#30, macOS 26.4, D3DMetal 3.0: 0,6 FPS kalter Median über 9 Welt-Samples und 7,9 FPS warmes Sample mit FastWine + MSync, inklusive Isolierung und Behebung eines 16s+-D3DMetal-3.0-GPU-Fence-Hängers in PR #30 sowie --cx-app-Z:-Pfad in PR #28) und ein zweiter Tester Pumpinator das spielunabhängige Setup und Shader-Checks auf einem 32-GB-Apple-M6-MacBook-Pro validierte (Mac18,1, #22/#29). Auf M1 Max 32 GB protokolliert der Autor einen Median von 7,2 nativen FPS über eine 29m-44s-Boot-Telemetriespanne und ~7-8 FPS im Free Roam (30 FPS Menüs).",
+    "pt": "Fork público de compatibilidade e desempenho para Apple Silicon (0680379, ★ 8) combinando uma base VIctory fixada com patches Graphics V5 e scripts automatizados Setup.command / Play.command sob CrossOver 26.3 e D3DMetal. Promovido a Verificado após o testador independente yomariano reproduzir a entrada no mundo 3D em um Apple M5 Pro de 64 GB (#22/#30, macOS 26.4, D3DMetal 3.0: mediana fria de 0,6 FPS em 9 amostras do mundo e 7,9 FPS em amostra quente com FastWine + MSync, isolando e corrigindo um travamento de cerca GPU D3DMetal 3.0 de 16s+ no PR #30 e o caminho --cx-app Z: no PR #28) e o segundo testador Pumpinator validar a configuração sem jogo e checagens de shaders em um Apple M6 MacBook Pro de 32 GB (Mac18,1, #22/#29). No M1 Max 32 GB, o autor registra mediana de 7,2 FPS nativos em 29m 44s de telemetria de barco e ~7-8 FPS em exploração livre (30 FPS menus)."
+  },
+  "61cfa87c094f": {
+    "en": "Independently reproduced in-world on M5 Pro 64 GB by yomariano (0.6-7.9 FPS, fixing D3DMetal 3.0 fence hang in PR #30 & Z: path in #28) and game-free validated on Apple M6 32 GB by Pumpinator (#29)",
+    "es": "Reproducido independientemente en el mundo en M5 Pro 64 GB por yomariano (0,6-7,9 FPS, corrigiendo el cuelgue de valla D3DMetal 3.0 en PR #30 y ruta Z: en #28) y validado sin juego en Apple M6 32 GB por Pumpinator (#29)",
+    "fr": "Reproduit indépendamment dans le monde sur M5 Pro 64 Go par yomariano (0,6-7,9 FPS, corrigeant le blocage de barrière D3DMetal 3.0 dans PR #30 & chemin Z: dans #28) et validé sans jeu sur Apple M6 32 Go par Pumpinator (#29)",
+    "de": "Unabhängig in der Welt auf M5 Pro 64 GB von yomariano reproduziert (0,6-7,9 FPS, D3DMetal-3.0-Fence-Hänger in PR #30 & Z:-Pfad in #28 behoben) und ohne Spiel auf Apple M6 32 GB von Pumpinator validiert (#29)",
+    "pt": "Reproduzido independentemente no mundo no M5 Pro 64 GB por yomariano (0,6-7,9 FPS, corrigindo travamento de cerca D3DMetal 3.0 no PR #30 e caminho Z: no #28) e validado sem jogo no Apple M6 32 GB por Pumpinator (#29)"
+  },
+  "ac6881f1e9e9": {
+    "en": "CrossOver 26.3 bundled D3DMetal 3.0 hits a first-frame GPU fence hang unless D3DM_MTL4=0 / PR #30 is applied; temporary frame-rate dips to 1.7 FPS remain",
+    "es": "D3DMetal 3.0 incluido en CrossOver 26.3 sufre un cuelgue de valla GPU en el primer fotograma salvo que se aplique D3DM_MTL4=0 / PR #30; persisten caídas temporales a 1,7 FPS",
+    "fr": "D3DMetal 3.0 inclus dans CrossOver 26.3 subit un blocage de barrière GPU à la première image sauf si D3DM_MTL4=0 / PR #30 est appliqué ; des chutes temporaires à 1,7 FPS persistent",
+    "de": "Das in CrossOver 26.3 enthaltene D3DMetal 3.0 trifft auf einen First-Frame-GPU-Fence-Hänger, sofern nicht D3DM_MTL4=0 / PR #30 angewandt wird; temporäre FPS-Einbrüche auf 1,7 FPS bleiben",
+    "pt": "O D3DMetal 3.0 incluído no CrossOver 26.3 sofre travamento de cerca GPU no primeiro frame a menos que D3DM_MTL4=0 / PR #30 seja aplicado; quedas temporárias para 1,7 FPS permanecem"
+  },
+  "4416400c52ed": {
+    "en": "Sibling Hybrid Metal runtime",
+    "es": "Entorno hermano Hybrid Metal",
+    "fr": "Runtime frère Hybrid Metal",
+    "de": "Schwester-Laufzeit Hybrid Metal",
+    "pt": "Runtime irmão Hybrid Metal"
+  },
+  "f133a5e0aa1b": {
+    "en": "In the world (3.3–4.1 FPS hybrid ARM64 Metal + IOSurface · M1 Max 32 GB)",
+    "es": "En el mundo (3,3–4,1 FPS híbrido ARM64 Metal + IOSurface · M1 Max 32 GB)",
+    "fr": "Dans le monde (3,3–4,1 FPS hybride ARM64 Metal + IOSurface · M1 Max 32 Go)",
+    "de": "In der Welt (3,3–4,1 FPS hybrides ARM64 Metal + IOSurface · M1 Max 32 GB)",
+    "pt": "No mundo (3,3–4,1 FPS híbrido ARM64 Metal + IOSurface · M1 Max 32 GB)"
+  },
+  "ef16b15c6ad6": {
+    "en": "Experimental hybrid-to-native Apple Silicon architecture by fabriziodee (5d3576a, ★ 17; separate from 3r1-Graphics-macOS V5) pairing an ARM64 native Metal compute/UMA service with the gameplay runtime via IOSurface zero-copy memory sharing. On a 32 GB M1 Max MacBook Pro, checkpoints V36.5-V39 verified 4/4 native jobs, 16/16 IOSurface checks, 8/8 byte-exact comparisons, 4/4 live native writeback operations, and 1.65-2.83x faster isolated BC7/RGBA8 texture operations, reaching 3.3-4.1 native FPS in hybrid in-world runs. Scored at 42.5% (In the world, Hybrid badge) because author explicitly notes duplicate D3DMetal shadow GPU work still runs concurrently during validation and marks the build experimental.",
+    "es": "Arquitectura experimental híbrida-a-nativa para Apple Silicon por fabriziodee (5d3576a, ★ 17; separada de 3r1-Graphics-macOS V5) que empareja un servicio nativo ARM64 de cómputo/UMA en Metal con el entorno de juego mediante memoria compartida zero-copy IOSurface. En un MacBook Pro M1 Max de 32 GB, los puntos de control V36.5-V39 verificaron 4/4 trabajos nativos, 16/16 comprobaciones IOSurface, 8/8 comparaciones exactas byte a byte, 4/4 operaciones de writeback nativo en vivo y operaciones de textura BC7/RGBA8 aisladas 1,65-2,83x más rápidas, alcanzando 3,3-4,1 FPS nativos en sesiones híbridas en el mundo. Puntuado en 42,5 % (En el mundo, insignia Híbrido) porque el autor señala explícitamente que trabajo GPU sombra duplicado en D3DMetal sigue ejecutándose en paralelo durante la validación y marca la compilación como experimental.",
+    "fr": "Architecture expérimentale hybride-vers-natif pour Apple Silicon par fabriziodee (5d3576a, ★ 17 ; distincte de 3r1-Graphics-macOS V5) associant un service natif ARM64 Metal compute/UMA au runtime de jeu via partage mémoire zero-copy IOSurface. Sur un MacBook Pro M1 Max 32 Go, les jalons V36.5-V39 ont vérifié 4/4 tâches natives, 16/16 contrôles IOSurface, 8/8 comparaisons exactes octet par octet, 4/4 écritures natives en direct et des opérations de texture BC7/RGBA8 isolées 1,65-2,83x plus rapides, atteignant 3,3-4,1 FPS natifs en jeu hybride dans le monde. Noté à 42,5 % (Dans le monde, badge Hybride) car l'auteur précise explicitement qu'un travail GPU miroir D3DMetal dupliqué tourne encore en parallèle pendant la validation et qualifie le build d'expérimental.",
+    "de": "Experimentelle Hybrid-zu-Nativ-Apple-Silicon-Architektur von fabriziodee (5d3576a, ★ 17; getrennt von 3r1-Graphics-macOS V5), die einen nativen ARM64-Metal-Compute/UMA-Dienst über Zero-Copy-IOSurface-Speicherteilung mit der Gameplay-Laufzeit koppelt. Auf einem 32-GB-M1-Max-MacBook-Pro verifizierten die Checkpoints V36.5-V39 4/4 native Jobs, 16/16 IOSurface-Checks, 8/8 byte-exakte Vergleiche, 4/4 Live-Native-Writeback-Operationen sowie 1,65-2,83x schnellere isolierte BC7/RGBA8-Texturoperationen und erreichten 3,3-4,1 native FPS in hybriden Weltläufen. Bewertet mit 42,5 % (In der Welt, Hybrid-Badge), da der Autor ausdrücklich anmerkt, dass doppelte D3DMetal-Shadow-GPU-Arbeit während der Validierung noch parallel läuft, und den Build als experimentell einstuft.",
+    "pt": "Arquitetura experimental híbrida-para-nativa para Apple Silicon por fabriziodee (5d3576a, ★ 17; separada do 3r1-Graphics-macOS V5) pareando um serviço nativo ARM64 de computação/UMA em Metal com o runtime de gameplay via compartilhamento de memória zero-copy IOSurface. Em um MacBook Pro M1 Max de 32 GB, os checkpoints V36.5-V39 verificaram 4/4 tarefas nativas, 16/16 checagens IOSurface, 8/8 comparações exatas byte a byte, 4/4 operações de writeback nativo ao vivo e operações de textura BC7/RGBA8 isoladas 1,65-2,83x mais rápidas, atingindo 3,3-4,1 FPS nativos em execuções híbridas no mundo. Pontuado em 42,5 % (No mundo, selo Híbrido) porque o autor observa explicitamente que trabalho GPU sombra duplicado em D3DMetal ainda roda em paralelo durante a validação e marca o build como experimental."
+  },
+  "188e4474311b": {
+    "en": "ARM64 native Metal UMA service bridged to the gameplay runtime via zero-copy IOSurface sharing (16/16 IOSurface checks, 8/8 byte-exact comparisons, 4/4 live native writeback ops)",
+    "es": "Servicio nativo ARM64 Metal UMA conectado al entorno de juego mediante compartición zero-copy IOSurface (16/16 comprobaciones IOSurface, 8/8 comparaciones exactas byte a byte, 4/4 ops de writeback nativo en vivo)",
+    "fr": "Service natif ARM64 Metal UMA relié au runtime de jeu via partage zero-copy IOSurface (16/16 contrôles IOSurface, 8/8 comparaisons exactes octet par octet, 4/4 opérations writeback natives en direct)",
+    "de": "Nativer ARM64-Metal-UMA-Dienst, über Zero-Copy-IOSurface-Sharing mit der Gameplay-Laufzeit verbunden (16/16 IOSurface-Checks, 8/8 byte-exakte Vergleiche, 4/4 Live-Native-Writeback-Ops)",
+    "pt": "Serviço nativo ARM64 Metal UMA conectado ao runtime de gameplay via compartilhamento zero-copy IOSurface (16/16 checagens IOSurface, 8/8 comparações exatas byte a byte, 4/4 ops de writeback nativo ao vivo)"
+  },
+  "0533fd6266f9": {
+    "en": "Runs in the 3D world at 3.3-4.1 native FPS on a 32 GB M1 Max MacBook Pro while accelerating isolated RGBA8 (2.83x) and BC7 (1.65x) texture operations",
+    "es": "Corre en el mundo 3D a 3,3-4,1 FPS nativos en un MacBook Pro M1 Max de 32 GB mientras acelera operaciones aisladas de textura RGBA8 (2,83x) y BC7 (1,65x)",
+    "fr": "Tourne dans le monde 3D à 3,3-4,1 FPS natifs sur un MacBook Pro M1 Max 32 Go tout en accélérant les opérations isolées de texture RGBA8 (2,83x) et BC7 (1,65x)",
+    "de": "Läuft in der 3D-Welt mit 3,3-4,1 nativen FPS auf einem 32-GB-M1-Max-MacBook-Pro und beschleunigt isolierte RGBA8- (2,83x) sowie BC7-Texturoperationen (1,65x)",
+    "pt": "Roda no mundo 3D a 3,3-4,1 FPS nativos em um MacBook Pro M1 Max de 32 GB enquanto acelera operações isoladas de textura RGBA8 (2,83x) e BC7 (1,65x)"
+  },
+  "63f7f8d478ef": {
+    "en": "Shadow/duplicated D3DMetal GPU workloads still run concurrently alongside the native Metal service, making current hybrid FPS (3.3-4.1) lower than pure Graphics V5 (7.2-8 FPS)",
+    "es": "Las cargas GPU sombra/duplicadas en D3DMetal siguen ejecutándose en paralelo al servicio nativo Metal, haciendo que los FPS híbridos actuales (3,3-4,1) sean inferiores a Graphics V5 puro (7,2-8 FPS)",
+    "fr": "Des charges GPU D3DMetal en miroir/dupliquées tournent encore en parallèle du service Metal natif, rendant les FPS hybrides actuels (3,3-4,1) inférieurs à Graphics V5 pur (7,2-8 FPS)",
+    "de": "Gespiegelte/duplizierte D3DMetal-GPU-Workloads laufen noch parallel zum nativen Metal-Dienst, wodurch die aktuellen Hybrid-FPS (3,3-4,1) unter reinem Graphics V5 (7,2-8 FPS) liegen",
+    "pt": "Cargas GPU D3DMetal espelhadas/duplicadas ainda rodam em paralelo ao serviço nativo Metal, tornando os FPS híbridos atuais (3,3-4,1) menores que o Graphics V5 puro (7,2-8 FPS)"
+  },
+  "d0678624e28e": {
+    "en": "Single-Mac self-reported validation (M1 Max 32 GB); not marked playable yet",
+    "es": "Validación autodeclarada en un solo Mac (M1 Max 32 GB); aún no marcado como jugable",
+    "fr": "Validation auto-déclarée sur un seul Mac (M1 Max 32 Go) ; pas encore marqué jouable",
+    "de": "Selbstgemeldete Einzel-Mac-Validierung (M1 Max 32 GB); noch nicht als spielbar markiert",
+    "pt": "Validação autorrelatada em um único Mac (M1 Max 32 GB); ainda não marcado como jogável"
+  },
+  "e790025bb0ed": {
+    "en": "In-world hybrid Metal writeback",
+    "es": "Writeback Metal híbrido en mundo",
+    "fr": "Writeback Metal hybride en monde",
+    "de": "Hybrides Metal-Writeback in Welt",
+    "pt": "Writeback Metal híbrido no mundo"
+  },
+  "c416c5c2e795": {
+    "en": "16/16 IOSurface + 8/8 byte-exact",
+    "es": "16/16 IOSurface + 8/8 exacto",
+    "fr": "16/16 IOSurface + 8/8 exact",
+    "de": "16/16 IOSurface + 8/8 byte-exakt",
+    "pt": "16/16 IOSurface + 8/8 exato"
+  },
+  "72e51803cda6": {
+    "en": "3.3–4.1 FPS (M1 Max 32 GB)",
+    "es": "3,3–4,1 FPS (M1 Max 32 GB)",
+    "fr": "3,3–4,1 FPS (M1 Max 32 Go)",
+    "de": "3,3–4,1 FPS (M1 Max 32 GB)",
+    "pt": "3,3–4,1 FPS (M1 Max 32 GB)"
+  },
+  "cd843da527e8": {
+    "en": "V37–V39 validation checkpoints",
+    "es": "Hitos de validación V37–V39",
+    "fr": "Jalons de validation V37–V39",
+    "de": "V37–V39-Validierungs-Checkpoints",
+    "pt": "Checkpoints de validação V37–V39"
+  },
+  "943b6dde2aad": {
+    "en": "First-run UI & 4K intro (MoltenVK 1.4.2 · 26,503/26,503 SPIR-V · M3 Pro)",
+    "es": "UI de primer arranque e intro 4K (MoltenVK 1.4.2 · 26.503/26.503 SPIR-V · M3 Pro)",
+    "fr": "Interface de premier lancement & intro 4K (MoltenVK 1.4.2 · 26 503/26 503 SPIR-V · M3 Pro)",
+    "de": "Erststart-UI & 4K-Intro (MoltenVK 1.4.2 · 26.503/26.503 SPIR-V · M3 Pro)",
+    "pt": "UI de primeira execução e intro 4K (MoltenVK 1.4.2 · 26.503/26.503 SPIR-V · M3 Pro)"
+  },
+  "a455c522f7bc": {
+    "en": "Distinct Vulkan-on-Metal macOS port by AeroUp (69ae030, ★ 2; separate from Rust-based scarlettmac-native) running under Rosetta 2, WineHQ 11.0, and MoltenVK 1.4.1/1.4.2 without Apple's closed D3DMetal. Tested on an 18 GB Apple M3 Pro (12c CPU / 18c GPU, macOS 27.2.1): translates all 26,503/26,503 main RDNA2 shaders to SPIR-V (spirv-val clean with --wave64-emulate --f16-interp-fallback --vs-single-lane), creates 2,234/2,236 VS pipelines, rewrites 2,678 ADCX/ADOX sites and 10 CLZERO loops at load, passes 281/301 CTest targets, and boots retail 1.0.2.1 into interactive first-run controller UI (ACCOUNT PICKER / PLAYER) while decoding the 4K YUV intro. Blocked before the 3D world because MoltenVK lacks VK_EXT_mesh_shader (14,685 mesh PSOs refused).",
+    "es": "Port macOS Vulkan-sobre-Metal distinto de AeroUp (69ae030, ★ 2; separado de scarlettmac-native en Rust) que corre bajo Rosetta 2, WineHQ 11.0 y MoltenVK 1.4.1/1.4.2 sin el D3DMetal cerrado de Apple. Probado en un Apple M3 Pro de 18 GB (12c CPU / 18c GPU, macOS 27.2.1): traduce los 26.503/26.503 shaders RDNA2 principales a SPIR-V (limpio en spirv-val con --wave64-emulate --f16-interp-fallback --vs-single-lane), crea 2.234/2.236 pipelines VS, reescribe 2.678 sitios ADCX/ADOX y 10 bucles CLZERO al cargar, pasa 281/301 objetivos CTest y arranca la versión comercial 1.0.2.1 hasta la interfaz interactiva de mando de primer arranque (ACCOUNT PICKER / PLAYER) mientras decodifica la intro 4K YUV. Bloqueado antes del mundo 3D porque MoltenVK carece de VK_EXT_mesh_shader (14.685 PSOs mesh rechazados).",
+    "fr": "Portage macOS Vulkan-sur-Metal distinct par AeroUp (69ae030, ★ 2 ; séparé de scarlettmac-native en Rust) fonctionnant sous Rosetta 2, WineHQ 11.0 et MoltenVK 1.4.1/1.4.2 sans le D3DMetal fermé d'Apple. Testé sur un Apple M3 Pro 18 Go (12c CPU / 18c GPU, macOS 27.2.1) : traduit les 26 503/26 503 shaders RDNA2 principaux en SPIR-V (valide sous spirv-val avec --wave64-emulate --f16-interp-fallback --vs-single-lane), crée 2 234/2 236 pipelines VS, réécrit 2 678 sites ADCX/ADOX et 10 boucles CLZERO au chargement, réussit 281/301 cibles CTest et démarre la version commerciale 1.0.2.1 jusqu'à l'interface manette interactive de premier lancement (ACCOUNT PICKER / PLAYER) tout en décodant l'intro 4K YUV. Bloqué avant le monde 3D car MoltenVK ne dispose pas de VK_EXT_mesh_shader (14 685 PSO mesh refusés).",
+    "de": "Eigenständiger Vulkan-auf-Metal-macOS-Port von AeroUp (69ae030, ★ 2; getrennt vom Rust-basierten scarlettmac-native), der unter Rosetta 2, WineHQ 11.0 und MoltenVK 1.4.1/1.4.2 ohne Apples geschlossenes D3DMetal läuft. Getestet auf einem 18-GB-Apple-M3-Pro (12c CPU / 18c GPU, macOS 27.2.1): übersetzt alle 26.503/26.503 Haupt-RDNA2-Shader nach SPIR-V (spirv-val sauber mit --wave64-emulate --f16-interp-fallback --vs-single-lane), erstellt 2.234/2.236 VS-Pipelines, schreibt beim Laden 2.678 ADCX/ADOX-Stellen und 10 CLZERO-Schleifen um, besteht 281/301 CTest-Ziele und bootet Retail 1.0.2.1 in die interaktive Erststart-Controller-UI (ACCOUNT PICKER / PLAYER) samt Dekodierung des 4K-YUV-Intros. Vor der 3D-Welt blockiert, da MoltenVK VK_EXT_mesh_shader fehlt (14.685 Mesh-PSOs abgelehnt).",
+    "pt": "Port macOS Vulkan-sobre-Metal distinto por AeroUp (69ae030, ★ 2; separado do scarlettmac-native em Rust) rodando sob Rosetta 2, WineHQ 11.0 e MoltenVK 1.4.1/1.4.2 sem o D3DMetal fechado da Apple. Testado em um Apple M3 Pro de 18 GB (12c CPU / 18c GPU, macOS 27.2.1): traduz todos os 26.503/26.503 shaders RDNA2 principais para SPIR-V (limpo no spirv-val com --wave64-emulate --f16-interp-fallback --vs-single-lane), cria 2.234/2.236 pipelines VS, reescreve 2.678 pontos ADCX/ADOX e 10 loops CLZERO no carregamento, passa em 281/301 alvos CTest e inicia a versão comercial 1.0.2.1 até a interface interativa de controle na primeira execução (ACCOUNT PICKER / PLAYER) enquanto decodifica a intro 4K YUV. Bloqueado antes do mundo 3D porque o MoltenVK não possui VK_EXT_mesh_shader (14.685 PSOs mesh recusados)."
+  },
+  "c2c99be80f21": {
+    "en": "Zero D3DMetal dependency: compiles all 26,503/26,503 main RDNA2 shaders to SPIR-V (spirv-val clean) and creates 2,234/2,236 VS pipelines on MoltenVK 1.4.2 (M3 Pro 18 GB)",
+    "es": "Sin dependencia de D3DMetal: compila los 26.503/26.503 shaders RDNA2 principales a SPIR-V (limpio en spirv-val) y crea 2.234/2.236 pipelines VS en MoltenVK 1.4.2 (M3 Pro 18 GB)",
+    "fr": "Zéro dépendance à D3DMetal : compile les 26 503/26 503 shaders RDNA2 principaux en SPIR-V (valide spirv-val) et crée 2 234/2 236 pipelines VS sur MoltenVK 1.4.2 (M3 Pro 18 Go)",
+    "de": "Ohne D3DMetal-Abhängigkeit: kompiliert alle 26.503/26.503 Haupt-RDNA2-Shader nach SPIR-V (spirv-val sauber) und erstellt 2.234/2.236 VS-Pipelines auf MoltenVK 1.4.2 (M3 Pro 18 GB)",
+    "pt": "Zero dependência de D3DMetal: compila todos os 26.503/26.503 shaders RDNA2 principais para SPIR-V (limpo no spirv-val) e cria 2.234/2.236 pipelines VS no MoltenVK 1.4.2 (M3 Pro 18 GB)"
+  },
+  "ca9527c8bb5b": {
+    "en": "Rewrites 2,678 ADCX/ADOX sites + 10 CLZERO loops at load, emulates SSE4a/CLWB/MONITORX, passes 281/301 CTest targets, and reaches interactive first-run controller UI plus 4K YUV intro decoding",
+    "es": "Reescribe 2.678 sitios ADCX/ADOX + 10 bucles CLZERO al cargar, emula SSE4a/CLWB/MONITORX, pasa 281/301 objetivos CTest y alcanza la interfaz interactiva de mando de primer arranque más decodificación de intro 4K YUV",
+    "fr": "Réécrit 2 678 sites ADCX/ADOX + 10 boucles CLZERO au chargement, émule SSE4a/CLWB/MONITORX, réussit 281/301 cibles CTest et atteint l'interface manette interactive de premier lancement ainsi que le décodage de l'intro 4K YUV",
+    "de": "Schreibt beim Laden 2.678 ADCX/ADOX-Stellen + 10 CLZERO-Schleifen um, emuliert SSE4a/CLWB/MONITORX, besteht 281/301 CTest-Ziele und erreicht interaktive Erststart-Controller-UI samt 4K-YUV-Intro-Dekodierung",
+    "pt": "Reescreve 2.678 pontos ADCX/ADOX + 10 loops CLZERO no carregamento, emula SSE4a/CLWB/MONITORX, passa em 281/301 alvos CTest e alcança a interface interativa de controle de primeira execução mais decodificação da intro 4K YUV"
+  },
+  "b802b6ab7e25": {
+    "en": "3D world entry is blocked because MoltenVK lacks VK_EXT_mesh_shader (14,685 mesh PSOs refused), geometry shaders (195 GS), and >32 KiB shared memory (20 compute shaders)",
+    "es": "La entrada al mundo 3D está bloqueada porque MoltenVK carece de VK_EXT_mesh_shader (14.685 PSOs mesh rechazados), shaders de geometría (195 GS) y >32 KiB de memoria compartida (20 shaders de cómputo)",
+    "fr": "L'entrée dans le monde 3D est bloquée car MoltenVK ne prend pas en charge VK_EXT_mesh_shader (14 685 PSO mesh refusés), les geometry shaders (195 GS) et >32 Kio de mémoire partagée (20 compute shaders)",
+    "de": "Der 3D-Welteintritt ist blockiert, da MoltenVK VK_EXT_mesh_shader (14.685 Mesh-PSOs abgelehnt), Geometry-Shader (195 GS) und >32 KiB Shared Memory (20 Compute-Shader) fehlen",
+    "pt": "A entrada no mundo 3D está bloqueada porque o MoltenVK não possui VK_EXT_mesh_shader (14.685 PSOs mesh recusados), geometry shaders (195 GS) e >32 KiB de memória compartilhada (20 compute shaders)"
+  },
+  "cf10fc9dd287": {
+    "en": "Requires completing the runtime --mesh-compute fallback (DispatchMesh -> compute + vkCmdDraw) to render 3D world geometry on MoltenVK",
+    "es": "Requiere completar el respaldo en tiempo de ejecución --mesh-compute (DispatchMesh -> cómputo + vkCmdDraw) para renderizar geometría del mundo 3D en MoltenVK",
+    "fr": "Nécessite d'achever le repli à l'exécution --mesh-compute (DispatchMesh -> compute + vkCmdDraw) pour afficher la géométrie du monde 3D sur MoltenVK",
+    "de": "Erfordert den Abschluss des Laufzeit-Fallbacks --mesh-compute (DispatchMesh -> Compute + vkCmdDraw), um 3D-Weltgeometrie auf MoltenVK zu rendern",
+    "pt": "Requer concluir o fallback em tempo de execução --mesh-compute (DispatchMesh -> compute + vkCmdDraw) para renderizar geometria do mundo 3D no MoltenVK"
+  },
+  "94352c28b22f": {
+    "en": "First-run UI + 4K YUV intro",
+    "es": "UI inicial + intro 4K YUV",
+    "fr": "UI initiale + intro 4K YUV",
+    "de": "Erststart-UI + 4K-YUV-Intro",
+    "pt": "UI inicial + intro 4K YUV"
+  },
+  "e1c1eceae733": {
+    "en": "26,503/26,503 SPIR-V (MoltenVK)",
+    "es": "26.503/26.503 SPIR-V (MoltenVK)",
+    "fr": "26 503/26 503 SPIR-V (MoltenVK)",
+    "de": "26.503/26.503 SPIR-V (MoltenVK)",
+    "pt": "26.503/26.503 SPIR-V (MoltenVK)"
+  },
+  "bfc3b13b658e": {
+    "en": "<1 ms fences · 400–530 ms YUV",
+    "es": "Vallas <1 ms · 400–530 ms YUV",
+    "fr": "Barrières <1 ms · 400–530 ms YUV",
+    "de": "<1 ms Fences · 400–530 ms YUV",
+    "pt": "Cercas <1 ms · 400–530 ms YUV"
+  },
+  "5a2d22b2c505": {
+    "en": "281/301 CTest pass on M3 Pro",
+    "es": "281/301 CTest aprobados en M3 Pro",
+    "fr": "281/301 CTest réussis sur M3 Pro",
+    "de": "281/301 CTest bestanden auf M3 Pro",
+    "pt": "281/301 CTest aprovados no M3 Pro"
+  },
+  "373c82c8bc49": {
+    "en": "Independent open-source Xbox Series (Scarlett) compatibility layer for Apple Silicon (main 713e2d7; native ARM64 Rust launcher/diagnostics + cross-compiled C++20 PE32+ shims under CrossOver 26.3 and D3DMetal). Merged #761 (builds self-contained open-source Microsoft DXC instead of staging GDK dxcompiler.dll, closing #757), #760 (XBCH v2 uncompressed records in gfx10-translate, closing #721), and #764 (ACO directly indexed descriptor heaps), after landing #732-#749 runtime console shader translation (BX_CONSOLE_SHADERS=1). Open PR #758 (PresentX plane 0 + plane 1 composition) combined with #747/#759 (placed texture uploads) draws the full first-run menu background and layout on an Apple M5 32 GB (#724); open #762 adds image_load/gather4/16-bit interpolation.",
+    "es": "Capa de compatibilidad independiente de código abierto para Xbox Series (Scarlett) en Apple Silicon (main 713e2d7; lanzador/diagnóstico nativo ARM64 en Rust + shims C++20 PE32+ compilados cruzadamente bajo CrossOver 26.3 y D3DMetal). Fusionó #761 (compila Microsoft DXC de código abierto autónomo en lugar de preparar GDK dxcompiler.dll, cerrando #757), #760 (registros sin comprimir XBCH v2 en gfx10-translate, cerrando #721) y #764 (heaps de descriptores indexados directamente ACO), tras integrar #732-#749 de traducción de shaders de consola en tiempo de ejecución (BX_CONSOLE_SHADERS=1). El PR abierto #758 (composición PresentX plano 0 + plano 1) combinado con #747/#759 (subidas de texturas ubicadas) dibuja el fondo y diseño completo del menú de primer arranque en un Apple M5 32 GB (#724); el PR abierto #762 añade image_load/gather4/interpolación de 16 bits.",
+    "fr": "Couche de compatibilité open-source indépendante Xbox Series (Scarlett) pour Apple Silicon (main 713e2d7 ; lanceur/diagnostics natifs ARM64 en Rust + shims C++20 PE32+ compilés en croisé sous CrossOver 26.3 et D3DMetal). A fusionné #761 (compile Microsoft DXC open-source autonome au lieu de préparer dxcompiler.dll du GDK, fermant #757), #760 (enregistrements non compressés XBCH v2 dans gfx10-translate, fermant #721) et #764 (tas de descripteurs indexés directement ACO), après avoir intégré #732-#749 pour la traduction de shaders console à l'exécution (BX_CONSOLE_SHADERS=1). La PR ouverte #758 (composition PresentX plan 0 + plan 1) combinée à #747/#759 (téléversements de textures placées) affiche l'arrière-plan et la mise en page complets du menu de premier lancement sur un Apple M5 32 Go (#724) ; la PR ouverte #762 ajoute image_load/gather4/interpolation 16 bits.",
+    "de": "Unabhängige Open-Source-Kompatibilitätsschicht für Xbox Series (Scarlett) auf Apple Silicon (main 713e2d7; nativer ARM64-Rust-Launcher/Diagnose + kreuzkompilierte C++20-PE32+-Shims unter CrossOver 26.3 und D3DMetal). Gemerged: #761 (baut eigenständigen Open-Source-Microsoft-DXC statt GDK-dxcompiler.dll bereitzustellen, schließt #757), #760 (unkomprimierte XBCH-v2-Einträge in gfx10-translate, schließt #721) und #764 (ACO direkt indizierte Descriptor-Heaps), nach #732-#749 Laufzeit-Konsolen-Shader-Übersetzung (BX_CONSOLE_SHADERS=1). Offener PR #758 (PresentX-Plane-0+1-Komposition) kombiniert mit #747/#759 (Placed-Texture-Uploads) zeichnet den vollständigen Erststart-Menühintergrund und das Layout auf einem Apple M5 32 GB (#724); offener #762 ergänzt image_load/gather4/16-Bit-Interpolation.",
+    "pt": "Camada de compatibilidade independente de código aberto para Xbox Series (Scarlett) no Apple Silicon (main 713e2d7; launcher/diagnóstico nativo ARM64 em Rust + shims C++20 PE32+ compilados cruzadamente sob CrossOver 26.3 e D3DMetal). Integrou #761 (compila Microsoft DXC de código aberto autônomo em vez de preparar GDK dxcompiler.dll, fechando #757), #760 (registros não comprimidos XBCH v2 em gfx10-translate, fechando #721) e #764 (heaps de descritores indexados diretamente ACO), após integrar #732-#749 de tradução de shaders de console em tempo de execução (BX_CONSOLE_SHADERS=1). O PR aberto #758 (composição PresentX plano 0 + plano 1) combinado com #747/#759 (envios de texturas posicionadas) desenha o fundo e o layout completos do menu de primeira execução em um Apple M5 32 GB (#724); o PR aberto #762 adiciona image_load/gather4/interpolação de 16 bits."
+  },
+  "7360a4146c84": {
+    "en": "Independent non-VIctory codebase: native ARM64 Rust host CLI/launcher, C++20 mingw-w64 Xbox OS shims, self-contained open-source DXC build (#761), and gfx10-translate with XBCH v2 support (#760)",
+    "es": "Base de código independiente ajena a VIctory: CLI/lanzador nativo ARM64 en Rust, shims de SO Xbox en C++20 mingw-w64, compilación DXC de código abierto autónoma (#761) y gfx10-translate con soporte XBCH v2 (#760)",
+    "fr": "Base de code indépendante hors VIctory : CLI/lanceur natif ARM64 en Rust, shims OS Xbox C++20 mingw-w64, build DXC open-source autonome (#761) et gfx10-translate avec prise en charge XBCH v2 (#760)",
+    "de": "Unabhängige Nicht-VIctory-Codebasis: nativer ARM64-Rust-Host-CLI/Launcher, C++20-mingw-w64-Xbox-OS-Shims, eigenständiger Open-Source-DXC-Build (#761) und gfx10-translate mit XBCH-v2-Unterstützung (#760)",
+    "pt": "Base de código independente fora do VIctory: CLI/launcher nativo ARM64 em Rust, shims de SO Xbox C++20 mingw-w64, build DXC de código aberto autônomo (#761) e gfx10-translate com suporte XBCH v2 (#760)"
+  },
+  "4ece695bb861": {
+    "en": "Held at 25.0% until open PRs #758 (PresentX plane 0+1 composition) and #747/#759 (placed texture uploads) merge to main and compute shader translation (#755/#746) lands",
+    "es": "Mantenido en 25,0 % hasta que los PRs abiertos #758 (composición PresentX plano 0+1) y #747/#759 (subidas de texturas ubicadas) se fusionen en main y llegue la traducción de shaders de cómputo (#755/#746)",
+    "fr": "Maintenu à 25,0 % jusqu'à ce que les PRs ouvertes #758 (composition PresentX plan 0+1) et #747/#759 (téléversements de textures placées) fusionnent sur main et que la traduction des compute shaders (#755/#746) arrive",
+    "de": "Bei 25,0 % gehalten, bis die offenen PRs #758 (PresentX-Plane-0+1-Komposition) und #747/#759 (Placed-Texture-Uploads) in main gemerged sind und die Compute-Shader-Übersetzung (#755/#746) landet",
+    "pt": "Mantido em 25,0 % até que os PRs abertos #758 (composição PresentX plano 0+1) e #747/#759 (envios de texturas posicionadas) sejam integrados ao main e a tradução de compute shaders (#755/#746) chegue"
+  },
+  "744e4b125674": {
+    "en": "15 FPS boat play (RTX 5090) · Axellito 1m cutscene (~6,758 shaders)",
+    "es": "15 FPS en barco (RTX 5090) · Cinemática de 1m de Axellito (~6.758 shaders)",
+    "fr": "15 FPS en bateau (RTX 5090) · Cinématique de 1m par Axellito (~6 758 shaders)",
+    "de": "15 FPS Boot-Gameplay (RTX 5090) · Axellito 1m-Zwischensequenz (~6.758 Shader)",
+    "pt": "15 FPS em barco (RTX 5090) · Cena de 1m do Axellito (~6.758 shaders)"
+  },
+  "013f47c26f2d": {
+    "en": "Tracked via @malexc_ai (28-30 Nov) & boykopovar/AnyPS5#27523: death4two showed 15 FPS open-water boat gameplay (RTX 5090) and 14-23 FPS cutscenes; qualk hit 2.7-4.6 FPS on RX 9060 XT Linux RADV (11.1 GB VRAM); on 30 Nov, Axellito showcased ~1 min of PS5 cutscene footage with character models, facial animations, textures, lighting, and ~6,758 compiled shaders (Rust renderer pending), while Windows testers in AnyPS5#27523 reached 3D street/car frames in <2 min load (34-38 GB RAM on RTX 3080 Ti/3090). Still zero Apple Silicon gameplay build.",
+    "es": "Seguimiento vía @malexc_ai (28-30 nov) y boykopovar/AnyPS5#27523: death4two mostró gameplay en barco en mar abierto a 15 FPS (RTX 5090) y cinemáticas a 14-23 FPS; qualk alcanzó 2,7-4,6 FPS en RX 9060 XT Linux RADV (11,1 GB VRAM); el 30 nov, Axellito mostró ~1 min de cinemática de PS5 con modelos de personajes, animaciones faciales, texturas, iluminación y ~6.758 shaders compilados (renderizador Rust pendiente), mientras testers de Windows en AnyPS5#27523 alcanzaron fotogramas 3D de calle/coches en <2 min de carga (34-38 GB RAM en RTX 3080 Ti/3090). Sigue sin haber compilación jugable para Apple Silicon.",
+    "fr": "Suivi via @malexc_ai (28-30 nov) & boykopovar/AnyPS5#27523 : death4two a montré du gameplay en bateau en pleine mer à 15 FPS (RTX 5090) et des cinématiques à 14-23 FPS ; qualk a atteint 2,7-4,6 FPS sur RX 9060 XT Linux RADV (11,1 Go VRAM) ; le 30 nov, Axellito a présenté ~1 min de cinématique PS5 avec modèles de personnages, animations faciales, textures, éclairage et ~6 758 shaders compilés (moteur de rendu Rust en attente), tandis que des testeurs Windows dans AnyPS5#27523 ont atteint des images 3D rue/voitures en <2 min de chargement (34-38 Go RAM sur RTX 3080 Ti/3090). Toujours aucun build jouable Apple Silicon.",
+    "de": "Verfolgt über @malexc_ai (28.–30. Nov) & boykopovar/AnyPS5#27523: death4two zeigte 15 FPS Open-Water-Boot-Gameplay (RTX 5090) und 14-23 FPS Zwischensequenzen; qualk erreichte 2,7-4,6 FPS auf RX 9060 XT Linux RADV (11,1 GB VRAM); am 30. Nov präsentierte Axellito ~1 Min. PS5-Zwischensequenz mit Charaktermodellen, Gesichtsanimationen, Texturen, Beleuchtung und ~6.758 kompilierten Shadern (Rust-Renderer ausstehend), während Windows-Tester in AnyPS5#27523 3D-Straßen-/Autoframes in <2 Min. Ladezeit erreichten (34-38 GB RAM auf RTX 3080 Ti/3090). Weiterhin kein Apple-Silicon-Gameplay-Build.",
+    "pt": "Acompanhado via @malexc_ai (28-30 nov) & boykopovar/AnyPS5#27523: death4two mostrou gameplay de barco em mar aberto a 15 FPS (RTX 5090) e cenas a 14-23 FPS; qualk atingiu 2,7-4,6 FPS na RX 9060 XT Linux RADV (11,1 GB VRAM); em 30 nov, Axellito exibiu ~1 min de cena de PS5 com modelos de personagens, animações faciais, texturas, iluminação e ~6.758 shaders compilados (renderizador Rust pendente), enquanto testadores Windows no AnyPS5#27523 alcançaram frames 3D de rua/carros em <2 min de carga (34-38 GB RAM na RTX 3080 Ti/3090). Ainda zero build jogável para Apple Silicon."
+  },
+  "136d944b9b42": {
+    "en": "M4 Pro PPSA38500 relinker dry-run (#27523) · M3 Pro PS5 titles",
+    "es": "Prueba en seco relinker PPSA38500 en M4 Pro (#27523) · Títulos PS5 en M3 Pro",
+    "fr": "Test à blanc relinker PPSA38500 sur M4 Pro (#27523) · Titres PS5 sur M3 Pro",
+    "de": "M4 Pro PPSA38500 Relinker-Trockenlauf (#27523) · M3 Pro PS5-Titel",
+    "pt": "Teste a seco relinker PPSA38500 no M4 Pro (#27523) · Títulos PS5 no M3 Pro"
+  },
+  "90336c118a6f": {
+    "en": "Apple Silicon macOS fork of boykopovar/AnyPS5 (v0.2.42, merged 1,406 upstream commits in #202) that relinks PS5 ELFs into native Mach-O .app bundles with compute-emulated mesh shaders on MoltenVK and develops a Rosetta-free native-arm64 AOT branch. On upstream Discussion #27523 (29 Nov), tester zachshallbetter completed the first PPSA38500 executable and bundled-module relinker dry-run on an M4 Pro (macOS 27.2.1, MoltenVK 1.4.2) after patching a 256-bit Rosetta store. No macOS PPSA38500 boot verified yet (companion macOS/iPad efforts: AnyPS5-OSX, RINNECODER/AnyPS5, madeira-anyps5).",
+    "es": "Fork de boykopovar/AnyPS5 para macOS Apple Silicon (v0.2.42, fusionó 1.406 commits de upstream en #202) que reenlaza ELFs de PS5 en paquetes Mach-O .app nativos con mesh shaders emulados por cómputo sobre MoltenVK y desarrolla una rama AOT native-arm64 sin Rosetta. En la discusión #27523 de upstream (29 nov), el tester zachshallbetter completó la primera prueba en seco del relinker para el ejecutable PPSA38500 y módulos incluidos en un M4 Pro (macOS 27.2.1, MoltenVK 1.4.2) tras parchear un almacenamiento Rosetta de 256 bits. Aún no hay arranque PPSA38500 verificado en macOS (esfuerzos paralelos macOS/iPad: AnyPS5-OSX, RINNECODER/AnyPS5, madeira-anyps5).",
+    "fr": "Fork macOS Apple Silicon de boykopovar/AnyPS5 (v0.2.42, 1 406 commits amont fusionnés dans #202) qui relie des ELF PS5 en bundles Mach-O .app natifs avec mesh shaders émulés par compute sur MoltenVK et développe une branche AOT native-arm64 sans Rosetta. Sur la discussion amont #27523 (29 nov), le testeur zachshallbetter a effectué le premier essai à blanc du relinker sur l'exécutable PPSA38500 et ses modules sur un M4 Pro (macOS 27.2.1, MoltenVK 1.4.2) après avoir patché un stockage Rosetta 256 bits. Aucun démarrage PPSA38500 vérifié sur macOS pour l'instant (efforts parallèles macOS/iPad : AnyPS5-OSX, RINNECODER/AnyPS5, madeira-anyps5).",
+    "de": "Apple-Silicon-macOS-Fork von boykopovar/AnyPS5 (v0.2.42, 1.406 Upstream-Commits in #202 gemerged), der PS5-ELFs in native Mach-O-.app-Bundles mit per Compute emulierten Mesh-Shadern auf MoltenVK neu linkt und einen Rosetta-freien native-arm64-AOT-Branch entwickelt. In Upstream-Diskussion #27523 (29. Nov) schloss Tester zachshallbetter den ersten Relinker-Trockenlauf für die PPSA38500-Executable und gebündelte Module auf einem M4 Pro (macOS 27.2.1, MoltenVK 1.4.2) ab, nachdem ein 256-Bit-Rosetta-Store gepatcht wurde. Noch kein PPSA38500-Boot auf macOS verifiziert (begleitende macOS/iPad-Projekte: AnyPS5-OSX, RINNECODER/AnyPS5, madeira-anyps5).",
+    "pt": "Fork para macOS Apple Silicon do boykopovar/AnyPS5 (v0.2.42, integrou 1.406 commits upstream no #202) que relinka ELFs de PS5 em pacotes Mach-O .app nativos com mesh shaders emulados via compute no MoltenVK e desenvolve um branch AOT native-arm64 sem Rosetta. Na discussão #27523 do upstream (29 nov), o testador zachshallbetter concluiu o primeiro teste a seco do relinker no executável PPSA38500 e módulos empacotados em um M4 Pro (macOS 27.2.1, MoltenVK 1.4.2) após corrigir um store Rosetta de 256 bits. Nenhum boot PPSA38500 verificado no macOS ainda (esforços paralelos macOS/iPad: AnyPS5-OSX, RINNECODER/AnyPS5, madeira-anyps5)."
+  },
+  "426a1093fbf1": {
+    "en": "PS5 Mac Relinker Watch",
+    "es": "Vigilancia Relinker PS5 Mac",
+    "fr": "Veille Relinker PS5 Mac",
+    "de": "PS5-Mac-Relinker-Watch",
+    "pt": "Monitor Relinker PS5 Mac"
+  },
+  "e4d95d8cafdb": {
+    "en": "C++ · ELF-to-Mach-O Relinker + Rosetta 2 / exp. native-arm64 + MoltenVK",
+    "es": "C++ · Relinker ELF-a-Mach-O + Rosetta 2 / exp. native-arm64 + MoltenVK",
+    "fr": "C++ · Relinker ELF-vers-Mach-O + Rosetta 2 / exp. native-arm64 + MoltenVK",
+    "de": "C++ · ELF-zu-Mach-O-Relinker + Rosetta 2 / exp. native-arm64 + MoltenVK",
+    "pt": "C++ · Relinker ELF-para-Mach-O + Rosetta 2 / exp. native-arm64 + MoltenVK"
+  },
+  "f775baa23ba4": {
+    "en": "Four newly discovered Apple Silicon projects enter the board (bringing the total to 29 Mac projects and 42 M1-M6 benchmarks): (1) fabriziodee/3r1-Native-Metal joins Fast Track with the Hybrid · Wine + Direct Metal badge at 42.5% (Self-reported: ARM64 native Metal UMA service + IOSurface zero-copy bridge running 3.3-4.1 native FPS in-world on M1 Max 32 GB while D3DMetal shadow work remains active, 5d3576a); (2) AeroUp/victory-mac enters Fast Track at 30.0% (Self-reported: WineHQ 11.0 + MoltenVK 1.4.2 translating 26,503/26,503 RDNA2 shaders to SPIR-V on M3 Pro 18 GB, reaching interactive first-run controller UI and 4K YUV intro decode without D3DMetal, 69ae030); (3) florida_boot (@JasonBotterill) enters Native Metal at 20.0% (Private / Unlisted: native ARM64 + Metal decompilation on a base M5 24 GB reaching loading-screen artwork and studio logo); and (4) cloverfield11/MetVL joins Native Metal at 12.0% (Wine-free Rosetta 2 Mach-O + CAMetalLayer host running 20+ title threads on a 16 GB M5 MacBook Air with monitorx/mwaitx hotpatches, picture still black). Among existing projects, 3r1 Graphics macOS (45.0%) is upgraded to Verified after yomariano reproduced world entry on an M5 Pro 64 GB (0.6-7.9 FPS, fixing a D3DMetal 3.0 fence hang in #30) and Pumpinator validated setup on an Apple M6 32 GB (#22/#29); BareMetalVI (56.9%, now on main) added a verified M2 Ultra 64 GB 300 s A/B run (#613); VIctory-macOS (62.4%) opened PR #919 (VICTORY_HOST=metal own D3D12 on winemetal, ~138 ms / ~7.2 FPS on M5 Max and 332 ms / ~3.0 FPS on M5 Pro 24 GB #221) plus #910 (MetalHost); Deya012 (54.8%) made native ARM64 its primary path (4496975); and AnyTogether/AnyPS5-ARM joins PS5 Dump Watch at 10.0% (documenting zachshallbetter's M4 Pro PPSA38500 relinker dry-run #27523).",
+    "es": "Cuatro proyectos recién descubiertos para Apple Silicon entran al tablero (elevando el total a 29 proyectos Mac y 42 benchmarks M1-M6): (1) fabriziodee/3r1-Native-Metal se une a Fast Track con la insignia Híbrido · Wine + Metal directo en 42,5 % (Autodeclarado: servicio nativo ARM64 Metal UMA + puente zero-copy IOSurface corriendo a 3,3-4,1 FPS nativos en el mundo en M1 Max 32 GB mientras sigue activo trabajo sombra D3DMetal, 5d3576a); (2) AeroUp/victory-mac entra en Fast Track en 30,0 % (Autodeclarado: WineHQ 11.0 + MoltenVK 1.4.2 traduciendo 26.503/26.503 shaders RDNA2 a SPIR-V en M3 Pro 18 GB, alcanzando interfaz interactiva de mando de primer arranque y decodificación de intro 4K YUV sin D3DMetal, 69ae030); (3) florida_boot (@JasonBotterill) entra en Native Metal en 20,0 % (Privado / No listado: descompilación nativa ARM64 + Metal en un M5 base de 24 GB alcanzando ilustraciones de pantalla de carga y logo del estudio); y (4) cloverfield11/MetVL se une a Native Metal en 12,0 % (host Mach-O + CAMetalLayer bajo Rosetta 2 sin Wine corriendo 20+ hilos del título en un MacBook Air M5 de 16 GB con parches en caliente monitorx/mwaitx, imagen aún en negro). Entre los proyectos existentes, 3r1 Graphics macOS (45,0 %) asciende a Verificado tras reproducir yomariano la entrada al mundo en un M5 Pro 64 GB (0,6-7,9 FPS, corrigiendo un cuelgue de valla D3DMetal 3.0 en #30) y validar Pumpinator la instalación en un Apple M6 32 GB (#22/#29); BareMetalVI (56,9 %, ahora en main) añadió una prueba A/B verificada de 300 s en M2 Ultra 64 GB (#613); VIctory-macOS (62,4 %) abrió el PR #919 (VICTORY_HOST=metal D3D12 propio sobre winemetal, ~138 ms / ~7,2 FPS en M5 Max y 332 ms / ~3,0 FPS en M5 Pro 24 GB #221) más #910 (MetalHost); Deya012 (54,8 %) convirtió ARM64 nativo en su ruta principal (4496975); y AnyTogether/AnyPS5-ARM se une a Vigilancia PS5 en 10,0 % (documentando la prueba en seco del relinker PPSA38500 en M4 Pro de zachshallbetter #27523).",
+    "fr": "Quatre projets Apple Silicon nouvellement découverts rejoignent le tableau (portant le total à 29 projets Mac et 42 benchmarks M1-M6) : (1) fabriziodee/3r1-Native-Metal rejoint Fast Track avec le badge Hybride · Wine + Metal direct à 42,5 % (Auto-déclaré : service natif ARM64 Metal UMA + pont zero-copy IOSurface tournant à 3,3-4,1 FPS natifs dans le monde sur M1 Max 32 Go alors que le travail miroir D3DMetal reste actif, 5d3576a) ; (2) AeroUp/victory-mac entre dans Fast Track à 30,0 % (Auto-déclaré : WineHQ 11.0 + MoltenVK 1.4.2 traduisant 26 503/26 503 shaders RDNA2 en SPIR-V sur M3 Pro 18 Go, atteignant l'interface manette interactive de premier lancement et le décodage de l'intro 4K YUV sans D3DMetal, 69ae030) ; (3) florida_boot (@JasonBotterill) entre dans Native Metal à 20,0 % (Privé / Non listé : décompilation native ARM64 + Metal sur un M5 de base 24 Go atteignant les visuels de chargement et le logo du studio) ; et (4) cloverfield11/MetVL rejoint Native Metal à 12,0 % (hôte Mach-O + CAMetalLayer sous Rosetta 2 sans Wine exécutant 20+ threads du titre sur un MacBook Air M5 16 Go avec correctifs à chaud monitorx/mwaitx, image encore noire). Parmi les projets existants, 3r1 Graphics macOS (45,0 %) passe à Vérifié après que yomariano a reproduit l'entrée dans le monde sur un M5 Pro 64 Go (0,6-7,9 FPS, corrigeant un blocage de barrière D3DMetal 3.0 dans #30) et que Pumpinator a validé l'installation sur un Apple M6 32 Go (#22/#29) ; BareMetalVI (56,9 %, désormais sur main) a ajouté un essai A/B vérifié de 300 s sur M2 Ultra 64 Go (#613) ; VIctory-macOS (62,4 %) a ouvert la PR #919 (VICTORY_HOST=metal propre D3D12 sur winemetal, ~138 ms / ~7,2 FPS sur M5 Max et 332 ms / ~3,0 FPS sur M5 Pro 24 Go #221) plus #910 (MetalHost) ; Deya012 (54,8 %) a fait de l'ARM64 natif sa voie principale (4496975) ; et AnyTogether/AnyPS5-ARM rejoint la Veille Dump PS5 à 10,0 % (documentant l'essai à blanc du relinker PPSA38500 sur M4 Pro par zachshallbetter #27523).",
+    "de": "Vier neu entdeckte Apple-Silicon-Projekte treten dem Board bei (insgesamt nun 29 Mac-Projekte und 42 M1-M6-Benchmarks): (1) fabriziodee/3r1-Native-Metal steigt mit dem Badge Hybrid · Wine + Direct Metal bei 42,5 % in den Fast Track ein (Selbstgemeldet: nativer ARM64-Metal-UMA-Dienst + Zero-Copy-IOSurface-Brücke mit 3,3-4,1 nativen FPS in der Welt auf M1 Max 32 GB, während D3DMetal-Shadow-Arbeit aktiv bleibt, 5d3576a); (2) AeroUp/victory-mac steigt bei 30,0 % in den Fast Track ein (Selbstgemeldet: WineHQ 11.0 + MoltenVK 1.4.2 übersetzen 26.503/26.503 RDNA2-Shader nach SPIR-V auf M3 Pro 18 GB und erreichen interaktive Erststart-Controller-UI sowie 4K-YUV-Intro-Dekodierung ohne D3DMetal, 69ae030); (3) florida_boot (@JasonBotterill) steigt bei 20,0 % in Native Metal ein (Privat / Nicht gelistet: native ARM64- + Metal-Dekompilation auf einem Basis-M5 24 GB bis zu Ladebildschirm-Grafiken und Studiologo); und (4) cloverfield11/MetVL steigt bei 12,0 % in Native Metal ein (Wine-freier Rosetta-2-Mach-O- + CAMetalLayer-Host mit 20+ Titel-Threads auf einem 16-GB-M5-MacBook-Air samt monitorx/mwaitx-Hotpatches, Bild noch schwarz). Bei bestehenden Projekten wird 3r1 Graphics macOS (45,0 %) auf Verifiziert hochgestuft, nachdem yomariano den Welteintritt auf einem M5 Pro 64 GB reproduzierte (0,6-7,9 FPS, D3DMetal-3.0-Fence-Hänger in #30 behoben) und Pumpinator das Setup auf einem Apple M6 32 GB validierte (#22/#29); BareMetalVI (56,9 %, jetzt auf main) ergänzte einen verifizierten 300-s-A/B-Lauf auf M2 Ultra 64 GB (#613); VIctory-macOS (62,4 %) öffnete PR #919 (VICTORY_HOST=metal eigenes D3D12 auf winemetal, ~138 ms / ~7,2 FPS auf M5 Max und 332 ms / ~3,0 FPS auf M5 Pro 24 GB #221) plus #910 (MetalHost); Deya012 (54,8 %) machte natives ARM64 zum Hauptpfad (4496975); und AnyTogether/AnyPS5-ARM tritt der PS5-Dump-Watch bei 10,0 % bei (dokumentiert zachshallbetters M4-Pro-PPSA38500-Relinker-Trockenlauf #27523).",
+    "pt": "Quatro projetos recém-descobertos para Apple Silicon entram no painel (elevando o total para 29 projetos Mac e 42 benchmarks M1-M6): (1) fabriziodee/3r1-Native-Metal entra no Fast Track com o selo Híbrido · Wine + Metal Direto em 42,5 % (Autorrelatado: serviço nativo ARM64 Metal UMA + ponte zero-copy IOSurface rodando a 3,3-4,1 FPS nativos no mundo no M1 Max 32 GB enquanto trabalho sombra D3DMetal segue ativo, 5d3576a); (2) AeroUp/victory-mac entra no Fast Track em 30,0 % (Autorrelatado: WineHQ 11.0 + MoltenVK 1.4.2 traduzindo 26.503/26.503 shaders RDNA2 para SPIR-V no M3 Pro 18 GB, alcançando interface interativa de controle na primeira execução e decodificação da intro 4K YUV sem D3DMetal, 69ae030); (3) florida_boot (@JasonBotterill) entra no Native Metal em 20,0 % (Privado / Não listado: descompilação nativa ARM64 + Metal em um M5 base de 24 GB alcançando artes da tela de carregamento e logo do estúdio); e (4) cloverfield11/MetVL entra no Native Metal em 12,0 % (host Mach-O + CAMetalLayer sob Rosetta 2 sem Wine rodando 20+ threads do título em um MacBook Air M5 de 16 GB com hotpatches monitorx/mwaitx, imagem ainda preta). Entre os projetos existentes, 3r1 Graphics macOS (45,0 %) sobe para Verificado após yomariano reproduzir a entrada no mundo em um M5 Pro 64 GB (0,6-7,9 FPS, corrigindo travamento de cerca D3DMetal 3.0 no #30) e Pumpinator validar a configuração em um Apple M6 32 GB (#22/#29); BareMetalVI (56,9 %, agora no main) adicionou execução A/B verificada de 300 s no M2 Ultra 64 GB (#613); VIctory-macOS (62,4 %) abriu o PR #919 (VICTORY_HOST=metal próprio D3D12 sobre winemetal, ~138 ms / ~7,2 FPS no M5 Max e 332 ms / ~3,0 FPS no M5 Pro 24 GB #221) mais #910 (MetalHost); Deya012 (54,8 %) tornou ARM64 nativo seu caminho principal (4496975); e AnyTogether/AnyPS5-ARM entra no Monitoramento PS5 em 10,0 % (documentando o teste a seco do relinker PPSA38500 no M4 Pro por zachshallbetter #27523)."
+  },
+  "bf43dd5faac9": {
+    "en": "Hybrid ARM64 Metal UMA service + IOSurface zero-copy bridge (V36.6.1-V39, 4/4 native writebacks; D3DMetal shadow work still active)",
+    "es": "Servicio híbrido ARM64 Metal UMA + puente zero-copy IOSurface (V36.6.1-V39, 4/4 writebacks nativos; trabajo sombra D3DMetal aún activo)",
+    "fr": "Service hybride ARM64 Metal UMA + pont zero-copy IOSurface (V36.6.1-V39, 4/4 writebacks natifs ; travail miroir D3DMetal encore actif)",
+    "de": "Hybrider ARM64-Metal-UMA-Dienst + Zero-Copy-IOSurface-Brücke (V36.6.1-V39, 4/4 native Writebacks; D3DMetal-Shadow-Arbeit noch aktiv)",
+    "pt": "Serviço híbrido ARM64 Metal UMA + ponte zero-copy IOSurface (V36.6.1-V39, 4/4 writebacks nativos; trabalho sombra D3DMetal ainda ativo)"
+  },
+  "758fcba91dd1": {
+    "en": "3.3–4.1 FPS",
+    "es": "3,3–4,1 FPS",
+    "fr": "3,3–4,1 FPS",
+    "de": "3,3–4,1 FPS",
+    "pt": "3,3–4,1 FPS"
+  },
+  "87a869e29a1b": {
+    "en": "Native Metal on macOS 26.7.1 (0bc2b987 on main, pool-table lookup PR #613): 300 s interleaved world runs (last 400 frames timed, BAREMETAL_AMBIENT=0)",
+    "es": "Metal nativo en macOS 26.7.1 (0bc2b987 en main, PR #613 de búsqueda en pool-table): sesiones intercaladas en el mundo de 300 s (últimos 400 fotogramas cronometrados, BAREMETAL_AMBIENT=0)",
+    "fr": "Metal natif sur macOS 26.7.1 (0bc2b987 sur main, PR #613 recherche pool-table) : sessions monde entrelacées de 300 s (400 dernières images chronométrées, BAREMETAL_AMBIENT=0)",
+    "de": "Natives Metal auf macOS 26.7.1 (0bc2b987 auf main, Pool-Table-Lookup PR #613): 300-s-interleaved-Weltläufe (letzte 400 Frames gemessen, BAREMETAL_AMBIENT=0)",
+    "pt": "Metal nativo no macOS 26.7.1 (0bc2b987 no main, PR #613 de busca em pool-table): execuções intercaladas no mundo de 300 s (últimos 400 frames cronometrados, BAREMETAL_AMBIENT=0)"
+  },
+  "41bb5469ef72": {
+    "en": "300s A/B world",
+    "es": "Mundo A/B 300s",
+    "fr": "Monde A/B 300s",
+    "de": "300s A/B-Welt",
+    "pt": "Mundo A/B 300s"
+  },
+  "3df9f8bba3b6": {
+    "en": "12C/18C M3 Pro on macOS 27.2.1 (WineHQ 11.0 + MoltenVK 1.4.2, 69ae030): 26,503/26,503 SPIR-V shaders valid, live controller UI & 4K YUV intro; 3D world gated by VK_EXT_mesh_shader",
+    "es": "M3 Pro 12C/18C en macOS 27.2.1 (WineHQ 11.0 + MoltenVK 1.4.2, 69ae030): 26.503/26.503 shaders SPIR-V válidos, interfaz de mando en vivo e intro 4K YUV; mundo 3D bloqueado por VK_EXT_mesh_shader",
+    "fr": "M3 Pro 12C/18C sur macOS 27.2.1 (WineHQ 11.0 + MoltenVK 1.4.2, 69ae030) : 26 503/26 503 shaders SPIR-V valides, interface manette en direct & intro 4K YUV ; monde 3D bloqué par VK_EXT_mesh_shader",
+    "de": "12C/18C M3 Pro auf macOS 27.2.1 (WineHQ 11.0 + MoltenVK 1.4.2, 69ae030): 26.503/26.503 SPIR-V-Shader gültig, Live-Controller-UI & 4K-YUV-Intro; 3D-Welt durch VK_EXT_mesh_shader blockiert",
+    "pt": "M3 Pro 12C/18C no macOS 27.2.1 (WineHQ 11.0 + MoltenVK 1.4.2, 69ae030): 26.503/26.503 shaders SPIR-V válidos, interface de controle ao vivo e intro 4K YUV; mundo 3D bloqueado por VK_EXT_mesh_shader"
+  },
+  "02ad1e8d347c": {
+    "en": "First-run UI + 4K intro",
+    "es": "UI inicial + intro 4K",
+    "fr": "UI initiale + intro 4K",
+    "de": "Erststart-UI + 4K-Intro",
+    "pt": "UI inicial + intro 4K"
+  },
+  "ab8b920f67f2": {
+    "en": "Private native ARM64 + Metal decompilation on base M5 24 GB: runs 1,114 CRT initializers & WinMain into native window with loading art & studio logo",
+    "es": "Descompilación privada nativa ARM64 + Metal en M5 base 24 GB: ejecuta 1.114 inicializadores CRT y WinMain en ventana nativa con arte de carga y logo del estudio",
+    "fr": "Décompilation privée native ARM64 + Metal sur M5 de base 24 Go : exécute 1 114 initialiseurs CRT & WinMain dans une fenêtre native avec visuels de chargement & logo du studio",
+    "de": "Private native ARM64- + Metal-Dekompilation auf Basis-M5 24 GB: führt 1.114 CRT-Initialisierer & WinMain in nativem Fenster mit Lade-Art & Studiologo aus",
+    "pt": "Descompilação privada nativa ARM64 + Metal no M5 base 24 GB: executa 1.114 inicializadores CRT & WinMain em janela nativa com arte de carga & logo do estúdio"
+  },
+  "3c96b269c47a": {
+    "en": "Loading art & logo",
+    "es": "Arte de carga y logo",
+    "fr": "Visuels & logo",
+    "de": "Lade-Art & Logo",
+    "pt": "Arte de carga e logo"
+  },
+  "c6b9d5a581a2": {
+    "en": "Custom D3D12-on-Metal backend (winemetal + MSC, metal-route-2026-11-30 @ 8b1f459d, No D3DMetal): 332 ms median over 30 s prologue cell world frames vs 275 ms on D3DMetal (#221/#919)",
+    "es": "Backend D3D12-sobre-Metal propio (winemetal + MSC, metal-route-2026-11-30 @ 8b1f459d, sin D3DMetal): mediana de 332 ms en fotogramas del mundo de celda del prólogo durante 30 s frente a 275 ms en D3DMetal (#221/#919)",
+    "fr": "Backend D3D12-sur-Metal personnalisé (winemetal + MSC, metal-route-2026-11-30 @ 8b1f459d, sans D3DMetal) : médiane de 332 ms sur 30 s d'images monde de la cellule du prologue contre 275 ms sur D3DMetal (#221/#919)",
+    "de": "Eigenes D3D12-on-Metal-Backend (winemetal + MSC, metal-route-2026-11-30 @ 8b1f459d, ohne D3DMetal): 332 ms Median über 30 s Prolog-Zellen-Weltframes vs. 275 ms auf D3DMetal (#221/#919)",
+    "pt": "Backend D3D12-sobre-Metal próprio (winemetal + MSC, metal-route-2026-11-30 @ 8b1f459d, sem D3DMetal): mediana de 332 ms em 30 s de frames do mundo da cela do prólogo vs 275 ms no D3DMetal (#221/#919)"
+  },
+  "5dfa59f4d138": {
+    "en": "~3.0 FPS (332 ms)",
+    "es": "~3,0 FPS (332 ms)",
+    "fr": "~3,0 FPS (332 ms)",
+    "de": "~3,0 FPS (332 ms)",
+    "pt": "~3,0 FPS (332 ms)"
+  },
+  "d0333dd49a98": {
+    "en": "Independent 2nd-Mac repro on macOS 26.4 (CrossOver 26.3 + D3DMetal 3.0, 78a89e7): 0.6 FPS cold median (9 samples) & 7.9 FPS warm sample with FastWine+MSync; D3DMetal 3.0 fence hang fixed in #30",
+    "es": "Reproducción independiente en 2.º Mac en macOS 26.4 (CrossOver 26.3 + D3DMetal 3.0, 78a89e7): mediana fría de 0,6 FPS (9 muestras) y 7,9 FPS en muestra caliente con FastWine+MSync; cuelgue de valla D3DMetal 3.0 corregido en #30",
+    "fr": "Reproduction indépendante sur un 2e Mac sous macOS 26.4 (CrossOver 26.3 + D3DMetal 3.0, 78a89e7) : médiane à froid de 0,6 FPS (9 échantillons) et 7,9 FPS à chaud avec FastWine+MSync ; blocage de barrière D3DMetal 3.0 corrigé dans #30",
+    "de": "Unabhängige Zweit-Mac-Reproduktion auf macOS 26.4 (CrossOver 26.3 + D3DMetal 3.0, 78a89e7): 0,6 FPS kalter Median (9 Samples) & 7,9 FPS warmes Sample mit FastWine+MSync; D3DMetal-3.0-Fence-Hänger in #30 behoben",
+    "pt": "Reprodução independente em 2º Mac no macOS 26.4 (CrossOver 26.3 + D3DMetal 3.0, 78a89e7): mediana fria de 0,6 FPS (9 amostras) e 7,9 FPS em amostra quente com FastWine+MSync; travamento de cerca D3DMetal 3.0 corrigido no #30"
+  },
+  "9b3a196a2c21": {
+    "en": "0.6–7.9 FPS (world entry)",
+    "es": "0,6–7,9 FPS (entrada al mundo)",
+    "fr": "0,6–7,9 FPS (entrée monde)",
+    "de": "0,6–7,9 FPS (Welteintritt)",
+    "pt": "0,6–7,9 FPS (entrada no mundo)"
   }
 }

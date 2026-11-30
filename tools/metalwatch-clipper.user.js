@@ -1,12 +1,14 @@
 // ==UserScript==
 // @name         MetalWatch-VI Clipper (X + Reddit)
 // @namespace    https://metalwatch-vi.github.io/
-// @version      1.6.0
-// @description  Captura suave y deduplicada de X y Reddit para MetalWatch-VI: Quote Tweets, expansión fiable de "Leer más", filtro técnico en FitGirl /top/?t=day y blindaje anti-DMCA.
+// @version      1.7.0
+// @description  Captura suave y deduplicada de X (/status/ threads + /search) y Reddit (/search + minería recursiva de dev-comments) para MetalWatch-VI con blindaje anti-DMCA.
 // @match        https://x.com/*
 // @match        https://twitter.com/*
 // @match        https://www.reddit.com/r/*
 // @match        https://old.reddit.com/r/*
+// @match        https://www.reddit.com/search*
+// @match        https://old.reddit.com/search*
 // @grant        GM_getValue
 // @grant        GM_setValue
 // @grant        GM_setClipboard
@@ -48,15 +50,32 @@
   'use strict';
 
   // --- CONFIGURACIÓN PRINCIPAL ---
-  const RADAR_URLS = [
+  const CORE_RADAR_URLS = [
     'https://x.com/malexc_ai',
     'https://x.com/4lwayz_',
+    'https://x.com/JasonBotterill',
+    'https://x.com/sudomota',
     'https://www.reddit.com/r/macgaming/new/',
     'https://www.reddit.com/r/FitGirlRepack/top/?t=day',
   ];
 
+  const DEEP_HUNT_URLS = [
+    `https://x.com/search?q=${encodeURIComponent('"Native Metal" OR "ARM64" OR "florida_boot" OR "d3d12_metal" OR "libmetalirconverter"')}&f=live`,
+    `https://x.com/search?q=${encodeURIComponent('to:4lwayz_ OR to:malexc_ai OR to:JasonBotterill OR to:sudomota filter:replies')}&f=live`,
+    'https://www.reddit.com/r/FitGirlRepack/search/?q=mac+OR+macos+OR+metal+OR+ppsa38500&restrict_sr=1&sort=new',
+    'https://www.reddit.com/r/GTA6unmoderated/new/',
+    `https://www.reddit.com/search/?q=${encodeURIComponent('"native metal" OR "static recomp" OR "PPSA38500" OR "d3dmetal"')}&type=comments&sort=new`,
+  ];
+
   // Cuentas X ya curadas para la escena VI/Mac/PS5: capturamos sus posts sin exigir keywords rígidas.
-  const CURATED_X_SOURCES = new Set(['x:@malexc_ai', 'x:@4lwayz_']);
+  const CURATED_X_SOURCES = new Set([
+    'x:@malexc_ai',
+    'x:@4lwayz_',
+    'x:@jasonbotterill',
+    'x:@sudomota',
+    'x:@whosbasch',
+    'x:@fruvss',
+  ]);
 
   // Límites suaves de scroll y enriquecimiento para simular lectura humana.
   const MAX_SCROLLS_X = 40;
@@ -75,23 +94,29 @@
   // --- FILTROS TEMÁTICOS POR TIPO DE FUENTE + ANTI-MEME ---
   // Nivel 1: proyectos, forks/devs conocidos y términos inequívocos de escena VI/Mac/PS5.
   const RE_PRIMARY =
-    /\b(gta\s*(6|vi|six)|gtavi|grand\s+theft\s+auto\s*(6|vi)|leonida|port\s*gellhorn|vi?ctory|native-victory|scarlettmac|scarlett\s*x|macbox|xcl-?mac|xcl\b|xenora|xsxemu|kytyps5|kyty\b|anyps5|metaspero|portwatch|metalwatch|belobug|avatarmanz|dexnom|cgbj|halfwave\d*|solarthis|64bitmango|arnaldocarpi|mar[eé]\b|baremetal|metalvi|aoody743|3r1|deya012|shitisix|jussisma|anastasiskon|froziiik|ottco|cherrypicker|aeroup|betterxen|vilauncher|viportlive|vicehex|veyra|whiplash|hotscarlett|hotdaduska|kelvaroq|lobomfz|vilocity|klbf|notnozy|darkworldhm|doomsday|suri\b|sixm\b|axellito|stas\b|oplite|firme|shadowdog|rorodev|megafork|xyon|n37-fresh|ppsa38500|gtahub|6stars|percy6stars|sixng|wave64|rdna\s*2|gfx10|foxhound|marvisak|pragyaangaur|lakshansivakumar|paveledits|trustno1-coder|ahmet-dedeler|libmetalirconverter|winemetal|victorymetal|mach_vm_remap|d3dmetal\s*[34]?)\b/i;
+    /\b(gta\s*(6|vi|six)|gtavi|grand\s+theft\s+auto\s*(6|vi)|leonida|port\s*gellhorn|vi?ctory|native-victory|scarlettmac|scarlett\s*x|macbox|xcl-?mac|xcl\b|xenora|xsxemu|kytyps5|kyty\b|anyps5|metaspero|portwatch|metalwatch|belobug|avatarmanz|dexnom|cgbj|halfwave\d*|solarthis|64bitmango|arnaldocarpi|mar[eé]\b|baremetal|metalvi|aoody743|3r1|deya012|shitisix|jussisma|anastasiskon|froziiik|ottco|cherrypicker|aeroup|betterxen|vilauncher|viportlive|vicehex|veyra|whiplash|hotscarlett|hotdaduska|kelvaroq|lobomfz|vilocity|klbf|notnozy|darkworldhm|doomsday|suri\b|sixm\b|axellito|stas\b|oplite|firme|shadowdog|rorodev|megafork|xyon|n37-fresh|ppsa38500|gtahub|6stars|percy6stars|sixng|wave64|rdna\s*2|gfx10|foxhound|marvisak|pragyaangaur|lakshansivakumar|paveledits|trustno1-coder|ahmet-dedeler|libmetalirconverter|winemetal|victorymetal|mach_vm_remap|d3dmetal\s*[34]?|metvl|florida_boot|gmac|zarexdevs|cloverfield11|madeira|anyps5-osx|rinnecoder|x64-arm64-aot|applepickervi|3r1-native-metal|klbf-lab|leonida-macos-status|sudomota|whosbasch|fruvss|jasonbotterill|ok_bite_67|rtfm_pls|zachshallbetter|salttoe6928|cametallayer|d3d12_metal)\b/i;
 
   // Extra específico para r/macgaming (captura hilos que evitan escribir "GTA 6" por moderación/DMCA).
   const RE_MACGAMING_EXTRA =
-    /\b(xbox\s*series|series\s*[sx]\s*(dump|build|emu|port|profile)|ps5\s*(dump|build|emu|port)|leaked\s*(console|xbox|ps5|build|game)|vice\s*city|race\s+and\s+chase|most\s+hyped\s+game|2026\s+open[- ]world|recompil(er|ation)|native\s+metal\s+port|direct\s+to\s+metal|shader\s+refusal|mesh\s+shader|winemetal|victorymetal|metal\s+shader\s+converter|mach_vm_remap|zero[- ]copy|dstorage|directstorage)\b/i;
+    /\b(xbox\s*series|series\s*[sx]\s*(dump|build|emu|port|profile)|ps5\s*(dump|build|emu|port)|leaked\s*(console|xbox|ps5|build|game)|vice\s*city|race\s+and\s+chase|most\s+hyped\s+game|2026\s+open[- ]world|recompil(er|ation)|native\s+metal\s+port|direct\s+to\s+metal|shader\s+refusal|mesh\s+shader|winemetal|victorymetal|metal\s+shader\s+converter|mach_vm_remap|zero[- ]copy|dstorage|directstorage|static\s+recomp|cametallayer|d3d12_metal|florida_boot)\b/i;
 
   // Para r/FitGirlRepack NO basta decir "GTA 6": exigimos señal técnica/port/Mac/PS5/DMCA real.
   const RE_FITGIRL_TECH =
-    /\b(vi?ctory|native-victory|scarlettmac|macbox|xcl-?mac|xcl\b|xenora|xsxemu|kytyps5|kyty\b|anyps5|portwatch|belobug|avatarmanz|dexnom|cgbj|halfwave\d*|solarthis|64bitmango|arnaldocarpi|notnozy|darkworldhm|doomsday|shadowdog|ppsa38500|gtahub|foxhound|marvisak|pragyaangaur|lakshansivakumar|paveledits|trustno1-coder|apple\s*silicon|macos|mac\s*mini|macbook|metal\b|metalfx|d3dmetal|moltenvk|rosetta|arm64|crossover|gptk|m[1-6]\s*(pro|max|ultra|air)?|ps5|xbox\s*series|dmca|takedown|github|mirror|fork|commit|pr\s*#\d+|fps|playable|shader|wave64|bvh|recompil|emulat|benchmark|lighting|vram|unified\s*ram|world\s*heap)\b/i;
+    /\b(vi?ctory|native-victory|scarlettmac|macbox|xcl-?mac|xcl\b|xenora|xsxemu|kytyps5|kyty\b|anyps5|portwatch|belobug|avatarmanz|dexnom|cgbj|halfwave\d*|solarthis|64bitmango|arnaldocarpi|notnozy|darkworldhm|doomsday|shadowdog|ppsa38500|gtahub|foxhound|marvisak|pragyaangaur|lakshansivakumar|paveledits|trustno1-coder|apple\s*silicon|macos|mac\s*mini|macbook|metal\b|metalfx|d3dmetal|moltenvk|rosetta|arm64|crossover|gptk|m[1-6]\s*(pro|max|ultra|air)?|ps5|xbox\s*series|dmca|takedown|github|mirror|fork|commit|pr\s*#\d+|fps|playable|shader|wave64|bvh|recompil|emulat|benchmark|lighting|vram|unified\s*ram|world\s*heap|metvl|gmac|madeira|florida_boot|cametallayer|d3d12_metal|libmetalirconverter)\b/i;
 
   // Nivel 2 genérico (para perfiles X no curados u otros subreddits).
   const RE_CTX_A = /\b(ps5\s*dump|xbox\s*series|recompil|compatibilit|emulat|dmca|takedown|rockstar|take-?two|private\s+build|wine|d3dmetal|moltenvk|shader\s*conv)\b/i;
   const RE_CTX_B = /\b(vi\b|vice\s*city|apple\s*silicon|macos|metal\b|m[1-6]\s*(pro|max|ultra|air)?|crossover|gptk|arm64|rosetta)\b/i;
 
+  // Respuestas de desarrolladores en hilos /status/ de X y comentarios de Reddit con señal técnica.
+  const MAC_DEV_REPLY_RE =
+    /\b(m[1-6]|fps|metal|arm64|rosetta|wine|d3dmetal|moltenvk|github\.com|gitlab\.com|private|repo|build|fork|shader|oom|florida_boot)\b/i;
+  const RE_COMMENT_DEV_SIGNAL =
+    /\b(static\s*recomp|native\s*metal|arm64|github\.com|gitlab\.com|d3dmetal|moltenvk|libmetalirconverter|m[1-6]\b|\d+\s*fps|working\s+on\s+a|private\s+(?:build|fork|port|repo)|florida_boot|ppsa38500)\b/i;
+
   // Filtro específico para cuentas X curadas (@malexc_ai publica noticias de IA y de ports VI).
   const RE_X_CURATED_KEEP =
-    /\b(gta|leonida|vi?ctory|portwatch|metalwatch|apple\s*silicon|macos|mac\b|metal\b|metalfx|d3dmetal|moltenvk|ps5|xbox|series\s*[sx]|fps|frame\s*gen|ray\s*trac|dxr|vram|unified|whiplash|foxhound|hotscarlett|op-?lite|vilauncher|sparkiv|vicehex|kyty|anyps5|dmca|takedown|rtx\s*\d{4}|rx\s*\d{4}|m[1-6]\b|shader|recompil|benchmark)\b/i;
+    /\b(gta|leonida|vi?ctory|portwatch|metalwatch|apple\s*silicon|macos|mac\b|metal\b|metalfx|d3dmetal|moltenvk|ps5|xbox|series\s*[sx]|fps|frame\s*gen|ray\s*trac|dxr|vram|unified|whiplash|foxhound|hotscarlett|op-?lite|vilauncher|sparkiv|vicehex|kyty|anyps5|dmca|takedown|rtx\s*\d{4}|rx\s*\d{4}|m[1-6]\b|shader|recompil|benchmark|metvl|gmac|madeira|florida_boot|cametallayer|d3d12_metal|arm64|rosetta)\b/i;
   const RE_X_OFFTOPIC =
     /\b(qwen\s*code|cogact|hugging\s*face|arena\s*detection|inkling\s*2|glm-\d|facebook\s+account|good\s+night|time\s+to\s+get\s+some\s+sleep|i\s+meant\s+today\s+when\s+i\s+wake)\b/i;
 
@@ -107,7 +132,7 @@
     /(magnet:|torrent|1337x|rutracker|fitgirl-repacks\.site|dodi-repacks|fuckingfast|gofile\.io|mega\.nz|mediafire|pixeldrain|buzzheavier|qiwi\.gg|1fichier|rapidgator|anonfiles|\.pkg\b|\.exe\b|\.iso\b)/i;
 
   // Dominios técnicos que sí queremos preservar si aparecen como enlace en Reddit/X.
-  const RE_TECH_URL = /^https?:\/\/(?:github\.com|gist\.github\.com|gitlab\.com|git\.gtahub\.st|portwatch-vi\.xyz|doesleonidaboot\.com|metalwatch-vi\.github\.io|x\.com|twitter\.com|www\.reddit\.com|old\.reddit\.com)\//i;
+  const RE_TECH_URL = /^https?:\/\/(?:github\.com|gist\.github\.com|gitlab\.com|codeberg\.org|git\.gtahub\.st|portwatch-vi\.xyz|doesleonidaboot\.com|metalwatch-vi\.github\.io|x\.com|twitter\.com|www\.reddit\.com|old\.reddit\.com)\//i;
 
   // --- UTILIDADES ---
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -168,23 +193,32 @@
   }
 
   function getRedditSortMode() {
-    if (/\/new\b/i.test(location.pathname)) return 'new';
-    if (/\/top\b/i.test(location.pathname)) return 'top';
-    if (/\/rising\b/i.test(location.pathname)) return 'rising';
+    if (/\/comments\//i.test(location.pathname)) return 'thread';
+    const qs = new URLSearchParams(location.search || '');
+    const sortParam = (qs.get('sort') || '').toLowerCase();
+    if (/\/new\b/i.test(location.pathname) || sortParam === 'new') return 'new';
+    if (/\/top\b/i.test(location.pathname) || sortParam === 'top') return 'top';
+    if (/\/rising\b/i.test(location.pathname) || sortParam === 'rising') return 'rising';
+    if (/\/search\b/i.test(location.pathname)) return 'search';
     return 'hot';
   }
 
-  // Identificador estable por cuenta/subreddit (ej. "x:@malexc_ai" o "reddit:r/macgaming").
+  // Identificador estable por cuenta/subreddit/búsqueda (ej. "x:@malexc_ai", "reddit:r/macgaming", "reddit:search").
   function getSourceKey() {
     const site = getSiteType();
     const parts = location.pathname.split('/').filter(Boolean);
     if (site === 'x') {
+      if (parts[0] === 'search') return 'x:search';
       const handle = parts[0] ? '@' + parts[0].toLowerCase() : '@home';
       return `x:${handle}`;
     }
     if (site === 'reddit') {
-      const sub = parts[0] === 'r' && parts[1] ? `r/${parts[1].toLowerCase()}` : 'r/unknown';
-      return `reddit:${sub}`;
+      if (parts[0] === 'r' && parts[1]) {
+        const sub = `r/${parts[1].toLowerCase()}`;
+        return parts[2] === 'search' ? `reddit:${sub}:search` : `reddit:${sub}`;
+      }
+      if (parts[0] === 'search') return 'reddit:search';
+      return 'reddit:r/unknown';
     }
     return 'unknown';
   }
@@ -313,9 +347,11 @@
   // --- CAPTURADOR PARA X / TWITTER ---
   async function captureX(cutoffMs, windowMode, srcState, strictFilter, setStatus, shouldStop) {
     const sourceKey = getSourceKey();
+    const isStatusThread = /\/status\/\d+/.test(location.pathname);
+    const isSearchPage = location.pathname.startsWith('/search');
     const isCuratedX = CURATED_X_SOURCES.has(sourceKey);
-    // Solo frenamos por seenIds cuando el usuario eligió "Última"; si pidió 6h/12h/24h reescaneamos entero.
-    const useSeenBreak = windowMode === 'since_last';
+    // En hilos /status/ no cortamos por seenIds ni por consecutiveOld para capturar respuestas frescas bajo tweets virales antiguos.
+    const useSeenBreak = !isStatusThread && windowMode === 'since_last';
     const seenIds = new Set((srcState && srcState.seenIds) || []);
     const collected = new Map();
     const processedIds = new Set();
@@ -325,7 +361,7 @@
 
     for (let step = 0; step < MAX_SCROLLS_X; step++) {
       if (shouldStop()) break;
-      setStatus(`X · paso ${step + 1}/${MAX_SCROLLS_X} · encontrados: ${collected.size}`);
+      setStatus(`X${isStatusThread ? ' (thread)' : isSearchPage ? ' (search)' : ''} · paso ${step + 1}/${MAX_SCROLLS_X} · encontrados: ${collected.size}`);
 
       const articles = Array.from(document.querySelectorAll('article[data-testid="tweet"]'));
       for (const art of articles) {
@@ -356,7 +392,7 @@
           reachedSeen = true;
           break;
         }
-        if (Number.isFinite(dtMs) && !isPinned && dtMs < cutoffMs) {
+        if (Number.isFinite(dtMs) && !isPinned && !isStatusThread && dtMs < cutoffMs) {
           if (isRepost) {
             // Un repost muestra la fecha del tweet original: nunca debe cortar el bucle principal.
             // Solo descartamos reposts de tweets muy antiguos (>48h antes del corte).
@@ -371,27 +407,30 @@
             continue;
           }
         }
-        if (!isPinned && !isRepost) consecutiveOld = 0;
+        if (!isPinned && !isRepost && !isStatusThread) consecutiveOld = 0;
 
         processedIds.add(tweetId);
         if (collected.has(tweetId)) continue;
 
-        // 4. Leer texto + Quote + Card, y expandir "Leer más" ANTES de filtrar en cuentas curadas
+        // 4. Leer texto + Quote + Card, y expandir "Leer más" ANTES de filtrar en cuentas curadas/hilos
         //    (evita descartar tweets cuya keyword técnica cae en la segunda mitad plegada).
         let text = extractTweetText(art);
         let truncatedNote = '';
-        if (isCuratedX || !strictFilter || passesTopicFilter(text, sourceKey)) {
+        if (isCuratedX || isStatusThread || !strictFilter || passesTopicFilter(text, sourceKey)) {
           truncatedNote = await tryExpandTweetInline(art, text.length);
           text = extractTweetText(art);
         }
 
-        // 5. Filtro temático: en cuentas X curadas (@malexc_ai, @4lwayz_) aceptamos cualquier post
-        //    con texto/quote/card útil; en otras páginas X aplicamos passesTopicFilter.
+        // 5. Filtro temático: en cuentas X curadas aceptamos posts con señal; en /status/ aceptamos respuestas
+        //    que pasen passesTopicFilter o MAC_DEV_REPLY_RE; en /search o perfiles aplicamos passesTopicFilter.
         if (strictFilter) {
-          if (isCuratedX) {
+          if (isCuratedX && !isStatusThread) {
             if (text.length < 12) continue;
             if (RE_X_OFFTOPIC.test(text) && !RE_X_CURATED_KEEP.test(text)) continue;
             if (!RE_X_CURATED_KEEP.test(text)) continue;
+          } else if (isStatusThread) {
+            if (text.length < 8) continue;
+            if (!passesTopicFilter(text, sourceKey) && !MAC_DEV_REPLY_RE.test(text)) continue;
           } else if (!passesTopicFilter(text, sourceKey)) {
             continue;
           }
@@ -468,29 +507,68 @@
     }
 
     // Caso 2: Old Reddit (old.reddit.com)
-    document.querySelectorAll('.thing.link').forEach((el) => {
-      const id = el.getAttribute('data-fullname') || '';
-      const permalink = el.getAttribute('data-permalink') || '';
-      const title = el.querySelector('a.title')?.textContent?.trim() || '';
-      const contentHref = el.querySelector('a.title')?.getAttribute('href') || '';
-      const flair = el.querySelector('.linkflairlabel')?.textContent?.trim() || '';
-      const dtIso = el.querySelector('time[datetime]')?.getAttribute('datetime') || '';
-      const author = el.getAttribute('data-author') || '';
-      const score = el.getAttribute('data-score') || '0';
-      const comments = el.getAttribute('data-comments-count') || '0';
-      const isPinned = el.classList.contains('stickied');
-      if (permalink && dtIso) {
-        out.push({ id, permalink, title, dtIso, author, score, comments, isPinned, bodyPreview: '', flair, contentHref });
+    const oldPosts = document.querySelectorAll('.thing.link');
+    if (oldPosts.length > 0) {
+      oldPosts.forEach((el) => {
+        const id = el.getAttribute('data-fullname') || '';
+        const permalink = el.getAttribute('data-permalink') || '';
+        const title = el.querySelector('a.title')?.textContent?.trim() || '';
+        const contentHref = el.querySelector('a.title')?.getAttribute('href') || '';
+        const flair = el.querySelector('.linkflairlabel')?.textContent?.trim() || '';
+        const dtIso = el.querySelector('time[datetime]')?.getAttribute('datetime') || '';
+        const author = el.getAttribute('data-author') || '';
+        const score = el.getAttribute('data-score') || '0';
+        const comments = el.getAttribute('data-comments-count') || '0';
+        const isPinned = el.classList.contains('stickied');
+        if (permalink && dtIso) {
+          out.push({ id, permalink, title, dtIso, author, score, comments, isPinned, bodyPreview: '', flair, contentHref });
+        }
+      });
+      return out;
+    }
+
+    // Caso 3: Reddit /search/ (posts o comentarios cuando no hay <shreddit-post> ni .thing.link)
+    const seenSearchLinks = new Set();
+    document.querySelectorAll('a[href*="/comments/"]').forEach((a) => {
+      try {
+        const rawHref = a.getAttribute('href') || '';
+        const m = rawHref.match(/(\/r\/[^/]+\/comments\/([a-z0-9]+)\/[^?#]*)/i);
+        if (!m) return;
+        const permalink = m[1];
+        const postId = m[2];
+        if (seenSearchLinks.has(postId)) return;
+        const container = a.closest('faceplate-tracker, [data-testid="search-post-with-content-preview"], [data-testid="search-comment-unit"], div[role="article"], .search-result') || a.parentElement;
+        const title = (a.innerText || a.textContent || '').trim();
+        if (!title || title.length < 4) return;
+        seenSearchLinks.add(postId);
+        const dtEl = container?.querySelector('time[datetime], faceplate-timeago');
+        const dtIso = dtEl?.getAttribute('datetime') || dtEl?.getAttribute('ts') || new Date().toISOString();
+        const bodyPreview = (container?.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 400);
+        out.push({
+          id: `t3_${postId}`,
+          permalink,
+          title,
+          dtIso,
+          author: '',
+          score: '0',
+          comments: '0',
+          isPinned: false,
+          bodyPreview,
+          flair: '',
+          contentHref: '',
+        });
+      } catch {
+        // Ignorar nodos malformados en resultados de búsqueda
       }
     });
     return out;
   }
 
-  // Usa la sesión del Firefox logueado para leer cuerpo + top 3 comentarios humanos (sin bots/GIFs).
-  async function enrichRedditPost(permalink) {
+  // Usa la sesión del Firefox logueado para leer cuerpo + top 2 comentarios + hasta 3 dev-signal comments (profundidad <= 4).
+  async function enrichRedditPost(permalink, limit = 40) {
     try {
       const cleanPath = permalink.replace(/\/+$/, '');
-      const url = `${location.origin}${cleanPath}.json?limit=15&sort=top`;
+      const url = `${location.origin}${cleanPath}.json?limit=${limit}&sort=top`;
       const resp = await fetch(url, { credentials: 'include' });
       if (!resp.ok) return null;
       const json = await resp.json();
@@ -499,6 +577,9 @@
       const extUrl = sanitizeTechLink(postData.url_overridden_by_dest || postData.url || '');
       const commentNodes = json?.[1]?.data?.children || [];
       const topComments = [];
+      const devComments = [];
+      const seenDev = new Set();
+
       for (const node of commentNodes) {
         if (node.kind !== 't1' || !node.data) continue;
         if (isNoiseComment(node.data.author, node.data.body)) continue;
@@ -507,7 +588,43 @@
         topComments.push(`u/${node.data.author} (${node.data.score}↑): ${cBody}`);
         if (topComments.length >= 2) break;
       }
-      return { selftext, extUrl, topComments };
+
+      function walkComments(nodes, depth) {
+        if (!Array.isArray(nodes) || depth > 4 || devComments.length >= 3) return;
+        for (const node of nodes) {
+          if (devComments.length >= 3) break;
+          if (!node || node.kind !== 't1' || !node.data) continue;
+          const d = node.data;
+          if (!isNoiseComment(d.author, d.body)) {
+            const rawBody = String(d.body || '');
+            if (RE_COMMENT_DEV_SIGNAL.test(rawBody)) {
+              const cBody = sanitizeText(rawBody, 240);
+              const cKey = `${d.id || cBody.slice(0, 40)}`;
+              if (cBody && !seenDev.has(cKey)) {
+                seenDev.add(cKey);
+                devComments.push(`u/${d.author} (${d.score}↑): ${cBody}`);
+              }
+            }
+          }
+          const replies = d.replies && typeof d.replies === 'object' ? d.replies?.data?.children : null;
+          if (replies) walkComments(replies, depth + 1);
+        }
+      }
+      walkComments(commentNodes, 0);
+
+      return {
+        selftext,
+        extUrl,
+        topComments,
+        devComments,
+        title: sanitizeText(postData.title || '', 200),
+        author: postData.author ? `u/${postData.author}` : '',
+        dtIso: postData.created_utc ? new Date(postData.created_utc * 1000).toISOString() : '',
+        score: postData.score ?? 0,
+        comments: postData.num_comments ?? 0,
+        flair: postData.link_flair_text || '',
+        id: postData.name || postData.id || cleanPath,
+      };
     } catch {
       return null;
     }
@@ -516,6 +633,30 @@
   async function captureReddit(cutoffMs, windowMode, srcState, strictFilter, setStatus, shouldStop) {
     const sourceKey = getSourceKey();
     const sortMode = getRedditSortMode();
+
+    // Si el usuario está dentro de un hilo /comments/<id>/..., minamos directamente el hilo y su árbol de comentarios.
+    if (/\/comments\/[a-z0-9]+/i.test(location.pathname)) {
+      setStatus('Reddit (thread) · minando post y dev-comments…');
+      const detail = await enrichRedditPost(location.pathname, 80);
+      if (!detail) return [];
+      const cleanPath = location.pathname.replace(/\/+$/, '');
+      return [{
+        id: `reddit:${detail.id}`,
+        rawId: detail.id,
+        source: sourceKey,
+        platform: 'Reddit',
+        author: detail.author,
+        datetime: detail.dtIso || new Date().toISOString(),
+        url: `https://www.reddit.com${cleanPath}`,
+        linkUrl: detail.extUrl || '',
+        title: detail.title,
+        text: detail.selftext,
+        meta: `${detail.score}↑ · ${detail.comments} com.${detail.flair ? ` · [${detail.flair}]` : ''}`,
+        extra: detail.topComments || [],
+        devComments: detail.devComments || [],
+      }];
+    }
+
     const isChronological = sortMode === 'new';
     const isFitGirl = sourceKey === 'reddit:r/fitgirlrepack';
     const maxScrolls = isChronological ? MAX_SCROLLS_REDDIT_NEW : MAX_SCROLLS_REDDIT_TOP;
@@ -617,7 +758,7 @@
     for (let i = 0; i < toEnrich.length; i++) {
       if (shouldStop()) break;
       setStatus(`Reddit · leyendo detalles ${i + 1}/${toEnrich.length}…`);
-      const detail = await enrichRedditPost(toEnrich[i].permalink);
+      const detail = await enrichRedditPost(toEnrich[i].permalink, 40);
       if (detail) {
         if (detail.selftext && detail.selftext.length > toEnrich[i].text.length) {
           toEnrich[i].text = detail.selftext;
@@ -626,6 +767,7 @@
           toEnrich[i].linkUrl = detail.extUrl;
         }
         toEnrich[i].extra = detail.topComments;
+        toEnrich[i].devComments = detail.devComments || [];
       }
       await sleep(1100);
     }
@@ -660,6 +802,9 @@
         if (it.text) lines.push(`  > ${it.text}`);
         if (it.extra && it.extra.length) {
           for (const c of it.extra) lines.push(`  - *Top comment:* ${c}`);
+        }
+        if (it.devComments && it.devComments.length) {
+          for (const dc of it.devComments) lines.push(`  - *Dev signal comment:* ${dc}`);
         }
       }
       lines.push('');
@@ -729,7 +874,7 @@
       </button>
       <div id="mw-clipper-panel">
         <div class="mw-head">
-          <div class="mw-brand">MetalWatch <span>VI</span> Clipper v1.6</div>
+          <div class="mw-brand">MetalWatch <span>VI</span> Clipper v1.7</div>
           <button class="mw-min" id="mw-close" title="Minimizar">✕</button>
         </div>
         <div class="mw-src" id="mw-src-info">Detectando fuente…</div>
@@ -749,7 +894,8 @@
           <button class="mw-btn sec" id="mw-copy">Copiar cesta (0)</button>
           <button class="mw-btn danger" id="mw-clear" style="width:auto;padding:9px 11px;" title="Vaciar">🗑</button>
         </div>
-        <button class="mw-btn sec" id="mw-open-all">Abrir las 4 fuentes en pestañas</button>
+        <button class="mw-btn sec" id="mw-open-all">Abrir fuentes core (6)</button>
+        <button class="mw-btn sec" id="mw-open-deep">Abrir caza oculta (X + Reddit)</button>
       </div>
     `;
     document.body.appendChild(root);
@@ -762,6 +908,7 @@
     const copyBtn = root.querySelector('#mw-copy');
     const clearBtn = root.querySelector('#mw-clear');
     const openAllBtn = root.querySelector('#mw-open-all');
+    const openDeepBtn = root.querySelector('#mw-open-deep');
     const pillCount = root.querySelector('#mw-pill-count');
     const strictChk = root.querySelector('#mw-strict');
 
@@ -801,10 +948,17 @@
     });
 
     openAllBtn.addEventListener('click', () => {
-      for (const u of RADAR_URLS) {
+      for (const u of CORE_RADAR_URLS) {
         GM_openInTab(u, { active: false, insert: true });
       }
-      statusEl.textContent = '4 pestañas abiertas en segundo plano.';
+      statusEl.textContent = `${CORE_RADAR_URLS.length} fuentes core abiertas en segundo plano.`;
+    });
+
+    openDeepBtn.addEventListener('click', () => {
+      for (const u of DEEP_HUNT_URLS) {
+        GM_openInTab(u, { active: false, insert: true });
+      }
+      statusEl.textContent = `${DEEP_HUNT_URLS.length} pestañas de caza oculta abiertas.`;
     });
 
     clearBtn.addEventListener('click', () => {

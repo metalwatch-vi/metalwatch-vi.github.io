@@ -107,6 +107,21 @@
   {
     "family": "m1",
     "mac": "M1 Max",
+    "ram_gb": 32,
+    "project": "3r1 Native Metal",
+    "track": "hybrid",
+    "profile": "Series S",
+    "fps_sort": 3.7,
+    "fps_label": "3.3–4.1 FPS",
+    "status": "Self-reported",
+    "notes": "Hybrid ARM64 Metal UMA service + IOSurface zero-copy bridge (V36.6.1-V39, 4/4 native writebacks; D3DMetal shadow work still active)",
+    "source_label": "5d3576a",
+    "source_url": "https://github.com/fabriziodee/3r1-Native-Metal",
+    "date": "2026-11-30"
+  },
+  {
+    "family": "m1",
+    "mac": "M1 Max",
     "ram_gb": 64,
     "project": "Maré (arnaldocarpi)",
     "track": "native",
@@ -165,6 +180,21 @@
     "date": "2026-11-29"
   },
   {
+    "family": "m2",
+    "mac": "M2 Ultra",
+    "ram_gb": 64,
+    "project": "BareMetalVI",
+    "track": "native",
+    "profile": "Series S (720p)",
+    "fps_sort": 2.0,
+    "fps_label": "300s A/B world",
+    "status": "Verified",
+    "notes": "Native Metal on macOS 26.7.1 (0bc2b987 on main, pool-table lookup PR #613): 300 s interleaved world runs (last 400 frames timed, BAREMETAL_AMBIENT=0)",
+    "source_label": "#613",
+    "source_url": "https://github.com/BareMetalVI/BareMetalVI/pull/613",
+    "date": "2026-11-30"
+  },
+  {
     "family": "m3",
     "mac": "M3 Pro",
     "ram_gb": 18,
@@ -208,6 +238,21 @@
     "source_label": "85459998",
     "source_url": "https://github.com/AeroUp/scarlettmac-native",
     "date": "2026-11-29"
+  },
+  {
+    "family": "m3",
+    "mac": "M3 Pro",
+    "ram_gb": 18,
+    "project": "AeroUp victory-mac",
+    "track": "fast_track",
+    "profile": "Xbox Series",
+    "fps_sort": 0.4,
+    "fps_label": "First-run UI + 4K intro",
+    "status": "Self-reported",
+    "notes": "12C/18C M3 Pro on macOS 27.2.1 (WineHQ 11.0 + MoltenVK 1.4.2, 69ae030): 26,503/26,503 SPIR-V shaders valid, live controller UI & 4K YUV intro; 3D world gated by VK_EXT_mesh_shader",
+    "source_label": "69ae030",
+    "source_url": "https://github.com/AeroUp/victory-mac",
+    "date": "2026-11-30"
   },
   {
     "family": "m3",
@@ -392,36 +437,6 @@
   {
     "family": "m5",
     "mac": "M5 Pro",
-    "ram_gb": 48,
-    "project": "BareMetalVI",
-    "track": "native",
-    "profile": "Series X",
-    "fps_sort": 4.3,
-    "fps_label": "~4.3 FPS",
-    "status": "Verified",
-    "notes": "18C/20C · Native Metal (dev 753d6d41) on macOS 27.0; 4.29–4.30 FPS across 240 s runs (#413/#414)",
-    "source_label": "#413/#414",
-    "source_url": "https://github.com/BareMetalVI/BareMetalVI/issues/413",
-    "date": "2026-11-30"
-  },
-  {
-    "family": "m5",
-    "mac": "M5 Pro",
-    "ram_gb": 48,
-    "project": "Halfwave",
-    "track": "fast_track",
-    "profile": "Series S (720p)",
-    "fps_sort": 3.9,
-    "fps_label": "~3.4–3.9 FPS",
-    "status": "Verified",
-    "notes": "18C/20C · Rosetta 2 + Wine + D3DMetal 4.0b3 (main-mac a8aecd4b) on macOS 27.2.1; prison cell 720p (291 ms baseline -> 255.6 ms with 8 switches)",
-    "source_label": "#26",
-    "source_url": "https://github.com/halfwave50/VIctory-macOS-halfwave50/issues/26",
-    "date": "2026-11-30"
-  },
-  {
-    "family": "m5",
-    "mac": "M5 Pro",
     "ram_gb": 24,
     "project": "Halfwave",
     "track": "fast_track",
@@ -467,6 +482,36 @@
   {
     "family": "m5",
     "mac": "M5",
+    "ram_gb": 24,
+    "project": "florida_boot (JB)",
+    "track": "native",
+    "profile": "Xbox Series",
+    "fps_sort": 0.2,
+    "fps_label": "Loading art & logo",
+    "status": "Self-reported",
+    "notes": "Private native ARM64 + Metal decompilation on base M5 24 GB: runs 1,114 CRT initializers & WinMain into native window with loading art & studio logo",
+    "source_label": "@JasonBotterill",
+    "source_url": "https://x.com/JasonBotterill/status/2126990284533964826",
+    "date": "2026-11-30"
+  },
+  {
+    "family": "m5",
+    "mac": "M5 Pro",
+    "ram_gb": 24,
+    "project": "VIctory-macOS (D3D12-Metal)",
+    "track": "hybrid",
+    "profile": "Series S",
+    "fps_sort": 3.0,
+    "fps_label": "~3.0 FPS (332 ms)",
+    "status": "Verified",
+    "notes": "Custom D3D12-on-Metal backend (winemetal + MSC, metal-route-2026-11-30 @ 8b1f459d, No D3DMetal): 332 ms median over 30 s prologue cell world frames vs 275 ms on D3DMetal (#221/#919)",
+    "source_label": "#221",
+    "source_url": "https://github.com/pragyaangaur/VIctory-macOS/issues/221",
+    "date": "2026-11-30"
+  },
+  {
+    "family": "m5",
+    "mac": "M5",
     "ram_gb": 32,
     "project": "BetterXen",
     "track": "fast_track",
@@ -477,6 +522,36 @@
     "notes": "Boots retail build to first visible screen & accepts GameInput button press; stops at tiled texture load",
     "source_label": "#708",
     "source_url": "https://github.com/MacosPorters/betterxen/issues/708",
+    "date": "2026-11-30"
+  },
+  {
+    "family": "m5",
+    "mac": "M5 Pro",
+    "ram_gb": 48,
+    "project": "BareMetalVI",
+    "track": "native",
+    "profile": "Series X",
+    "fps_sort": 4.3,
+    "fps_label": "~4.3 FPS",
+    "status": "Verified",
+    "notes": "18C/20C · Native Metal (dev 753d6d41) on macOS 27.0; 4.29–4.30 FPS across 240 s runs (#413/#414)",
+    "source_label": "#413/#414",
+    "source_url": "https://github.com/BareMetalVI/BareMetalVI/issues/413",
+    "date": "2026-11-30"
+  },
+  {
+    "family": "m5",
+    "mac": "M5 Pro",
+    "ram_gb": 48,
+    "project": "Halfwave",
+    "track": "fast_track",
+    "profile": "Series S (720p)",
+    "fps_sort": 3.9,
+    "fps_label": "~3.4–3.9 FPS",
+    "status": "Verified",
+    "notes": "18C/20C · Rosetta 2 + Wine + D3DMetal 4.0b3 (main-mac a8aecd4b) on macOS 27.2.1; prison cell 720p (291 ms baseline -> 255.6 ms with 8 switches)",
+    "source_label": "#26",
+    "source_url": "https://github.com/halfwave50/VIctory-macOS-halfwave50/issues/26",
     "date": "2026-11-30"
   },
   {
@@ -538,5 +613,20 @@
     "source_label": "35064f5",
     "source_url": "https://github.com/aykhanium/MacBox",
     "date": "2026-11-29"
+  },
+  {
+    "family": "m5",
+    "mac": "M5 Pro",
+    "ram_gb": 64,
+    "project": "3r1 Graphics macOS",
+    "track": "fast_track",
+    "profile": "Xbox Series",
+    "fps_sort": 3.5,
+    "fps_label": "0.6–7.9 FPS (world entry)",
+    "status": "Verified",
+    "notes": "Independent 2nd-Mac repro on macOS 26.4 (CrossOver 26.3 + D3DMetal 3.0, 78a89e7): 0.6 FPS cold median (9 samples) & 7.9 FPS warm sample with FastWine+MSync; D3DMetal 3.0 fence hang fixed in #30",
+    "source_label": "#22/#30",
+    "source_url": "https://github.com/fabriziodee/3r1-Graphics-macOS/pull/30",
+    "date": "2026-11-30"
   }
 ]

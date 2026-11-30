@@ -2,14 +2,14 @@
   {
     "name": "PS5 Private PC Builds",
     "initials": "P5",
-    "repo": "Private / Offline (death4two, qualk, Shadowdog)",
+    "repo": "Private / Offline (death4two, qualk, Axellito, Shadowdog)",
     "url": "https://x.com/malexc_ai",
     "mirror_url": "",
     "badge": "PS5 Dump · Private PC",
     "score": 40.0,
-    "milestone": "15 FPS boat play (RTX 5090) · 4.6 FPS Linux AMD",
+    "milestone": "15 FPS boat play (RTX 5090) · Axellito 1m cutscene (~6,758 shaders)",
     "stack": "PS5 Dump · Private PC/Linux builds (No Apple Silicon build)",
-    "summary": "Tracked via @malexc_ai (28 Nov): private PS5 PC builds surged past Shadowdog's Nov 26 0.21 FPS cutscene. death4two demonstrated 15 FPS open-water boat gameplay (water, reflections, minimap; RTX 5090, FG status unconfirmed) and 14–23 FPS cutscenes; qualk hit 2.7–4.6 FPS on RX 9060 XT Linux RADV (11.1 GB VRAM, >11,000 shaders); TakeThree published a BC-250-only KytyPS5 fork. Still zero Apple Silicon build."
+    "summary": "Tracked via @malexc_ai (28-30 Nov) & boykopovar/AnyPS5#27523: death4two showed 15 FPS open-water boat gameplay (RTX 5090) and 14-23 FPS cutscenes; qualk hit 2.7-4.6 FPS on RX 9060 XT Linux RADV (11.1 GB VRAM); on 30 Nov, Axellito showcased ~1 min of PS5 cutscene footage with character models, facial animations, textures, lighting, and ~6,758 compiled shaders (Rust renderer pending), while Windows testers in AnyPS5#27523 reached 3D street/car frames in <2 min load (34-38 GB RAM on RTX 3080 Ti/3090). Still zero Apple Silicon gameplay build."
   },
   {
     "name": "KytyPS5",
@@ -22,6 +22,18 @@
     "milestone": "Boots to menu (PC Win x64 · Mac unverified)",
     "stack": "C++ · x86-64 Rosetta 2 + MoltenVK (exp. macOS)",
     "summary": "Windows/Vulkan test reports (#2600, #2604 on build 61db2f8 / local 028dbb97) log PPSA38500 (v01.002.001, FW 12.00) reaching core init/logo and building Vulkan shader cache before crashing; a community fork resolved a VideoOut stub without passing the crash. No macOS/MoltenVK VI milestone yet (official repo previously closed VI status tickets)."
+  },
+  {
+    "name": "AnyPS5-ARM",
+    "initials": "AP",
+    "repo": "AnyTogether/AnyPS5-ARM",
+    "url": "https://github.com/AnyTogether/AnyPS5-ARM",
+    "mirror_url": "",
+    "badge": "PS5 Mac Relinker Watch",
+    "score": 10.0,
+    "milestone": "M4 Pro PPSA38500 relinker dry-run (#27523) · M3 Pro PS5 titles",
+    "stack": "C++ · ELF-to-Mach-O Relinker + Rosetta 2 / exp. native-arm64 + MoltenVK",
+    "summary": "Apple Silicon macOS fork of boykopovar/AnyPS5 (v0.2.42, merged 1,406 upstream commits in #202) that relinks PS5 ELFs into native Mach-O .app bundles with compute-emulated mesh shaders on MoltenVK and develops a Rosetta-free native-arm64 AOT branch. On upstream Discussion #27523 (29 Nov), tester zachshallbetter completed the first PPSA38500 executable and bundled-module relinker dry-run on an M4 Pro (macOS 27.2.1, MoltenVK 1.4.2) after patching a 256-bit Rosetta store. No macOS PPSA38500 boot verified yet (companion macOS/iPad efforts: AnyPS5-OSX, RINNECODER/AnyPS5, madeira-anyps5)."
   },
   {
     "name": "Metaspero",

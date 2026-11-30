@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """
-MetalWatch-VI real-time radar v2.3 (100% Python 3.9+ stdlib, zero external deps; high-signal noise compression).
+MetalWatch-VI real-time radar v2.4 (100% Python 3.9+ stdlib, zero external deps; high-signal noise compression).
 Reads tracked repos from data/*.json, fetches GitHub (ETag 304, prioritized Apple Silicon
-benchmarks, ETag-cached README delta diffs, non-default branch push fallback, github/dmca),
-PortWatch live tracker.json (preserving mirror_url/404 status), git.gtahub.st fallback,
-and ops/inbox.md. Outputs radar_latest.md + zero-amnesia briefing_ia.md (pbcopy).
+benchmarks, ETag-cached README delta diffs, non-default branch push fallback, GraphQL Discussions,
+code dorks, GitLab/gtahub/doesleonidaboot/awesome-re indexes, github/dmca), PortWatch live
+tracker.json (preserving mirror_url/404 status + headlines/news leads), and ops/inbox.md.
+Outputs radar_latest.md + zero-amnesia briefing_ia.md (pbcopy).
 
 Uso:
   python3 scripts/radar.py 10 --discover
@@ -36,25 +37,52 @@ EXTRA_MAC_WATCH = (
     "AnastasisKon/Native-Victory-macOS",
     "BareMetalVI/BareMetalVI",
     "ZebeastSantaCruz83142069/VIctory-macOS831",
+    "cloverfield11/MetVL",
+    "AeroUp/victory-mac",
+    "Zarexdevs/GMAC",
+    "ottco-dev/ApplePickerVI",
+    "fabriziodee/3r1-Native-Metal",
 )
 # Cross-platform ecosystem tools monitored in compact release/macOS-only mode (avoids Windows support ticket noise)
 ECOSYSTEM_TOOL_WATCH = (
     "dazacode/vilauncher",
+    "PastiiJay/klbf-lab",
+    "JzM1ckey/AmericasLauncher-MacOS",
+    "Ahmet-Dedeler/bink-player-mac",
+    "0xjohnnydev/leonida-macos-status",
 )
 # Specific non-default feature branches actively developing Mac/Metal backends
+# Why: ottco-dev/ApplePickerVI has default_branch=main and is already in EXTRA_MAC_WATCH, so skip ("ottco-dev/ApplePickerVI", "main")
 EXTRA_MAC_BRANCH_WATCH = (
     ("Ahmet-Dedeler/VIctory", "mac-newbase"),
     ("ottco-dev/VIctory-macOS-halfwave50", "cherrypicker-ottco-native"),
     ("2vv22mchg6-star/VIctory-macOS", "metal/m4-d3d12"),
     ("LeonMarzollDev/VIctory-macOS", "fix/d3d12-from-gta-runs"),
+    ("PigBun-AI/PigBun-Victory-Macos", "mac/livetr"),
+    ("PigBun-AI/PigBun-Victory-Macos", "metal-livetr"),
+    ("AnyTogether/AnyPS5-ARM", "native-arm64"),
 )
+# Why: Require GTA 6/VI (not generic gta/gta5) and explicit macOS/port tokens (not standalone mac/osx) to drop generic launchers
 RE_DISCOVER_RELEVANT = re.compile(
-    r"\b(vi?ctory|scarlett|leonida|mandy|xcl|xenora|xsxemu|kyty|metaspero|anyps5|ppsa|gta|"
-    r"rage|rpf|rdna|gfx10|baremetal|halfwave|foxhound|winemetal|victorymetal|3r1|vicehex|veyra)\b",
+    r"\b(vi?ctory|scarlett|leonida|mandy|xcl|xenora|xsxemu|kyty|metaspero|anyps5|anyps5-arm|anyps5-osx|"
+    r"ppsa|gta\s*(?:6|vi)|gtavi|rage|rpf|rdna|gfx10|baremetal|halfwave|foxhound|winemetal|victorymetal|"
+    r"3r1|vicehex|veyra|metvl|gmac|florida_boot|d3d12_metal|bink-player|applepicker|madeira|macos)\b",
+    re.I,
+)
+# Why: Drop known off-topic Mac launchers, non-VI game ports, and generic GTA5/awesome-list repos from discovery
+RE_OFFTOPIC_DISCOVER_REPO = re.compile(
+    r"(xiv-on-mac|gw2-on-mac|jdrly/dxmt|astral-chain|darling-lol|what-to-beat|native-ports|"
+    r"bridgeplay|playhub|arcane|gta5|playglide|saros-recomp|awesome-gta6-reverse-engineering|"
+    r"macintofh4|macgacha|Echarnus/Cellar|sorane-dev/docs)",
     re.I,
 )
 EXTRA_PS5_WATCH = (
     "alamshafil/metaspero",  # Native ARM64 macOS PS5 emulator (KytyPS5 + FEXCore + MoltenVK)
+    "AnyTogether/AnyPS5-ARM",
+    "romangalaxys10-spec/AnyPS5-OSX",
+    "RINNECODER/AnyPS5",
+    "RINNECODER/x64-arm64-aot",
+    "buberlo/madeira-anyps5",
 )
 
 # Keep monitoring upstream/reference PC repos (foxhound is an Xbox Series X|S fork based on VIctory-NVIDIA solving Wave32 + memory leaks relevant to Metal)
@@ -69,15 +97,24 @@ KNOWN_404_MIRRORS = [
     "avatarmanz/VIctory-7900XTX",  # https://git.gtahub.st/github/avatarmanz--VIctory-7900XTX
 ]
 # Core Mac repos monitored directly via /forks because GitHub search omits forks by default
+# Why: LakshanSivakumar/Native-Victory-macOS is confirmed 404 (mirrored on git.gtahub.st); public dev moved to BareMetalVI/BareMetalVI
 CORE_MAC_FORK_PARENTS = (
     "pragyaangaur/VIctory-macOS",
     "halfwave50/VIctory-macOS-halfwave50",
-    "LakshanSivakumar/Native-Victory-macOS",
+    "BareMetalVI/BareMetalVI",
+    "ottco-dev/ApplePickerVI",
     "paveledits/ScarlettMac",
     "ranveersoni98/Xenora",
     "ProjectLeonida/Mandy-MacOS",  # Official Native Metal macOS host (VIa)
     "Aoody743/MetalVI",
     "AeroUp/scarlettmac-native",
+)
+# Why: Upstream PC/PS5 parents have thousands of Windows forks; poll /forks with strict Mac/PS5/ARM64 filtering to catch stealth ports early
+UPSTREAM_FORK_HUNTER_PARENTS = (
+    "Marvisak/VIctory",
+    "ProjectLeonida/mandy",
+    "boykopovar/AnyPS5",
+    "xcl-dev/xcl",
 )
 BOT_LOGINS = {"coderabbitai", "github-actions", "dependabot", "renovate", "mergify"}
 
@@ -110,9 +147,14 @@ RE_SPAM_ISSUE = re.compile(
     r"free\s+download\s+link|youtube\.com/@[a-z0-9_-]*release)",
     re.I,
 )
+# Why: Keep KytyPS5 & boykopovar/AnyPS5 Discussions strictly scoped to VI/PS5 so unrelated PS5 games never leak
 RE_KYTY_VI_SIGNAL = re.compile(
-    r"\b(ppsa38500|gta\s*(?:6|vi)|grand\s+theft\s+auto\s*(?:6|vi)|leonida|"
-    r"macos|apple\s*silicon|moltenvk|metal\b|arm64|m[1-6]\s*(?:pro|max|ultra|air)?)\b",
+    r"\b(ppsa38500|gta\s*(?:6|vi)|grand\s+theft\s+auto\s*(?:6|vi)|leonida|01\.002\.00[12])\b",
+    re.I,
+)
+# Why: Mac/ARM64 AnyPS5 forks (AnyPS5-ARM, AnyPS5-OSX, RINNECODER, madeira-anyps5) legitimately discuss macOS/MoltenVK/FEX
+RE_ANYPS5_MAC_SIGNAL = re.compile(
+    r"\b(ppsa38500|gta\s*(?:6|vi)|leonida|macos|apple\s*silicon|moltenvk|metaldevice|native-arm64|m[1-6]\s*(?:pro|max|ultra|air)?|rosetta|fex)\b",
     re.I,
 )
 RE_PC_ARCH_SIGNAL = re.compile(
@@ -137,7 +179,10 @@ RE_INBOX_MAC_PS5_KEEP = re.compile(
     r"mach_vm_remap|metalwatch|portwatch|ps5|ppsa38500|kyty|metaspero|anyps5|sparkiv|vicehex|"
     r"veyra|macframegen|dmca|takedown|native-victory|scarlettmac|macbox|halfwave|metalvi|"
     r"betterxen|rustory|pigbun|baremetal|mar[eé]\b|mangrove|shitisix|deya012|solarthis|3r1|"
-    r"xenora|xsxemu|mandy-macos|vilauncher)\b",
+    r"xenora|xsxemu|mandy-macos|vilauncher|metvl|florida_boot|gmac|zarexdevs|cloverfield11|"
+    r"madeira|anyps5-osx|rinnecoder|x64-arm64-aot|applepickervi|3r1-native-metal|klbf-lab|"
+    r"leonida-macos-status|sudomota|whosbasch|fruvss|jasonbotterill|ok_bite_67|rtfm_pls|"
+    r"zachshallbetter|salttoe6928)\b",
     re.I,
 )
 RE_INBOX_OFFTOPIC = re.compile(
@@ -310,6 +355,33 @@ def fetch_json(url, headers, cache=None, use_cache=True, timeout=18):
         return 0, {"message": str(e)}, {}, False
 
 
+def fetch_graphql(query, gh_headers, timeout=15):
+    """Execute a fail-soft GitHub GraphQL query using stdlib urllib.request (requires Bearer token)."""
+    if not gh_headers.get("Authorization"):
+        return 0, {"message": "no auth token"}
+    req_headers = {
+        "Authorization": gh_headers["Authorization"],
+        "Content-Type": "application/json",
+        "User-Agent": gh_headers.get("User-Agent", "MetalWatch-VI/2.4"),
+    }
+    payload = json.dumps({"query": query}).encode("utf-8")
+    time.sleep(REQUEST_DELAY)
+    req = urllib.request.Request("https://api.github.com/graphql", data=payload, headers=req_headers, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            raw = resp.read().decode("utf-8", errors="replace")
+            return resp.status, json.loads(raw)
+    except urllib.error.HTTPError as e:
+        raw = e.read().decode("utf-8", errors="replace")
+        try:
+            data = json.loads(raw)
+        except Exception:
+            data = {"message": raw[:180]}
+        return e.code, data
+    except Exception as e:
+        return 0, {"message": str(e)}
+
+
 def check_gtahub(slug, since_dt, now):
     owner, repo = slug.split("/", 1)
     urls = [
@@ -451,6 +523,7 @@ def inspect_github_repo(
     max_comments=12,
     item_filter_re=None,
     compact_summary=False,
+    strict_topic_filter=False,
 ):
     out = [f"### `{slug}`"]
     code, info, rh, hit = fetch_json(f"https://api.github.com/repos/{slug}", gh_headers, cache=cache)
@@ -514,7 +587,9 @@ def inspect_github_repo(
                     sections.append(f"**Commits{suffix}:**\n" + "\n".join(kept_c))
                 c_lines = kept_c
 
-        if not c_lines and include_comments:
+        # Why: Repos that push docs/CI to main and active Metal/ARM64 code to feature branches (e.g. mac/livetr)
+        # often have <=2 commits on main; still inspect non-default branch pushes so real code isn't skipped.
+        if has_recent_push and include_comments and len(c_lines) <= 2:
             sections.extend(check_non_default_pushes(slug, default_branch, since_dt, now, gh_headers, cache, gh_stats))
 
         if check_readme:
@@ -547,8 +622,12 @@ def inspect_github_repo(
                 total_prs += 1
             else:
                 total_issues += 1
+            # Why: Multi-game/multi-tool repos require topic match BEFORE benchmark keywords can rescue an item
+            topic_hit = True if item_filter_re is None else bool(item_filter_re.search(blob))
+            if strict_topic_filter and not topic_hit:
+                continue
             is_bench = is_benchmark_signal(blob)
-            if item_filter_re is not None and not is_bench and not item_filter_re.search(blob):
+            if not strict_topic_filter and item_filter_re is not None and not is_bench and not topic_hit:
                 continue
             cdt = parse_iso(it.get("created_at"))
             user = (it.get("user") or {}).get("login", "?")
@@ -604,8 +683,12 @@ def inspect_github_repo(
                 raw_body = cm.get("body") or ""
                 if RE_SPAM_ISSUE.search(raw_body):
                     continue
+                # Why: Enforce strict topic match before benchmark rescue on noisy multi-game repos
+                topic_hit = True if item_filter_re is None else bool(item_filter_re.search(raw_body))
+                if strict_topic_filter and not topic_hit:
+                    continue
                 is_bench = is_benchmark_signal(raw_body)
-                if item_filter_re is not None and not is_bench and not item_filter_re.search(raw_body):
+                if not strict_topic_filter and item_filter_re is not None and not is_bench and not topic_hit:
                     continue
                 body = clean(raw_body, 360 if is_bench else 200)
                 if not body or (len(body) < 16 and not re.search(r"[\d#]", body)):
@@ -1035,7 +1118,8 @@ def _normalize_pc_top4_entry(entry, score_val, is_private_flag, existing_by_name
 
 def _format_portwatch_lead(entry, score_val, source_bucket):
     """Format a rescued macOS/PS5 lead from tracker.json into a clean Markdown bullet."""
-    name_or_repo = _first_str(entry, ("repo", "slug", "name", "title", "id")) or "?"
+    # Why: changes/headlines entries may store their label in headline/text/summary rather than repo/name
+    name_or_repo = _first_str(entry, ("repo", "slug", "name", "title", "headline", "text", "summary", "id")) or "?"
     sc_str = f"{score_val:.1f}%" if score_val is not None else "n/a"
     gta = entry.get("gta") if isinstance(entry.get("gta"), dict) else {}
     fps_num = _parse_num(gta.get("fps"))
@@ -1092,12 +1176,14 @@ def fetch_portwatch(cache, existing_pc_refs=None):
                         for p in cand:
                             if isinstance(p, dict):
                                 combined.append((p, True))
-                for scout_key in ("watchlist", "candidates", "scout", "tools", "changes"):
+                for scout_key in ("watchlist", "candidates", "scout", "tools", "changes", "headlines", "news"):
                     cand = data.get(scout_key)
                     if isinstance(cand, list):
                         for p in cand:
                             if isinstance(p, dict):
                                 extra_buckets.append((p, scout_key))
+                            elif isinstance(p, str) and p.strip():
+                                extra_buckets.append(({"title": p.strip(), "name": p.strip()}, scout_key))
 
             lead_seen = set()
             mac_ps5_leads = []
@@ -1109,8 +1195,25 @@ def fetch_portwatch(cache, existing_pc_refs=None):
                         sc = _extract_portwatch_score(p, weights=weights)
                         mac_ps5_leads.append(_format_portwatch_lead(p, sc, "private" if is_priv else "tracker"))
             for p, bucket in extra_buckets:
-                if _is_mac_or_ps5_lead(p):
-                    ident = (_first_str(p, ("id", "name", "repo", "slug")) or "").lower()
+                title_blob = _first_str(p, ("title", "headline", "text", "summary", "name", "repo"))
+                if bucket in ("headlines", "news", "changes"):
+                    # Why: Generic "ps5" in headlines/changes (e.g. "39M PS5 Players") is clickbait; require Mac HW or explicit PS5 port/emu tokens
+                    no_generic_ps5 = re.sub(r"\bps5\b", "", title_blob, flags=re.I)
+                    is_lead = bool(
+                        title_blob and (
+                            MAC_HW_RE.search(no_generic_ps5)
+                            or re.search(r"\b(ppsa38500|anyps5|kyty|metaspero|madeira|ps5\s*(?:port|emu|build|dump|runtime))\b", title_blob, re.I)
+                        )
+                    )
+                else:
+                    is_lead = _is_mac_or_ps5_lead(p) or bool(
+                        title_blob and (
+                            MAC_HW_RE.search(title_blob)
+                            or re.search(r"\b(ppsa38500|anyps5|metaspero|madeira)\b", title_blob, re.I)
+                        )
+                    )
+                if is_lead:
+                    ident = (_first_str(p, ("id", "name", "repo", "slug", "title", "headline")) or title_blob or "").lower()
                     if ident and ident not in lead_seen:
                         lead_seen.add(ident)
                         sc = _extract_portwatch_score(p, weights=weights)
@@ -1166,7 +1269,8 @@ def build_private_signal_queries(since_dt):
     return [
         (
             "Mac Private & Hybrid Signals (A)",
-            f'("halfwave50" OR "Solarthis" OR "arnaldocarpi" OR "prex-xo" OR "winemetal") updated:>={date_str}',
+            # Why: Pair "winemetal" with VIctory so unrelated DXMT/GW2-on-Mac issues do not leak
+            f'("halfwave50" OR "Solarthis" OR "arnaldocarpi" OR "prex-xo" OR "winemetal" VIctory) updated:>={date_str}',
         ),
         (
             "Mac Private & Hybrid Signals (B)",
@@ -1175,6 +1279,10 @@ def build_private_signal_queries(since_dt):
         (
             "PS5 Private Fork Signals",
             f'("Shadowdog" OR "PPSA38500" OR "AnyPS5" OR "Metaspero" OR "ps5-mvfg") updated:>={date_str}',
+        ),
+        (
+            "Mac/Metal Private & Scarlett Signals",
+            f'("game_scarlett_master" OR "PPSA38500" OR "libmetalirconverter" OR "d3d12_metal" OR "florida_boot") macOS updated:>={date_str}',
         ),
     ]
 
@@ -1225,7 +1333,9 @@ def scan_private_fork_signals(private_watch, fetched_text_blocks, since_dt, now,
                 repo_slug = "/".join(repo_url.rstrip("/").split("/")[-2:]) if "/" in repo_url else "?"
                 repo_low = repo_slug.lower()
                 title = clean(item.get("title") or "", 130)
-                if "xiv-on-mac" in repo_low:
+                if RE_OFFTOPIC_DISCOVER_REPO.search(repo_low):
+                    continue
+                if not RE_DISCOVER_RELEVANT.search(f"{repo_slug} {title}"):
                     continue
                 if "anyps5" in repo_low and not RE_KYTY_VI_SIGNAL.search(title):
                     continue
@@ -1266,13 +1376,21 @@ def build_discover_queries(since_dt):
             "PS5 / MoltenVK / AnyPS5 / PPSA38500 Repos",
             f'fork:true (KytyPS5 OR Metaspero OR AnyPS5 OR PPSA38500) pushed:>={date_str}',
         ),
+        (
+            "Camouflaged Mac / Metal / AOT Ports",
+            f'fork:true (CAMetalLayer OR d3d12_metal OR florida_boot OR AnyPS5-OSX OR madeira-anyps5) pushed:>={date_str}',
+        ),
+        (
+            "Camouflaged Scarlett / Leonida Metal",
+            f'fork:true (leonida OR scarlett OR rdna2 OR bink) metal pushed:>={date_str}',
+        ),
     ]
 
 
 def check_mac_forks(since_dt, now, gh_headers, cache, known_lower):
     """
-    Poll /forks?sort=newest on core Mac repos, filtering out 0-star PR-contributor clones
-    that share identical repo name + description with their parent.
+    Poll /forks?sort=newest on core Mac repos AND UPSTREAM_FORK_HUNTER_PARENTS, filtering out
+    0-star PR-contributor clones and Windows-only forks.
     """
     found = []
     seen = set()
@@ -1287,7 +1405,7 @@ def check_mac_forks(since_dt, now, gh_headers, cache, known_lower):
                 if not isinstance(item, dict):
                     continue
                 full = item.get("full_name", "")
-                if not full or full.lower() in known_lower or full.lower() in seen:
+                if not full or full.lower() in known_lower or full.lower() in seen or RE_OFFTOPIC_DISCOVER_REPO.search(full):
                     continue
                 pdt = parse_iso(item.get("pushed_at"))
                 stars = int(item.get("stargazers_count") or 0)
@@ -1297,39 +1415,210 @@ def check_mac_forks(since_dt, now, gh_headers, cache, known_lower):
                 if is_distinct and ((pdt and pdt >= since_dt) or stars >= 2):
                     seen.add(full.lower())
                     found.append((stars, f"- **`{full}`** (fork of `{parent}`, ⭐ {stars}, push {time_ago(pdt, now)}): {desc}"))
+
+    # Why: Upstream PC/PS5 repos have many 0-star clone forks (e.g. boykopovar/AnyPS5); require post-fork commits, distinct name/desc or >=2 stars, and explicit Mac/ARM64/Metal tokens (never generic "ps5")
+    upstream_mac_re = re.compile(
+        r"\b(macos|osx|apple\s*silicon|m[1-6]\b|metal(?:fx)?|moltenvk|native-arm64|madeira|ipad|rosetta|fex)\b",
+        re.I,
+    )
+    for parent in UPSTREAM_FORK_HUNTER_PARENTS:
+        parent_name = parent.split("/", 1)[1].lower()
+        p_cached = cache.get(f"https://api.github.com/repos/{parent}")
+        parent_desc = clean(((p_cached or {}).get("data") or {}).get("description") or "", 130).lower()
+        url = f"https://api.github.com/repos/{parent}/forks?sort=newest&per_page=30"
+        code, forks, _, _ = fetch_json(url, gh_headers, cache=cache)
+        if code in (200, 304) and isinstance(forks, list):
+            for item in forks:
+                if not isinstance(item, dict):
+                    continue
+                full = item.get("full_name", "")
+                if not full or full.lower() in known_lower or full.lower() in seen or RE_OFFTOPIC_DISCOVER_REPO.search(full):
+                    continue
+                pdt = parse_iso(item.get("pushed_at"))
+                cdt = parse_iso(item.get("created_at"))
+                stars = int(item.get("stargazers_count") or 0)
+                desc = clean(item.get("description") or "", 130)
+                fork_name = full.split("/", 1)[1].lower()
+                fork_blob = f"{full} {desc}".lower()
+                is_distinct = (stars >= 2) or (fork_name != parent_name) or (desc.lower() != parent_desc)
+                has_work = (pdt is not None and cdt is not None and pdt > cdt)
+                if has_work and is_distinct and upstream_mac_re.search(fork_blob):
+                    seen.add(full.lower())
+                    found.append((stars, f"- **`{full}`** (upstream fork of `{parent}`, ⭐ {stars}, push {time_ago(pdt, now)}): {desc}"))
+
     if found:
         found.sort(key=lambda x: -x[0])
-        return ["### Discovery · Direct Mac Repo Forks\n" + "\n".join(x[1] for x in found[:10])]
+        return ["### Discovery · Direct Mac Repo Forks\n" + "\n".join(x[1] for x in found[:12])]
     return []
+
+
+def _normalize_gtahub_slug(full):
+    """Normalize git.gtahub.st mirror slug 'github/Owner--Repo' -> 'owner/repo' for deduplication."""
+    low = (full or "").strip().lower()
+    if low.startswith("github/") and "--" in low:
+        return low[len("github/"):].replace("--", "/", 1)
+    return low
 
 
 def discover_gtahub_catalog(now, known_lower):
-    """Scan git.gtahub.st catalog once (when --discover is passed) for Mac/PS5/Metal repos."""
-    url = "https://git.gtahub.st/api/v1/repos/search?sort=updated&order=desc&limit=50"
-    code, info, _, _ = fetch_json(url, {"User-Agent": "MetalWatch-VI/1.0"}, use_cache=False, timeout=25)
-    if code != 200 or not isinstance(info, (dict, list)):
-        msg = info.get("message", f"HTTP {code}") if isinstance(info, dict) else f"HTTP {code}"
-        return [f"### Discovery · git.gtahub.st\n- ⚠️ Catalog search failed ({msg})"]
-    items = info.get("data") if isinstance(info, dict) else info
-    if not isinstance(items, list):
-        return []
-    keywords = ("mac", "macos", "apple", "metal", "silicon", "arm64", "scarlett", "moltenvk", "ps5", "kyty", "metaspero", "xenora", "xsxemu", "halfwave")
+    """Scan git.gtahub.st catalog + keyword searches once (when --discover is passed) for Mac/PS5/Metal repos."""
+    urls = [
+        "https://git.gtahub.st/api/v1/repos/search?sort=updated&order=desc&limit=50",
+        "https://git.gtahub.st/api/v1/repos/search?q=mac&limit=25",
+        "https://git.gtahub.st/api/v1/repos/search?q=metal&limit=25",
+        "https://git.gtahub.st/api/v1/repos/search?q=anyps5&limit=25",
+    ]
+    keywords = ("mac", "macos", "apple", "metal", "silicon", "arm64", "scarlett", "moltenvk", "ps5", "kyty", "metaspero", "xenora", "xsxemu", "halfwave", "anyps5")
     found = []
-    for item in items:
-        if not isinstance(item, dict):
+    seen_gtahub = set()
+    any_ok = False
+    last_err = ""
+    for url in urls:
+        code, info, _, _ = fetch_json(url, {"User-Agent": "MetalWatch-VI/1.0"}, use_cache=False, timeout=25)
+        if code != 200 or not isinstance(info, (dict, list)):
+            last_err = info.get("message", f"HTTP {code}") if isinstance(info, dict) else f"HTTP {code}"
             continue
-        full = item.get("full_name") or item.get("name") or ""
-        if not full or full.lower() in known_lower:
+        any_ok = True
+        items = info.get("data") if isinstance(info, dict) else info
+        if not isinstance(items, list):
             continue
-        blob = f"{full} {item.get('description') or ''}".lower()
-        if any(k in blob for k in keywords):
-            pdt = parse_iso(item.get("updated_at"))
-            stars = int(item.get("stars_count") or 0)
-            desc = clean(item.get("description") or "", 130)
-            found.append(f"- **`{full}`** (git.gtahub.st, ⭐ {stars}, {time_ago(pdt, now)}): {desc}")
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            full = item.get("full_name") or item.get("name") or ""
+            norm = _normalize_gtahub_slug(full)
+            if not full or full.lower() in known_lower or norm in known_lower or norm in seen_gtahub:
+                continue
+            blob = f"{full} {item.get('description') or ''}".lower()
+            if any(k in blob for k in keywords):
+                seen_gtahub.add(norm)
+                pdt = parse_iso(item.get("updated_at"))
+                stars = int(item.get("stars_count") or 0)
+                desc = clean(item.get("description") or "", 130)
+                found.append(f"- **`{full}`** (git.gtahub.st, ⭐ {stars}, {time_ago(pdt, now)}): {desc}")
+    if not any_ok and last_err:
+        return [f"### Discovery · git.gtahub.st\n- ⚠️ Catalog search failed ({last_err})"]
     if found:
-        return ["### Discovery · git.gtahub.st\n" + "\n".join(found)]
+        return ["### Discovery · git.gtahub.st\n" + "\n".join(found[:15])]
     return []
+
+
+def discover_code_dorks(now, gh_headers, cache, known_lower):
+    """
+    Run 3 targeted /search/code dorks ONLY when an Authorization token is present.
+    Why: GitHub /search/code requires auth and stricter pacing; 0.4s delay + fail-soft on 403/422 prevents rate-limit failures.
+    """
+    if not gh_headers.get("Authorization"):
+        return []
+    dorks = [
+        ("Scarlett + CAMetalLayer", '"game_scarlett_master" CAMetalLayer'),
+        ("Metal Shader Converter + Scarlett", '"libmetalirconverter" scarlett'),
+        ("PPSA38500 + MoltenVK", '"PPSA38500" MoltenVK'),
+    ]
+    found = []
+    seen = set(known_lower)
+    for label, q in dorks:
+        time.sleep(0.4)
+        url = "https://api.github.com/search/code?" + urllib.parse.urlencode({"q": q, "per_page": 10})
+        code, data, _, _ = fetch_json(url, gh_headers, cache=cache)
+        if code in (403, 422) or code not in (200, 304) or not isinstance(data, dict):
+            continue
+        for item in data.get("items") or []:
+            repo = item.get("repository") or {}
+            full = repo.get("full_name", "")
+            if not full or full.lower() in seen or RE_OFFTOPIC_DISCOVER_REPO.search(full):
+                continue
+            seen.add(full.lower())
+            path = clean(item.get("path") or "", 80)
+            desc = clean(repo.get("description") or "", 110)
+            found.append(f"- **`{full}`** (`{label}`, file `{path}`): {desc}")
+    if found:
+        return ["### Discovery · GitHub Code Dorks\n" + "\n".join(found[:10])]
+    return []
+
+
+def discover_gitlab_and_indexes(now, gh_headers, cache, known_lower):
+    """
+    Scan GitLab public search, Ahmet-Dedeler/awesome-gta6-reverse-engineering README (ETag cached),
+    and doesleonidaboot.com/api/snapshot for untracked Mac/Metal/ARM64/PS5 repos.
+    """
+    out = []
+    seen = set(known_lower)
+    extra_sig_re = re.compile(r"\b(metal|moltenvk|arm64|scarlett|anyps5|bink|rdna2)\b", re.I)
+    gitlab_mac_re = re.compile(r"\b(macos|osx|metal|moltenvk|arm64|rosetta|anyps5|ppsa38500)\b", re.I)
+    aw_line_re = re.compile(r"\b(mac|macos|apple\s*silicon|metal|moltenvk|arm64|rosetta|bink-player|ps5|ppsa38500|anyps5)\b", re.I)
+
+    # 1. GitLab public v4 search
+    gl_found = []
+    for term in ("leonida", "scarlett"):
+        gl_url = f"https://gitlab.com/api/v4/projects?search={term}&simple=true&order_by=last_activity_at&sort=desc&per_page=15"
+        code, items, _, _ = fetch_json(gl_url, {"User-Agent": "MetalWatch-VI/2.4"}, use_cache=False, timeout=12)
+        if code == 200 and isinstance(items, list):
+            for it in items:
+                if not isinstance(it, dict):
+                    continue
+                path_ns = it.get("path_with_namespace") or ""
+                if not path_ns or path_ns.lower() in seen or RE_OFFTOPIC_DISCOVER_REPO.search(path_ns):
+                    continue
+                desc_raw = it.get("description") or ""
+                blob = f"{path_ns} {desc_raw}"
+                # Why: Drop Windows-only Leonida backups/maps by requiring explicit Mac/Metal/PS5 hardware or port tokens
+                if RE_DISCOVER_RELEVANT.search(blob) and (MAC_HW_RE.search(blob) or gitlab_mac_re.search(blob)):
+                    seen.add(path_ns.lower())
+                    stars = int(it.get("star_count") or 0)
+                    pdt = parse_iso(it.get("last_activity_at"))
+                    gl_found.append(f"- **`gitlab:{path_ns}`** (⭐ {stars}, {time_ago(pdt, now)}): {clean(desc_raw, 120)}")
+    if gl_found:
+        out.append("### Discovery · GitLab Public\n" + "\n".join(gl_found[:8]))
+
+    # 2. ETag-cached awesome-gta6-reverse-engineering README
+    aw_url = "https://api.github.com/repos/Ahmet-Dedeler/awesome-gta6-reverse-engineering/readme"
+    aw_code, aw_data, _, _ = fetch_json(aw_url, gh_headers, cache=cache)
+    if aw_code in (200, 304) and isinstance(aw_data, dict) and aw_data.get("content"):
+        try:
+            readme_txt = base64.b64decode(aw_data["content"]).decode("utf-8", errors="replace")
+            aw_found = []
+            for ln in readme_txt.splitlines():
+                # Why: Only extract Mac/Metal/PS5-relevant tools from awesome-gta6-reverse-engineering, dropping generic Windows RPF/OpenVI tools
+                if not aw_line_re.search(ln):
+                    continue
+                for m in re.finditer(r"https?://(github\.com|gitlab\.com)/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)", ln):
+                    host, slug = m.group(1), m.group(2).rstrip(").,;\"'")
+                    if slug.endswith(".git"):
+                        slug = slug[:-4]
+                    if "/" in slug and slug.lower() != "github/dmca" and slug.lower() not in seen and not RE_OFFTOPIC_DISCOVER_REPO.search(slug):
+                        seen.add(slug.lower())
+                        prefix = "gitlab:" if "gitlab" in host else ""
+                        aw_found.append(f"- **`{prefix}{slug}`** (awesome-gta6-re): {clean(ln, 120)}")
+            if aw_found:
+                out.append("### Discovery · awesome-gta6-reverse-engineering\n" + "\n".join(aw_found[:10]))
+        except Exception:
+            pass
+
+    # 3. Fail-soft doesleonidaboot.com/api/snapshot
+    dl_code, dl_data, _, _ = fetch_json("https://doesleonidaboot.com/api/snapshot", {"User-Agent": "MetalWatch-VI/2.4"}, use_cache=False, timeout=12)
+    if dl_code == 200 and isinstance(dl_data, (dict, list)):
+        entries = dl_data if isinstance(dl_data, list) else (
+            dl_data.get("projects") or dl_data.get("entries") or dl_data.get("repos") or dl_data.get("items") or []
+        )
+        dl_found = []
+        if isinstance(entries, list):
+            for ent in entries:
+                if not isinstance(ent, dict):
+                    continue
+                repo_val = _first_str(ent, ("repo", "slug", "github", "url", "name", "title"))
+                m = re.search(r"([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)", repo_val)
+                slug = m.group(1).rstrip(").,;\"'") if m else repo_val
+                blob = " ".join(str(ent.get(k) or "") for k in ("name", "title", "repo", "slug", "platform", "os", "notes", "summary", "status"))
+                if not slug or slug.lower() in seen:
+                    continue
+                if MAC_HW_RE.search(blob) or extra_sig_re.search(blob):
+                    seen.add(slug.lower())
+                    dl_found.append(f"- **`{slug}`** (doesleonidaboot.com): {clean(blob, 120)}")
+        if dl_found:
+            out.append("### Discovery · doesleonidaboot.com\n" + "\n".join(dl_found[:8]))
+
+    return out
 
 
 def discover_repos(since_dt, now, gh_headers, cache, known_lower):
@@ -1344,7 +1633,7 @@ def discover_repos(since_dt, now, gh_headers, cache, known_lower):
             found = []
             for item in data.get("items") or []:
                 full = item.get("full_name", "")
-                if not full or full.lower() in seen_disc:
+                if not full or full.lower() in seen_disc or RE_OFFTOPIC_DISCOVER_REPO.search(full):
                     continue
                 desc_raw = item.get("description") or ""
                 if not RE_DISCOVER_RELEVANT.search(f"{full} {desc_raw}"):
@@ -1360,8 +1649,10 @@ def discover_repos(since_dt, now, gh_headers, cache, known_lower):
                 out.append(f"### Discovery · {label}\n" + "\n".join(found[:8]))
         elif code not in (200, 304):
             out.append(f"### Discovery · {label}\n- ⚠️ GitHub Search HTTP {code}")
+    out.extend(discover_code_dorks(now, gh_headers, cache, seen_disc))
     out.extend(check_mac_forks(since_dt, now, gh_headers, cache, seen_disc))
     out.extend(discover_gtahub_catalog(now, seen_disc))
+    out.extend(discover_gitlab_and_indexes(now, gh_headers, cache, seen_disc))
     return out if out else ["_Sin repos nuevos relevantes fuera de la lista actual._"]
 
 
@@ -1449,8 +1740,83 @@ def filter_inbox_for_briefing(inbox_text):
                 out.extend(blk)
 
     out.append("")
-    out.append(f"_Filtro automático radar v2.3: {total_kept}/{total_in} items retenidos ({dropped_noise} off-topic/memes + {capped_pc} PC secundarios omitidos; original completo en ops/inbox.md)._")
+    out.append(f"_Filtro automático radar v2.4: {total_kept}/{total_in} items retenidos ({dropped_noise} off-topic/memes + {capped_pc} PC secundarios omitidos; original completo en ops/inbox.md)._")
     return "\n".join(out)
+
+
+def check_anyps5_discussions(since_dt, now, gh_headers, hours=10.0):
+    """
+    Poll boykopovar/AnyPS5 GitHub Discussions via GraphQL when an auth token is available.
+    Why: High-signal Mac/PPSA38500 relinker/256-bit reports often live in Discussions rather than Issues.
+    """
+    if not gh_headers.get("Authorization"):
+        return []
+    eff_since = min(since_dt, now - timedelta(hours=72)) if hours < 24 else since_dt
+    query = """
+    query {
+      repository(owner: "boykopovar", name: "AnyPS5") {
+        discussions(first: 12, orderBy: {field: UPDATED_AT, direction: DESC}) {
+          nodes {
+            number
+            title
+            updatedAt
+            url
+            author { login }
+            bodyText
+            comments(last: 12) {
+              nodes {
+                updatedAt
+                author { login }
+                bodyText
+              }
+            }
+          }
+        }
+      }
+    }
+    """
+    code, data = fetch_graphql(query, gh_headers, timeout=15)
+    if code != 200 or not isinstance(data, dict):
+        return []
+    nodes = (((data.get("data") or {}).get("repository") or {}).get("discussions") or {}).get("nodes") or []
+    # Why: Require strict VI/PS5 tokens OR explicit Mac/Apple Silicon hardware (excluding generic "ps5") + AnyPS5/relinker
+    mac_only_re = re.compile(
+        r"\b(m[1-6](?:\s*(?:pro|max|ultra|air))?|apple\s*silicon|mac\s*mini|macbook|macos|metal(?:fx)?|moltenvk|arm64|rosetta)\b",
+        re.I,
+    )
+    anyps5_mac_topic_re = re.compile(r"\b(anyps5|relinker|256-bit|madeira)\b", re.I)
+    hits = []
+    for d in nodes:
+        if not isinstance(d, dict):
+            continue
+        num = d.get("number")
+        title = clean(d.get("title") or "", 120)
+        d_dt = parse_iso(d.get("updatedAt"))
+        d_author = (d.get("author") or {}).get("login") or "?"
+        d_blob = f"{title} {d.get('bodyText') or ''}"
+        matched_comments = []
+        for c in ((d.get("comments") or {}).get("nodes") or []):
+            if not isinstance(c, dict):
+                continue
+            c_dt = parse_iso(c.get("updatedAt"))
+            if not c_dt or c_dt < eff_since:
+                continue
+            c_txt = c.get("bodyText") or ""
+            c_blob = f"{title} {c_txt}"
+            if RE_KYTY_VI_SIGNAL.search(c_blob) or (mac_only_re.search(c_blob) and anyps5_mac_topic_re.search(c_blob)):
+                c_auth = (c.get("author") or {}).get("login") or "?"
+                matched_comments.append(f"  - *{c_auth}* ({time_ago(c_dt, now)}): {clean(c_txt, 160)}")
+        title_hit = bool(
+            d_dt and d_dt >= eff_since and (
+                RE_KYTY_VI_SIGNAL.search(d_blob) or (mac_only_re.search(d_blob) and anyps5_mac_topic_re.search(d_blob))
+            )
+        )
+        if title_hit or matched_comments:
+            hits.append(f"- **#{num}** ({time_ago(d_dt, now)}) **{title}** — *{d_author}*")
+            hits.extend(matched_comments[:4])
+    if hits:
+        return ["### `boykopovar/AnyPS5` Discussions (Mac / PPSA38500)"] + hits
+    return []
 
 
 def build_briefing_text(prompt_txt, memory_txt, health_md, top4_md, snap_lines, delta_sections):
@@ -1555,6 +1921,7 @@ def main():
             include_comments=False, check_readme=True, body_limit=160,
             max_commits=6, max_prs=6, max_issues=4,
             item_filter_re=RE_TOOL_MAC_SIGNAL, compact_summary=True,
+            strict_topic_filter=("klbf-lab" in slug.lower()),
         )
         fetched_text_blocks.append((slug, lines_repo))
         mac_section.extend(lines_repo)
@@ -1587,17 +1954,31 @@ def main():
     ps5_section = ["## PS5 Watch & Tools"]
     for slug in ps5_repos:
         print(f"Consultando PS5 {slug}...", file=sys.stderr)
-        is_kyty = "kytyps5" in slug.lower()
+        low_slug = slug.lower()
+        is_kyty_or_upstream_ps5 = "kytyps5" in low_slug or low_slug == "boykopovar/anyps5"
+        is_anyps5_mac = any(k in low_slug for k in ("anyps5-arm", "anyps5-osx", "rinnecoder", "madeira"))
+        is_noisy_ps5 = is_kyty_or_upstream_ps5 or is_anyps5_mac
+        is_compact_ps5 = any(k in low_slug for k in ("anyps5", "madeira"))
+        ps5_filter = RE_KYTY_VI_SIGNAL if is_kyty_or_upstream_ps5 else (RE_ANYPS5_MAC_SIGNAL if is_anyps5_mac else None)
         lines_repo = inspect_github_repo(
             slug, since_dt, now, gh_headers, cache, gh_stats, gtahub_stats,
             include_comments=True, check_readme=True,
-            body_limit=260 if is_kyty else 300,
+            body_limit=260 if is_noisy_ps5 else 300,
             max_commits=8, max_prs=8, max_issues=8, max_comments=8,
-            item_filter_re=RE_KYTY_VI_SIGNAL if is_kyty else None,
+            item_filter_re=ps5_filter,
+            compact_summary=is_compact_ps5,
+            strict_topic_filter=is_noisy_ps5,
         )
         fetched_text_blocks.append((slug, lines_repo))
         mac_ps5_blocks.append((slug, lines_repo))
         ps5_section.extend(lines_repo)
+        ps5_section.append("")
+
+    disc_lines = check_anyps5_discussions(since_dt, now, gh_headers, hours=hours)
+    if disc_lines:
+        fetched_text_blocks.append(("boykopovar/AnyPS5#discussions", disc_lines))
+        mac_ps5_blocks.append(("boykopovar/AnyPS5#discussions", disc_lines))
+        ps5_section.extend(disc_lines)
         ps5_section.append("")
 
     pc_section = ["## PC Reference Repos (Upstream & Ceiling — Compact Mac/Arch Signals)"]

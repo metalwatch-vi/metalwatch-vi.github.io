@@ -5,8 +5,8 @@
 - Canonical URL: https://metalwatch-vi.github.io/
 - Localized editions: https://metalwatch-vi.github.io/ (EN), https://metalwatch-vi.github.io/es/ (ES), https://metalwatch-vi.github.io/fr/ (FR), https://metalwatch-vi.github.io/de/ (DE), https://metalwatch-vi.github.io/pt/ (PT)
 - Dedicated chip guides: https://metalwatch-vi.github.io/m1/, https://metalwatch-vi.github.io/m2/, https://metalwatch-vi.github.io/m3/, https://metalwatch-vi.github.io/m4/, https://metalwatch-vi.github.io/m5/
-- Last updated (UTC): 2026-11-30T17:56:00Z
-- Tracked Apple Silicon projects: 25 | Audited M1–M6 Mac benchmarks: 36
+- Last updated (UTC): 2026-11-30T22:48:08Z
+- Tracked Apple Silicon projects: 29 | Audited M1–M6 Mac benchmarks: 42
 - Policy: Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.
 
 ## Key Hardware & RAM Thresholds (Apple Silicon)
