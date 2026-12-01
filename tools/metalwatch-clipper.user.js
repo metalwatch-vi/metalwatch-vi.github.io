@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MetalWatch-VI Clipper (X + Reddit)
 // @namespace    https://metalwatch-vi.github.io/
-// @version      1.7.0
+// @version      1.7.2
 // @description  Captura suave y deduplicada de X (/status/ threads + /search) y Reddit (/search + minería recursiva de dev-comments) para MetalWatch-VI con blindaje anti-DMCA.
 // @match        https://x.com/*
 // @match        https://twitter.com/*
@@ -52,24 +52,21 @@
   // --- CONFIGURACIÓN PRINCIPAL ---
   const CORE_RADAR_URLS = [
     'https://x.com/malexc_ai',
-    'https://x.com/4lwayz_',
-    'https://x.com/JasonBotterill',
-    'https://x.com/sudomota',
+    'https://x.com/0xjohnny',
     'https://www.reddit.com/r/macgaming/new/',
     'https://www.reddit.com/r/FitGirlRepack/top/?t=day',
   ];
 
   const DEEP_HUNT_URLS = [
-    `https://x.com/search?q=${encodeURIComponent('"Native Metal" OR "ARM64" OR "florida_boot" OR "d3d12_metal" OR "libmetalirconverter"')}&f=live`,
-    `https://x.com/search?q=${encodeURIComponent('to:4lwayz_ OR to:malexc_ai OR to:JasonBotterill OR to:sudomota filter:replies')}&f=live`,
-    'https://www.reddit.com/r/FitGirlRepack/search/?q=mac+OR+macos+OR+metal+OR+ppsa38500&restrict_sr=1&sort=new',
+    'https://x.com/JasonBotterill',
     'https://www.reddit.com/r/GTA6unmoderated/new/',
-    `https://www.reddit.com/search/?q=${encodeURIComponent('"native metal" OR "static recomp" OR "PPSA38500" OR "d3dmetal"')}&type=comments&sort=new`,
+    `https://x.com/search?q=${encodeURIComponent('("Native Metal" OR "florida_boot" OR "d3d12_metal" OR "VICTORY_GPU=metal") (GTA OR Leonida OR VIctory OR Mac) -filter:retweets')}&f=live`,
   ];
 
   // Cuentas X ya curadas para la escena VI/Mac/PS5: capturamos sus posts sin exigir keywords rígidas.
   const CURATED_X_SOURCES = new Set([
     'x:@malexc_ai',
+    'x:@0xjohnny',
     'x:@4lwayz_',
     'x:@jasonbotterill',
     'x:@sudomota',
@@ -94,7 +91,7 @@
   // --- FILTROS TEMÁTICOS POR TIPO DE FUENTE + ANTI-MEME ---
   // Nivel 1: proyectos, forks/devs conocidos y términos inequívocos de escena VI/Mac/PS5.
   const RE_PRIMARY =
-    /\b(gta\s*(6|vi|six)|gtavi|grand\s+theft\s+auto\s*(6|vi)|leonida|port\s*gellhorn|vi?ctory|native-victory|scarlettmac|scarlett\s*x|macbox|xcl-?mac|xcl\b|xenora|xsxemu|kytyps5|kyty\b|anyps5|metaspero|portwatch|metalwatch|belobug|avatarmanz|dexnom|cgbj|halfwave\d*|solarthis|64bitmango|arnaldocarpi|mar[eé]\b|baremetal|metalvi|aoody743|3r1|deya012|shitisix|jussisma|anastasiskon|froziiik|ottco|cherrypicker|aeroup|betterxen|vilauncher|viportlive|vicehex|veyra|whiplash|hotscarlett|hotdaduska|kelvaroq|lobomfz|vilocity|klbf|notnozy|darkworldhm|doomsday|suri\b|sixm\b|axellito|stas\b|oplite|firme|shadowdog|rorodev|megafork|xyon|n37-fresh|ppsa38500|gtahub|6stars|percy6stars|sixng|wave64|rdna\s*2|gfx10|foxhound|marvisak|pragyaangaur|lakshansivakumar|paveledits|trustno1-coder|ahmet-dedeler|libmetalirconverter|winemetal|victorymetal|mach_vm_remap|d3dmetal\s*[34]?|metvl|florida_boot|gmac|zarexdevs|cloverfield11|madeira|anyps5-osx|rinnecoder|x64-arm64-aot|applepickervi|3r1-native-metal|klbf-lab|leonida-macos-status|sudomota|whosbasch|fruvss|jasonbotterill|ok_bite_67|rtfm_pls|zachshallbetter|salttoe6928|cametallayer|d3d12_metal)\b/i;
+    /\b(gta\s*(6|vi|six)|gtavi|grand\s+theft\s+auto\s*(6|vi)|leonida|port\s*gellhorn|vi?ctory|native-victory|scarlettmac|scarlett\s*x|macbox|xcl-?mac|xcl\b|xenora|xsxemu|kytyps5|kyty\b|anyps5|metaspero|portwatch|metalwatch|belobug|avatarmanz|dexnom|cgbj|halfwave\d*|solarthis|64bitmango|arnaldocarpi|mar[eé]\b|baremetal|metalvi|aoody743|3r1|deya012|shitisix|jussisma|anastasiskon|froziiik|ottco|cherrypicker|aeroup|betterxen|vilauncher|viportlive|vicehex|veyra|whiplash|hotscarlett|hotdaduska|kelvaroq|lobomfz|vilocity|klbf|notnozy|darkworldhm|doomsday|suri\b|sixm\b|axellito|stas\b|oplite|firme|shadowdog|rorodev|megafork|xyon|n37-fresh|ppsa38500|gtahub|6stars|percy6stars|sixng|wave64|rdna\s*2|gfx10|foxhound|marvisak|pragyaangaur|lakshansivakumar|paveledits|trustno1-coder|ahmet-dedeler|libmetalirconverter|winemetal|victorymetal|mach_vm_remap|d3dmetal\s*[34]?|metvl|florida_boot|gmac|zarexdevs|cloverfield11|madeira|anyps5-osx|rinnecoder|x64-arm64-aot|applepickervi|3r1-native-metal|klbf-lab|leonida-macos-status|sudomota|whosbasch|fruvss|jasonbotterill|ok_bite_67|rtfm_pls|zachshallbetter|salttoe6928|cametallayer|d3d12_metal|0xjohnny|0xjohnnydev|johnnyfranks|victory_gpu=metal|neitsab_fr|niviniyahi|sharpemu)\b/i;
 
   // Extra específico para r/macgaming (captura hilos que evitan escribir "GTA 6" por moderación/DMCA).
   const RE_MACGAMING_EXTRA =
@@ -112,11 +109,11 @@
   const MAC_DEV_REPLY_RE =
     /\b(m[1-6]|fps|metal|arm64|rosetta|wine|d3dmetal|moltenvk|github\.com|gitlab\.com|private|repo|build|fork|shader|oom|florida_boot)\b/i;
   const RE_COMMENT_DEV_SIGNAL =
-    /\b(static\s*recomp|native\s*metal|arm64|github\.com|gitlab\.com|d3dmetal|moltenvk|libmetalirconverter|m[1-6]\b|\d+\s*fps|working\s+on\s+a|private\s+(?:build|fork|port|repo)|florida_boot|ppsa38500)\b/i;
+    /\b(static\s*recomp|native\s*metal|arm64|github\.com|gitlab\.com|d3dmetal|moltenvk|libmetalirconverter|m[1-6]\s*(?:pro|max|ultra|air|\d+\s*gb)|working\s+on\s+(?:a|the)|my\s+own\s+private|private\s+(?:build|fork|port|repo)|florida_boot|ppsa38500|3r1|baremetal)\b/i;
 
   // Filtro específico para cuentas X curadas (@malexc_ai publica noticias de IA y de ports VI).
   const RE_X_CURATED_KEEP =
-    /\b(gta|leonida|vi?ctory|portwatch|metalwatch|apple\s*silicon|macos|mac\b|metal\b|metalfx|d3dmetal|moltenvk|ps5|xbox|series\s*[sx]|fps|frame\s*gen|ray\s*trac|dxr|vram|unified|whiplash|foxhound|hotscarlett|op-?lite|vilauncher|sparkiv|vicehex|kyty|anyps5|dmca|takedown|rtx\s*\d{4}|rx\s*\d{4}|m[1-6]\b|shader|recompil|benchmark|metvl|gmac|madeira|florida_boot|cametallayer|d3d12_metal|arm64|rosetta)\b/i;
+    /\b(gta|leonida|vi?ctory|portwatch|metalwatch|apple\s*silicon|macos|mac\b|metal\b|metalfx|d3dmetal|moltenvk|ps5|xbox|series\s*[sx]|fps|frame\s*gen|ray\s*trac|dxr|vram|unified|whiplash|foxhound|hotscarlett|op-?lite|vilauncher|sparkiv|vicehex|kyty|anyps5|dmca|takedown|rtx\s*\d{4}|rx\s*\d{4}|m[1-6]\b|shader|recompil|benchmark|metvl|gmac|madeira|florida_boot|cametallayer|d3d12_metal|arm64|rosetta|0xjohnny|0xjohnnydev|johnnyfranks|victory_gpu=metal|neitsab_fr|niviniyahi|sharpemu)\b/i;
   const RE_X_OFFTOPIC =
     /\b(qwen\s*code|cogact|hugging\s*face|arena\s*detection|inkling\s*2|glm-\d|facebook\s+account|good\s+night|time\s+to\s+get\s+some\s+sleep|i\s+meant\s+today\s+when\s+i\s+wake)\b/i;
 
@@ -164,7 +161,7 @@
     if (sourceKey === 'reddit:r/macgaming') {
       return RE_PRIMARY.test(text) || RE_MACGAMING_EXTRA.test(text);
     }
-    if (sourceKey === 'reddit:r/fitgirlrepack') {
+    if (sourceKey.startsWith('reddit:r/fitgirlrepack')) {
       return RE_FITGIRL_TECH.test(text);
     }
     if (RE_PRIMARY.test(text)) return true;
@@ -355,13 +352,14 @@
     const seenIds = new Set((srcState && srcState.seenIds) || []);
     const collected = new Map();
     const processedIds = new Set();
+    const maxScrolls = isStatusThread ? 12 : (isSearchPage ? 15 : MAX_SCROLLS_X);
     let consecutiveOld = 0;
     let reachedSeen = false;
     let stalledScrolls = 0;
 
-    for (let step = 0; step < MAX_SCROLLS_X; step++) {
+    for (let step = 0; step < maxScrolls; step++) {
       if (shouldStop()) break;
-      setStatus(`X${isStatusThread ? ' (thread)' : isSearchPage ? ' (search)' : ''} · paso ${step + 1}/${MAX_SCROLLS_X} · encontrados: ${collected.size}`);
+      setStatus(`X${isStatusThread ? ' (thread)' : isSearchPage ? ' (search)' : ''} · paso ${step + 1}/${maxScrolls} · encontrados: ${collected.size}`);
 
       const articles = Array.from(document.querySelectorAll('article[data-testid="tweet"]'));
       for (const art of articles) {
@@ -428,7 +426,7 @@
             if (text.length < 12) continue;
             if (RE_X_OFFTOPIC.test(text) && !RE_X_CURATED_KEEP.test(text)) continue;
             if (!RE_X_CURATED_KEEP.test(text)) continue;
-          } else if (isStatusThread) {
+          } else if (isStatusThread || isSearchPage) {
             if (text.length < 8) continue;
             if (!passesTopicFilter(text, sourceKey) && !MAC_DEV_REPLY_RE.test(text)) continue;
           } else if (!passesTopicFilter(text, sourceKey)) {
@@ -542,7 +540,7 @@
         if (!title || title.length < 4) return;
         seenSearchLinks.add(postId);
         const dtEl = container?.querySelector('time[datetime], faceplate-timeago');
-        const dtIso = dtEl?.getAttribute('datetime') || dtEl?.getAttribute('ts') || new Date().toISOString();
+        const dtIso = dtEl?.getAttribute('datetime') || dtEl?.getAttribute('ts') || '';
         const bodyPreview = (container?.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 400);
         out.push({
           id: `t3_${postId}`,
@@ -585,6 +583,7 @@
         if (isNoiseComment(node.data.author, node.data.body)) continue;
         const cBody = sanitizeText(node.data.body || '', 200);
         if (!cBody) continue;
+        seenDev.add(`${node.data.id || cBody.slice(0, 40)}`);
         topComments.push(`u/${node.data.author} (${node.data.score}↑): ${cBody}`);
         if (topComments.length >= 2) break;
       }
@@ -657,14 +656,15 @@
       }];
     }
 
+    const isSearch = sourceKey.endsWith(':search') || sourceKey === 'reddit:search';
     const isChronological = sortMode === 'new';
-    const isFitGirl = sourceKey === 'reddit:r/fitgirlrepack';
-    const maxScrolls = isChronological ? MAX_SCROLLS_REDDIT_NEW : MAX_SCROLLS_REDDIT_TOP;
+    const isFitGirl = sourceKey.startsWith('reddit:r/fitgirlrepack');
+    const maxScrolls = isSearch ? 8 : (isChronological ? MAX_SCROLLS_REDDIT_NEW : MAX_SCROLLS_REDDIT_TOP);
 
     // En /new/ solo frenamos por seenIds cuando windowMode === 'since_last'.
     // En /top/ o /hot/ con 'since_last', usamos suelo de 24h + skip por seenIds para capturar
     // hilos publicados antes de tu pasada anterior que acaban de explotar en votos.
-    const useSeenBreak = isChronological && windowMode === 'since_last';
+    const useSeenBreak = isChronological && !isSearch && windowMode === 'since_last';
     const skipSeenNonChrono = !isChronological && windowMode === 'since_last';
     const effectiveCutoff = skipSeenNonChrono ? Date.now() - 24 * 3600 * 1000 : cutoffMs;
 
@@ -874,7 +874,7 @@
       </button>
       <div id="mw-clipper-panel">
         <div class="mw-head">
-          <div class="mw-brand">MetalWatch <span>VI</span> Clipper v1.7</div>
+          <div class="mw-brand">MetalWatch <span>VI</span> Clipper v1.7.2</div>
           <button class="mw-min" id="mw-close" title="Minimizar">✕</button>
         </div>
         <div class="mw-src" id="mw-src-info">Detectando fuente…</div>
@@ -894,8 +894,8 @@
           <button class="mw-btn sec" id="mw-copy">Copiar cesta (0)</button>
           <button class="mw-btn danger" id="mw-clear" style="width:auto;padding:9px 11px;" title="Vaciar">🗑</button>
         </div>
-        <button class="mw-btn sec" id="mw-open-all">Abrir fuentes core (6)</button>
-        <button class="mw-btn sec" id="mw-open-deep">Abrir caza oculta (X + Reddit)</button>
+        <button class="mw-btn sec" id="mw-open-all">Abrir 4 fuentes core</button>
+        <button class="mw-btn sec" id="mw-open-deep">Abrir 3 caza opcional</button>
       </div>
     `;
     document.body.appendChild(root);

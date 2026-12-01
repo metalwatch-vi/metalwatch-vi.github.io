@@ -33,7 +33,7 @@
     "score": 10.0,
     "milestone": "M4 Pro PPSA38500 relinker dry-run (#27523) · M3 Pro PS5 titles",
     "stack": "C++ · ELF-to-Mach-O Relinker + Rosetta 2 / exp. native-arm64 + MoltenVK",
-    "summary": "Apple Silicon macOS fork of boykopovar/AnyPS5 (v0.2.42, merged 1,406 upstream commits in #202) that relinks PS5 ELFs into native Mach-O .app bundles with compute-emulated mesh shaders on MoltenVK and develops a Rosetta-free native-arm64 AOT branch. On upstream Discussion #27523 (29 Nov), tester zachshallbetter completed the first PPSA38500 executable and bundled-module relinker dry-run on an M4 Pro (macOS 27.2.1, MoltenVK 1.4.2) after patching a 256-bit Rosetta store. No macOS PPSA38500 boot verified yet (companion macOS/iPad efforts: AnyPS5-OSX, RINNECODER/AnyPS5, madeira-anyps5)."
+    "summary": "Apple Silicon macOS fork of boykopovar/AnyPS5 (v0.2.42; merged 1,406 + 71 upstream commits in #202/#209 and indirect mesh-draw emulation in #204/#205) that relinks PS5 ELFs into native Mach-O .app bundles with compute-emulated mesh shaders on MoltenVK and develops a Rosetta-free native-arm64 AOT branch. On upstream Discussion #27523 (29 Nov), tester zachshallbetter completed the first PPSA38500 executable and bundled-module relinker dry-run on an M4 Pro (macOS 27.2.1, MoltenVK 1.4.2) after patching a 256-bit Rosetta store. No macOS PPSA38500 boot verified yet."
   },
   {
     "name": "Metaspero",

@@ -1,5 +1,12 @@
 [
   {
+    "date": "1 Dec 10:45",
+    "timestamp": "2026-12-01T10:45:48Z",
+    "tag": "Fast Track",
+    "title": "0xjohnny Direct Metal takes #1 at 66.9% (~30 FPS M5 Pro 64G); ApplePickerVI joins at 63.5% (10-15 FPS 24G); first M6 32 GB 36m world test",
+    "text": "Direct-to-Metal hybrid backends broke the Apple Silicon performance ceiling overnight: (1) 0xjohnnydev/VIctory-macOS-halfwave50 (★ 54) enters Fast Track with the Hybrid · Wine + Direct Metal (No D3DMetal) badge as the new overall Apple Silicon leader at 66.9% (Self-reported: replaces D3DMetal with VICTORY_GPU=metal via Wine unix-call bridge, demonstrating walking and boat-chase footage at ~30 FPS on M5 Pro 64 GB and reproduced on M4 Max 64 GB; scored conservatively at 20 FPS avg pending raw frametime logs); (2) ottco-dev/ApplePickerVI enters as its own Hybrid Direct Metal card at 63.5% after merging johnnyfranks's VICTORY_GPU=metal backend with 24 GB mip-drop memory control (146ad3a), measuring 7-19 FPS (mostly 10-15 FPS, 65-95 ms/frame, 8-min world run) on an M5 Pro 24 GB while an independent M4 16 GB test (#12) hit OOM at world entry; (3) Pumpinator logged the first audited Apple M6 32 GB world runs in 3r1-Graphics-macOS #22 (36 min without watchdog and 30 min freeze-free into story with WINEMSYNC=0 on D3DMetal 4.0b3 overlay #33). Elsewhere: BareMetalVI (56.9%, ★ 53) updated its README to open-world walking/driving, faster-than-Rosetta ARM64 AOT (#674), 184 ms (~5.4 FPS) M5 Max measurement (#609/#653), and MetalFX PR #687; Ahmet mac-newbase (64.0%) enabled the title's own indirect light on D3DMetal via CPU BVH unpacking (606972f) and hit 6.70 FPS (+14.54%) on M5 Max; shitisix (45.0%) reached ~4 FPS GPU-bound pure ARM64 AOT on M5 Max; VIctory-macOS (62.4%) merged #996/#977/#978/#981; and MetalVI (45.0%) merged #24/#26 and opened #27 for the M4 Max 64 GB wired-memory leak."
+  },
+  {
     "date": "30 Nov 22:48",
     "timestamp": "2026-11-30T22:48:08Z",
     "tag": "Native Metal",

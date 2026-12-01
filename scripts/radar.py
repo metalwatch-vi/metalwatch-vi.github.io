@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-MetalWatch-VI real-time radar v2.4 (100% Python 3.9+ stdlib, zero external deps; high-signal noise compression).
+MetalWatch-VI real-time radar v2.4.2 (100% Python 3.9+ stdlib, zero external deps; high-signal noise compression).
 Reads tracked repos from data/*.json, fetches GitHub (ETag 304, prioritized Apple Silicon
 benchmarks, ETag-cached README delta diffs, non-default branch push fallback, GraphQL Discussions,
-code dorks, GitLab/gtahub/doesleonidaboot/awesome-re indexes, github/dmca), PortWatch live
+code dorks, doesleonidaboot index, github/dmca), PortWatch live
 tracker.json (preserving mirror_url/404 status + headlines/news leads), and ops/inbox.md.
 Outputs radar_latest.md + zero-amnesia briefing_ia.md (pbcopy).
 
@@ -32,57 +32,48 @@ TOKEN_FILE = os.path.join(HOME, ".watch_mac_token")
 REQUEST_DELAY = 0.12
 
 # Unpromoted Mac watch repos (promoted repos are pulled automatically from data/projects.json)
+# Why: BareMetalVI, MetVL, victory-mac, 3r1-Native-Metal, ApplePickerVI, and 0xjohnnydev are already promoted in projects.json; Zarexdevs/GMAC (README-only) and AnastasisKon/Native-Victory-macOS (stale >43h) pruned in v2.4.2
 EXTRA_MAC_WATCH = (
     "jussisma/VIctory-Metal",
-    "AnastasisKon/Native-Victory-macOS",
-    "BareMetalVI/BareMetalVI",
     "ZebeastSantaCruz83142069/VIctory-macOS831",
-    "cloverfield11/MetVL",
-    "AeroUp/victory-mac",
-    "Zarexdevs/GMAC",
-    "ottco-dev/ApplePickerVI",
-    "fabriziodee/3r1-Native-Metal",
+    "claytonblythe/Native-Victory-macOS",
 )
 # Cross-platform ecosystem tools monitored in compact release/macOS-only mode (avoids Windows support ticket noise)
+# Why: 0xjohnnydev/leonida-macos-status (HTTP 404) and Ahmet-Dedeler/bink-player-mac (dormant) pruned in v2.4.2
 ECOSYSTEM_TOOL_WATCH = (
     "dazacode/vilauncher",
     "PastiiJay/klbf-lab",
     "JzM1ckey/AmericasLauncher-MacOS",
-    "Ahmet-Dedeler/bink-player-mac",
-    "0xjohnnydev/leonida-macos-status",
 )
 # Specific non-default feature branches actively developing Mac/Metal backends
-# Why: ottco-dev/ApplePickerVI has default_branch=main and is already in EXTRA_MAC_WATCH, so skip ("ottco-dev/ApplePickerVI", "main")
+# Why: LeonMarzollDev/VIctory-macOS moved active #919 VICTORY_HOST=metal work to metal-route-2026-11-30
 EXTRA_MAC_BRANCH_WATCH = (
     ("Ahmet-Dedeler/VIctory", "mac-newbase"),
     ("ottco-dev/VIctory-macOS-halfwave50", "cherrypicker-ottco-native"),
     ("2vv22mchg6-star/VIctory-macOS", "metal/m4-d3d12"),
-    ("LeonMarzollDev/VIctory-macOS", "fix/d3d12-from-gta-runs"),
+    ("LeonMarzollDev/VIctory-macOS", "metal-route-2026-11-30"),
     ("PigBun-AI/PigBun-Victory-Macos", "mac/livetr"),
     ("PigBun-AI/PigBun-Victory-Macos", "metal-livetr"),
     ("AnyTogether/AnyPS5-ARM", "native-arm64"),
 )
-# Why: Require GTA 6/VI (not generic gta/gta5) and explicit macOS/port tokens (not standalone mac/osx) to drop generic launchers
+# Why: Require GTA 6/VI (not generic gta/gta5) and explicit macOS/port tokens (not standalone mac/osx/macos) to drop generic launchers
 RE_DISCOVER_RELEVANT = re.compile(
     r"\b(vi?ctory|scarlett|leonida|mandy|xcl|xenora|xsxemu|kyty|metaspero|anyps5|anyps5-arm|anyps5-osx|"
     r"ppsa|gta\s*(?:6|vi)|gtavi|rage|rpf|rdna|gfx10|baremetal|halfwave|foxhound|winemetal|victorymetal|"
-    r"3r1|vicehex|veyra|metvl|gmac|florida_boot|d3d12_metal|bink-player|applepicker|madeira|macos)\b",
+    r"3r1|vicehex|veyra|metvl|gmac|florida_boot|d3d12_metal|bink-player|applepicker|madeira)\b",
     re.I,
 )
-# Why: Drop known off-topic Mac launchers, non-VI game ports, and generic GTA5/awesome-list repos from discovery
+# Why: Drop known off-topic Mac launchers, non-VI game ports, Focusrite Scarlett audio app, spam bots, and generic GTA5/awesome-list repos from discovery
 RE_OFFTOPIC_DISCOVER_REPO = re.compile(
     r"(xiv-on-mac|gw2-on-mac|jdrly/dxmt|astral-chain|darling-lol|what-to-beat|native-ports|"
     r"bridgeplay|playhub|arcane|gta5|playglide|saros-recomp|awesome-gta6-reverse-engineering|"
-    r"macintofh4|macgacha|Echarnus/Cellar|sorane-dev/docs)",
+    r"macintofh4|macgacha|Echarnus/Cellar|sorane-dev/docs|gta6-gtavi-pc-port|scarlett-mix-desktop)",
     re.I,
 )
+# Why: Dormant PS5 forks (AnyPS5-OSX, RINNECODER/*, madeira-anyps5, 24-65d idle) pruned in v2.4.2; upstream fork hunter catches them automatically if they wake up
 EXTRA_PS5_WATCH = (
     "alamshafil/metaspero",  # Native ARM64 macOS PS5 emulator (KytyPS5 + FEXCore + MoltenVK)
     "AnyTogether/AnyPS5-ARM",
-    "romangalaxys10-spec/AnyPS5-OSX",
-    "RINNECODER/AnyPS5",
-    "RINNECODER/x64-arm64-aot",
-    "buberlo/madeira-anyps5",
 )
 
 # Keep monitoring upstream/reference PC repos (foxhound is an Xbox Series X|S fork based on VIctory-NVIDIA solving Wave32 + memory leaks relevant to Metal)
@@ -168,6 +159,11 @@ RE_TOOL_MAC_SIGNAL = re.compile(
     r"v\d+\.\d+|dualsense|save\s*protection|redesign|security)\b",
     re.I,
 )
+# Why: Strict Mac/Metal-only filter for PastiiJay/klbf-lab so Windows RX 9070 XT / 7700 XT issues never leak
+RE_KLBF_MAC_SIGNAL = re.compile(
+    r"\b(macos|mac\b|apple\s*silicon|rosetta|d3dmetal|metal\b|m[1-6]\s*(?:pro|max|ultra|air)?)\b",
+    re.I,
+)
 RE_GROUNDWORK_SIGNAL = re.compile(
     r"\b(boot|first\s*frame|menu|world|metal\b|shader|fps|ms\b|retail|scarlett|"
     r"xbox|m[1-6]\b|apple\s*silicon|dxil|rdna|gfx10|playable|milestone|probe)\b",
@@ -182,7 +178,7 @@ RE_INBOX_MAC_PS5_KEEP = re.compile(
     r"xenora|xsxemu|mandy-macos|vilauncher|metvl|florida_boot|gmac|zarexdevs|cloverfield11|"
     r"madeira|anyps5-osx|rinnecoder|x64-arm64-aot|applepickervi|3r1-native-metal|klbf-lab|"
     r"leonida-macos-status|sudomota|whosbasch|fruvss|jasonbotterill|ok_bite_67|rtfm_pls|"
-    r"zachshallbetter|salttoe6928)\b",
+    r"zachshallbetter|salttoe6928|0xjohnny|0xjohnnydev|johnnyfranks|neitsab_fr|niviniyahi|wine\s*11\.23|sharpemu)\b",
     re.I,
 )
 RE_INBOX_OFFTOPIC = re.compile(
@@ -617,6 +613,10 @@ def inspect_github_repo(
             if RE_SPAM_ISSUE.search(blob):
                 spam_issue_nums.add(num)
                 continue
+            # Why: Skip automated bot issues/PRs (e.g. github-actions[bot] test matrices)
+            user = (it.get("user") or {}).get("login", "?")
+            if is_bot_login(user):
+                continue
             is_pr = "pull_request" in it
             if is_pr:
                 total_prs += 1
@@ -630,7 +630,6 @@ def inspect_github_repo(
             if not strict_topic_filter and item_filter_re is not None and not is_bench and not topic_hit:
                 continue
             cdt = parse_iso(it.get("created_at"))
-            user = (it.get("user") or {}).get("login", "?")
             if is_pr and (it.get("pull_request") or {}).get("merged_at"):
                 st = "MERGED"
             else:
@@ -1269,8 +1268,8 @@ def build_private_signal_queries(since_dt):
     return [
         (
             "Mac Private & Hybrid Signals (A)",
-            # Why: Pair "winemetal" with VIctory so unrelated DXMT/GW2-on-Mac issues do not leak
-            f'("halfwave50" OR "Solarthis" OR "arnaldocarpi" OR "prex-xo" OR "winemetal" VIctory) updated:>={date_str}',
+            # Why: Pure flat OR group (<=4 ORs, zero mixed AND/OR) so GitHub search honors boolean precedence
+            f'("halfwave50" OR "Solarthis" OR "arnaldocarpi" OR "prex-xo" OR "BareMetalVI") updated:>={date_str}',
         ),
         (
             "Mac Private & Hybrid Signals (B)",
@@ -1282,7 +1281,8 @@ def build_private_signal_queries(since_dt):
         ),
         (
             "Mac/Metal Private & Scarlett Signals",
-            f'("game_scarlett_master" OR "PPSA38500" OR "libmetalirconverter" OR "d3d12_metal" OR "florida_boot") macOS updated:>={date_str}',
+            # Why: Pure flat OR group (<=4 ORs, zero mixed AND/OR)
+            f'("game_scarlett_master" OR "libmetalirconverter" OR "d3d12_metal" OR "florida_boot" OR "ApplePickerVI") updated:>={date_str}',
         ),
     ]
 
@@ -1378,11 +1378,12 @@ def build_discover_queries(since_dt):
         ),
         (
             "Camouflaged Mac / Metal / AOT Ports",
-            f'fork:true (CAMetalLayer OR d3d12_metal OR florida_boot OR AnyPS5-OSX OR madeira-anyps5) pushed:>={date_str}',
+            f'fork:true (MetVL OR d3d12_metal OR florida_boot OR AnyPS5-OSX OR madeira-anyps5) pushed:>={date_str}',
         ),
         (
             "Camouflaged Scarlett / Leonida Metal",
-            f'fork:true (leonida OR scarlett OR rdna2 OR bink) metal pushed:>={date_str}',
+            # Why: Pure flat OR group (<=4 ORs, zero mixed AND/OR)
+            f'fork:true ("3r1-Native-Metal" OR "victory-mac" OR "rdna2-metal" OR "Native-Victory" OR "VIctory-Metal") pushed:>={date_str}',
         ),
     ]
 
@@ -1539,63 +1540,14 @@ def discover_code_dorks(now, gh_headers, cache, known_lower):
 
 def discover_gitlab_and_indexes(now, gh_headers, cache, known_lower):
     """
-    Scan GitLab public search, Ahmet-Dedeler/awesome-gta6-reverse-engineering README (ETag cached),
-    and doesleonidaboot.com/api/snapshot for untracked Mac/Metal/ARM64/PS5 repos.
+    Scan doesleonidaboot.com/api/snapshot for untracked Mac/Metal/ARM64/PS5 repos.
+    Why: GitLab Public search and awesome-gta6-reverse-engineering README dump produced 100% non-Mac noise and were pruned in v2.4.2.
     """
     out = []
     seen = set(known_lower)
     extra_sig_re = re.compile(r"\b(metal|moltenvk|arm64|scarlett|anyps5|bink|rdna2)\b", re.I)
-    gitlab_mac_re = re.compile(r"\b(macos|osx|metal|moltenvk|arm64|rosetta|anyps5|ppsa38500)\b", re.I)
-    aw_line_re = re.compile(r"\b(mac|macos|apple\s*silicon|metal|moltenvk|arm64|rosetta|bink-player|ps5|ppsa38500|anyps5)\b", re.I)
 
-    # 1. GitLab public v4 search
-    gl_found = []
-    for term in ("leonida", "scarlett"):
-        gl_url = f"https://gitlab.com/api/v4/projects?search={term}&simple=true&order_by=last_activity_at&sort=desc&per_page=15"
-        code, items, _, _ = fetch_json(gl_url, {"User-Agent": "MetalWatch-VI/2.4"}, use_cache=False, timeout=12)
-        if code == 200 and isinstance(items, list):
-            for it in items:
-                if not isinstance(it, dict):
-                    continue
-                path_ns = it.get("path_with_namespace") or ""
-                if not path_ns or path_ns.lower() in seen or RE_OFFTOPIC_DISCOVER_REPO.search(path_ns):
-                    continue
-                desc_raw = it.get("description") or ""
-                blob = f"{path_ns} {desc_raw}"
-                # Why: Drop Windows-only Leonida backups/maps by requiring explicit Mac/Metal/PS5 hardware or port tokens
-                if RE_DISCOVER_RELEVANT.search(blob) and (MAC_HW_RE.search(blob) or gitlab_mac_re.search(blob)):
-                    seen.add(path_ns.lower())
-                    stars = int(it.get("star_count") or 0)
-                    pdt = parse_iso(it.get("last_activity_at"))
-                    gl_found.append(f"- **`gitlab:{path_ns}`** (⭐ {stars}, {time_ago(pdt, now)}): {clean(desc_raw, 120)}")
-    if gl_found:
-        out.append("### Discovery · GitLab Public\n" + "\n".join(gl_found[:8]))
-
-    # 2. ETag-cached awesome-gta6-reverse-engineering README
-    aw_url = "https://api.github.com/repos/Ahmet-Dedeler/awesome-gta6-reverse-engineering/readme"
-    aw_code, aw_data, _, _ = fetch_json(aw_url, gh_headers, cache=cache)
-    if aw_code in (200, 304) and isinstance(aw_data, dict) and aw_data.get("content"):
-        try:
-            readme_txt = base64.b64decode(aw_data["content"]).decode("utf-8", errors="replace")
-            aw_found = []
-            for ln in readme_txt.splitlines():
-                # Why: Only extract Mac/Metal/PS5-relevant tools from awesome-gta6-reverse-engineering, dropping generic Windows RPF/OpenVI tools
-                if not aw_line_re.search(ln):
-                    continue
-                for m in re.finditer(r"https?://(github\.com|gitlab\.com)/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)", ln):
-                    host, slug = m.group(1), m.group(2).rstrip(").,;\"'")
-                    if slug.endswith(".git"):
-                        slug = slug[:-4]
-                    if "/" in slug and slug.lower() != "github/dmca" and slug.lower() not in seen and not RE_OFFTOPIC_DISCOVER_REPO.search(slug):
-                        seen.add(slug.lower())
-                        prefix = "gitlab:" if "gitlab" in host else ""
-                        aw_found.append(f"- **`{prefix}{slug}`** (awesome-gta6-re): {clean(ln, 120)}")
-            if aw_found:
-                out.append("### Discovery · awesome-gta6-reverse-engineering\n" + "\n".join(aw_found[:10]))
-        except Exception:
-            pass
-
-    # 3. Fail-soft doesleonidaboot.com/api/snapshot
+    # Fail-soft doesleonidaboot.com/api/snapshot
     dl_code, dl_data, _, _ = fetch_json("https://doesleonidaboot.com/api/snapshot", {"User-Agent": "MetalWatch-VI/2.4"}, use_cache=False, timeout=12)
     if dl_code == 200 and isinstance(dl_data, (dict, list)):
         entries = dl_data if isinstance(dl_data, list) else (
@@ -1607,10 +1559,11 @@ def discover_gitlab_and_indexes(now, gh_headers, cache, known_lower):
                 if not isinstance(ent, dict):
                     continue
                 repo_val = _first_str(ent, ("repo", "slug", "github", "url", "name", "title"))
-                m = re.search(r"([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)", repo_val)
-                slug = m.group(1).rstrip(").,;\"'") if m else repo_val
+                # Why: Extract owner/repo from full GitHub/GitLab URLs (avoid matching "github.com/owner")
+                m = re.search(r"(?:github\.com|gitlab\.com)/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)", repo_val)
+                slug = m.group(1).rstrip(").,;\"'") if m else (repo_val if is_github_slug(repo_val) else "")
                 blob = " ".join(str(ent.get(k) or "") for k in ("name", "title", "repo", "slug", "platform", "os", "notes", "summary", "status"))
-                if not slug or slug.lower() in seen:
+                if not slug or slug.lower() in seen or RE_OFFTOPIC_DISCOVER_REPO.search(slug):
                     continue
                 if MAC_HW_RE.search(blob) or extra_sig_re.search(blob):
                     seen.add(slug.lower())
@@ -1740,7 +1693,7 @@ def filter_inbox_for_briefing(inbox_text):
                 out.extend(blk)
 
     out.append("")
-    out.append(f"_Filtro automático radar v2.4: {total_kept}/{total_in} items retenidos ({dropped_noise} off-topic/memes + {capped_pc} PC secundarios omitidos; original completo en ops/inbox.md)._")
+    out.append(f"_Filtro automático radar v2.4.2: {total_kept}/{total_in} items retenidos ({dropped_noise} off-topic/memes + {capped_pc} PC secundarios omitidos; original completo en ops/inbox.md)._")
     return "\n".join(out)
 
 
@@ -1916,12 +1869,15 @@ def main():
 
     for slug in tool_repos:
         print(f"Consultando herramienta {slug}...", file=sys.stderr)
+        # Why: Apply strict Mac/Metal filter to both klbf-lab and vilauncher so Windows RTX/RX tickets never flood briefing_ia.md
+        is_strict_mac_tool = ("klbf-lab" in slug.lower()) or ("vilauncher" in slug.lower())
         lines_repo = inspect_github_repo(
             slug, since_dt, now, gh_headers, cache, gh_stats, gtahub_stats,
             include_comments=False, check_readme=True, body_limit=160,
             max_commits=6, max_prs=6, max_issues=4,
-            item_filter_re=RE_TOOL_MAC_SIGNAL, compact_summary=True,
-            strict_topic_filter=("klbf-lab" in slug.lower()),
+            item_filter_re=RE_KLBF_MAC_SIGNAL if is_strict_mac_tool else RE_TOOL_MAC_SIGNAL,
+            compact_summary=True,
+            strict_topic_filter=is_strict_mac_tool,
         )
         fetched_text_blocks.append((slug, lines_repo))
         mac_section.extend(lines_repo)

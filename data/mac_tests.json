@@ -331,6 +331,21 @@
   },
   {
     "family": "m4",
+    "mac": "M4",
+    "ram_gb": 16,
+    "project": "ApplePickerVI",
+    "track": "hybrid",
+    "profile": "Series S (720p)",
+    "fps_sort": 0.0,
+    "fps_label": "World entry OOM",
+    "status": "Verified",
+    "notes": "MacBook Pro 16 GB (146ad3a8, VICTORY_GPU=metal, VICTORY_SET=16gb): 8.5 FPS on intro/loading screens before 7.8 GiB fixed baseline triggers OOM at world entry (independent 2nd-Mac test)",
+    "source_label": "#12",
+    "source_url": "https://github.com/ottco-dev/ApplePickerVI/issues/12",
+    "date": "2026-12-01"
+  },
+  {
+    "family": "m4",
     "mac": "M4 Pro",
     "ram_gb": 24,
     "project": "VIa (Mandy-MacOS)",
@@ -373,6 +388,21 @@
     "source_label": "#131",
     "source_url": "https://github.com/pragyaangaur/VIctory-macOS/issues/131",
     "date": "2026-11-28"
+  },
+  {
+    "family": "m4",
+    "mac": "M4 Max",
+    "ram_gb": 64,
+    "project": "MetalVI (Aoody743)",
+    "track": "hybrid",
+    "profile": "Series X",
+    "fps_sort": 0.0,
+    "fps_label": "11m world (wired OOM)",
+    "status": "Verified",
+    "notes": "macOS 26 (f13876e, victorymetal.so, No D3DMetal): wired memory climbs 5 GB -> 44 GB over 11 min before 2 s command-buffer stop; fix under review in PR #27",
+    "source_label": "#23/#27",
+    "source_url": "https://github.com/Aoody743/MetalVI/pull/27",
+    "date": "2026-12-01"
   },
   {
     "family": "m4",
@@ -511,6 +541,21 @@
   },
   {
     "family": "m5",
+    "mac": "M5 Pro",
+    "ram_gb": 24,
+    "project": "ApplePickerVI",
+    "track": "hybrid",
+    "profile": "Series S (720p)",
+    "fps_sort": 12.5,
+    "fps_label": "10–15 FPS (7–19 range)",
+    "status": "Self-reported",
+    "notes": "Hybrid · Wine + VICTORY_GPU=metal (146ad3a, macOS 27.2, VICTORY_METAL_TEX_MIP_DROP=2): 8-min world run at 65-95 ms/frame (4-50 ms GPU); boat mission still broken",
+    "source_label": "146ad3a",
+    "source_url": "https://github.com/ottco-dev/ApplePickerVI",
+    "date": "2026-12-01"
+  },
+  {
+    "family": "m5",
     "mac": "M5",
     "ram_gb": 32,
     "project": "BetterXen",
@@ -628,5 +673,35 @@
     "source_label": "#22/#30",
     "source_url": "https://github.com/fabriziodee/3r1-Graphics-macOS/pull/30",
     "date": "2026-11-30"
+  },
+  {
+    "family": "m5",
+    "mac": "M5 Pro",
+    "ram_gb": 64,
+    "project": "0xjohnny Direct Metal",
+    "track": "hybrid",
+    "profile": "Xbox Series",
+    "fps_sort": 30.0,
+    "fps_label": "~30 FPS (self-rep)",
+    "status": "Self-reported",
+    "notes": "Hybrid · Wine + VICTORY_GPU=metal (No D3DMetal): author video walking & boat-chase WIP on M5 Pro 64 GB; cutscene eyeball artifacts remain (pending raw frame-time logs)",
+    "source_label": "X @0xjohnny",
+    "source_url": "https://x.com/0xjohnny/status/2127531112285315284",
+    "date": "2026-12-01"
+  },
+  {
+    "family": "m6",
+    "mac": "M6",
+    "ram_gb": 32,
+    "project": "3r1 Graphics macOS",
+    "track": "fast_track",
+    "profile": "Series S",
+    "fps_sort": 3.0,
+    "fps_label": "30–36m world (no freeze)",
+    "status": "Verified",
+    "notes": "MacBook Pro Mac18,1 (2S+4P+6E, macOS 27.2.1, D3DMetal 4.0b3 overlay #33, FastWine): 36 min world without watchdog (Run J) and 30 min freeze-free into story with WINEMSYNC=0 (Run M)",
+    "source_label": "#22 (M6)",
+    "source_url": "https://github.com/fabriziodee/3r1-Graphics-macOS/issues/22",
+    "date": "2026-12-01"
   }
 ]
