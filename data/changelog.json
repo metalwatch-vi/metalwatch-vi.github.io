@@ -1,5 +1,12 @@
 [
   {
+    "date": "2 Dec 09:19",
+    "timestamp": "2026-12-02T09:19:30Z",
+    "tag": "Native Metal",
+    "title": "BareMetalVI removes Rosetta 2 (#838, 58.8%); 3r1-Graphics-macOS (65.0%) & shitisix (54.6%) promoted to Playable; Dec 1 DMCA HTTP 451 wave",
+    "text": "Major Native Metal and Fast Track shifts alongside a Dec 1 Take-Two DMCA HTTP 451 wave on GitHub: (1) BareMetalVI/BareMetalVI rises to 58.8% after merging PR #838 (ef37a6c, removing Rosetta 2 completely so ARM64 AOT + direct Metal is the sole macOS path) and reporting ~10–11 FPS on M5 Pro 48 GB (#681 + open testing PR #824, 9–10 FPS outdoors / 15 FPS indoors); (2) fabriziodee/3r1-Graphics-macOS is promoted to Playable at 65.0% (Verified) after merging opt-in --macos-perf Waves 7–10 (D3DMetal 4.0b3, 30.25–34.1 FPS M5 Pro single-reporter; M1 Max ~8 FPS; M6 32 GB 36m); (3) shitisix/native-victory-macos is promoted to Playable at 54.6% (Self-reported, 4.2–4.3 FPS GPU-bound pure ARM64 AOT with controller + audio on M5 Max, RT off); (4) fabriziodee/3r1-Native-Metal moves from Fast Track to Native Metal at 45.0% after V42.2.1–V42.5 pivoted to an ARM64 AOT host + direct Metal via BareMetalVI (2.0–5.9 HUD FPS, ~5m M1 Max 32 GB); (5) 0xjohnnydev/VIctory-macOS-halfwave50 (66.9%) and Deya012/gta6-macos-metal (54.8%) are upgraded to Verified (M6 32 GB 23 FPS median by Pumpinator; M4 16 GB ~14m / 3,776 frames by Stefa008); (6) Dec 1 GitHub HTTP 451 (DMCA) takedowns hit 0xjohnnydev/VIctory-macOS-halfwave50 (interim successor 0xjohnnydev/macbox-gdk), halfwave50/VIctory-macOS-halfwave50, Ahmet-Dedeler/VIctory, AeroUp/victory-mac, and VIctory-NVIDIA (mirror live, relocated to Codeberg TrustNo1-Coder/Darner), while ottco-dev/ApplePickerVI returned HTTP 404 (cause unknown)."
+  },
+  {
     "date": "1 Dec 10:45",
     "timestamp": "2026-12-01T10:45:48Z",
     "tag": "Fast Track",

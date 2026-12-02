@@ -27,14 +27,15 @@
     "milestone": "Playable · Public",
     "gpu": "NVIDIA",
     "fps": "20 FPS avg",
-    "status": "GitHub Public",
+    "status": "GitHub HTTP 451 (DMCA) · Mirror live · Relocated to Codeberg (Darner)",
     "summary": "An NVIDIA fork of VIctory on readmet3xt-lab's foxhound, with DLSS, frame generation and an in-game settings menu. PortWatch has verified it: about as playable as the leaders, at 20 fps without frame generation and without crashes.",
     "submetrics": {
       "story": "80%",
       "rendering": "Lit world",
       "perf": "20 FPS",
       "stability": "Stable"
-    }
+    },
+    "mirror_url": "https://git.gtahub.st/github/trustno1-coder--VIctory-NVIDIA"
   },
   {
     "name": "CGBJ",
