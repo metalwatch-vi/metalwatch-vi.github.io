@@ -15,9 +15,9 @@
     "verification": "Verified",
     "repo_status": "GitHub Live",
     "is_private": false,
-    "reviewed_date": "2026-12-02",
-    "last_verified_utc": "2026-12-02T09:19:30Z",
-    "stats_line": "★ 53 · main (ef37a6c, PR #838 Rosetta removed) · ARM64 AOT + direct Metal · ~10–11 FPS M5 Pro (#681 + open #824) · #687/#844/#830 open",
+    "reviewed_date": "2026-12-03",
+    "last_verified_utc": "2026-12-03T10:42:00Z",
+    "stats_line": "★ 91 · main (f45c006, NEON #941 + #793) · ARM64 AOT + direct Metal · ~10–11 FPS M5 Pro (#824 +15% M4 Pro) · M2 Max 32G 3.85–4.18 FPS (#811)",
     "scoring": {
       "playable": true,
       "story": 0.05,
@@ -27,7 +27,7 @@
     },
     "score": 58.8,
     "milestone": "Playable (~10–11 FPS · ARM64 AOT + Direct Metal · Rosetta 2 removed)",
-    "summary": "Zero-Wine, zero-D3DMetal native macOS Metal port on branch main (ef37a6c). Merged PR #838 (2026-12-02) completely removes Rosetta 2 support, making the native ARM64 AOT lifted host + direct Metal the sole macOS execution path. Official README reports ~11 FPS (~90 ms/frame) in opening scenes on Apple M5 Pro (Series X profile) with CPU switches from #681 and open testing PR #824; independently corroborated on M5 Pro 48 GB at 9–10 FPS outdoors and 15 FPS indoors (u/Secure_Direction_242, ~20 GB memory footprint; #824 remains an open testing PR). Open PRs in flight: #687 (MetalFX spatial upscaling), #844 (same-pipeline compute waves), and #830 (GPU present pacing for slow-mode #812). Diagnostic data on #8 also logs an iPad Pro M5 (12 GB) hitting ~7.5 GB Metal allocation before a world OOM spike.",
+    "summary": "Zero-Wine, zero-D3DMetal native macOS Metal port on branch main (f45c006, ★ 91) where PR #838 removed Rosetta 2 completely so the ARM64 AOT lifted host + direct Metal is the sole macOS path. Recent merges enable NEON vector helpers by default (#941), add relaxed TSO/spill lift options (#938/#927/#916), render-pass merging (#909), a second compute queue (#906), and two-generation CPU/GPU overlap (#793). Official README reports ~11 FPS (~90 ms/frame) on M5 Pro (Series X, #681 + open PR #824), corroborated on M5 Pro 48 GB at 9–10 FPS outdoors / 15 FPS indoors (u/Secure_Direction_242, ~20 GB footprint), ~+15% warm-cache A/B on M4 Pro 48 GB (#824, Tarraga), and 3.85–4.18 FPS post-reboot on M2 Max 32 GB (#811, nickorlabs). Open blockers: BAREMETAL_BVH_BUILDER=1 faults at world entry on ARM64 lifted builds (#920, 0/18 fenced vs 6/7 unfenced), 32 GB Macs can enter a persistent slow state (#811), 179/260 refused world shaders stem from sampler-heap dword joins (#914), and DirectStorage IsComplete polls ~1.7M/s during loading (#953).",
     "submetrics": {
       "story": {
         "label": "Opening story + saves (#313)",
@@ -47,13 +47,13 @@
       }
     },
     "works": [
-      "Merged PR #838 (ef37a6c, 2026-12-02) removes Rosetta 2 completely: native ARM64 AOT lifted host + direct Metal is now the sole macOS execution path",
-      "Reports ~11 FPS (~90 ms/frame) in opening scenes on M5 Pro (Series X, #681 + open testing PR #824), independently corroborated on M5 Pro 48 GB at 9–10 FPS outdoors and 15 FPS indoors (~20 GB footprint)",
+      "Merged PR #838 removes Rosetta 2 completely, and recent main (f45c006) enables NEON vector helpers by default (#941) alongside relaxed TSO/spill options (#938/#927/#916), render-pass merging (#909), and two-generation overlap (#793)",
+      "Reports ~11 FPS (~90 ms/frame) on M5 Pro (Series X, #681 + open PR #824), corroborated at 9–10 FPS outdoors / 15 FPS indoors on M5 Pro 48 GB (~20 GB), ~+15% A/B on M4 Pro 48 GB (#824), and 3.85–4.18 FPS on M2 Max 32 GB (#811)",
       "Translates 40,316/40,644 shader containers (99%, #377), fixes white-world save-load (#313), lands ordered-view 64-bit atomics (#405), and cuts host texture copies by 0.5–0.7 GB (#306)"
     ],
     "blocking": [
-      "Performance PR #824 remains an open testing PR; open PRs #687 (MetalFX spatial upscaling), #844 (same-pipeline compute waves), and #830 (GPU present pacing for slow-mode #812) are still in flight",
-      "12–16 GB devices remain OOM-constrained (iPad Pro M5 12 GB diagnostic on #8 hit ~7.5 GB Metal allocation before world OOM spike), and indoor bounce / albedo variance (#54/#230) remain under investigation"
+      "BAREMETAL_BVH_BUILDER=1 faults at world entry on ARM64 lifted builds (#920), and performance PR #824 plus MetalFX PR #687 remain open testing PRs",
+      "32 GB Macs can hit a persistent slow state from frame 1 (#811), 12–16 GB devices remain OOM-constrained (iPad Pro M5 12 GB diagnostic on #8), 179 world shaders refuse on sampler-heap joins (#914), and DirectStorage IsComplete polls ~1.7M/s (#953)"
     ],
     "builds_on_this": [
       {
@@ -182,20 +182,20 @@
   },
   {
     "id": "deya012-macos-metal",
-    "name": "Deya012 Native Metal (16 GB)",
+    "name": "VIvid (Deya012 Native Metal · 16 GB)",
     "initials": "DY",
     "accent": "#d946ef",
-    "repo": "Deya012/gta6-macos-metal",
-    "url": "https://github.com/Deya012/gta6-macos-metal",
+    "repo": "Deya012/VIvid",
+    "url": "https://github.com/Deya012/VIvid",
     "mirror_url": "",
     "track": "native",
     "dump": "Xbox Series",
-    "upstream": "Public 16 GB continuation fork of Native-Victory-macOS",
+    "upstream": "Public 16 GB continuation fork of Native-Victory-macOS (renamed to VIvid)",
     "verification": "Verified",
     "repo_status": "GitHub Live",
     "is_private": false,
-    "reviewed_date": "2026-12-02",
-    "stats_line": "★ 10 · d15ca7a / 78d3241 · Verified M4 16 GB ~14m (3,776 frames, Issue #2) · hair compute + R32 atomics",
+    "reviewed_date": "2026-12-03",
+    "stats_line": "★ 23 · 5957122 · Renamed to VIvid · Verified M4 16 GB ~14m (3,776 frames, #2) · Native ARM64 prologue capture (~97% shaders)",
     "scoring": {
       "playable": true,
       "story": 0.0,
@@ -205,7 +205,7 @@
     },
     "score": 54.8,
     "milestone": "Playable (2–3 FPS on 16 GB M4 · 30m no-OOM · Native Metal)",
-    "summary": "Public Native Metal continuation fork of Native-Victory-macOS (zero Wine, zero CrossOver, zero D3DMetal) tuned for 16 GB Apple Silicon Macs. Upgraded to Verified after independent 2nd-Mac testing on Issue #2 (Stefa008, MacBook Pro M4 16 GB, macOS 27.2.1, commit 78d3241, play-16gb.sh Series S) reached the 3D cutscene at ~9 min and ran ~14 min (~3,776 frames) with no watchdog exit (248 shaders refused, 160 divergent join). Recent commits (2af7348..d15ca7a) also restore hair compute translation and add typeless R32 atomics and DirectStorage ledger fixes.",
+    "summary": "Public Native Metal continuation fork of Native-Victory-macOS (zero Wine, zero CrossOver, zero D3DMetal), renamed to VIvid (Deya012/VIvid, commits f64e375..5957122, ★ 23) and tuned for 16 GB Apple Silicon Macs. Verified across a second 16 GB M4 MacBook Pro on Issue #2 (Stefa008, macOS 27.2.1, 78d3241, play-16gb.sh Series S: reached 3D cutscene at ~9 min and ran ~14 min / ~3,776 frames with no watchdog exit). Updated README showcases the prologue running in native ARM64 on a 16 GB M4 (~97% shader translation: 636 of 21,617 shaders still refused), while author conservatively notes the full title is not playable yet pending cutscene stability.",
     "submetrics": {
       "progress": {
         "label": "Playable prison yard (16 GB M4)",
@@ -227,12 +227,12 @@
     "works": [
       "Zero Wine or D3DMetal: native Rust macOS host translating GPU work straight to Metal and holding total memory at ~12.3 GB on a 16 GB M4 over 30-minute runs with zero OOM errors",
       "Playable prologue prison yard on 16 GB M4 at 2–3 native FPS (720p) with working player controls, ~30 FPS menus, audio, keyboard, and gamepads",
-      "Published download runs via Rosetta 2 with persistent pipeline archives and real texture budgeting (1a1903c/2af7348); native ARM64 recompiled path runs the prologue internally (not yet published)",
+      "Renamed to VIvid (Deya012/VIvid) with native ARM64 prologue capture on 16 GB M4 (~97% shader translation), persistent pipeline archives, hair compute translation, and typeless R32 atomics",
       "Independent 2nd-Mac verification on Issue #2 (Stefa008, M4 16 GB, macOS 27.2.1, 78d3241): reached 3D cutscene at ~9m and ran ~14m (~3,776 frames) with no watchdog exit"
     ],
     "blocking": [
-      "Single-Mac self-reported result (16 GB M4) pending independent multi-Mac verification",
-      "VICTORY_FOLLOW_CHANGED turned off by default after missing writes (6131203); ~240 refused shaders still cause polygon spikes, dark characters, and missing walls/floors",
+      "636 of 21,617 shaders remain refused (~97% translated), leaving dark interiors, polygon spikes, and missing geometry; author marks the full build not playable yet",
+      "VICTORY_FOLLOW_CHANGED disabled by default after missing writes (6131203); native ARM64 one-command release build and long-run parity against Rosetta are still WIP",
       "Crashes in roughly 1 of 3 runs (at 25–30 minutes) when the prologue streams its next cutscene"
     ]
   },
@@ -307,8 +307,8 @@
     "repo_status": "GitHub 404 (cause unknown) · Mirror live",
     "is_private": false,
     "use_github_avatar": false,
-    "reviewed_date": "2026-11-30",
-    "stats_line": "GitHub 404 · Mirror live · public dev consolidated into BareMetalVI/BareMetalVI (56.9%) · private dev in Leonida Native (55.5%)",
+    "reviewed_date": "2026-12-03",
+    "stats_line": "GitHub 404 · Mirror live · public dev consolidated into BareMetalVI/BareMetalVI (58.8%) · private dev in Leonida Native (55.5%)",
     "scoring": {
       "playable": false
     },
@@ -350,7 +350,7 @@
         "name": "BareMetalVI/BareMetalVI",
         "type": "Public successor",
         "milestone": "Playable",
-        "score": 56.9
+        "score": 58.8
       },
       {
         "name": "Leonida Native (LakshanSivakumar)",
@@ -359,7 +359,7 @@
         "score": 55.5
       },
       {
-        "name": "Deya012 Native Metal (16 GB)",
+        "name": "VIvid (Deya012 Native Metal · 16 GB)",
         "type": "Public fork",
         "milestone": "Playable",
         "score": 54.8
@@ -367,8 +367,8 @@
       {
         "name": "shitisix Native-Victory (AOT ARM64)",
         "type": "Public fork",
-        "milestone": "In the world",
-        "score": 45.0
+        "milestone": "Playable",
+        "score": 54.6
       }
     ]
   },
@@ -386,8 +386,8 @@
     "verification": "Self-reported",
     "repo_status": "GitHub Live",
     "is_private": false,
-    "reviewed_date": "2026-12-02",
-    "stats_line": "★ 6 · cf014ca / f85c2a0 · Pure ARM64 AOT M5 Max 4.2–4.3 FPS (~236 ms, GPU-bound, controller + audio, RT off)",
+    "reviewed_date": "2026-12-03",
+    "stats_line": "★ 8 · cf014ca / f85c2a0 · Pure ARM64 AOT M5 Max 4.2–4.3 FPS (~236 ms, GPU-bound, controller + audio, RT off)",
     "scoring": {
       "playable": true,
       "story": 0.05,
@@ -405,7 +405,7 @@
       },
       "rendering": {
         "label": "All world compute prebuilt (RT off)",
-        "pct": 24
+        "pct": 12
       },
       "performance": {
         "label": "4.2–4.3 FPS (~236 ms GPU-bound · M5 Max)",
@@ -413,7 +413,7 @@
       },
       "stability": {
         "label": "No crashes in recent RT-off runs (1 Mac)",
-        "pct": 16
+        "pct": 8
       }
     },
     "works": [
@@ -540,14 +540,14 @@
     "verification": "Self-reported",
     "repo_status": "GitHub Live",
     "is_private": false,
-    "reviewed_date": "2026-12-02",
-    "stats_line": "★ 2 · c08df02..256d746 · Synced onto BareMetalVI + --max-fps CPU/GPU switches (awaiting docs/status.md telemetry)",
+    "reviewed_date": "2026-12-03",
+    "stats_line": "★ 2 · 96abd34 · BareMetalVI speedups (#227/#280/#500 + L1 ARM64 dispatch cache) + --max-fps & MetalFX Temporal (awaiting docs/status.md)",
     "scoring": {
       "playable": false
     },
     "score": 35.0,
     "milestone": "Menus & Prologue Load (20–30 FPS menus · incomplete 3D world · Native Metal)",
-    "summary": "Zero-Wine native Apple Silicon Rust/Metal runtime. Rebased/synced onto BareMetalVI/BareMetalVI with custom --max-fps CPU/GPU optimization switches (commits c08df02..256d746, 2026-12-02). Score held at 35.0% pending independent/repo-measured hardware telemetry from its own docs/status.md (README currently reflects upstream boilerplate).",
+    "summary": "Zero-Wine native Apple Silicon Rust/Metal runtime built on BareMetalVI (commits through 96abd34). Ported BareMetalVI host/Metal speedups (BAREMETAL_AMBIENT_SKY_ONCE, coherent BVH builder #227, view-indexed heap Stage 1 #280, zero-copy linear textures #500, and ARM64 lock-free L1 dispatch cache + 8/16-bit jump-table recovery) and wired --max-fps plus Temporal MetalFX (BAREMETAL_UPSCALER=9). Score held at 35.0% pending real hardware measurements in docs/status.md (README explicitly marks its progress table as an unmeasured estimate).",
     "submetrics": {
       "progress": {
         "label": "Menus & prologue scene load",
@@ -567,8 +567,8 @@
       }
     },
     "works": [
-      "Rebased/synced onto BareMetalVI/BareMetalVI with custom --max-fps CPU/GPU optimization switches (commits c08df02..256d746, 2026-12-02)",
-      "Earlier Rust/Metal runtime builds reported 20–30 FPS menus and prologue scene load (~0.3–2 FPS) on a 24 GB Mac"
+      "Rebased onto BareMetalVI and ported major speedups (#227 coherent builder, #280 view heap, #500 zero-copy linear textures, ARM64 L1 dispatch cache, jump-table recovery) wired into --max-fps and MetalFX Temporal (96abd34)",
+      "Earlier Rust/Metal builds reported 20–30 FPS menus and prologue scene load (~0.3–2 FPS) on a 24 GB Mac"
     ],
     "blocking": [
       "Score held at 35.0% pending independent or repo-measured hardware telemetry in docs/status.md (current README reflects upstream boilerplate)",
@@ -640,14 +640,14 @@
     "upstream": "Independent ARM64 + Native Metal decompilation/runtime (No Wine / No Rosetta)",
     "verification": "Self-reported",
     "repo_status": "Private / Unlisted",
-    "reviewed_date": "2026-11-30",
-    "stats_line": "Private / Unlisted · Base Apple M5 24 GB · Native ARM64 + Metal · 1,114 CRT initializers -> loading art & logo",
+    "reviewed_date": "2026-12-03",
+    "stats_line": "Private / Unlisted · Base M5 24 GB · Native ARM64 + Metal · 1,114 CRT init -> loading art & logo · claims 60% functions RE'd (3 Dec)",
     "scoring": {
       "playable": false
     },
     "score": 20.0,
     "milestone": "First frame (loading art & logo · Base M5 24 GB · Native ARM64 + Metal)",
-    "summary": "Private native ARM64 and Apple Metal decompilation/runtime (florida_boot) by @JasonBotterill (zero Wine, zero D3DMetal), demonstrated on 29-30 Nov on a base Apple M5 with 24 GB unified memory and corroborated by TweakTown. Terminal logs show 1,114 C runtime initializers executing into WinMain and initial application states before opening a native macOS window that cycles through loading-screen artwork and displays the opening studio logo. Scored at 20.0% (First frame) pending menu interaction, 3D world rendering, FPS telemetry, or public source code.",
+    "summary": "Private native ARM64 and Apple Metal decompilation/runtime (florida_boot) by @JasonBotterill (zero Wine, zero D3DMetal), demonstrated on 29–30 Nov on a base Apple M5 with 24 GB unified memory and corroborated by TweakTown. Terminal logs show 1,114 C runtime initializers executing into WinMain before opening a native macOS window cycling loading-screen artwork and the studio logo. On 3 Dec, author reported reaching 60% of title functions reverse-engineered; score stays at 20.0% (First frame) pending menu interaction, 3D world rendering, FPS telemetry, or public source code.",
     "submetrics": {
       "progress": {
         "label": "CRT init + loading art & logo",
@@ -791,14 +791,14 @@
     "verification": "Groundwork",
     "repo_status": "GitHub Live",
     "is_private": false,
-    "reviewed_date": "2026-12-01",
-    "stats_line": "★ 192 · 2e487b6 · +86 Wave32 VOP3 (#2091) · MTLBinaryArchive (#2162) & RDNA2 detiling (#2157) · retail unverified",
+    "reviewed_date": "2026-12-03",
+    "stats_line": "★ 198 · 8557fbc · +17 Wave32 LDS forms to Metal (33f3e9c) · Vanguard-DX12 (#2648) & binding-aware cache (#2697) · retail unverified",
     "scoring": {
       "playable": false
     },
     "score": 9.8,
     "milestone": "Groundwork (threaded Metal fixture)",
-    "summary": "Clean-room pure ARM64 + Native Metal runtime (no Wine, no Rosetta 2; commit 2e487b6, ★ 192). Merged +86 Wave32 RDNA2 VOP3 shader forms (#2091), RGB565-to-RGBA8 Wave32 Metal compute fixture (#2147), bounded MTLHeap/MTLResidencySet (#2153), RDNA2 256B/4KB/64KB swizzle/detiling (#2157), persistent MTLBinaryArchive pipeline cache (#2162), and multi-thread scheduler stress fixtures (#2193/#2207). Score remains 9.8% Groundwork until public commits or logs verify retail VI startup.",
+    "summary": "Clean-room pure ARM64 + Native Metal runtime (no Wine, no Rosetta 2; commit 8557fbc, ★ 198). Merged 17 Wave32 LDS shader forms to Metal (33f3e9c), heap-churn/frame-target fixes (#2654/#2688), persistent MTLBinaryArchive (#2162), and RDNA2 detiling (#2157); opened Vanguard-DX12 multi-pass synthetic guest frame pipeline (#2648) and binding-aware Metal pipeline cache keys (#2435/#2697/#2699). Score remains 9.8% Groundwork (synthetic 64x64 triangle fixtures only) until public commits or logs verify retail VI startup.",
     "submetrics": {
       "progress": {
         "label": "BusyBox + threaded fixture",
@@ -830,11 +830,11 @@
   },
   {
     "id": "0xjohnny-halfwave-metal",
-    "name": "0xjohnny Direct Metal (VIctory)",
+    "name": "MacBox GDK (0xjohnny Direct Metal)",
     "initials": "0J",
     "accent": "#06b6d4",
-    "repo": "0xjohnnydev/VIctory-macOS-halfwave50",
-    "url": "https://github.com/0xjohnnydev/VIctory-macOS-halfwave50",
+    "repo": "0xjohnnydev/macbox-gdk",
+    "url": "https://github.com/0xjohnnydev/macbox-gdk",
     "mirror_url": "",
     "track": "fast_track",
     "pill_override": "pill_hybrid",
@@ -842,52 +842,50 @@
     "is_private": false,
     "dump": "Xbox Series",
     "source_profile": "Xbox Series S & X (1.0.2.1)",
-    "upstream": "Fork of Halfwave adding direct VICTORY_GPU=metal backend via Wine unix-call bridge (No D3DMetal)",
+    "upstream": "Clean-room GPL-3.0 successor to HTTP 451 0xjohnnydev/VIctory-macOS-halfwave50 (Wine unix-call bridge + direct Metal MACBOX_GPU=metal, No D3DMetal)",
     "verification": "Verified",
-    "repo_status": "GitHub HTTP 451 (DMCA takedown, 2026-12-01; no mirror) · Successor: 0xjohnnydev/macbox-gdk",
-    "reviewed_date": "2026-12-02",
-    "stats_line": "GitHub HTTP 451 (DMCA) · Verified M6 32 GB 23 FPS median (Pumpinator) · M1 Max ~10 FPS · Successor: macbox-gdk",
+    "repo_status": "GitHub Live (clean-room successor to HTTP 451 VIctory-macOS-halfwave50)",
+    "reviewed_date": "2026-12-03",
+    "stats_line": "★ 175 · main (ba7b1a1) · Verified M6 32 GB 23 FPS median (Pumpinator) · M5 Pro 64 GB ~30 FPS · AmericasLauncher v2.0.10",
     "scoring": {
       "playable": true,
       "story": 0.05,
       "rendering": 0.55,
-      "fps_avg": 20.0,
+      "fps_avg": 23.0,
       "stability": 0.25
     },
-    "score": 66.9,
-    "milestone": "Playable (23 FPS median M6 32 GB Verified · Hybrid Direct Metal · Repo HTTP 451)",
-    "summary": "GitHub repository returned HTTP 451 (DMCA takedown, 2026-12-01; no git.gtahub.st mirror). Author announced interim successor repo github.com/0xjohnnydev/macbox-gdk (2026-12-01T23:32Z). Direct Metal backend (VICTORY_GPU=metal, bypassing D3DMetal via Wine unix-call bridge) was independently verified by Pumpinator on Apple M6 (32 GB) at 23 FPS median once shader cache is warm (reported on 3r1-Graphics-macOS #22). Additionally, u/SilentMode46 reported ~10 FPS in-game (~100 ms GPU, 640x360 internal / 720p Series S) and 30 FPS menus on M1 Max (32 GB, macOS 15.7.5) using private Apple7 shader-converter/RT-skip patches on this fork. Earlier author footage showed ~30 FPS on M5 Pro 64 GB (scored conservatively at 20.0 FPS avg).",
+    "score": 67.9,
+    "milestone": "Playable (23 FPS median M6 32 GB Verified · ~30 FPS M5 Pro · Hybrid Direct Metal)",
+    "summary": "Live clean-room GPL-3.0 successor (0xjohnnydev/macbox-gdk, ★ 175, 38 forks, main ba7b1a1, integrated in AmericasLauncher-MacOS v2.0.10) replacing 0xjohnnydev/VIctory-macOS-halfwave50 after the Dec 1 GitHub HTTP 451 DMCA takedown. Pairs a relocating PE32+ loader, RDNA2-to-DXIL recompiler, and CrossOver Wine unix-call bridge with a direct native Apple Metal backend (MACBOX_GPU=metal default, bypassing D3DMetal via libmetalirconverter.dylib), sharded MTLBinaryArchive caching, a clean-room bilinear Metal spatial upscaler, and 59 synthetic Metal GPU tests under strict cargo xtask policy hygiene. Independently verified by Pumpinator on Apple M6 (32 GB) at 23 FPS median with warm shader cache (3r1-Graphics-macOS #22), alongside author footage at ~30 FPS on M5 Pro 64 GB and ~10 FPS on M1 Max 32 GB with private Apple7 patches (u/SilentMode46). Scored on its independently verified 23.0 FPS M6 median (67.9%).",
     "submetrics": {
       "story": {
         "label": "Walk + boat chase WIP (opening)",
         "pct": 10
       },
       "rendering": {
-        "label": "Direct Metal · cutscene eye bugs",
+        "label": "Direct Metal + spatial upscaler",
         "pct": 55
       },
       "performance": {
-        "label": "~30 FPS self-rep (scored 20 avg)",
-        "pct": 67
+        "label": "23 FPS Verified M6 · ~30 M5 Pro",
+        "pct": 77
       },
       "stability": {
-        "label": "Verified M6 32G (23 FPS) · Repo HTTP 451",
+        "label": "Verified M6 32G · 59 Metal tests",
         "pct": 25
       }
     },
     "works": [
-      "Hybrid · Wine + Direct Metal (No D3DMetal): replaces D3DMetal with VICTORY_GPU=metal via Wine unix-call bridge, removing wineserver physical-map overhead and caching linked mesh/pixel shaders on disk (ac5a1c7)",
-      "Author demonstrated playable walking and boat-chase gameplay at ~30 native FPS on an Apple M5 Pro 64 GB (independently echoed on M4 Max 64 GB and Whisky/M5 Pro)",
-      "Backend commits (f27c246..ac5a1c7) already merged downstream into ApplePickerVI, independently measuring 10-15 FPS on a 24 GB M5 Pro",
-      "Independently verified by Pumpinator on Apple M6 (32 GB) at 23 FPS median with warm shader cache (3r1-Graphics-macOS #22); u/SilentMode46 also hit ~10 FPS in-game / 30 FPS menus on M1 Max 32 GB with private Apple7 patches"
+      "Clean-room GPL-3.0 successor (0xjohnnydev/macbox-gdk, ★ 175) with strict cargo xtask policy compliance, 59 synthetic Metal GPU tests, and AmericasLauncher-MacOS v2.0.10 runner support",
+      "Hybrid · Wine + Direct Metal (No D3DMetal): MACBOX_GPU=metal via Wine unix-call bridge, two-fence TBDR pipelining, sharded MTLBinaryArchive disk cache, and built-in Metal hardware profiler",
+      "Independently verified at 23 FPS median on Apple M6 32 GB (Pumpinator, warm cache), with author ~30 FPS footage on M5 Pro 64 GB and ~10 FPS in-game / 30 FPS menus on M1 Max 32 GB (u/SilentMode46)",
+      "Earlier direct-Metal backend commits also power downstream forks ApplePickerVI (10–15 FPS on M5 Pro 24 GB) and ForjaVI (8.5 FPS on M2 Pro 32 GB)"
     ],
     "blocking": [
-      "30 FPS headline on M5 Pro 64 GB is single-reporter footage without raw frametime logs yet (scored conservatively at 20 FPS avg pending independent telemetry)",
-      "Unmodified branch runs out of memory on 24 GB Macs (requires mip-drop/memory limits such as ApplePickerVI's VICTORY_METAL_TEX_MIP_DROP=2)",
-      "Author flags heavy AI-generated code ('aggressive AI slop') and visible rendering glitches (floating eyeballs in cutscenes) needing refinement",
-      "Upstream GitHub repo hit HTTP 451 (DMCA takedown, 2026-12-01; no git.gtahub.st mirror); interim successor announced at github.com/0xjohnnydev/macbox-gdk"
+      "Predecessor repo 0xjohnnydev/VIctory-macOS-halfwave50 remains HTTP 451 (DMCA, no mirror); fresh macbox-gdk builds still need multi-Mac raw frametime logs on M4/M5 hardware (black-screen report on M4 Pro 64 GB noted on X)",
+      "24 GB Macs can hit memory pressure without texture mip-drop limits, and cutscene visual artifacts plus warm-up compile stalls remain WIP"
     ],
-    "use_github_avatar": false
+    "use_github_avatar": true
   },
   {
     "id": "halfwave50-fork",
@@ -903,7 +901,7 @@
     "verification": "Verified",
     "repo_status": "GitHub HTTP 451 (DMCA takedown, 2026-12-01; no mirror)",
     "is_private": false,
-    "reviewed_date": "2026-12-02",
+    "reviewed_date": "2026-12-03",
     "stats_line": "GitHub HTTP 451 (DMCA, 2026-12-01) · Verified 17 Macs (M1 Pro 16G to M4 Max 128G) · M5 Pro 24G 5.1–5.4 FPS",
     "scoring": {
       "playable": true,
@@ -947,10 +945,10 @@
     ],
     "builds_on_this": [
       {
-        "name": "0xjohnny Direct Metal Fork",
-        "type": "Hybrid Direct Metal fork",
-        "milestone": "Playable (~30 FPS self-rep)",
-        "score": 66.9
+        "name": "MacBox GDK (0xjohnny Direct Metal)",
+        "type": "Clean-room Hybrid successor",
+        "milestone": "Playable (23 FPS M6 Verified)",
+        "score": 67.9
       },
       {
         "name": "ApplePickerVI (ottco-dev)",
@@ -1042,7 +1040,7 @@
     "upstream": "Fork of Halfwave merging 0xjohnny's VICTORY_GPU=metal backend + 24 GB memory control (No D3DMetal)",
     "verification": "Self-reported",
     "repo_status": "GitHub HTTP 404 (cause unknown, observed 2026-12-02T09:19Z; no mirror)",
-    "reviewed_date": "2026-12-02",
+    "reviewed_date": "2026-12-03",
     "stats_line": "GitHub HTTP 404 (cause unknown, 2026-12-02) · Hybrid Wine + VICTORY_GPU=metal · M5 Pro 24 GB 10–15 FPS (8m)",
     "scoring": {
       "playable": true,
@@ -1083,7 +1081,15 @@
       "Three mesh pipelines still exceed Metal's 32 KiB mesh output limit by 1-2 KB and may drop draws",
       "GitHub repository returned HTTP 404 (cause unknown, observed 2026-12-02T09:19Z; no git.gtahub.st mirror)"
     ],
-    "use_github_avatar": false
+    "use_github_avatar": false,
+    "builds_on_this": [
+      {
+        "name": "ForjaVI (devkingsos)",
+        "type": "Hybrid Direct Metal fork",
+        "milestone": "Playable (8.5 FPS M2 Pro 32G)",
+        "score": 60.8
+      }
+    ]
   },
   {
     "id": "victory-macos",
@@ -1099,54 +1105,48 @@
     "verification": "Verified",
     "repo_status": "GitHub Live",
     "is_private": false,
-    "reviewed_date": "2026-12-02",
-    "stats_line": "★ 461 · main (391207f) · VICTORY_HOST=metal (#1043 MetalFX/FG, #1044 tile heaps, #1027/#1029/#1035/#1056) · Survived Dec 1 DMCA",
+    "reviewed_date": "2026-12-03",
+    "stats_line": "★ 508 · main (2e23119) · VICTORY_HOST=metal 244 ms (~4.1 FPS M1 Max #1122) · #1151/#1134/#1152 merged · M5 16G 3.4 FPS (#1142)",
     "scoring": {
       "playable": true,
       "story": 0.05,
       "rendering": 0.55,
-      "fps_avg": 3.5,
+      "fps_avg": 4.1,
       "stability": 0.35
     },
-    "score": 62.4,
-    "milestone": "Playable (1–12 FPS open world · multi-Mac)",
-    "summary": "Public repo survived the Dec 1 DMCA wave (461 stars, main 391207f). Merged major native Metal host (VICTORY_HOST=metal) milestones: MetalFX Temporal/Spatial upscaling + MetalFX Frame Generation (#1043, FrameGen excluded from Native FPS), zero-copy Metal physical tile heaps + GPU heap translation (#1044), persistent MTLBinaryArchive (#1027), runtime Metal kernel compilation without Xcode (#1029), writable alias default (#1056), and M1 Max heap-sync preset (#1035: 380 ms -> 321–323 ms/frame on M1 Max 32 GB Series S prison cell). Independent M6 32 GB test (Pumpinator, 391207f) confirmed VICTORY_TEXTURE_BACK=1 fixes water and sinking boat. Open VICTORY_HOST=metal issues: dark interiors on M4 Pro 24 GB (#1030) and M1 Max RG32Uint/page fault (#1032).",
+    "score": 62.6,
+    "milestone": "Playable (3.4–12 FPS open world · Metal route 4.1 FPS M1 Max · multi-Mac)",
+    "summary": "Active public repo (★ 508, main 2e23119) that survived the Dec 1 DMCA wave and continues rapid merges on its own D3D12-on-Metal backend (VICTORY_HOST=metal, bypassing D3DMetal). On 3 Dec, independent tester aronsz26 (#1122) verified a 16% speedup on M1 Max 32 GB (Series S cell: 290 -> 244 ms/frame, ~4.1 native FPS on 3e9ce50), while EleshVaishnav (Issue #7 / #1142) verified 3.3–3.4 native FPS (292.4 ms, 0 OOM) on a base 16 GB Apple M5 MacBook Air. Merged PR #1151 (landing #1143 VICTORY_ASYNC_LAUNCH, #1144 VICTORY_GPU_VIEWS, #1148 indirect tiles, #1150 B5G5R5A1 Metal layout, and enabling VICTORY_DIRECT_MEMORY=1 on 32 GB), #1134 (VICTORY_SET=fps30), #1152 (M5 Air 2–3 Dec Metal-route results), #1116 (Metal SRV swizzle), #1119 (VICTORY_GUARD_FAST), and #1043/#1044 (MetalFX + tile heaps; Frame Gen excluded from Native FPS). Open Metal-route blockers include boats falling through water, black beach water patches, and flicker (#1149 on M5 Max 128 GB), plus #1121 showing fps30 currently slower/OOM on 16–32 GB Macs.",
     "builds_on_this": [
       {
         "name": "Halfwave (halfwave50)",
-        "type": "Public fork",
+        "type": "Public fork (HTTP 451)",
         "milestone": "Playable",
         "score": 64.2
       },
       {
-        "name": "64bitMango VIctory-macOS",
+        "name": "3r1 Graphics macOS (V5)",
         "type": "Public fork",
         "milestone": "Playable",
-        "score": 54.8
+        "score": 64.1
       },
       {
-        "name": "Solarthis M5 fork",
-        "type": "Public fork",
-        "milestone": "In the world",
-        "score": 45.0
+        "name": "gdkrt-macos (64bitMango)",
+        "type": "Hybrid Direct Metal fork",
+        "milestone": "Playable",
+        "score": 61.4
       },
       {
         "name": "MetalVI (Aoody743 · Direct Metal)",
-        "type": "Public fork",
+        "type": "Hybrid Direct Metal fork",
         "milestone": "In the world",
         "score": 45.0
       },
       {
-        "name": "3r1 Graphics macOS (V5)",
-        "type": "Public fork",
+        "name": "Solarthis M5 fork",
+        "type": "Public fork (paused)",
         "milestone": "In the world",
         "score": 45.0
-      },
-      {
-        "name": "3r1 Native Metal (fabriziodee)",
-        "type": "Hybrid Metal fork",
-        "milestone": "In the world",
-        "score": 42.5
       }
     ],
     "submetrics": {
@@ -1155,12 +1155,12 @@
         "pct": 95
       },
       "rendering": {
-        "label": "Wave64 #655 · lit cell multi-Mac",
+        "label": "Metal route SRV/B5G5R5A1 · #1149 water",
         "pct": 55
       },
       "performance": {
-        "label": "3.4 FPS M5 16G · 3.8-5.1 M4 Max · 11-12 peak",
-        "pct": 12
+        "label": "4.1 FPS M1 Max Metal · 3.4 M5 16G · 11–12 peak",
+        "pct": 14
       },
       "stability": {
         "label": "32m on 18 GB (#881) · 17m on 16 GB (#781)",
@@ -1168,15 +1168,14 @@
       }
     },
     "works": [
-      "M4 Pro 48 GB measured 3.4 FPS (296 ms avg, GPU time halved 216 -> 109 ms) on main (#131); M1 Max 32 GB hit 6 FPS under 10 GB RAM with 8 GB GPU budget (#662)",
-      "M1 Max 32 GB progressed past prison into pawn shop robbery & river airboat chase (#662); M3 Pro 18 GB ran 32 min crash-free (#881); M1 Pro 16 GB ran 17 min flat swap (#781); 16 GB M5 MacBook Air hits 3.4 FPS (#904) and 16 GB M2 MacBook Air (#140) reaches prologue",
-      "Direct-Metal transition (#221): merged #832 (winemetal) & #866 (HostExecution); open PR #919 (VICTORY_HOST=metal own D3D12/DXGI on Metal) hits ~138 ms (~7.2 FPS) on M5 Max and 332 ms (~3.0 FPS) on M5 Pro 24 GB, alongside PR #910 (MetalHost zero-copy)",
-      "69/69 Metal shader checks pass; M5 Pro 24 GB & M3 Max 48 GB reached up to 6.1 FPS on cherry-picked #664 branch"
+      "Merged VICTORY_HOST=metal direct D3D12-on-Metal milestones (#1043 MetalFX, #1044 tile heaps, #1116 SRV swizzles, #1151 async launch + 32 GB direct memory), reaching a verified 244 ms (~4.1 native FPS, +16%) on M1 Max 32 GB (#1122)",
+      "Multi-Mac verified: M4 Max 128 GB 11–12 FPS (#829), M1 Max 32 GB past prison into pawn shop & river chase (#662), M4 Pro 48 GB 3.4 FPS (#131), M3 Pro 18 GB 32m crash-free (#881), and base 16 GB M5 Air 3.3–3.4 FPS with 0 OOM (#904/#1142/#1152)",
+      "69/69 Metal shader checks pass; merged #1134 (VICTORY_SET=fps30 test plan), #1119 (VICTORY_GUARD_FAST), and #1027/#1029 (persistent MTLBinaryArchive + zero-Xcode Metal kernels)"
     ],
     "blocking": [
-      "Water buoyancy / wave readback still broken on main (#757, working on Ahmet branch); lighting flicker under bisection (#131)",
-      "16–18 GB Macs still hit duplicate physical-page host copies (#554) and Rosetta EmulateForward hangs (#632)",
-      "Wine + Rosetta + D3DMetal CPU/memory sync overhead still caps throughput vs Native Metal potential"
+      "On the VICTORY_HOST=metal route, boats still fall through water, beach water shows black patches, and sacks/window glass flicker (#1149 on M5 Max 128 GB); dark interiors (#1030) and M1 Max RG32Uint faults (#1032) remain open",
+      "Initial VICTORY_SET=fps30 tests (#1121) ran slower on M1 Max 32 GB (266 vs 245 ms) and hit GPU OOM with direct memory forced on 16 GB M5 Air; aggressive 2 GB budgets trigger heavy texture-eviction thrashing (#1142)",
+      "16–18 GB Macs still contend with Rosetta EmulateForward hangs (#632) and Wine + Rosetta host-prep overhead"
     ]
   },
   {
@@ -1244,55 +1243,114 @@
   },
   {
     "id": "64bitmango-victory-macos",
-    "name": "64bitMango VIctory-macOS",
+    "name": "gdkrt-macos (64bitMango)",
     "initials": "64",
     "accent": "#f97316",
-    "repo": "64bitmango/VIctory-macOS",
-    "url": "https://github.com/64bitmango/VIctory-macOS",
+    "repo": "64bitMango/gdkrt-macos",
+    "url": "https://github.com/64bitMango/gdkrt-macos",
     "mirror_url": "",
     "track": "fast_track",
     "dump": "Xbox Series",
-    "upstream": "Fork of VIctory-macOS",
+    "upstream": "Renamed from 64bitmango/VIctory-macOS · CrossOver Wine + Rosetta 2 + native Metal bridge (play-metal.sh, No D3DMetal)",
     "verification": "Self-reported",
-    "repo_status": "GitHub Live",
+    "repo_status": "GitHub Live (renamed from 64bitmango/VIctory-macOS)",
     "is_private": false,
-    "reviewed_date": "2026-11-27",
-    "stats_line": "★ 12 · 18 upstream fixes + atomic lock fixes (1af03b2) · #51 alias buffers",
+    "reviewed_date": "2026-12-03",
+    "stats_line": "★ 23 · main (4509694) · Renamed to gdkrt-macos · Hybrid Metal bridge (play-metal.sh) · 24–30 FPS M5 Pro (self-rep, no logs)",
     "scoring": {
       "playable": true,
       "story": 0.0,
-      "rendering": 0.25,
-      "fps_avg": 5.0,
-      "stability": 0.0
+      "rendering": 0.35,
+      "fps_avg": 18.0,
+      "stability": 0.1
     },
-    "score": 54.8,
-    "milestone": "Playable (4–6 FPS M5 Pro)",
-    "summary": "Fast-Track Wine fork of VIctory-macOS spotted on r/macgaming (366 upvotes, 27 Nov 03:03 UTC) by 64bitMango, reporting Playable 4–6 native FPS in the world on an unbinned Apple M5 Pro with 48 GB unified RAM. Actively eliminating SSE4a extrq/insertq exceptions (75–130/frame) via PRs #42/#45/#47.",
+    "score": 61.4,
+    "milestone": "Playable (24–30 FPS M5 Pro self-rep · Hybrid Direct Metal)",
+    "summary": "Renamed from 64bitmango/VIctory-macOS to gdkrt-macos (64bitMango/gdkrt-macos, main 4509694, ★ 23) with title-neutral naming, ray-tracing defaults (fd84aa3), launcher keyboard/controller maps (ca025ac), and a pivot from D3DMetal to a native Metal bridge (tools/macos/metal-bridge.sh + play-metal.sh) under CrossOver Wine and Rosetta 2. Updated README reports 24–30 native FPS on an Apple M5 Pro (Series S profile, 1280x720; runs from 16 GB, 48 GB+ recommended for steady frame rates). Scored conservatively at 61.4% (18.0 FPS avg cap, Self-reported) pending published raw frametime logs and independent second-Mac verification.",
     "submetrics": {
       "story": {
-        "label": "Opening",
+        "label": "Prologue + open world (1 Mac)",
         "pct": 5
       },
       "rendering": {
-        "label": "In-world Wine build",
-        "pct": 25
+        "label": "Native Metal bridge + RT defaults",
+        "pct": 35
       },
       "performance": {
-        "label": "4–6 FPS (M5 Pro 48 GB)",
-        "pct": 17
+        "label": "24–30 FPS M5 Pro (self-rep; capped 18)",
+        "pct": 60
       },
       "stability": {
-        "label": "SSE4a hot-patching",
-        "pct": 5
+        "label": "Single-reporter README (48G+ rec.)",
+        "pct": 10
       }
     },
     "works": [
-      "Self-reported 4–6 native FPS in-world on an unbinned Apple M5 Pro with 48 GB RAM (r/macgaming, 27 Nov)",
-      "Landed 18 cherry-picked upstream stability & atomic lock fixes (1af03b2) on mac/upstream-next while keeping full merge parked to avoid dark interiors (#31)"
+      "Hybrid · Wine + Direct Metal (No D3DMetal): compiles native Metal bridge (metal-bridge.sh) and launches via play-metal.sh under CrossOver Wine + Rosetta 2",
+      "Updated README (4509694) reports 24–30 native FPS on an Apple M5 Pro (Series S, 1280x720) alongside ray-tracing defaults (fd84aa3) and full keyboard/controller mappings (ca025ac)",
+      "Adopted title-neutral clean naming (gdkrt-macos) and closed legacy SSE4a/depth-bounds PR churn (#33–#50)"
     ],
     "blocking": [
-      "~380 commits behind upstream VIctory-macOS (#31); independent multi-Mac verification pending",
-      "Still relies on Wine + Rosetta + D3DMetal stack rather than direct Native Metal"
+      "24–30 FPS M5 Pro headline is a single-reporter README summary with no published raw frametime logs or second-Mac verification yet (capped conservatively at 18.0 FPS avg)",
+      "CI clippy cleanup remains open (#65/#38), and 48 GB+ unified memory is recommended for steady frame rates"
+    ],
+    "pill_override": "pill_hybrid"
+  },
+  {
+    "id": "forjavi",
+    "name": "ForjaVI (devkingsos)",
+    "initials": "FV",
+    "accent": "#06b6d4",
+    "repo": "devkingsos/ForjaVI",
+    "url": "https://github.com/devkingsos/ForjaVI",
+    "mirror_url": "",
+    "track": "fast_track",
+    "pill_override": "pill_hybrid",
+    "visibility": "public",
+    "is_private": false,
+    "dump": "Xbox Series",
+    "source_profile": "Xbox Series S (1.0.2.1)",
+    "upstream": "Fork of ApplePickerVI / Halfwave · CrossOver Wine + Rosetta 2 + direct Metal bridge (VICTORY_GPU=metal, No D3DMetal)",
+    "verification": "Self-reported",
+    "repo_status": "GitHub Live",
+    "reviewed_date": "2026-12-03",
+    "stats_line": "development (0e2a07b) · Hybrid Wine + VICTORY_GPU=metal · M2 Pro 32 GB 8.5 FPS avg (122 ms, city/cafe ~14m · Issue #8)",
+    "scoring": {
+      "playable": true,
+      "story": 0.05,
+      "rendering": 0.45,
+      "fps_avg": 8.5,
+      "stability": 0.15
+    },
+    "score": 60.8,
+    "milestone": "Playable (8.5 FPS avg on M2 Pro 32 GB · 14m open world · Hybrid Direct Metal)",
+    "summary": "Public GPL-3.0 Hybrid Direct Metal fork (devkingsos/ForjaVI, development @ 0e2a07b) building on ApplePickerVI/Halfwave with Wine (built from CrossOver source) + Rosetta 2 and a direct Metal bridge (VICTORY_GPU=metal, bypassing D3DMetal via Apple Metal Shader Converter). Submitted via Issue #8 with an audited Apple M2 Pro (10c CPU / 16c GPU, 32 GB RAM, macOS 27.2.1, Series S 1280x720) benchmark: 8.5 native FPS average (122 ms/frame, 109 ms GPU, worst 5 s window 5.3 FPS, 0% of windows below 5 FPS, no Frame Gen) across ~14 minutes in the open-world city and cafe (~14.5 GB GPU allocated of 25 GB working set, zero swap pressure). Includes dedicated M1/M2 Apple7/8 fixes (VICTORY_METAL_MSC_APPLE10_FLAGS=1 + VICTORY_EXPOSURE_REALTIME=0 preventing black 3D world on M2), residency batching, and MWAITX wakeups. Scored at 60.8% (Self-reported, 1 Mac).",
+    "submetrics": {
+      "story": {
+        "label": "Open world (city + cafe, ~14m)",
+        "pct": 10
+      },
+      "rendering": {
+        "label": "Direct Metal + M2 Apple8/exposure fix",
+        "pct": 45
+      },
+      "performance": {
+        "label": "8.5 FPS avg (5.3 min · M2 Pro 32G)",
+        "pct": 28
+      },
+      "stability": {
+        "label": "~14m clean · PageFault ~45m (1 Mac)",
+        "pct": 15
+      }
+    },
+    "works": [
+      "Hybrid · Wine + Direct Metal (No D3DMetal): routes DXIL via Apple Metal Shader Converter straight to Metal (VICTORY_GPU=metal) with serial barrier elision, residency batching, mip-drop=2, and MWAITX wakeups",
+      "Sustains 8.5 native FPS avg (122 ms/frame, 109 ms GPU, 5.3 FPS worst 5 s window, 0% below 5 FPS) over ~14 min in open-world city and cafe on an M2 Pro 32 GB (Series S 720p, ~14.5 GB GPU, 0 swap)",
+      "Fixes M2 black-world rendering via VICTORY_METAL_MSC_APPLE10_FLAGS=1 and VICTORY_EXPOSURE_REALTIME=0 (Issue #8)"
+    ],
+    "blocking": [
+      "Single-Mac Self-reported result (M2 Pro 32 GB) pending independent second-Mac verification",
+      "250–500 ms single-frame streaming stutters persist, and a GPU PageFault can corrupt rendering after ~45 minutes until relaunch"
     ]
   },
   {
@@ -1310,8 +1368,8 @@
     "verification": "Verified",
     "repo_status": "GitHub Live",
     "is_private": false,
-    "reviewed_date": "2026-12-02",
-    "stats_line": "★ 21 · 4760c17 · PR #27 (60s texture eviction) + eecd1b9 (MetalFX spatial) + e77befc (XMem/DirectStorage)",
+    "reviewed_date": "2026-12-03",
+    "stats_line": "★ 16 · 56817e5 · PR #27 (60s texture eviction) + MetalFX + wave-half uniform branches & snapshot refill validation",
     "scoring": {
       "playable": false
     },
@@ -1338,14 +1396,13 @@
     },
     "works": [
       "Bypasses D3DMetal & D3D12 host prepare by default: direct Metal rendering via victorymetal unixlib, MTLSharedEvent timeline, and zero-copy newBufferWithBytesNoCopy spans",
-      "Translates all 25,758/25,758 corpus shaders in-process via Apple Metal Shader Converter and fits all 24/24 mesh pipelines exceeding Metal's 32 KiB output limit (open PR #24 fixes 2 remaining MSC crash shaders)",
-      "Renders complete 3D G-buffer and full light volumes (lit characters, streets, cars, trees) on M1 Max 64 GB (Series X), halving frame time from 2.4 s to 1.2 s (~0.8 FPS) via pass merging",
-      "Ahead-of-time worker pipeline compilation cuts 3D entry stall from 16–17 s to ~5.5 s; GPU safety supervisor prevents macOS WindowServer freezes"
+      "Translates all 25,758/25,758 corpus shaders in-process via Apple Metal Shader Converter and fits all 24/24 mesh pipelines exceeding Metal's 32 KiB output limit (plus wave-half root-uniform branch proofs 56817e5)",
+      "Merged PR #27 (60s unused placed-texture eviction for #23 wired-memory growth), opt-in MetalFX spatial scaling (eecd1b9), native XMem/DirectStorage registration (e77befc), and queued texture refill snapshot validation (9962699)",
+      "Renders complete 3D G-buffer and full light volumes on M1 Max 64 GB (Series X) at ~0.8 FPS (1.2 s/frame) with GPU safety supervisor preventing WindowServer freezes"
     ],
     "blocking": [
-      "Not playable yet (~0.8 native FPS on M1 Max 64 GB): 260-430 ms GPU work plus waits across ~1,500 small command buffers; wired memory saturates 32-64 GB Macs until open PR #27 merges",
-      "Author added a 30 Nov README warning (d666422) calling the build unstable; night-street exposure/bloom and opaque indirect light (fixed in open PR #26 for D16_UNORM_S8_UINT stencil views) remain under tuning",
-      "Per-frame CPU texture hashing remains active because macOS provides no user-space write-watch source to replace it"
+      "Not playable yet (~0.8 native FPS on M1 Max 64 GB): 260–430 ms GPU work plus waits across ~1,500 small command buffers",
+      "Author README warning (d666422) still marks the build unstable; night-street exposure/bloom tuning (cdc01df) and per-frame CPU texture hashing remain active bottlenecks"
     ]
   },
   {
@@ -1412,43 +1469,43 @@
     "verification": "Verified",
     "repo_status": "GitHub Live",
     "is_private": false,
-    "reviewed_date": "2026-12-02",
-    "stats_line": "★ 10 · main (fb5a5ed) · Waves 7–10 merged (D3DMetal 4.0b3) · 30.25–34.1 FPS M5 Pro (opt-in) · M6 32G 36m · M1 Max ~8 FPS",
+    "reviewed_date": "2026-12-03",
+    "stats_line": "★ 17 · main (9f4357a) · Waves 7–12 merged (MetalFX 4 + RCAS + MIP clamp) · 35.9–41.3 FPS M5 Pro 64G (opt-in, 1 tester) · M6 32G 36m · M1 Max ~8 FPS",
     "scoring": {
       "playable": true,
-      "story": 0.06,
-      "rendering": 0.14,
-      "fps_avg": 30.25,
+      "story": 0.05,
+      "rendering": 0.35,
+      "fps_avg": 20.0,
       "stability": 0.22
     },
-    "score": 65.0,
-    "milestone": "Playable (30.25–34.1 FPS M5 Pro opt-in · M6 32 GB 36m · M1 Max ~8 FPS)",
-    "summary": "Merged opt-in --macos-perf Waves 7–10 (PRs #36, #38, #39, commit fb5a5ed; D3DMetal 4.0b3 with D3DM_MTL4=1, no Frame Gen). Contributor yomariano logged 30.25 FPS settled 240s median (Waves 7–8), 32.95–34.1 sustained prison-cell FPS (Wave 9; 39.2 peak at 0.4 scale; GPU busy 30.25 -> 28.30 ms; PSO cache 604 -> 468 MB), and a 25-min live gameplay session (Wave 10) on M5 Pro. Caveats: 30+ FPS tier is single-reporter M5 Pro in opt-in --macos-perf cell/gameplay testing, while maintainer M1 Max (32 GB) measures ~8 FPS in gameplay (V8.3) / 6.2 FPS diagnostic (V10.24.1 dock scene); M6 (32 GB) independently verified for 36m world session. FSR 4.1.2 ARM64 INT8-SIMD remains synthetic IPC only (6.902 ms warm mean, not in gameplay).",
+    "score": 64.1,
+    "milestone": "Playable (35.9–41.3 FPS M5 Pro 64G opt-in · M6 32G 36m · M1 Max ~8 FPS)",
+    "summary": "Merged opt-in --macos-perf Waves 7–12 (PRs #36, #38, #39, #41, #42; main 9f4357a; D3DMetal 4.0b3 with D3DM_MTL4=1, no Frame Gen). Contributor yomariano on M5 Pro 64 GB logged 41.3 settled FPS in Wave 10 (1080p @ 0.5, cold-compile floor 1.7–2.2 -> 11.2 FPS), 35.9 settled / 40.3 peak FPS on --sharp-30 (1286x723 -> 1080p) and 25.7 settled / 31.4 peak FPS on --quality-4k with MetalFX 4 Temporal + RCAS in Wave 11 (#41), plus unwind-safe MIP LOD bias clamp and sync_heaps/dynamic-slot cuts in Wave 12 (#42). Score recalibrated from 65.0% to 64.1% for cross-board parity: the 30–41 FPS --macos-perf tier remains single-reporter (yomariano, M5 Pro 64 GB) and is capped conservatively at 20.0 FPS avg until a second tester reproduces it, while maintainer M1 Max (32 GB) measures ~6.2–8 FPS and M6 (32 GB) is verified for 36m world stability (Pumpinator #22).",
     "submetrics": {
       "story": {
         "label": "25m live gameplay (Wave 10) + boat",
-        "pct": 12
+        "pct": 10
       },
       "rendering": {
-        "label": "D3DMetal 4.0b3 · water & reflections",
-        "pct": 28
+        "label": "D3DMetal 4.0b3 + MetalFX 4 + MIP clamp",
+        "pct": 35
       },
       "performance": {
-        "label": "30.25–34.1 FPS M5 Pro (opt-in) · ~8 M1 Max",
-        "pct": 100
+        "label": "35.9–41.3 M5 Pro (1 tester; capped 20)",
+        "pct": 67
       },
       "stability": {
         "label": "M6 36m · M5 Pro 25m · M1 Max 29m",
-        "pct": 44
+        "pct": 22
       }
     },
     "works": [
-      "Merged opt-in --macos-perf Waves 7–10 (PRs #36, #38, #39, fb5a5ed; D3DMetal 4.0b3, no Frame Gen): contributor yomariano logged 30.25 FPS 240s median (Waves 7–8), 32.95–34.1 sustained cell FPS (Wave 9), and 25m live gameplay (Wave 10) on M5 Pro",
-      "Verified across M1 Max 32 GB (~8 FPS gameplay V8.3 / 6.2 FPS V10.24.1 dock), M5 Pro, and Apple M6 32 GB (Pumpinator #22: 36m world without watchdog & 30m freeze-free with WINEMSYNC=0)",
-      "Ships one-step macOS Setup.command and Play.command launchers with optional FastWine support"
+      "Merged opt-in --macos-perf Waves 7–12 (PRs #36–#42, 9f4357a; D3DMetal 4.0b3, no Frame Gen): yomariano on M5 Pro 64 GB logged 41.3 settled FPS (Wave 10), 35.9 settled / 40.3 peak on --sharp-30 and 25.7 settled on --quality-4k with MetalFX 4 Temporal + RCAS (Wave 11), plus MIP bias clamp and sync_heaps cuts (Wave 12)",
+      "Verified across M1 Max 32 GB (~8 FPS gameplay V8.3 / 6.2 FPS V10.24.1 dock), M5 Pro 64 GB, and Apple M6 32 GB (Pumpinator #22: 36m world without watchdog & 30m freeze-free with WINEMSYNC=0)",
+      "Ships one-step macOS Setup.command and Play.command launchers with optional FastWine support and Metal trace frame-attribution diagnostics (#40)"
     ],
     "blocking": [
-      "30+ FPS tier is single-reporter M5 Pro in opt-in --macos-perf cell/gameplay testing (RAM not specified in PRs #36/#38/#39), while maintainer M1 Max (32 GB) measures ~6.2–8 FPS",
+      "Entire 30–41 FPS opt-in --macos-perf tier (Waves 7–12) is still single-reporter (yomariano, M5 Pro 64 GB) and capped at 20.0 FPS avg under our rubric until a second Mac reproduces it; default baseline on M1 Max 32 GB measures ~6.2–8 FPS",
       "FSR 4.1.2 ARM64 INT8-SIMD remains synthetic IPC only (6.902 ms warm mean, not integrated in gameplay)"
     ],
     "builds_on_this": [
@@ -1469,7 +1526,6 @@
     "url": "https://github.com/fabriziodee/3r1-Native-Metal",
     "mirror_url": "",
     "track": "native",
-    "pill_override": "pill_hybrid",
     "visibility": "public",
     "is_private": false,
     "dump": "Xbox Series",
@@ -1477,14 +1533,14 @@
     "upstream": "ARM64 AOT + direct Metal via BareMetalVI/BareMetalVI (V42; formerly V41 Wine/IOSurface hybrid)",
     "verification": "Self-reported",
     "repo_status": "GitHub Live",
-    "reviewed_date": "2026-12-02",
-    "stats_line": "★ 27 · fc989d3 (V42.5) · ARM64 AOT + direct Metal via BareMetalVI · M1 Max 32 GB 2.0–5.9 HUD FPS (~5m free-roam)",
+    "reviewed_date": "2026-12-03",
+    "stats_line": "★ 39 · dddfe9f · V42.5.3 source archived (#3/#4) + N4134/M4 Max diagnostics (#2) · M1 Max 32 GB 2.0–5.9 HUD FPS (~5m)",
     "scoring": {
       "playable": false
     },
     "score": 45.0,
     "milestone": "In the world (2.0–5.9 HUD FPS · V42 ARM64 AOT + Direct Metal · M1 Max 32 GB)",
-    "summary": "V42.2.1–V42.5 (commits through fc989d3, 2026-12-02) transitioned from the historical V41 Wine/IOSurface bridge to an ARM64 AOT host with direct Metal via BareMetalVI and full UMA pool residency. Maintainer reports ~5 min free-roam on M1 Max (32 GB) at 2.0–5.9 HUD FPS (3.9 FPS V42.4.2, 5.9 FPS peak V42.5, intentional exit). Kept at 45.0% (In the world) because maintainer explicitly states no public playable release exists yet and PR #3 (archiving V42.5.3 sources) remains open. PR #1 synthetic V31 tests (76/76) passed on M1 Max and M4 Max (synthetic only).",
+    "summary": "V42.2.1–V42.5.3 (commits through dddfe9f, ★ 39) runs a pure Native Metal ARM64 AOT host via BareMetalVI with full UMA pool residency (replacing the historical V41 Wine/IOSurface bridge). Merged PR #3 (verified source archive through V42.5.3), PR #4 (V38.4.1 static build audit), and PR #2 (dev-erik N4134 diagnostics CI plus M4 Max windowed startup, ARM64 module build, and character-screen shader-refusal evidence). Maintainer reports ~5 min free-roam on M1 Max (32 GB) at 2.0–5.9 HUD FPS (3.9 observed, 5.9 peak, intentional exit). Held at 45.0% (In the world) because maintainer explicitly states no public playable release exists yet and V42.5.3 gameplay benchmarking remains pending.",
     "submetrics": {
       "progress": {
         "label": "~5m free-roam (V42.4.2–V42.5)",
@@ -1504,12 +1560,13 @@
       }
     },
     "works": [
-      "V42.2.1–V42.5 (fc989d3) transitioned to an ARM64 AOT host with direct Metal via BareMetalVI/BareMetalVI and full UMA pool residency",
-      "Maintainer reports ~5 min free-roam on M1 Max (32 GB) at 2.0–5.9 HUD FPS (3.9 FPS V42.4.2, 5.9 FPS peak V42.5, intentional exit); PR #1 synthetic V31 tests (76/76) passed on M1 Max and M4 Max"
+      "Pure Native Metal (Zero Wine): V42.2.1–V42.5.3 transitioned to an ARM64 AOT host with direct Metal via BareMetalVI/BareMetalVI and full UMA pool residency",
+      "Merged PR #3 (archived V42.5.3 source), PR #4 (V38.4.1 audit), and PR #2 (dev-erik N4134 diagnostics CI + M4 Max ARM64 build & character-screen reproduction)",
+      "Maintainer reports ~5 min free-roam on M1 Max (32 GB) at 2.0–5.9 HUD FPS (3.9 observed, 5.9 peak, intentional exit); V31 synthetic suite (76/76) passed on M1 Max and M4 Max"
     ],
     "blocking": [
-      "Kept at 45.0% (In the world): maintainer explicitly states no public playable release exists yet and PR #3 (archiving V42.5.3 sources) remains open",
-      "Single-Mac Self-reported live world run (M1 Max 32 GB); PR #1 M4 Max pass was synthetic V31 tests only"
+      "Kept at 45.0% (In the world): maintainer states the 30 FPS target remains open with no public playable release or end-to-end zero-copy claim, and V42.5.3 gameplay benchmarks are pending",
+      "Live 3D world run remains single-Mac Self-reported (M1 Max 32 GB); M4 Max notes in PR #2 cover startup/character-screen diagnostics rather than interactive open-world play"
     ]
   },
   {
@@ -1526,8 +1583,8 @@
     "verification": "Self-reported",
     "repo_status": "GitHub Live",
     "is_private": false,
-    "reviewed_date": "2026-11-29",
-    "stats_line": "★ 250 · switched to pinned Halfwave Wine engine (35064f5) · M5 Max 64 GB prison corridor",
+    "reviewed_date": "2026-12-03",
+    "stats_line": "★ 275 · pinned Halfwave Wine engine (35064f5) · M5 Max 64 GB prison corridor · open PR #8 (SDL controller Wine)",
     "scoring": {
       "playable": false
     },
@@ -1679,8 +1736,8 @@
     "verification": "Self-reported",
     "repo_status": "GitHub Live",
     "is_private": false,
-    "reviewed_date": "2026-11-30",
-    "stats_line": "★ 25 · v0.1.0-stage6.4-run15-planes · 30 FPS intro mural & setup · open PR #4 (unmerged)",
+    "reviewed_date": "2026-12-03",
+    "stats_line": "★ 29 · 61e1f90 (GDKX/title-claim cleanup) · v0.1.0-stage6.4-run15-planes · open PR #4 (unmerged)",
     "scoring": {
       "playable": false
     },
@@ -1728,14 +1785,14 @@
     "verification": "Self-reported",
     "repo_status": "GitHub Live",
     "is_private": false,
-    "reviewed_date": "2026-12-02",
-    "stats_line": "★ 9 · main (269a8d7d) · Picture (#724 M5 16G 150–300s) · #789/#803/#766 merged · #746/#806 compute/FidelityFX stopper",
+    "reviewed_date": "2026-12-03",
+    "stats_line": "★ 9 · main (414e281) · #808/#809/#813/#818 merged (#806 status-99 fixed) · #812/#821 open reach gameplay intro on 16 GB",
     "scoring": {
       "playable": false
     },
     "score": 25.0,
-    "milestone": "Picture / First-run menus (BX_CONSOLE_SHADERS=1 · M5 32 GB)",
-    "summary": "Independent open-source Xbox Series (Scarlett) compatibility layer for Apple Silicon (main 269a8d7d; native ARM64 Rust launcher + C++20 PE32+ shims under CrossOver 26.3 and D3DMetal). Stage remains Picture (#724, 2026-12-02, M5 16 GB Lockhart, 150–300s runs showing loading/menu art). Merged fixes for 64-frame audio exit (#789), 16-byte FSPX container parsing (#803), and SDWA/DPP shader modifiers (#766); current stopper is compute translation / FidelityFX GetInformationX status 99 exit (#746, #806).",
+    "milestone": "Picture / First-run menus (#808/#809/#813 merged · M5 16–32 GB)",
+    "summary": "Independent non-VIctory Xbox Series compatibility layer for Apple Silicon (main 414e281; native ARM64 Rust launcher + C++20 PE32+ shims under CrossOver 26.3 and D3DMetal). Major 24h merge wave landed AllocateFromCommandAllocatorX (#808, closing the #806 status-99 exit), DispatchX and CopyResourceX (#809), first-use placed texture mapping (#801), Xbox pipeline stream subobject types (#813, fixing mesh shaders misread as AS), shader-gate decision caching (#818), title-copy counters (#816), and VEH CLWB XMem transfers (#815). Open compute-translation PRs #812 + #821 already reach the gameplay intro unattended on a 16 GB Apple Silicon Mac (Lockhart profile, 2–5.5 min load) before hitting a GPU stall (#824) and untranslated mesh-shader pipelines (2,930 MS+PS pipelines, #814); held at 25.0% until #812/#821 and mesh translation land on main.",
     "submetrics": {
       "progress": {
         "label": "Picture / first-run menus (#722)",
@@ -1755,12 +1812,13 @@
       }
     },
     "works": [
-      "Independent non-VIctory codebase: native ARM64 Rust host CLI/launcher, C++20 mingw-w64 Xbox OS shims, self-contained open-source DXC build (#761), and gfx10-translate with XBCH v2 support (#760)",
-      "Official roadmap advanced from Boot to Picture (#723, #724), progressing through first-run menus under scripted input (#722) with DirectStorage physical-page zlib/BCPack hooks (#707, #709, #710) and CopyTextureRegionX + remap-retry fixes (#730)"
+      "Independent non-VIctory codebase: native ARM64 Rust host CLI/launcher, C++20 mingw-w64 Xbox OS shims, self-contained DXC build (#761), and gfx10-translate with XBCH v2 support (#760)",
+      "Merged AllocateFromCommandAllocatorX (#808, resolving #806 status-99 crash), DispatchX/CopyResourceX (#809), Xbox pipeline subobject types (#813), shader-gate caching (#818), first-use placed textures (#801), and VEH CLWB XMem transfers (#815)",
+      "Open compute PRs #812 + #821 complete world loading and enter the gameplay intro UI unattended on 16 GB Apple Silicon (Lockhart, #824)"
     ],
     "blocking": [
-      "Held at 25.0% until open PRs #758 (PresentX plane 0+1 composition) and #747/#759 (placed texture uploads) merge to main and compute shader translation (#755/#746) lands",
-      "Scripted first-run menu runs still hit a 210 s timeout in 3/11 runs (#722); 3D world pipelines not yet active"
+      "Held at 25.0% until open compute PRs #812/#821 merge to main and 2,930 MS+PS mesh-shader pipelines (#814) plus 319 typed buffer-load compute shaders (#822) are translated",
+      "Gameplay-intro GPU stall (#824) and unkillable exiting Wine remnants (~7 GB wired RAM on timeout, #823/#827) remain open"
     ]
   }
 ]

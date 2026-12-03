@@ -27,7 +27,7 @@
     "milestone": "Playable · Public",
     "gpu": "NVIDIA",
     "fps": "20 FPS avg",
-    "status": "GitHub HTTP 451 (DMCA) · Mirror live · Relocated to Codeberg (Darner)",
+    "status": "GitHub HTTP 451 (DMCA) · Mirror live · Relocated to Codefloe (Darner)",
     "summary": "An NVIDIA fork of VIctory on readmet3xt-lab's foxhound, with DLSS, frame generation and an in-game settings menu. PortWatch has verified it: about as playable as the leaders, at 20 fps without frame generation and without crashes.",
     "submetrics": {
       "story": "80%",

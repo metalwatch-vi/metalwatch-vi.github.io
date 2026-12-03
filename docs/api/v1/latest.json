@@ -2,16 +2,16 @@
   "schema_version": "1.0",
   "project": "MetalWatch-VI",
   "site_url": "https://metalwatch-vi.github.io/",
-  "last_updated_utc": "2026-12-02T09:19:30Z",
-  "portwatch_synced_utc": "2026-12-02T08:42:56.233Z",
+  "last_updated_utc": "2026-12-03T10:42:00Z",
+  "portwatch_synced_utc": "2026-12-03T08:48:32.948Z",
   "policy": "Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.",
   "counts": {
-    "projects_total": 31,
-    "projects_public": 26,
+    "projects_total": 32,
+    "projects_public": 27,
     "projects_private": 5,
     "native_track": 16,
-    "fast_track": 15,
-    "mac_tests": 55
+    "fast_track": 16,
+    "mac_tests": 60
   },
   "leaders": {
     "native": {
@@ -23,10 +23,10 @@
     },
     "fast_track": {
       "id": "0xjohnny-halfwave-metal",
-      "name": "0xjohnny Direct Metal (VIctory)",
-      "score": 66.9,
+      "name": "MacBox GDK (0xjohnny Direct Metal)",
+      "score": 67.9,
       "verification": "Verified",
-      "milestone": "Playable (23 FPS median M6 32 GB Verified · Hybrid Direct Metal · Repo HTTP 451)"
+      "milestone": "Playable (23 FPS median M6 32 GB Verified · ~30 FPS M5 Pro · Hybrid Direct Metal)"
     },
     "pc_ceiling": {
       "name": "Belobug",
@@ -61,39 +61,21 @@
   "projects": [
     {
       "id": "0xjohnny-halfwave-metal",
-      "name": "0xjohnny Direct Metal (VIctory)",
-      "repo": "0xjohnnydev/VIctory-macOS-halfwave50",
-      "url": "https://github.com/0xjohnnydev/VIctory-macOS-halfwave50",
+      "name": "MacBox GDK (0xjohnny Direct Metal)",
+      "repo": "0xjohnnydev/macbox-gdk",
+      "url": "https://github.com/0xjohnnydev/macbox-gdk",
       "mirror_url": "",
       "track": "hybrid",
       "dump": "Xbox Series",
-      "upstream": "Fork of Halfwave adding direct VICTORY_GPU=metal backend via Wine unix-call bridge (No D3DMetal)",
+      "upstream": "Clean-room GPL-3.0 successor to HTTP 451 0xjohnnydev/VIctory-macOS-halfwave50 (Wine unix-call bridge + direct Metal MACBOX_GPU=metal, No D3DMetal)",
       "is_private": false,
       "verification": "Verified",
-      "score": 66.9,
+      "score": 67.9,
       "playable": true,
-      "milestone": "Playable (23 FPS median M6 32 GB Verified · Hybrid Direct Metal · Repo HTTP 451)",
-      "reviewed_date": "2026-12-02",
+      "milestone": "Playable (23 FPS median M6 32 GB Verified · ~30 FPS M5 Pro · Hybrid Direct Metal)",
+      "reviewed_date": "2026-12-03",
       "permalink": "https://metalwatch-vi.github.io/#proj-0xjohnny-halfwave-metal",
       "badge_url": "https://metalwatch-vi.github.io/badges/0xjohnny-halfwave-metal.svg"
-    },
-    {
-      "id": "3r1-graphics-macos",
-      "name": "3r1 Graphics macOS (V5)",
-      "repo": "fabriziodee/3r1-Graphics-macOS",
-      "url": "https://github.com/fabriziodee/3r1-Graphics-macOS",
-      "mirror_url": "",
-      "track": "fast_track",
-      "dump": "Xbox Series",
-      "upstream": "VIctory + Graphics V5 patches (CrossOver + D3DMetal)",
-      "is_private": false,
-      "verification": "Verified",
-      "score": 65.0,
-      "playable": true,
-      "milestone": "Playable (30.25–34.1 FPS M5 Pro opt-in · M6 32 GB 36m · M1 Max ~8 FPS)",
-      "reviewed_date": "2026-12-02",
-      "permalink": "https://metalwatch-vi.github.io/#proj-3r1-graphics-macos",
-      "badge_url": "https://metalwatch-vi.github.io/badges/3r1-graphics-macos.svg"
     },
     {
       "id": "halfwave50-fork",
@@ -109,9 +91,27 @@
       "score": 64.2,
       "playable": true,
       "milestone": "Playable · 2.0–4.3 FPS + 15m boat drive (17 Macs)",
-      "reviewed_date": "2026-12-02",
+      "reviewed_date": "2026-12-03",
       "permalink": "https://metalwatch-vi.github.io/#proj-halfwave50-fork",
       "badge_url": "https://metalwatch-vi.github.io/badges/halfwave50-fork.svg"
+    },
+    {
+      "id": "3r1-graphics-macos",
+      "name": "3r1 Graphics macOS (V5)",
+      "repo": "fabriziodee/3r1-Graphics-macOS",
+      "url": "https://github.com/fabriziodee/3r1-Graphics-macOS",
+      "mirror_url": "",
+      "track": "fast_track",
+      "dump": "Xbox Series",
+      "upstream": "VIctory + Graphics V5 patches (CrossOver + D3DMetal)",
+      "is_private": false,
+      "verification": "Verified",
+      "score": 64.1,
+      "playable": true,
+      "milestone": "Playable (35.9–41.3 FPS M5 Pro 64G opt-in · M6 32G 36m · M1 Max ~8 FPS)",
+      "reviewed_date": "2026-12-03",
+      "permalink": "https://metalwatch-vi.github.io/#proj-3r1-graphics-macos",
+      "badge_url": "https://metalwatch-vi.github.io/badges/3r1-graphics-macos.svg"
     },
     {
       "id": "ahmet-mac-newbase",
@@ -145,7 +145,7 @@
       "score": 63.5,
       "playable": true,
       "milestone": "Playable (10–15 FPS on M5 Pro 24 GB · 8m · Hybrid Direct Metal)",
-      "reviewed_date": "2026-12-02",
+      "reviewed_date": "2026-12-03",
       "permalink": "https://metalwatch-vi.github.io/#proj-applepickervi",
       "badge_url": "https://metalwatch-vi.github.io/badges/applepickervi.svg"
     },
@@ -160,12 +160,48 @@
       "upstream": "Tracks Marvisak/VIctory",
       "is_private": false,
       "verification": "Verified",
-      "score": 62.4,
+      "score": 62.6,
       "playable": true,
-      "milestone": "Playable (1–12 FPS open world · multi-Mac)",
-      "reviewed_date": "2026-12-02",
+      "milestone": "Playable (3.4–12 FPS open world · Metal route 4.1 FPS M1 Max · multi-Mac)",
+      "reviewed_date": "2026-12-03",
       "permalink": "https://metalwatch-vi.github.io/#proj-victory-macos",
       "badge_url": "https://metalwatch-vi.github.io/badges/victory-macos.svg"
+    },
+    {
+      "id": "64bitmango-victory-macos",
+      "name": "gdkrt-macos (64bitMango)",
+      "repo": "64bitMango/gdkrt-macos",
+      "url": "https://github.com/64bitMango/gdkrt-macos",
+      "mirror_url": "",
+      "track": "hybrid",
+      "dump": "Xbox Series",
+      "upstream": "Renamed from 64bitmango/VIctory-macOS · CrossOver Wine + Rosetta 2 + native Metal bridge (play-metal.sh, No D3DMetal)",
+      "is_private": false,
+      "verification": "Self-reported",
+      "score": 61.4,
+      "playable": true,
+      "milestone": "Playable (24–30 FPS M5 Pro self-rep · Hybrid Direct Metal)",
+      "reviewed_date": "2026-12-03",
+      "permalink": "https://metalwatch-vi.github.io/#proj-64bitmango-victory-macos",
+      "badge_url": "https://metalwatch-vi.github.io/badges/64bitmango-victory-macos.svg"
+    },
+    {
+      "id": "forjavi",
+      "name": "ForjaVI (devkingsos)",
+      "repo": "devkingsos/ForjaVI",
+      "url": "https://github.com/devkingsos/ForjaVI",
+      "mirror_url": "",
+      "track": "hybrid",
+      "dump": "Xbox Series",
+      "upstream": "Fork of ApplePickerVI / Halfwave · CrossOver Wine + Rosetta 2 + direct Metal bridge (VICTORY_GPU=metal, No D3DMetal)",
+      "is_private": false,
+      "verification": "Self-reported",
+      "score": 60.8,
+      "playable": true,
+      "milestone": "Playable (8.5 FPS avg on M2 Pro 32 GB · 14m open world · Hybrid Direct Metal)",
+      "reviewed_date": "2026-12-03",
+      "permalink": "https://metalwatch-vi.github.io/#proj-forjavi",
+      "badge_url": "https://metalwatch-vi.github.io/badges/forjavi.svg"
     },
     {
       "id": "baremetalvi",
@@ -181,7 +217,7 @@
       "score": 58.8,
       "playable": true,
       "milestone": "Playable (~10–11 FPS · ARM64 AOT + Direct Metal · Rosetta 2 removed)",
-      "reviewed_date": "2026-12-02",
+      "reviewed_date": "2026-12-03",
       "permalink": "https://metalwatch-vi.github.io/#proj-baremetalvi",
       "badge_url": "https://metalwatch-vi.github.io/badges/baremetalvi.svg"
     },
@@ -241,39 +277,21 @@
     },
     {
       "id": "deya012-macos-metal",
-      "name": "Deya012 Native Metal (16 GB)",
-      "repo": "Deya012/gta6-macos-metal",
-      "url": "https://github.com/Deya012/gta6-macos-metal",
+      "name": "VIvid (Deya012 Native Metal · 16 GB)",
+      "repo": "Deya012/VIvid",
+      "url": "https://github.com/Deya012/VIvid",
       "mirror_url": "",
       "track": "native",
       "dump": "Xbox Series",
-      "upstream": "Public 16 GB continuation fork of Native-Victory-macOS",
+      "upstream": "Public 16 GB continuation fork of Native-Victory-macOS (renamed to VIvid)",
       "is_private": false,
       "verification": "Verified",
       "score": 54.8,
       "playable": true,
       "milestone": "Playable (2–3 FPS on 16 GB M4 · 30m no-OOM · Native Metal)",
-      "reviewed_date": "2026-12-02",
+      "reviewed_date": "2026-12-03",
       "permalink": "https://metalwatch-vi.github.io/#proj-deya012-macos-metal",
       "badge_url": "https://metalwatch-vi.github.io/badges/deya012-macos-metal.svg"
-    },
-    {
-      "id": "64bitmango-victory-macos",
-      "name": "64bitMango VIctory-macOS",
-      "repo": "64bitmango/VIctory-macOS",
-      "url": "https://github.com/64bitmango/VIctory-macOS",
-      "mirror_url": "",
-      "track": "fast_track",
-      "dump": "Xbox Series",
-      "upstream": "Fork of VIctory-macOS",
-      "is_private": false,
-      "verification": "Self-reported",
-      "score": 54.8,
-      "playable": true,
-      "milestone": "Playable (4–6 FPS M5 Pro)",
-      "reviewed_date": "2026-11-27",
-      "permalink": "https://metalwatch-vi.github.io/#proj-64bitmango-victory-macos",
-      "badge_url": "https://metalwatch-vi.github.io/badges/64bitmango-victory-macos.svg"
     },
     {
       "id": "shitisix-native-victory",
@@ -289,7 +307,7 @@
       "score": 54.6,
       "playable": true,
       "milestone": "Playable (4.2–4.3 FPS on M5 Max · Pure ARM64 AOT + Direct Metal)",
-      "reviewed_date": "2026-12-02",
+      "reviewed_date": "2026-12-03",
       "permalink": "https://metalwatch-vi.github.io/#proj-shitisix-native-victory",
       "badge_url": "https://metalwatch-vi.github.io/badges/shitisix-native-victory.svg"
     },
@@ -325,7 +343,7 @@
       "score": 45.0,
       "playable": false,
       "milestone": "In the world (consolidated into BareMetalVI/BareMetalVI)",
-      "reviewed_date": "2026-11-30",
+      "reviewed_date": "2026-12-03",
       "permalink": "https://metalwatch-vi.github.io/#proj-native-victory-macos",
       "badge_url": "https://metalwatch-vi.github.io/badges/native-victory-macos.svg"
     },
@@ -343,7 +361,7 @@
       "score": 45.0,
       "playable": false,
       "milestone": "In the world (lit 3D · ~0.8 FPS · 2 Macs · Hybrid Direct Metal)",
-      "reviewed_date": "2026-12-02",
+      "reviewed_date": "2026-12-03",
       "permalink": "https://metalwatch-vi.github.io/#proj-metalvi",
       "badge_url": "https://metalwatch-vi.github.io/badges/metalvi.svg"
     },
@@ -371,7 +389,7 @@
       "repo": "fabriziodee/3r1-Native-Metal",
       "url": "https://github.com/fabriziodee/3r1-Native-Metal",
       "mirror_url": "",
-      "track": "hybrid",
+      "track": "native",
       "dump": "Xbox Series",
       "upstream": "ARM64 AOT + direct Metal via BareMetalVI/BareMetalVI (V42; formerly V41 Wine/IOSurface hybrid)",
       "is_private": false,
@@ -379,7 +397,7 @@
       "score": 45.0,
       "playable": false,
       "milestone": "In the world (2.0–5.9 HUD FPS · V42 ARM64 AOT + Direct Metal · M1 Max 32 GB)",
-      "reviewed_date": "2026-12-02",
+      "reviewed_date": "2026-12-03",
       "permalink": "https://metalwatch-vi.github.io/#proj-3r1-native-metal",
       "badge_url": "https://metalwatch-vi.github.io/badges/3r1-native-metal.svg"
     },
@@ -415,7 +433,7 @@
       "score": 40.0,
       "playable": false,
       "milestone": "In the world (corridor · M5 Max 64 GB)",
-      "reviewed_date": "2026-11-29",
+      "reviewed_date": "2026-12-03",
       "permalink": "https://metalwatch-vi.github.io/#proj-macbox",
       "badge_url": "https://metalwatch-vi.github.io/badges/macbox.svg"
     },
@@ -469,7 +487,7 @@
       "score": 35.0,
       "playable": false,
       "milestone": "Menus & Prologue Load (20–30 FPS menus · incomplete 3D world · Native Metal)",
-      "reviewed_date": "2026-12-02",
+      "reviewed_date": "2026-12-03",
       "permalink": "https://metalwatch-vi.github.io/#proj-rustory-vi",
       "badge_url": "https://metalwatch-vi.github.io/badges/rustory-vi.svg"
     },
@@ -505,7 +523,7 @@
       "score": 27.0,
       "playable": false,
       "milestone": "Menus / Loading",
-      "reviewed_date": "2026-11-30",
+      "reviewed_date": "2026-12-03",
       "permalink": "https://metalwatch-vi.github.io/#proj-xcl-mac",
       "badge_url": "https://metalwatch-vi.github.io/badges/xcl-mac.svg"
     },
@@ -522,8 +540,8 @@
       "verification": "Self-reported",
       "score": 25.0,
       "playable": false,
-      "milestone": "Picture / First-run menus (BX_CONSOLE_SHADERS=1 · M5 32 GB)",
-      "reviewed_date": "2026-12-02",
+      "milestone": "Picture / First-run menus (#808/#809/#813 merged · M5 16–32 GB)",
+      "reviewed_date": "2026-12-03",
       "permalink": "https://metalwatch-vi.github.io/#proj-betterxen",
       "badge_url": "https://metalwatch-vi.github.io/badges/betterxen.svg"
     },
@@ -559,7 +577,7 @@
       "score": 20.0,
       "playable": false,
       "milestone": "First frame (loading art & logo · Base M5 24 GB · Native ARM64 + Metal)",
-      "reviewed_date": "2026-11-30",
+      "reviewed_date": "2026-12-03",
       "permalink": "https://metalwatch-vi.github.io/#proj-florida-boot",
       "badge_url": "https://metalwatch-vi.github.io/badges/florida-boot.svg"
     },
@@ -613,7 +631,7 @@
       "score": 9.8,
       "playable": false,
       "milestone": "Groundwork (threaded Metal fixture)",
-      "reviewed_date": "2026-12-01",
+      "reviewed_date": "2026-12-03",
       "permalink": "https://metalwatch-vi.github.io/#proj-xenora",
       "badge_url": "https://metalwatch-vi.github.io/badges/xenora.svg"
     }
@@ -938,7 +956,7 @@
       "family": "m4",
       "mac": "M4",
       "ram_gb": 16,
-      "project": "Deya012 Native Metal",
+      "project": "VIvid (Deya012 Native Metal)",
       "track": "native",
       "profile": "Series S",
       "fps_sort": 2.5,
@@ -946,7 +964,7 @@
       "status": "Self-reported",
       "notes": "Playable prologue prison yard for 30 min on 16 GB M4 with zero OOM (~12.3 GB RAM, 720p)",
       "source_label": "v0.1.0",
-      "source_url": "https://github.com/Deya012/gta6-macos-metal",
+      "source_url": "https://github.com/Deya012/VIvid",
       "date": "2026-11-29"
     },
     {
@@ -1298,7 +1316,7 @@
       "family": "m5",
       "mac": "M5 Pro",
       "ram_gb": 64,
-      "project": "0xjohnny Direct Metal",
+      "project": "MacBox GDK (0xjohnny)",
       "track": "hybrid",
       "profile": "Xbox Series",
       "fps_sort": 30.0,
@@ -1328,7 +1346,7 @@
       "family": "m6",
       "mac": "M6",
       "ram_gb": 32,
-      "project": "0xjohnny Direct Metal",
+      "project": "MacBox GDK (0xjohnny)",
       "track": "hybrid",
       "profile": "Xbox Series",
       "fps_sort": 23.0,
@@ -1349,7 +1367,7 @@
       "fps_sort": 30.25,
       "fps_label": "30.25–34.1 FPS (opt-in)",
       "status": "Self-reported",
-      "notes": "main fb5a5ed opt-in --macos-perf Waves 7–10 (CrossOver 26.3 + D3DMetal 4.0b3 D3DM_MTL4=1, no FG): 30.25 FPS 240s settled median (Waves 7–8), 32.95–34.1 sustained cell FPS (Wave 9), 25m live gameplay (Wave 10). Contributor yomariano (PRs #36/#38/#39; RAM not specified in PRs, prior #22/#30 test used 64 GB; single-reporter for 30+ FPS tier)",
+      "notes": "main fb5a5ed opt-in --macos-perf Waves 7–10 (CrossOver 26.3 + D3DMetal 4.0b3 D3DM_MTL4=1, no FG): 30.25 FPS 240s settled median (Waves 7–8), 32.95–34.1 sustained cell FPS (Wave 9), 25m live gameplay (Wave 10). Contributor yomariano on M5 Pro 64 GB (confirmed in Waves 7–12 README; single-reporter for 30+ FPS tier)",
       "source_label": "PRs #36/#38/#39",
       "source_url": "https://github.com/fabriziodee/3r1-Graphics-macOS/pull/39",
       "date": "2026-12-02"
@@ -1373,7 +1391,7 @@
       "family": "m4",
       "mac": "M4",
       "ram_gb": 16,
-      "project": "Deya012 Native Metal",
+      "project": "VIvid (Deya012 Native Metal)",
       "track": "native",
       "profile": "Series S",
       "fps_sort": 4.5,
@@ -1381,7 +1399,7 @@
       "status": "Verified",
       "notes": "Native Metal (commit 78d3241, play-16gb.sh): reached 3D cutscene at ~9m and ran ~14m (~3,776 frames) with no watchdog exit; independent tester Stefa008 (Issue #2)",
       "source_label": "Issue #2",
-      "source_url": "https://github.com/Deya012/gta6-macos-metal/issues/2",
+      "source_url": "https://github.com/Deya012/VIvid/issues/2",
       "date": "2026-12-01"
     },
     {
@@ -1394,7 +1412,7 @@
       "fps_sort": 4.25,
       "fps_label": "4.2–4.3 FPS (~236 ms)",
       "status": "Self-reported",
-      "notes": "Pure ARM64 AOT + direct Metal (cf014ca/f85c2a0, windowed, RT off): GPU-bound, controller playable with audio, no crashes in recent runs (RAM not specified; optimization methods private)",
+      "notes": "Pure ARM64 AOT + direct Metal (cf014ca/f85c2a0, windowed, RT off): GPU-bound, controller playable with audio, no crashes in recent runs (64 GB placeholder; exact M5 Max RAM not published by author; optimization methods private)",
       "source_label": "f85c2a0",
       "source_url": "https://github.com/shitisix/native-victory-macos/commit/f85c2a0",
       "date": "2026-12-01"
@@ -1433,7 +1451,7 @@
       "family": "m1",
       "mac": "M1 Max",
       "ram_gb": 32,
-      "project": "0xjohnny Direct Metal",
+      "project": "MacBox GDK (0xjohnny)",
       "track": "hybrid",
       "profile": "Series S (720p)",
       "fps_sort": 10.0,
@@ -1443,6 +1461,81 @@
       "source_label": "u/SilentMode46",
       "source_url": "https://www.reddit.com/r/macgaming/",
       "date": "2026-12-02"
+    },
+    {
+      "family": "m2",
+      "mac": "M2 Pro",
+      "ram_gb": 32,
+      "project": "ForjaVI (devkingsos)",
+      "track": "hybrid",
+      "profile": "Series S",
+      "fps_sort": 8.5,
+      "fps_label": "8.5 FPS avg (122 ms)",
+      "status": "Self-reported",
+      "notes": "Mac14,9 (10c CPU / 16c GPU, macOS 27.2.1, development 0e2a07b, VICTORY_GPU=metal, no D3DMetal, no FG): open world city + cafe (~14 min, 1280x720), 109 ms GPU, worst 5 s window 5.3 FPS (0% <5 FPS), ~14.5 GB GPU / 0 swap; M2 Apple8 & exposure flags required; PageFault after ~45m",
+      "source_label": "Issue #8",
+      "source_url": "https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/8",
+      "date": "2026-12-03"
+    },
+    {
+      "family": "m5",
+      "mac": "M5",
+      "ram_gb": 16,
+      "project": "VIctory-macOS",
+      "track": "fast_track",
+      "profile": "Series S",
+      "fps_sort": 3.35,
+      "fps_label": "3.3–3.4 FPS (292.4 ms)",
+      "status": "Verified",
+      "notes": "MacBook Air Mac17,3 (8c GPU, macOS 26.4, 6a493300, VICTORY_SET=m5air-16gb, D3DMetal 4.0b3, 1280x720, no FG): in-world prologue past frame 2,483 with 0 crashes/OOM (mac_pressure Normal); 83.4 ms prep / 162.6 ms GPU / 29.7 ms copy-back; 2 GB GPU budget caused 828 texture evictions (EleshVaishnav)",
+      "source_label": "Issue #7 / #1142",
+      "source_url": "https://github.com/pragyaangaur/VIctory-macOS/issues/1142",
+      "date": "2026-12-03"
+    },
+    {
+      "family": "m1",
+      "mac": "M1 Max",
+      "ram_gb": 32,
+      "project": "VIctory-macOS (D3D12-Metal)",
+      "track": "hybrid",
+      "profile": "Series S",
+      "fps_sort": 4.1,
+      "fps_label": "244 ms/f (~4.1 FPS)",
+      "status": "Verified",
+      "notes": "32c GPU, macOS 27.2.1, main 3e9ce50 (VICTORY_HOST=metal own D3D12 on Metal, m1max set, 1,200 warm-up / 240 measured frames in prison cell): 244 ms median vs 290 ms on 09adc775 (+16% speedup, aronsz26)",
+      "source_label": "#1122",
+      "source_url": "https://github.com/pragyaangaur/VIctory-macOS/issues/1122",
+      "date": "2026-12-03"
+    },
+    {
+      "family": "m2",
+      "mac": "M2 Max",
+      "ram_gb": 32,
+      "project": "BareMetalVI",
+      "track": "native",
+      "profile": "Series S",
+      "fps_sort": 4.0,
+      "fps_label": "3.85–4.18 FPS",
+      "status": "Verified",
+      "notes": "ARM64 AOT + direct Metal on main f45c0066: healthy post-reboot back-to-back launches (4.18 FPS at 0 GB swap, 3.85 FPS at 1.38 GB swap); tracks intermittent 32 GB persistent slow-state bug (#811, nickorlabs)",
+      "source_label": "#811",
+      "source_url": "https://github.com/BareMetalVI/BareMetalVI/issues/811",
+      "date": "2026-12-03"
+    },
+    {
+      "family": "m5",
+      "mac": "M5 Pro",
+      "ram_gb": 64,
+      "project": "3r1 Graphics macOS",
+      "track": "fast_track",
+      "profile": "Xbox Series",
+      "fps_sort": 35.9,
+      "fps_label": "35.9–41.3 FPS (Waves 10–12)",
+      "status": "Self-reported",
+      "notes": "main 9f4357a opt-in --macos-perf Waves 10–12 (CrossOver 26.3 + D3DMetal 4.0b3 + MetalFX 4 Temporal + RCAS, no FG): 41.3 settled FPS (Wave 10 1080p@0.5), 35.9 settled / 40.3 peak (--sharp-30 1286x723->1080p) & 25.7 settled / 31.4 peak (--quality-4k, Wave 11), plus MIP LOD bias clamp & sync_heaps cuts (Wave 12); single-reporter yomariano",
+      "source_label": "PRs #41/#42",
+      "source_url": "https://github.com/fabriziodee/3r1-Graphics-macOS/pull/42",
+      "date": "2026-12-03"
     }
   ],
   "pc_refs": [
@@ -1474,7 +1567,7 @@
       "milestone": "Playable · Public",
       "gpu": "NVIDIA",
       "fps": "20 FPS avg",
-      "status": "GitHub HTTP 451 (DMCA) · Mirror live · Relocated to Codeberg (Darner)",
+      "status": "GitHub HTTP 451 (DMCA) · Mirror live · Relocated to Codefloe (Darner)",
       "summary": "An NVIDIA fork of VIctory on readmet3xt-lab's foxhound, with DLSS, frame generation and an in-game settings menu. PortWatch has verified it: about as playable as the leaders, at 20 fps without frame generation and without crashes.",
       "submetrics": {
         "story": "80%",
@@ -1532,7 +1625,7 @@
       "score": 40.0,
       "milestone": "15 FPS boat play (RTX 5090) · Axellito 1m cutscene (~6,758 shaders)",
       "stack": "PS5 Dump · Private PC/Linux builds (No Apple Silicon build)",
-      "summary": "Tracked via @malexc_ai (28-30 Nov) & boykopovar/AnyPS5#27523: death4two showed 15 FPS open-water boat gameplay (RTX 5090) and 14-23 FPS cutscenes; qualk hit 2.7-4.6 FPS on RX 9060 XT Linux RADV (11.1 GB VRAM); on 30 Nov, Axellito showcased ~1 min of PS5 cutscene footage with character models, facial animations, textures, lighting, and ~6,758 compiled shaders (Rust renderer pending), while Windows testers in AnyPS5#27523 reached 3D street/car frames in <2 min load (34-38 GB RAM on RTX 3080 Ti/3090). Still zero Apple Silicon gameplay build. Upstream boykopovar/AnyPS5 Windows PC progress continues (#27523 8 GB VRAM / 32 GB RAM 1080p clean 3D world, PR #28637 offline Vulkan pipeline journal replay); still zero Mac build."
+      "summary": "Tracked via @malexc_ai (28-30 Nov) & boykopovar/AnyPS5#27523: death4two showed 15 FPS open-water boat gameplay (RTX 5090) and 14-23 FPS cutscenes; qualk hit 2.7-4.6 FPS on RX 9060 XT Linux RADV (11.1 GB VRAM); on 30 Nov, Axellito showcased ~1 min of PS5 cutscene footage with character models, facial animations, textures, lighting, and ~6,758 compiled shaders (Rust renderer pending), while Windows testers in AnyPS5#27523 reached 3D street/car frames in <2 min load (34-38 GB RAM on RTX 3080 Ti/3090). Still zero Apple Silicon gameplay build. Upstream boykopovar/AnyPS5 Windows PC progress continues (#27523 8 GB VRAM / 32 GB RAM 1080p clean 3D world, PR #28637 offline Vulkan pipeline journal replay); still zero Mac build. On 2–3 Dec (AnyPS5 #27523), a Windows tester reached PPSA38500 player control on a 16 GB RTX 4080 (32 GB RAM); still zero Apple Silicon build."
     },
     {
       "name": "KytyPS5",
@@ -1556,7 +1649,7 @@
       "score": 10.0,
       "milestone": "M4 Pro PPSA38500 relinker dry-run (#27523) · M3 Pro PS5 titles",
       "stack": "C++ · ELF-to-Mach-O Relinker + Rosetta 2 / exp. native-arm64 + MoltenVK",
-      "summary": "Apple Silicon macOS fork of boykopovar/AnyPS5 (v0.2.42; merged 1,406 + 71 upstream commits in #202/#209 and indirect mesh-draw emulation in #204/#205) that relinks PS5 ELFs into native Mach-O .app bundles with compute-emulated mesh shaders on MoltenVK and develops a Rosetta-free native-arm64 AOT branch. On upstream Discussion #27523 (29 Nov), tester zachshallbetter completed the first PPSA38500 executable and bundled-module relinker dry-run on an M4 Pro (macOS 27.2.1, MoltenVK 1.4.2) after patching a 256-bit Rosetta store. No macOS PPSA38500 boot verified yet. Active macOS/MoltenVK progress continues on other titles (Marvel's Wolverine PPSA03671 reached opening cinematic up to 53m on M4 Max 36 GB, nightly 20261201.1, PR #223 call-table fix); still no PPSA38500 macOS boot."
+      "summary": "Apple Silicon macOS fork of boykopovar/AnyPS5 (v0.2.42; merged 1,406 + 71 upstream commits in #202/#209 and indirect mesh-draw emulation in #204/#205) that relinks PS5 ELFs into native Mach-O .app bundles with compute-emulated mesh shaders on MoltenVK and develops a Rosetta-free native-arm64 AOT branch. On upstream Discussion #27523 (29 Nov), tester zachshallbetter completed the first PPSA38500 executable and bundled-module relinker dry-run on an M4 Pro (macOS 27.2.1, MoltenVK 1.4.2) after patching a 256-bit Rosetta store. No macOS PPSA38500 boot verified yet. Active macOS/MoltenVK progress continues on other titles (Marvel's Wolverine PPSA03671 reached opening cinematic up to 53m on M4 Max 36 GB, nightly 20261201.1, PR #223 call-table fix); still no PPSA38500 macOS boot. Merged macOS Mach direct-memory backing (#212), write-watch guard (#213), shared acosf (#215), and wave-ballot/latency fixes (#219/#225); still no PPSA38500 Mac boot."
     },
     {
       "name": "Metaspero",
@@ -1585,11 +1678,18 @@
   ],
   "recent_changelog": [
     {
+      "date": "3 Dec 10:42",
+      "timestamp": "2026-12-03T10:42:00Z",
+      "tag": "Fast Track",
+      "title": "MacBox GDK live at #1 (67.9%, 23 FPS M6 Verified); ForjaVI joins at 60.8% (8.5 FPS M2 Pro); gdkrt-macos Hybrid (61.4%); 3r1 Waves 11-12 recalibrated (64.1%) & VIvid rename",
+      "text": "Post-DMCA clean-room migration, a new M2 Pro Hybrid fork, and full cross-board scoring calibration (32 Mac projects, 60 M1-M6 benchmarks): (1) MacBox GDK (0xjohnnydev/macbox-gdk, ★ 175, integrated in AmericasLauncher-MacOS v2.0.10) goes live as the clean-room GPL-3.0 successor to HTTP 451 VIctory-macOS-halfwave50 and rises to 67.9% based on its independently Verified 23.0 FPS Apple M6 32 GB median; (2) ForjaVI (devkingsos/ForjaVI, Issue #8) joins Fast Track with the Hybrid Direct Metal badge at 60.8% (Self-reported: 8.5 native FPS avg / 122 ms across ~14 min open-world city & cafe on an M2 Pro 32 GB with dedicated M2 Apple8/exposure fixes); (3) 64bitmango/VIctory-macOS renamed to 64bitMango/gdkrt-macos and pivoted to a native Metal bridge (play-metal.sh), rising to 61.4% (Self-reported 24–30 FPS M5 Pro README claim, capped conservatively at 18.0 FPS avg pending frametime logs); (4) 3r1-Graphics-macOS merged opt-in --macos-perf Waves 11–12 (#41/#42: MetalFX 4 Temporal + RCAS + MIP clamp, single-reporter yomariano logging 35.9–41.3 FPS on M5 Pro 64 GB) and is recalibrated from 65.0% to 64.1% (20.0 FPS single-reporter cap + fixed submetric bar scaling) for parity with Halfwave (64.2%, 17 Macs); (5) VIctory-macOS rises to 62.6% (★ 508, merged #1151/#1134/#1152; Verified 244 ms / ~4.1 FPS on M1 Max 32 GB via VICTORY_HOST=metal #1122 and 3.3–3.4 FPS on base M5 16 GB Issue #7/#1142); (6) In Native Metal, BareMetalVI holds #1 at 58.8% (★ 91, NEON #941 + #793 merged, Verified M2 Max 32 GB 3.85–4.18 FPS #811, +15% M4 Pro on open #824, blocked on ARM64 BVH builder #920), Deya012 renamed to VIvid (Deya012/VIvid, 54.8% Verified, native ARM64 prologue capture ~97% shaders), and 3r1-Native-Metal (45.0%) removed its stale Hybrid badge after archiving V42.5.3 (#3/#2)."
+    },
+    {
       "date": "2 Dec 09:19",
       "timestamp": "2026-12-02T09:19:30Z",
       "tag": "Native Metal",
       "title": "BareMetalVI removes Rosetta 2 (#838, 58.8%); 3r1-Graphics-macOS (65.0%) & shitisix (54.6%) promoted to Playable; Dec 1 DMCA HTTP 451 wave",
-      "text": "Major Native Metal and Fast Track shifts alongside a Dec 1 Take-Two DMCA HTTP 451 wave on GitHub: (1) BareMetalVI/BareMetalVI rises to 58.8% after merging PR #838 (ef37a6c, removing Rosetta 2 completely so ARM64 AOT + direct Metal is the sole macOS path) and reporting ~10–11 FPS on M5 Pro 48 GB (#681 + open testing PR #824, 9–10 FPS outdoors / 15 FPS indoors); (2) fabriziodee/3r1-Graphics-macOS is promoted to Playable at 65.0% (Verified) after merging opt-in --macos-perf Waves 7–10 (D3DMetal 4.0b3, 30.25–34.1 FPS M5 Pro single-reporter; M1 Max ~8 FPS; M6 32 GB 36m); (3) shitisix/native-victory-macos is promoted to Playable at 54.6% (Self-reported, 4.2–4.3 FPS GPU-bound pure ARM64 AOT with controller + audio on M5 Max, RT off); (4) fabriziodee/3r1-Native-Metal moves from Fast Track to Native Metal at 45.0% after V42.2.1–V42.5 pivoted to an ARM64 AOT host + direct Metal via BareMetalVI (2.0–5.9 HUD FPS, ~5m M1 Max 32 GB); (5) 0xjohnnydev/VIctory-macOS-halfwave50 (66.9%) and Deya012/gta6-macos-metal (54.8%) are upgraded to Verified (M6 32 GB 23 FPS median by Pumpinator; M4 16 GB ~14m / 3,776 frames by Stefa008); (6) Dec 1 GitHub HTTP 451 (DMCA) takedowns hit 0xjohnnydev/VIctory-macOS-halfwave50 (interim successor 0xjohnnydev/macbox-gdk), halfwave50/VIctory-macOS-halfwave50, Ahmet-Dedeler/VIctory, AeroUp/victory-mac, and VIctory-NVIDIA (mirror live, relocated to Codeberg TrustNo1-Coder/Darner), while ottco-dev/ApplePickerVI returned HTTP 404 (cause unknown)."
+      "text": "Major Native Metal and Fast Track shifts alongside a Dec 1 DMCA HTTP 451 wave on GitHub: (1) BareMetalVI/BareMetalVI rises to 58.8% after merging PR #838 (ef37a6c, removing Rosetta 2 completely so ARM64 AOT + direct Metal is the sole macOS path) and reporting ~10–11 FPS on M5 Pro 48 GB (#681 + open testing PR #824, 9–10 FPS outdoors / 15 FPS indoors); (2) fabriziodee/3r1-Graphics-macOS is promoted to Playable at 65.0% (Verified) after merging opt-in --macos-perf Waves 7–10 (D3DMetal 4.0b3, 30.25–34.1 FPS M5 Pro single-reporter; M1 Max ~8 FPS; M6 32 GB 36m); (3) shitisix/native-victory-macos is promoted to Playable at 54.6% (Self-reported, 4.2–4.3 FPS GPU-bound pure ARM64 AOT with controller + audio on M5 Max, RT off); (4) fabriziodee/3r1-Native-Metal moves from Fast Track to Native Metal at 45.0% after V42.2.1–V42.5 pivoted to an ARM64 AOT host + direct Metal via BareMetalVI (2.0–5.9 HUD FPS, ~5m M1 Max 32 GB); (5) 0xjohnnydev/VIctory-macOS-halfwave50 (66.9%) and Deya012/gta6-macos-metal (54.8%) are upgraded to Verified (M6 32 GB 23 FPS median by Pumpinator; M4 16 GB ~14m / 3,776 frames by Stefa008); (6) Dec 1 GitHub HTTP 451 (DMCA) takedowns hit 0xjohnnydev/VIctory-macOS-halfwave50 (interim successor 0xjohnnydev/macbox-gdk), halfwave50/VIctory-macOS-halfwave50, Ahmet-Dedeler/VIctory, AeroUp/victory-mac, and VIctory-NVIDIA (mirror live, relocated to Codeberg TrustNo1-Coder/Darner), while ottco-dev/ApplePickerVI returned HTTP 404 (cause unknown)."
     },
     {
       "date": "1 Dec 10:45",
@@ -1632,13 +1732,6 @@
       "tag": "Native Metal",
       "title": "Deya012 Native Metal hits 54.8% (16 GB M4 playable prologue), shitisix AOT ARM64 & 3r1 Graphics V5 join at 45.0%, Solarthis goes public at 45.0%",
       "text": "Deep GitHub discovery after fixing the >5-OR search limit surfaced four public Apple Silicon repositories: (1) Deya012/gta6-macos-metal enters the Native Metal Race at 54.8% (Self-reported): a public continuation fork of Native-Victory-macOS running the prologue prison yard with player control at 2–3 native FPS (720p) on a 16 GB Apple M4 over 30-minute runs with zero OOM (~12.3 GB RAM), plus an experimental pure ARM64 path holding a 7-min world run. (2) shitisix/native-victory-macos joins Native Metal at 45.0% (★ 3), recompiling x86-64 to ARM64 ahead-of-time (AOT) by default and running in the 3D world at 2.6–3.8 native FPS. (3) Solarthis/victory-macos-m5 is now a public GitHub repo and rises from 40.0% to 45.0%, documenting 4–5 native FPS heavy-frame medians (185–259 ms) across story, intro, and free roam saves on a 24 GB MacBook Pro M5. (4) fabriziodee/3r1-Graphics-macOS (Graphics V5) joins Fast Track at 45.0% (★ 3), logging a 7.2 native FPS median over a 29m 44s boat scene telemetry span on M1 Max 32 GB."
-    },
-    {
-      "date": "30 Nov 00:25",
-      "timestamp": "2026-11-30T00:25:00Z",
-      "tag": "Native Metal",
-      "title": "Added Ahmet VIctory mac-newbase (64.0%), MetalVI Hybrid Direct Metal (45.0%, zero D3DMetal), and ScarlettMac Native (42.5%)",
-      "text": "Three public Apple Silicon repositories join the board after deep source and README audits: (1) Ahmet-Dedeler/VIctory (mac-newbase) enters Fast Track at 64.0% (Verified), achieving 5.7–7.7 native FPS median (6–8 FPS, peaks ~10 FPS) in the open world on M5 Max 64 GB via mach_vm_remap zero-copy (VICTORY_ALIAS=1), rbtree wineserver views, and 21 >32 KiB Metal mesh fixes (reproduced on M1 Max 32 GB in #771). (2) Aoody743/MetalVI enters at 45.0% with a new Hybrid · Wine + Direct Metal (No D3DMetal) badge: it turns off D3DMetal by default, rendering straight to Metal via a custom victorymetal unixlib, in-process Metal Shader Converter (24/24 >32 KiB mesh shaders fit), and zero-copy newBufferWithBytesNoCopy spans (~0.8 FPS lit 3D world on M1 Max 64 GB). (3) AeroUp/scarlettmac-native joins the Native Metal Race at 42.5% (zero Wine, Rust + Rosetta + MetalFX), completing 21-min windowed 3D opening runs on 18 GB M3 Pro (12–13 GB flat swap) and 4–5 FPS on 36 GB Macs."
     }
   ]
 }

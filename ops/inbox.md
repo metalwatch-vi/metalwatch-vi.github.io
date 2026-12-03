@@ -1,3 +1,3 @@
-# MetalWatch-VI Manual Radar Capture
-- **Capturado (UTC):** `(vacío — listo para nueva captura de Firefox Clipper)`
-- **Política:** solo texto técnico; enlaces de descargas/repacks censurados automáticamente.
+# MetalWatch-VI Manual Radar Inbox
+
+<!-- Paste manual captures from X, Reddit, or Discord here before running Radar_MetalWatch.command -->

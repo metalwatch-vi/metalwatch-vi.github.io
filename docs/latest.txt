@@ -1,14 +1,14 @@
-METALWATCH-VI WIRE — 2026-12-02T09:19:30Z
+METALWATCH-VI WIRE — 2026-12-03T10:42:00Z
 Dashboard: https://metalwatch-vi.github.io/ (EN · ES · FR · DE · PT)
 Native Metal #1: BareMetalVI (58.8% · Verified) — Playable (~10–11 FPS · ARM64 AOT + Direct Metal · Rosetta 2 removed)
-Fast Track #1:   0xjohnny Direct Metal (VIctory) (66.9% · Verified) — Playable (23 FPS median M6 32 GB Verified · Hybrid Direct Metal · Repo HTTP 451)
+Fast Track #1:   MacBox GDK (0xjohnny Direct Metal) (67.9% · Verified) — Playable (23 FPS median M6 32 GB Verified · ~30 FPS M5 Pro · Hybrid Direct Metal)
 PC #1 Ceiling:   Belobug (91.3% · 22 FPS avg · AMD RX 9070 XT 16 GB)
-Coverage: 31 Apple Silicon projects (26 open-source, 5 private) · 55 audited M1-M6 Mac benchmarks
+Coverage: 32 Apple Silicon projects (27 open-source, 5 private) · 60 audited M1-M6 Mac benchmarks
 
 Latest updates:
+- [3 Dec 10:42] MacBox GDK live at #1 (67.9%, 23 FPS M6 Verified); ForjaVI joins at 60.8% (8.5 FPS M2 Pro); gdkrt-macos Hybrid (61.4%); 3r1 Waves 11-12 recalibrate...
 - [2 Dec 09:19] BareMetalVI removes Rosetta 2 (#838, 58.8%); 3r1-Graphics-macOS (65.0%) & shitisix (54.6%) promoted to Playable; Dec 1 DMCA HTTP 451 wave
 - [1 Dec 10:45] 0xjohnny Direct Metal takes #1 at 66.9% (~30 FPS M5 Pro 64G); ApplePickerVI joins at 63.5% (10-15 FPS 24G); first M6 32 GB 36m world test
-- [30 Nov 22:48] 4 new Mac projects join (3r1 Native Metal 42.5%, AeroUp victory-mac 30.0%, florida_boot 20.0%, MetVL 12.0%); 3r1 V5 Verified & AnyPS5-ARM added
 
 JSON API: https://metalwatch-vi.github.io/api/v1/latest.json
 Submit Mac test or private fork: https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new/choose
