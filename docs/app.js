@@ -154,6 +154,9 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
   }
+  function escBold(val) {
+    return esc(val).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  }
 
   function nvMetalEmblemHtml() {
     // Custom inline Metal-prism + NV SVG replaces blank white GitHub profile avatars cleanly
@@ -174,16 +177,18 @@
     return `<span class="av-txt">${esc(initials)}</span>${avImg}`;
   }
 
-  // Visibility filter (All / Open-Source / Private) & sorting for race cards
-  let activeVis = 'all';
+  // Visibility filter (Active default / Open-Source / Private / Archived / All) & sorting
+  let activeVis = 'active';
   let activeSort = 'score';
 
   function renderCards(track, mountId, immediateBars) {
     const mount = document.getElementById(mountId);
     if (!mount) return;
     let items = DATA.projects.filter(p => p.track === track);
-    if (activeVis === 'public') items = items.filter(p => !p.is_private);
-    else if (activeVis === 'private') items = items.filter(p => Boolean(p.is_private));
+    if (activeVis === 'active') items = items.filter(p => !p.archived);
+    else if (activeVis === 'public') items = items.filter(p => !p.is_private && !p.archived);
+    else if (activeVis === 'private') items = items.filter(p => Boolean(p.is_private) && !p.archived);
+    else if (activeVis === 'archived') items = items.filter(p => Boolean(p.archived));
     items.sort((a, b) => activeSort === 'name' ? a.name.localeCompare(b.name) : b.score - a.score);
 
     if (!items.length) {
@@ -212,8 +217,13 @@
         const thresh = i === 0 ? 1 : i * 10;
         return `<span class="${p.score >= thresh ? 'on' : ''}"><i></i>${esc(m)}</span>`;
       }).join('');
+      const pillCls = p.pill_override === 'pill_arm64'
+        ? 'arm64'
+        : (p.pill_override === 'pill_hybrid'
+          ? 'hybrid'
+          : (p.track === 'native' ? 'native' : 'fast'));
       const trackBadge = p.pill_override
-        ? `<span class="pill native">${esc(t(p.pill_override))}</span>`
+        ? `<span class="pill ${pillCls}">${esc(t(p.pill_override))}</span>`
         : (p.track === 'native'
           ? `<span class="pill native">${esc(t('pill_native'))}</span>`
           : `<span class="pill fast">${esc(t('pill_fast'))}</span>`);
@@ -221,6 +231,7 @@
         ? `<span class="pill ps5">${esc(t('pill_ps5'))}</span>`
         : `<span class="pill xbox">${esc(t('pill_xbox'))}</span>`;
       const privBadge = p.is_private ? `<span class="pill private">${esc(t('pill_private'))}</span>` : '';
+      const archBadge = p.archived ? `<span class="pill archived">${esc(t('pill_archived'))}</span>` : '';
       const verClass = p.verification === 'Verified' ? 'verified' : 'warn';
       const vk = verKey(p.verification);
       const verLabel = vk ? t(vk) : p.verification;
@@ -265,7 +276,7 @@
       const extLabel = p.is_private ? t('btn_thread') : t('btn_github');
 
       return `
-      <article class="race-card" id="proj-${esc(p.id)}">
+      <article class="race-card${p.archived ? ' is-archived' : ''}" id="proj-${esc(p.id)}">
         <div class="rc-top">
           <div class="rc-left">
             <div class="rc-rank">${idx + 1}</div>
@@ -283,6 +294,7 @@
         <div class="rc-body-indent">
           <div class="pill-row">
             ${trackBadge}
+            ${archBadge}
             ${privBadge}
             ${dumpBadge}
             <span class="pill">${esc(p.upstream)}</span>
@@ -374,14 +386,29 @@
     renderCards('fast_track', 'fast-list', immediateBars);
   }
 
-  document.querySelectorAll('[data-vis-filter]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('[data-vis-filter]').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      activeVis = btn.dataset.visFilter;
-      renderAllTracks(true);
+  function setVisFilter(nextVis) {
+    activeVis = nextVis;
+    document.querySelectorAll('[data-vis-filter]').forEach(b => {
+      b.classList.toggle('active', b.dataset.visFilter === activeVis);
     });
+    renderAllTracks(true);
+  }
+  document.querySelectorAll('[data-vis-filter]').forEach(btn => {
+    btn.addEventListener('click', () => setVisFilter(btn.dataset.visFilter));
   });
+  function revealHashTarget() {
+    const h = window.location && window.location.hash;
+    if (!h || !h.startsWith('#proj-')) return;
+    const pid = h.slice(6);
+    const proj = (DATA.projects || []).find(item => item.id === pid);
+    if (proj && proj.archived && activeVis !== 'all' && activeVis !== 'archived') {
+      setVisFilter('all');
+      const el = document.getElementById('proj-' + pid);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+  window.addEventListener('hashchange', revealHashTarget);
+  revealHashTarget();
   document.getElementById('sort-select').addEventListener('change', (e) => {
     activeSort = e.target.value;
     renderAllTracks(true);
@@ -528,7 +555,7 @@
       const stackPill = r.track === 'native'
         ? `<span class="pill native mt-pill">${esc(t('mt_stack_native'))}</span>`
         : (r.track === 'hybrid'
-          ? `<span class="pill native mt-pill">${esc(t('mt_stack_hybrid'))}</span>`
+          ? `<span class="pill hybrid mt-pill">${esc(t('mt_stack_hybrid'))}</span>`
           : `<span class="pill fast mt-pill">${esc(t('mt_stack_fast'))}</span>`);
       const isVer = r.status === 'Verified';
       const statusPill = isVer
@@ -783,6 +810,14 @@
     return { title: pin.dataset.popTitle || '', sub: pin.dataset.popSub || '' };
   }
   document.querySelectorAll('.bar-pin').forEach(pin => {
+    pin.addEventListener('click', () => {
+      const pid = pin.dataset.pinId;
+      if (!pid) return;
+      const proj = (DATA.projects || []).find(item => item.id === pid);
+      if (proj && proj.archived && activeVis !== 'all' && activeVis !== 'archived') {
+        setVisFilter('all');
+      }
+    });
     pin.addEventListener('mouseenter', (e) => {
       const wrap = pin.closest('.bar-pins'); if (wrap) wrap.classList.add('has-hover');
       if (!pinPopover) return;

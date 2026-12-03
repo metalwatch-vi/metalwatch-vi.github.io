@@ -1375,8 +1375,8 @@ def build_discover_queries(since_dt):
             f'fork:true (VIctory-macOS OR BareMetalVI OR ScarlettMac OR Mandy-MacOS OR Xenora) pushed:>={date_str}',
         ),
         (
-            "Post-DMCA Clean-Room Mac Lineages (macbox-gdk / gdkrt / ForjaVI / VIvid / BetterXen)",
-            f'fork:true (macbox-gdk OR gdkrt OR ForjaVI OR VIvid OR BetterXen) pushed:>={date_str}',
+            "Post-DMCA Clean-Room Mac Lineages (macbox-gdk / gdkrt / ForjaVI / Deya012 / BetterXen)",
+            f'fork:true (macbox-gdk OR gdkrt OR ForjaVI OR Deya012 OR BetterXen) pushed:>={date_str}',
         ),
         (
             "Direct Metal & GPTK Backends (D3DMetal / MetalFX / winemetal / victorymetal)",
@@ -2037,19 +2037,8 @@ def main():
 
     print("Consultando PortWatch tracker.json...", file=sys.stderr)
     pw_status, pw_lines, pw_top4, pw_ts, mac_ps5_leads = fetch_portwatch(cache, existing_pc_refs=pc_refs)
-    pw_sync_note = "Read-only (fallback kept)"
-    distinct_scores = {round(float(x.get("score", 0.0)), 1) for x in pw_top4 if isinstance(x.get("score"), (int, float))}
-    if (
-        pw_status in ("OK", "CACHE 304")
-        and len(pw_top4) == 4
-        and all(isinstance(x.get("score"), (int, float)) and 50.0 < x["score"] <= 100.0 for x in pw_top4)
-        and len(distinct_scores) > 1
-    ):
-        save_json_atomic(os.path.join(DATA_DIR, "pc_refs.json"), pw_top4)
-        pc_refs = pw_top4
-        meta["portwatch_synced_utc"] = now.strftime("%Y-%m-%dT%H:%M:%SZ") if pw_ts == "?" else pw_ts
-        save_json_atomic(os.path.join(DATA_DIR, "meta.json"), meta)
-        pw_sync_note = f"Auto-synced Top 4 to data/pc_refs.json ({meta['portwatch_synced_utc']})"
+    # Why: PortWatch froze legacy tracker.json after launching PortWatch Lab; read-only keeps curated live pc_refs.json intact
+    pw_sync_note = f"Read-only (legacy tracker.json {pw_ts}; curated live pc_refs.json preserved)"
 
     delta_sections.append("## PortWatch Live PC Leaderboard (Top 4 Auto-Sync)")
     delta_sections.append(f"- **Sync status:** {pw_sync_note}")

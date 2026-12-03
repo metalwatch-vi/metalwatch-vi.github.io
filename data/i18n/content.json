@@ -7641,5 +7641,229 @@
     "fr": "20–30 FPS stables (NMT)",
     "de": "20–30 FPS stabil (NMT)",
     "pt": "20–30 FPS estáveis (NMT)"
+  },
+  "640a41f17818": {
+    "en": "Playable · Linux AMD",
+    "es": "Jugable · Linux AMD",
+    "fr": "Jouable · Linux AMD",
+    "de": "Spielbar · Linux AMD",
+    "pt": "Jogável · Linux AMD"
+  },
+  "f74c27e1dafa": {
+    "en": "Linux AMD VIctory fork mapping console memory directly via patched RADV with hardware Ray Tracing and DualSense haptics. Leads PortWatch Lab at 77.3% (75 testers, 18.4 native FPS at 1440p->4K RT on, 79% fidelity, 0.39 crashes/h, 13.4 GB VRAM) and hits 28.5–45 FPS across Ultra RT to Potato 1080p presets; scored on our shared 50%-Playable scale for Mac comparison.",
+    "es": "Fork de VIctory para Linux AMD que mapea la memoria de consola directamente vía RADV parcheado con Ray Tracing por hardware y háptica DualSense. Lidera PortWatch Lab con 77,3 % (75 testers, 18,4 FPS nativos en 1440p->4K RT activo, 79 % fidelidad, 0,39 crashes/h, 13,4 GB VRAM) y alcanza 28,5–45 FPS entre presets Ultra RT y Potato 1080p; puntuado en nuestra escala compartida de 50 %-Jugable para comparar con Mac.",
+    "fr": "Fork VIctory Linux AMD mappant directement la mémoire console via RADV patché avec Ray Tracing matériel et haptique DualSense. En tête sur PortWatch Lab à 77,3 % (75 testeurs, 18,4 FPS natifs en 1440p->4K RT actif, 79 % de fidélité, 0,39 crash/h, 13,4 Go VRAM) et 28,5–45 FPS des préréglages Ultra RT à Potato 1080p ; noté sur notre échelle partagée 50 %-Jouable pour comparer avec Mac.",
+    "de": "Linux-AMD-VIctory-Fork mit direktem Konsolenspeicher-Mapping über gepatchtes RADV samt Hardware-Raytracing und DualSense-Haptik. Führt im PortWatch Lab mit 77,3 % (75 Tester, 18,4 native FPS bei 1440p->4K RT an, 79 % Fidelity, 0,39 Abstürze/h, 13,4 GB VRAM) und erreicht 28,5–45 FPS von Ultra RT bis Potato 1080p; auf unserer gemeinsamen 50-%-Spielbar-Skala für den Mac-Vergleich bewertet.",
+    "pt": "Fork VIctory Linux AMD que mapeia memória de console diretamente via RADV corrigido com Ray Tracing por hardware e háptica DualSense. Lidera o PortWatch Lab com 77,3% (75 testadores, 18,4 FPS nativos em 1440p->4K RT ativo, 79% de fidelidade, 0,39 crashes/h, 13,4 GB VRAM) e atinge 28,5–45 FPS de Ultra RT a Potato 1080p; pontuado na nossa escala compartilhada de 50%-Jogável para comparação com Mac."
+  },
+  "f6feae72503d": {
+    "en": "GitHub Live · #1 PortWatch Lab (77.3% RT on)",
+    "es": "GitHub activo · #1 PortWatch Lab (77,3 % RT activo)",
+    "fr": "GitHub actif · #1 PortWatch Lab (77,3 % RT actif)",
+    "de": "GitHub aktiv · #1 PortWatch Lab (77,3 % RT an)",
+    "pt": "GitHub ativo · #1 PortWatch Lab (77,3% RT ativo)"
+  },
+  "ab817d6ecff6": {
+    "en": "Playable · Mirror Live",
+    "es": "Jugable · Espejo activo",
+    "fr": "Jouable · Miroir actif",
+    "de": "Spielbar · Mirror aktiv",
+    "pt": "Jogável · Espelho ativo"
+  },
+  "11b399ca97b8": {
+    "en": "Active successor to VIctory-NVIDIA (taken down from GitHub via HTTP 451 and CodeFloe on 3 Dec; read-only mirrors live on git.gtahub.st). Ranks #2 in PortWatch Lab at 76.1% (158 testers, 19.2 native FPS at 1440p->4K RT off, 74% fidelity, 0.37 crashes/h, 13 GB VRAM) with HDR10, DLSS, and rapid shader/VRAM patches.",
+    "es": "Sucesor activo de VIctory-NVIDIA (retirado de GitHub vía HTTP 451 y de CodeFloe el 3 dic; espejos solo lectura activos en git.gtahub.st). Ocupa el #2 en PortWatch Lab con 76,1 % (158 testers, 19,2 FPS nativos en 1440p->4K RT desactivado, 74 % fidelidad, 0,37 crashes/h, 13 GB VRAM) con HDR10, DLSS y parches rápidos de shaders/VRAM.",
+    "fr": "Successeur actif de VIctory-NVIDIA (retiré de GitHub via HTTP 451 et de CodeFloe le 3 déc ; miroirs en lecture seule actifs sur git.gtahub.st). Classé #2 sur PortWatch Lab à 76,1 % (158 testeurs, 19,2 FPS natifs en 1440p->4K RT off, 74 % fidélité, 0,37 crash/h, 13 Go VRAM) avec HDR10, DLSS et correctifs rapides shaders/VRAM.",
+    "de": "Aktiver Nachfolger von VIctory-NVIDIA (am 3. Dez. per HTTP 451 von GitHub und von CodeFloe entfernt; Read-only-Mirrors auf git.gtahub.st aktiv). Platz #2 im PortWatch Lab mit 76,1 % (158 Tester, 19,2 native FPS bei 1440p->4K RT aus, 74 % Fidelity, 0,37 Abstürze/h, 13 GB VRAM) mit HDR10, DLSS und schnellen Shader-/VRAM-Patches.",
+    "pt": "Sucessor ativo do VIctory-NVIDIA (removido do GitHub via HTTP 451 e do CodeFloe em 3 dez; espelhos somente leitura ativos em git.gtahub.st). Ocupa o #2 no PortWatch Lab com 76,1% (158 testadores, 19,2 FPS nativos em 1440p->4K RT off, 74% fidelidade, 0,37 crashes/h, 13 GB VRAM) com HDR10, DLSS e patches rápidos de shaders/VRAM."
+  },
+  "fcdc9b443916": {
+    "en": "GitHub 451 / CodeFloe down · Mirror live · #2 PortWatch Lab (76.1%)",
+    "es": "GitHub 451 / CodeFloe caído · Espejo activo · #2 PortWatch Lab (76,1 %)",
+    "fr": "GitHub 451 / CodeFloe hors ligne · Miroir actif · #2 PortWatch Lab (76,1 %)",
+    "de": "GitHub 451 / CodeFloe down · Mirror aktiv · #2 PortWatch Lab (76,1 %)",
+    "pt": "GitHub 451 / CodeFloe fora do ar · Espelho ativo · #2 PortWatch Lab (76,1%)"
+  },
+  "13c076cf2c13": {
+    "en": "Fast Windows AMD/NVIDIA VIctory fork ranking #3 in PortWatch Lab at 70.3% (155 testers, 16.0 native FPS at 1440p->4K RT off, 74% fidelity, 0.33 crashes/h, 12 GB VRAM / 25 GB RAM) with clean visuals and strong stability.",
+    "es": "Fork rápido de VIctory para Windows AMD/NVIDIA que ocupa el #3 en PortWatch Lab con 70,3 % (155 testers, 16,0 FPS nativos en 1440p->4K RT desactivado, 74 % fidelidad, 0,33 crashes/h, 12 GB VRAM / 25 GB RAM) con visuales limpios y alta estabilidad.",
+    "fr": "Fork rapide de VIctory sous Windows AMD/NVIDIA classé #3 sur PortWatch Lab à 70,3 % (155 testeurs, 16,0 FPS natifs en 1440p->4K RT off, 74 % fidélité, 0,33 crash/h, 12 Go VRAM / 25 Go RAM) avec un rendu propre et une solide stabilité.",
+    "de": "Schneller Windows-AMD/NVIDIA-VIctory-Fork auf Platz #3 im PortWatch Lab mit 70,3 % (155 Tester, 16,0 native FPS bei 1440p->4K RT aus, 74 % Fidelity, 0,33 Abstürze/h, 12 GB VRAM / 25 GB RAM) mit sauberer Optik und hoher Stabilität.",
+    "pt": "Fork rápido do VIctory para Windows AMD/NVIDIA em #3 no PortWatch Lab com 70,3% (155 testadores, 16,0 FPS nativos em 1440p->4K RT off, 74% fidelidade, 0,33 crashes/h, 12 GB VRAM / 25 GB RAM) com visual limpo e ótima estabilidade."
+  },
+  "7bf9fb15b8d4": {
+    "en": "GitHub Live · #3 PortWatch Lab (70.3%)",
+    "es": "GitHub activo · #3 PortWatch Lab (70,3 %)",
+    "fr": "GitHub actif · #3 PortWatch Lab (70,3 %)",
+    "de": "GitHub aktiv · #3 PortWatch Lab (70,3 %)",
+    "pt": "GitHub ativo · #3 PortWatch Lab (70,3%)"
+  },
+  "1fb52c3f5874": {
+    "en": "Playable · Public (VIa upstream)",
+    "es": "Jugable · Público (upstream de VIa)",
+    "fr": "Jouable · Public (amont de VIa)",
+    "de": "Spielbar · Öffentlich (VIa-Upstream)",
+    "pt": "Jogável · Público (upstream do VIa)"
+  },
+  "11eeecbfdd12": {
+    "en": "Custom Direct3D 12 runtime grown from VIctory (5.2k+ stars, direct PC upstream of Mac Native Metal port VIa / Mandy-MacOS). Ranks #4 in PortWatch Lab at 69.9% (224 testers, 16.4 native FPS at 1440p->4K RT off, 69% fidelity, 1.58 crashes/h), alongside foxhound (558 testers).",
+    "es": "Runtime Direct3D 12 propio surgido de VIctory (5,2k+ estrellas, upstream directo en PC del port Mac Native Metal VIa / Mandy-MacOS). Ocupa el #4 en PortWatch Lab con 69,9 % (224 testers, 16,4 FPS nativos en 1440p->4K RT desactivado, 69 % fidelidad, 1,58 crashes/h), junto a foxhound (558 testers).",
+    "fr": "Runtime Direct3D 12 personnalisé issu de VIctory (5,2k+ étoiles, amont PC direct du port Mac Native Metal VIa / Mandy-MacOS). Classé #4 sur PortWatch Lab à 69,9 % (224 testeurs, 16,4 FPS natifs en 1440p->4K RT off, 69 % fidélité, 1,58 crash/h), aux côtés de foxhound (558 testeurs).",
+    "de": "Eigene Direct3D-12-Runtime aus VIctory (5,2k+ Stars, direkter PC-Upstream des Mac-Native-Metal-Ports VIa / Mandy-MacOS). Platz #4 im PortWatch Lab mit 69,9 % (224 Tester, 16,4 native FPS bei 1440p->4K RT aus, 69 % Fidelity, 1,58 Abstürze/h), neben foxhound (558 Tester).",
+    "pt": "Runtime Direct3D 12 próprio nascido do VIctory (5,2k+ estrelas, upstream PC direto do port Mac Native Metal VIa / Mandy-MacOS). Ocupa o #4 no PortWatch Lab com 69,9% (224 testadores, 16,4 FPS nativos em 1440p->4K RT off, 69% fidelidade, 1,58 crashes/h), ao lado do foxhound (558 testadores)."
+  },
+  "720c8c09bc5c": {
+    "en": "GitHub Live · #4 PortWatch Lab (69.9%)",
+    "es": "GitHub activo · #4 PortWatch Lab (69,9 %)",
+    "fr": "GitHub actif · #4 PortWatch Lab (69,9 %)",
+    "de": "GitHub aktiv · #4 PortWatch Lab (69,9 %)",
+    "pt": "GitHub ativo · #4 PortWatch Lab (69,9%)"
+  },
+  "1625be41ef16": {
+    "en": "MacBox GDK reaches 68.9% (#29/#16/#19 fixes + 20-30 FPS M4 Max); shitisix jumps to 58.4% (13.4 FPS M5 Max 128G, #9); BareMetalVI freezes code; BetterXen hits 30.0%",
+    "es": "MacBox GDK alcanza 68,9 % (arreglos #29/#16/#19 + 20-30 FPS en M4 Max); shitisix sube a 58,4 % (13,4 FPS en M5 Max 128G, #9); BareMetalVI congela código; BetterXen llega a 30,0 %",
+    "fr": "MacBox GDK atteint 68,9 % (correctifs #29/#16/#19 + 20-30 FPS sur M4 Max) ; shitisix grimpe à 58,4 % (13,4 FPS sur M5 Max 128G, #9) ; BareMetalVI gèle le code ; BetterXen atteint 30,0 %",
+    "de": "MacBox GDK erreicht 68,9 % (Fixes #29/#16/#19 + 20-30 FPS auf M4 Max); shitisix steigt auf 58,4 % (13,4 FPS auf M5 Max 128G, #9); BareMetalVI friert Code ein; BetterXen erreicht 30,0 %",
+    "pt": "MacBox GDK chega a 68,9% (correções #29/#16/#19 + 20-30 FPS no M4 Max); shitisix sobe para 58,4% (13,4 FPS no M5 Max 128G, #9); BareMetalVI congela código; BetterXen atinge 30,0%"
+  },
+  "75ab15899572": {
+    "en": "**MacBox GDK hits 68.9% (#1 overall):** PR #29 fixes MetalFX temporal GPU timeouts, #16 fixes M4 black screen, and #19/#26 deliver **20–30 FPS stable** driving on M4 Max 128 GB (#8) alongside 23 FPS Verified on M6 32 GB.",
+    "es": "**MacBox GDK alcanza 68,9 % (#1 general):** el PR #29 corrige timeouts GPU temporales de MetalFX, #16 arregla pantalla negra en M4 y #19/#26 logran **20–30 FPS estables** conduciendo en M4 Max 128 GB (#8) junto a 23 FPS Verificados en M6 32 GB.",
+    "fr": "**MacBox GDK atteint 68,9 % (#1 global) :** le PR #29 corrige les timeouts GPU temporels de MetalFX, #16 résout l'écran noir sur M4 et #19/#26 offrent **20–30 FPS stables** en conduite sur M4 Max 128 Go (#8) aux côtés de 23 FPS Vérifiés sur M6 32 Go.",
+    "de": "**MacBox GDK erreicht 68,9 % (#1 gesamt):** PR #29 behebt temporale MetalFX-GPU-Timeouts, #16 löst den M4-Blackscreen und #19/#26 liefern **stabile 20–30 FPS** beim Fahren auf M4 Max 128 GB (#8) neben 23 FPS Verifiziert auf M6 32 GB.",
+    "pt": "**MacBox GDK atinge 68,9% (#1 geral):** o PR #29 corrige timeouts temporais de GPU no MetalFX, #16 resolve tela preta no M4 e #19/#26 entregam **20–30 FPS estáveis** dirigindo no M4 Max 128 GB (#8) além de 23 FPS Verificados no M6 32 GB."
+  },
+  "7b3c196a9b96": {
+    "en": "**shitisix surges to 58.4% (#2 Native Metal):** pure ARM64 AOT + MetalFX spatial reaches **13.4 FPS cell / 10.5 FPS corridor** on M5 Max 128 GB (Issue #9, zero Wine/Rosetta, no FG; ~2 GB/min leak WIP).",
+    "es": "**shitisix sube a 58,4 % (#2 Native Metal):** AOT ARM64 puro + MetalFX espacial alcanza **13,4 FPS en celda / 10,5 FPS en pasillo** en M5 Max 128 GB (Issue #9, cero Wine/Rosetta, sin FG; fuga de ~2 GB/min en progreso).",
+    "fr": "**shitisix grimpe à 58,4 % (#2 Native Metal) :** ARM64 AOT pur + MetalFX spatial atteint **13,4 FPS en cellule / 10,5 FPS en couloir** sur M5 Max 128 Go (Issue #9, zéro Wine/Rosetta, sans FG ; fuite ~2 Go/min en cours de correction).",
+    "de": "**shitisix steigt auf 58,4 % (#2 Native Metal):** reines ARM64 AOT + räumliches MetalFX erreicht **13,4 FPS Zelle / 10,5 FPS Korridor** auf M5 Max 128 GB (Issue #9, null Wine/Rosetta, ohne FG; ~2 GB/min Leak in Arbeit).",
+    "pt": "**shitisix sobe para 58,4% (#2 Native Metal):** ARM64 AOT puro + MetalFX espacial atinge **13,4 FPS na cela / 10,5 FPS no corredor** no M5 Max 128 GB (Issue #9, zero Wine/Rosetta, sem FG; vazamento de ~2 GB/min em correção)."
+  },
+  "c10907e36f76": {
+    "en": "**BareMetalVI freezes code at 58.8% (#1 Native):** core team closed PRs to reset on a stable base (c040a32, Issues open for logs); new Verified M5 Max 64 GB run logs **8–10 FPS** over 9 min (#991).",
+    "es": "**BareMetalVI congela código en 58,8 % (#1 Native):** el equipo central cerró PRs para reiniciar sobre base estable (c040a32, Issues abiertos para logs); nueva prueba Verificada en M5 Max 64 GB registra **8–10 FPS** durante 9 min (#991).",
+    "fr": "**BareMetalVI gèle le code à 58,8 % (#1 Native) :** l'équipe centrale a fermé les PRs pour repartir sur une base stable (c040a32, Issues ouvertes pour les logs) ; un nouveau test Vérifié sur M5 Max 64 Go enregistre **8–10 FPS** pendant 9 min (#991).",
+    "de": "**BareMetalVI friert Code bei 58,8 % ein (#1 Native):** Das Kernteam schloss PRs für einen Neustart auf stabiler Basis (c040a32, Issues für Logs offen); ein neuer Verifizierter M5-Max-64-GB-Lauf misst **8–10 FPS** über 9 Min. (#991).",
+    "pt": "**BareMetalVI congela código em 58,8% (#1 Native):** a equipe central fechou PRs para reiniciar em base estável (c040a32, Issues abertas para logs); novo teste Verificado no M5 Max 64 GB registra **8–10 FPS** por 9 min (#991)."
+  },
+  "8d13ebcaa70b": {
+    "en": "**BetterXen climbs to 30.0%:** console compute shader translation (#812) and gameplay opcodes (#821/#830) land on main, reaching unattended gameplay intro UI on 16 GB Macs.",
+    "es": "**BetterXen sube a 30,0 %:** la traducción de compute shaders de consola (#812) y opcodes de gameplay (#821/#830) llegan a main, alcanzando la UI de intro en gameplay sin supervisión en Macs de 16 GB.",
+    "fr": "**BetterXen monte à 30,0 % :** la traduction de compute shaders console (#812) et des opcodes de gameplay (#821/#830) arrivent sur main, atteignant l'UI d'intro en gameplay sans intervention sur Mac 16 Go.",
+    "de": "**BetterXen klettert auf 30,0 %:** Konsolen-Compute-Shader-Übersetzung (#812) und Gameplay-Opcodes (#821/#830) landen auf main und erreichen das Gameplay-Intro-UI unbeaufsichtigt auf 16-GB-Macs.",
+    "pt": "**BetterXen sobe para 30,0%:** tradução de compute shaders de console (#812) e opcodes de gameplay (#821/#830) chegam à main, alcançando a UI de intro em gameplay sem supervisão em Macs de 16 GB."
+  },
+  "3d1fd8e6b45b": {
+    "en": "**VIctory-macOS (62.6%)** formally merges #919 (`VICTORY_HOST=metal`) plus #1155–#1164; **PC Ceiling** refreshed to live leaders (`VIctory-xmem`, `Darner`, `ReVIctory`, `mandy`).",
+    "es": "**VIctory-macOS (62,6 %)** fusiona formalmente #919 (`VICTORY_HOST=metal`) junto a #1155–#1164; **Techo PC** actualizado a los líderes activos (`VIctory-xmem`, `Darner`, `ReVIctory`, `mandy`).",
+    "fr": "**VIctory-macOS (62,6 %)** fusionne formellement #919 (`VICTORY_HOST=metal`) ainsi que #1155–#1164 ; **Plafond PC** actualisé vers les leaders actifs (`VIctory-xmem`, `Darner`, `ReVIctory`, `mandy`).",
+    "de": "**VIctory-macOS (62,6 %)** merged offiziell #919 (`VICTORY_HOST=metal`) plus #1155–#1164; **PC-Obergrenze** auf aktive Spitzenreiter aktualisiert (`VIctory-xmem`, `Darner`, `ReVIctory`, `mandy`).",
+    "pt": "**VIctory-macOS (62,6%)** incorpora formalmente #919 (`VICTORY_HOST=metal`) além de #1155–#1164; **Teto PC** atualizado para os líderes ativos (`VIctory-xmem`, `Darner`, `ReVIctory`, `mandy`)."
+  },
+  "144f92488ce0": {
+    "en": "MacBox GDK live at #1 (67.9%, 23 FPS M6 Verified); ForjaVI joins at 60.8% (8.5 FPS M2 Pro); gdkrt-macos Hybrid (61.4%); 3r1 Waves 11-12 recalibrated (64.1%) & VIvid rename",
+    "es": "MacBox GDK entra #1 (67,9 %, 23 FPS M6 Verificados); ForjaVI se suma en 60,8 % (8,5 FPS M2 Pro); gdkrt-macos Hybrid (61,4 %); 3r1 Olas 11-12 recalibrado (64,1 %) y renombre a VIvid",
+    "fr": "MacBox GDK entre #1 (67,9 %, 23 FPS M6 Vérifiés) ; ForjaVI rejoint à 60,8 % (8,5 FPS M2 Pro) ; gdkrt-macos Hybrid (61,4 %) ; 3r1 Vagues 11-12 recalibré (64,1 %) et renommage VIvid",
+    "de": "MacBox GDK startet auf #1 (67,9 %, 23 FPS M6 Verifiziert); ForjaVI neu bei 60,8 % (8,5 FPS M2 Pro); gdkrt-macos Hybrid (61,4 %); 3r1 Waves 11-12 neu kalibriert (64,1 %) & VIvid-Umbenennung",
+    "pt": "MacBox GDK estreia em #1 (67,9%, 23 FPS M6 Verificados); ForjaVI entra com 60,8% (8,5 FPS M2 Pro); gdkrt-macos Hybrid (61,4%); 3r1 Waves 11-12 recalibrado (64,1%) e renomeação para VIvid"
+  },
+  "cfe598189b0c": {
+    "en": "**MacBox GDK (0xjohnnydev/macbox-gdk)** launches clean-room at **67.9%** (#1) on Verified 23 FPS M6 32 GB median and integrates into AmericasLauncher-MacOS v2.0.10.",
+    "es": "**MacBox GDK (0xjohnnydev/macbox-gdk)** se lanza clean-room en **67,9 %** (#1) con mediana Verificada de 23 FPS en M6 32 GB y se integra en AmericasLauncher-MacOS v2.0.10.",
+    "fr": "**MacBox GDK (0xjohnnydev/macbox-gdk)** démarre en clean-room à **67,9 %** (#1) sur une médiane Vérifiée de 23 FPS sur M6 32 Go et s'intègre à AmericasLauncher-MacOS v2.0.10.",
+    "de": "**MacBox GDK (0xjohnnydev/macbox-gdk)** startet clean-room bei **67,9 %** (#1) mit Verifiziertem 23-FPS-Median auf M6 32 GB und integriert sich in AmericasLauncher-MacOS v2.0.10.",
+    "pt": "**MacBox GDK (0xjohnnydev/macbox-gdk)** estreia clean-room em **67,9%** (#1) com mediana Verificada de 23 FPS no M6 32 GB e integra-se ao AmericasLauncher-MacOS v2.0.10."
+  },
+  "bdae91516b8c": {
+    "en": "**ForjaVI joins at 60.8%** (Hybrid Direct Metal, Issue #8): **8.5 native FPS** (122 ms) over 14 min open-world city/cafe on M2 Pro 32 GB with M2 Apple8/exposure fixes.",
+    "es": "**ForjaVI se une en 60,8 %** (Hybrid Direct Metal, Issue #8): **8,5 FPS nativos** (122 ms) durante 14 min en mundo abierto ciudad/café en M2 Pro 32 GB con arreglos M2 Apple8/exposición.",
+    "fr": "**ForjaVI rejoint à 60,8 %** (Hybrid Direct Metal, Issue #8) : **8,5 FPS natifs** (122 ms) sur 14 min en monde ouvert ville/café sur M2 Pro 32 Go avec correctifs M2 Apple8/exposition.",
+    "de": "**ForjaVI steigt bei 60,8 % ein** (Hybrid Direct Metal, Issue #8): **8,5 native FPS** (122 ms) über 14 Min. Open-World Stadt/Café auf M2 Pro 32 GB mit M2-Apple8-/Belichtungs-Fixes.",
+    "pt": "**ForjaVI entra com 60,8%** (Hybrid Direct Metal, Issue #8): **8,5 FPS nativos** (122 ms) por 14 min em mundo aberto cidade/café no M2 Pro 32 GB com correções M2 Apple8/exposição."
+  },
+  "f80fbe54b3f5": {
+    "en": "**gdkrt-macos (ex 64bitmango)** pivots to a native Metal bridge at **61.4%** (24–30 FPS M5 Pro self-reported, capped conservatively pending frametime logs).",
+    "es": "**gdkrt-macos (ex 64bitmango)** pivota a un puente Metal nativo en **61,4 %** (24–30 FPS autoreportados en M5 Pro, tope conservador a la espera de logs de frametime).",
+    "fr": "**gdkrt-macos (ex 64bitmango)** pivote vers un pont Metal natif à **61,4 %** (24–30 FPS auto-déclarés sur M5 Pro, plafonné prudemment en attendant les logs de frametime).",
+    "de": "**gdkrt-macos (ex 64bitmango)** schwenkt auf eine native Metal-Bridge bei **61,4 %** (24–30 FPS selbst gemeldet auf M5 Pro, konservativ gedeckelt bis Frametime-Logs vorliegen).",
+    "pt": "**gdkrt-macos (ex 64bitmango)** migra para uma ponte Metal nativa em **61,4%** (24–30 FPS autorreportados no M5 Pro, limitado de forma conservadora aguardando logs de frametime)."
+  },
+  "3855dc5697d8": {
+    "en": "**3r1-Graphics-macOS** merges Waves 11–12 (**35.9–41.3 FPS** M5 Pro 64 GB opt-in, single tester) and recalibrates to **64.1%**; **Deya012** renames to **VIvid (Deya012/VIvid)**.",
+    "es": "**3r1-Graphics-macOS** fusiona Olas 11–12 (**35,9–41,3 FPS** M5 Pro 64 GB opt-in, un solo tester) y se recalibra a **64,1 %**; **Deya012** se renombra a **VIvid (Deya012/VIvid)**.",
+    "fr": "**3r1-Graphics-macOS** fusionne Vagues 11–12 (**35,9–41,3 FPS** M5 Pro 64 Go opt-in, testeur unique) et se recalibre à **64,1 %** ; **Deya012** est renommé **VIvid (Deya012/VIvid)**.",
+    "de": "**3r1-Graphics-macOS** merged Waves 11–12 (**35,9–41,3 FPS** M5 Pro 64 GB Opt-in, einzelner Tester) und kalibriert auf **64,1 %** neu; **Deya012** benennt sich in **VIvid (Deya012/VIvid)** um.",
+    "pt": "**3r1-Graphics-macOS** incorpora Waves 11–12 (**35,9–41,3 FPS** M5 Pro 64 GB opt-in, testador único) e recalibra para **64,1%**; **Deya012** muda para **VIvid (Deya012/VIvid)**."
+  },
+  "5cf14408822a": {
+    "en": "BareMetalVI removes Rosetta 2 (#838, 58.8%); 3r1-Graphics-macOS (65.0%) & shitisix (54.6%) promoted to Playable; Dec 1 DMCA HTTP 451 wave",
+    "es": "BareMetalVI elimina Rosetta 2 (#838, 58,8 %); 3r1-Graphics-macOS (65,0 %) y shitisix (54,6 %) suben a Jugable; ola DMCA HTTP 451 del 1 dic",
+    "fr": "BareMetalVI supprime Rosetta 2 (#838, 58,8 %) ; 3r1-Graphics-macOS (65,0 %) et shitisix (54,6 %) passent Jouables ; vague DMCA HTTP 451 du 1er déc",
+    "de": "BareMetalVI entfernt Rosetta 2 (#838, 58,8 %); 3r1-Graphics-macOS (65,0 %) & shitisix (54,6 %) auf Spielbar hochgestuft; DMCA-HTTP-451-Welle vom 1. Dez.",
+    "pt": "BareMetalVI remove Rosetta 2 (#838, 58,8%); 3r1-Graphics-macOS (65,0%) e shitisix (54,6%) promovidos a Jogável; onda DMCA HTTP 451 de 1 dez"
+  },
+  "0226153e957b": {
+    "en": "0xjohnny Direct Metal takes #1 at 66.9% (~30 FPS M5 Pro 64G); ApplePickerVI joins at 63.5% (10-15 FPS 24G); first M6 32 GB 36m world test",
+    "es": "0xjohnny Direct Metal toma el #1 con 66,9 % (~30 FPS M5 Pro 64G); ApplePickerVI entra en 63,5 % (10-15 FPS 24G); primera prueba M6 32 GB de 36 min en mundo",
+    "fr": "0xjohnny Direct Metal prend la #1 à 66,9 % (~30 FPS M5 Pro 64G) ; ApplePickerVI entre à 63,5 % (10-15 FPS 24G) ; premier test M6 32 Go de 36 min en monde",
+    "de": "0xjohnny Direct Metal übernimmt #1 mit 66,9 % (~30 FPS M5 Pro 64G); ApplePickerVI steigt bei 63,5 % ein (10-15 FPS 24G); erster M6-32-GB-36-Min-Welttest",
+    "pt": "0xjohnny Direct Metal assume o #1 com 66,9% (~30 FPS M5 Pro 64G); ApplePickerVI entra em 63,5% (10-15 FPS 24G); primeiro teste M6 32 GB de 36 min no mundo"
+  },
+  "cac24e963b11": {
+    "en": "4 new Mac projects join (3r1 Native Metal 42.5%, AeroUp victory-mac 30.0%, florida_boot 20.0%, MetVL 12.0%); 3r1 V5 Verified & AnyPS5-ARM added",
+    "es": "Se suman 4 nuevos proyectos Mac (3r1 Native Metal 42,5 %, AeroUp victory-mac 30,0 %, florida_boot 20,0 %, MetVL 12,0 %); añadidos 3r1 V5 Verificado y AnyPS5-ARM",
+    "fr": "4 nouveaux projets Mac rejoignent (3r1 Native Metal 42,5 %, AeroUp victory-mac 30,0 %, florida_boot 20,0 %, MetVL 12,0 %) ; ajout de 3r1 V5 Vérifié et AnyPS5-ARM",
+    "de": "4 neue Mac-Projekte aufgenommen (3r1 Native Metal 42,5 %, AeroUp victory-mac 30,0 %, florida_boot 20,0 %, MetVL 12,0 %); 3r1 V5 Verifiziert & AnyPS5-ARM ergänzt",
+    "pt": "4 novos projetos Mac entram (3r1 Native Metal 42,5%, AeroUp victory-mac 30,0%, florida_boot 20,0%, MetVL 12,0%); 3r1 V5 Verificado e AnyPS5-ARM adicionados"
+  },
+  "bfe5d9165ff4": {
+    "en": "BareMetalVI leads Native Metal at 56.9% (ARM64 parity); Native-Victory 404 (mirror live); Halfwave M5 Pro 5.1-5.4 FPS (#4) & M5 16G 3.4 FPS",
+    "es": "BareMetalVI lidera Native Metal con 56,9 % (paridad ARM64); Native-Victory 404 (espejo activo); Halfwave M5 Pro 5,1-5,4 FPS (#4) y M5 16G 3,4 FPS",
+    "fr": "BareMetalVI mène Native Metal à 56,9 % (parité ARM64) ; Native-Victory 404 (miroir actif) ; Halfwave M5 Pro 5,1-5,4 FPS (#4) et M5 16G 3,4 FPS",
+    "de": "BareMetalVI führt Native Metal mit 56,9 % an (ARM64-Parität); Native-Victory 404 (Mirror aktiv); Halfwave M5 Pro 5,1-5,4 FPS (#4) & M5 16G 3,4 FPS",
+    "pt": "BareMetalVI lidera Native Metal com 56,9% (paridade ARM64); Native-Victory 404 (espelho ativo); Halfwave M5 Pro 5,1-5,4 FPS (#4) e M5 16G 3,4 FPS"
+  },
+  "1b18049bae1e": {
+    "en": "Rustory VI (35.0% Native) & PigBun Victory (40.0% Hybrid) promoted; MetalVI Verified (2 Macs), BetterXen 25.0%",
+    "es": "Promovidos Rustory VI (35,0 % Native) y PigBun Victory (40,0 % Hybrid); MetalVI Verificado (2 Macs), BetterXen 25,0 %",
+    "fr": "Rustory VI (35,0 % Native) et PigBun Victory (40,0 % Hybrid) promus ; MetalVI Vérifié (2 Macs), BetterXen 25,0 %",
+    "de": "Rustory VI (35,0 % Native) & PigBun Victory (40,0 % Hybrid) aufgenommen; MetalVI Verifiziert (2 Macs), BetterXen 25,0 %",
+    "pt": "Rustory VI (35,0% Native) e PigBun Victory (40,0% Hybrid) promovidos; MetalVI Verificado (2 Macs), BetterXen 25,0%"
+  },
+  "caddd38eaf7b": {
+    "en": "BetterXen (22.0% M5 32 GB first frame) & Mangrove (22.0% pure ARM64 static recomp) join; VIctory-macOS merges M4 Max 128 GB 11–12 FPS report",
+    "es": "Se unen BetterXen (22,0 % primer fotograma en M5 32 GB) y Mangrove (22,0 % recompilación estática ARM64 pura); VIctory-macOS fusiona reporte M4 Max 128 GB 11–12 FPS",
+    "fr": "BetterXen (22,0 % première image sur M5 32 Go) et Mangrove (22,0 % recompilation statique ARM64 pure) rejoignent ; VIctory-macOS fusionne le rapport M4 Max 128 Go 11–12 FPS",
+    "de": "BetterXen (22,0 % erstes Bild auf M5 32 GB) & Mangrove (22,0 % reine ARM64-Static-Recomp) neu dabei; VIctory-macOS merged M4-Max-128-GB-11–12-FPS-Bericht",
+    "pt": "BetterXen (22,0% primeiro quadro no M5 32 GB) e Mangrove (22,0% recompilação estática ARM64 pura) entram; VIctory-macOS incorpora relato M4 Max 128 GB 11–12 FPS"
+  },
+  "f2b1f4c20966": {
+    "en": "Deya012 Native Metal hits 54.8% (16 GB M4 playable prologue), shitisix AOT ARM64 & 3r1 Graphics V5 join at 45.0%, Solarthis goes public at 45.0%",
+    "es": "Deya012 Native Metal alcanza 54,8 % (prólogo jugable en M4 16 GB), shitisix AOT ARM64 y 3r1 Graphics V5 entran en 45,0 %, Solarthis pasa a público en 45,0 %",
+    "fr": "Deya012 Native Metal atteint 54,8 % (prologue jouable sur M4 16 Go), shitisix AOT ARM64 et 3r1 Graphics V5 entrent à 45,0 %, Solarthis devient public à 45,0 %",
+    "de": "Deya012 Native Metal erreicht 54,8 % (spielbarer Prolog auf 16 GB M4), shitisix AOT ARM64 & 3r1 Graphics V5 steigen bei 45,0 % ein, Solarthis wird öffentlich bei 45,0 %",
+    "pt": "Deya012 Native Metal atinge 54,8% (prólogo jogável no M4 16 GB), shitisix AOT ARM64 e 3r1 Graphics V5 entram com 45,0%, Solarthis torna-se público com 45,0%"
+  },
+  "33bf451d6927": {
+    "en": "Added Ahmet VIctory mac-newbase (64.0%), MetalVI Hybrid Direct Metal (45.0%, zero D3DMetal), and ScarlettMac Native (42.5%)",
+    "es": "Añadidos Ahmet VIctory mac-newbase (64,0 %), MetalVI Hybrid Direct Metal (45,0 %, cero D3DMetal) y ScarlettMac Native (42,5 %)",
+    "fr": "Ajout de Ahmet VIctory mac-newbase (64,0 %), MetalVI Hybrid Direct Metal (45,0 %, zéro D3DMetal) et ScarlettMac Native (42,5 %)",
+    "de": "Neu: Ahmet VIctory mac-newbase (64,0 %), MetalVI Hybrid Direct Metal (45,0 %, null D3DMetal) und ScarlettMac Native (42,5 %)",
+    "pt": "Adicionados Ahmet VIctory mac-newbase (64,0%), MetalVI Hybrid Direct Metal (45,0%, zero D3DMetal) e ScarlettMac Native (42,5%)"
+  },
+  "a2ec65600f19": {
+    "en": "Leonida Native (55.5%) & BareMetal (35.0%) join Native Metal; Halfwave hits 64.2% (15m boat), VIctory-macOS 62.4% (past prison + Metal PRs)",
+    "es": "Leonida Native (55,5 %) y BareMetal (35,0 %) se unen a Native Metal; Halfwave alcanza 64,2 % (15 min en barco), VIctory-macOS 62,4 % (tras prisión + PRs de Metal)",
+    "fr": "Leonida Native (55,5 %) et BareMetal (35,0 %) rejoignent Native Metal ; Halfwave atteint 64,2 % (15 min en bateau), VIctory-macOS 62,4 % (après prison + PRs Metal)",
+    "de": "Leonida Native (55,5 %) & BareMetal (35,0 %) treten Native Metal bei; Halfwave erreicht 64,2 % (15 Min. Boot), VIctory-macOS 62,4 % (nach Gefängnis + Metal-PRs)",
+    "pt": "Leonida Native (55,5%) e BareMetal (35,0%) entram no Native Metal; Halfwave atinge 64,2% (15 min de barco), VIctory-macOS 62,4% (após prisão + PRs Metal)"
+  },
+  "b8b7eee43b0d": {
+    "en": "Maré (arnaldocarpi) promoted to 55.8% Native Metal (private/self-reported), Halfwave adds SDL2 controllers, VIctory-macOS merges #723/#772",
+    "es": "Maré (arnaldocarpi) promovido a 55,8 % Native Metal (privado/autoreportado), Halfwave añade mandos SDL2, VIctory-macOS fusiona #723/#772",
+    "fr": "Maré (arnaldocarpi) promu à 55,8 % Native Metal (privé/auto-déclaré), Halfwave ajoute les manettes SDL2, VIctory-macOS fusionne #723/#772",
+    "de": "Maré (arnaldocarpi) auf 55,8 % Native Metal hochgestuft (privat/selbst gemeldet), Halfwave ergänzt SDL2-Controller, VIctory-macOS merged #723/#772",
+    "pt": "Maré (arnaldocarpi) promovido a 55,8% Native Metal (privado/autorreportado), Halfwave adiciona controles SDL2, VIctory-macOS incorpora #723/#772"
   }
 }

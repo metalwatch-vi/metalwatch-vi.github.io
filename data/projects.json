@@ -68,7 +68,9 @@
         "milestone": "Menus & Prologue Load",
         "score": 35.0
       }
-    ]
+    ],
+    "pill_override": "pill_arm64",
+    "archived": false
   },
   {
     "id": "arnaldocarpi-native-port",
@@ -123,7 +125,8 @@
       "Private repository kept offline over DMCA concerns — zero public code, text backend logs, or independent second-Mac verification yet",
       "Rendering and stability submetrics stay conservative under the PortWatch rubric until reproducible logs or multi-Mac testing exist",
       "GPU-bound well below 30 FPS on M1 Max (no hardware RT on Apple7); several interiors still render too dark"
-    ]
+    ],
+    "archived": false
   },
   {
     "id": "leonida-native",
@@ -178,7 +181,8 @@
       "Private repository (leonida-native-macos) — single-Mac self-reported result without public code, logs, or independent verification; peak RAM not measured",
       "Past-prison save drew a white 3D world with working HUD (stand-in light on); large flat polygons and smears appear while walking in prison",
       "About 100 compute programs remain dropped, causing speckles, missing lighting steps, and grey untextured character skin"
-    ]
+    ],
+    "archived": false
   },
   {
     "id": "deya012-macos-metal",
@@ -234,7 +238,8 @@
       "636 of 21,617 shaders remain refused (~97% translated), leaving dark interiors, polygon spikes, and missing geometry; author marks the full build not playable yet",
       "VICTORY_FOLLOW_CHANGED disabled by default after missing writes (6131203); native ARM64 one-command release build and long-run parity against Rosetta are still WIP",
       "Crashes in roughly 1 of 3 runs (at 25–30 minutes) when the prologue streams its next cutscene"
-    ]
+    ],
+    "archived": false
   },
   {
     "id": "via-mandy-macos",
@@ -290,7 +295,8 @@
       "Tested on only ONE Mac (M4 Pro 24 GB) — zero independent multi-Mac reproductions yet (Self-reported)",
       "Runs terminate after 1–3 minutes via wired-memory / footprint guards; machines below 24 GB are not expected to work yet",
       "Significant visual faults remain: speckled surfaces, black minimap, dark/pale blocks, and missing frame pieces in opening seconds"
-    ]
+    ],
+    "archived": false
   },
   {
     "id": "native-victory-macos",
@@ -370,7 +376,8 @@
         "milestone": "Playable",
         "score": 54.8
       }
-    ]
+    ],
+    "archived": true
   },
   {
     "id": "shitisix-native-victory",
@@ -423,7 +430,9 @@
     "blocking": [
       "Self-reported single-Mac n=1 result (M5 Max 128 GB) measured on a private speed build layered on top of the public repo tree (optimization work not yet published)",
       "Memory grows ~2 GB/min during play (>40 GB peak over 15 min, fix WIP), first-entry pipeline compiles cause multi-second pauses, and BVH ray tracing stays off for speed (dark interiors, dark/speckled faces, non-animated cutscene mouths, blank TV/phone screens)"
-    ]
+    ],
+    "pill_override": "pill_arm64",
+    "archived": false
   },
   {
     "id": "scarlettmac-native",
@@ -475,7 +484,8 @@
       "Ground below the sky remains unlit (GI compute wait fix being verified) and shadows are not confirmed on screen yet",
       "18 GB Macs are memory-bound by swap paging at 0.2–0.8 FPS (target footprint is ~9 GB)",
       "9 open contributor PRs (#27–#77 by jgrizon) were closed unmerged on 2026-12-01"
-    ]
+    ],
+    "archived": false
   },
   {
     "id": "baremetal-native",
@@ -524,7 +534,8 @@
     "blocking": [
       "Picture remained black in the tested build (rendering still WIP) with frame rate dipping to ~2 FPS — held below 40% until visible 3D world frames render",
       "Private repository with no public code, logs, or independent second-Mac verification yet; no interactive controls confirmed"
-    ]
+    ],
+    "archived": false
   },
   {
     "id": "rustory-vi",
@@ -573,7 +584,9 @@
     "blocking": [
       "Score held at 35.0% pending independent or repo-measured hardware telemetry in docs/status.md (current README reflects upstream boilerplate)",
       "Full 3D world rendering and hardware specs on the synced BareMetalVI base remain unverified"
-    ]
+    ],
+    "pill_override": "pill_arm64",
+    "archived": false
   },
   {
     "id": "mangrove-static-recomp",
@@ -622,7 +635,9 @@
     "blocking": [
       "Repository remains private (author recruiting M3+ contributors via invite-only server); no public code or hardware telemetry logs yet",
       "Screen goes blank after opening intro text because the majority of console mesh shaders are not translated yet"
-    ]
+    ],
+    "pill_override": "pill_arm64",
+    "archived": false
   },
   {
     "id": "florida-boot",
@@ -673,7 +688,9 @@
     "blocking": [
       "Private/closed build with no public repository, text logs, or independent second-Mac verification yet",
       "No interactive menus, 3D world rendering, or frame-rate telemetry demonstrated past the opening logo"
-    ]
+    ],
+    "pill_override": "pill_arm64",
+    "archived": false
   },
   {
     "id": "metvl",
@@ -724,7 +741,8 @@
     "blocking": [
       "Non-Windows GPU draw calls are currently stubbed (screen remains black and WASAPI audio is muted); advertised 60 FPS metric reflects an empty CAMetalLayer loop rather than 3D rasterization",
       "Phase 4 pivot to dlopen-ing standalone D3DMetal.framework 4.0b3 + libmetalirconverter.dylib without Wine is still in progress"
-    ]
+    ],
+    "archived": false
   },
   {
     "id": "xsxemu",
@@ -775,7 +793,8 @@
     "blocking": [
       "No in-game graphics device initialization or retail frames drawn yet",
       "Slow commit cadence compared to Native-Victory-macOS and Xenora"
-    ]
+    ],
+    "archived": false
   },
   {
     "id": "xenora",
@@ -826,7 +845,9 @@
     "blocking": [
       "Synthetic fixtures only — does not load or boot the retail console title yet",
       "Long-term architecture project; months behind VIctory forks on retail visuals"
-    ]
+    ],
+    "pill_override": "pill_arm64",
+    "archived": false
   },
   {
     "id": "0xjohnny-halfwave-metal",
@@ -885,7 +906,8 @@
       "Predecessor repo 0xjohnnydev/VIctory-macOS-halfwave50 remains HTTP 451 (DMCA, no mirror); automated multi-Mac raw frametime logs on fresh post-#29 macbox-gdk main builds are still being collected",
       "24 GB Macs still need MACBOX_METAL_SAMPLED_MIP_DROP=1|2 or staging limits (#12/#20) to avoid memory pressure, and cutscene visual artifacts remain WIP"
     ],
-    "use_github_avatar": true
+    "use_github_avatar": true,
+    "archived": false
   },
   {
     "id": "halfwave50-fork",
@@ -963,7 +985,8 @@
         "score": 40.0
       }
     ],
-    "use_github_avatar": false
+    "use_github_avatar": false,
+    "archived": true
   },
   {
     "id": "ahmet-mac-newbase",
@@ -1021,7 +1044,8 @@
       "Still pays Wine + Rosetta thread_local! recording overhead (measured at 310–370 ns/access in #764)",
       "Upstream GitHub repository returned HTTP 451 (DMCA takedown, 2026-12-01; no git.gtahub.st mirror)"
     ],
-    "use_github_avatar": false
+    "use_github_avatar": false,
+    "archived": true
   },
   {
     "id": "applepickervi",
@@ -1089,7 +1113,8 @@
         "milestone": "Playable (8.5 FPS M2 Pro 32G)",
         "score": 60.8
       }
-    ]
+    ],
+    "archived": true
   },
   {
     "id": "victory-macos",
@@ -1101,7 +1126,7 @@
     "mirror_url": "",
     "track": "fast_track",
     "dump": "Xbox Series",
-    "upstream": "Tracks Marvisak/VIctory",
+    "upstream": "Tracks Marvisak/VIctory · Dual backend: D3DMetal + VICTORY_HOST=metal (#919)",
     "verification": "Verified",
     "repo_status": "GitHub Live",
     "is_private": false,
@@ -1176,7 +1201,8 @@
       "On the VICTORY_HOST=metal route, boats still fall through water, beach water shows black patches, and sacks/window glass flicker (#1149 on M5 Max 128 GB); dark interiors (#1030) and M1 Max RG32Uint faults (#1032) remain open",
       "Initial VICTORY_SET=fps30 tests (#1121) ran slower on M1 Max 32 GB (266 vs 245 ms) and hit GPU OOM with direct memory forced on 16 GB M5 Air; aggressive 2 GB budgets trigger heavy texture-eviction thrashing (#1142)",
       "16–18 GB Macs still contend with Rosetta EmulateForward hangs (#632) and Wine + Rosetta host-prep overhead"
-    ]
+    ],
+    "archived": false
   },
   {
     "id": "scarlettmac",
@@ -1239,7 +1265,8 @@
         "milestone": "In the world",
         "score": 42.5
       }
-    ]
+    ],
+    "archived": false
   },
   {
     "id": "64bitmango-victory-macos",
@@ -1294,7 +1321,8 @@
       "24–30 FPS M5 Pro headline is a single-reporter README summary without raw frametime logs or second-Mac verification yet (capped conservatively at 18.0 FPS avg)",
       "Independent M4 Max 128 GB test (#66, maaalrey) hit flashing flat colours on main due to Apple 9 converter flags (fix open in PR #67) and dark/blue interiors with window halos; CI clippy (#65/#38) stays open"
     ],
-    "pill_override": "pill_hybrid"
+    "pill_override": "pill_hybrid",
+    "archived": false
   },
   {
     "id": "forjavi",
@@ -1351,7 +1379,8 @@
     "blocking": [
       "Single-Mac Self-reported result (M2 Pro 32 GB) pending independent second-Mac verification",
       "250–500 ms single-frame streaming stutters persist, and a GPU PageFault can corrupt rendering after ~45 minutes until relaunch"
-    ]
+    ],
+    "archived": false
   },
   {
     "id": "metalvi",
@@ -1403,7 +1432,8 @@
     "blocking": [
       "Not playable yet (~0.8 native FPS on M1 Max 64 GB): 260–430 ms GPU work plus waits across ~1,500 small command buffers",
       "Author README warning (d666422) still marks the build unstable; night-street exposure/bloom tuning (cdc01df) and per-frame CPU texture hashing remain active bottlenecks"
-    ]
+    ],
+    "archived": false
   },
   {
     "id": "solarthis-fork",
@@ -1453,7 +1483,8 @@
     "blocking": [
       "Author paused active development after publishing findings; categorizes 4–5 FPS as not playable yet (target was 30 FPS)",
       "Sequential submission waits and ~94 ms/frame CPU page-copy preparation under Wine + D3DMetal still cap frame rate"
-    ]
+    ],
+    "archived": false
   },
   {
     "id": "3r1-graphics-macos",
@@ -1515,7 +1546,8 @@
         "milestone": "In the world",
         "score": 45.0
       }
-    ]
+    ],
+    "archived": false
   },
   {
     "id": "3r1-native-metal",
@@ -1567,7 +1599,9 @@
     "blocking": [
       "Kept at 45.0% (In the world): maintainer states the 30 FPS target remains open with no public playable release or end-to-end zero-copy claim, and V42.5.3 gameplay benchmarks are pending",
       "Live 3D world run remains single-Mac Self-reported (M1 Max 32 GB); M4 Max notes in PR #2 cover startup/character-screen diagnostics rather than interactive open-world play"
-    ]
+    ],
+    "pill_override": "pill_arm64",
+    "archived": false
   },
   {
     "id": "macbox",
@@ -1617,7 +1651,8 @@
     "blocking": [
       "Severe visual defects in 3D scenes: corrupted heads/hair, missing guard head geometry, floating mesh fragments, and visible stutter",
       "No native FPS benchmark or verified interactive player controls yet; advertised 75% progress is an unverified maintainer estimate"
-    ]
+    ],
+    "archived": false
   },
   {
     "id": "pigbun-victory-macos",
@@ -1667,7 +1702,8 @@
     "blocking": [
       "Explicitly marked internal testing and not playable yet",
       "Mac hardware model, unified RAM capacity, and FPS telemetry are not yet published (Self-reported)"
-    ]
+    ],
+    "archived": false
   },
   {
     "id": "aeroup-victory-mac",
@@ -1720,7 +1756,8 @@
       "Requires completing the runtime --mesh-compute fallback (DispatchMesh -> compute + vkCmdDraw) to render 3D world geometry on MoltenVK",
       "Upstream GitHub repository returned HTTP 451 (DMCA takedown, 2026-12-01; no git.gtahub.st mirror)"
     ],
-    "use_github_avatar": false
+    "use_github_avatar": false,
+    "archived": true
   },
   {
     "id": "xcl-mac",
@@ -1769,7 +1806,8 @@
     "blocking": [
       "Runs under Rosetta 2 + Wine + D3DMetal (Fast Track), still stuck before main menu / 3D world on DISPATCHX and Scarlett Display Planes",
       "Low recent commit velocity compared to VIctory-macOS and ScarlettMac"
-    ]
+    ],
+    "archived": false
   },
   {
     "id": "betterxen",
@@ -1819,6 +1857,7 @@
     "blocking": [
       "Held at 30.0% until 2,930 MS+PS mesh-shader pipelines (#814) and 319 typed buffer-load compute shaders (#822) translate so the 3D world draws behind the intro UI",
       "Gameplay-intro GPU stall (#824) remains under investigation on 16 GB Apple Silicon"
-    ]
+    ],
+    "archived": false
   }
 ]

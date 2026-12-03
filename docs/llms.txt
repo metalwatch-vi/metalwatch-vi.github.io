@@ -32,10 +32,10 @@
 - VIctory-macOS — 62.6% (Verified): Playable (3.4–12 FPS open world · Metal route 4.1 FPS M1 Max · multi-Mac) | https://metalwatch-vi.github.io/#proj-victory-macos
 
 ## PC Ceiling Reference (PortWatch Live Top 4)
-- Belobug — 91.3% (22 FPS avg · AMD RX 9070 XT 16 GB · GitHub 404 (cause unknown) · Mirror live)
-- VIctory-NVIDIA — 90.0% (20 FPS avg · NVIDIA · GitHub HTTP 451 (DMCA) · CodeFloe down (3 Dec) · Mirror live (git.gtahub.st))
-- CGBJ — 89.6% (25 FPS avg · NVIDIA 16 GB VRAM · No public code / GitHub 404)
-- NotNozy — 87.1% (16 FPS avg · AMD · No public code · Rumble)
+- VIctory-xmem — 86.2% (18.4 FPS (4K RT) · 28–45 (1080p) · AMD RDNA 2/3/4 (Linux RADV) · GitHub Live · #1 PortWatch Lab (77.3% RT on))
+- Darner — 85.4% (19.2 FPS (4K) · 20–30+ (1080p) · NVIDIA / AMD (Windows) · GitHub 451 / CodeFloe down · Mirror live · #2 PortWatch Lab (76.1%))
+- ReVIctory — 82.8% (16.0 FPS (4K) · ~25 avg · AMD / NVIDIA (Windows) · GitHub Live · #3 PortWatch Lab (70.3%))
+- mandy — 80.5% (16.4 FPS (4K) · 18+ avg · NVIDIA / AMD (Windows) · GitHub Live · #4 PortWatch Lab (69.9%))
 
 ## Structured Endpoints
 - Sitemap: https://metalwatch-vi.github.io/sitemap.xml

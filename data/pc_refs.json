@@ -1,76 +1,75 @@
 [
   {
-    "name": "Belobug",
-    "initials": "BE",
-    "repo": "Belobug/VIctory-Belobug-AMD",
-    "url": "https://portwatch-vi.xyz/news/2026-11-27-belobug-dmca.html",
-    "score": 91.3,
-    "milestone": "Playable · Private",
-    "gpu": "AMD RX 9070 XT 16 GB",
-    "fps": "22 FPS avg",
-    "status": "GitHub 404 (cause unknown) · Mirror live",
-    "summary": "Belobug's VIctory fork for AMD Radeon is very playable: about 22 fps on average with no crashes, and story progress rated 80%. Its code and GitHub account were removed by GitHub on 27 Nov for a Terms of Service violation, which PortWatch has confirmed.",
+    "name": "VIctory-xmem",
+    "initials": "VX",
+    "repo": "lobomfz/VIctory-xmem",
+    "url": "https://github.com/lobomfz/VIctory-xmem",
+    "score": 86.2,
+    "milestone": "Playable · Linux AMD",
+    "gpu": "AMD RDNA 2/3/4 (Linux RADV)",
+    "fps": "18.4 FPS (4K RT) · 28–45 (1080p)",
+    "status": "GitHub Live · #1 PortWatch Lab (77.3% RT on)",
+    "summary": "Linux AMD VIctory fork mapping console memory directly via patched RADV with hardware Ray Tracing and DualSense haptics. Leads PortWatch Lab at 77.3% (75 testers, 18.4 native FPS at 1440p->4K RT on, 79% fidelity, 0.39 crashes/h, 13.4 GB VRAM) and hits 28.5–45 FPS across Ultra RT to Potato 1080p presets; scored on our shared 50%-Playable scale for Mac comparison.",
     "submetrics": {
-      "story": "80%",
-      "rendering": "Near console",
-      "perf": "22 FPS",
-      "stability": "Stable"
-    },
-    "mirror_url": "https://git.gtahub.st/github/Belobug--VIctory-Belobug-AMD"
-  },
-  {
-    "name": "VIctory-NVIDIA",
-    "initials": "VN",
-    "repo": "trustno1-coder/VIctory-NVIDIA",
-    "url": "https://github.com/trustno1-coder/VIctory-NVIDIA",
-    "score": 90.0,
-    "milestone": "Playable · Public",
-    "gpu": "NVIDIA",
-    "fps": "20 FPS avg",
-    "status": "GitHub HTTP 451 (DMCA) · CodeFloe down (3 Dec) · Mirror live (git.gtahub.st)",
-    "summary": "An NVIDIA fork of VIctory on readmet3xt-lab's foxhound, with DLSS, frame generation and an in-game settings menu. PortWatch has verified it: about as playable as the leaders, at 20 fps without frame generation and without crashes.",
-    "submetrics": {
-      "story": "80%",
-      "rendering": "Lit world",
-      "perf": "20 FPS",
-      "stability": "Stable"
-    },
-    "mirror_url": "https://git.gtahub.st/github/trustno1-coder--VIctory-NVIDIA"
-  },
-  {
-    "name": "CGBJ",
-    "initials": "CG",
-    "repo": "Private code · based on VIctory and XCL",
-    "url": "https://portwatch-vi.xyz/news/2026-11-24-cgbj-in-game.html",
-    "score": 89.6,
-    "milestone": "Playable · Private",
-    "gpu": "NVIDIA 16 GB VRAM",
-    "fps": "25 FPS avg",
-    "status": "No public code / GitHub 404",
-    "summary": "Private VIctory/XCL build, PortWatch-verified. Owner rates story progress at 80%, rendering 0.7 and stability 0.85. It averages 25 fps with 8 GB system RAM and 16 GB VRAM. Its code was public briefly and is offline now.",
-    "submetrics": {
-      "story": "80%",
-      "rendering": "0.70",
-      "perf": "25 FPS",
-      "stability": "0.85"
+      "story": "65%",
+      "rendering": "79% (RT on)",
+      "perf": "25+ FPS",
+      "stability": "0.39 crashes/h"
     }
   },
   {
-    "name": "NotNozy",
-    "initials": "NN",
-    "repo": "Streamed on Rumble · code not public",
-    "url": "https://portwatch-vi.xyz/",
-    "score": 87.1,
-    "milestone": "Playable · Private",
-    "gpu": "AMD",
-    "fps": "16 FPS avg",
-    "status": "No public code · Rumble",
-    "summary": "A private build shown on NotNozy's \"VI Modding Stream\" on Rumble. It looks about the same as AvatarManz's build; the owner rates its story progress at 80%. It runs on an AMD card. Code not public, and what it builds on isn't known.",
+    "name": "Darner",
+    "initials": "DN",
+    "repo": "TrustNo1/Darner (ex VIctory-NVIDIA)",
+    "url": "https://git.gtahub.st/github/codefloe.com--TrustNo1--Darner",
+    "mirror_url": "https://git.gtahub.st/github/codefloe.com--TrustNo1--Darner",
+    "score": 85.4,
+    "milestone": "Playable · Mirror Live",
+    "gpu": "NVIDIA / AMD (Windows)",
+    "fps": "19.2 FPS (4K) · 20–30+ (1080p)",
+    "status": "GitHub 451 / CodeFloe down · Mirror live · #2 PortWatch Lab (76.1%)",
+    "summary": "Active successor to VIctory-NVIDIA (taken down from GitHub via HTTP 451 and CodeFloe on 3 Dec; read-only mirrors live on git.gtahub.st). Ranks #2 in PortWatch Lab at 76.1% (158 testers, 19.2 native FPS at 1440p->4K RT off, 74% fidelity, 0.37 crashes/h, 13 GB VRAM) with HDR10, DLSS, and rapid shader/VRAM patches.",
     "submetrics": {
-      "story": "80%",
-      "rendering": "Lit world",
-      "perf": "16 FPS",
-      "stability": "Stable"
+      "story": "65%",
+      "rendering": "74% + HDR10",
+      "perf": "24+ FPS",
+      "stability": "0.37 crashes/h"
+    }
+  },
+  {
+    "name": "ReVIctory",
+    "initials": "RV",
+    "repo": "ReTerryDavis/ReVIctory",
+    "url": "https://github.com/ReTerryDavis/ReVIctory",
+    "score": 82.8,
+    "milestone": "Playable · Public",
+    "gpu": "AMD / NVIDIA (Windows)",
+    "fps": "16.0 FPS (4K) · ~25 avg",
+    "status": "GitHub Live · #3 PortWatch Lab (70.3%)",
+    "summary": "Fast Windows AMD/NVIDIA VIctory fork ranking #3 in PortWatch Lab at 70.3% (155 testers, 16.0 native FPS at 1440p->4K RT off, 74% fidelity, 0.33 crashes/h, 12 GB VRAM / 25 GB RAM) with clean visuals and strong stability.",
+    "submetrics": {
+      "story": "60%",
+      "rendering": "74%",
+      "perf": "22+ FPS",
+      "stability": "0.33 crashes/h"
+    }
+  },
+  {
+    "name": "mandy",
+    "initials": "MN",
+    "repo": "ProjectLeonida/mandy",
+    "url": "https://github.com/ProjectLeonida/mandy",
+    "score": 80.5,
+    "milestone": "Playable · Public (VIa upstream)",
+    "gpu": "NVIDIA / AMD (Windows)",
+    "fps": "16.4 FPS (4K) · 18+ avg",
+    "status": "GitHub Live · #4 PortWatch Lab (69.9%)",
+    "summary": "Custom Direct3D 12 runtime grown from VIctory (5.2k+ stars, direct PC upstream of Mac Native Metal port VIa / Mandy-MacOS). Ranks #4 in PortWatch Lab at 69.9% (224 testers, 16.4 native FPS at 1440p->4K RT off, 69% fidelity, 1.58 crashes/h), alongside foxhound (558 testers).",
+    "submetrics": {
+      "story": "60%",
+      "rendering": "69%",
+      "perf": "20+ FPS",
+      "stability": "1.58 crashes/h"
     }
   }
 ]

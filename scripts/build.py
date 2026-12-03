@@ -72,8 +72,11 @@ def collect_dynamic_strings(projects, pc_refs, ps5_tools, changelog, hardware, m
         add(t.get("stack"))
 
     for c in changelog:
+        add(c.get("title"))
         add(c.get("text"))
         add(c.get("tag"))
+        for hl in (c.get("highlights") or []):
+            add(hl)
 
     for hw in hardware:
         add(hw.get("verdict"))
@@ -849,46 +852,114 @@ a.pinned-chip:hover {
 .spark-legend { display: flex; gap: 14px; font-family: var(--font-mono); font-size: 0.72rem; }
 .spark-svg { width: 100%; height: 96px; display: block; overflow: visible; }
 
-/* WHAT CHANGED TICKER (Screenshot 3 bottom) */
+/* WHAT CHANGED · CONCENTRATED LATEST BRIEF + COMPACT HISTORY STRIP */
 .ticker-bar {
   margin-top: 14px;
   min-width: 0;
   max-width: 100%;
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 12px 18px;
+  border-radius: 16px;
+  padding: 16px 20px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.brief-top {
   display: flex;
   align-items: center;
-  gap: 18px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
 }
+.brief-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .ticker-lbl {
   font-family: var(--font-mono);
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.08em;
+  color: var(--pink);
+  white-space: nowrap;
+}
+.brief-delta {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(236, 72, 153, 0.12);
+  border: 1px solid rgba(236, 72, 153, 0.34);
+  color: var(--text);
+}
+.brief-title {
+  font-size: 0.98rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--text);
+  line-height: 1.35;
+}
+.brief-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px 20px;
+}
+.brief-list li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 0.83rem;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+.brief-list li::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pink);
+  margin-top: 7px;
+  flex-shrink: 0;
+}
+.brief-list strong { color: var(--text); font-weight: 700; }
+.brief-prev {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  min-width: 0;
+}
+.brief-prev-lbl {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
   color: var(--text-3);
   white-space: nowrap;
 }
 .ticker-scroll {
   display: flex;
-  gap: 12px;
+  gap: 10px;
   overflow-x: auto;
-  padding-bottom: 4px;
+  padding-bottom: 3px;
   scrollbar-width: thin;
+  min-width: 0;
+  flex: 1;
 }
 .ticker-item {
   flex: 0 0 auto;
-  max-width: 400px;
+  max-width: 360px;
   background: var(--card-2);
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 8px 13px;
+  padding: 7px 12px;
   display: flex;
-  gap: 9px;
+  gap: 8px;
   align-items: flex-start;
-  font-size: 0.8rem;
-  line-height: 1.4;
+  font-size: 0.77rem;
+  line-height: 1.36;
   color: var(--text-2);
 }
 .ticker-text {
@@ -897,8 +968,8 @@ a.pinned-chip:hover {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.ticker-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--pink); margin-top: 6px; flex-shrink: 0; }
-.ticker-date { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-3); margin-right: 6px; }
+.ticker-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--text-3); margin-top: 6px; flex-shrink: 0; }
+.ticker-date { font-family: var(--font-mono); font-size: 0.71rem; color: var(--text-3); margin-right: 6px; }
 
 /* SECTION HEADERS + FILTER BAR (Screenshot 1 exact) */
 .section-block { margin-top: 52px; }
@@ -1022,20 +1093,28 @@ a.pinned-chip:hover {
   border: 1px solid var(--border);
   color: var(--text-2);
 }
+.pill.arm64 { background: rgba(56,189,248,0.15); border-color: rgba(56,189,248,0.45); color: #7dd3fc; }
 .pill.native { background: rgba(236,72,153,0.14); border-color: rgba(236,72,153,0.38); color: #f9a8d4; }
+.pill.hybrid { background: rgba(139,92,246,0.16); border-color: rgba(139,92,246,0.44); color: #c4b5fd; }
 .pill.fast { background: rgba(251,146,60,0.14); border-color: rgba(251,146,60,0.38); color: #fdba74; }
+.pill.archived { background: rgba(248,113,113,0.13); border-color: rgba(248,113,113,0.38); color: #fca5a5; }
 .pill.xbox { background: rgba(52,211,153,0.12); border-color: rgba(52,211,153,0.34); color: #6ee7b7; }
 .pill.ps5 { background: rgba(96,165,250,0.14); border-color: rgba(96,165,250,0.38); color: #93c5fd; }
 .pill.verified { background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.35); color: #34d399; }
 .pill.warn { background: rgba(234,179,8,0.12); border-color: rgba(234,179,8,0.34); color: #fde047; }
 .pill.private { background: rgba(168,85,247,0.16); border-color: rgba(168,85,247,0.42); color: #d8b4fe; }
 .pill.link { background: rgba(236,72,153,0.10); border-color: rgba(236,72,153,0.30); color: #f472b6; }
+[data-theme="light"] .pill.arm64 { color: #0369a1; }
 [data-theme="light"] .pill.native { color: #be185d; }
+[data-theme="light"] .pill.hybrid { color: #6d28d9; }
 [data-theme="light"] .pill.fast { color: #c2410c; }
+[data-theme="light"] .pill.archived { color: #b91c1c; }
 [data-theme="light"] .pill.xbox, [data-theme="light"] .pill.verified { color: #047857; }
 [data-theme="light"] .pill.ps5 { color: #1d4ed8; }
 [data-theme="light"] .pill.warn { color: #a16207; }
 [data-theme="light"] .pill.private { color: #7e22ce; }
+.race-card.is-archived { opacity: 0.76; border-style: dashed; }
+.race-card.is-filtered-out { display: none; }
 
 .rc-summary { font-size: 0.92rem; color: var(--text-2); line-height: 1.62; margin-bottom: 18px; }
 
@@ -1606,7 +1685,7 @@ tr.mt-extra.is-collapsed { display: none; }
   .overall-top { grid-template-columns: minmax(0, 1fr); gap: 18px; }
 }
 @media (max-width: 920px) {
-  .hero-grid, .wb-grid, .mini-grid, .scoring-grid, .overall-top { grid-template-columns: minmax(0, 1fr); }
+  .hero-grid, .wb-grid, .mini-grid, .scoring-grid, .overall-top, .brief-list { grid-template-columns: minmax(0, 1fr); }
   .stat-tiles, .submetrics, .hw-thresholds, .sc-subtracks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rc-body-indent { padding-left: 0; }
   .nav-links { display: none; }
@@ -1630,7 +1709,8 @@ tr.mt-extra.is-collapsed { display: none; }
   .overall-card { padding: 20px 14px; margin-top: -22px; overflow: hidden; }
   .stat-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .bar-stage { padding: 52px 8px 0; }
-  .ticker-bar { flex-direction: column; align-items: stretch; gap: 8px; padding: 12px 14px; }
+  .ticker-bar { padding: 14px; gap: 10px; }
+  .brief-prev { flex-direction: column; align-items: stretch; gap: 6px; }
   .ticker-item { max-width: 82vw; }
   .controls { width: 100%; justify-content: space-between; gap: 8px; }
   .seg-btn { padding: 5px 10px; font-size: 0.75rem; }
@@ -1818,6 +1898,9 @@ APP_JS = r"""
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
   }
+  function escBold(val) {
+    return esc(val).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  }
 
   function nvMetalEmblemHtml() {
     // Custom inline Metal-prism + NV SVG replaces blank white GitHub profile avatars cleanly
@@ -1838,16 +1921,18 @@ APP_JS = r"""
     return `<span class="av-txt">${esc(initials)}</span>${avImg}`;
   }
 
-  // Visibility filter (All / Open-Source / Private) & sorting for race cards
-  let activeVis = 'all';
+  // Visibility filter (Active default / Open-Source / Private / Archived / All) & sorting
+  let activeVis = 'active';
   let activeSort = 'score';
 
   function renderCards(track, mountId, immediateBars) {
     const mount = document.getElementById(mountId);
     if (!mount) return;
     let items = DATA.projects.filter(p => p.track === track);
-    if (activeVis === 'public') items = items.filter(p => !p.is_private);
-    else if (activeVis === 'private') items = items.filter(p => Boolean(p.is_private));
+    if (activeVis === 'active') items = items.filter(p => !p.archived);
+    else if (activeVis === 'public') items = items.filter(p => !p.is_private && !p.archived);
+    else if (activeVis === 'private') items = items.filter(p => Boolean(p.is_private) && !p.archived);
+    else if (activeVis === 'archived') items = items.filter(p => Boolean(p.archived));
     items.sort((a, b) => activeSort === 'name' ? a.name.localeCompare(b.name) : b.score - a.score);
 
     if (!items.length) {
@@ -1876,8 +1961,13 @@ APP_JS = r"""
         const thresh = i === 0 ? 1 : i * 10;
         return `<span class="${p.score >= thresh ? 'on' : ''}"><i></i>${esc(m)}</span>`;
       }).join('');
+      const pillCls = p.pill_override === 'pill_arm64'
+        ? 'arm64'
+        : (p.pill_override === 'pill_hybrid'
+          ? 'hybrid'
+          : (p.track === 'native' ? 'native' : 'fast'));
       const trackBadge = p.pill_override
-        ? `<span class="pill native">${esc(t(p.pill_override))}</span>`
+        ? `<span class="pill ${pillCls}">${esc(t(p.pill_override))}</span>`
         : (p.track === 'native'
           ? `<span class="pill native">${esc(t('pill_native'))}</span>`
           : `<span class="pill fast">${esc(t('pill_fast'))}</span>`);
@@ -1885,6 +1975,7 @@ APP_JS = r"""
         ? `<span class="pill ps5">${esc(t('pill_ps5'))}</span>`
         : `<span class="pill xbox">${esc(t('pill_xbox'))}</span>`;
       const privBadge = p.is_private ? `<span class="pill private">${esc(t('pill_private'))}</span>` : '';
+      const archBadge = p.archived ? `<span class="pill archived">${esc(t('pill_archived'))}</span>` : '';
       const verClass = p.verification === 'Verified' ? 'verified' : 'warn';
       const vk = verKey(p.verification);
       const verLabel = vk ? t(vk) : p.verification;
@@ -1929,7 +2020,7 @@ APP_JS = r"""
       const extLabel = p.is_private ? t('btn_thread') : t('btn_github');
 
       return `
-      <article class="race-card" id="proj-${esc(p.id)}">
+      <article class="race-card${p.archived ? ' is-archived' : ''}" id="proj-${esc(p.id)}">
         <div class="rc-top">
           <div class="rc-left">
             <div class="rc-rank">${idx + 1}</div>
@@ -1947,6 +2038,7 @@ APP_JS = r"""
         <div class="rc-body-indent">
           <div class="pill-row">
             ${trackBadge}
+            ${archBadge}
             ${privBadge}
             ${dumpBadge}
             <span class="pill">${esc(p.upstream)}</span>
@@ -2038,14 +2130,29 @@ APP_JS = r"""
     renderCards('fast_track', 'fast-list', immediateBars);
   }
 
-  document.querySelectorAll('[data-vis-filter]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('[data-vis-filter]').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      activeVis = btn.dataset.visFilter;
-      renderAllTracks(true);
+  function setVisFilter(nextVis) {
+    activeVis = nextVis;
+    document.querySelectorAll('[data-vis-filter]').forEach(b => {
+      b.classList.toggle('active', b.dataset.visFilter === activeVis);
     });
+    renderAllTracks(true);
+  }
+  document.querySelectorAll('[data-vis-filter]').forEach(btn => {
+    btn.addEventListener('click', () => setVisFilter(btn.dataset.visFilter));
   });
+  function revealHashTarget() {
+    const h = window.location && window.location.hash;
+    if (!h || !h.startsWith('#proj-')) return;
+    const pid = h.slice(6);
+    const proj = (DATA.projects || []).find(item => item.id === pid);
+    if (proj && proj.archived && activeVis !== 'all' && activeVis !== 'archived') {
+      setVisFilter('all');
+      const el = document.getElementById('proj-' + pid);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+  window.addEventListener('hashchange', revealHashTarget);
+  revealHashTarget();
   document.getElementById('sort-select').addEventListener('change', (e) => {
     activeSort = e.target.value;
     renderAllTracks(true);
@@ -2192,7 +2299,7 @@ APP_JS = r"""
       const stackPill = r.track === 'native'
         ? `<span class="pill native mt-pill">${esc(t('mt_stack_native'))}</span>`
         : (r.track === 'hybrid'
-          ? `<span class="pill native mt-pill">${esc(t('mt_stack_hybrid'))}</span>`
+          ? `<span class="pill hybrid mt-pill">${esc(t('mt_stack_hybrid'))}</span>`
           : `<span class="pill fast mt-pill">${esc(t('mt_stack_fast'))}</span>`);
       const isVer = r.status === 'Verified';
       const statusPill = isVer
@@ -2447,6 +2554,14 @@ APP_JS = r"""
     return { title: pin.dataset.popTitle || '', sub: pin.dataset.popSub || '' };
   }
   document.querySelectorAll('.bar-pin').forEach(pin => {
+    pin.addEventListener('click', () => {
+      const pid = pin.dataset.pinId;
+      if (!pid) return;
+      const proj = (DATA.projects || []).find(item => item.id === pid);
+      if (proj && proj.archived && activeVis !== 'all' && activeVis !== 'archived') {
+        setVisFilter('all');
+      }
+    });
     pin.addEventListener('mouseenter', (e) => {
       const wrap = pin.closest('.bar-pins'); if (wrap) wrap.classList.add('has-hover');
       if (!pinPopover) return;
@@ -2784,8 +2899,14 @@ def make_translators(i18n_payload, lang):
     return t_py, tr_py, ver_key_py, tr_hw_py
 
 
+def render_inline_bold(text):
+    return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", html.escape(str(text or "")))
+
+
 def render_cards_html(projects, track, t_py, tr_py, ver_key_py):
-    items = sorted((p for p in projects if p["track"] == track), key=lambda x: -float(x["score"]))
+    active_items = sorted((p for p in projects if p["track"] == track and not p.get("archived")), key=lambda x: -float(x["score"]))
+    archived_items = sorted((p for p in projects if p["track"] == track and p.get("archived")), key=lambda x: -float(x["score"]))
+    items = active_items + archived_items
     if not items:
         return f'<div class="race-card"><p class="rc-summary" style="margin:0">{html.escape(t_py("no_projects"))}</p></div>'
 
@@ -2814,7 +2935,11 @@ def render_cards_html(projects, track, t_py, tr_py, ver_key_py):
             f'<span class="{"on" if score >= (1 if i == 0 else i * 10) else ""}"><i></i>{html.escape(m)}</span>'
             for i, m in enumerate(milestones)
         )
-        if p.get("pill_override"):
+        if p.get("pill_override") == "pill_arm64":
+            track_badge = f'<span class="pill arm64">{html.escape(t_py("pill_arm64"))}</span>'
+        elif p.get("pill_override") == "pill_hybrid":
+            track_badge = f'<span class="pill hybrid">{html.escape(t_py("pill_hybrid"))}</span>'
+        elif p.get("pill_override"):
             track_badge = f'<span class="pill native">{html.escape(t_py(p["pill_override"]))}</span>'
         elif p["track"] == "native":
             track_badge = f'<span class="pill native">{html.escape(t_py("pill_native"))}</span>'
@@ -2826,6 +2951,7 @@ def render_cards_html(projects, track, t_py, tr_py, ver_key_py):
             else f'<span class="pill xbox">{html.escape(t_py("pill_xbox"))}</span>'
         )
         priv_badge = f'<span class="pill private">{html.escape(t_py("pill_private"))}</span>' if p.get("is_private") else ""
+        arch_badge = f'<span class="pill archived">{html.escape(t_py("pill_archived"))}</span>' if p.get("archived") else ""
         ver_cls = "verified" if p.get("verification") == "Verified" else "warn"
         vk = ver_key_py(p.get("verification"))
         ver_label = t_py(vk) if vk else str(p.get("verification", ""))
@@ -2864,14 +2990,16 @@ def render_cards_html(projects, track, t_py, tr_py, ver_key_py):
         else:
             builds_html = ""
 
-        start_collapsed = idx >= 3
+        is_arch = bool(p.get("archived"))
+        start_collapsed = idx >= 3 or is_arch
+        card_cls = "race-card is-archived is-filtered-out" if is_arch else "race-card"
         ext_label = t_py("btn_thread") if p.get("is_private") else t_py("btn_github")
         use_gh_av = p.get("use_github_avatar", True) is not False
         owner = github_owner(p.get("repo"), p.get("is_private"), use_gh_av)
         works_li = "".join(f"<li>{html.escape(tr_py(w))}</li>" for w in (p.get("works") or []))
         block_li = "".join(f"<li>{html.escape(tr_py(b))}</li>" for b in (p.get("blocking") or []))
         out.append(
-            f'<article class="race-card" id="proj-{html.escape(p["id"])}">'
+            f'<article class="{card_cls}" id="proj-{html.escape(p["id"])}">'
             f'<div class="rc-top">'
             f'<div class="rc-left">'
             f'<div class="rc-rank">{idx + 1}</div>'
@@ -2883,7 +3011,7 @@ def render_cards_html(projects, track, t_py, tr_py, ver_key_py):
             f'<div class="rc-milestone">{html.escape(tr_py(p["milestone"]))}</div></div>'
             f'</div>'
             f'<div class="rc-body-indent">'
-            f'<div class="pill-row">{track_badge}{priv_badge}{dump_badge}'
+            f'<div class="pill-row">{track_badge}{arch_badge}{priv_badge}{dump_badge}'
             f'<span class="pill">{html.escape(p["upstream"])}</span>'
             f'<span class="pill {ver_cls}">{html.escape(ver_label)}</span>{mirror_pill}</div>'
             f'<p class="rc-summary">{html.escape(tr_py(p["summary"]))}</p>'
@@ -2916,7 +3044,7 @@ def render_mac_tests_html(mac_tests, t_py, tr_py, preview_limit=8):
         if r["track"] == "native":
             stack_pill = f'<span class="pill native mt-pill">{html.escape(t_py("mt_stack_native"))}</span>'
         elif r["track"] == "hybrid":
-            stack_pill = f'<span class="pill native mt-pill">{html.escape(t_py("mt_stack_hybrid"))}</span>'
+            stack_pill = f'<span class="pill hybrid mt-pill">{html.escape(t_py("mt_stack_hybrid"))}</span>'
         else:
             stack_pill = f'<span class="pill fast mt-pill">{html.escape(t_py("mt_stack_fast"))}</span>'
         status_pill = (
@@ -2992,7 +3120,7 @@ def build_jsonld(meta, projects, mac_tests, lang, site_root, canonical_url, page
     ranked = sorted(projects, key=lambda x: -float(x["score"]))
     item_list_elements = []
     for pos, p in enumerate(ranked, start=1):
-        track_lbl = t_py("pill_native") if p["track"] == "native" else (t_py(p["pill_override"]) if p.get("pill_override") else t_py("pill_fast"))
+        track_lbl = t_py(p["pill_override"]) if p.get("pill_override") else (t_py("pill_native") if p["track"] == "native" else t_py("pill_fast"))
         item_list_elements.append(
             {
                 "@type": "ListItem",
@@ -3217,11 +3345,19 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
     nat_pins_html, nat_dots_str, nat_lines_svg = render_track_pins(native_projs, native_best["id"], include_pc=False)
     fast_pins_html, fast_dots_str, fast_lines_svg = render_track_pins(fast_projs, fast_best["id"], include_pc=True)
 
-    ticker_html = "".join(
+    latest_cl = changelog[0] if changelog else {}
+    latest_hl = latest_cl.get("highlights") or []
+    latest_title_txt = tr_py(latest_cl.get("title") or "") if latest_cl.get("title") else ""
+    latest_delta_txt = str(latest_cl.get("delta") or "").strip()
+    if latest_hl:
+        brief_items_html = "".join(f"<li><span>{render_inline_bold(tr_py(hl))}</span></li>" for hl in latest_hl)
+    else:
+        brief_items_html = f"<li><span>{html.escape(tr_py(latest_cl.get('text') or ''))}</span></li>"
+    prev_ticker_html = "".join(
         f'<div class="ticker-item"><span class="ticker-dot"></span><div class="ticker-text">'
         f'<time class="ticker-date" datetime="{html.escape(c.get("timestamp") or meta["last_updated_utc"])}">{html.escape(c["date"])}</time>'
-        f'{html.escape(tr_py(c["text"]))}</div></div>'
-        for c in changelog
+        f'{html.escape(tr_py(c.get("title") or c["text"]))}</div></div>'
+        for c in (changelog[1:] if len(changelog) > 1 else [])
     )
 
     native_cards_html = render_cards_html(projects, "native", t_py, tr_py, ver_key_py)
@@ -3551,10 +3687,21 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
       </div>
     </section>
 
-    <div class="ticker-bar" id="changelog">
-      <div class="ticker-lbl" data-i18n="ticker_label">{html.escape(t_py("ticker_label"))}</div>
-      <div class="ticker-scroll" id="ticker-scroll">{ticker_html}</div>
-    </div>
+    <section class="ticker-bar" id="changelog" aria-label="Latest changes">
+      <div class="brief-top">
+        <div class="brief-meta">
+          <span class="ticker-lbl" data-i18n="ticker_label">{html.escape(t_py("ticker_label"))}</span>
+          <time class="ticker-date" datetime="{html.escape(latest_cl.get('timestamp') or meta['last_updated_utc'])}">{html.escape(latest_cl.get('date') or '')}</time>
+        </div>
+        {f'<span class="brief-delta">{html.escape(latest_delta_txt)}</span>' if latest_delta_txt else ''}
+      </div>
+      {f'<div class="brief-title">{html.escape(latest_title_txt)}</div>' if latest_title_txt else ''}
+      <ul class="brief-list">{brief_items_html}</ul>
+      <div class="brief-prev">
+        <span class="brief-prev-lbl" data-i18n="brief_earlier">{html.escape(t_py("brief_earlier"))}</span>
+        <div class="ticker-scroll" id="ticker-scroll">{prev_ticker_html}</div>
+      </div>
+    </section>
 
     <section class="section-block" id="native-race">
       <div class="sec-head">
@@ -3565,9 +3712,11 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         </div>
         <div class="controls">
           <div class="seg-pills">
-            <button class="seg-btn active" data-vis-filter="all" data-i18n="filter_all">{html.escape(t_py("filter_all"))}</button>
+            <button class="seg-btn active" data-vis-filter="active" data-i18n="filter_active">{html.escape(t_py("filter_active"))}</button>
             <button class="seg-btn" data-vis-filter="public" data-i18n="filter_public">{html.escape(t_py("filter_public"))}</button>
             <button class="seg-btn" data-vis-filter="private" data-i18n="filter_private">{html.escape(t_py("filter_private"))}</button>
+            <button class="seg-btn" data-vis-filter="archived" data-i18n="filter_archived">{html.escape(t_py("filter_archived"))}</button>
+            <button class="seg-btn" data-vis-filter="all" data-i18n="filter_all">{html.escape(t_py("filter_all"))}</button>
           </div>
           <select id="sort-select" class="sort-select" aria-label="Sort projects">
             <option value="score" data-i18n="sort_progress">{html.escape(t_py("sort_progress"))}</option>
@@ -3845,7 +3994,7 @@ CHIP_PROFILES = {
         "arch": "Apple9+ GPU · Hardware Ray Tracing + Mesh Shaders · High Memory Bandwidth · Wave32",
         "ram_guidance": "16 GB M4 runs select Native Metal ports for 30 min at ~12.3 GB (Deya012, 2–3 FPS); 24–48 GB M4 Pro handles sustained 15-min boat drives (Halfwave #23); 128 GB M4 Max reached 11–12 FPS in Series S prologue (#829).",
         "faq": [
-            ("Does VI / Leonida run on a 16 GB Apple M4 Mac?", "Yes on Series S: Native Metal port Deya012/gta6-macos-metal logged a 30-minute playable prologue run at 2–3 FPS using ~12.3 GB RAM with zero OOM on a 16 GB M4. Wine + D3DMetal runs on 16 GB M4 are slower (1–3 FPS) due to heavy swap."),
+            ("Does VI / Leonida run on a 16 GB Apple M4 Mac?", "Yes on Series S: Native Metal port VIvid (Deya012/VIvid) logged a 30-minute playable prologue run at 2–3 FPS using ~12.3 GB RAM with zero OOM on a 16 GB M4. Wine + D3DMetal runs on 16 GB M4 are slower (1–3 FPS) due to heavy swap."),
             ("What FPS do M4 Pro and M4 Max achieve?", "Verified M4 Pro 48 GB runs complete 15-minute crash-free boat drives at 3–4 FPS on Halfwave (#23), while a single-reporter M4 Max 128 GB run on VIctory-macOS (#829) reported 11–12 native FPS in the Series S prologue world after warmup."),
             ("Which stack is best on Apple M4 right now?", "On 16 GB M4, zero-Wine Native Metal builds avoid OOM; on 24–128 GB M4 Pro/Max, Halfwave (verified) and VIctory-macOS lead playable stability while Native Metal ports close the gap."),
         ],
@@ -3905,7 +4054,7 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
             f'<td class="hw-chip-name">{html.escape(r["mac"])}</td>'
             f'<td class="num-cell">{int(r["ram_gb"])} GB</td>'
             f'<td class="mt-proj">{html.escape(r["project"])}</td>'
-            f'<td><span class="pill {"native" if r["track"] in ("native", "hybrid") else "fast"} mt-pill">'
+            f'<td><span class="pill {"native" if r["track"] == "native" else ("hybrid" if r["track"] == "hybrid" else "fast")} mt-pill">'
             f'{"Native Metal" if r["track"] == "native" else ("Wine + Direct Metal" if r["track"] == "hybrid" else "Wine + D3DMetal")}</span></td>'
             f'<td class="num-cell"><div>{html.escape(r["fps_label"])}</div><div class="mt-prof">{html.escape(r["profile"])}</div></td>'
             f'<td><span class="pill {"verified" if r["status"] == "Verified" else "warn"} mt-pill">{html.escape(r["status"])}</span></td>'
@@ -4250,7 +4399,8 @@ def build_atom_feed(meta, changelog, site_root):
     for idx, c in enumerate((changelog or [])[:25]):
         ts = str(c.get("timestamp") or meta["last_updated_utc"])
         title = str(c.get("title") or c.get("text") or "MetalWatch-VI Update")[:140]
-        summary = str(c.get("text") or "")
+        hls = c.get("highlights") or []
+        summary = " | ".join(re.sub(r"\*\*(.+?)\*\*", r"\1", str(h)) for h in hls) if hls else str(c.get("text") or "")
         entry_id = f"{site_root}/#changelog-{text_hash(ts + title + str(idx))}"
         entries.append(
             "  <entry>\n"
@@ -4332,8 +4482,10 @@ def build_badges(projects, mac_tests):
     for p in projects:
         score = float(p["score"])
         is_ver = p.get("verification") == "Verified"
-        if p.get("pill_override") == "pill_hybrid":
-            tag, col = ("Hybrid ✓" if is_ver else "Hybrid"), "#a855f7"
+        if p.get("pill_override") == "pill_arm64":
+            tag, col = ("ARM64 ✓" if is_ver else "ARM64"), "#0284c7"
+        elif p.get("pill_override") == "pill_hybrid":
+            tag, col = ("Hybrid ✓" if is_ver else "Hybrid"), "#7c3aed"
         elif p["track"] == "native":
             tag, col = ("Native ✓" if is_ver else "Native"), "#db2777"
         else:
@@ -4366,6 +4518,8 @@ def build_api_latest_json(meta, projects, pc_refs, ps5_tools, changelog, mac_tes
             "url": p["url"],
             "mirror_url": p.get("mirror_url") or "",
             "track": "hybrid" if p.get("pill_override") == "pill_hybrid" else p["track"],
+            "arch_pill": p.get("pill_override") or "",
+            "archived": bool(p.get("archived")),
             "dump": p["dump"],
             "upstream": p["upstream"],
             "is_private": bool(p.get("is_private")),
@@ -4436,11 +4590,25 @@ def build_latest_txt(meta, projects, pc_refs, changelog, mac_tests, site_root):
         "",
         "Latest updates:",
     ]
-    for c in (changelog or [])[:3]:
-        headline = str(c.get("title") or c.get("text") or "").strip()
-        if len(headline) > 150:
-            headline = headline[:147].rstrip() + "..."
-        lines.append(f"- [{c.get('date', '')}] {headline}")
+    if changelog and (changelog[0].get("highlights") or []):
+        c0 = changelog[0]
+        if c0.get("delta"):
+            lines.append(f"Delta ({c0.get('date', '')}): {c0['delta']}")
+        for hl in c0.get("highlights") or []:
+            lines.append(f"* {re.sub(r'\*\*(.+?)\*\*', r'\1', str(hl))}")
+        lines.append("")
+        lines.append("Earlier updates:")
+        for c in (changelog or [])[1:4]:
+            headline = str(c.get("title") or c.get("text") or "").strip()
+            if len(headline) > 150:
+                headline = headline[:147].rstrip() + "..."
+            lines.append(f"- [{c.get('date', '')}] {headline}")
+    else:
+        for c in (changelog or [])[:3]:
+            headline = str(c.get("title") or c.get("text") or "").strip()
+            if len(headline) > 150:
+                headline = headline[:147].rstrip() + "..."
+            lines.append(f"- [{c.get('date', '')}] {headline}")
     lines += [
         "",
         f"JSON API: {site_root}/api/v1/latest.json",
