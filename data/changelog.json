@@ -1,5 +1,12 @@
 [
   {
+    "date": "3 Dec 12:20",
+    "timestamp": "2026-12-03T12:20:00Z",
+    "tag": "Native Metal",
+    "title": "MacBox GDK reaches 68.9% (#29/#16/#19 fixes + 20-30 FPS M4 Max); shitisix jumps to 58.4% (13.4 FPS M5 Max 128G, #9); BareMetalVI freezes code; BetterXen hits 30.0%",
+    "text": "Midday 3 Dec update (32 Mac projects, 63 audited benchmarks): (1) MacBox GDK (0xjohnnydev/macbox-gdk, ★ 198, main 500f84c) climbs to 68.9% (Verified) after merging #29 (ad-hoc signed Wine loaders fixing MetalFX temporal GPU timeouts), #16 (clearing flag 0x100 on Apple 9 M4 Pro/Max), #19/#26 (MACBOX_NMT_PAGES=1 eliminating driving stutters, with maaalrey verifying 20–30 FPS stable on M4 Max 128 GB #8), #20 (opt-in mip-drop), and 70/70 synthetic Metal tests; (2) shitisix/native-victory-macos jumps from 54.6% to 58.4% (#2 Native Metal, Self-reported) via Issue #9 / 3fe22dc: author confirms M5 Max 128 GB (Mac17,6) and logs 13.4 native FPS median cell (15m, 10.1 p10) and 10.5 FPS corridor (Series S 720p + MetalFX spatial, no FG, 0 crashes, ~2 GB/min leak WIP, private speed build on public tree); (3) BareMetalVI/BareMetalVI holds #1 Native Metal at 58.8% (★ 92) while LakshanSivakumar posted a Code Freeze notice (c040a32, PRs closed, Issues open for logs; new Verified M5 Max 64 GB #991 report at 8–10 FPS over 9m windowed Series X); (4) MacosPorters/betterxen rises from 25.0% to 30.0% after merging console compute shader translation (#812, closing #746), gameplay opcodes (#821/#830), samplers (#829), and Wine stall guard (#827), reaching unattended gameplay intro UI on 16 GB."
+  },
+  {
     "date": "3 Dec 10:42",
     "timestamp": "2026-12-03T10:42:00Z",
     "tag": "Fast Track",

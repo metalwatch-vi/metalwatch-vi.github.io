@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MetalWatch-VI Clipper (X + Reddit)
 // @namespace    https://metalwatch-vi.github.io/
-// @version      1.7.2
+// @version      1.8.0
 // @description  Captura suave y deduplicada de X (/status/ threads + /search) y Reddit (/search + minería recursiva de dev-comments) para MetalWatch-VI con blindaje anti-DMCA.
 // @match        https://x.com/*
 // @match        https://twitter.com/*
@@ -52,21 +52,27 @@
   // --- CONFIGURACIÓN PRINCIPAL ---
   const CORE_RADAR_URLS = [
     'https://x.com/malexc_ai',
-    'https://x.com/0xjohnny',
+    'https://x.com/0xjohnny/with_replies',
+    'https://x.com/0xrif0/with_replies',
     'https://www.reddit.com/r/macgaming/new/',
     'https://www.reddit.com/r/FitGirlRepack/top/?t=day',
   ];
 
   const DEEP_HUNT_URLS = [
     'https://x.com/JasonBotterill',
-    'https://www.reddit.com/r/GTA6unmoderated/new/',
-    `https://x.com/search?q=${encodeURIComponent('("Native Metal" OR "florida_boot" OR "d3d12_metal" OR "VICTORY_GPU=metal") (GTA OR Leonida OR VIctory OR Mac) -filter:retweets')}&f=live`,
+    'https://x.com/Annunziatabor',
+    'https://x.com/Sentaxic',
+    `https://x.com/search?q=${encodeURIComponent('("GTA 6" OR "GTA VI" OR "GTA6") ("Mac" OR "macOS" OR "Apple Silicon" OR "Metal") (fps OR port OR running OR ARM64 OR Rosetta OR D3DMetal OR MetalFX) -filter:retweets')}&f=live`,
+    `https://x.com/search?q=${encodeURIComponent('("BareMetalVI" OR "macbox-gdk" OR "gdkrt" OR "ForjaVI" OR "VIctory-macOS" OR "florida_boot" OR "d3d12_metal" OR "3r1-Native-Metal") -filter:retweets')}&f=live`,
   ];
 
-  // Cuentas X ya curadas para la escena VI/Mac/PS5: capturamos sus posts sin exigir keywords rígidas.
+  // Cuentas X ya curadas para la escena VI/Mac/PS5: capturamos posts y respuestas técnicas sin exigir keywords rígidas.
   const CURATED_X_SOURCES = new Set([
     'x:@malexc_ai',
     'x:@0xjohnny',
+    'x:@0xrif0',
+    'x:@annunziatabor',
+    'x:@sentaxic',
     'x:@4lwayz_',
     'x:@jasonbotterill',
     'x:@sudomota',
@@ -91,7 +97,7 @@
   // --- FILTROS TEMÁTICOS POR TIPO DE FUENTE + ANTI-MEME ---
   // Nivel 1: proyectos, forks/devs conocidos y términos inequívocos de escena VI/Mac/PS5.
   const RE_PRIMARY =
-    /\b(gta\s*(6|vi|six)|gtavi|grand\s+theft\s+auto\s*(6|vi)|leonida|port\s*gellhorn|vi?ctory|native-victory|scarlettmac|scarlett\s*x|macbox|xcl-?mac|xcl\b|xenora|xsxemu|kytyps5|kyty\b|anyps5|metaspero|portwatch|metalwatch|belobug|avatarmanz|dexnom|cgbj|halfwave\d*|solarthis|64bitmango|arnaldocarpi|mar[eé]\b|baremetal|metalvi|aoody743|3r1|deya012|shitisix|jussisma|anastasiskon|froziiik|ottco|cherrypicker|aeroup|betterxen|vilauncher|viportlive|vicehex|veyra|whiplash|hotscarlett|hotdaduska|kelvaroq|lobomfz|vilocity|klbf|notnozy|darkworldhm|doomsday|suri\b|sixm\b|axellito|stas\b|oplite|firme|shadowdog|rorodev|megafork|xyon|n37-fresh|ppsa38500|gtahub|6stars|percy6stars|sixng|wave64|rdna\s*2|gfx10|foxhound|marvisak|pragyaangaur|lakshansivakumar|paveledits|trustno1-coder|ahmet-dedeler|libmetalirconverter|winemetal|victorymetal|mach_vm_remap|d3dmetal\s*[34]?|metvl|florida_boot|gmac|zarexdevs|cloverfield11|madeira|anyps5-osx|rinnecoder|x64-arm64-aot|applepickervi|3r1-native-metal|klbf-lab|leonida-macos-status|sudomota|whosbasch|fruvss|jasonbotterill|ok_bite_67|rtfm_pls|zachshallbetter|salttoe6928|cametallayer|d3d12_metal|0xjohnny|0xjohnnydev|johnnyfranks|victory_gpu=metal|neitsab_fr|niviniyahi|sharpemu)\b/i;
+    /\b(gta\s*(6|vi|six)|gtavi|grand\s+theft\s+auto\s*(6|vi)|leonida|port\s*gellhorn|vi?ctory|native-victory|scarlettmac|scarlett\s*x|macbox|macbox-?gdk|gdkrt|forjavi|vivid|darner|pengvin|xcl-?mac|xcl\b|xenora|xsxemu|kytyps5|kyty\b|anyps5|metaspero|portwatch|metalwatch|belobug|avatarmanz|dexnom|cgbj|halfwave\d*|solarthis|64bitmango|arnaldocarpi|mar[eé]\b|baremetal|metalvi|aoody743|3r1|deya012|shitisix|jussisma|anastasiskon|froziiik|ottco|cherrypicker|aeroup|betterxen|vilauncher|viportlive|vicehex|veyra|whiplash|hotscarlett|hotdaduska|kelvaroq|lobomfz|vilocity|klbf|notnozy|darkworldhm|doomsday|suri\b|sixm\b|axellito|stas\b|oplite|firme|shadowdog|rorodev|megafork|xyon|n37-fresh|ppsa38500|gtahub|codefloe|git\.gay|6stars|percy6stars|sixng|wave64|rdna\s*2|gfx10|foxhound|marvisak|pragyaangaur|lakshansivakumar|paveledits|trustno1-coder|ahmet-dedeler|libmetalirconverter|winemetal|victorymetal|mach_vm_remap|d3dmetal\s*[34]?|metvl|florida_boot|gmac|zarexdevs|cloverfield11|madeira|anyps5-osx|rinnecoder|x64-arm64-aot|applepickervi|3r1-native-metal|klbf-lab|leonida-macos-status|sudomota|whosbasch|fruvss|jasonbotterill|ok_bite_67|rtfm_pls|zachshallbetter|salttoe6928|cametallayer|d3d12_metal|0xjohnny|0xjohnnydev|johnnyfranks|0xrif0|sentaxic|annunziatabor|devkingsos|yomariano|pumpinator|aronsz26|victory_gpu|macbox_gpu|victory_host|neitsab_fr|niviniyahi|sharpemu)\b/i;
 
   // Extra específico para r/macgaming (captura hilos que evitan escribir "GTA 6" por moderación/DMCA).
   const RE_MACGAMING_EXTRA =
@@ -107,13 +113,13 @@
 
   // Respuestas de desarrolladores en hilos /status/ de X y comentarios de Reddit con señal técnica.
   const MAC_DEV_REPLY_RE =
-    /\b(m[1-6]|fps|metal|arm64|rosetta|wine|d3dmetal|moltenvk|github\.com|gitlab\.com|private|repo|build|fork|shader|oom|florida_boot)\b/i;
+    /\b(m[1-6]|fps|\d+\s*ms\b|\d+\s*gb|metal|arm64|rosetta|wine|d3dmetal|moltenvk|github\.com|gitlab\.com|codefloe\.com|gtahub\.st|git\.gay|private|repo|build|fork|shader|oom|mip|bvh|wave64|florida_boot|macbox|gdkrt|forjavi|vivid|darner)\b/i;
   const RE_COMMENT_DEV_SIGNAL =
-    /\b(static\s*recomp|native\s*metal|arm64|github\.com|gitlab\.com|d3dmetal|moltenvk|libmetalirconverter|m[1-6]\s*(?:pro|max|ultra|air|\d+\s*gb)|working\s+on\s+(?:a|the)|my\s+own\s+private|private\s+(?:build|fork|port|repo)|florida_boot|ppsa38500|3r1|baremetal)\b/i;
+    /\b(static\s*recomp|native\s*metal|arm64|github\.com|gitlab\.com|codefloe\.com|gtahub\.st|d3dmetal|moltenvk|libmetalirconverter|m[1-6]\s*(?:pro|max|ultra|air|\d+\s*gb)|working\s+on\s+(?:a|the)|my\s+own\s+private|private\s+(?:build|fork|port|repo)|florida_boot|ppsa38500|3r1|baremetal|macbox-?gdk|gdkrt|forjavi|vivid)\b/i;
 
-  // Filtro específico para cuentas X curadas (@malexc_ai publica noticias de IA y de ports VI).
+  // Filtro específico para cuentas X curadas (incluye respuestas técnicas en /with_replies).
   const RE_X_CURATED_KEEP =
-    /\b(gta|leonida|vi?ctory|portwatch|metalwatch|apple\s*silicon|macos|mac\b|metal\b|metalfx|d3dmetal|moltenvk|ps5|xbox|series\s*[sx]|fps|frame\s*gen|ray\s*trac|dxr|vram|unified|whiplash|foxhound|hotscarlett|op-?lite|vilauncher|sparkiv|vicehex|kyty|anyps5|dmca|takedown|rtx\s*\d{4}|rx\s*\d{4}|m[1-6]\b|shader|recompil|benchmark|metvl|gmac|madeira|florida_boot|cametallayer|d3d12_metal|arm64|rosetta|0xjohnny|0xjohnnydev|johnnyfranks|victory_gpu=metal|neitsab_fr|niviniyahi|sharpemu)\b/i;
+    /\b(gta|leonida|vi?ctory|portwatch|metalwatch|apple\s*silicon|macos|mac\b|metal\b|metalfx|d3dmetal|moltenvk|ps5|xbox|series\s*[sx]|fps|\d+\s*ms\b|\d+\s*gb|frame\s*gen|ray\s*trac|dxr|vram|unified|whiplash|foxhound|hotscarlett|op-?lite|vilauncher|sparkiv|vicehex|kyty|anyps5|dmca|takedown|rtx\s*\d{4}|rx\s*\d{4}|m[1-6]\b|shader|recompil|benchmark|metvl|gmac|madeira|florida_boot|cametallayer|d3d12_metal|arm64|rosetta|macbox|gdkrt|forjavi|vivid|darner|pengvin|baremetal|applepicker|3r1|winemetal|victorymetal|victory_gpu|macbox_gpu|victory_host|mip|oom|bvh|wave64|fork|repo|commit|pr\s*#\d+|github\.com|gitlab\.com|codefloe\.com|gtahub\.st|git\.gay|0xjohnny|0xjohnnydev|johnnyfranks|0xrif0|sentaxic|neitsab_fr|niviniyahi|sharpemu)\b/i;
   const RE_X_OFFTOPIC =
     /\b(qwen\s*code|cogact|hugging\s*face|arena\s*detection|inkling\s*2|glm-\d|facebook\s+account|good\s+night|time\s+to\s+get\s+some\s+sleep|i\s+meant\s+today\s+when\s+i\s+wake)\b/i;
 
@@ -129,7 +135,7 @@
     /(magnet:|torrent|1337x|rutracker|fitgirl-repacks\.site|dodi-repacks|fuckingfast|gofile\.io|mega\.nz|mediafire|pixeldrain|buzzheavier|qiwi\.gg|1fichier|rapidgator|anonfiles|\.pkg\b|\.exe\b|\.iso\b)/i;
 
   // Dominios técnicos que sí queremos preservar si aparecen como enlace en Reddit/X.
-  const RE_TECH_URL = /^https?:\/\/(?:github\.com|gist\.github\.com|gitlab\.com|codeberg\.org|git\.gtahub\.st|portwatch-vi\.xyz|doesleonidaboot\.com|metalwatch-vi\.github\.io|x\.com|twitter\.com|www\.reddit\.com|old\.reddit\.com)\//i;
+  const RE_TECH_URL = /^https?:\/\/(?:github\.com|gist\.github\.com|gitlab\.com|codeberg\.org|codefloe\.com|git\.gay|git\.gtahub\.st|portwatch-vi\.xyz|doesleonidaboot\.com|metalwatch-vi\.github\.io|x\.com|twitter\.com|www\.reddit\.com|old\.reddit\.com)\//i;
 
   // --- UTILIDADES ---
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -205,7 +211,12 @@
     const site = getSiteType();
     const parts = location.pathname.split('/').filter(Boolean);
     if (site === 'x') {
-      if (parts[0] === 'search') return 'x:search';
+      if (parts[0] === 'search') {
+        const qs = decodeURIComponent(location.search || '').toLowerCase();
+        if (qs.includes('macbox-gdk') || qs.includes('baremetalvi') || qs.includes('forjavi')) return 'x:search:cleanroom';
+        if (qs.includes('apple silicon') || qs.includes('gta6') || qs.includes('macos')) return 'x:search:mac';
+        return 'x:search';
+      }
       const handle = parts[0] ? '@' + parts[0].toLowerCase() : '@home';
       return `x:${handle}`;
     }
@@ -290,7 +301,7 @@
     art.querySelectorAll('a[href]').forEach((a) => {
       const visible = (a.innerText || '').trim();
       const href = a.getAttribute('href') || '';
-      const candidate = /^https?:\/\//i.test(visible) ? visible : (visible.includes('github.com/') || visible.includes('git.gtahub.st/') || visible.includes('portwatch-vi.xyz/') ? `https://${visible.replace(/^https?:\/\//i, '')}` : href);
+      const candidate = /^https?:\/\//i.test(visible) ? visible : (visible.includes('github.com/') || visible.includes('gitlab.com/') || visible.includes('codefloe.com/') || visible.includes('git.gay/') || visible.includes('git.gtahub.st/') || visible.includes('portwatch-vi.xyz/') ? `https://${visible.replace(/^https?:\/\//i, '')}` : href);
       const safe = sanitizeTechLink(candidate);
       if (safe && !combined.includes(safe) && !techLinks.includes(safe)) {
         techLinks.push(safe);
@@ -874,7 +885,7 @@
       </button>
       <div id="mw-clipper-panel">
         <div class="mw-head">
-          <div class="mw-brand">MetalWatch <span>VI</span> Clipper v1.7.2</div>
+          <div class="mw-brand">MetalWatch <span>VI</span> Clipper v1.8.0</div>
           <button class="mw-min" id="mw-close" title="Minimizar">✕</button>
         </div>
         <div class="mw-src" id="mw-src-info">Detectando fuente…</div>
@@ -894,8 +905,8 @@
           <button class="mw-btn sec" id="mw-copy">Copiar cesta (0)</button>
           <button class="mw-btn danger" id="mw-clear" style="width:auto;padding:9px 11px;" title="Vaciar">🗑</button>
         </div>
-        <button class="mw-btn sec" id="mw-open-all">Abrir 4 fuentes core</button>
-        <button class="mw-btn sec" id="mw-open-deep">Abrir 3 caza opcional</button>
+        <button class="mw-btn sec" id="mw-open-all">Abrir 5 fuentes core</button>
+        <button class="mw-btn sec" id="mw-open-deep">Abrir 5 caza opcional</button>
       </div>
     `;
     document.body.appendChild(root);

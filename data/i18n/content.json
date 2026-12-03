@@ -7284,5 +7284,362 @@
     "fr": "35.9–41.3 FPS (Vagues 10–12)",
     "de": "35.9–41.3 FPS (Waves 10–12)",
     "pt": "35.9–41.3 FPS (Ondas 10–12)"
+  },
+  "de7f529cd015": {
+    "en": "Zero-Wine, zero-D3DMetal native macOS Metal port (★ 92) where PR #838 removed Rosetta 2 completely so the ARM64 AOT lifted host + direct Metal is the sole macOS path. On 2026-12-03 (c040a32), LakshanSivakumar posted a Code Freeze notice: development in this repository has stopped, PRs are closed, and the core team rolled back to its last known stable base while keeping Issues open for tester logs (community patches continue in forks such as froziiik/BareMetalVI and teamusec-krause/BareMetalVI). Verified multi-Mac telemetry on main (f45c006): ~11 FPS (~90 ms) M5 Pro Series X (#681 + #824), 9–10 FPS outdoors / 15 FPS indoors on M5 Pro 48 GB (~20 GB), 8–10 FPS over a 9-min windowed Series X run on M5 Max 64 GB (#991, teamusec-krause, with a 10.6 s hold_list stall and picture faults), ~+15% warm-cache A/B on M4 Pro 48 GB (#824), and 3.85–4.18 FPS on M2 Max 32 GB (#811). Open blockers: ARM64 BVH builder world-entry fault (#920, fence fix reproduced 3/3 clean on 36 GB and 24 GB M4 Pro), 32 GB slow state (#811), 179 sampler-heap shader refusals (#914), and DirectStorage 1.7M/s polling (#953).",
+    "es": "Port nativo directo a Metal para macOS sin Wine ni D3DMetal (★ 92), donde el PR #838 eliminó Rosetta 2 por completo para que el host ARM64 AOT levantado + Metal directo sea la única ruta en macOS. El 2026-12-03 (c040a32), LakshanSivakumar publicó un aviso de Code Freeze: el desarrollo en este repositorio se ha detenido, los PR están cerrados y el equipo principal volvió a su última base estable conocida manteniendo los Issues abiertos para logs de testers (los parches de la comunidad continúan en forks como froziiik/BareMetalVI y teamusec-krause/BareMetalVI). Telemetría multi-Mac verificada en main (f45c006): ~11 FPS (~90 ms) en M5 Pro Series X (#681 + #824), 9–10 FPS en exteriores / 15 FPS en interiores en M5 Pro 48 GB (~20 GB), 8–10 FPS en una sesión en ventana de 9 min en Series X en M5 Max 64 GB (#991, teamusec-krause, con un bloqueo hold_list de 10.6 s y fallos de imagen), ~+15% en A/B con caché caliente en M4 Pro 48 GB (#824) y 3.85–4.18 FPS en M2 Max 32 GB (#811). Bloqueos abiertos: fallo al entrar al mundo del constructor BVH ARM64 (#920, corrección de fence reproducida 3/3 limpia en M4 Pro de 36 GB y 24 GB), estado lento en 32 GB (#811), 179 rechazos de shaders en sampler-heap (#914) y sondeo DirectStorage de 1.7M/s (#953).",
+    "fr": "Portage macOS natif Metal sans Wine ni D3DMetal (★ 92) où la PR #838 a complètement supprimé Rosetta 2 afin que l'hôte ARM64 AOT levé + Metal direct soit la seule voie macOS. Le 2026-12-03 (c040a32), LakshanSivakumar a publié un avis de Code Freeze : le développement dans ce dépôt est arrêté, les PR sont fermées et l'équipe principale est revenue à sa dernière base stable connue tout en gardant les Issues ouvertes pour les journaux de testeurs (les correctifs communautaires continuent dans des forks comme froziiik/BareMetalVI et teamusec-krause/BareMetalVI). Télémétrie multi-Mac vérifiée sur main (f45c006) : ~11 FPS (~90 ms) sur M5 Pro Series X (#681 + #824), 9–10 FPS en extérieur / 15 FPS en intérieur sur M5 Pro 48 Go (~20 Go), 8–10 FPS sur un run fenêtré de 9 min en Series X sur M5 Max 64 Go (#991, teamusec-krause, avec un gel hold_list de 10,6 s et des défauts d'image), ~+15 % en A/B cache chaud sur M4 Pro 48 Go (#824) et 3,85–4,18 FPS sur M2 Max 32 Go (#811). Bloqueurs ouverts : erreur à l'entrée du monde du constructeur BVH ARM64 (#920, correctif fence reproduit 3/3 sans erreur sur M4 Pro 36 Go et 24 Go), état lent en 32 Go (#811), 179 refus de shaders sampler-heap (#914) et interrogation DirectStorage à 1,7 M/s (#953).",
+    "de": "Nativer macOS-Metal-Port ohne Wine und ohne D3DMetal (★ 92), bei dem PR #838 Rosetta 2 vollständig entfernt hat, sodass der ARM64-AOT-Host + direktes Metal der einzige macOS-Pfad ist. Am 2026-12-03 (c040a32) veröffentlichte LakshanSivakumar einen Code-Freeze-Hinweis: Die Entwicklung in diesem Repository wurde eingestellt, PRs sind geschlossen, und das Kernteam kehrte zu seiner letzten bekannten stabilen Basis zurück, während Issues für Tester-Logs offen bleiben (Community-Patches laufen in Forks wie froziiik/BareMetalVI und teamusec-krause/BareMetalVI weiter). Verifizierte Multi-Mac-Telemetrie auf main (f45c006): ~11 FPS (~90 ms) M5 Pro Series X (#681 + #824), 9–10 FPS draußen / 15 FPS drinnen auf M5 Pro 48 GB (~20 GB), 8–10 FPS über einen 9-Min-Series-X-Fensterlauf auf M5 Max 64 GB (#991, teamusec-krause, mit einem 10,6-s-hold_list-Stall und Bildfehlern), ~+15 % Warm-Cache-A/B auf M4 Pro 48 GB (#824) und 3,85–4,18 FPS auf M2 Max 32 GB (#811). Offene Blocker: ARM64-BVH-Builder-Fehler beim Welt-Eintritt (#920, Fence-Fix 3/3 sauber auf 36-GB- und 24-GB-M4-Pro reproduziert), 32-GB-Langsamzustand (#811), 179 Sampler-Heap-Shader-Ablehnungen (#914) und 1,7M/s-DirectStorage-Polling (#953).",
+    "pt": "Port nativo direto para Metal no macOS sem Wine nem D3DMetal (★ 92), onde o PR #838 removeu o Rosetta 2 por completo para que o host ARM64 AOT + Metal direto seja o único caminho no macOS. Em 2026-12-03 (c040a32), LakshanSivakumar publicou um aviso de Code Freeze: o desenvolvimento neste repositório foi interrompido, os PRs foram fechados e a equipe principal voltou para sua última base estável conhecida, mantendo as Issues abertas para logs de testadores (patches da comunidade continuam em forks como froziiik/BareMetalVI e teamusec-krause/BareMetalVI). Telemetria multi-Mac verificada na main (f45c006): ~11 FPS (~90 ms) no M5 Pro Series X (#681 + #824), 9–10 FPS em exteriores / 15 FPS em interiores no M5 Pro 48 GB (~20 GB), 8–10 FPS em uma sessão em janela de 9 min no Series X no M5 Max 64 GB (#991, teamusec-krause, com uma trava hold_list de 10,6 s e falhas de imagem), ~+15% em A/B com cache quente no M4 Pro 48 GB (#824) e 3,85–4,18 FPS no M2 Max 32 GB (#811). Bloqueios abertos: falha na entrada do mundo do construtor BVH ARM64 (#920, correção de fence reproduzida 3/3 limpa em M4 Pro de 36 GB e 24 GB), estado lento em 32 GB (#811), 179 recusas de shaders no sampler-heap (#914) e polling DirectStorage de 1,7M/s (#953)."
+  },
+  "27ecb3c42ff4": {
+    "en": "Merged PR #838 removes Rosetta 2 completely, and main (f45c006) enables NEON vector helpers by default (#941) alongside relaxed TSO/spill options (#938/#927/#916), render-pass merging (#909), and two-generation overlap (#793)",
+    "es": "El PR fusionado #838 elimina Rosetta 2 por completo, y main (f45c006) activa por defecto los helpers vectoriales NEON (#941) junto con opciones relajadas de TSO/spill (#938/#927/#916), fusión de render-pass (#909) y solapamiento de dos generaciones (#793)",
+    "fr": "La PR fusionnée #838 supprime complètement Rosetta 2, et main (f45c006) active par défaut les helpers vectoriels NEON (#941) ainsi que des options TSO/spill assouplies (#938/#927/#916), la fusion de render-pass (#909) et le chevauchement sur deux générations (#793)",
+    "de": "Der gemergte PR #838 entfernt Rosetta 2 vollständig, und main (f45c006) aktiviert standardmäßig NEON-Vektor-Helper (#941) zusammen mit gelockerten TSO/Spill-Optionen (#938/#927/#916), Render-Pass-Merging (#909) und Zwei-Generationen-Overlap (#793)",
+    "pt": "O PR integrado #838 remove o Rosetta 2 por completo, e a main (f45c006) ativa por padrão os helpers vetoriais NEON (#941) junto com opções relaxadas de TSO/spill (#938/#927/#916), fusão de render-pass (#909) e sobreposição de duas gerações (#793)"
+  },
+  "42d9f8bd8932": {
+    "en": "Multi-Mac verified: ~11 FPS M5 Pro (9–10 outdoors / 15 indoors on 48 GB), 8–10 FPS over 9m windowed Series X on M5 Max 64 GB (#991), ~+15% A/B on M4 Pro 48 GB (#824), and 3.85–4.18 FPS on M2 Max 32 GB (#811)",
+    "es": "Verificado en múltiples Mac: ~11 FPS en M5 Pro (9–10 en exteriores / 15 en interiores en 48 GB), 8–10 FPS en 9m en ventana Series X en M5 Max 64 GB (#991), ~+15% A/B en M4 Pro 48 GB (#824) y 3.85–4.18 FPS en M2 Max 32 GB (#811)",
+    "fr": "Vérifié sur plusieurs Mac : ~11 FPS sur M5 Pro (9–10 en extérieur / 15 en intérieur sur 48 Go), 8–10 FPS sur 9 min fenêtré Series X sur M5 Max 64 Go (#991), ~+15 % A/B sur M4 Pro 48 Go (#824) et 3,85–4,18 FPS sur M2 Max 32 Go (#811)",
+    "de": "Multi-Mac-verifiziert: ~11 FPS M5 Pro (9–10 draußen / 15 drinnen auf 48 GB), 8–10 FPS über 9 Min. Series X im Fenster auf M5 Max 64 GB (#991), ~+15 % A/B auf M4 Pro 48 GB (#824) und 3,85–4,18 FPS auf M2 Max 32 GB (#811)",
+    "pt": "Verificado em vários Macs: ~11 FPS no M5 Pro (9–10 em exteriores / 15 em interiores em 48 GB), 8–10 FPS em 9m em janela Series X no M5 Max 64 GB (#991), ~+15% A/B no M4 Pro 48 GB (#824) e 3,85–4,18 FPS no M2 Max 32 GB (#811)"
+  },
+  "411164c4dec0": {
+    "en": "Repository code frozen on 2026-12-03 (c040a32): pull requests are closed while the core team continues from an earlier stable base; Issues remain open for tester logs and community patches live in forks",
+    "es": "Código del repositorio congelado el 2026-12-03 (c040a32): los pull requests están cerrados mientras el equipo principal continúa desde una base estable anterior; los Issues siguen abiertos para logs de testers y los parches comunitarios viven en forks",
+    "fr": "Code du dépôt gelé le 2026-12-03 (c040a32) : les pull requests sont fermées tandis que l'équipe principale repart d'une base stable antérieure ; les Issues restent ouvertes pour les journaux de testeurs et les correctifs communautaires vivent dans des forks",
+    "de": "Repository-Code am 2026-12-03 eingefroren (c040a32): Pull Requests sind geschlossen, während das Kernteam von einer früheren stabilen Basis aus weitermacht; Issues bleiben für Tester-Logs offen und Community-Patches leben in Forks",
+    "pt": "Código do repositório congelado em 2026-12-03 (c040a32): os pull requests estão fechados enquanto a equipe principal continua a partir de uma base estável anterior; as Issues seguem abertas para logs de testadores e os patches da comunidade vivem em forks"
+  },
+  "1505e600363f": {
+    "en": "BAREMETAL_BVH_BUILDER=1 faults at world entry on ARM64 lifted builds (#920, fence fix verified locally 3/3 on 36 GB & 24 GB Macs), alongside 10.6 s hold_list stalls (#991), 32 GB slow state (#811), 179 refused shaders (#914), and 1.7M/s DirectStorage polling (#953)",
+    "es": "BAREMETAL_BVH_BUILDER=1 falla al entrar al mundo en compilaciones ARM64 levantadas (#920, corrección de fence verificada localmente 3/3 en Macs de 36 GB y 24 GB), junto con bloqueos hold_list de 10.6 s (#991), estado lento en 32 GB (#811), 179 shaders rechazados (#914) y sondeo DirectStorage de 1.7M/s (#953)",
+    "fr": "BAREMETAL_BVH_BUILDER=1 provoque une erreur à l'entrée du monde sur les builds ARM64 levés (#920, correctif fence vérifié localement 3/3 sur Mac 36 Go et 24 Go), avec des gels hold_list de 10,6 s (#991), un état lent en 32 Go (#811), 179 shaders refusés (#914) et un polling DirectStorage à 1,7 M/s (#953)",
+    "de": "BAREMETAL_BVH_BUILDER=1 schlägt beim Welt-Eintritt auf gehobenen ARM64-Builds fehl (#920, Fence-Fix lokal 3/3 auf 36-GB- und 24-GB-Macs verifiziert), neben 10,6-s-hold_list-Stalls (#991), 32-GB-Langsamzustand (#811), 179 abgelehnten Shadern (#914) und 1,7M/s-DirectStorage-Polling (#953)",
+    "pt": "BAREMETAL_BVH_BUILDER=1 falha na entrada do mundo em builds ARM64 elevados (#920, correção de fence verificada localmente 3/3 em Macs de 36 GB e 24 GB), junto com travas hold_list de 10,6 s (#991), estado lento em 32 GB (#811), 179 shaders recusados (#914) e polling DirectStorage de 1,7M/s (#953)"
+  },
+  "e799975a8b0c": {
+    "en": "Public successor (code frozen)",
+    "es": "Sucesor público (código congelado)",
+    "fr": "Successeur public (code gelé)",
+    "de": "Öffentlicher Nachfolger (Code eingefroren)",
+    "pt": "Sucessor público (código congelado)"
+  },
+  "466df9614b18": {
+    "en": "Playable (13.4 FPS cell / 10.5 corridor · M5 Max 128 GB · Pure ARM64 AOT + Direct Metal)",
+    "es": "Jugable (13.4 FPS celda / 10.5 pasillo · M5 Max 128 GB · ARM64 AOT puro + Metal directo)",
+    "fr": "Jouable (13,4 FPS cellule / 10,5 couloir · M5 Max 128 Go · ARM64 AOT pur + Metal direct)",
+    "de": "Spielbar (13,4 FPS Zelle / 10,5 Korridor · M5 Max 128 GB · Reines ARM64 AOT + Direkt-Metal)",
+    "pt": "Jogável (13,4 FPS cela / 10,5 corredor · M5 Max 128 GB · ARM64 AOT puro + Metal direto)"
+  },
+  "1ca51fe929e1": {
+    "en": "Updated on 2026-12-03 via README commit 3fe22dc and author submission Issue #9 (MacBook Pro Mac17,6, Apple M5 Max 128 GB, macOS 27.3; correcting prior 64 GB placeholder). Pure ARM64 AOT + direct Metal (zero Wine, zero Rosetta 2) running Series S (1280x720 + MetalFX spatial upscaling, no Frame Generation, warm shader cache) with controller playability and zero crashes: 13.4 native FPS median (~75 ms, 10.1 p10) over a 15-minute windowed prologue cell session, 13.3 FPS fixed camera (60 s), and 10.5 FPS median (8.9 p10) in the prologue corridor (60 s), up from earlier 4.2–4.3 FPS Series X runs. Prison cell walls, window frame, bunk, and posters are now textured and learned pipelines persist across sessions. Stays Self-reported (1 Mac, n=1; measured binary is a private build on top of the public tree) and scored at 58.4% (12.0 FPS avg across cell/corridor) due to a ~2 GB/min memory leak (>40 GB peak in 15m), dark bounce-lit interiors (BVH off), speckled faces, static cutscene mouths, and blank TV/phone screens.",
+    "es": "Actualizado el 2026-12-03 mediante el commit de README 3fe22dc y el envío del autor en Issue #9 (MacBook Pro Mac17,6, Apple M5 Max 128 GB, macOS 27.3; corrigiendo el marcador anterior de 64 GB). ARM64 AOT puro + Metal directo (sin Wine, sin Rosetta 2) ejecutando Series S (1280x720 + reescalado espacial MetalFX, sin Frame Generation, caché de shaders caliente) con jugabilidad con mando y cero cierres: mediana de 13.4 FPS nativos (~75 ms, 10.1 p10) en una sesión en ventana de 15 minutos en la celda del prólogo, 13.3 FPS con cámara fija (60 s) y 10.5 FPS de mediana (8.9 p10) en el pasillo del prólogo (60 s), frente a los anteriores 4.2–4.3 FPS en Series X. Las paredes de la celda, el marco de la ventana, la litera y los pósteres ya tienen texturas y los pipelines aprendidos persisten entre sesiones. Se mantiene como Auto-reportado (1 Mac, n=1; el binario medido es una compilación privada sobre el árbol público) y puntuado en 58.4% (12.0 FPS de media entre celda y pasillo) por una fuga de memoria de ~2 GB/min (>40 GB de pico en 15m), interiores oscuros sin rebote de luz (BVH desactivado), caras moteadas, bocas estáticas en cinemáticas y pantallas de TV/teléfono en blanco.",
+    "fr": "Mis à jour le 2026-12-03 via le commit README 3fe22dc et la soumission de l'auteur dans l'Issue #9 (MacBook Pro Mac17,6, Apple M5 Max 128 Go, macOS 27.3 ; corrigeant l'indication précédente de 64 Go). ARM64 AOT pur + Metal direct (sans Wine, sans Rosetta 2) exécutant Series S (1280x720 + mise à l'échelle spatiale MetalFX, sans Frame Generation, cache de shaders chaud) avec jouabilité à la manette et zéro crash : 13,4 FPS natifs médians (~75 ms, 10,1 p10) sur une session fenêtrée de 15 minutes dans la cellule du prologue, 13,3 FPS en caméra fixe (60 s) et 10,5 FPS médians (8,9 p10) dans le couloir du prologue (60 s), en hausse par rapport aux précédents runs Series X à 4,2–4,3 FPS. Les murs de la cellule, le cadre de fenêtre, la couchette et les posters sont désormais texturés et les pipelines appris persistent entre les sessions. Reste Auto-déclaré (1 Mac, n=1 ; le binaire mesuré est un build privé basé sur l'arbre public) et noté à 58,4 % (12,0 FPS en moyenne cellule/couloir) en raison d'une fuite mémoire de ~2 Go/min (pic >40 Go en 15m), d'intérieurs sombres (BVH désactivé), de visages mouchetés, de bouches statiques en cinématiques et d'écrans TV/téléphone vides.",
+    "de": "Am 2026-12-03 über README-Commit 3fe22dc und Autoren-Meldung Issue #9 aktualisiert (MacBook Pro Mac17,6, Apple M5 Max 128 GB, macOS 27.3; korrigiert den früheren 64-GB-Platzhalter). Reines ARM64 AOT + direktes Metal (ohne Wine, ohne Rosetta 2) mit Series S (1280x720 + räumliches MetalFX-Upscaling, ohne Frame Generation, warmer Shader-Cache) mit Controller-Spielbarkeit und null Abstürzen: 13,4 native FPS im Median (~75 ms, 10,1 p10) über eine 15-minütige Fenstersitzung in der Prolog-Zelle, 13,3 FPS bei fester Kamera (60 s) und 10,5 FPS Median (8,9 p10) im Prolog-Korridor (60 s), gegenüber früheren 4,2–4,3 FPS unter Series X. Zellenwände, Fensterrahmen, Pritsche und Poster sind nun texturiert und gelernte Pipelines bleiben sitzungsübergreifend erhalten. Bleibt Selbstgemeldet (1 Mac, n=1; gemessenes Binary ist ein privater Build auf dem öffentlichen Baum) und mit 58,4 % bewertet (12,0 FPS Durchschnitt über Zelle/Korridor) wegen eines ~2-GB/min-Speicherlecks (>40 GB Spitze in 15m), dunkler Innenräume (BVH aus), gesprenkelter Gesichter, statischer Zwischensequenz-Münder und leerer TV-/Telefon-Bildschirme.",
+    "pt": "Atualizado em 2026-12-03 via commit de README 3fe22dc e envio do autor na Issue #9 (MacBook Pro Mac17,6, Apple M5 Max 128 GB, macOS 27.3; corrigindo o valor anterior de 64 GB). ARM64 AOT puro + Metal direto (sem Wine, sem Rosetta 2) rodando Series S (1280x720 + upscaling espacial MetalFX, sem Frame Generation, cache de shaders quente) com jogabilidade por controle e zero travamentos: mediana de 13,4 FPS nativos (~75 ms, 10,1 p10) em uma sessão em janela de 15 minutos na cela do prólogo, 13,3 FPS com câmera fixa (60 s) e 10,5 FPS de mediana (8,9 p10) no corredor do prólogo (60 s), acima dos 4,2–4,3 FPS anteriores em Series X. Paredes da cela, moldura da janela, beliche e pôsteres agora estão texturizados e os pipelines aprendidos persistem entre sessões. Permanece Auto-reportado (1 Mac, n=1; o binário medido é um build privado sobre a árvore pública) e pontuado em 58,4% (média de 12,0 FPS entre cela e corredor) devido a um vazamento de memória de ~2 GB/min (pico >40 GB em 15m), interiores escuros (BVH desligado), rostos salpicados, bocas estáticas em cutscenes e telas de TV/telefone em branco."
+  },
+  "2af807ff683c": {
+    "en": "Pure ARM64 AOT + direct Metal (zero Wine, zero Rosetta 2) measuring 13.4 native FPS median (~75 ms, 10.1 p10) over a 15-min controller-playable Series S windowed cell session and 10.5 FPS median in the corridor on M5 Max 128 GB (MetalFX spatial, no Frame Gen, Issue #9 / 3fe22dc)",
+    "es": "ARM64 AOT puro + Metal directo (sin Wine, sin Rosetta 2) midiendo 13.4 FPS nativos de mediana (~75 ms, 10.1 p10) en una sesión en ventana de 15 min jugable con mando en la celda (Series S) y 10.5 FPS de mediana en el pasillo en M5 Max 128 GB (MetalFX espacial, sin Frame Gen, Issue #9 / 3fe22dc)",
+    "fr": "ARM64 AOT pur + Metal direct (sans Wine, sans Rosetta 2) mesurant 13,4 FPS natifs médians (~75 ms, 10,1 p10) sur une session fenêtrée de 15 min jouable à la manette dans la cellule (Series S) et 10,5 FPS médians dans le couloir sur M5 Max 128 Go (MetalFX spatial, sans Frame Gen, Issue #9 / 3fe22dc)",
+    "de": "Reines ARM64 AOT + direktes Metal (ohne Wine, ohne Rosetta 2) mit gemessenen 13,4 nativen FPS im Median (~75 ms, 10,1 p10) über eine 15-minütige Controller-spielbare Series-S-Zellensitzung im Fenster und 10,5 FPS Median im Korridor auf M5 Max 128 GB (MetalFX räumlich, ohne Frame Gen, Issue #9 / 3fe22dc)",
+    "pt": "ARM64 AOT puro + Metal direto (sem Wine, sem Rosetta 2) medindo mediana de 13,4 FPS nativos (~75 ms, 10,1 p10) em uma sessão em janela de 15 min jogável com controle na cela (Series S) e mediana de 10,5 FPS no corredor no M5 Max 128 GB (MetalFX espacial, sem Frame Gen, Issue #9 / 3fe22dc)"
+  },
+  "7436cb3e0ab9": {
+    "en": "Prison cell walls, window frame, bunk, and posters now render textured (previously black), learned shader pipelines persist between sessions, and zero crashes occurred in measured runs",
+    "es": "Las paredes de la celda, el marco de la ventana, la litera y los pósteres ya se renderizan con texturas (antes en negro), los pipelines de shaders aprendidos persisten entre sesiones y no hubo cierres en las pruebas medidas",
+    "fr": "Les murs de la cellule, le cadre de fenêtre, la couchette et les posters s'affichent désormais texturés (auparavant noirs), les pipelines de shaders appris persistent entre les sessions et aucun crash n'est survenu lors des runs mesurés",
+    "de": "Zellenwände, Fensterrahmen, Pritsche und Poster werden jetzt texturiert gerendert (zuvor schwarz), gelernte Shader-Pipelines bleiben zwischen Sitzungen erhalten und in gemessenen Läufen traten null Abstürze auf",
+    "pt": "Paredes da cela, moldura da janela, beliche e pôsteres agora renderizam texturizados (antes pretos), pipelines de shaders aprendidos persistem entre sessões e zero travamentos ocorreram nas execuções medidas"
+  },
+  "fecb8671c83c": {
+    "en": "Self-reported single-Mac n=1 result (M5 Max 128 GB) measured on a private speed build layered on top of the public repo tree (optimization work not yet published)",
+    "es": "Resultado auto-reportado de un solo Mac n=1 (M5 Max 128 GB) medido en una compilación privada de velocidad sobre el árbol público del repositorio (trabajo de optimización aún no publicado)",
+    "fr": "Résultat auto-déclaré sur un seul Mac n=1 (M5 Max 128 Go) mesuré sur un build privé optimisé par-dessus l'arbre public du dépôt (travail d'optimisation pas encore publié)",
+    "de": "Selbstgemeldetes Einzel-Mac-Ergebnis n=1 (M5 Max 128 GB), gemessen auf einem privaten Speed-Build über dem öffentlichen Repo-Baum (Optimierungsarbeit noch nicht veröffentlicht)",
+    "pt": "Resultado auto-reportado de Mac único n=1 (M5 Max 128 GB) medido em um build privado de velocidade sobre a árvore pública do repositório (trabalho de otimização ainda não publicado)"
+  },
+  "eaa30594a97c": {
+    "en": "Memory grows ~2 GB/min during play (>40 GB peak over 15 min, fix WIP), first-entry pipeline compiles cause multi-second pauses, and BVH ray tracing stays off for speed (dark interiors, dark/speckled faces, non-animated cutscene mouths, blank TV/phone screens)",
+    "es": "La memoria crece ~2 GB/min durante el juego (>40 GB de pico en 15 min, corrección en curso), la compilación de pipelines al entrar causa pausas de varios segundos y el ray tracing BVH sigue desactivado por velocidad (interiores oscuros, caras oscuras/moteadas, bocas sin animación en cinemáticas, pantallas de TV/teléfono en blanco)",
+    "fr": "La mémoire augmente de ~2 Go/min en jeu (pic >40 Go sur 15 min, correctif en cours), la compilation des pipelines à la première entrée cause des pauses de plusieurs secondes et le ray tracing BVH reste désactivé pour la vitesse (intérieurs sombres, visages sombres/mouchetés, bouches non animées en cinématiques, écrans TV/téléphone vides)",
+    "de": "Der Speicher wächst beim Spielen um ~2 GB/min (>40 GB Spitze in 15 Min., Fix in Arbeit), erste Pipeline-Kompilierungen verursachen mehrsekündige Pausen und BVH-Raytracing bleibt aus Geschwindigkeitsgründen aus (dunkle Innenräume, dunkle/gesprenkelte Gesichter, nicht animierte Zwischensequenz-Münder, leere TV-/Telefon-Bildschirme)",
+    "pt": "A memória cresce ~2 GB/min durante o jogo (pico >40 GB em 15 min, correção em andamento), compilações de pipeline na primeira entrada causam pausas de vários segundos e o ray tracing BVH segue desligado por velocidade (interiores escuros, rostos escuros/salpicados, bocas sem animação em cutscenes, telas de TV/telefone em branco)"
+  },
+  "cab1c1dbe45d": {
+    "en": "Prologue cell & corridor + controller",
+    "es": "Celda y pasillo del prólogo + mando",
+    "fr": "Cellule et couloir du prologue + manette",
+    "de": "Prolog-Zelle & Korridor + Controller",
+    "pt": "Cela e corredor do prólogo + controle"
+  },
+  "51836a6ca5bc": {
+    "en": "Cell textured + MetalFX (RT off · dark faces)",
+    "es": "Celda texturizada + MetalFX (RT off · caras oscuras)",
+    "fr": "Cellule texturée + MetalFX (RT off · visages sombres)",
+    "de": "Zelle texturiert + MetalFX (RT aus · dunkle Gesichter)",
+    "pt": "Cela texturizada + MetalFX (RT off · rostos escuros)"
+  },
+  "c304bfb72b35": {
+    "en": "13.4 FPS cell / 10.5 corridor (M5 Max 128G)",
+    "es": "13.4 FPS celda / 10.5 pasillo (M5 Max 128G)",
+    "fr": "13,4 FPS cellule / 10,5 couloir (M5 Max 128G)",
+    "de": "13,4 FPS Zelle / 10,5 Korridor (M5 Max 128G)",
+    "pt": "13,4 FPS cela / 10,5 corredor (M5 Max 128G)"
+  },
+  "76b6020c290f": {
+    "en": "15m crash-free · ~2 GB/m leak (>40 GB)",
+    "es": "15m sin cierres · fuga ~2 GB/m (>40 GB)",
+    "fr": "15m sans crash · fuite ~2 Go/m (>40 Go)",
+    "de": "15m absturzfrei · ~2 GB/m Leak (>40 GB)",
+    "pt": "15m sem travar · vazamento ~2 GB/m (>40 GB)"
+  },
+  "3037f8546867": {
+    "en": "Playable (23 FPS M6 32 GB & 20–30 FPS M4 Max 128 GB Verified · Hybrid Direct Metal)",
+    "es": "Jugable (23 FPS M6 32 GB y 20–30 FPS M4 Max 128 GB verificado · Híbrido Metal directo)",
+    "fr": "Jouable (23 FPS M6 32 Go & 20–30 FPS M4 Max 128 Go vérifiés · Hybride Metal direct)",
+    "de": "Spielbar (23 FPS M6 32 GB & 20–30 FPS M4 Max 128 GB verifiziert · Hybrid Direkt-Metal)",
+    "pt": "Jogável (23 FPS M6 32 GB e 20–30 FPS M4 Max 128 GB verificado · Híbrido Metal direto)"
+  },
+  "0d5ca3c09f75": {
+    "en": "Live clean-room GPL-3.0 successor (0xjohnnydev/macbox-gdk, ★ 198, main 500f84c, integrated in AmericasLauncher-MacOS v2.0.10) replacing HTTP 451 VIctory-macOS-halfwave50. Pairs CrossOver Wine + Rosetta 2 with a direct native Apple Metal backend (MACBOX_GPU=metal default, bypassing D3DMetal via libmetalirconverter.dylib), 70/70 synthetic Metal GPU tests, and 1,023 workspace tests. Major 3 Dec merge wave resolved three core blockers on main: PR #29 ad-hoc signs Wine loaders fixing the MetalFX temporal GPU watchdog timeout (#2 on M5 Max 36 GB); PR #16 clears compatibility flag 0x100 on Apple 9 GPUs fixing M4 Pro/Max flat/black rendering (#3/#13); and PRs #19/#26 default MACBOX_NMT_PAGES=1 with batched takes eliminating driving streaming stutters (#8, where maaalrey verified 20–30 FPS stable gameplay on M4 Max 128 GB), alongside opt-in MACBOX_METAL_SAMPLED_MIP_DROP (#20) and live M3 Ultra verification (#25). Rises to 68.9% (stability 0.25 -> 0.35 on multi-Mac fixes & verification; fps_avg held at verified 23.0 FPS M6 32 GB median).",
+    "es": "Sucesor clean-room GPL-3.0 activo (0xjohnnydev/macbox-gdk, ★ 198, main 500f84c, integrado en AmericasLauncher-MacOS v2.0.10) que reemplaza a VIctory-macOS-halfwave50 (HTTP 451). Combina CrossOver Wine + Rosetta 2 con un backend nativo directo de Apple Metal (MACBOX_GPU=metal por defecto, evitando D3DMetal vía libmetalirconverter.dylib), 70/70 pruebas sintéticas Metal GPU y 1.023 pruebas de workspace. La gran ola de fusiones del 3 dic resolvió tres bloqueos clave en main: el PR #29 firma ad-hoc los cargadores de Wine corrigiendo el timeout del watchdog GPU de MetalFX temporal (#2 en M5 Max 36 GB); el PR #16 limpia el flag de compatibilidad 0x100 en GPUs Apple 9 corrigiendo el renderizado plano/negro en M4 Pro/Max (#3/#13); y los PRs #19/#26 activan por defecto MACBOX_NMT_PAGES=1 con lotes eliminando los tirones de streaming al conducir (#8, donde maaalrey verificó 20–30 FPS estables en M4 Max 128 GB), junto con MACBOX_METAL_SAMPLED_MIP_DROP opcional (#20) y verificación en vivo en M3 Ultra (#25). Sube a 68.9% (estabilidad 0.25 -> 0.35 por las correcciones y verificación multi-Mac; fps_avg mantenido en la mediana verificada de 23.0 FPS en M6 32 GB).",
+    "fr": "Successeur clean-room GPL-3.0 actif (0xjohnnydev/macbox-gdk, ★ 198, main 500f84c, intégré dans AmericasLauncher-MacOS v2.0.10) remplaçant VIctory-macOS-halfwave50 (HTTP 451). Associe CrossOver Wine + Rosetta 2 à un backend natif direct Apple Metal (MACBOX_GPU=metal par défaut, contournant D3DMetal via libmetalirconverter.dylib), 70/70 tests GPU Metal synthétiques et 1 023 tests workspace. Une vague majeure de fusions le 3 déc. a résolu trois bloqueurs clés sur main : la PR #29 signe ad-hoc les chargeurs Wine corrigeant le timeout watchdog GPU MetalFX temporel (#2 sur M5 Max 36 Go) ; la PR #16 efface le flag de compatibilité 0x100 sur GPU Apple 9 corrigeant le rendu plat/noir sur M4 Pro/Max (#3/#13) ; et les PRs #19/#26 activent par défaut MACBOX_NMT_PAGES=1 avec prises groupées supprimant les saccades de streaming en conduite (#8, où maaalrey a vérifié 20–30 FPS stables sur M4 Max 128 Go), aux côtés de MACBOX_METAL_SAMPLED_MIP_DROP optionnel (#20) et d'une vérification en direct sur M3 Ultra (#25). Monte à 68,9 % (stabilité 0,25 -> 0,35 grâce aux correctifs et à la vérification multi-Mac ; fps_avg maintenu à la médiane vérifiée de 23,0 FPS sur M6 32 Go).",
+    "de": "Aktiver Clean-Room-GPL-3.0-Nachfolger (0xjohnnydev/macbox-gdk, ★ 198, main 500f84c, integriert in AmericasLauncher-MacOS v2.0.10) als Ersatz für VIctory-macOS-halfwave50 (HTTP 451). Kombiniert CrossOver Wine + Rosetta 2 mit einem direkten nativen Apple-Metal-Backend (MACBOX_GPU=metal Standard, umgeht D3DMetal via libmetalirconverter.dylib), 70/70 synthetischen Metal-GPU-Tests und 1.023 Workspace-Tests. Eine große Merge-Welle am 3. Dez. löste drei Kernblocker auf main: PR #29 signiert Wine-Loader ad-hoc und behebt das temporale MetalFX-GPU-Watchdog-Timeout (#2 auf M5 Max 36 GB); PR #16 löscht Kompatibilitätsflag 0x100 auf Apple-9-GPUs und behebt flaches/schwarzes Rendering auf M4 Pro/Max (#3/#13); und PRs #19/#26 setzen MACBOX_NMT_PAGES=1 mit gebündelten Takes als Standard und beseitigen Streaming-Ruckler beim Fahren (#8, wo maaalrey 20–30 FPS stabil auf M4 Max 128 GB verifizierte), neben opt-in MACBOX_METAL_SAMPLED_MIP_DROP (#20) und Live-Verifizierung auf M3 Ultra (#25). Steigt auf 68,9 % (Stabilität 0,25 -> 0,35 durch Multi-Mac-Fixes & Verifizierung; fps_avg bleibt beim verifizierten 23,0-FPS-Median auf M6 32 GB).",
+    "pt": "Sucessor clean-room GPL-3.0 ativo (0xjohnnydev/macbox-gdk, ★ 198, main 500f84c, integrado no AmericasLauncher-MacOS v2.0.10) substituindo o VIctory-macOS-halfwave50 (HTTP 451). Combina CrossOver Wine + Rosetta 2 com um backend nativo direto Apple Metal (MACBOX_GPU=metal por padrão, contornando D3DMetal via libmetalirconverter.dylib), 70/70 testes sintéticos Metal GPU e 1.023 testes de workspace. Uma grande onda de merges em 3 dez resolveu três bloqueios centrais na main: o PR #29 assina ad-hoc os loaders Wine corrigindo o timeout de watchdog GPU do MetalFX temporal (#2 no M5 Max 36 GB); o PR #16 limpa a flag de compatibilidade 0x100 em GPUs Apple 9 corrigindo renderização plana/preta no M4 Pro/Max (#3/#13); e os PRs #19/#26 definem MACBOX_NMT_PAGES=1 por padrão com lotes eliminando engasgos de streaming ao dirigir (#8, onde maaalrey verificou 20–30 FPS estáveis no M4 Max 128 GB), além de MACBOX_METAL_SAMPLED_MIP_DROP opcional (#20) e verificação ao vivo no M3 Ultra (#25). Sobe para 68,9% (estabilidade 0,25 -> 0,35 com correções e verificação multi-Mac; fps_avg mantido na mediana verificada de 23,0 FPS no M6 32 GB)."
+  },
+  "f0c84f7d86bc": {
+    "en": "Clean-room GPL-3.0 successor (0xjohnnydev/macbox-gdk, ★ 198, main 500f84c) passing 70/70 synthetic Metal GPU tests, 1,023 workspace tests, strict Clippy (#28), and AmericasLauncher-MacOS v2.0.10 runner support",
+    "es": "Sucesor clean-room GPL-3.0 (0xjohnnydev/macbox-gdk, ★ 198, main 500f84c) que supera 70/70 pruebas sintéticas Metal GPU, 1.023 pruebas de workspace, Clippy estricto (#28) y soporte de runner en AmericasLauncher-MacOS v2.0.10",
+    "fr": "Successeur clean-room GPL-3.0 (0xjohnnydev/macbox-gdk, ★ 198, main 500f84c) passant 70/70 tests GPU Metal synthétiques, 1 023 tests workspace, Clippy strict (#28) et la prise en charge du runner AmericasLauncher-MacOS v2.0.10",
+    "de": "Clean-Room-GPL-3.0-Nachfolger (0xjohnnydev/macbox-gdk, ★ 198, main 500f84c) mit 70/70 bestandenen synthetischen Metal-GPU-Tests, 1.023 Workspace-Tests, strengem Clippy (#28) und AmericasLauncher-MacOS-v2.0.10-Runner-Support",
+    "pt": "Sucessor clean-room GPL-3.0 (0xjohnnydev/macbox-gdk, ★ 198, main 500f84c) passando em 70/70 testes sintéticos Metal GPU, 1.023 testes de workspace, Clippy estrito (#28) e suporte de runner no AmericasLauncher-MacOS v2.0.10"
+  },
+  "bb4dd54fcfa1": {
+    "en": "Hybrid · Wine + Direct Metal (No D3DMetal): merged #29 (ad-hoc signed Wine loaders fixing MetalFX temporal GPU timeouts), #16 (Apple 9 M4 Pro/Max black-screen fix), #19/#26 (MACBOX_NMT_PAGES=1 driving stutter fix), and #20 (opt-in sampled texture mip-drop)",
+    "es": "Híbrido · Wine + Metal directo (sin D3DMetal): fusionados #29 (cargadores Wine firmados ad-hoc que corrigen timeouts GPU de MetalFX temporal), #16 (corrección de pantalla negra en Apple 9 M4 Pro/Max), #19/#26 (MACBOX_NMT_PAGES=1 para tirones al conducir) y #20 (mip-drop opcional de texturas muestreadas)",
+    "fr": "Hybride · Wine + Metal direct (sans D3DMetal) : fusionnés #29 (chargeurs Wine signés ad-hoc corrigeant les timeouts GPU MetalFX temporels), #16 (correctif écran noir Apple 9 M4 Pro/Max), #19/#26 (MACBOX_NMT_PAGES=1 contre les saccades en conduite) et #20 (mip-drop optionnel des textures échantillonnées)",
+    "de": "Hybrid · Wine + Direkt-Metal (ohne D3DMetal): gemergt #29 (ad-hoc signierte Wine-Loader gegen temporale MetalFX-GPU-Timeouts), #16 (Apple-9-M4-Pro/Max-Schwarzbild-Fix), #19/#26 (MACBOX_NMT_PAGES=1 gegen Fahrruckler) und #20 (Opt-in-Mip-Drop für gesampelte Texturen)",
+    "pt": "Híbrido · Wine + Metal direto (sem D3DMetal): integrados #29 (loaders Wine assinados ad-hoc corrigindo timeouts GPU do MetalFX temporal), #16 (correção de tela preta no Apple 9 M4 Pro/Max), #19/#26 (MACBOX_NMT_PAGES=1 contra engasgos ao dirigir) e #20 (mip-drop opcional de texturas amostradas)"
+  },
+  "eab3aefc32fc": {
+    "en": "Multi-Mac Verified: 23 FPS median on Apple M6 32 GB (Pumpinator), 20–30 FPS stable driving on M4 Max 128 GB (#8, maaalrey), ~30 FPS on M5 Pro 64 GB, ~10 FPS on M1 Max 32 GB (u/SilentMode46), and live wrap recovery on M3 Ultra (#25)",
+    "es": "Verificado en múltiples Mac: 23 FPS de mediana en Apple M6 32 GB (Pumpinator), 20–30 FPS estables conduciendo en M4 Max 128 GB (#8, maaalrey), ~30 FPS en M5 Pro 64 GB, ~10 FPS en M1 Max 32 GB (u/SilentMode46) y recuperación de wrap en vivo en M3 Ultra (#25)",
+    "fr": "Vérifié sur plusieurs Mac : 23 FPS médians sur Apple M6 32 Go (Pumpinator), 20–30 FPS stables en conduite sur M4 Max 128 Go (#8, maaalrey), ~30 FPS sur M5 Pro 64 Go, ~10 FPS sur M1 Max 32 Go (u/SilentMode46) et récupération de wrap en direct sur M3 Ultra (#25)",
+    "de": "Multi-Mac-verifiziert: 23 FPS Median auf Apple M6 32 GB (Pumpinator), 20–30 FPS stabiles Fahren auf M4 Max 128 GB (#8, maaalrey), ~30 FPS auf M5 Pro 64 GB, ~10 FPS auf M1 Max 32 GB (u/SilentMode46) und Live-Wrap-Recovery auf M3 Ultra (#25)",
+    "pt": "Verificado em vários Macs: mediana de 23 FPS no Apple M6 32 GB (Pumpinator), 20–30 FPS estáveis dirigindo no M4 Max 128 GB (#8, maaalrey), ~30 FPS no M5 Pro 64 GB, ~10 FPS no M1 Max 32 GB (u/SilentMode46) e recuperação de wrap ao vivo no M3 Ultra (#25)"
+  },
+  "38714084383f": {
+    "en": "Direct-Metal backend also powers downstream forks ApplePickerVI (10–15 FPS on M5 Pro 24 GB) and ForjaVI (8.5 FPS on M2 Pro 32 GB)",
+    "es": "El backend Direct-Metal también impulsa los forks derivados ApplePickerVI (10–15 FPS en M5 Pro 24 GB) y ForjaVI (8.5 FPS en M2 Pro 32 GB)",
+    "fr": "Le backend Direct-Metal alimente également les forks dérivés ApplePickerVI (10–15 FPS sur M5 Pro 24 Go) et ForjaVI (8,5 FPS sur M2 Pro 32 Go)",
+    "de": "Das Direct-Metal-Backend treibt auch die Downstream-Forks ApplePickerVI (10–15 FPS auf M5 Pro 24 GB) und ForjaVI (8,5 FPS auf M2 Pro 32 GB) an",
+    "pt": "O backend Direct-Metal também alimenta os forks derivados ApplePickerVI (10–15 FPS no M5 Pro 24 GB) e ForjaVI (8,5 FPS no M2 Pro 32 GB)"
+  },
+  "1c88abc0a4f8": {
+    "en": "Predecessor repo 0xjohnnydev/VIctory-macOS-halfwave50 remains HTTP 451 (DMCA, no mirror); automated multi-Mac raw frametime logs on fresh post-#29 macbox-gdk main builds are still being collected",
+    "es": "El repo predecesor 0xjohnnydev/VIctory-macOS-halfwave50 sigue en HTTP 451 (DMCA, sin espejo); aún se recopilan logs automáticos de frametime en bruto multi-Mac en compilaciones recientes de macbox-gdk main posteriores a #29",
+    "fr": "Le dépôt prédécesseur 0xjohnnydev/VIctory-macOS-halfwave50 reste en HTTP 451 (DMCA, sans miroir) ; les journaux bruts de frametime multi-Mac automatisés sur les builds récents de macbox-gdk main post-#29 sont encore en cours de collecte",
+    "de": "Das Vorgänger-Repo 0xjohnnydev/VIctory-macOS-halfwave50 bleibt HTTP 451 (DMCA, kein Mirror); automatisierte Multi-Mac-Roh-Frametime-Logs auf frischen macbox-gdk-main-Builds nach #29 werden noch gesammelt",
+    "pt": "O repositório antecessor 0xjohnnydev/VIctory-macOS-halfwave50 segue em HTTP 451 (DMCA, sem espelho); logs automatizados de frametime bruto multi-Mac em builds recentes da main do macbox-gdk pós-#29 ainda estão sendo coletados"
+  },
+  "d073dc76d132": {
+    "en": "24 GB Macs still need MACBOX_METAL_SAMPLED_MIP_DROP=1|2 or staging limits (#12/#20) to avoid memory pressure, and cutscene visual artifacts remain WIP",
+    "es": "Los Mac de 24 GB aún necesitan MACBOX_METAL_SAMPLED_MIP_DROP=1|2 o límites de staging (#12/#20) para evitar presión de memoria, y los artefactos visuales en cinemáticas siguen en progreso",
+    "fr": "Les Mac 24 Go ont encore besoin de MACBOX_METAL_SAMPLED_MIP_DROP=1|2 ou de limites de staging (#12/#20) pour éviter la pression mémoire, et les artefacts visuels en cinématiques restent en cours",
+    "de": "24-GB-Macs benötigen weiterhin MACBOX_METAL_SAMPLED_MIP_DROP=1|2 oder Staging-Limits (#12/#20), um Speicherdruck zu vermeiden, und visuelle Artefakte in Zwischensequenzen bleiben WIP",
+    "pt": "Macs de 24 GB ainda precisam de MACBOX_METAL_SAMPLED_MIP_DROP=1|2 ou limites de staging (#12/#20) para evitar pressão de memória, e artefatos visuais em cutscenes seguem em andamento"
+  },
+  "2141cc274821": {
+    "en": "Walk + driving/boat WIP (opening)",
+    "es": "Caminar + conducción/barco WIP (inicio)",
+    "fr": "Marche + conduite/bateau WIP (intro)",
+    "de": "Gehen + Fahren/Boot WIP (Auftakt)",
+    "pt": "Caminhar + direção/barco WIP (abertura)"
+  },
+  "ee2a27a51e96": {
+    "en": "Direct Metal + signed MetalFX temporal",
+    "es": "Metal directo + MetalFX temporal firmado",
+    "fr": "Metal direct + MetalFX temporel signé",
+    "de": "Direktes Metal + signiertes temporales MetalFX",
+    "pt": "Metal direto + MetalFX temporal assinado"
+  },
+  "fd245b026249": {
+    "en": "23 FPS M6 · 20–30 M4 Max · ~30 M5 Pro",
+    "es": "23 FPS M6 · 20–30 M4 Max · ~30 M5 Pro",
+    "fr": "23 FPS M6 · 20–30 M4 Max · ~30 M5 Pro",
+    "de": "23 FPS M6 · 20–30 M4 Max · ~30 M5 Pro",
+    "pt": "23 FPS M6 · 20–30 M4 Max · ~30 M5 Pro"
+  },
+  "22150d65c218": {
+    "en": "Multi-Mac Verified · #29/#16/#19 fixed",
+    "es": "Verificado multi-Mac · #29/#16/#19 corregidos",
+    "fr": "Vérifié multi-Mac · #29/#16/#19 corrigés",
+    "de": "Multi-Mac-verifiziert · #29/#16/#19 behoben",
+    "pt": "Verificado multi-Mac · #29/#16/#19 corrigidos"
+  },
+  "de5806456115": {
+    "en": "Playable (23–30 FPS Verified)",
+    "es": "Jugable (23–30 FPS verificado)",
+    "fr": "Jouable (23–30 FPS vérifié)",
+    "de": "Spielbar (23–30 FPS verifiziert)",
+    "pt": "Jogável (23–30 FPS verificado)"
+  },
+  "8c85d15e4175": {
+    "en": "24–30 FPS M5 Pro headline is a single-reporter README summary without raw frametime logs or second-Mac verification yet (capped conservatively at 18.0 FPS avg)",
+    "es": "El titular de 24–30 FPS en M5 Pro es un resumen de README de un solo informante sin logs de frametime en bruto ni verificación en un segundo Mac todavía (limitado de forma conservadora a 18.0 FPS de media)",
+    "fr": "Le chiffre de 24–30 FPS sur M5 Pro est un résumé README d'un seul testeur sans journaux bruts de frametime ni vérification sur un second Mac pour l'instant (plafonné prudemment à 18,0 FPS en moyenne)",
+    "de": "Die Schlagzeile von 24–30 FPS auf M5 Pro ist eine README-Zusammenfassung eines einzelnen Testers ohne rohe Frametime-Logs oder Zweit-Mac-Verifizierung bisher (konservativ auf 18,0 FPS Durchschnitt gedeckelt)",
+    "pt": "A manchete de 24–30 FPS no M5 Pro é um resumo de README de um único testador sem logs brutos de frametime nem verificação em um segundo Mac ainda (limitado de forma conservadora a 18,0 FPS de média)"
+  },
+  "eef9a18bf8e8": {
+    "en": "Independent M4 Max 128 GB test (#66, maaalrey) hit flashing flat colours on main due to Apple 9 converter flags (fix open in PR #67) and dark/blue interiors with window halos; CI clippy (#65/#38) stays open",
+    "es": "Una prueba independiente en M4 Max 128 GB (#66, maaalrey) mostró colores planos parpadeantes en main debido a flags del convertidor Apple 9 (corrección abierta en PR #67) e interiores oscuros/azulados con halos en ventanas; CI clippy (#65/#38) sigue abierto",
+    "fr": "Un test indépendant sur M4 Max 128 Go (#66, maaalrey) a rencontré des couleurs plates clignotantes sur main à cause des flags du convertisseur Apple 9 (correctif ouvert dans PR #67) et des intérieurs sombres/bleus avec halos de fenêtre ; CI clippy (#65/#38) reste ouvert",
+    "de": "Ein unabhängiger Test auf M4 Max 128 GB (#66, maaalrey) zeigte flackernde flache Farben auf main wegen Apple-9-Konverter-Flags (Fix offen in PR #67) sowie dunkle/blaue Innenräume mit Fenster-Halos; CI Clippy (#65/#38) bleibt offen",
+    "pt": "Um teste independente no M4 Max 128 GB (#66, maaalrey) encontrou cores planas piscando na main devido a flags do conversor Apple 9 (correção aberta no PR #67) e interiores escuros/azulados com halos nas janelas; CI clippy (#65/#38) segue aberto"
+  },
+  "2625e34f86aa": {
+    "en": "Menus / Gameplay Intro UI (#812/#821 compute merged · M5 16 GB)",
+    "es": "Menús / UI de intro jugable (#812/#821 compute fusionado · M5 16 GB)",
+    "fr": "Menus / UI d'intro de gameplay (#812/#821 compute fusionné · M5 16 Go)",
+    "de": "Menüs / Gameplay-Intro-UI (#812/#821 Compute gemergt · M5 16 GB)",
+    "pt": "Menus / UI de intro de gameplay (#812/#821 compute integrado · M5 16 GB)"
+  },
+  "49066bc1f74c": {
+    "en": "Independent non-VIctory Xbox Series compatibility layer for Apple Silicon (main 3acfe57; native ARM64 Rust launcher + C++20 PE32+ shims under CrossOver 26.3 and D3DMetal). Promoted from 25.0% to 30.0% after merging end-to-end console compute shader translation (#812, closing #746), gameplay shader opcodes (#821/#830), descriptor-table samplers (#829), placed-view shadow reuse (#819), XG console formats (#826), and stuck exiting Wine timeout guard (#827) on top of #808/#809/#813. Unattended runs on 16 GB Apple Silicon (Lockhart) now complete world loading (2–5.5 min) and render gameplay intro UI/text before hitting a GPU stall (#824); held below 40% until the 2,930 MS+PS mesh-shader pipelines (#814) translate to draw the 3D scene.",
+    "es": "Capa de compatibilidad Xbox Series independiente de VIctory para Apple Silicon (main 3acfe57; lanzador Rust ARM64 nativo + shims C++20 PE32+ bajo CrossOver 26.3 y D3DMetal). Subida del 25.0% al 30.0% tras fusionar la traducción completa de compute shaders de consola (#812, cerrando #746), opcodes de shaders de gameplay (#821/#830), samplers en tabla de descriptores (#829), reutilización de sombras placed-view (#819), formatos XG de consola (#826) y guarda de timeout al salir de Wine colgado (#827) sobre #808/#809/#813. Las ejecuciones desatendidas en Apple Silicon de 16 GB (Lockhart) ya completan la carga del mundo (2–5.5 min) y renderizan la UI/texto de intro del gameplay antes de encontrar un bloqueo de GPU (#824); se mantiene por debajo del 40% hasta que los 2.930 pipelines mesh-shader MS+PS (#814) traduzcan para dibujar la escena 3D.",
+    "fr": "Couche de compatibilité Xbox Series indépendante de VIctory pour Apple Silicon (main 3acfe57 ; lanceur Rust ARM64 natif + shims C++20 PE32+ sous CrossOver 26.3 et D3DMetal). Promue de 25,0 % à 30,0 % après la fusion de la traduction de bout en bout des compute shaders console (#812, fermant #746), des opcodes de shaders de gameplay (#821/#830), des samplers de table de descripteurs (#829), de la réutilisation d'ombres placed-view (#819), des formats XG console (#826) et de la protection timeout à la sortie de Wine bloqué (#827) en plus de #808/#809/#813. Les lancements autonomes sur Apple Silicon 16 Go (Lockhart) terminent désormais le chargement du monde (2–5,5 min) et affichent l'UI/texte d'intro du gameplay avant un gel GPU (#824) ; maintenu sous 40 % tant que les 2 930 pipelines mesh-shader MS+PS (#814) ne sont pas traduits pour dessiner la scène 3D.",
+    "de": "Unabhängige, nicht auf VIctory basierende Xbox-Series-Kompatibilitätsschicht für Apple Silicon (main 3acfe57; nativer ARM64-Rust-Launcher + C++20-PE32+-Shims unter CrossOver 26.3 und D3DMetal). Von 25,0 % auf 30,0 % hochgestuft nach dem Merge der End-to-End-Konsolen-Compute-Shader-Übersetzung (#812, schließt #746), Gameplay-Shader-Opcodes (#821/#830), Descriptor-Table-Samplern (#829), Placed-View-Shadow-Reuse (#819), XG-Konsolenformaten (#826) und Wine-Exit-Timeout-Schutz (#827) auf Basis von #808/#809/#813. Unbeaufsichtigte Läufe auf 16-GB-Apple-Silicon (Lockhart) schließen nun das Weltladen (2–5,5 Min.) ab und rendern Gameplay-Intro-UI/Text vor einem GPU-Stall (#824); unter 40 % gehalten, bis die 2.930 MS+PS-Mesh-Shader-Pipelines (#814) übersetzt sind, um die 3D-Szene zu zeichnen.",
+    "pt": "Camada de compatibilidade Xbox Series independente do VIctory para Apple Silicon (main 3acfe57; launcher Rust ARM64 nativo + shims C++20 PE32+ sob CrossOver 26.3 e D3DMetal). Promovida de 25,0% para 30,0% após integrar a tradução ponta a ponta de compute shaders de console (#812, fechando #746), opcodes de shaders de gameplay (#821/#830), samplers em tabela de descritores (#829), reuso de sombras placed-view (#819), formatos XG de console (#826) e guarda de timeout ao sair de Wine travado (#827) sobre #808/#809/#813. Execuções autônomas em Apple Silicon de 16 GB (Lockhart) agora concluem o carregamento do mundo (2–5,5 min) e renderizam a UI/texto de introdução do gameplay antes de atingir uma trava de GPU (#824); mantida abaixo de 40% até que os 2.930 pipelines mesh-shader MS+PS (#814) traduzam para desenhar a cena 3D."
+  },
+  "cd95dcc8b3bf": {
+    "en": "Independent non-VIctory codebase: native ARM64 Rust launcher, C++20 Xbox OS shims, self-contained DXC (#761), and gfx10-translate supporting console compute shaders (#812, closing #746)",
+    "es": "Base de código independiente de VIctory: lanzador Rust ARM64 nativo, shims C++20 de Xbox OS, DXC autónomo (#761) y gfx10-translate con soporte de compute shaders de consola (#812, cerrando #746)",
+    "fr": "Base de code indépendante de VIctory : lanceur Rust ARM64 natif, shims C++20 Xbox OS, DXC autonome (#761) et gfx10-translate prenant en charge les compute shaders console (#812, fermant #746)",
+    "de": "Unabhängige Nicht-VIctory-Codebasis: nativer ARM64-Rust-Launcher, C++20-Xbox-OS-Shims, eigenständiger DXC (#761) und gfx10-translate mit Unterstützung für Konsolen-Compute-Shader (#812, schließt #746)",
+    "pt": "Base de código independente do VIctory: launcher Rust ARM64 nativo, shims C++20 de Xbox OS, DXC autônomo (#761) e gfx10-translate com suporte a compute shaders de console (#812, fechando #746)"
+  },
+  "ba90decd9b0d": {
+    "en": "Merged gameplay shader opcodes (#821/#830), descriptor-table samplers (#829), placed-view shadow reuse (#819), XG console formats (#826), stuck Wine exit guard (#827), AllocateFromCommandAllocatorX (#808), DispatchX (#809), and Xbox pipeline subobject types (#813)",
+    "es": "Fusionados opcodes de shaders de gameplay (#821/#830), samplers de tabla de descriptores (#829), reutilización de sombras placed-view (#819), formatos XG de consola (#826), guarda de salida de Wine colgado (#827), AllocateFromCommandAllocatorX (#808), DispatchX (#809) y tipos de subobjetos de pipeline Xbox (#813)",
+    "fr": "Fusionnés : opcodes de shaders de gameplay (#821/#830), samplers de table de descripteurs (#829), réutilisation d'ombres placed-view (#819), formats XG console (#826), garde de sortie Wine bloqué (#827), AllocateFromCommandAllocatorX (#808), DispatchX (#809) et types de sous-objets de pipeline Xbox (#813)",
+    "de": "Gemergt: Gameplay-Shader-Opcodes (#821/#830), Descriptor-Table-Sampler (#829), Placed-View-Shadow-Reuse (#819), XG-Konsolenformate (#826), Wine-Exit-Guard (#827), AllocateFromCommandAllocatorX (#808), DispatchX (#809) und Xbox-Pipeline-Subobjekttypen (#813)",
+    "pt": "Integrados opcodes de shaders de gameplay (#821/#830), samplers em tabela de descritores (#829), reuso de sombras placed-view (#819), formatos XG de console (#826), guarda de saída do Wine travado (#827), AllocateFromCommandAllocatorX (#808), DispatchX (#809) e tipos de subobjetos de pipeline Xbox (#813)"
+  },
+  "c1d1e07007fc": {
+    "en": "Completes world loading unattended on 16 GB Apple Silicon (Lockhart) and reaches gameplay intro UI/text (#824)",
+    "es": "Completa la carga del mundo de forma desatendida en Apple Silicon de 16 GB (Lockhart) y alcanza la UI/texto de intro del gameplay (#824)",
+    "fr": "Termine le chargement du monde sans intervention sur Apple Silicon 16 Go (Lockhart) et atteint l'UI/texte d'intro du gameplay (#824)",
+    "de": "Schließt das Weltladen unbeaufsichtigt auf 16-GB-Apple-Silicon (Lockhart) ab und erreicht Gameplay-Intro-UI/Text (#824)",
+    "pt": "Conclui o carregamento do mundo sem intervenção em Apple Silicon de 16 GB (Lockhart) e alcança a UI/texto de introdução do gameplay (#824)"
+  },
+  "6e682a1a8018": {
+    "en": "Held at 30.0% until 2,930 MS+PS mesh-shader pipelines (#814) and 319 typed buffer-load compute shaders (#822) translate so the 3D world draws behind the intro UI",
+    "es": "Mantenido en 30.0% hasta que los 2.930 pipelines mesh-shader MS+PS (#814) y 319 compute shaders de carga de búfer tipado (#822) traduzcan para dibujar el mundo 3D tras la UI de intro",
+    "fr": "Maintenu à 30,0 % jusqu'à la traduction des 2 930 pipelines mesh-shader MS+PS (#814) et 319 compute shaders de chargement de tampon typé (#822) pour dessiner le monde 3D derrière l'UI d'intro",
+    "de": "Bei 30,0 % gehalten, bis 2.930 MS+PS-Mesh-Shader-Pipelines (#814) und 319 Compute-Shader für typisierte Buffer-Loads (#822) übersetzt sind, damit die 3D-Welt hinter der Intro-UI gezeichnet wird",
+    "pt": "Mantido em 30,0% até que os 2.930 pipelines mesh-shader MS+PS (#814) e 319 compute shaders de carga de buffer tipado (#822) traduzam para desenhar o mundo 3D atrás da UI de intro"
+  },
+  "788f0e5b4119": {
+    "en": "Gameplay-intro GPU stall (#824) remains under investigation on 16 GB Apple Silicon",
+    "es": "El bloqueo de GPU en la intro del gameplay (#824) sigue bajo investigación en Apple Silicon de 16 GB",
+    "fr": "Le gel GPU à l'intro du gameplay (#824) reste à l'étude sur Apple Silicon 16 Go",
+    "de": "Der GPU-Stall beim Gameplay-Intro (#824) wird auf 16-GB-Apple-Silicon weiterhin untersucht",
+    "pt": "A trava de GPU na introdução do gameplay (#824) segue sob investigação no Apple Silicon de 16 GB"
+  },
+  "768c9d5778b8": {
+    "en": "World load -> gameplay intro UI (#824)",
+    "es": "Carga del mundo -> UI intro gameplay (#824)",
+    "fr": "Chargement monde -> UI intro gameplay (#824)",
+    "de": "Weltladen -> Gameplay-Intro-UI (#824)",
+    "pt": "Carga do mundo -> UI intro gameplay (#824)"
+  },
+  "4af2a767517d": {
+    "en": "Compute (#812) + samplers (#829) · MS pending",
+    "es": "Compute (#812) + samplers (#829) · MS pendiente",
+    "fr": "Compute (#812) + samplers (#829) · MS en attente",
+    "de": "Compute (#812) + Sampler (#829) · MS ausstehend",
+    "pt": "Compute (#812) + samplers (#829) · MS pendente"
+  },
+  "6eb62443f845": {
+    "en": "2–5.5m load on 16 GB (Lockhart)",
+    "es": "Carga 2–5.5m en 16 GB (Lockhart)",
+    "fr": "Chargement 2–5,5m sur 16 Go (Lockhart)",
+    "de": "2–5,5m Ladezeit auf 16 GB (Lockhart)",
+    "pt": "Carga 2–5,5m em 16 GB (Lockhart)"
+  },
+  "44484e6e12ee": {
+    "en": "Wine exit guard (#827) · #824 GPU stall",
+    "es": "Guarda salida Wine (#827) · bloqueo GPU #824",
+    "fr": "Garde sortie Wine (#827) · gel GPU #824",
+    "de": "Wine-Exit-Guard (#827) · #824 GPU-Stall",
+    "pt": "Guarda saída Wine (#827) · trava GPU #824"
+  },
+  "a796da61f7a2": {
+    "en": "GitHub HTTP 451 (DMCA) · CodeFloe down (3 Dec) · Mirror live (git.gtahub.st)",
+    "es": "GitHub HTTP 451 (DMCA) · CodeFloe caído (3 dic) · Espejo activo (git.gtahub.st)",
+    "fr": "GitHub HTTP 451 (DMCA) · CodeFloe hors ligne (3 déc.) · Miroir actif (git.gtahub.st)",
+    "de": "GitHub HTTP 451 (DMCA) · CodeFloe offline (3. Dez.) · Mirror aktiv (git.gtahub.st)",
+    "pt": "GitHub HTTP 451 (DMCA) · CodeFloe fora do ar (3 dez) · Espelho ativo (git.gtahub.st)"
+  },
+  "9c0abca37271": {
+    "en": "Midday 3 Dec update (32 Mac projects, 63 audited benchmarks): (1) MacBox GDK (0xjohnnydev/macbox-gdk, ★ 198, main 500f84c) climbs to 68.9% (Verified) after merging #29 (ad-hoc signed Wine loaders fixing MetalFX temporal GPU timeouts), #16 (clearing flag 0x100 on Apple 9 M4 Pro/Max), #19/#26 (MACBOX_NMT_PAGES=1 eliminating driving stutters, with maaalrey verifying 20–30 FPS stable on M4 Max 128 GB #8), #20 (opt-in mip-drop), and 70/70 synthetic Metal tests; (2) shitisix/native-victory-macos jumps from 54.6% to 58.4% (#2 Native Metal, Self-reported) via Issue #9 / 3fe22dc: author confirms M5 Max 128 GB (Mac17,6) and logs 13.4 native FPS median cell (15m, 10.1 p10) and 10.5 FPS corridor (Series S 720p + MetalFX spatial, no FG, 0 crashes, ~2 GB/min leak WIP, private speed build on public tree); (3) BareMetalVI/BareMetalVI holds #1 Native Metal at 58.8% (★ 92) while LakshanSivakumar posted a Code Freeze notice (c040a32, PRs closed, Issues open for logs; new Verified M5 Max 64 GB #991 report at 8–10 FPS over 9m windowed Series X); (4) MacosPorters/betterxen rises from 25.0% to 30.0% after merging console compute shader translation (#812, closing #746), gameplay opcodes (#821/#830), samplers (#829), and Wine stall guard (#827), reaching unattended gameplay intro UI on 16 GB.",
+    "es": "Actualización de mediodía del 3 dic (32 proyectos Mac, 63 benchmarks auditados): (1) MacBox GDK (0xjohnnydev/macbox-gdk, ★ 198, main 500f84c) sube a 68.9% (Verificado) tras fusionar #29 (cargadores Wine firmados ad-hoc que corrigen timeouts GPU de MetalFX temporal), #16 (limpieza del flag 0x100 en Apple 9 M4 Pro/Max), #19/#26 (MACBOX_NMT_PAGES=1 eliminando tirones al conducir, con maaalrey verificando 20–30 FPS estables en M4 Max 128 GB #8), #20 (mip-drop opcional) y 70/70 pruebas sintéticas Metal; (2) shitisix/native-victory-macos salta del 54.6% al 58.4% (#2 Metal Nativo, Auto-reportado) vía Issue #9 / 3fe22dc: el autor confirma M5 Max 128 GB (Mac17,6) y registra 13.4 FPS nativos de mediana en celda (15m, 10.1 p10) y 10.5 FPS en pasillo (Series S 720p + MetalFX espacial, sin FG, 0 cierres, fuga ~2 GB/min WIP, build privado de velocidad sobre árbol público); (3) BareMetalVI/BareMetalVI mantiene el #1 en Metal Nativo con 58.8% (★ 92) mientras LakshanSivakumar publicó un aviso de Code Freeze (c040a32, PRs cerrados, Issues abiertos para logs; nuevo reporte Verificado M5 Max 64 GB #991 a 8–10 FPS en 9m en ventana Series X); (4) MacosPorters/betterxen sube del 25.0% al 30.0% tras fusionar traducción de compute shaders de consola (#812, cerrando #746), opcodes de gameplay (#821/#830), samplers (#829) y guarda de bloqueo Wine (#827), alcanzando la UI de intro del gameplay de forma desatendida en 16 GB.",
+    "fr": "Mise à jour de mi-journée du 3 déc. (32 projets Mac, 63 benchmarks audités) : (1) MacBox GDK (0xjohnnydev/macbox-gdk, ★ 198, main 500f84c) grimpe à 68,9 % (Vérifié) après la fusion de #29 (chargeurs Wine signés ad-hoc corrigeant les timeouts GPU MetalFX temporels), #16 (effacement du flag 0x100 sur Apple 9 M4 Pro/Max), #19/#26 (MACBOX_NMT_PAGES=1 supprimant les saccades en conduite, avec maaalrey vérifiant 20–30 FPS stables sur M4 Max 128 Go #8), #20 (mip-drop optionnel) et 70/70 tests Metal synthétiques ; (2) shitisix/native-victory-macos passe de 54,6 % à 58,4 % (#2 Metal Natif, Auto-déclaré) via Issue #9 / 3fe22dc : l'auteur confirme un M5 Max 128 Go (Mac17,6) et enregistre 13,4 FPS natifs médians en cellule (15m, 10,1 p10) et 10,5 FPS en couloir (Series S 720p + MetalFX spatial, sans FG, 0 crash, fuite ~2 Go/min WIP, build privé sur arbre public) ; (3) BareMetalVI/BareMetalVI conserve la #1 en Metal Natif à 58,8 % (★ 92) tandis que LakshanSivakumar a publié un avis de Code Freeze (c040a32, PR fermées, Issues ouvertes pour les journaux ; nouveau rapport Vérifié M5 Max 64 Go #991 à 8–10 FPS sur 9m fenêtré Series X) ; (4) MacosPorters/betterxen passe de 25,0 % à 30,0 % après la fusion de la traduction des compute shaders console (#812, fermant #746), des opcodes gameplay (#821/#830), des samplers (#829) et du garde de blocage Wine (#827), atteignant l'UI d'intro de gameplay sans intervention sur 16 Go.",
+    "de": "Mittags-Update vom 3. Dez. (32 Mac-Projekte, 63 auditierte Benchmarks): (1) MacBox GDK (0xjohnnydev/macbox-gdk, ★ 198, main 500f84c) steigt auf 68,9 % (Verifiziert) nach Merge von #29 (ad-hoc signierte Wine-Loader gegen temporale MetalFX-GPU-Timeouts), #16 (Löschen von Flag 0x100 auf Apple 9 M4 Pro/Max), #19/#26 (MACBOX_NMT_PAGES=1 beseitigt Fahrruckler, mit maaalrey-Verifizierung von 20–30 FPS stabil auf M4 Max 128 GB #8), #20 (Opt-in-Mip-Drop) und 70/70 synthetischen Metal-Tests; (2) shitisix/native-victory-macos springt von 54,6 % auf 58,4 % (#2 Natives Metal, Selbstgemeldet) via Issue #9 / 3fe22dc: Autor bestätigt M5 Max 128 GB (Mac17,6) und meldet 13,4 native FPS Median in der Zelle (15m, 10,1 p10) sowie 10,5 FPS im Korridor (Series S 720p + räumliches MetalFX, ohne FG, 0 Abstürze, ~2 GB/min Leak WIP, privater Speed-Build auf öffentlichem Baum); (3) BareMetalVI/BareMetalVI hält #1 Natives Metal bei 58,8 % (★ 92), während LakshanSivakumar einen Code-Freeze-Hinweis veröffentlichte (c040a32, PRs geschlossen, Issues für Logs offen; neuer verifizierter M5-Max-64-GB-#991-Bericht mit 8–10 FPS über 9m Series X im Fenster); (4) MacosPorters/betterxen steigt von 25,0 % auf 30,0 % nach Merge der Konsolen-Compute-Shader-Übersetzung (#812, schließt #746), Gameplay-Opcodes (#821/#830), Samplern (#829) und Wine-Stall-Guard (#827) und erreicht unbeaufsichtigt die Gameplay-Intro-UI auf 16 GB.",
+    "pt": "Atualização do meio-dia de 3 dez (32 projetos Mac, 63 benchmarks auditados): (1) MacBox GDK (0xjohnnydev/macbox-gdk, ★ 198, main 500f84c) sobe para 68,9% (Verificado) após integrar #29 (loaders Wine assinados ad-hoc corrigindo timeouts GPU do MetalFX temporal), #16 (limpeza da flag 0x100 em Apple 9 M4 Pro/Max), #19/#26 (MACBOX_NMT_PAGES=1 eliminando engasgos ao dirigir, com maaalrey verificando 20–30 FPS estáveis no M4 Max 128 GB #8), #20 (mip-drop opcional) e 70/70 testes sintéticos Metal; (2) shitisix/native-victory-macos salta de 54,6% para 58,4% (#2 Metal Nativo, Auto-reportado) via Issue #9 / 3fe22dc: autor confirma M5 Max 128 GB (Mac17,6) e registra mediana de 13,4 FPS nativos na cela (15m, 10,1 p10) e 10,5 FPS no corredor (Series S 720p + MetalFX espacial, sem FG, 0 travamentos, vazamento ~2 GB/min WIP, build privado de velocidade sobre árvore pública); (3) BareMetalVI/BareMetalVI mantém #1 Metal Nativo em 58,8% (★ 92) enquanto LakshanSivakumar publicou aviso de Code Freeze (c040a32, PRs fechados, Issues abertas para logs; novo relato Verificado M5 Max 64 GB #991 a 8–10 FPS em 9m em janela Series X); (4) MacosPorters/betterxen sobe de 25,0% para 30,0% após integrar tradução de compute shaders de console (#812, fechando #746), opcodes de gameplay (#821/#830), samplers (#829) e guarda de trava Wine (#827), alcançando a UI de introdução do gameplay sem intervenção em 16 GB."
+  },
+  "5111d83fdc6f": {
+    "en": "Pure ARM64 AOT + direct Metal (cf014ca/f85c2a0, Series X windowed, RT off) on Mac17,6 M5 Max 128 GB (RAM confirmed by author on Issue #9): GPU-bound, controller playable with audio, no crashes in recent runs",
+    "es": "ARM64 AOT puro + Metal directo (cf014ca/f85c2a0, Series X en ventana, RT desactivado) en Mac17,6 M5 Max 128 GB (RAM confirmada por el autor en Issue #9): limitado por GPU, jugable con mando y audio, sin cierres en ejecuciones recientes",
+    "fr": "ARM64 AOT pur + Metal direct (cf014ca/f85c2a0, Series X fenêtré, RT désactivé) sur Mac17,6 M5 Max 128 Go (RAM confirmée par l'auteur sur l'Issue #9) : limité par le GPU, jouable à la manette avec audio, aucun crash lors des runs récents",
+    "de": "Reines ARM64 AOT + direktes Metal (cf014ca/f85c2a0, Series X im Fenster, RT aus) auf Mac17,6 M5 Max 128 GB (RAM vom Autor in Issue #9 bestätigt): GPU-limitiert, mit Controller und Audio spielbar, keine Abstürze in aktuellen Läufen",
+    "pt": "ARM64 AOT puro + Metal direto (cf014ca/f85c2a0, Series X em janela, RT desligado) no Mac17,6 M5 Max 128 GB (RAM confirmada pelo autor na Issue #9): limitado por GPU, jogável com controle e áudio, sem travamentos em execuções recentes"
+  },
+  "56da7e4a1df4": {
+    "en": "Mac17,6 (macOS 27.3, 3fe22dc private speed build on public tree, pure ARM64 AOT + MetalFX spatial, no FG, 1280x720 windowed): 13.4 FPS median (~75 ms, 10.1 p10) 15m cell session & 10.5 FPS (8.9 p10) 60s corridor, 0 crashes; ~2 GB/min memory leak (>40 GB in 15m), BVH off (Issue #9)",
+    "es": "Mac17,6 (macOS 27.3, compilación privada de velocidad 3fe22dc sobre árbol público, ARM64 AOT puro + MetalFX espacial, sin FG, 1280x720 en ventana): 13.4 FPS de mediana (~75 ms, 10.1 p10) en sesión de 15m en celda y 10.5 FPS (8.9 p10) en pasillo de 60s, 0 cierres; fuga de memoria ~2 GB/min (>40 GB en 15m), BVH desactivado (Issue #9)",
+    "fr": "Mac17,6 (macOS 27.3, build privé optimisé 3fe22dc sur arbre public, ARM64 AOT pur + MetalFX spatial, sans FG, 1280x720 fenêtré) : 13,4 FPS médians (~75 ms, 10,1 p10) sur session cellule 15m et 10,5 FPS (8,9 p10) sur couloir 60s, 0 crash ; fuite mémoire ~2 Go/min (>40 Go en 15m), BVH désactivé (Issue #9)",
+    "de": "Mac17,6 (macOS 27.3, privater Speed-Build 3fe22dc auf öffentlichem Baum, reines ARM64 AOT + räumliches MetalFX, ohne FG, 1280x720 im Fenster): 13,4 FPS Median (~75 ms, 10,1 p10) in 15m-Zellensitzung & 10,5 FPS (8,9 p10) im 60s-Korridor, 0 Abstürze; ~2 GB/min Speicherleck (>40 GB in 15m), BVH aus (Issue #9)",
+    "pt": "Mac17,6 (macOS 27.3, build privado de velocidade 3fe22dc sobre árvore pública, ARM64 AOT puro + MetalFX espacial, sem FG, 1280x720 em janela): mediana de 13,4 FPS (~75 ms, 10,1 p10) em sessão de 15m na cela e 10,5 FPS (8,9 p10) em corredor de 60s, 0 travamentos; vazamento de memória ~2 GB/min (>40 GB em 15m), BVH desligado (Issue #9)"
+  },
+  "e6e28c132cff": {
+    "en": "13.4 FPS cell · 10.5 corridor",
+    "es": "13.4 FPS celda · 10.5 pasillo",
+    "fr": "13,4 FPS cellule · 10,5 couloir",
+    "de": "13,4 FPS Zelle · 10,5 Korridor",
+    "pt": "13,4 FPS cela · 10,5 corredor"
+  },
+  "87df15b10781": {
+    "en": "18c CPU / 40c GPU, macOS 27.2.1, main f45c0066d (default ARM64 lift, BAREMETAL_MUTE=1): 9m windowed opening scenes at 8–10 FPS with 10.6 s consecutive hold_list stall and picture faults (teamusec-krause)",
+    "es": "CPU 18c / GPU 40c, macOS 27.2.1, main f45c0066d (levantamiento ARM64 por defecto, BAREMETAL_MUTE=1): escenas iniciales de 9m en ventana a 8–10 FPS con bloqueo consecutivo hold_list de 10.6 s y fallos de imagen (teamusec-krause)",
+    "fr": "CPU 18c / GPU 40c, macOS 27.2.1, main f45c0066d (levage ARM64 par défaut, BAREMETAL_MUTE=1) : scènes d'ouverture fenêtrées de 9m à 8–10 FPS avec gel consécutif hold_list de 10,6 s et défauts d'image (teamusec-krause)",
+    "de": "18c CPU / 40c GPU, macOS 27.2.1, main f45c0066d (Standard-ARM64-Lift, BAREMETAL_MUTE=1): 9m Eröffnungsszenen im Fenster bei 8–10 FPS mit 10,6 s aufeinanderfolgendem hold_list-Stall und Bildfehlern (teamusec-krause)",
+    "pt": "CPU 18c / GPU 40c, macOS 27.2.1, main f45c0066d (lift ARM64 padrão, BAREMETAL_MUTE=1): cenas iniciais de 9m em janela a 8–10 FPS com trava consecutiva hold_list de 10,6 s e falhas de imagem (teamusec-krause)"
+  },
+  "e2f79457fb33": {
+    "en": "8–10 FPS (9m windowed)",
+    "es": "8–10 FPS (9m en ventana)",
+    "fr": "8–10 FPS (9m fenêtré)",
+    "de": "8–10 FPS (9m Fenster)",
+    "pt": "8–10 FPS (9m em janela)"
+  },
+  "95e93651512e": {
+    "en": "Hybrid Wine + MACBOX_GPU=metal: eliminated 1–3 FPS driving streaming stutters via MACBOX_NMT_PAGES=1 write-fault tracking fix (now default on main via #19/#26; independent tester maaalrey)",
+    "es": "Híbrido Wine + MACBOX_GPU=metal: eliminó los tirones de streaming de 1–3 FPS al conducir mediante la corrección de seguimiento de fallos de escritura MACBOX_NMT_PAGES=1 (ahora por defecto en main vía #19/#26; tester independiente maaalrey)",
+    "fr": "Hybride Wine + MACBOX_GPU=metal : a supprimé les saccades de streaming à 1–3 FPS en conduite via le correctif de suivi des fautes d'écriture MACBOX_NMT_PAGES=1 (désormais par défaut sur main via #19/#26 ; testeur indépendant maaalrey)",
+    "de": "Hybrid Wine + MACBOX_GPU=metal: beseitigte 1–3-FPS-Streaming-Ruckler beim Fahren durch den Write-Fault-Tracking-Fix MACBOX_NMT_PAGES=1 (jetzt Standard auf main via #19/#26; unabhängiger Tester maaalrey)",
+    "pt": "Híbrido Wine + MACBOX_GPU=metal: eliminou engasgos de streaming de 1–3 FPS ao dirigir via correção de rastreamento de falhas de escrita MACBOX_NMT_PAGES=1 (agora padrão na main via #19/#26; testador independente maaalrey)"
+  },
+  "05b4ff894cc6": {
+    "en": "20–30 FPS stable (NMT)",
+    "es": "20–30 FPS estables (NMT)",
+    "fr": "20–30 FPS stables (NMT)",
+    "de": "20–30 FPS stabil (NMT)",
+    "pt": "20–30 FPS estáveis (NMT)"
   }
 }

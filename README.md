@@ -4,9 +4,9 @@
 
 - **Live dashboard:** [https://metalwatch-vi.github.io/](https://metalwatch-vi.github.io/) ([EN](https://metalwatch-vi.github.io/) · [ES](https://metalwatch-vi.github.io/es/) · [FR](https://metalwatch-vi.github.io/fr/) · [DE](https://metalwatch-vi.github.io/de/) · [PT](https://metalwatch-vi.github.io/pt/))
 - **Chip guides:** [Apple M1](https://metalwatch-vi.github.io/m1/) · [Apple M2](https://metalwatch-vi.github.io/m2/) · [Apple M3](https://metalwatch-vi.github.io/m3/) · [Apple M4](https://metalwatch-vi.github.io/m4/) · [Apple M5](https://metalwatch-vi.github.io/m5/)
-- **Direct sections:** [Native Metal](https://metalwatch-vi.github.io/#native-race) · [Fast Track](https://metalwatch-vi.github.io/#fast-race) · [60 Mac Benchmarks](https://metalwatch-vi.github.io/#mac-tests) · [Hardware Matrix](https://metalwatch-vi.github.io/#hardware) · [Scoring](https://metalwatch-vi.github.io/#scoring) · [FAQ](https://metalwatch-vi.github.io/#faq) · [Atom Feed](https://metalwatch-vi.github.io/feed.xml) · [llms.txt](https://metalwatch-vi.github.io/llms.txt)
-- **Last updated (UTC):** `2026-12-03T10:42:00Z`
-- **Audit log:** `ops/runs/2026-12-03_1042.md`
+- **Direct sections:** [Native Metal](https://metalwatch-vi.github.io/#native-race) · [Fast Track](https://metalwatch-vi.github.io/#fast-race) · [63 Mac Benchmarks](https://metalwatch-vi.github.io/#mac-tests) · [Hardware Matrix](https://metalwatch-vi.github.io/#hardware) · [Scoring](https://metalwatch-vi.github.io/#scoring) · [FAQ](https://metalwatch-vi.github.io/#faq) · [Atom Feed](https://metalwatch-vi.github.io/feed.xml) · [llms.txt](https://metalwatch-vi.github.io/llms.txt)
+- **Last updated (UTC):** `2026-12-03T12:20:00Z`
+- **Audit log:** `ops/runs/2026-12-03_1220.md`
 - **Policy:** Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.
 
 ## Apple Silicon Unified RAM & GPU Floors
@@ -23,10 +23,10 @@
 | Project | Dump | Upstream | Score | Milestone | Repo |
 | :--- | :---: | :--- | :---: | :--- | :--- |
 | **BareMetalVI** | Xbox Series | Public successor to LakshanSivakumar/Native-Victory-macOS (consolidating froziiik, bulbulogludemir, and AnastasisKon ports); Zero Wine / Direct Metal | [**58.8%**](https://metalwatch-vi.github.io/#proj-baremetalvi) | Playable (~10–11 FPS · ARM64 AOT + Direct Metal · Rosetta 2 removed) | [BareMetalVI/BareMetalVI](https://github.com/BareMetalVI/BareMetalVI) |
+| **shitisix Native-Victory (ARM64)** | Xbox Series | AOT ARM64 + Native Metal fork of Native-Victory-macOS | [**58.4%**](https://metalwatch-vi.github.io/#proj-shitisix-native-victory) | Playable (13.4 FPS cell / 10.5 corridor · M5 Max 128 GB · Pure ARM64 AOT + Direct Metal) | [shitisix/native-victory-macos](https://github.com/shitisix/native-victory-macos) |
 | **Maré (arnaldocarpi)** | Xbox Series | Independent · Rosetta 2 host + GFX10-to-Metal (No Wine) | [**55.8%**](https://metalwatch-vi.github.io/#proj-arnaldocarpi-native-port) | Playable (~6.5 FPS · 1 Mac self-reported · Native Metal) | [Private / Unlisted · author arnaldocarpi (Issue #1)](https://www.reddit.com/r/macgaming/comments/1y7xwap/) |
 | **Leonida Native (LakshanSivakumar)** | Xbox Series | Private successor to Native-Victory-macOS (Rosetta 2 + Metal) | [**55.5%**](https://metalwatch-vi.github.io/#proj-leonida-native) | Playable (~4 FPS prologue + saves · 1 Mac self-reported · Native Metal) | [Private / Unlisted · LakshanSivakumar/leonida-native-macos (Issue #3)](https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/3) |
 | **VIvid (Deya012 Native Metal · 16 GB)** | Xbox Series | Public 16 GB continuation fork of Native-Victory-macOS (renamed to VIvid) | [**54.8%**](https://metalwatch-vi.github.io/#proj-deya012-macos-metal) | Playable (2–3 FPS on 16 GB M4 · 30m no-OOM · Native Metal) | [Deya012/VIvid](https://github.com/Deya012/VIvid) |
-| **shitisix Native-Victory (ARM64)** | Xbox Series | AOT ARM64 + Native Metal fork of Native-Victory-macOS | [**54.6%**](https://metalwatch-vi.github.io/#proj-shitisix-native-victory) | Playable (4.2–4.3 FPS on M5 Max · Pure ARM64 AOT + Direct Metal) | [shitisix/native-victory-macos](https://github.com/shitisix/native-victory-macos) |
 | **VIa (Mandy-MacOS)** | Xbox Series | Official macOS host of ProjectLeonida/mandy | [**54.3%**](https://metalwatch-vi.github.io/#proj-via-mandy-macos) | Playable (~2 FPS · 1 Mac self-reported · Native Metal) | [ProjectLeonida/Mandy-MacOS](https://github.com/ProjectLeonida/Mandy-MacOS) |
 | **Native-Victory-macOS** | Xbox Series | Fork of Marvisak/VIctory | [**45.0%**](https://metalwatch-vi.github.io/#proj-native-victory-macos) | In the world (consolidated into BareMetalVI/BareMetalVI) | [LakshanSivakumar/Native-Victory-macOS](https://github.com/LakshanSivakumar/Native-Victory-macOS) |
 | **3r1 Native Metal (ARM64 + UMA)** | Xbox Series | ARM64 AOT + direct Metal via BareMetalVI/BareMetalVI (V42; formerly V41 Wine/IOSurface hybrid) | [**45.0%**](https://metalwatch-vi.github.io/#proj-3r1-native-metal) | In the world (2.0–5.9 HUD FPS · V42 ARM64 AOT + Direct Metal · M1 Max 32 GB) | [fabriziodee/3r1-Native-Metal](https://github.com/fabriziodee/3r1-Native-Metal) |
@@ -43,7 +43,7 @@
 
 | Project | Dump | Upstream | Score | Milestone | Repo |
 | :--- | :---: | :--- | :---: | :--- | :--- |
-| **MacBox GDK (0xjohnny Direct Metal)** | Xbox Series | Clean-room GPL-3.0 successor to HTTP 451 0xjohnnydev/VIctory-macOS-halfwave50 (Wine unix-call bridge + direct Metal MACBOX_GPU=metal, No D3DMetal) | [**67.9%**](https://metalwatch-vi.github.io/#proj-0xjohnny-halfwave-metal) | Playable (23 FPS median M6 32 GB Verified · ~30 FPS M5 Pro · Hybrid Direct Metal) | [0xjohnnydev/macbox-gdk](https://github.com/0xjohnnydev/macbox-gdk) |
+| **MacBox GDK (0xjohnny Direct Metal)** | Xbox Series | Clean-room GPL-3.0 successor to HTTP 451 0xjohnnydev/VIctory-macOS-halfwave50 (Wine unix-call bridge + direct Metal MACBOX_GPU=metal, No D3DMetal) | [**68.9%**](https://metalwatch-vi.github.io/#proj-0xjohnny-halfwave-metal) | Playable (23 FPS M6 32 GB & 20–30 FPS M4 Max 128 GB Verified · Hybrid Direct Metal) | [0xjohnnydev/macbox-gdk](https://github.com/0xjohnnydev/macbox-gdk) |
 | **Halfwave (VIctory-macOS)** | Xbox Series | Fork of VIctory-macOS | [**64.2%**](https://metalwatch-vi.github.io/#proj-halfwave50-fork) | Playable · 2.0–4.3 FPS + 15m boat drive (17 Macs) | [halfwave50/VIctory-macOS-halfwave50](https://github.com/halfwave50/VIctory-macOS-halfwave50) |
 | **3r1 Graphics macOS (V5)** | Xbox Series | VIctory + Graphics V5 patches (CrossOver + D3DMetal) | [**64.1%**](https://metalwatch-vi.github.io/#proj-3r1-graphics-macos) | Playable (35.9–41.3 FPS M5 Pro 64G opt-in · M6 32G 36m · M1 Max ~8 FPS) | [fabriziodee/3r1-Graphics-macOS](https://github.com/fabriziodee/3r1-Graphics-macOS) |
 | **Ahmet VIctory (mac-newbase)** | Xbox Series | Fork of avatarmanz/VIctory-7900XTX + mach_vm_remap Mac layer | [**64.0%**](https://metalwatch-vi.github.io/#proj-ahmet-mac-newbase) | Playable · 5.7–7.7 FPS median open world (M5 Max · Zero-Copy) | [Ahmet-Dedeler/VIctory](https://github.com/Ahmet-Dedeler/VIctory/tree/mac-newbase) |
@@ -57,15 +57,15 @@
 | **MacBox** | Xbox Series | Pinned Halfwave engine (was XCL) | [**40.0%**](https://metalwatch-vi.github.io/#proj-macbox) | In the world (corridor · M5 Max 64 GB) | [aykhanium/MacBox](https://github.com/aykhanium/MacBox) |
 | **PigBun Victory macOS** | Xbox Series | Hybrid · Wine + Direct Metal (No D3DMetal) | [**40.0%**](https://metalwatch-vi.github.io/#proj-pigbun-victory-macos) | In the world (foundation release · room/doorway · Hybrid Direct Metal) | [PigBun-AI/PigBun-Victory-Macos](https://github.com/PigBun-AI/PigBun-Victory-Macos) |
 | **AeroUp victory-mac (MoltenVK)** | Xbox Series | Vulkan / MoltenVK 1.4.2 macOS port (Rosetta 2 + WineHQ 11.0 · No D3DMetal) | [**30.0%**](https://metalwatch-vi.github.io/#proj-aeroup-victory-mac) | First-run UI & 4K intro (MoltenVK 1.4.2 · 26,503/26,503 SPIR-V · M3 Pro) | [AeroUp/victory-mac](https://github.com/AeroUp/victory-mac) |
+| **BetterXen** | Xbox Series | Independent modular layer (Rust ARM64 + C++20 PE32+ · Non-VIctory) | [**30.0%**](https://metalwatch-vi.github.io/#proj-betterxen) | Menus / Gameplay Intro UI (#812/#821 compute merged · M5 16 GB) | [MacosPorters/betterxen](https://github.com/MacosPorters/betterxen) |
 | **xcl-mac** | Xbox Series | Based on xcl-dev/xcl | [**27.0%**](https://metalwatch-vi.github.io/#proj-xcl-mac) | Menus / Loading | [utkarshxdev/xcl-mac](https://github.com/utkarshxdev/xcl-mac) |
-| **BetterXen** | Xbox Series | Independent modular layer (Rust ARM64 + C++20 PE32+ · Non-VIctory) | [**25.0%**](https://metalwatch-vi.github.io/#proj-betterxen) | Picture / First-run menus (#808/#809/#813 merged · M5 16–32 GB) | [MacosPorters/betterxen](https://github.com/MacosPorters/betterxen) |
 
 ## PC Ceiling Reference (PortWatch Live)
 
 | Project | Score | GPU / Performance | Status |
 | :--- | :---: | :--- | :--- |
 | **Belobug** | **91.3%** | AMD RX 9070 XT 16 GB · 22 FPS avg | GitHub 404 (cause unknown) · Mirror live |
-| **VIctory-NVIDIA** | **90.0%** | NVIDIA · 20 FPS avg | GitHub HTTP 451 (DMCA) · Mirror live · Relocated to Codefloe (Darner) |
+| **VIctory-NVIDIA** | **90.0%** | NVIDIA · 20 FPS avg | GitHub HTTP 451 (DMCA) · CodeFloe down (3 Dec) · Mirror live (git.gtahub.st) |
 | **CGBJ** | **89.6%** | NVIDIA 16 GB VRAM · 25 FPS avg | No public code / GitHub 404 |
 | **NotNozy** | **87.1%** | AMD · 16 FPS avg | No public code · Rumble |
 

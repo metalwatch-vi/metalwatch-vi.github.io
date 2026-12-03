@@ -33,7 +33,19 @@
     "GMAC",
     "cloverfield11",
     "MetVL",
-    "3r1-Native-Metal"
+    "3r1-Native-Metal",
+    "macbox-gdk",
+    "gdkrt",
+    "ForjaVI",
+    "VIvid",
+    "devkingsos",
+    "yomariano",
+    "Pumpinator",
+    "aronsz26",
+    "kingansham",
+    "Sentaxic",
+    "0xrif0",
+    "EleshVaishnav"
   ],
   "apple_silicon_tech_leads": [
     "libmetalirconverter",
@@ -49,7 +61,11 @@
     "mach_vm_remap",
     "ViceHex",
     "Veyra",
-    "MacFrameGen"
+    "MacFrameGen",
+    "MACBOX_GPU",
+    "VICTORY_HOST",
+    "VICTORY_GPU",
+    "bcpack"
   ],
   "ps5_private": [
     "Shadowdog",
@@ -78,6 +94,8 @@
     "Oplite",
     "Firme",
     "Xyon",
-    "Whiplash"
+    "Whiplash",
+    "Darner",
+    "PengVIn"
   ]
 }

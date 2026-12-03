@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MetalWatch-VI real-time radar v2.4.2 (100% Python 3.9+ stdlib, zero external deps; high-signal noise compression).
+MetalWatch-VI real-time radar v2.5.0 (100% Python 3.9+ stdlib, zero external deps; post-DMCA clean-room & high-signal compression).
 Reads tracked repos from data/*.json, fetches GitHub (ETag 304, prioritized Apple Silicon
 benchmarks, ETag-cached README delta diffs, non-default branch push fallback, GraphQL Discussions,
 code dorks, doesleonidaboot index, github/dmca), PortWatch live
@@ -32,35 +32,34 @@ TOKEN_FILE = os.path.join(HOME, ".watch_mac_token")
 REQUEST_DELAY = 0.12
 
 # Unpromoted Mac watch repos (promoted repos are pulled automatically from data/projects.json)
-# Why: BareMetalVI, MetVL, victory-mac, 3r1-Native-Metal, ApplePickerVI, and 0xjohnnydev are already promoted in projects.json; Zarexdevs/GMAC (README-only) and AnastasisKon/Native-Victory-macOS (stale >43h) pruned in v2.4.2
+# Why: Pruned stale/noise ZebeastSantaCruz83142069 and claytonblythe in v2.5.0; added active 16 GB/Metal watchlist repos
 EXTRA_MAC_WATCH = (
     "jussisma/VIctory-Metal",
-    "ZebeastSantaCruz83142069/VIctory-macOS831",
-    "claytonblythe/Native-Victory-macOS",
+    "froziiik/BareMetalVI",
+    "EleshVaishnav/VIne",
+    "quitixz/VIctory-macOS",
 )
 # Cross-platform ecosystem tools monitored in compact release/macOS-only mode (avoids Windows support ticket noise)
-# Why: 0xjohnnydev/leonida-macos-status (HTTP 404) and Ahmet-Dedeler/bink-player-mac (dormant) pruned in v2.4.2
+# Why: PastiiJay/klbf-lab (HTTP 451, author stepped back) pruned in v2.5.0
 ECOSYSTEM_TOOL_WATCH = (
     "dazacode/vilauncher",
-    "PastiiJay/klbf-lab",
     "JzM1ckey/AmericasLauncher-MacOS",
 )
 # Specific non-default feature branches actively developing Mac/Metal backends
-# Why: LeonMarzollDev/VIctory-macOS moved active #919 VICTORY_HOST=metal work to metal-route-2026-11-30
+# Why: Pruned HTTP 451/404 branches (Ahmet-Dedeler/VIctory, ottco-dev/VIctory-macOS-halfwave50) in v2.5.0
 EXTRA_MAC_BRANCH_WATCH = (
-    ("Ahmet-Dedeler/VIctory", "mac-newbase"),
-    ("ottco-dev/VIctory-macOS-halfwave50", "cherrypicker-ottco-native"),
     ("2vv22mchg6-star/VIctory-macOS", "metal/m4-d3d12"),
     ("LeonMarzollDev/VIctory-macOS", "metal-route-2026-11-30"),
     ("PigBun-AI/PigBun-Victory-Macos", "mac/livetr"),
     ("PigBun-AI/PigBun-Victory-Macos", "metal-livetr"),
     ("AnyTogether/AnyPS5-ARM", "native-arm64"),
 )
-# Why: Require GTA 6/VI (not generic gta/gta5) and explicit macOS/port tokens (not standalone mac/osx/macos) to drop generic launchers
+# Why: Require explicit port/clean-room/technical tokens to drop generic macOS launchers
 RE_DISCOVER_RELEVANT = re.compile(
     r"\b(vi?ctory|scarlett|leonida|mandy|xcl|xenora|xsxemu|kyty|metaspero|anyps5|anyps5-arm|anyps5-osx|"
     r"ppsa|gta\s*(?:6|vi)|gtavi|rage|rpf|rdna|gfx10|baremetal|halfwave|foxhound|winemetal|victorymetal|"
-    r"3r1|vicehex|veyra|metvl|gmac|florida_boot|d3d12_metal|bink-player|applepicker|madeira)\b",
+    r"3r1|vicehex|veyra|metvl|gmac|florida_boot|d3d12_metal|bink-player|applepicker|madeira|"
+    r"macbox-?gdk|gdkrt|forjavi|vivid|darner|pengvin|bcpack|d3d12_xs|macbox_gpu|victory_gpu|victory_host)\b",
     re.I,
 )
 # Why: Drop known off-topic Mac launchers, non-VI game ports, Focusrite Scarlett audio app, spam bots, and generic GTA5/awesome-list repos from discovery
@@ -76,24 +75,28 @@ EXTRA_PS5_WATCH = (
     "AnyTogether/AnyPS5-ARM",
 )
 
-# Keep monitoring upstream/reference PC repos (foxhound is an Xbox Series X|S fork based on VIctory-NVIDIA solving Wave32 + memory leaks relevant to Metal)
+# Keep monitoring upstream/reference PC repos (Marvisak/VIctory moved to KNOWN_404_MIRRORS after HTTP 451)
 UPSTREAM_WATCH_REPOS = [
-    "Marvisak/VIctory",
     "readmet3xt-lab/foxhound",
     "xcl-dev/xcl",
-    "ProjectLeonida/mandy",  # PC upstream (3.1k stars) for VIa (ProjectLeonida/Mandy-MacOS)
+    "ProjectLeonida/mandy",  # PC upstream (5.2k stars) for VIa (ProjectLeonida/Mandy-MacOS)
 ]
 KNOWN_404_MIRRORS = [
+    "Marvisak/VIctory",
     "codec-d/cool_fox",
     "avatarmanz/VIctory-7900XTX",  # https://git.gtahub.st/github/avatarmanz--VIctory-7900XTX
 ]
-# Core Mac repos monitored directly via /forks because GitHub search omits forks by default
-# Why: LakshanSivakumar/Native-Victory-macOS is confirmed 404 (mirrored on git.gtahub.st); public dev moved to BareMetalVI/BareMetalVI
+# Core live Mac repos monitored directly via /forks because GitHub search omits forks by default
+# Why: Replaced HTTP 451/404 parents (halfwave50, ApplePickerVI) with live post-DMCA clean-room parents in v2.5.0
 CORE_MAC_FORK_PARENTS = (
-    "pragyaangaur/VIctory-macOS",
-    "halfwave50/VIctory-macOS-halfwave50",
+    "0xjohnnydev/macbox-gdk",
     "BareMetalVI/BareMetalVI",
-    "ottco-dev/ApplePickerVI",
+    "pragyaangaur/VIctory-macOS",
+    "64bitMango/gdkrt-macos",
+    "Deya012/VIvid",
+    "devkingsos/ForjaVI",
+    "fabriziodee/3r1-Graphics-macOS",
+    "fabriziodee/3r1-Native-Metal",
     "paveledits/ScarlettMac",
     "ranveersoni98/Xenora",
     "ProjectLeonida/Mandy-MacOS",  # Official Native Metal macOS host (VIa)
@@ -102,7 +105,7 @@ CORE_MAC_FORK_PARENTS = (
 )
 # Why: Upstream PC/PS5 parents have thousands of Windows forks; poll /forks with strict Mac/PS5/ARM64 filtering to catch stealth ports early
 UPSTREAM_FORK_HUNTER_PARENTS = (
-    "Marvisak/VIctory",
+    "readmet3xt-lab/foxhound",
     "ProjectLeonida/mandy",
     "boykopovar/AnyPS5",
     "xcl-dev/xcl",
@@ -173,12 +176,13 @@ RE_INBOX_MAC_PS5_KEEP = re.compile(
     r"\b(apple\s*silicon|macos|mac\b|macbook|mac\s*mini|m[1-6](?:\s*(?:pro|max|ultra|air))?|"
     r"metal\b|metalfx|d3dmetal|moltenvk|crossover|rosetta|arm64|gptk|winemetal|victorymetal|"
     r"mach_vm_remap|metalwatch|portwatch|ps5|ppsa38500|kyty|metaspero|anyps5|sparkiv|vicehex|"
-    r"veyra|macframegen|dmca|takedown|native-victory|scarlettmac|macbox|halfwave|metalvi|"
-    r"betterxen|rustory|pigbun|baremetal|mar[eé]\b|mangrove|shitisix|deya012|solarthis|3r1|"
+    r"veyra|macframegen|dmca|takedown|native-victory|scarlettmac|macbox|macbox-?gdk|gdkrt|forjavi|vivid|"
+    r"halfwave|metalvi|betterxen|rustory|pigbun|baremetal|mar[eé]\b|mangrove|shitisix|deya012|solarthis|3r1|"
     r"xenora|xsxemu|mandy-macos|vilauncher|metvl|florida_boot|gmac|zarexdevs|cloverfield11|"
-    r"madeira|anyps5-osx|rinnecoder|x64-arm64-aot|applepickervi|3r1-native-metal|klbf-lab|"
-    r"leonida-macos-status|sudomota|whosbasch|fruvss|jasonbotterill|ok_bite_67|rtfm_pls|"
-    r"zachshallbetter|salttoe6928|0xjohnny|0xjohnnydev|johnnyfranks|neitsab_fr|niviniyahi|wine\s*11\.23|sharpemu)\b",
+    r"madeira|anyps5-osx|rinnecoder|x64-arm64-aot|applepickervi|3r1-native-metal|darner|codefloe|git\.gay|"
+    r"sudomota|whosbasch|fruvss|jasonbotterill|ok_bite_67|rtfm_pls|zachshallbetter|salttoe6928|"
+    r"0xjohnny|0xjohnnydev|johnnyfranks|0xrif0|sentaxic|annunziatabor|yomariano|pumpinator|aronsz26|"
+    r"kingansham|eleshvaishnav|devkingsos|froziiik|neitsab_fr|niviniyahi|wine\s*11\.23|sharpemu)\b",
     re.I,
 )
 RE_INBOX_OFFTOPIC = re.compile(
@@ -186,13 +190,15 @@ RE_INBOX_OFFTOPIC = re.compile(
     r"facebook\s+account|time\s+to\s+get\s+some\s+sleep|i\s+meant\s+today\s+when\s+i\s+wake|"
     r"powerbook\s+3400|in\s+firefox|iphone\s+18|groyper|can\s+we\s+ban|can\s+we\s+stop|"
     r"don't\s+give\s+a\s+fuck|without\s+a\s+license|god\s+of\s+war|overlord\s+in\s+hd|"
-    r"ddr3|13\s+months\s+left|potato\s+build|john\s+ram|rickroll|shitpost)",
+    r"ddr3|13\s+months\s+left|potato\s+build|john\s+ram|rickroll|shitpost|"
+    r"metal\s+channel|rain\s+animation|how\s+i\s+refunded|replace\s+lucia|baseball\s+bat|"
+    r"uncapped\s+v0\.\d|introducing\s+gtimea)",
     re.I,
 )
 RE_INBOX_PC_SIGNAL = re.compile(
     r"\b(ray\s*trac|dxr|hardware\s*rt|unified\s*memory|uma\b|xmem|released|v0\.\d+|"
     r"v2026\.|pr\s*#\d+|frame\s*time|copy-?back|whiplash|foxhound|op-?lite|hotscarlett|"
-    r"victory-nvidia|rtx\s*50[89]0|rx\s*9070|rx\s*6700|benchmark|ghidra)\b",
+    r"victory-nvidia|darner|pengvin|codefloe|rtx\s*50[89]0|rx\s*9070|rx\s*6700|benchmark|ghidra)\b",
     re.I,
 )
 
@@ -520,6 +526,7 @@ def inspect_github_repo(
     item_filter_re=None,
     compact_summary=False,
     strict_topic_filter=False,
+    skip_mirror_probe=False,
 ):
     out = [f"### `{slug}`"]
     code, info, rh, hit = fetch_json(f"https://api.github.com/repos/{slug}", gh_headers, cache=cache)
@@ -529,6 +536,9 @@ def inspect_github_repo(
 
     if code in (404, 451):
         gh_stats["known_or_gone"].append(f"{slug} (HTTP {code})")
+        if skip_mirror_probe:
+            out.append(f"⚠️ GitHub HTTP {code} (conocido, sin mirror en `git.gtahub.st`).")
+            return out
         out.append(f"⚠️ GitHub HTTP {code} — comprobando `git.gtahub.st`:")
         ok, m_lines, m_status = check_gtahub(slug, since_dt, now)
         gtahub_stats["checks"] += 1
@@ -1267,9 +1277,9 @@ def build_private_signal_queries(since_dt):
     date_str = since_dt.strftime("%Y-%m-%d")
     return [
         (
-            "Mac Private & Hybrid Signals (A)",
+            "Mac Private & Clean-Room Signals (A)",
             # Why: Pure flat OR group (<=4 ORs, zero mixed AND/OR) so GitHub search honors boolean precedence
-            f'("halfwave50" OR "Solarthis" OR "arnaldocarpi" OR "prex-xo" OR "BareMetalVI") updated:>={date_str}',
+            f'("macbox-gdk" OR "gdkrt" OR "ForjaVI" OR "BareMetalVI" OR "arnaldocarpi") updated:>={date_str}',
         ),
         (
             "Mac Private & Hybrid Signals (B)",
@@ -1282,7 +1292,7 @@ def build_private_signal_queries(since_dt):
         (
             "Mac/Metal Private & Scarlett Signals",
             # Why: Pure flat OR group (<=4 ORs, zero mixed AND/OR)
-            f'("game_scarlett_master" OR "libmetalirconverter" OR "d3d12_metal" OR "florida_boot" OR "ApplePickerVI") updated:>={date_str}',
+            f'("game_scarlett_master" OR "libmetalirconverter" OR "d3d12_metal" OR "florida_boot" OR "MACBOX_GPU") updated:>={date_str}',
         ),
     ]
 
@@ -1361,8 +1371,12 @@ def build_discover_queries(since_dt):
     date_str = since_dt.strftime("%Y-%m-%d")
     return [
         (
-            "Mac Port Lineages (VIctory / Native / Scarlett / Mandy / Xenora)",
-            f'fork:true (VIctory-macOS OR Native-Victory-macOS OR ScarlettMac OR Mandy-MacOS OR Xenora) pushed:>={date_str}',
+            "Mac Port Lineages (VIctory / BareMetalVI / Scarlett / Mandy / Xenora)",
+            f'fork:true (VIctory-macOS OR BareMetalVI OR ScarlettMac OR Mandy-MacOS OR Xenora) pushed:>={date_str}',
+        ),
+        (
+            "Post-DMCA Clean-Room Mac Lineages (macbox-gdk / gdkrt / ForjaVI / VIvid / BetterXen)",
+            f'fork:true (macbox-gdk OR gdkrt OR ForjaVI OR VIvid OR BetterXen) pushed:>={date_str}',
         ),
         (
             "Direct Metal & GPTK Backends (D3DMetal / MetalFX / winemetal / victorymetal)",
@@ -1378,12 +1392,8 @@ def build_discover_queries(since_dt):
         ),
         (
             "Camouflaged Mac / Metal / AOT Ports",
-            f'fork:true (MetVL OR d3d12_metal OR florida_boot OR AnyPS5-OSX OR madeira-anyps5) pushed:>={date_str}',
-        ),
-        (
-            "Camouflaged Scarlett / Leonida Metal",
             # Why: Pure flat OR group (<=4 ORs, zero mixed AND/OR)
-            f'fork:true ("3r1-Native-Metal" OR "victory-mac" OR "rdna2-metal" OR "Native-Victory" OR "VIctory-Metal") pushed:>={date_str}',
+            f'fork:true (MetVL OR d3d12_metal OR florida_boot OR "3r1-Native-Metal" OR "VIctory-Metal") pushed:>={date_str}',
         ),
     ]
 
@@ -1467,9 +1477,14 @@ def discover_gtahub_catalog(now, known_lower):
         "https://git.gtahub.st/api/v1/repos/search?sort=updated&order=desc&limit=50",
         "https://git.gtahub.st/api/v1/repos/search?q=mac&limit=25",
         "https://git.gtahub.st/api/v1/repos/search?q=metal&limit=25",
+        "https://git.gtahub.st/api/v1/repos/search?q=baremetal&limit=25",
         "https://git.gtahub.st/api/v1/repos/search?q=anyps5&limit=25",
     ]
-    keywords = ("mac", "macos", "apple", "metal", "silicon", "arm64", "scarlett", "moltenvk", "ps5", "kyty", "metaspero", "xenora", "xsxemu", "halfwave", "anyps5")
+    keywords = (
+        "mac", "macos", "apple", "metal", "silicon", "arm64", "scarlett", "moltenvk", "ps5",
+        "kyty", "metaspero", "xenora", "xsxemu", "halfwave", "anyps5", "macbox", "gdkrt",
+        "forjavi", "vivid", "baremetal", "3r1", "applepicker", "darner",
+    )
     found = []
     seen_gtahub = set()
     any_ok = False
@@ -1514,6 +1529,7 @@ def discover_code_dorks(now, gh_headers, cache, known_lower):
     dorks = [
         ("Scarlett + CAMetalLayer", '"game_scarlett_master" CAMetalLayer'),
         ("Metal Shader Converter + Scarlett", '"libmetalirconverter" scarlett'),
+        ("Metal Shader Converter + Xbox BCPack", '"libmetalirconverter" bcpack'),
         ("PPSA38500 + MoltenVK", '"PPSA38500" MoltenVK'),
     ]
     found = []
@@ -1570,6 +1586,28 @@ def discover_gitlab_and_indexes(now, gh_headers, cache, known_lower):
                     dl_found.append(f"- **`{slug}`** (doesleonidaboot.com): {clean(blob, 120)}")
         if dl_found:
             out.append("### Discovery · doesleonidaboot.com\n" + "\n".join(dl_found[:8]))
+
+    # Targeted GitLab watch for key Mac devs who hit GitHub HTTP 451 (zero generic-search noise)
+    gl_found = []
+    for gl_user in ("Ahmet-Dedeler",):
+        gl_url = f"https://gitlab.com/api/v4/users/{gl_user}/projects?order_by=updated_at&per_page=10"
+        gl_code, gl_items, _, _ = fetch_json(gl_url, {"User-Agent": "MetalWatch-VI/2.5"}, use_cache=False, timeout=12)
+        if gl_code == 200 and isinstance(gl_items, list):
+            for proj in gl_items:
+                if not isinstance(proj, dict):
+                    continue
+                path_ns = proj.get("path_with_namespace") or ""
+                if not path_ns or path_ns.lower() in seen:
+                    continue
+                desc = clean(proj.get("description") or "", 130)
+                blob = f"{path_ns} {desc}"
+                if RE_DISCOVER_RELEVANT.search(blob) or MAC_HW_RE.search(blob) or extra_sig_re.search(blob):
+                    seen.add(path_ns.lower())
+                    pdt = parse_iso(proj.get("last_activity_at"))
+                    stars = int(proj.get("star_count") or 0)
+                    gl_found.append(f"- **`gitlab:{path_ns}`** (⭐ {stars}, {time_ago(pdt, now)}): {desc}")
+    if gl_found:
+        out.append("### Discovery · GitLab Dev Watch\n" + "\n".join(gl_found[:8]))
 
     return out
 
@@ -1693,7 +1731,7 @@ def filter_inbox_for_briefing(inbox_text):
                 out.extend(blk)
 
     out.append("")
-    out.append(f"_Filtro automático radar v2.4.2: {total_kept}/{total_in} items retenidos ({dropped_noise} off-topic/memes + {capped_pc} PC secundarios omitidos; original completo en ops/inbox.md)._")
+    out.append(f"_Filtro automático radar v2.5.0: {total_kept}/{total_in} items retenidos ({dropped_noise} off-topic/memes + {capped_pc} PC secundarios omitidos; original completo en ops/inbox.md)._")
     return "\n".join(out)
 
 
@@ -1846,6 +1884,14 @@ def main():
     fetched_text_blocks = []
     mac_ps5_blocks = []
 
+    no_mirror_gone = {
+        str(p.get("repo", "")).lower()
+        for p in projects
+        if is_github_slug(p.get("repo"))
+        and not p.get("mirror_url")
+        and ("451" in str(p.get("repo_status", "")) or "404" in str(p.get("repo_status", "")))
+        and "no mirror" in str(p.get("repo_status", "")).lower()
+    }
     mac_section = ["## Apple Silicon Repos (Native + Fast Track)"]
     for slug in mac_repos:
         print(f"Consultando {slug}...", file=sys.stderr)
@@ -1861,6 +1907,7 @@ def main():
             max_comments=0 if is_groundwork else 10,
             item_filter_re=RE_GROUNDWORK_SIGNAL if is_groundwork else None,
             compact_summary=is_groundwork,
+            skip_mirror_probe=(slug.lower() in no_mirror_gone),
         )
         fetched_text_blocks.append((slug, lines_repo))
         mac_ps5_blocks.append((slug, lines_repo))
