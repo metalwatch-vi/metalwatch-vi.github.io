@@ -76,6 +76,8 @@ def check_anti_dmca():
         ROOT / "data" / "ps5_tools.json",
         ROOT / "data" / "meta.json",
         ROOT / "data" / "i18n" / "ui.json",
+        ROOT / "data" / "playbook.json",
+        ROOT / "docs" / "playbook.md",
         ROOT / "docs" / "latest.txt",
     ]
     hits = []

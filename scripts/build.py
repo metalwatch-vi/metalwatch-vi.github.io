@@ -1787,6 +1787,107 @@ tr.mt-extra.is-collapsed { display: none; }
 @media (max-width: 540px) {
   .submetrics { grid-template-columns: minmax(0, 1fr); gap: 10px; }
 }
+
+/* PORTING PLAYBOOK (/playbook/) & COMPACT #hardware TEASER */
+.pb-teaser {
+  margin-top: 16px;
+  padding: 16px 20px;
+  border-radius: 14px;
+  border: 1px solid rgba(236, 72, 153, 0.34);
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.10), rgba(236, 72, 153, 0.08) 55%, rgba(251, 146, 60, 0.07));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.pb-teaser-main { flex: 1 1 380px; min-width: 0; }
+.pb-teaser-kicker { font-family: var(--font-mono); font-size: 0.7rem; font-weight: 800; letter-spacing: 0.07em; color: var(--pink); text-transform: uppercase; }
+.pb-teaser-title { font-size: 0.96rem; font-weight: 800; color: var(--text); margin-top: 3px; }
+.pb-teaser-desc { font-size: 0.82rem; color: var(--text-2); margin-top: 3px; line-height: 1.48; }
+.pb-teaser-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0; }
+.nav-pb { color: var(--pink) !important; font-weight: 700; }
+
+.pb-agent-box {
+  margin-top: 18px;
+  padding: 20px 22px;
+  border-radius: 16px;
+  border: 1px solid rgba(236, 72, 153, 0.45);
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.14), rgba(236, 72, 153, 0.10) 52%, rgba(251, 146, 60, 0.08));
+  box-shadow: 0 12px 32px rgba(236, 72, 153, 0.08);
+}
+.pb-agent-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.pb-agent-kicker { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; color: var(--gold); text-transform: uppercase; }
+.pb-agent-title { font-size: 1.18rem; font-weight: 900; letter-spacing: -0.02em; color: var(--text); margin-bottom: 6px; }
+.pb-agent-pitch { font-size: 0.88rem; color: var(--text-2); line-height: 1.55; margin-bottom: 14px; }
+.pb-agent-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pb-cmd-strip {
+  margin-top: 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(10, 10, 16, 0.55);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--text-2);
+  overflow-x: auto;
+  white-space: nowrap;
+}
+[data-theme="light"] .pb-cmd-strip { background: rgba(15, 15, 25, 0.05); }
+.pb-qs { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px; }
+.pb-qs summary { cursor: pointer; font-size: 0.82rem; font-weight: 700; color: var(--text); list-style: none; display: flex; align-items: center; justify-content: space-between; }
+.pb-qs summary::-webkit-details-marker { display: none; }
+.pb-qs ol { margin: 10px 0 0 18px; display: flex; flex-direction: column; gap: 6px; font-size: 0.82rem; color: var(--text-2); line-height: 1.5; }
+.pb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.pb-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.pb-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.pb-card-title { font-size: 0.98rem; font-weight: 800; color: var(--text); line-height: 1.3; }
+.pb-card-meta { font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-3); }
+.pb-card-impact { font-size: 0.84rem; font-weight: 700; color: var(--green); line-height: 1.42; }
+.pb-card-body { font-size: 0.83rem; color: var(--text-2); line-height: 1.52; }
+.pb-card-caveat { font-size: 0.78rem; color: var(--text-2); background: var(--card-2); border-left: 3px solid var(--orange); padding: 7px 10px; border-radius: 6px; line-height: 1.45; }
+.pb-card.dead-end { border-color: rgba(248, 113, 113, 0.28); }
+.pb-card.trap-crit { border-color: rgba(244, 63, 94, 0.4); }
+.pb-diag-list { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.pb-diag-row {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pb-diag-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.pb-diag-cmd {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--text);
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 10px;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+@media (max-width: 920px) {
+  .pb-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .pb-agent-box { padding: 16px; }
+  .pb-card { padding: 15px 14px; }
+  .pb-teaser { padding: 14px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-bg { animation: none; transform: scale(1.0); }
   .live-dot, .master-fill::after { animation: none; }
@@ -2682,7 +2783,7 @@ APP_JS = r"""
 
   // Offline file:// compatibility: append index.html to relative folder links only on file://
   if (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:') {
-    document.querySelectorAll('.lang-opt[href], a.brand[href], .mc-hub-pill[href]').forEach(a => {
+    document.querySelectorAll('.lang-opt[href], a.brand[href], .mc-hub-pill[href], .nav-pb[href], .pb-teaser-link[href]').forEach(a => {
       const h = a.getAttribute('href');
       if (h && h.endsWith('/')) a.setAttribute('href', h + 'index.html');
     });
@@ -3642,6 +3743,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
           <a href="#scoring" data-i18n="nav_scoring">{html.escape(t_py("nav_scoring"))}</a>
           <a href="#faq" data-i18n="nav_faq">{html.escape(t_py("nav_faq"))}</a>
           <a href="#changelog" data-i18n="nav_log">{html.escape(t_py("nav_log"))}</a>
+          <a href="{asset_prefix}playbook/" class="nav-pb">Playbook</a>
         </nav>
       </div>
       <div class="topbar-right">
@@ -3662,6 +3764,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
       <a href="#scoring" data-i18n="nav_scoring">{html.escape(t_py("nav_scoring"))}</a>
       <a href="#faq" data-i18n="nav_faq">{html.escape(t_py("nav_faq"))}</a>
       <a href="#changelog" data-i18n="nav_log">{html.escape(t_py("nav_log"))}</a>
+      <a href="{asset_prefix}playbook/" class="nav-pb">Playbook</a>
     </nav>
   </header>
 
@@ -3977,6 +4080,17 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
           </thead>
           <tbody id="hw-tbody">{hw_rows_html}</tbody>
         </table>
+      </div>
+      <div class="pb-teaser">
+        <div class="pb-teaser-main">
+          <div class="pb-teaser-kicker">NEW · APPLE SILICON PORTING PLAYBOOK &amp; AI AGENT DOSSIER (EN)</div>
+          <div class="pb-teaser-title">Shared Bottlenecks, Quick-Win Patches, Darwin Traps &amp; Raw /playbook.md</div>
+          <div class="pb-teaser-desc">10 verified cross-repo fixes (+40% RT bvh_lanes, per-CB residency, Apple7–11 limits), 10 Metal compiler errata, and verified dead ends — copy straight into Claude Code, Antigravity, or Codex.</div>
+        </div>
+        <div class="pb-teaser-actions">
+          <a class="hero-cta glow pb-teaser-link" href="{asset_prefix}playbook/">Open Playbook →</a>
+          <a class="hero-cta" href="{asset_prefix}playbook.md" target="_blank" rel="noopener noreferrer">Raw .md ↗</a>
+        </div>
       </div>
     </section>
 
@@ -4469,6 +4583,7 @@ def build_404_html(meta, css_ver):
         <a class="pinned-chip" href="/m4/">M4</a>
         <a class="pinned-chip" href="/m5/">M5</a>
         <a class="pinned-chip" href="/m6/">M6</a>
+        <a class="pinned-chip" href="/playbook/">Playbook</a>
         <a class="pinned-chip" href="/#hardware">Hardware Matrix</a>
         <a class="pinned-chip" href="{gh_url}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       </div>
@@ -4496,6 +4611,582 @@ def build_robots_txt(site_root):
         "Allow: /\n\n"
         f"Sitemap: {site_root}/sitemap.xml\n"
     )
+
+
+
+
+def build_playbook_md(playbook, meta, site_root):
+    pm = playbook["meta"]
+    lines = [
+        f"# MetalWatch-VI — {pm['title']}",
+        "",
+        f"> {pm['subtitle']}",
+        "",
+        f"- **Live HTML Page:** {site_root}/playbook/",
+        f"- **Raw Agent Endpoint:** {site_root}/playbook.md",
+        f"- **Updated (UTC):** `{pm['updated_utc']}` ({pm['version']})",
+        f"- **Cadence:** {pm['cadence']}",
+        f"- **Policy:** {meta['disclaimer']}",
+        "",
+        "## Agent Quick-Start Protocol (Claude Code / Antigravity / Codex)",
+        "",
+    ]
+    for idx, rule in enumerate(pm["agent_quickstart"], 1):
+        lines.append(f"{idx}. {rule}")
+
+    lines += [
+        "",
+        "---",
+        "",
+        "## 1. Top Cross-Repo Quick-Win Transfers (Low–Med Effort -> High Verified Gain)",
+        "",
+    ]
+    for idx, qw in enumerate(playbook["quick_wins"], 1):
+        lines += [
+            f"### {idx}. {qw['title']} [{qw['tag']} · Effort: {qw['effort']}]",
+            f"- **Donor:** {qw['donor']} ({qw['donor_url']})",
+            f"- **Target Repos:** {qw['targets']}",
+            f"- **Measured / Expected Impact:** {qw['impact']}",
+            f"- **Mechanism:** {qw['mechanism']}",
+            f"- **Caveat:** {qw['caveat']}",
+            "",
+        ]
+
+    lines += [
+        "---",
+        "",
+        "## 2. Three-Track Engineering Bottleneck Matrix",
+        "",
+    ]
+    track_titles = [
+        ("shared", "### A. Shared Apple Silicon GPU / Metal / UMA"),
+        ("native", "### B. Native Metal / Pure ARM64 (Zero Wine)"),
+        ("fast_track", "### C. Fast Track / Hybrid Wine & PS5"),
+    ]
+    for tk, heading in track_titles:
+        lines += [
+            heading,
+            "",
+            "| Bottleneck | Affected Chips / Repos | Status | Grade | Proven Fix or Attack Path | Impact | Effort | Refs |",
+            "| :--- | :--- | :---: | :---: | :--- | :--- | :---: | :--- |",
+        ]
+        for b in playbook["bottlenecks"]:
+            if b["track"] != tk:
+                continue
+            lines.append(
+                f"| **{b['name']}** | {b['affected']} | {b['status']} | {b['tag']} | {b['fix_or_path']} | {b['impact']} | {b['effort']} | {b['refs']} |"
+            )
+        lines.append("")
+
+    lines += [
+        "---",
+        "",
+        "## 3. Darwin / macOS Memory Traps & Apple Metal Compiler Errata",
+        "",
+        "### 3A. Six Darwin / macOS Kernel & Memory Traps",
+        "",
+    ]
+    for idx, tr in enumerate(playbook["darwin_traps"], 1):
+        lines += [
+            f"{idx}. **[{tr['severity']}] {tr['title']}**",
+            f"   - *Symptom:* {tr['symptom']}",
+            f"   - *Fix:* {tr['fix']}",
+        ]
+
+    lines += [
+        "",
+        "### 3B. Apple Metal / MSC Compiler Errata Cheat-Sheet (KosmicKrisp + mach9)",
+        "",
+        "| Code / Ref | Affected Chips & macOS | Compiler Bug | Exact Workaround |",
+        "| :--- | :--- | :--- | :--- |",
+    ]
+    for er in playbook["compiler_errata"]:
+        lines.append(f"| `{er['code']}` | {er['scope']} | {er['bug']} | {er['workaround']} |")
+
+    lines += [
+        "",
+        "---",
+        "",
+        "## 4. Official Apple7 (M1) -> Apple11 (M6) Porting Limits (Apple Oct 2026 Feature Set Tables)",
+        "",
+        "| Feature / Limit | M1 (Apple7) | M2 (Apple8) | M3/M4 (Apple9) | M5 (Apple10) | M6 (Apple11) | Porting Impact |",
+        "| :--- | :---: | :---: | :---: | :---: | :---: | :--- |",
+    ]
+    for lim in playbook["apple_limits"]:
+        lines.append(
+            f"| **{lim['feature']}** | {lim['m1']} | {lim['m2']} | {lim['m34']} | {lim['m5']} | {lim['m6']} | {lim['impact']} |"
+        )
+
+    lines += [
+        "",
+        "---",
+        "",
+        "## 5. Verified Dead Ends (Negative Results — Do Not Repeat)",
+        "",
+    ]
+    for nr in playbook["negative_results"]:
+        lines.append(f"- **{nr['title']}** (*{nr['source']}*): {nr['outcome']} **Lesson:** {nr['lesson']}")
+
+    lines += [
+        "",
+        "---",
+        "",
+        "## 6. Neutral Architecture Ceiling Comparison & macOS 27 Profiling Toolkit",
+        "",
+        "| Stack | Active Examples | Fastest Path to 30 Native FPS Today | 16 GB Ceiling | Long-Term M3–M6 Ceiling | Highest-ROI Joint Work |",
+        "| :--- | :--- | :--- | :--- | :--- | :--- |",
+    ]
+    for ar in playbook["architectures"]:
+        lines.append(
+            f"| **{ar['stack']}** | {ar['examples']} | {ar['today_30fps']} | {ar['ram_16gb']} | {ar['ceiling']} | {ar['joint_roi']} |"
+        )
+
+    lines += [
+        "",
+        "### Autonomous Profiling & Diagnostic Commands",
+        "",
+    ]
+    for dg in playbook["diagnostics"]:
+        lines.append(f"- **{dg['tool']}:** `{dg['cmd']}` — {dg['use']}")
+    lines.append("")
+    return "\n".join(lines)
+
+
+def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_size):
+    pm = playbook["meta"]
+    canonical = f"{site_root}/playbook/"
+    raw_md_url = f"{site_root}/playbook.md"
+    curl_cmd = f"curl -sL {raw_md_url}"
+    gh_url = f'https://github.com/{meta["repo_slug"]}'
+    img_w, img_h = img_size
+    gc = str(meta.get("goatcounter_code") or "").strip()
+    gc_script = (
+        f'\n  <script data-goatcounter="https://{html.escape(gc)}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>'
+        if gc else ""
+    )
+    gc_noscript = (
+        f'\n  <noscript><img src="https://{html.escape(gc)}.goatcounter.com/count?p=/playbook/" alt="" width="1" height="1" style="position:absolute;left:-9999px"></noscript>'
+        if gc else ""
+    )
+
+    page_title = f"{pm['title']} — MetalWatch VI"
+    page_desc = (
+        f"Living Apple Silicon (M1–M6) Metal 3/4 porting playbook & raw /playbook.md for AI coding agents: "
+        f"{len(playbook['quick_wins'])} verified quick wins, {len(playbook['bottlenecks'])} bottlenecks, "
+        f"{len(playbook['darwin_traps'])} Darwin memory traps, {len(playbook['compiler_errata'])} compiler errata & Apple7–Apple11 limits."
+    )
+
+    def tag_pill(tag):
+        cls = "verified" if tag == "Verified" else ("warn" if tag == "Conditional" else "arm64")
+        return f'<span class="pill {cls}">{html.escape(tag)}</span>'
+
+    qs_items = "".join(f"<li>{html.escape(r)}</li>" for r in pm["agent_quickstart"])
+
+    qw_cards = "".join(
+        f'<article class="pb-card">'
+        f'<div class="pb-card-head"><h3 class="pb-card-title">{idx}. {html.escape(qw["title"])}</h3>{tag_pill(qw["tag"])}</div>'
+        f'<div class="pb-card-meta">Donor: <a href="{html.escape(qw["donor_url"])}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline">{html.escape(qw["donor"])} ↗</a> · Effort: {html.escape(qw["effort"])}</div>'
+        f'<div class="pb-card-impact">{html.escape(qw["impact"])}</div>'
+        f'<p class="pb-card-body"><strong>Targets:</strong> {html.escape(qw["targets"])}. {html.escape(qw["mechanism"])}</p>'
+        f'<div class="pb-card-caveat"><strong>Caveat:</strong> {html.escape(qw["caveat"])}</div>'
+        f'</article>'
+        for idx, qw in enumerate(playbook["quick_wins"], 1)
+    )
+
+    track_labels = {"shared": ("Shared GPU/Metal", "arm64"), "native": ("Pure ARM64", "native"), "fast_track": ("Fast Track / Hybrid", "hybrid")}
+    bn_rows = "".join(
+        f'<tr data-pb-track="{html.escape(b["track"])}">'
+        f'<td><span class="pill {track_labels[b["track"]][1]} mt-pill">{html.escape(track_labels[b["track"]][0])}</span></td>'
+        f'<td><div style="font-weight:700;color:var(--text)">{html.escape(b["name"])}</div><div class="pb-card-meta" style="margin-top:3px">{html.escape(b["affected"])}</div></td>'
+        f'<td><div>{html.escape(b["status"])}</div><div style="margin-top:4px">{tag_pill(b["tag"])}</div></td>'
+        f'<td>{html.escape(b["fix_or_path"])}<div class="pb-card-meta" style="margin-top:4px">Refs: {html.escape(b["refs"])}</div></td>'
+        f'<td style="font-weight:600;color:var(--text)">{html.escape(b["impact"])}</td>'
+        f'<td class="num-cell">{html.escape(b["effort"])}</td>'
+        f'</tr>'
+        for b in playbook["bottlenecks"]
+    )
+
+    trap_cards = "".join(
+        f'<article class="pb-card {"trap-crit" if tr["severity"] == "Critical" else ""}">'
+        f'<div class="pb-card-head"><h3 class="pb-card-title">{html.escape(tr["title"])}</h3>'
+        f'<span class="pill {"warn" if tr["severity"] != "Critical" else "private"}">{html.escape(tr["severity"])}</span></div>'
+        f'<p class="pb-card-body"><strong>Symptom:</strong> {html.escape(tr["symptom"])}</p>'
+        f'<p class="pb-card-body" style="color:var(--text)"><strong>Fix:</strong> {html.escape(tr["fix"])}</p>'
+        f'</article>'
+        for tr in playbook["darwin_traps"]
+    )
+
+    errata_rows = "".join(
+        f'<tr>'
+        f'<td class="hw-chip-name" style="font-family:var(--font-mono);font-size:0.78rem">{html.escape(er["code"])}</td>'
+        f'<td>{html.escape(er["scope"])}</td>'
+        f'<td>{html.escape(er["bug"])}</td>'
+        f'<td style="color:var(--text)">{html.escape(er["workaround"])}</td>'
+        f'</tr>'
+        for er in playbook["compiler_errata"]
+    )
+
+    limit_rows = "".join(
+        f'<tr>'
+        f'<td class="hw-chip-name">{html.escape(lim["feature"])}</td>'
+        f'<td class="num-cell">{html.escape(lim["m1"])}</td>'
+        f'<td class="num-cell">{html.escape(lim["m2"])}</td>'
+        f'<td class="num-cell">{html.escape(lim["m34"])}</td>'
+        f'<td class="num-cell">{html.escape(lim["m5"])}</td>'
+        f'<td class="num-cell">{html.escape(lim["m6"])}</td>'
+        f'<td>{html.escape(lim["impact"])}</td>'
+        f'</tr>'
+        for lim in playbook["apple_limits"]
+    )
+
+    neg_cards = "".join(
+        f'<article class="pb-card dead-end">'
+        f'<div class="pb-card-head"><h3 class="pb-card-title">{html.escape(nr["title"])}</h3><span class="pill warn">{html.escape(nr["source"])}</span></div>'
+        f'<p class="pb-card-body"><strong>Observed failure:</strong> {html.escape(nr["outcome"])}</p>'
+        f'<div class="pb-card-caveat"><strong>Lesson:</strong> {html.escape(nr["lesson"])}</div>'
+        f'</article>'
+        for nr in playbook["negative_results"]
+    )
+
+    arch_rows = "".join(
+        f'<tr>'
+        f'<td><div class="hw-chip-name">{html.escape(ar["stack"])}</div><div class="pb-card-meta" style="margin-top:3px">{html.escape(ar["examples"])}</div></td>'
+        f'<td>{html.escape(ar["today_30fps"])}</td>'
+        f'<td>{html.escape(ar["ram_16gb"])}</td>'
+        f'<td>{html.escape(ar["ceiling"])}</td>'
+        f'<td>{html.escape(ar["joint_roi"])}</td>'
+        f'</tr>'
+        for ar in playbook["architectures"]
+    )
+
+    diag_rows = "".join(
+        f'<div class="pb-diag-row">'
+        f'<div class="pb-diag-top"><strong style="font-size:0.86rem;color:var(--text)">{html.escape(dg["tool"])}</strong>'
+        f'<button type="button" class="rc-btn pb-copy-cmd" data-cmd="{html.escape(dg["cmd"])}">Copy cmd</button></div>'
+        f'<div class="pb-diag-cmd">{html.escape(dg["cmd"])}</div>'
+        f'<div class="pb-card-body">{html.escape(dg["use"])}</div>'
+        f'</div>'
+        for dg in playbook["diagnostics"]
+    )
+
+    shared_n = sum(1 for b in playbook["bottlenecks"] if b["track"] == "shared")
+    native_n = sum(1 for b in playbook["bottlenecks"] if b["track"] == "native")
+    fast_n = sum(1 for b in playbook["bottlenecks"] if b["track"] == "fast_track")
+
+    jsonld = json.dumps(
+        {
+            "@context": "https://schema.org",
+            "@graph": [
+                {"@type": "WebSite", "@id": f"{site_root}/#website", "url": f"{site_root}/", "name": "MetalWatch VI", "alternateName": ["MetalWatch-VI", "MetalWatch"]},
+                {
+                    "@type": "TechArticle",
+                    "@id": f"{canonical}#article",
+                    "url": canonical,
+                    "headline": page_title,
+                    "description": page_desc,
+                    "inLanguage": "en",
+                    "datePublished": "2026-12-04T14:30:00Z",
+                    "dateModified": pm["updated_utc"],
+                    "isPartOf": {"@id": f"{site_root}/#website"},
+                    "author": {"@type": "Organization", "name": "MetalWatch-VI", "url": f"{site_root}/"},
+                    "keywords": ["Apple Silicon", "Metal 4", "Direct Metal", "MTLResidencySet", "Wave32", "Wave64", "Unified Memory", "KosmicKrisp", "MetalFX", "macOS"],
+                },
+                {
+                    "@type": "BreadcrumbList",
+                    "itemListElement": [
+                        {"@type": "ListItem", "position": 1, "name": "MetalWatch VI", "item": f"{site_root}/"},
+                        {"@type": "ListItem", "position": 2, "name": "Porting Playbook", "item": canonical},
+                    ],
+                },
+            ],
+        },
+        ensure_ascii=False,
+    ).replace("</", "<\\/")
+
+    safe_raw_md = playbook_md.replace("</script>", "<\\/script>")
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{html.escape(page_title)}</title>
+  <meta name="description" content="{html.escape(page_desc)}">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="canonical" href="{html.escape(canonical)}">
+  <link rel="alternate" type="text/markdown" title="MetalWatch-VI AI Agent Playbook (Markdown)" href="{html.escape(raw_md_url)}">
+  <meta name="theme-color" content="#0a0a10">
+  <meta name="application-name" content="MetalWatch VI">
+  <link rel="icon" href="../favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="48x48" href="../assets/favicon-48.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="../assets/favicon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="../assets/favicon-192.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MetalWatch VI">
+  <meta property="og:title" content="{html.escape(page_title)}">
+  <meta property="og:description" content="{html.escape(page_desc)}">
+  <meta property="og:url" content="{html.escape(canonical)}">
+  <meta property="og:image" content="{html.escape(site_root)}/assets/miami-night.jpg">
+  <meta property="og:image:width" content="{img_w}">
+  <meta property="og:image:height" content="{img_h}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{html.escape(page_title)}">
+  <meta name="twitter:description" content="{html.escape(page_desc)}">
+  <meta name="twitter:image" content="{html.escape(site_root)}/assets/miami-night.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css?v={css_ver}">
+  <script type="application/ld+json">{jsonld}</script>
+  <script>try{{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}}catch(_){{}}</script>{gc_script}
+</head>
+<body>
+  <a class="skip-link" href="#agent-box">Skip to Playbook</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a href="../" class="brand">
+          <svg class="brand-ring" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <defs><linearGradient id="logoGrad" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#8b5cf6"/><stop offset="52%" stop-color="#ec4899"/><stop offset="100%" stop-color="#fb923c"/></linearGradient></defs>
+            <circle cx="14" cy="14" r="10.5" stroke="url(#logoGrad)" stroke-width="3.6" stroke-dasharray="52 14" stroke-linecap="round"/>
+          </svg>
+          <span>MetalWatch <span class="brand-vi">VI</span></span>
+        </a>
+        <nav class="nav-links" aria-label="Playbook sections">
+          <a href="../">← Tracker</a>
+          <a href="#quick-wins">Quick Wins</a>
+          <a href="#bottlenecks">3-Track Matrix</a>
+          <a href="#traps">Traps &amp; Errata</a>
+          <a href="#limits">M1–M6 Limits</a>
+          <a href="#dead-ends">Dead Ends</a>
+          <a href="#architectures">Architectures</a>
+        </nav>
+      </div>
+      <div class="topbar-right">
+        <a class="icon-btn" href="../playbook.md" target="_blank" rel="noopener noreferrer">playbook.md ↗</a>
+        <button id="pb-theme-toggle" class="icon-btn circle" type="button" aria-label="Toggle theme">☾</button>
+      </div>
+    </div>
+    <nav class="mobile-nav" aria-label="Quick sections">
+      <a href="../">← Tracker</a>
+      <a href="#agent-box">AI Agent .md</a>
+      <a href="#quick-wins">Quick Wins</a>
+      <a href="#bottlenecks">3-Track Matrix</a>
+      <a href="#traps">Traps &amp; Errata</a>
+      <a href="#limits">M1–M6 Limits</a>
+      <a href="#dead-ends">Dead Ends</a>
+      <a href="#architectures">Architectures</a>
+    </nav>
+  </header>
+
+  <main class="container main-wrap">
+    <section class="hub-hero">
+      <div class="hub-crumb"><a href="../">MetalWatch VI</a> / Apple Silicon Porting Playbook</div>
+      <div class="micro-kicker">ENGINEERING DOSSIER ({html.escape(pm["version"])}) · UPDATED <time datetime="{html.escape(pm["updated_utc"])}">{html.escape(pm["updated_utc"])}</time></div>
+      <h1 class="hub-h1">{html.escape(pm["title"])}</h1>
+      <p class="rc-summary">{html.escape(pm["subtitle"])}</p>
+      <div class="pill-row" style="margin-top:12px">
+        <span class="pill verified">{len(playbook["quick_wins"])} Quick Wins</span>
+        <span class="pill arm64">{len(playbook["bottlenecks"])} Bottlenecks (3 Tracks)</span>
+        <span class="pill private">{len(playbook["darwin_traps"])} Darwin Traps</span>
+        <span class="pill hybrid">{len(playbook["compiler_errata"])} Compiler Errata</span>
+        <span class="pill warn">{len(playbook["negative_results"])} Dead Ends</span>
+      </div>
+
+      <div class="pb-agent-box" id="agent-box">
+        <div class="pb-agent-head">
+          <span class="pb-agent-kicker">LIVING AI AGENT PLAYBOOK · RAW MARKDOWN · CONTINUOUSLY UPDATED</span>
+          <span class="pill verified">Zero Game Files · Pure Engineering</span>
+        </div>
+        <h2 class="pb-agent-title">{html.escape(pm["agent_headline"])}</h2>
+        <p class="pb-agent-pitch">{html.escape(pm["agent_pitch"])}</p>
+        <div class="pb-agent-actions">
+          <button type="button" id="pb-copy-md" class="hero-cta glow" style="cursor:pointer">Copy Full Playbook for AI Agent (.md)</button>
+          <button type="button" id="pb-copy-curl" class="hero-cta" style="cursor:pointer">Copy curl command</button>
+          <a class="hero-cta" href="../playbook.md" target="_blank" rel="noopener noreferrer">Open raw /playbook.md ↗</a>
+        </div>
+        <div class="pb-cmd-strip" aria-label="curl command">{html.escape(curl_cmd)}</div>
+        <details class="pb-qs">
+          <summary><span>Agent Quick-Start Protocol (5 Rules embedded in /playbook.md)</span><span style="font-family:var(--font-mono);color:var(--pink)">+</span></summary>
+          <ol>{qs_items}</ol>
+        </details>
+      </div>
+    </section>
+
+    <section class="section-block" id="quick-wins">
+      <div class="sec-head"><div>
+        <div class="micro-kicker">BLOCK 1 · CROSS-REPO TRANSFER MATRIX (LOW EFFORT -> HIGH GAIN)</div>
+        <h2 class="sec-title">Top {len(playbook["quick_wins"])} Quick-Win Patches Worth Porting</h2>
+        <p class="sec-sub">Fixes already verified in one Apple Silicon repo or Metal 4 driver that remain missing in sibling ports. Respect caveats before toggling.</p>
+      </div></div>
+      <div class="pb-grid">{qw_cards}</div>
+    </section>
+
+    <section class="section-block" id="bottlenecks">
+      <div class="sec-head">
+        <div>
+          <div class="micro-kicker">BLOCK 2 · THREE-TRACK ENGINEERING MATRIX</div>
+          <h2 class="sec-title">Remaining Walls Blocking 30–60 Native FPS &amp; 16 GB</h2>
+          <p class="sec-sub">Filter by Shared Apple Silicon GPU/UMA, Pure ARM64 (Zero Wine), or Fast Track / Hybrid Wine &amp; PS5.</p>
+        </div>
+        <div class="seg-pills">
+          <button class="seg-btn active" type="button" data-pb-filter="all">All ({len(playbook["bottlenecks"])})</button>
+          <button class="seg-btn" type="button" data-pb-filter="shared">Shared GPU/Metal ({shared_n})</button>
+          <button class="seg-btn" type="button" data-pb-filter="native">Pure ARM64 ({native_n})</button>
+          <button class="seg-btn" type="button" data-pb-filter="fast_track">Fast Track / PS5 ({fast_n})</button>
+        </div>
+      </div>
+      <div class="hw-table-wrap">
+        <table class="hw-table">
+          <thead><tr>
+            <th scope="col">Track</th><th scope="col">Bottleneck &amp; Affected</th><th scope="col">Status / Grade</th>
+            <th scope="col">Proven Fix or Attack Path</th><th scope="col">Est. Impact</th><th scope="col">Effort</th>
+          </tr></thead>
+          <tbody id="pb-bn-tbody">{bn_rows}</tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section-block" id="traps">
+      <div class="sec-head"><div>
+        <div class="micro-kicker">BLOCK 3 · PLATFORM LANDMINES &amp; COMPILER BUGS</div>
+        <h2 class="sec-title">Darwin Memory Traps &amp; Apple Metal Compiler Errata</h2>
+        <p class="sec-sub">Primary-source macOS kernel memory traps (nxnative, llama.cpp, MacBox) and verified MSL/Metal compiler bugs (KosmicKrisp KK_WORKAROUND_* &amp; mach9).</p>
+      </div></div>
+      <div class="pb-grid" style="margin-bottom:18px">{trap_cards}</div>
+      <div class="hw-table-wrap">
+        <table class="hw-table">
+          <thead><tr>
+            <th scope="col">Erratum / Code</th><th scope="col">Affected Chips &amp; OS</th><th scope="col">Compiler Bug</th><th scope="col">Exact Workaround</th>
+          </tr></thead>
+          <tbody>{errata_rows}</tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section-block" id="limits">
+      <div class="sec-head"><div>
+        <div class="micro-kicker">BLOCK 4 · APPLE METAL FEATURE SET TABLES (OCT 23, 2026)</div>
+        <h2 class="sec-title">Official Apple7 (M1) -> Apple11 (M6) Porting Limits</h2>
+        <p class="sec-sub">Hard silicon capabilities and ceilings that dictate shader lowering, mesh grid splitting, and residency partitioning across M1–M6.</p>
+      </div></div>
+      <div class="hw-table-wrap">
+        <table class="hw-table">
+          <thead><tr>
+            <th scope="col">Hardware Feature / Limit</th><th scope="col">M1 (A7)</th><th scope="col">M2 (A8)</th>
+            <th scope="col">M3/M4 (A9)</th><th scope="col">M5 (A10)</th><th scope="col">M6 (A11)</th><th scope="col">Porting Impact</th>
+          </tr></thead>
+          <tbody>{limit_rows}</tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section-block" id="dead-ends">
+      <div class="sec-head"><div>
+        <div class="micro-kicker">BLOCK 5 · VERIFIED NEGATIVE RESULTS</div>
+        <h2 class="sec-title">Dead Ends — Save Yourself 2 Days</h2>
+        <p class="sec-sub">Approaches already benchmarked on Apple Silicon that recorded zero gain, visual corruption, or frame-time regressions.</p>
+      </div></div>
+      <div class="pb-grid">{neg_cards}</div>
+    </section>
+
+    <section class="section-block" id="architectures">
+      <div class="sec-head"><div>
+        <div class="micro-kicker">BLOCK 6 · NEUTRAL STACK COMPARISON &amp; MACOS 27 TOOLING</div>
+        <h2 class="sec-title">Architecture Ceilings &amp; Autonomous Profiling Toolkit</h2>
+        <p class="sec-sub">Objective engineering trade-offs across all four active Mac compatibility architectures, plus zero-GUI macOS 27 CLI profiling commands.</p>
+      </div></div>
+      <div class="hw-table-wrap">
+        <table class="hw-table">
+          <thead><tr>
+            <th scope="col">Stack</th><th scope="col">Fastest Path to 30 Native FPS</th><th scope="col">16 GB Ceiling</th>
+            <th scope="col">Long-Term M3–M6 Ceiling</th><th scope="col">Highest-ROI Joint Work</th>
+          </tr></thead>
+          <tbody>{arch_rows}</tbody>
+        </table>
+      </div>
+      <div class="pb-diag-list">{diag_rows}</div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>{html.escape(meta["disclaimer"])} · {html.escape(pm["cadence"])}</div>
+      <div class="footer-links">
+        <a href="../">Full Tracker (EN)</a>
+        <a href="../playbook.md">playbook.md</a>
+        <a href="../m1/">M1</a><a href="../m4/">M4</a><a href="../m5/">M5</a><a href="../m6/">M6</a>
+        <a href="../llms.txt">llms.txt</a>
+        <a href="{gh_url}" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+  <script id="pb-md-raw" type="text/plain">{safe_raw_md}</script>
+  <script>
+  (function(){{
+    function copyTxt(txt, btn, orig) {{
+      const done = () => {{ btn.textContent = 'Copied ✓'; setTimeout(() => {{ btn.textContent = orig; }}, 1500); }};
+      if (navigator.clipboard && navigator.clipboard.writeText) {{
+        navigator.clipboard.writeText(txt).then(done).catch(() => {{
+          const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+          try {{ document.execCommand('copy'); }} catch (_) {{}}
+          document.body.removeChild(ta); done();
+        }});
+      }} else {{
+        const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+        try {{ document.execCommand('copy'); }} catch (_) {{}}
+        document.body.removeChild(ta); done();
+      }}
+    }}
+    const mdBtn = document.getElementById('pb-copy-md');
+    const mdRaw = document.getElementById('pb-md-raw');
+    if (mdBtn && mdRaw) {{
+      const orig = mdBtn.textContent;
+      mdBtn.addEventListener('click', () => copyTxt(mdRaw.textContent, mdBtn, orig));
+    }}
+    const curlBtn = document.getElementById('pb-copy-curl');
+    if (curlBtn) {{
+      const orig = curlBtn.textContent;
+      curlBtn.addEventListener('click', () => copyTxt({json.dumps(curl_cmd)}, curlBtn, orig));
+    }}
+    document.querySelectorAll('.pb-copy-cmd').forEach(btn => {{
+      const orig = btn.textContent;
+      btn.addEventListener('click', () => copyTxt(btn.dataset.cmd || '', btn, orig));
+    }});
+    document.querySelectorAll('[data-pb-filter]').forEach(btn => {{
+      btn.addEventListener('click', () => {{
+        document.querySelectorAll('[data-pb-filter]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const trk = btn.dataset.pbFilter;
+        document.querySelectorAll('#pb-bn-tbody tr').forEach(row => {{
+          row.style.display = (trk === 'all' || row.dataset.pbTrack === trk) ? '' : 'none';
+        }});
+      }});
+    }});
+    const tBtn = document.getElementById('pb-theme-toggle');
+    if (tBtn) {{
+      const syncIcon = () => {{ tBtn.textContent = document.documentElement.getAttribute('data-theme') === 'light' ? '☀' : '☾'; }};
+      syncIcon();
+      tBtn.addEventListener('click', () => {{
+        const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        if (next === 'light') document.documentElement.setAttribute('data-theme', 'light');
+        else document.documentElement.removeAttribute('data-theme');
+        try {{ localStorage.setItem('mw-theme', next); }} catch (_) {{}}
+        syncIcon();
+      }});
+    }}
+    if (window.location && window.location.protocol === 'file:') {{
+      document.querySelectorAll('a[href="../"], a[href^="../m"]').forEach(a => {{
+        const h = a.getAttribute('href');
+        if (h && h.endsWith('/')) a.setAttribute('href', h + 'index.html');
+      }});
+    }}
+  }})();
+  </script>{gc_noscript}
+</body>
+</html>
+"""
 
 
 def build_sitemap_xml(meta, site_root):
@@ -4529,6 +5220,14 @@ def build_sitemap_xml(meta, site_root):
             f"    <priority>0.85</priority>\n"
             f"  </url>"
         )
+    url_blocks.append(
+        f"  <url>\n"
+        f"    <loc>{html.escape(site_root + '/playbook/')}</loc>\n"
+        f"    <lastmod>{lastmod}</lastmod>\n"
+        f"    <changefreq>weekly</changefreq>\n"
+        f"    <priority>0.90</priority>\n"
+        f"  </url>"
+    )
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n'
@@ -4807,6 +5506,8 @@ def build_llms_txt(meta, projects, pc_refs, ps5_tools, mac_tests, site_root):
         "## Structured Endpoints",
         f"- Sitemap: {site_root}/sitemap.xml",
         f"- JSON API (v1): {site_root}/api/v1/latest.json",
+        f"- Apple Silicon Porting Playbook (HTML): {site_root}/playbook/",
+        f"- AI Agent Playbook Dossier (Raw Markdown): {site_root}/playbook.md",
         f"- Plain-Text Wire: {site_root}/latest.txt",
         f"- Live SVG Badges: {site_root}/badges/<project-id>.svg",
         f"- Atom Changelog Feed: {site_root}/feed.xml",
@@ -4830,7 +5531,7 @@ def build_readme(meta, projects, pc_refs, ps5_tools, mac_tests=None):
         f"> **{meta['tagline']}**",
         "",
         f"- **Live dashboard:** [{site_root}/]({site_root}/) ({lang_links})",
-        f"- **Chip guides:** " + " · ".join(f"[Apple {ck.upper()}]({site_root}/{ck}/)" for ck in CHIP_HUBS),
+        f"- **Chip guides:** " + " · ".join(f"[Apple {ck.upper()}]({site_root}/{ck}/)" for ck in CHIP_HUBS) + f" · **[Porting Playbook]({site_root}/playbook/)** ([Raw AI Agent `.md`]({site_root}/playbook.md))",
         f"- **Direct sections:** [Native Metal]({site_root}/#native-race) · [Fast Track]({site_root}/#fast-race) · [{len(mac_tests or [])} Mac Benchmarks]({site_root}/#mac-tests) · [Hardware Matrix]({site_root}/#hardware) · [Scoring]({site_root}/#scoring) · [FAQ]({site_root}/#faq) · [Atom Feed]({site_root}/feed.xml) · [llms.txt]({site_root}/llms.txt)",
         f"- **Last updated (UTC):** `{meta['last_updated_utc']}`",
         f"- **Audit log:** `{meta['latest_audit']}`",
@@ -4909,6 +5610,7 @@ def main():
     history = load_json("history.json")
     hardware = load_json("hardware.json")
     mac_tests = load_json("mac_tests.json")
+    playbook = load_json("playbook.json")
     i18n_payload, needed_dyn, missing_dyn = build_i18n_payload(projects, pc_refs, ps5_tools, changelog, hardware, mac_tests)
 
     ui_en = (i18n_payload.get("ui") or {}).get("en") or {}
@@ -4991,6 +5693,17 @@ def main():
         with open(hub_file, "w", encoding="utf-8") as f:
             f.write(build_chip_hub_html(ck, meta, projects, hardware, mac_tests, site_root, css_ver, img_size))
         built_pages.append(os.path.relpath(hub_file, ROOT))
+
+    playbook_md = build_playbook_md(playbook, meta, site_root)
+    with open(os.path.join(DOCS_DIR, "playbook.md"), "w", encoding="utf-8") as f:
+        f.write(playbook_md)
+    pb_dir = os.path.join(DOCS_DIR, "playbook")
+    os.makedirs(pb_dir, exist_ok=True)
+    pb_file = os.path.join(pb_dir, "index.html")
+    with open(pb_file, "w", encoding="utf-8") as f:
+        f.write(build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_size))
+    built_pages.append(os.path.relpath(pb_file, ROOT))
+    built_pages.append("docs/playbook.md")
 
     with open(os.path.join(ROOT, "README.md"), "w", encoding="utf-8") as f:
         f.write(build_readme(meta, projects, pc_refs, ps5_tools, mac_tests))

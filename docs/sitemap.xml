@@ -97,4 +97,10 @@
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
   </url>
+  <url>
+    <loc>https://metalwatch-vi.github.io/playbook/</loc>
+    <lastmod>2026-12-04T08:40:00Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+  </url>
 </urlset>
