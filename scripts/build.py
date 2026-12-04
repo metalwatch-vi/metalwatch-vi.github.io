@@ -3806,7 +3806,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
           <button id="mt-more-btn" class="mt-more-btn" type="button">{html.escape(mt_more_txt)}</button>
         </div>
       </div>
-      <div class="mt-hub-links"><span data-i18n="mt_guides_label">{html.escape(t_py("mt_guides_label"))}</span> <a href="{asset_prefix}m1/">M1</a> · <a href="{asset_prefix}m2/">M2</a> · <a href="{asset_prefix}m3/">M3</a> · <a href="{asset_prefix}m4/">M4</a> · <a href="{asset_prefix}m5/">M5</a></div>
+      <div class="mt-hub-links"><span data-i18n="mt_guides_label">{html.escape(t_py("mt_guides_label"))}</span> <a href="{asset_prefix}m1/">M1</a> · <a href="{asset_prefix}m2/">M2</a> · <a href="{asset_prefix}m3/">M3</a> · <a href="{asset_prefix}m4/">M4</a> · <a href="{asset_prefix}m5/">M5</a> · <a href="{asset_prefix}m6/">M6</a></div>
     </section>
 
     <section class="dashed-box" id="pc-ceiling">
@@ -3946,7 +3946,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
 """
 
 
-CHIP_HUBS = ("m1", "m2", "m3", "m4", "m5")
+CHIP_HUBS = ("m1", "m2", "m3", "m4", "m5", "m6")
 CHIP_PROFILES = {
     "m1": {
         "short": "M1",
@@ -3954,11 +3954,11 @@ CHIP_PROFILES = {
         "hw_rt": False,
         "mesh": False,
         "arch": "Apple7 GPU · 32-lane SIMD (Wave32) · No HW Ray Tracing or Mesh Shaders",
-        "ram_guidance": "16 GB unified RAM is an extreme Series S breaking limit (Wine heap ~17–18 GB). M1 Max 32–64 GB runs playable Fast Track (~2–7 FPS) and Native Metal tests smoothly.",
+        "ram_guidance": "16 GB unified RAM is an extreme Series S breaking limit (Wine heap ~17–18 GB). M1 Max 32–64 GB runs live 3r1-MetalBridge (7–8 FPS 1080p HD), MacBox GDK (~10 FPS with M1 patches), and Pure ARM64 3r1-Native-Metal (2–5.9 FPS).",
         "faq": [
-            ("Can Apple M1 / M1 Pro / M1 Max run VI / Leonida console builds?", "Yes, with caveats: 16 GB M1 Pro machines hit the extreme memory limit (1–2 FPS on Series S 720p with aggressive GPU budgets), while 32–64 GB M1 Max systems run playable Fast Track builds (Halfwave, VIctory-macOS, Ahmet) and self-reported Native Metal builds (Maré ~6.3–7.0 FPS with MetalFX)."),
-            ("What hardware limitations affect Apple M1 GPUs?", "M1 GPUs lack hardware Ray Tracing and hardware Mesh Shaders, and execute 32-lane SIMD (Wave32) compared to RDNA2 Wave64 on Xbox Series and PS5 — increasing shader translation overhead."),
-            ("Which stack works best on M1 Macs right now?", "For verified multi-Mac gameplay on M1 Pro/Max 32 GB+, Halfwave and VIctory-macOS (CrossOver Wine + D3DMetal 4.0b3) lead today, while Hybrid MetalVI (#23 verified on M1 Max 32 GB) and Native Metal projects target lower memory overhead."),
+            ("Can Apple M1 / M1 Pro / M1 Max run VI / Leonida console builds?", "Yes, with caveats: 16 GB M1 Pro machines hit the extreme memory limit (1–2 FPS on Series S 720p), while 32–64 GB M1 Max systems reach 7–8 host FPS on live 3r1-MetalBridge (Wave 14.1 1080p), ~10 FPS on MacBox GDK with M1 patches, 2.0–5.9 HUD FPS on Pure ARM64 3r1-Native-Metal, and 6.3–7.0 FPS on private Native Metal Maré."),
+            ("What hardware limitations affect Apple M1 GPUs?", "M1 (Apple7) GPUs lack hardware Ray Tracing and hardware Mesh Shaders, and execute 32-lane SIMD (Wave32) compared to RDNA2 Wave64 on Xbox Series and PS5 — increasing shader translation overhead."),
+            ("Which active stack works best on M1 Macs right now?", "Following the Dec 1–3 GitHub DMCA wave that archived Halfwave and VIctory-macOS, live M1 Max 32 GB+ options are led by 3r1-MetalBridge (D3DMetal 4), MacBox GDK (Hybrid Direct Metal), MetalVI (#23 verified), and Pure ARM64 3r1-Native-Metal."),
         ],
     },
     "m2": {
@@ -3967,11 +3967,11 @@ CHIP_PROFILES = {
         "hw_rt": False,
         "mesh": False,
         "arch": "Apple8 GPU · 32-lane SIMD (Wave32) · No HW Ray Tracing or Mesh Shaders",
-        "ram_guidance": "16 GB sits at the extreme limit; 24–32+ GB unified memory is recommended for Series S runs without severe swap stalls.",
+        "ram_guidance": "16 GB sits at the extreme limit; on 32 GB M2 Pro/Max, live Hybrid Direct Metal fork ForjaVI reaches 9.9 native FPS avg (104 ms, 0% <5 FPS) with dedicated Apple8 fixes, while Pure ARM64 BareMetalVI verifies 3.85–4.18 FPS on M2 Max.",
         "faq": [
-            ("How does Apple M2 / M2 Pro / M2 Max perform with VI / Leonida?", "M2 Pro and M2 Max (32 GB+) run current Fast Track builds (CrossOver Wine + D3DMetal 4.0b3) in the 3D world on Series S profiles, requiring VICTORY_UPSCALER=6 on VIctory-macOS to avoid world-load black screens or divide-by-zero traps (#619)."),
-            ("Does Apple M2 have hardware Ray Tracing or Mesh Shaders?", "No. Hardware Ray Tracing and hardware Mesh Shaders arrived with Apple M3; M2 shares M1's lack of both hardware units alongside Wave32 SIMD width."),
-            ("How much unified RAM is recommended on an M2 Mac?", "24 GB is the practical floor for Series S testing, while 32–64+ GB avoids swap pressure under Wine + D3DMetal."),
+            ("How does Apple M2 / M2 Pro / M2 Max perform with VI / Leonida?", "On M2 Pro 32 GB (Series S 720p), live Hybrid Direct Metal fork ForjaVI (Recommended v2) averages 9.9 native FPS (104 ms, worst 5 s window 6.0 FPS, 0% below 5 FPS) with dedicated Apple8/exposure fixes, while zero-Wine Pure ARM64 BareMetalVI is verified at 3.85–4.18 FPS on M2 Max 32 GB (#811)."),
+            ("Does Apple M2 have hardware Ray Tracing or Mesh Shaders?", "No. Hardware Ray Tracing and hardware Mesh Shaders arrived with Apple M3; M2 (Apple8) shares M1's lack of both hardware units alongside Wave32 SIMD width."),
+            ("How much unified RAM is recommended on an M2 Mac?", "24 GB is the practical floor for Series S testing, while 32–64+ GB avoids swap pressure and lets ForjaVI or BareMetalVI sustain smooth world sessions."),
         ],
     },
     "m3": {
@@ -3980,11 +3980,11 @@ CHIP_PROFILES = {
         "hw_rt": True,
         "mesh": True,
         "arch": "Apple9 GPU · Hardware Ray Tracing + Mesh Shaders · Dynamic Caching · Wave32",
-        "ram_guidance": "M3 is the architecture cutoff for HW RT & Mesh Shaders. 18 GB M3 Pro hits swap in the 3D world (~12–13 GB Native Metal vs ~18 GB Wine); 36+ GB M3 Max/Ultra runs comfortably.",
+        "ram_guidance": "M3 is the architecture cutoff for HW RT & Mesh Shaders. 18 GB M3 Pro hits swap in the 3D world (~12–13 GB Native Metal vs ~18 GB Wine); 36 GB+ M3 Pro/Max runs BareMetalVI at 6.5 FPS headless (0 GPU errors, #996) and ScarlettMac at 3–5 FPS.",
         "faq": [
-            ("Why is Apple M3 an important cutoff for Apple Silicon ports?", "M3 is the first Apple Silicon generation with hardware-accelerated Ray Tracing, hardware Mesh Shaders, and Dynamic Caching — unlocking cleaner console mesh and RT passes than M1/M2."),
-            ("Can an 18 GB M3 Pro run the 3D world?", "Yes on Native Metal (ScarlettMac Native logged 21-minute Series S sessions on an 18 GB M3 Pro, though swap limits FPS to ~0.9–1 FPS vs 4–5 FPS on 36 GB Macs)."),
-            ("How fast are M3 Max and M3 Ultra?", "36 GB+ M3 Max systems reach ~4–5 FPS on Native Metal and Fast Track; unverified private M3 Ultra reports claim up to ~8.1 FPS median under D3DMetal."),
+            ("Why is Apple M3 an important cutoff for Apple Silicon ports?", "M3 (Apple9) is the first Apple Silicon generation with hardware-accelerated Ray Tracing, hardware Mesh Shaders, and Dynamic Caching — unlocking cleaner console mesh and RT passes than M1/M2."),
+            ("Can an 18 GB M3 Pro run the 3D world?", "Yes: ScarlettMac (verified PR #6) and zero-Wine ScarlettMac Native (21-minute Series S run at 12–13 GB flat swap) both reach the lit 3D world on 18 GB M3 Pro, though swap limits FPS compared to 36 GB Macs."),
+            ("How fast are M3 Pro 36 GB, M3 Max, and M3 Ultra?", "Pure ARM64 BareMetalVI verified 6.5 FPS headless with 0 GPU errors on M3 Pro 36 GB (#996), ScarlettMac / ScarlettMac Native reach 3–5 FPS on 36–48 GB M3 Max, and MacBox GDK is actively tested on M3 Ultra (#25)."),
         ],
     },
     "m4": {
@@ -3993,11 +3993,11 @@ CHIP_PROFILES = {
         "hw_rt": True,
         "mesh": True,
         "arch": "Apple9+ GPU · Hardware Ray Tracing + Mesh Shaders · High Memory Bandwidth · Wave32",
-        "ram_guidance": "16 GB M4 runs select Native Metal ports for 30 min at ~12.3 GB (Deya012, 2–3 FPS); 24–48 GB M4 Pro handles sustained 15-min boat drives (Halfwave #23); 128 GB M4 Max reached 11–12 FPS in Series S prologue (#829).",
+        "ram_guidance": "16 GB M4 runs zero-Wine Native Metal VIvid for 30 min at ~12.3 GB (0 OOM, verified #2); 24–48 GB M4 Pro runs VIa and BareMetalVI (+15% warm-cache); 128 GB M4 Max hits a verified 20–30 FPS stable on Hybrid Direct Metal MacBox GDK (#8).",
         "faq": [
-            ("Does VI / Leonida run on a 16 GB Apple M4 Mac?", "Yes on Series S: Native Metal port VIvid (Deya012/VIvid) logged a 30-minute playable prologue run at 2–3 FPS using ~12.3 GB RAM with zero OOM on a 16 GB M4. Wine + D3DMetal runs on 16 GB M4 are slower (1–3 FPS) due to heavy swap."),
-            ("What FPS do M4 Pro and M4 Max achieve?", "Verified M4 Pro 48 GB runs complete 15-minute crash-free boat drives at 3–4 FPS on Halfwave (#23), while a single-reporter M4 Max 128 GB run on VIctory-macOS (#829) reported 11–12 native FPS in the Series S prologue world after warmup."),
-            ("Which stack is best on Apple M4 right now?", "On 16 GB M4, zero-Wine Native Metal builds avoid OOM; on 24–128 GB M4 Pro/Max, Halfwave (verified) and VIctory-macOS lead playable stability while Native Metal ports close the gap."),
+            ("Does VI / Leonida run on a 16 GB Apple M4 Mac?", "Yes on Series S: zero-Wine Native Metal port VIvid (Deya012/VIvid) logged 30-minute playable prologue runs at 2–3 FPS using ~12.3 GB RAM with zero OOM and was independently verified on a second 16 GB M4 (#2, ~14m / 3,776 frames)."),
+            ("What FPS do M4 Pro and M4 Max achieve?", "On M4 Max 128 GB, live #1 Hybrid Direct Metal runtime MacBox GDK (69.4% Verified) sustains 20–30 native FPS with driving streaming stutters resolved (#8, MACBOX_NMT_PAGES=1) and Apple 9 black-screen fixes (#16); M4 Pro 24–48 GB also runs VIa (12–13.5 GiB RAM) and BareMetalVI."),
+            ("Which active stack is best on Apple M4 right now?", "On 16 GB M4, zero-Wine Native Metal VIvid avoids OOM; on 24–128 GB M4 Pro/Max, MacBox GDK (Hybrid Direct Metal, no D3DMetal) leads verified speed and stability while BareMetalVI leads Pure ARM64."),
         ],
     },
     "m5": {
@@ -4005,16 +4005,28 @@ CHIP_PROFILES = {
         "title": "Apple M5 / M5 Pro / M5 Max",
         "hw_rt": True,
         "mesh": True,
-        "arch": "Apple10 GPU · Hardware Ray Tracing + Mesh Shaders · Fastest Apple Silicon CPU/GPU · Wave32",
-        "ram_guidance": "24 GB M5 / M5 Pro is the practical Series S floor (4–6 FPS across Fast Track & Native Metal); 48–128 GB M5 Pro/Max leads current zero-copy Fast Track (5.7–7.7 FPS open world on Ahmet VIctory) and Native Metal.",
+        "arch": "Apple10 GPU · Gen 3 Hardware Ray Tracing + Mesh Shaders · Wave32",
+        "ram_guidance": "16 GB M5 runs live Hybrid VIne at 3.5–3.9 FPS (~6.0 GB VRAM, -974 MB vs D3DMetal) and Mullion BetterXen (~5.6 GB intro); 24 GB base M5 hits ~22 FPS on MacBox GDK (#46); 48–128 GB M5 Pro/Max reaches 50-min zero-crash Retina 3K runs on MacBox GDK (#40) and 13.4 FPS Pure ARM64 on shitisix (#9).",
         "faq": [
-            ("What is the fastest verified FPS on Apple M5 / M5 Max?", "Ahmet-Dedeler/VIctory (mac-newbase zero-copy via mach_vm_remap) reaches 5.7–7.7 native FPS median in the open world on M5 Max 64 GB, while 64bitmango and Solarthis report 4–6 FPS on 24 GB M5 / M5 Pro."),
-            ("How do Native Metal and independent layers run on M5?", "Leonida Native (private) reports ~4 native FPS walkable prologue for 10+ min on M5 Pro 48 GB, BareMetal reaches the world loop at 4–6 FPS on M5 Pro 24 GB, and BetterXen boots to first visible screen + GameInput on M5 32 GB."),
-            ("Is 24 GB enough on an M5 / M5 Pro Mac?", "Yes for Series S testing: 24 GB sits right at the practical floor without catastrophic swap, though 48–128 GB gives noticeably smoother headroom for Series X profiles and shader caches."),
+            ("What is the fastest verified performance on Apple M5 / M5 Pro / M5 Max?", "MacBox GDK (69.4% Verified, Hybrid Direct Metal) logged a 50-minute crash-free 2976x1674 Retina Series X session (36,626 frames, 0 GPU errors, 11.7 FPS median) on M5 Max 64 GB (#40), ~1-hour runs on M5 Max 48 GB (#46), and ~22 native FPS on a base 10-core M5 24 GB (#46). Single-reporter opt-in 3r1-MetalBridge reports 35.9–41.3 FPS on M5 Pro 64 GB."),
+            ("How do Pure ARM64 (zero Wine / zero Rosetta) ports run on M5?", "BareMetalVI (58.8% Verified) runs ~8.5–11 FPS on M5 Pro 48 GB (GPU floor ~17 FPS) and 8–10 FPS over 9 min on M5 Max 64 GB (#991), while shitisix (58.4% Self-reported) reaches 13.4 FPS cell / 10.5 FPS corridor on M5 Max 128 GB (Issue #9, MetalFX spatial, no FG)."),
+            ("Is 16 GB or 24 GB enough on an M5 Mac?", "16 GB M5 works on Series S 720p using Hybrid VIne (3.5–3.9 FPS, ~6.0 GB VRAM) or Mullion-backed BetterXen; 24 GB base M5 already reaches ~22 FPS on MacBox GDK, while 48–128 GB delivers full Series X and 50–60 min crash-free headroom."),
+        ],
+    },
+    "m6": {
+        "short": "M6",
+        "title": "Apple M6 / M6 Pro / M6 Max",
+        "hw_rt": True,
+        "mesh": True,
+        "arch": "2nm Apple Silicon GPU · Hardware Ray Tracing + Mesh Shaders · Wave32",
+        "ram_guidance": "Audited Apple M6 32 GB tests already achieve a verified 23 FPS warm median on the MacBox GDK Direct Metal lineage (f42960ce) and 36-minute crash-free world sessions on 3r1-MetalBridge (#22); 24–32 GB+ unified memory is recommended.",
+        "faq": [
+            ("Does VI / Leonida run on Apple M6 Macs?", "Yes: independent tester Pumpinator verified two Apple M6 32 GB (Mac18,1) milestones in 3r1-MetalBridge #22 — 23 native FPS warm median on the MacBox GDK Direct Metal lineage (f42960ce, no D3DMetal) and 36-minute watchdog-free / 30-minute freeze-free world runs on 3r1-MetalBridge (D3DMetal 4.0b3)."),
+            ("How much unified RAM should an Apple M6 Mac have?", "16 GB remains an extreme Series S breaking limit; 24–32 GB+ unified RAM avoids swap pressure and lets M6 sustain 20+ native FPS on Hybrid Direct Metal or long crash-free D3DMetal 4 sessions."),
+            ("Which active stack is best on Apple M6 right now?", "MacBox GDK (69.4% Verified, Hybrid Direct Metal bypassing D3DMetal) delivers the highest verified native FPS, 3r1-MetalBridge leads D3DMetal 4 stability, and Pure ARM64 runtimes (BareMetalVI, shitisix) eliminate Wine and Rosetta 2 overhead entirely."),
         ],
     },
 }
-
 
 def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root, css_ver, img_size):
     prof = CHIP_PROFILES[chip_key]
@@ -4040,8 +4052,8 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
     pat = re.compile(rf"\b{up}\b", re.I)
     chip_hw = [h for h in hardware if pat.search(str(h.get("name", ""))) or h.get("group") == "console"]
 
-    native_top = sorted((p for p in projects if p["track"] == "native"), key=lambda x: -float(x["score"]))[:4]
-    fast_top = sorted((p for p in projects if p["track"] == "fast_track"), key=lambda x: -float(x["score"]))[:4]
+    native_top = sorted((p for p in projects if p["track"] == "native" and not p.get("archived")), key=lambda x: -float(x["score"]))[:4]
+    fast_top = sorted((p for p in projects if p["track"] == "fast_track" and not p.get("archived")), key=lambda x: -float(x["score"]))[:4]
 
     page_title = f"Apple {up} Compatibility & Mac Benchmarks (VI / Leonida) — MetalWatch VI"
     page_desc = (
@@ -4135,7 +4147,7 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
                     "inLanguage": "en",
                     "dateModified": meta["last_updated_utc"],
                     "isAccessibleForFree": True,
-                    "keywords": [f"Apple {up}", f"{up} Pro", f"{up} Max", "macOS", "Native Metal", "D3DMetal", "CrossOver Wine", "Native FPS"],
+                    "keywords": [f"Apple {up}", f"{up} Pro", f"{up} Max", "Apple Silicon", "macOS", "Native Metal", "Direct Metal", "MacBox GDK", "BareMetalVI", "MetalFX", "D3DMetal", "Native FPS"],
                     "creator": {"@type": "Organization", "name": "MetalWatch-VI", "url": f"{site_root}/"},
                 },
                 {
@@ -4325,6 +4337,7 @@ def build_404_html(meta, css_ver):
         <a class="pinned-chip" href="/m3/">M3</a>
         <a class="pinned-chip" href="/m4/">M4</a>
         <a class="pinned-chip" href="/m5/">M5</a>
+        <a class="pinned-chip" href="/m6/">M6</a>
         <a class="pinned-chip" href="/#hardware">Hardware Matrix</a>
         <a class="pinned-chip" href="{gh_url}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       </div>
@@ -4620,8 +4633,10 @@ def build_latest_txt(meta, projects, pc_refs, changelog, mac_tests, site_root):
 
 
 def build_llms_txt(meta, projects, pc_refs, ps5_tools, mac_tests, site_root):
-    native_top = sorted((p for p in projects if p["track"] == "native"), key=lambda x: -x["score"])[:6]
-    fast_top = sorted((p for p in projects if p["track"] == "fast_track"), key=lambda x: -x["score"])[:6]
+    active_count = sum(1 for p in projects if not p.get("archived"))
+    archived_count = len(projects) - active_count
+    native_top = sorted((p for p in projects if p["track"] == "native" and not p.get("archived")), key=lambda x: -x["score"])[:6]
+    fast_top = sorted((p for p in projects if p["track"] == "fast_track" and not p.get("archived")), key=lambda x: -x["score"])[:6]
     lines = [
         "# MetalWatch-VI",
         "",
@@ -4631,14 +4646,14 @@ def build_llms_txt(meta, projects, pc_refs, ps5_tools, mac_tests, site_root):
         f"- Localized editions: {site_root}/ (EN), {site_root}/es/ (ES), {site_root}/fr/ (FR), {site_root}/de/ (DE), {site_root}/pt/ (PT)",
         f"- Dedicated chip guides: {', '.join(f'{site_root}/{ck}/' for ck in CHIP_HUBS)}",
         f"- Last updated (UTC): {meta['last_updated_utc']}",
-        f"- Tracked Apple Silicon projects: {len(projects)} | Audited M1–M6 Mac benchmarks: {len(mac_tests)}",
+        f"- Tracked Apple Silicon projects: {len(projects)} ({active_count} active, {archived_count} archived) | Audited M1–M6 Mac benchmarks: {len(mac_tests)}",
         f"- Policy: {meta['disclaimer']}",
         "",
         "## Key Hardware & RAM Thresholds (Apple Silicon)",
         "- 16 GB unified RAM: extreme breaking limit (Wine+D3DMetal heap ~17–18 GB; Series S 720p only; select Native Metal builds fit in ~12.3 GB).",
         "- 24 GB unified RAM: practical testing floor for Series S.",
         "- 32–48+ GB unified RAM: comfortable headroom for Series S and Series X.",
-        "- M3/M4/M5+ cutoff: hardware Ray Tracing and hardware Mesh Shaders (absent on M1/M2); all Apple GPUs use Wave32 vs console RDNA2 Wave64.",
+        "- M3/M4/M5/M6 cutoff: hardware Ray Tracing and hardware Mesh Shaders (absent on M1/M2); all Apple GPUs use Wave32 vs console RDNA2 Wave64.",
         "",
         "## Top Native Metal Track (Zero Wine · Direct to Metal / ARM64)",
     ]

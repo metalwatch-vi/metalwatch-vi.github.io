@@ -91,4 +91,10 @@
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
   </url>
+  <url>
+    <loc>https://metalwatch-vi.github.io/m6/</loc>
+    <lastmod>2026-12-04T08:40:00Z</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+  </url>
 </urlset>

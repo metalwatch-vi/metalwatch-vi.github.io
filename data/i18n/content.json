@@ -8418,5 +8418,54 @@
     "fr": "6.5 FPS (headless)",
     "de": "6.5 FPS (headless)",
     "pt": "6.5 FPS (headless)"
+  },
+  "144ccb3f10ac": {
+    "en": "No HW RT/Mesh; ForjaVI Hybrid reaches 9.9 FPS avg (32 GB, Series S 720p)",
+    "es": "Sin RT/Mesh por hardware; ForjaVI Hybrid alcanza 9.9 FPS promedio (32 GB, Series S 720p)",
+    "fr": "Sans RT/Mesh matériel ; ForjaVI Hybrid atteint 9,9 FPS en moyenne (32 Go, Series S 720p)",
+    "de": "Kein HW-RT/Mesh; ForjaVI Hybrid erreicht 9,9 FPS im Schnitt (32 GB, Series S 720p)",
+    "pt": "Sem RT/Mesh por hardware; ForjaVI Hybrid atinge média de 9,9 FPS (32 GB, Series S 720p)"
+  },
+  "2abb3d1a02d2": {
+    "en": "Practical sweet-spot floor (24–48 GB); 15m boat drives verified, BareMetalVI +15% ARM64",
+    "es": "Mínimo práctico ideal (24–48 GB); recorridos en bote de 15m verificados, BareMetalVI +15% ARM64",
+    "fr": "Seuil idéal pratique (24–48 Go) ; trajets en bateau de 15m vérifiés, BareMetalVI +15 % ARM64",
+    "de": "Praktischer Sweet-Spot-Einstieg (24–48 GB); 15m Bootsfahrten verifiziert, BareMetalVI +15 % ARM64",
+    "pt": "Piso ideal prático (24–48 GB); trajetos de barco de 15m verificados, BareMetalVI +15% ARM64"
+  },
+  "a0ab087096a2": {
+    "en": "Matches Series X / PS5 Pro BW (546 GB/s); MacBox GDK verified 20–30 FPS stable (128 GB)",
+    "es": "Iguala el ancho de banda de Series X / PS5 Pro (546 GB/s); MacBox GDK verificado 20–30 FPS estables (128 GB)",
+    "fr": "Égale la bande passante Series X / PS5 Pro (546 Go/s) ; MacBox GDK vérifié 20–30 FPS stables (128 Go)",
+    "de": "Entspricht Series X / PS5 Pro Bandbreite (546 GB/s); MacBox GDK verifiziert 20–30 FPS stabil (128 GB)",
+    "pt": "Iguala a largura de banda Series X / PS5 Pro (546 GB/s); MacBox GDK verificado 20–30 FPS estáveis (128 GB)"
+  },
+  "e7a81c3cd89a": {
+    "en": "16 GB runs VIne 3.5–3.9 FPS (~6 GB VRAM); 24 GB M5 verified ~22 FPS on MacBox GDK",
+    "es": "16 GB ejecuta VIne a 3.5–3.9 FPS (~6 GB VRAM); M5 de 24 GB verificado a ~22 FPS en MacBox GDK",
+    "fr": "16 Go fait tourner VIne à 3,5–3,9 FPS (~6 Go VRAM) ; M5 24 Go vérifié à ~22 FPS sur MacBox GDK",
+    "de": "16 GB führt VIne mit 3,5–3,9 FPS aus (~6 GB VRAM); 24 GB M5 verifiziert ~22 FPS auf MacBox GDK",
+    "pt": "16 GB roda VIne a 3,5–3,9 FPS (~6 GB VRAM); M5 de 24 GB verificado a ~22 FPS no MacBox GDK"
+  },
+  "7a8a29afd575": {
+    "en": "Workhorse: BareMetalVI 8.5–11 FPS ARM64 (48 GB); 3r1-MetalBridge up to 35.9–41.3 FPS (64 GB opt-in)",
+    "es": "Todoterreno: BareMetalVI 8.5–11 FPS ARM64 (48 GB); 3r1-MetalBridge hasta 35.9–41.3 FPS (64 GB opt-in)",
+    "fr": "Pilier : BareMetalVI 8,5–11 FPS ARM64 (48 Go) ; 3r1-MetalBridge jusqu'à 35,9–41,3 FPS (64 Go opt-in)",
+    "de": "Arbeitstier: BareMetalVI 8,5–11 FPS ARM64 (48 GB); 3r1-MetalBridge bis 35,9–41,3 FPS (64 GB Opt-in)",
+    "pt": "Cavalo de batalha: BareMetalVI 8,5–11 FPS ARM64 (48 GB); 3r1-MetalBridge até 35,9–41,3 FPS (64 GB opt-in)"
+  },
+  "a06fc558466c": {
+    "en": "614 GB/s BW; MacBox GDK 50m crash-free 3K Retina (64 GB), shitisix 13.4 FPS Pure ARM64 (128 GB)",
+    "es": "614 GB/s de ancho de banda; MacBox GDK 50m sin cierres en 3K Retina (64 GB), shitisix 13.4 FPS Pure ARM64 (128 GB)",
+    "fr": "614 Go/s de bande passante ; MacBox GDK 50m sans crash en 3K Retina (64 Go), shitisix 13,4 FPS Pure ARM64 (128 Go)",
+    "de": "614 GB/s Bandbreite; MacBox GDK 50m absturzfrei in 3K Retina (64 GB), shitisix 13,4 FPS Pure ARM64 (128 GB)",
+    "pt": "614 GB/s de largura de banda; MacBox GDK 50m sem crashes em 3K Retina (64 GB), shitisix 13,4 FPS Pure ARM64 (128 GB)"
+  },
+  "66bf0c321d36": {
+    "en": "2nm chip; 32 GB verified 23 FPS warm median (MacBox lineage) & 36m crash-free (3r1-MetalBridge)",
+    "es": "Chip de 2 nm; 32 GB verificado a 23 FPS de mediana en caliente (linaje MacBox) y 36m sin cierres (3r1-MetalBridge)",
+    "fr": "Puce 2 nm ; 32 Go vérifié à 23 FPS médiane à chaud (lignée MacBox) et 36m sans crash (3r1-MetalBridge)",
+    "de": "2nm-Chip; 32 GB verifiziert 23 FPS Warm-Median (MacBox-Linie) & 36m absturzfrei (3r1-MetalBridge)",
+    "pt": "Chip de 2 nm; 32 GB verificado a 23 FPS de mediana aquecida (linhagem MacBox) e 36m sem crashes (3r1-MetalBridge)"
   }
 }

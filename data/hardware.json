@@ -67,7 +67,7 @@
     "hw_rt": "No",
     "mesh": "No",
     "simd": "Wave32",
-    "verdict": "Below cutoff: no HW RT/Mesh; Apple8 64-bit atomic hit"
+    "verdict": "No HW RT/Mesh; ForjaVI Hybrid reaches 9.9 FPS avg (32 GB, Series S 720p)"
   },
   {
     "name": "Apple M2 Max (38c)",
@@ -151,7 +151,7 @@
     "hw_rt": "Yes",
     "mesh": "Yes",
     "simd": "Wave32",
-    "verdict": "Practical sweet-spot floor (2.4–5.6 FPS reported on fork #455)"
+    "verdict": "Practical sweet-spot floor (24–48 GB); 15m boat drives verified, BareMetalVI +15% ARM64"
   },
   {
     "name": "Apple M4 Max (40c)",
@@ -165,7 +165,7 @@
     "hw_rt": "Yes",
     "mesh": "Yes",
     "simd": "Wave32",
-    "verdict": "Matches Series X / PS5 Pro bandwidth (546 GB/s) & TFLOPS"
+    "verdict": "Matches Series X / PS5 Pro BW (546 GB/s); MacBox GDK verified 20–30 FPS stable (128 GB)"
   },
   {
     "name": "Apple M5 (10c)",
@@ -179,7 +179,7 @@
     "hw_rt": "Yes (Gen 3)",
     "mesh": "Yes",
     "simd": "Wave32",
-    "verdict": "16 GB at limit; 24–32 GB viable for Series S"
+    "verdict": "16 GB runs VIne 3.5–3.9 FPS (~6 GB VRAM); 24 GB M5 verified ~22 FPS on MacBox GDK"
   },
   {
     "name": "Apple M5 Pro (20c)",
@@ -193,7 +193,7 @@
     "hw_rt": "Yes (Gen 3)",
     "mesh": "Yes",
     "simd": "Wave32",
-    "verdict": "Proven test workhorse (~2 FPS on 24 GB Series S; 48 GB Series X)"
+    "verdict": "Workhorse: BareMetalVI 8.5–11 FPS ARM64 (48 GB); 3r1-MetalBridge up to 35.9–41.3 FPS (64 GB opt-in)"
   },
   {
     "name": "Apple M5 Max (40c)",
@@ -207,7 +207,7 @@
     "hw_rt": "Yes (Gen 3)",
     "mesh": "Yes",
     "simd": "Wave32",
-    "verdict": "Beats PS5 Pro bandwidth (614 GB/s); verified full scene visuals"
+    "verdict": "614 GB/s BW; MacBox GDK 50m crash-free 3K Retina (64 GB), shitisix 13.4 FPS Pure ARM64 (128 GB)"
   },
   {
     "name": "Apple M5 Ultra (80c)",
@@ -235,6 +235,6 @@
     "hw_rt": "Yes",
     "mesh": "Yes",
     "simd": "Wave32",
-    "verdict": "2nm entry Mac mini chip; 24 GB+ config required"
+    "verdict": "2nm chip; 32 GB verified 23 FPS warm median (MacBox lineage) & 36m crash-free (3r1-MetalBridge)"
   }
 ]
