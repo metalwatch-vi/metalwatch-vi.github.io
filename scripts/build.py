@@ -188,7 +188,7 @@ STYLE_CSS = r"""
   --border-strong: rgba(255, 255, 255, 0.14);
   --text: #f4f4f8;
   --text-2: #a5a5bc;
-  --text-3: #6e6e85;
+  --text-3: #8b8ba3;
   --purple: #8b5cf6;
   --pink: #ec4899;
   --coral: #f43f5e;
@@ -213,7 +213,7 @@ STYLE_CSS = r"""
   --border-strong: rgba(15, 15, 25, 0.18);
   --text: #111118;
   --text-2: #4b4b60;
-  --text-3: #75758c;
+  --text-3: #5b5b72;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -229,6 +229,12 @@ body {
   max-width: 100%;
 }
 a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; border-radius: 6px; }
+.skip-link { position: fixed; top: -64px; left: 12px; z-index: 200; padding: 10px 14px; border-radius: 10px; background: var(--pink); color: #fff; font-weight: 800; font-size: 0.84rem; transition: top .15s; }
+.skip-link:focus { top: 12px; }
+.inline-code { font-family: var(--font-mono); font-size: 0.86em; padding: 1px 5px; border-radius: 5px; background: rgba(255,255,255,0.08); color: var(--text); }
+[data-theme="light"] .inline-code { background: rgba(15,15,25,0.08); }
+.mobile-nav { display: none; }
 
 /* TOP NAV BAR (PortWatch exact glass bar) */
 .topbar {
@@ -533,6 +539,8 @@ a { color: inherit; text-decoration: none; }
   font-size: 0.68rem;
   font-weight: 700;
   padding: 2px 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
   border-radius: 999px;
   background: rgba(236, 72, 153, 0.22);
   color: #f9a8d4;
@@ -1362,6 +1370,7 @@ a.pinned-chip:hover {
   border: 1px solid var(--border);
   border-radius: 16px;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 table.hw-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
 table.hw-table th {
@@ -1521,7 +1530,11 @@ tr.mt-extra.is-collapsed { display: none; }
   color: var(--text-2);
   line-height: 1.45;
 }
-.mc-verdict-txt { flex: 1 1 320px; }
+.mc-verdict-txt { flex: 1 1 320px; display: flex; flex-direction: column; gap: 7px; }
+.mc-rec-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.79rem; color: var(--text-2); }
+.mc-rec-lbl { font-weight: 700; color: var(--text); }
+.mc-rec-link { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(236,72,153,0.4); background: rgba(236,72,153,0.1); color: var(--text); font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700; }
+.mc-rec-link:hover { border-color: var(--pink); background: rgba(236,72,153,0.2); }
 .mc-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .mt-hub-links { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin-top: 10px; padding: 0 4px; font-size: 0.78rem; color: var(--text-3); }
 .mt-hub-links a { font-family: var(--font-mono); font-weight: 600; color: var(--text-2); text-decoration: none; }
@@ -1680,7 +1693,38 @@ tr.mt-extra.is-collapsed { display: none; }
 .footer-links a:hover { color: var(--text); text-decoration: underline; }
 
 @media (max-width: 1120px) {
+  .topbar { height: auto; }
+  .topbar-inner { height: 54px; }
   .nav-links { display: none; }
+  .mobile-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 0 12px 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+  }
+  .mobile-nav::-webkit-scrollbar { display: none; }
+  .mobile-nav a {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.04);
+    font-size: 0.77rem;
+    font-weight: 600;
+    color: var(--text-2);
+    white-space: nowrap;
+  }
+  .mobile-nav a:hover, .mobile-nav a:active { border-color: rgba(236, 72, 153, 0.5); color: var(--text); }
+  [data-theme="light"] .mobile-nav { border-top-color: rgba(15, 15, 25, 0.06); }
+  [data-theme="light"] .mobile-nav a { background: rgba(15, 15, 25, 0.04); }
+  .section-block, .dashed-box, .ticker-bar, .race-card { scroll-margin-top: 110px; }
 }
 @media (max-width: 1020px) {
   .overall-top { grid-template-columns: minmax(0, 1fr); gap: 18px; }
@@ -1698,8 +1742,8 @@ tr.mt-extra.is-collapsed { display: none; }
   .brand { font-size: 0.94rem; gap: 7px; }
   .topbar-right { gap: 6px; }
   .live-pill { padding: 4px 6px; font-size: 0.73rem; white-space: nowrap; }
-  .icon-btn { height: 30px; padding: 0 9px; font-size: 0.74rem; }
-  .icon-btn.circle { width: 30px; }
+  .icon-btn { min-height: 36px; height: 36px; padding: 0 10px; font-size: 0.78rem; }
+  .icon-btn.circle { width: 36px; }
   .container { padding: 0 14px; }
   .hero { min-height: auto; padding: 38px 0 64px; }
   .hero-title { font-size: clamp(2.35rem, 10vw, 3.2rem); }
@@ -1714,14 +1758,16 @@ tr.mt-extra.is-collapsed { display: none; }
   .brief-prev { flex-direction: column; align-items: stretch; gap: 6px; }
   .ticker-item { max-width: 82vw; }
   .controls { width: 100%; justify-content: space-between; gap: 8px; }
-  .seg-btn { padding: 5px 10px; font-size: 0.75rem; }
-  .sort-select { padding: 7px 10px; font-size: 0.75rem; }
+  .seg-btn { min-height: 36px; padding: 6px 11px; font-size: 0.78rem; }
+  .sort-select { min-height: 38px; padding: 7px 10px; font-size: 16px; }
   .race-card { padding: 18px 14px; border-radius: 14px; }
-  .rc-top { gap: 10px; }
+  .rc-top { gap: 10px; flex-wrap: wrap; }
+  .rc-top > :first-child { flex: 1 1 220px; min-width: 0; }
+  .rc-top > :last-child { flex: 1 1 100%; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; text-align: left; padding-left: 28px; }
   .rc-rank { font-size: 1.35rem; width: 18px; }
   .rc-avatar { width: 40px; height: 40px; }
-  .rc-name { font-size: 1.08rem; line-height: 1.2; }
-  .rc-repo { font-size: 0.74rem; }
+  .rc-name { font-size: 1.08rem; line-height: 1.22; overflow-wrap: break-word; }
+  .rc-repo { font-size: 0.74rem; overflow-wrap: anywhere; }
   .rc-score { font-size: 1.55rem; }
   .rc-milestone { font-size: 0.7rem; line-height: 1.25; }
   .rc-stats-line { overflow-wrap: anywhere; max-width: 100%; }
@@ -1900,7 +1946,9 @@ APP_JS = r"""
       .replace(/"/g, '&quot;');
   }
   function escBold(val) {
-    return esc(val).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    return esc(val)
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
   }
 
   function nvMetalEmblemHtml() {
@@ -2372,11 +2420,33 @@ APP_JS = r"""
         bits.push(t(gk).replace('{chip}', up));
         if (chip === 'm6') bits.push(t('mc_m6_note'));
       }
-      mcVerdictEl.textContent = bits.join(' ');
+      const activeProjs = (DATA.projects || []).filter(p => !p.archived);
+      const byId = Object.fromEntries(activeProjs.map(p => [p.id, p]));
+      let recIds = [];
+      if (ram === '16') recIds = ['deya012-macos-metal', 'vine-macos', 'betterxen'];
+      else if (chip === 'm2') recIds = ['forjavi', 'baremetalvi'];
+      else if (chip === 'm1') recIds = ['3r1-graphics-macos', '0xjohnny-halfwave-metal', '3r1-native-metal'];
+      else if (chip === 'm3') recIds = ['0xjohnny-halfwave-metal', 'baremetalvi', 'scarlettmac'];
+      else recIds = ['0xjohnny-halfwave-metal', 'baremetalvi', 'shitisix-native-victory'];
+      const recs = recIds.map(id => byId[id]).filter(Boolean).slice(0, 2);
+      const matchTests = (DATA.mac_tests || []).filter(r => {
+        if (chip !== 'all' && String(r.family || '').toLowerCase() !== chip) return false;
+        const gb = Number(r.ram_gb || 0);
+        if (ram === '16') return gb <= 18;
+        if (ram === '24') return gb >= 20 && gb <= 28;
+        if (ram === '32') return gb >= 30 && gb <= 40;
+        if (ram === '48') return gb >= 48;
+        return true;
+      }).filter(r => Number(r.fps_sort || 0) > 0).sort((a, b) => Number(b.fps_sort) - Number(a.fps_sort));
+      const bestRun = matchTests[0] || null;
+      const recLinks = recs.map(p => `<a class="mc-rec-link" href="#proj-${esc(p.id)}">${esc(p.name)} · ${Number(p.score).toFixed(1)}%</a>`).join('');
+      const runHtml = bestRun ? `<span>· <strong>${esc(t('mc_top_bench'))}</strong> ${esc(bestRun.project)} (${esc(bestRun.fps_label)} · ${esc(bestRun.mac)} ${bestRun.ram_gb} GB)</span>` : '';
+      const recBar = (recLinks || runHtml) ? `<div class="mc-rec-row"><span class="mc-rec-lbl">${esc(t('mc_rec_label'))}</span>${recLinks}${runHtml}</div>` : '';
+      mcVerdictEl.innerHTML = `<div>${esc(bits.join(' '))}</div>${recBar}`;
     }
 
     if (mcHubLinkEl) {
-      if (['m1', 'm2', 'm3', 'm4', 'm5'].includes(chip)) {
+      if (['m1', 'm2', 'm3', 'm4', 'm5', 'm6'].includes(chip)) {
         const pref = PAGE_LANG === 'en' ? '' : '../';
         const isFile = window.location && window.location.protocol === 'file:';
         mcHubLinkEl.href = pref + chip + '/' + (isFile ? 'index.html' : '');
@@ -2456,12 +2526,18 @@ APP_JS = r"""
     });
   });
   document.querySelectorAll('th[data-mt-sort]').forEach(th => {
-    th.addEventListener('click', () => {
+    th.setAttribute('tabindex', '0');
+    th.setAttribute('role', 'button');
+    const trigger = () => {
       const key = th.dataset.mtSort;
       if (mtSortKey === key) mtSortDir *= -1;
       else { mtSortKey = key; mtSortDir = -1; }
+      document.querySelectorAll('th[data-mt-sort]').forEach(h => h.removeAttribute('aria-sort'));
+      th.setAttribute('aria-sort', mtSortDir === -1 ? 'descending' : 'ascending');
       renderMacTests();
-    });
+    };
+    th.addEventListener('click', trigger);
+    th.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); trigger(); } });
   });
 
   // Hardware table filter + sort
@@ -2506,12 +2582,18 @@ APP_JS = r"""
     });
   });
   document.querySelectorAll('th[data-sort]').forEach(th => {
-    th.addEventListener('click', () => {
+    th.setAttribute('tabindex', '0');
+    th.setAttribute('role', 'button');
+    const trigger = () => {
       const key = th.dataset.sort;
       if (hwSortKey === key) hwSortDir *= -1;
       else { hwSortKey = key; hwSortDir = -1; }
+      document.querySelectorAll('th[data-sort]').forEach(h => h.removeAttribute('aria-sort'));
+      th.setAttribute('aria-sort', hwSortDir === -1 ? 'descending' : 'ascending');
       renderHardware(true);
-    });
+    };
+    th.addEventListener('click', trigger);
+    th.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); trigger(); } });
   });
 
   // Cursor-following white popover card & leader-pill suppression on overall progress bar pins
@@ -2563,22 +2645,28 @@ APP_JS = r"""
         setVisFilter('all');
       }
     });
-    pin.addEventListener('mouseenter', (e) => {
+    const isTouchOnly = () => Boolean(window.matchMedia && window.matchMedia('(hover: none)').matches);
+    const showPop = (e) => {
       const wrap = pin.closest('.bar-pins'); if (wrap) wrap.classList.add('has-hover');
       if (!pinPopover) return;
       const copy = resolvePinCopy(pin);
       pinPopover.innerHTML = `<div class="pin-pop-title">${esc(copy.title)}</div><div class="pin-pop-sub">${esc(copy.sub)}</div>`;
       pinPopover.classList.add('is-open');
       pinPopover.setAttribute('aria-hidden', 'false');
-      placePopover(e);
-    });
-    pin.addEventListener('mousemove', placePopover);
-    pin.addEventListener('mouseleave', () => {
+      if (e && typeof e.clientX === 'number') placePopover(e);
+      else { const r = pin.getBoundingClientRect(); placePopover({ clientX: r.left, clientY: r.bottom }); }
+    };
+    const hidePop = () => {
       const wrap = pin.closest('.bar-pins'); if (wrap) wrap.classList.remove('has-hover');
       if (!pinPopover) return;
       pinPopover.classList.remove('is-open');
       pinPopover.setAttribute('aria-hidden', 'true');
-    });
+    };
+    pin.addEventListener('mouseenter', (e) => { if (!isTouchOnly()) showPop(e); });
+    pin.addEventListener('mousemove', (e) => { if (!isTouchOnly()) placePopover(e); });
+    pin.addEventListener('mouseleave', hidePop);
+    pin.addEventListener('focus', () => { if (!isTouchOnly()) showPop(null); });
+    pin.addEventListener('blur', hidePop);
   });
 
   // Language switcher menu (pre-rendered real <a> links for 5 static localized routes;
@@ -2901,7 +2989,9 @@ def make_translators(i18n_payload, lang):
 
 
 def render_inline_bold(text):
-    return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", html.escape(str(text or "")))
+    out = html.escape(str(text or ""))
+    out = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", out)
+    return re.sub(r"`([^`]+)`", r'<code class="inline-code">\1</code>', out)
 
 
 def render_cards_html(projects, track, t_py, tr_py, ver_key_py):
@@ -3096,7 +3186,7 @@ def render_hardware_html(hardware, tr_py, tr_hw_py):
 
 def render_faq_html(t_py):
     items = []
-    for i in range(1, 7):
+    for i in range(1, 8):
         q = t_py(f"faq_q{i}")
         a = t_py(f"faq_a{i}")
         items.append(
@@ -3137,7 +3227,7 @@ def build_jsonld(meta, projects, mac_tests, lang, site_root, canonical_url, page
             "name": t_py(f"faq_q{i}"),
             "acceptedAnswer": {"@type": "Answer", "text": t_py(f"faq_a{i}")},
         }
-        for i in range(1, 7)
+        for i in range(1, 8)
     ]
     date_pub = meta.get("date_published_utc") or meta.get("dump_released_utc") or meta["last_updated_utc"]
     graph = {
@@ -3520,6 +3610,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
   <script type="application/ld+json">{jsonld_str}</script>{gc_script}
 </head>
 <body>
+  <a class="skip-link" href="#native-race">Skip to tracker</a>
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand-group">
@@ -3556,6 +3647,16 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         <button id="theme-toggle" class="icon-btn circle" type="button" aria-label="Toggle theme">☾</button>
       </div>
     </div>
+    <nav class="mobile-nav" aria-label="Quick sections">
+      <a href="#native-race" data-i18n="nav_native">{html.escape(t_py("nav_native"))}</a>
+      <a href="#fast-race" data-i18n="nav_fast">{html.escape(t_py("nav_fast"))}</a>
+      <a href="#mac-tests" data-i18n="nav_mac_tests">{html.escape(t_py("nav_mac_tests"))}</a>
+      <a href="#pc-ceiling" data-i18n="nav_pc_ps5">{html.escape(t_py("nav_pc_ps5"))}</a>
+      <a href="#hardware" data-i18n="nav_hardware">{html.escape(t_py("nav_hardware"))}</a>
+      <a href="#scoring" data-i18n="nav_scoring">{html.escape(t_py("nav_scoring"))}</a>
+      <a href="#faq" data-i18n="nav_faq">{html.escape(t_py("nav_faq"))}</a>
+      <a href="#changelog" data-i18n="nav_log">{html.escape(t_py("nav_log"))}</a>
+    </nav>
   </header>
 
   <section class="hero">

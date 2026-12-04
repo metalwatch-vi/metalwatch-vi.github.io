@@ -246,7 +246,11 @@
     "pill_archived": "Archived · Offline (451/404)",
     "filter_active": "Active",
     "filter_archived": "Archived",
-    "brief_earlier": "Earlier"
+    "brief_earlier": "Earlier",
+    "mc_rec_label": "Best active builds:",
+    "mc_top_bench": "Top audited run:",
+    "faq_q7": "Why are some GitHub repositories marked Archived (HTTP 451/404), and where are their active successors and mirrors?",
+    "faq_a7": "GitHub takedown waves on Dec 1–3 took offline several early repositories (HTTP 451: VIctory-macOS, Halfwave, Ahmet-Dedeler/VIctory, PigBun, AeroUp/victory-mac, ProjectLeonida/mandy, xcl; HTTP 404: Native-Victory-macOS, ApplePickerVI, gdkrt-macos). MetalWatch-VI hides offline repos under the default Active filter while keeping their audited history under Archived and All. Active clean-room successors and read-only source mirrors include MacBox GDK (0xjohnnydev/macbox-gdk + community Radicle P2P mirror), VIne (EleshVaishnav/VIne continuing VICTORY_HOST=metal), 3r1-MetalBridge (formerly 3r1-Graphics-macOS + Radicle mirror), ForjaVI (devkingsos/ForjaVI), BareMetalVI / shitisix / VIvid (Native Metal lineage), and git.gtahub.st mirrors for mandy, Native-Victory-macOS, and Darner."
   },
   "es": {
     "page_title": "MetalWatch VI — Rastreador de compatibilidad Native Metal y Fast-Track en Apple Silicon",
@@ -495,7 +499,11 @@
     "og_image_alt": "Rastreador de compatibilidad Native Metal y Fast-Track para Apple Silicon M1–M6 de MetalWatch VI",
     "faq_sub": "Respuestas técnicas concisas sobre Native Metal frente a Hybrid Direct Metal / D3DMetal, mínimos de RAM unificada, funciones GPU M1–M6, reglas de puntuación y estado de PS5 MoltenVK.",
     "mc_chip_all": "Cualquier chip (M1–M6)",
-    "seo_desc_tpl": "Rastreador Apple Silicon (M1–M6): {total} builds Mac (MacBox GDK, BareMetalVI, 3r1-MetalBridge, ForjaVI, VIne y réplicas), top {top_score}%, {tests_count} tests FPS."
+    "seo_desc_tpl": "Rastreador Apple Silicon (M1–M6): {total} builds Mac (MacBox GDK, BareMetalVI, 3r1-MetalBridge, ForjaVI, VIne y réplicas), top {top_score}%, {tests_count} tests FPS.",
+    "mc_rec_label": "Mejores builds activas:",
+    "mc_top_bench": "Mejor prueba auditada:",
+    "faq_q7": "¿Por qué algunos repositorios de GitHub están marcados como Archived (HTTP 451/404) y dónde están sus sucesores activos y mirrors?",
+    "faq_a7": "Las oleadas de retirada de GitHub del 1 al 3 de diciembre dejaron fuera de línea varios repositorios iniciales (HTTP 451: VIctory-macOS, Halfwave, Ahmet-Dedeler/VIctory, PigBun, AeroUp/victory-mac, ProjectLeonida/mandy, xcl; HTTP 404: Native-Victory-macOS, ApplePickerVI, gdkrt-macos). MetalWatch-VI oculta los repositorios fuera de línea bajo el filtro predeterminado Active, mientras conserva su historial auditado en Archived y All. Los sucesores activos de sala limpia y los mirrors de código de solo lectura incluyen MacBox GDK (0xjohnnydev/macbox-gdk + mirror comunitario P2P en Radicle), VIne (EleshVaishnav/VIne continuando VICTORY_HOST=metal), 3r1-MetalBridge (antes 3r1-Graphics-macOS + mirror en Radicle), ForjaVI (devkingsos/ForjaVI), BareMetalVI / shitisix / VIvid (linaje Native Metal) y mirrors en git.gtahub.st para mandy, Native-Victory-macOS y Darner."
   },
   "fr": {
     "page_title": "MetalWatch VI — Suivi de compatibilité Apple Silicon Native Metal & Fast-Track",
@@ -744,7 +752,11 @@
     "og_image_alt": "Suivi de compatibilité Native Metal et Fast-Track Apple Silicon M1–M6 de MetalWatch VI",
     "faq_sub": "Réponses techniques concises sur Native Metal vs Hybrid Direct Metal / D3DMetal, seuils de RAM unifiée, fonctionnalités GPU M1–M6, règles de score et statut PS5 MoltenVK.",
     "mc_chip_all": "Toute puce (M1–M6)",
-    "seo_desc_tpl": "Suivi indépendant Apple Silicon (M1–M6) : {total} builds Mac (MacBox GDK, BareMetalVI, 3r1-MetalBridge, ForjaVI, VIne et miroirs), top {top_score}%, {tests_count} tests FPS."
+    "seo_desc_tpl": "Suivi indépendant Apple Silicon (M1–M6) : {total} builds Mac (MacBox GDK, BareMetalVI, 3r1-MetalBridge, ForjaVI, VIne et miroirs), top {top_score}%, {tests_count} tests FPS.",
+    "mc_rec_label": "Meilleurs builds actifs :",
+    "mc_top_bench": "Meilleur test audité :",
+    "faq_q7": "Pourquoi certains dépôts GitHub sont-ils marqués Archived (HTTP 451/404), et où trouver leurs successeurs actifs et miroirs ?",
+    "faq_a7": "Les vagues de retrait sur GitHub du 1er au 3 décembre ont mis hors ligne plusieurs dépôts initiaux (HTTP 451 : VIctory-macOS, Halfwave, Ahmet-Dedeler/VIctory, PigBun, AeroUp/victory-mac, ProjectLeonida/mandy, xcl ; HTTP 404 : Native-Victory-macOS, ApplePickerVI, gdkrt-macos). MetalWatch-VI masque les dépôts hors ligne sous le filtre Active par défaut tout en conservant leur historique audité sous Archived et All. Les successeurs actifs en salle blanche et les miroirs de code source en lecture seule incluent MacBox GDK (0xjohnnydev/macbox-gdk + miroir P2P communautaire Radicle), VIne (EleshVaishnav/VIne poursuivant VICTORY_HOST=metal), 3r1-MetalBridge (anciennement 3r1-Graphics-macOS + miroir Radicle), ForjaVI (devkingsos/ForjaVI), BareMetalVI / shitisix / VIvid (lignée Native Metal) et les miroirs git.gtahub.st pour mandy, Native-Victory-macOS et Darner."
   },
   "de": {
     "page_title": "MetalWatch VI — Apple Silicon Native Metal & Fast-Track Kompatibilitätstracker",
@@ -993,7 +1005,11 @@
     "og_image_alt": "MetalWatch VI Apple Silicon M1–M6 Native Metal und Fast-Track Kompatibilitäts-Tracker",
     "faq_sub": "Prägnante technische Antworten zu Native Metal vs. Hybrid Direct Metal / D3DMetal, Unified-RAM-Untergrenzen, M1–M6-GPU-Funktionen, Bewertungsregeln und PS5-MoltenVK-Status.",
     "mc_chip_all": "Jeder Chip (M1–M6)",
-    "seo_desc_tpl": "Unabhängiger Apple-Silicon-Tracker (M1–M6): {total} Mac-Builds (MacBox GDK, BareMetalVI, 3r1-MetalBridge, ForjaVI, VIne & Mirrors), Top {top_score}%, {tests_count} FPS-Tests."
+    "seo_desc_tpl": "Unabhängiger Apple-Silicon-Tracker (M1–M6): {total} Mac-Builds (MacBox GDK, BareMetalVI, 3r1-MetalBridge, ForjaVI, VIne & Mirrors), Top {top_score}%, {tests_count} FPS-Tests.",
+    "mc_rec_label": "Beste aktive Builds:",
+    "mc_top_bench": "Bester geprüfter Lauf:",
+    "faq_q7": "Warum sind einige GitHub-Repositories als Archived (HTTP 451/404) markiert und wo befinden sich ihre aktiven Nachfolger und Mirrors?",
+    "faq_a7": "GitHub-Löschwellen vom 1. bis 3. Dezember haben mehrere frühe Repositories offline genommen (HTTP 451: VIctory-macOS, Halfwave, Ahmet-Dedeler/VIctory, PigBun, AeroUp/victory-mac, ProjectLeonida/mandy, xcl; HTTP 404: Native-Victory-macOS, ApplePickerVI, gdkrt-macos). MetalWatch-VI blendet Offline-Repositories unter dem Standardfilter Active aus, behält jedoch ihre geprüfte Historie unter Archived und All bei. Aktive Clean-Room-Nachfolger und schreibgeschützte Quellcode-Mirrors umfassen MacBox GDK (0xjohnnydev/macbox-gdk + Community-Radicle-P2P-Mirror), VIne (EleshVaishnav/VIne als Fortführung von VICTORY_HOST=metal), 3r1-MetalBridge (ehemals 3r1-Graphics-macOS + Radicle-Mirror), ForjaVI (devkingsos/ForjaVI), BareMetalVI / shitisix / VIvid (Native-Metal-Linie) sowie git.gtahub.st-Mirrors für mandy, Native-Victory-macOS und Darner."
   },
   "pt": {
     "page_title": "MetalWatch VI — Rastreador de compatibilidade Apple Silicon Native Metal & Fast-Track",
@@ -1242,6 +1258,10 @@
     "og_image_alt": "Rastreador de compatibilidade Native Metal e Fast-Track Apple Silicon M1–M6 do MetalWatch VI",
     "faq_sub": "Respostas técnicas concisas sobre Native Metal vs. Hybrid Direct Metal / D3DMetal, mínimos de RAM unificada, recursos de GPU M1–M6, regras de pontuação e status do PS5 MoltenVK.",
     "mc_chip_all": "Qualquer chip (M1–M6)",
-    "seo_desc_tpl": "Rastreador Apple Silicon (M1–M6): {total} builds Mac (MacBox GDK, BareMetalVI, 3r1-MetalBridge, ForjaVI, VIne e espelhos), top {top_score}%, {tests_count} testes FPS."
+    "seo_desc_tpl": "Rastreador Apple Silicon (M1–M6): {total} builds Mac (MacBox GDK, BareMetalVI, 3r1-MetalBridge, ForjaVI, VIne e espelhos), top {top_score}%, {tests_count} testes FPS.",
+    "mc_rec_label": "Melhores builds ativos:",
+    "mc_top_bench": "Melhor teste auditado:",
+    "faq_q7": "Por que alguns repositórios do GitHub estão marcados como Archived (HTTP 451/404) e onde estão seus sucessores ativos e mirrors?",
+    "faq_a7": "As ondas de remoção no GitHub entre 1 e 3 de dezembro tiraram do ar vários repositórios iniciais (HTTP 451: VIctory-macOS, Halfwave, Ahmet-Dedeler/VIctory, PigBun, AeroUp/victory-mac, ProjectLeonida/mandy, xcl; HTTP 404: Native-Victory-macOS, ApplePickerVI, gdkrt-macos). O MetalWatch-VI oculta repositórios offline no filtro padrão Active, mantendo seu histórico auditado em Archived e All. Sucessores ativos em sala limpa e mirrors de código-fonte somente leitura incluem MacBox GDK (0xjohnnydev/macbox-gdk + mirror P2P comunitário no Radicle), VIne (EleshVaishnav/VIne continuando VICTORY_HOST=metal), 3r1-MetalBridge (antes 3r1-Graphics-macOS + mirror no Radicle), ForjaVI (devkingsos/ForjaVI), BareMetalVI / shitisix / VIvid (linhagem Native Metal) e mirrors em git.gtahub.st para mandy, Native-Victory-macOS e Darner."
   }
 }

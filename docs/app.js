@@ -155,7 +155,9 @@
       .replace(/"/g, '&quot;');
   }
   function escBold(val) {
-    return esc(val).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    return esc(val)
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
   }
 
   function nvMetalEmblemHtml() {
@@ -627,11 +629,33 @@
         bits.push(t(gk).replace('{chip}', up));
         if (chip === 'm6') bits.push(t('mc_m6_note'));
       }
-      mcVerdictEl.textContent = bits.join(' ');
+      const activeProjs = (DATA.projects || []).filter(p => !p.archived);
+      const byId = Object.fromEntries(activeProjs.map(p => [p.id, p]));
+      let recIds = [];
+      if (ram === '16') recIds = ['deya012-macos-metal', 'vine-macos', 'betterxen'];
+      else if (chip === 'm2') recIds = ['forjavi', 'baremetalvi'];
+      else if (chip === 'm1') recIds = ['3r1-graphics-macos', '0xjohnny-halfwave-metal', '3r1-native-metal'];
+      else if (chip === 'm3') recIds = ['0xjohnny-halfwave-metal', 'baremetalvi', 'scarlettmac'];
+      else recIds = ['0xjohnny-halfwave-metal', 'baremetalvi', 'shitisix-native-victory'];
+      const recs = recIds.map(id => byId[id]).filter(Boolean).slice(0, 2);
+      const matchTests = (DATA.mac_tests || []).filter(r => {
+        if (chip !== 'all' && String(r.family || '').toLowerCase() !== chip) return false;
+        const gb = Number(r.ram_gb || 0);
+        if (ram === '16') return gb <= 18;
+        if (ram === '24') return gb >= 20 && gb <= 28;
+        if (ram === '32') return gb >= 30 && gb <= 40;
+        if (ram === '48') return gb >= 48;
+        return true;
+      }).filter(r => Number(r.fps_sort || 0) > 0).sort((a, b) => Number(b.fps_sort) - Number(a.fps_sort));
+      const bestRun = matchTests[0] || null;
+      const recLinks = recs.map(p => `<a class="mc-rec-link" href="#proj-${esc(p.id)}">${esc(p.name)} · ${Number(p.score).toFixed(1)}%</a>`).join('');
+      const runHtml = bestRun ? `<span>· <strong>${esc(t('mc_top_bench'))}</strong> ${esc(bestRun.project)} (${esc(bestRun.fps_label)} · ${esc(bestRun.mac)} ${bestRun.ram_gb} GB)</span>` : '';
+      const recBar = (recLinks || runHtml) ? `<div class="mc-rec-row"><span class="mc-rec-lbl">${esc(t('mc_rec_label'))}</span>${recLinks}${runHtml}</div>` : '';
+      mcVerdictEl.innerHTML = `<div>${esc(bits.join(' '))}</div>${recBar}`;
     }
 
     if (mcHubLinkEl) {
-      if (['m1', 'm2', 'm3', 'm4', 'm5'].includes(chip)) {
+      if (['m1', 'm2', 'm3', 'm4', 'm5', 'm6'].includes(chip)) {
         const pref = PAGE_LANG === 'en' ? '' : '../';
         const isFile = window.location && window.location.protocol === 'file:';
         mcHubLinkEl.href = pref + chip + '/' + (isFile ? 'index.html' : '');
@@ -711,12 +735,18 @@
     });
   });
   document.querySelectorAll('th[data-mt-sort]').forEach(th => {
-    th.addEventListener('click', () => {
+    th.setAttribute('tabindex', '0');
+    th.setAttribute('role', 'button');
+    const trigger = () => {
       const key = th.dataset.mtSort;
       if (mtSortKey === key) mtSortDir *= -1;
       else { mtSortKey = key; mtSortDir = -1; }
+      document.querySelectorAll('th[data-mt-sort]').forEach(h => h.removeAttribute('aria-sort'));
+      th.setAttribute('aria-sort', mtSortDir === -1 ? 'descending' : 'ascending');
       renderMacTests();
-    });
+    };
+    th.addEventListener('click', trigger);
+    th.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); trigger(); } });
   });
 
   // Hardware table filter + sort
@@ -761,12 +791,18 @@
     });
   });
   document.querySelectorAll('th[data-sort]').forEach(th => {
-    th.addEventListener('click', () => {
+    th.setAttribute('tabindex', '0');
+    th.setAttribute('role', 'button');
+    const trigger = () => {
       const key = th.dataset.sort;
       if (hwSortKey === key) hwSortDir *= -1;
       else { hwSortKey = key; hwSortDir = -1; }
+      document.querySelectorAll('th[data-sort]').forEach(h => h.removeAttribute('aria-sort'));
+      th.setAttribute('aria-sort', hwSortDir === -1 ? 'descending' : 'ascending');
       renderHardware(true);
-    });
+    };
+    th.addEventListener('click', trigger);
+    th.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); trigger(); } });
   });
 
   // Cursor-following white popover card & leader-pill suppression on overall progress bar pins
@@ -818,22 +854,28 @@
         setVisFilter('all');
       }
     });
-    pin.addEventListener('mouseenter', (e) => {
+    const isTouchOnly = () => Boolean(window.matchMedia && window.matchMedia('(hover: none)').matches);
+    const showPop = (e) => {
       const wrap = pin.closest('.bar-pins'); if (wrap) wrap.classList.add('has-hover');
       if (!pinPopover) return;
       const copy = resolvePinCopy(pin);
       pinPopover.innerHTML = `<div class="pin-pop-title">${esc(copy.title)}</div><div class="pin-pop-sub">${esc(copy.sub)}</div>`;
       pinPopover.classList.add('is-open');
       pinPopover.setAttribute('aria-hidden', 'false');
-      placePopover(e);
-    });
-    pin.addEventListener('mousemove', placePopover);
-    pin.addEventListener('mouseleave', () => {
+      if (e && typeof e.clientX === 'number') placePopover(e);
+      else { const r = pin.getBoundingClientRect(); placePopover({ clientX: r.left, clientY: r.bottom }); }
+    };
+    const hidePop = () => {
       const wrap = pin.closest('.bar-pins'); if (wrap) wrap.classList.remove('has-hover');
       if (!pinPopover) return;
       pinPopover.classList.remove('is-open');
       pinPopover.setAttribute('aria-hidden', 'true');
-    });
+    };
+    pin.addEventListener('mouseenter', (e) => { if (!isTouchOnly()) showPop(e); });
+    pin.addEventListener('mousemove', (e) => { if (!isTouchOnly()) placePopover(e); });
+    pin.addEventListener('mouseleave', hidePop);
+    pin.addEventListener('focus', () => { if (!isTouchOnly()) showPop(null); });
+    pin.addEventListener('blur', hidePop);
   });
 
   // Language switcher menu (pre-rendered real <a> links for 5 static localized routes;

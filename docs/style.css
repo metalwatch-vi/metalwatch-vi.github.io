@@ -8,7 +8,7 @@
   --border-strong: rgba(255, 255, 255, 0.14);
   --text: #f4f4f8;
   --text-2: #a5a5bc;
-  --text-3: #6e6e85;
+  --text-3: #8b8ba3;
   --purple: #8b5cf6;
   --pink: #ec4899;
   --coral: #f43f5e;
@@ -33,7 +33,7 @@
   --border-strong: rgba(15, 15, 25, 0.18);
   --text: #111118;
   --text-2: #4b4b60;
-  --text-3: #75758c;
+  --text-3: #5b5b72;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -49,6 +49,12 @@ body {
   max-width: 100%;
 }
 a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; border-radius: 6px; }
+.skip-link { position: fixed; top: -64px; left: 12px; z-index: 200; padding: 10px 14px; border-radius: 10px; background: var(--pink); color: #fff; font-weight: 800; font-size: 0.84rem; transition: top .15s; }
+.skip-link:focus { top: 12px; }
+.inline-code { font-family: var(--font-mono); font-size: 0.86em; padding: 1px 5px; border-radius: 5px; background: rgba(255,255,255,0.08); color: var(--text); }
+[data-theme="light"] .inline-code { background: rgba(15,15,25,0.08); }
+.mobile-nav { display: none; }
 
 /* TOP NAV BAR (PortWatch exact glass bar) */
 .topbar {
@@ -353,6 +359,8 @@ a { color: inherit; text-decoration: none; }
   font-size: 0.68rem;
   font-weight: 700;
   padding: 2px 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
   border-radius: 999px;
   background: rgba(236, 72, 153, 0.22);
   color: #f9a8d4;
@@ -1182,6 +1190,7 @@ a.pinned-chip:hover {
   border: 1px solid var(--border);
   border-radius: 16px;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 table.hw-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
 table.hw-table th {
@@ -1341,7 +1350,11 @@ tr.mt-extra.is-collapsed { display: none; }
   color: var(--text-2);
   line-height: 1.45;
 }
-.mc-verdict-txt { flex: 1 1 320px; }
+.mc-verdict-txt { flex: 1 1 320px; display: flex; flex-direction: column; gap: 7px; }
+.mc-rec-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.79rem; color: var(--text-2); }
+.mc-rec-lbl { font-weight: 700; color: var(--text); }
+.mc-rec-link { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(236,72,153,0.4); background: rgba(236,72,153,0.1); color: var(--text); font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700; }
+.mc-rec-link:hover { border-color: var(--pink); background: rgba(236,72,153,0.2); }
 .mc-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .mt-hub-links { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin-top: 10px; padding: 0 4px; font-size: 0.78rem; color: var(--text-3); }
 .mt-hub-links a { font-family: var(--font-mono); font-weight: 600; color: var(--text-2); text-decoration: none; }
@@ -1500,7 +1513,38 @@ tr.mt-extra.is-collapsed { display: none; }
 .footer-links a:hover { color: var(--text); text-decoration: underline; }
 
 @media (max-width: 1120px) {
+  .topbar { height: auto; }
+  .topbar-inner { height: 54px; }
   .nav-links { display: none; }
+  .mobile-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 0 12px 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+  }
+  .mobile-nav::-webkit-scrollbar { display: none; }
+  .mobile-nav a {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.04);
+    font-size: 0.77rem;
+    font-weight: 600;
+    color: var(--text-2);
+    white-space: nowrap;
+  }
+  .mobile-nav a:hover, .mobile-nav a:active { border-color: rgba(236, 72, 153, 0.5); color: var(--text); }
+  [data-theme="light"] .mobile-nav { border-top-color: rgba(15, 15, 25, 0.06); }
+  [data-theme="light"] .mobile-nav a { background: rgba(15, 15, 25, 0.04); }
+  .section-block, .dashed-box, .ticker-bar, .race-card { scroll-margin-top: 110px; }
 }
 @media (max-width: 1020px) {
   .overall-top { grid-template-columns: minmax(0, 1fr); gap: 18px; }
@@ -1518,8 +1562,8 @@ tr.mt-extra.is-collapsed { display: none; }
   .brand { font-size: 0.94rem; gap: 7px; }
   .topbar-right { gap: 6px; }
   .live-pill { padding: 4px 6px; font-size: 0.73rem; white-space: nowrap; }
-  .icon-btn { height: 30px; padding: 0 9px; font-size: 0.74rem; }
-  .icon-btn.circle { width: 30px; }
+  .icon-btn { min-height: 36px; height: 36px; padding: 0 10px; font-size: 0.78rem; }
+  .icon-btn.circle { width: 36px; }
   .container { padding: 0 14px; }
   .hero { min-height: auto; padding: 38px 0 64px; }
   .hero-title { font-size: clamp(2.35rem, 10vw, 3.2rem); }
@@ -1534,14 +1578,16 @@ tr.mt-extra.is-collapsed { display: none; }
   .brief-prev { flex-direction: column; align-items: stretch; gap: 6px; }
   .ticker-item { max-width: 82vw; }
   .controls { width: 100%; justify-content: space-between; gap: 8px; }
-  .seg-btn { padding: 5px 10px; font-size: 0.75rem; }
-  .sort-select { padding: 7px 10px; font-size: 0.75rem; }
+  .seg-btn { min-height: 36px; padding: 6px 11px; font-size: 0.78rem; }
+  .sort-select { min-height: 38px; padding: 7px 10px; font-size: 16px; }
   .race-card { padding: 18px 14px; border-radius: 14px; }
-  .rc-top { gap: 10px; }
+  .rc-top { gap: 10px; flex-wrap: wrap; }
+  .rc-top > :first-child { flex: 1 1 220px; min-width: 0; }
+  .rc-top > :last-child { flex: 1 1 100%; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; text-align: left; padding-left: 28px; }
   .rc-rank { font-size: 1.35rem; width: 18px; }
   .rc-avatar { width: 40px; height: 40px; }
-  .rc-name { font-size: 1.08rem; line-height: 1.2; }
-  .rc-repo { font-size: 0.74rem; }
+  .rc-name { font-size: 1.08rem; line-height: 1.22; overflow-wrap: break-word; }
+  .rc-repo { font-size: 0.74rem; overflow-wrap: anywhere; }
   .rc-score { font-size: 1.55rem; }
   .rc-milestone { font-size: 0.7rem; line-height: 1.25; }
   .rc-stats-line { overflow-wrap: anywhere; max-width: 100%; }
