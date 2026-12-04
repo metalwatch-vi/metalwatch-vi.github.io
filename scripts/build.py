@@ -3148,6 +3148,7 @@ def build_jsonld(meta, projects, mac_tests, lang, site_root, canonical_url, page
                 "@id": f"{site_root}/#website",
                 "url": f"{site_root}/",
                 "name": "MetalWatch VI",
+                "alternateName": ["MetalWatch-VI", "MetalWatch"],
                 "inLanguage": list(SUPPORTED_LANGS),
                 "description": page_desc,
                 "publisher": {"@type": "Organization", "name": "MetalWatch-VI", "url": f"{site_root}/"},
@@ -3489,7 +3490,12 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
   {hreflang_tags}
   <link rel="alternate" type="application/atom+xml" title="MetalWatch-VI Changelog" href="{html.escape(site_root)}/feed.xml">
   <meta name="theme-color" content="#0a0a10">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='28' y2='28' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%238b5cf6'/%3E%3Cstop offset='52%25' stop-color='%23ec4899'/%3E%3Cstop offset='100%25' stop-color='%23fb923c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='28' height='28' rx='7' fill='%230a0a10'/%3E%3Ccircle cx='14' cy='14' r='9' fill='none' stroke='url(%23g)' stroke-width='3.6' stroke-dasharray='45 12' stroke-linecap='round'/%3E%3C/svg%3E">
+  <meta name="application-name" content="MetalWatch VI">
+  <link rel="icon" href="{asset_prefix}favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="{asset_prefix}assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="48x48" href="{asset_prefix}assets/favicon-48.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="{asset_prefix}assets/favicon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="{asset_prefix}assets/favicon-192.png">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="MetalWatch VI">
   <meta property="og:locale" content="{OG_LOCALES[lang]}">
@@ -4119,7 +4125,7 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
         {
             "@context": "https://schema.org",
             "@graph": [
-                {"@type": "WebSite", "@id": f"{site_root}/#website", "url": f"{site_root}/", "name": "MetalWatch VI"},
+                {"@type": "WebSite", "@id": f"{site_root}/#website", "url": f"{site_root}/", "name": "MetalWatch VI", "alternateName": ["MetalWatch-VI", "MetalWatch"]},
                 {
                     "@type": "WebPage",
                     "@id": f"{canonical}#webpage",
@@ -4173,7 +4179,12 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
   <link rel="canonical" href="{html.escape(canonical)}">
   <link rel="alternate" type="application/atom+xml" title="MetalWatch-VI Changelog" href="{html.escape(site_root)}/feed.xml">
   <meta name="theme-color" content="#0a0a10">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='28' y2='28' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%238b5cf6'/%3E%3Cstop offset='52%25' stop-color='%23ec4899'/%3E%3Cstop offset='100%25' stop-color='%23fb923c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='28' height='28' rx='7' fill='%230a0a10'/%3E%3Ccircle cx='14' cy='14' r='9' fill='none' stroke='url(%23g)' stroke-width='3.6' stroke-dasharray='45 12' stroke-linecap='round'/%3E%3C/svg%3E">
+  <meta name="application-name" content="MetalWatch VI">
+  <link rel="icon" href="../favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="48x48" href="../assets/favicon-48.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="../assets/favicon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="../assets/favicon-192.png">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="MetalWatch VI">
   <meta property="og:title" content="{html.escape(page_title)}">
@@ -4312,7 +4323,12 @@ def build_404_html(meta, css_ver):
   <title>404 — Page Not Found | MetalWatch VI</title>
   <meta name="robots" content="noindex, follow">
   <meta name="theme-color" content="#0a0a10">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='28' y2='28' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%238b5cf6'/%3E%3Cstop offset='52%25' stop-color='%23ec4899'/%3E%3Cstop offset='100%25' stop-color='%23fb923c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='28' height='28' rx='7' fill='%230a0a10'/%3E%3Ccircle cx='14' cy='14' r='9' fill='none' stroke='url(%23g)' stroke-width='3.6' stroke-dasharray='45 12' stroke-linecap='round'/%3E%3C/svg%3E">
+  <meta name="application-name" content="MetalWatch VI">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="/assets/favicon-192.png">
   <link rel="stylesheet" href="/style.css?v={css_ver}">
   <script>try{{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}}catch(_){{}}</script>
 </head>

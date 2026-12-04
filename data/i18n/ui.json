@@ -209,7 +209,7 @@
     "nav_faq": "FAQ",
     "footer_feed": "Atom Feed",
     "seo_title_tpl": "MetalWatch VI — Apple Silicon M1–M6 Compatibility Tracker",
-    "seo_desc_tpl": "Live Apple Silicon (M1–M6) tracker: {total} Native Metal, Hybrid & Wine projects (top {top_score}%) and {tests_count} audited Mac FPS benchmarks.",
+    "seo_desc_tpl": "Independent Apple Silicon (M1–M6) tracker: {total} Mac builds (MacBox GDK, BareMetalVI, 3r1-MetalBridge, ForjaVI, VIne & mirrors), top {top_score}%, {tests_count} FPS tests.",
     "og_image_alt": "MetalWatch VI Apple Silicon M1–M6 Native Metal and Fast-Track compatibility tracker",
     "faq_kicker": "TECHNICAL FAQ · APPLE SILICON, RAM & GRAPHICS STACKS",
     "faq_title": "Frequently Asked Questions",
@@ -492,10 +492,10 @@
     "mc_v_16": "16 GB de RAM = límite extremo de ruptura (Wine ~17–18 GB fuerza swap intenso; las mejores vías son Native Metal VIvid ~12.3 GB o Hybrid VIne ~6.0 GB de VRAM en Series S 720p).",
     "mc_m6_note": "Pruebas auditadas en Apple M6 32 GB ya alcanzan 23 FPS de mediana en la línea MacBox GDK (f42960ce) y 36 min sin cierres en 3r1-MetalBridge (#22); se recomiendan 24–32 GB+.",
     "seo_title_tpl": "MetalWatch VI — Rastreador de compatibilidad Apple Silicon M1–M6",
-    "seo_desc_tpl": "Rastreador en vivo para Apple Silicon (M1–M6): {total} proyectos Native Metal, Hybrid y Wine (máximo {top_score}%) y {tests_count} benchmarks de FPS auditados en Mac.",
     "og_image_alt": "Rastreador de compatibilidad Native Metal y Fast-Track para Apple Silicon M1–M6 de MetalWatch VI",
     "faq_sub": "Respuestas técnicas concisas sobre Native Metal frente a Hybrid Direct Metal / D3DMetal, mínimos de RAM unificada, funciones GPU M1–M6, reglas de puntuación y estado de PS5 MoltenVK.",
-    "mc_chip_all": "Cualquier chip (M1–M6)"
+    "mc_chip_all": "Cualquier chip (M1–M6)",
+    "seo_desc_tpl": "Rastreador Apple Silicon (M1–M6): {total} builds Mac (MacBox GDK, BareMetalVI, 3r1-MetalBridge, ForjaVI, VIne y réplicas), top {top_score}%, {tests_count} tests FPS."
   },
   "fr": {
     "page_title": "MetalWatch VI — Suivi de compatibilité Apple Silicon Native Metal & Fast-Track",
@@ -741,10 +741,10 @@
     "mc_v_16": "16 Go de RAM = limite critique extrême (Wine ~17–18 Go force un swap massif ; les meilleures options sont Native Metal VIvid ~12.3 Go ou Hybrid VIne ~6.0 Go de VRAM en Series S 720p).",
     "mc_m6_note": "Des tests audités sur Apple M6 32 Go atteignent déjà 23 FPS médians sur la lignée MacBox GDK (f42960ce) et 36 min sans crash sur 3r1-MetalBridge (#22) ; 24–32 Go+ recommandés.",
     "seo_title_tpl": "MetalWatch VI — Suivi de compatibilité Apple Silicon M1–M6",
-    "seo_desc_tpl": "Suivi en direct Apple Silicon (M1–M6) : {total} projets Native Metal, Hybrid et Wine (max {top_score}%) et {tests_count} benchmarks FPS audités sur Mac.",
     "og_image_alt": "Suivi de compatibilité Native Metal et Fast-Track Apple Silicon M1–M6 de MetalWatch VI",
     "faq_sub": "Réponses techniques concises sur Native Metal vs Hybrid Direct Metal / D3DMetal, seuils de RAM unifiée, fonctionnalités GPU M1–M6, règles de score et statut PS5 MoltenVK.",
-    "mc_chip_all": "Toute puce (M1–M6)"
+    "mc_chip_all": "Toute puce (M1–M6)",
+    "seo_desc_tpl": "Suivi indépendant Apple Silicon (M1–M6) : {total} builds Mac (MacBox GDK, BareMetalVI, 3r1-MetalBridge, ForjaVI, VIne et miroirs), top {top_score}%, {tests_count} tests FPS."
   },
   "de": {
     "page_title": "MetalWatch VI — Apple Silicon Native Metal & Fast-Track Kompatibilitätstracker",
@@ -990,10 +990,10 @@
     "mc_v_16": "16 GB RAM = extremes Belastungslimit (Wine ~17–18 GB erzwingt starkes Swapping; beste Pfade sind Native Metal VIvid ~12.3 GB oder Hybrid VIne ~6.0 GB VRAM auf Series S 720p).",
     "mc_m6_note": "Auditierte Apple-M6-32-GB-Tests erreichen bereits 23 FPS Median in der MacBox-GDK-Linie (f42960ce) und 36 Min. ohne Absturz auf 3r1-MetalBridge (#22); 24–32 GB+ empfohlen.",
     "seo_title_tpl": "MetalWatch VI — Apple Silicon M1–M6 Kompatibilitäts-Tracker",
-    "seo_desc_tpl": "Live-Tracker für Apple Silicon (M1–M6): {total} Native-Metal-, Hybrid- & Wine-Projekte (Top {top_score}%) und {tests_count} geprüfte Mac-FPS-Benchmarks.",
     "og_image_alt": "MetalWatch VI Apple Silicon M1–M6 Native Metal und Fast-Track Kompatibilitäts-Tracker",
     "faq_sub": "Prägnante technische Antworten zu Native Metal vs. Hybrid Direct Metal / D3DMetal, Unified-RAM-Untergrenzen, M1–M6-GPU-Funktionen, Bewertungsregeln und PS5-MoltenVK-Status.",
-    "mc_chip_all": "Jeder Chip (M1–M6)"
+    "mc_chip_all": "Jeder Chip (M1–M6)",
+    "seo_desc_tpl": "Unabhängiger Apple-Silicon-Tracker (M1–M6): {total} Mac-Builds (MacBox GDK, BareMetalVI, 3r1-MetalBridge, ForjaVI, VIne & Mirrors), Top {top_score}%, {tests_count} FPS-Tests."
   },
   "pt": {
     "page_title": "MetalWatch VI — Rastreador de compatibilidade Apple Silicon Native Metal & Fast-Track",
@@ -1239,9 +1239,9 @@
     "mc_v_16": "16 GB de RAM = limite extremo de ruptura (Wine ~17–18 GB força swap intenso; os melhores caminhos são Native Metal VIvid ~12.3 GB ou Hybrid VIne ~6.0 GB de VRAM em Series S 720p).",
     "mc_m6_note": "Testes auditados no Apple M6 32 GB já atingem 23 FPS de mediana na linhagem MacBox GDK (f42960ce) e 36 min sem falhas no 3r1-MetalBridge (#22); 24–32 GB+ recomendados.",
     "seo_title_tpl": "MetalWatch VI — Rastreador de compatibilidade Apple Silicon M1–M6",
-    "seo_desc_tpl": "Rastreador ao vivo Apple Silicon (M1–M6): {total} projetos Native Metal, Hybrid e Wine (topo {top_score}%) e {tests_count} benchmarks de FPS auditados no Mac.",
     "og_image_alt": "Rastreador de compatibilidade Native Metal e Fast-Track Apple Silicon M1–M6 do MetalWatch VI",
     "faq_sub": "Respostas técnicas concisas sobre Native Metal vs. Hybrid Direct Metal / D3DMetal, mínimos de RAM unificada, recursos de GPU M1–M6, regras de pontuação e status do PS5 MoltenVK.",
-    "mc_chip_all": "Qualquer chip (M1–M6)"
+    "mc_chip_all": "Qualquer chip (M1–M6)",
+    "seo_desc_tpl": "Rastreador Apple Silicon (M1–M6): {total} builds Mac (MacBox GDK, BareMetalVI, 3r1-MetalBridge, ForjaVI, VIne e espelhos), top {top_score}%, {tests_count} testes FPS."
   }
 }
