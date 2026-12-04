@@ -1325,6 +1325,7 @@ a.pinned-chip:hover {
   gap: 12px;
 }
 .mini-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+.mini-top > :first-child { min-width: 0; flex: 1 1 54%; }
 .mini-id { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 54%; }
 .mini-id > div:last-child { min-width: 0; flex: 1; }
 .mini-top > div:last-child { flex: 0 1 auto; min-width: 0; max-width: 46%; }
@@ -1777,6 +1778,11 @@ tr.mt-extra.is-collapsed { display: none; }
   .mini-card { padding: 16px 14px; }
   .mini-id { min-width: 0; flex: 1; }
   .hw-thresholds { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .mc-hubs { display: flex; flex-wrap: nowrap; gap: 4px; max-width: 56vw; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .mc-hubs::-webkit-scrollbar { display: none; }
+  .mc-hub-pill { flex-shrink: 0; padding: 4px 8px; font-size: 0.72rem; }
+  .hub-hero { padding: 18px 16px; margin-top: 16px; border-radius: 14px; }
+  .hub-h1 { font-size: clamp(1.75rem, 8vw, 2.3rem); }
 }
 @media (max-width: 540px) {
   .submetrics { grid-template-columns: minmax(0, 1fr); gap: 10px; }
@@ -4306,6 +4312,7 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
   <script>try{{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}}catch(_){{}}</script>{gc_script}
 </head>
 <body>
+  <a class="skip-link" href="#benchmarks">Skip to benchmarks</a>
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand-group">
@@ -4328,6 +4335,13 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
         <div class="mc-hubs">{sibling_links}</div>
       </div>
     </div>
+    <nav class="mobile-nav" aria-label="Quick sections">
+      <a href="../">← Full Tracker</a>
+      <a href="#benchmarks">{up} Benchmarks ({len(chip_tests)})</a>
+      <a href="#specs">{up} vs Consoles</a>
+      <a href="#stacks">Top Stacks</a>
+      <a href="#faq">FAQ</a>
+    </nav>
   </header>
 
   <main class="container main-wrap">

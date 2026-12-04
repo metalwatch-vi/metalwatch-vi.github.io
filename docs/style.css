@@ -1145,6 +1145,7 @@ a.pinned-chip:hover {
   gap: 12px;
 }
 .mini-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+.mini-top > :first-child { min-width: 0; flex: 1 1 54%; }
 .mini-id { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 54%; }
 .mini-id > div:last-child { min-width: 0; flex: 1; }
 .mini-top > div:last-child { flex: 0 1 auto; min-width: 0; max-width: 46%; }
@@ -1597,6 +1598,11 @@ tr.mt-extra.is-collapsed { display: none; }
   .mini-card { padding: 16px 14px; }
   .mini-id { min-width: 0; flex: 1; }
   .hw-thresholds { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .mc-hubs { display: flex; flex-wrap: nowrap; gap: 4px; max-width: 56vw; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .mc-hubs::-webkit-scrollbar { display: none; }
+  .mc-hub-pill { flex-shrink: 0; padding: 4px 8px; font-size: 0.72rem; }
+  .hub-hero { padding: 18px 16px; margin-top: 16px; border-radius: 14px; }
+  .hub-h1 { font-size: clamp(1.75rem, 8vw, 2.3rem); }
 }
 @media (max-width: 540px) {
   .submetrics { grid-template-columns: minmax(0, 1fr); gap: 10px; }
