@@ -55,7 +55,7 @@ RE_DISCOVER_RELEVANT = re.compile(
     r"\b(vi?ctory|scarlett|leonida|mandy|xcl|xenora|xsxemu|kyty|metaspero|anyps5|anyps5-arm|anyps5-osx|"
     r"ppsa|gta\s*(?:6|vi)|gtavi|rage|rpf|rdna|gfx10|baremetal|halfwave|foxhound|winemetal|victorymetal|"
     r"3r1|vicehex|veyra|metvl|gmac|florida_boot|d3d12_metal|bink-player|applepicker|madeira|"
-    r"macbox-?gdk|gdkrt|forjavi|vivid|strongmetal|metalbridge|3r1-metalbridge|mullion|darner|pengvin|bcpack|d3d12_xs|macbox_gpu|victory_gpu|victory_host)\b",
+    r"macbox-?gdk|gdkrt|forjavi|vivid|strongmetal|metalbridge|3r1-metalbridge|darner|pengvin|bcpack|d3d12_xs|macbox_gpu|victory_gpu|victory_host)\b",
     re.I,
 )
 # Why: Drop known off-topic Mac launchers, non-VI game ports, Focusrite Scarlett audio app, spam bots, and generic GTA5/awesome-list repos from discovery
@@ -1306,7 +1306,7 @@ def build_private_signal_queries(since_dt):
         ),
         (
             "Mac Private & Hybrid Signals (B)",
-            f'("victorymetal" OR "Mullion" OR "mach_vm_remap" OR "Deya012" OR "jussisma") updated:>={date_str}',
+            f'("victorymetal" OR "BetterXen" OR "mach_vm_remap" OR "Deya012" OR "jussisma") updated:>={date_str}',
         ),
         (
             "PS5 Private Fork Signals",

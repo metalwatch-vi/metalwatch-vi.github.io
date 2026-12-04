@@ -21,6 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TRACKED_PATHS = [
+    ".gitignore",
     ".github",
     "README.md",
     "data",
@@ -36,7 +37,12 @@ TRACKED_PATHS = [
 FORBIDDEN_TEMP = {"briefing_ia.md", "radar_latest.md"}
 RE_FORBIDDEN_DISTRIBUTION = re.compile(
     r"(magnet:\?|fitgirl-repacks\.site|dodi-repacks|1337x\.|rutracker\.org|"
-    r"mega\.nz/|pixeldrain\.com/|gofile\.io/|mediafire\.com/|1fichier\.com/)",
+    r"mega\.nz/|pixeldrain\.com/|gofile\.io/|mediafire\.com/|1fichier\.com/|"
+    r"medal\.tv/|streamable\.com/)",
+    re.I,
+)
+RE_FORBIDDEN_BRAND = re.compile(
+    r"\b(?:grand\s+theft\s+auto|gta\s*(?:6|vi)\b|gta6|rockstar(?:\s+games)?|take[- ]?two)\b",
     re.I,
 )
 
@@ -60,7 +66,18 @@ def check_anti_dmca():
         ROOT / "docs" / "api" / "v1" / "latest.json",
     ]
     scan_files.extend((ROOT / "data").glob("*.json"))
+    scan_files.extend((ROOT / "data" / "i18n").glob("*.json"))
     scan_files.extend((ROOT / "docs").rglob("*.html"))
+    brand_files = [
+        ROOT / "data" / "projects.json",
+        ROOT / "data" / "mac_tests.json",
+        ROOT / "data" / "pc_refs.json",
+        ROOT / "data" / "hardware.json",
+        ROOT / "data" / "ps5_tools.json",
+        ROOT / "data" / "meta.json",
+        ROOT / "data" / "i18n" / "ui.json",
+        ROOT / "docs" / "latest.txt",
+    ]
     hits = []
     for p in scan_files:
         if not p.exists():
@@ -68,9 +85,23 @@ def check_anti_dmca():
         txt = p.read_text(encoding="utf-8", errors="ignore")
         m = RE_FORBIDDEN_DISTRIBUTION.search(txt)
         if m:
-            hits.append(f"{p.relative_to(ROOT)}: matched '{m.group(0)}'")
+            hits.append(f"{p.relative_to(ROOT)}: forbidden link '{m.group(0)}'")
+    for p in brand_files:
+        if not p.exists():
+            continue
+        txt = p.read_text(encoding="utf-8", errors="ignore")
+        m = RE_FORBIDDEN_BRAND.search(txt)
+        if m:
+            hits.append(f"{p.relative_to(ROOT)}: forbidden brand '{m.group(0)}'")
+    cl_path = ROOT / "data" / "changelog.json"
+    if cl_path.exists():
+        cl_data = json.loads(cl_path.read_text(encoding="utf-8"))
+        if cl_data:
+            m = RE_FORBIDDEN_BRAND.search(json.dumps(cl_data[0], ensure_ascii=False))
+            if m:
+                hits.append(f"data/changelog.json[0]: forbidden brand '{m.group(0)}'")
     if hits:
-        print("ABORT [Anti-DMCA Tripwire]: forbidden download/repack link detected:", file=sys.stderr)
+        print("ABORT [Anti-DMCA Tripwire]: forbidden link or brand detected:", file=sys.stderr)
         for h in hits:
             print("  -", h, file=sys.stderr)
         sys.exit(2)
