@@ -5,8 +5,8 @@
 - Canonical URL: https://metalwatch-vi.github.io/
 - Localized editions: https://metalwatch-vi.github.io/ (EN), https://metalwatch-vi.github.io/es/ (ES), https://metalwatch-vi.github.io/fr/ (FR), https://metalwatch-vi.github.io/de/ (DE), https://metalwatch-vi.github.io/pt/ (PT)
 - Dedicated chip guides: https://metalwatch-vi.github.io/m1/, https://metalwatch-vi.github.io/m2/, https://metalwatch-vi.github.io/m3/, https://metalwatch-vi.github.io/m4/, https://metalwatch-vi.github.io/m5/
-- Last updated (UTC): 2026-12-03T12:20:00Z
-- Tracked Apple Silicon projects: 32 | Audited M1–M6 Mac benchmarks: 63
+- Last updated (UTC): 2026-12-04T08:40:00Z
+- Tracked Apple Silicon projects: 33 | Audited M1–M6 Mac benchmarks: 69
 - Policy: Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.
 
 ## Key Hardware & RAM Thresholds (Apple Silicon)
@@ -24,9 +24,9 @@
 - VIa (Mandy-MacOS) — 54.3% (Self-reported): Playable (~2 FPS · 1 Mac self-reported · Native Metal) | https://metalwatch-vi.github.io/#proj-via-mandy-macos
 
 ## Top Fast Track & Hybrid Track (Rosetta 2 + Wine + D3DMetal / Direct Metal)
-- MacBox GDK (0xjohnny Direct Metal) — 68.9% (Verified): Playable (23 FPS M6 32 GB & 20–30 FPS M4 Max 128 GB Verified · Hybrid Direct Metal) | https://metalwatch-vi.github.io/#proj-0xjohnny-halfwave-metal
+- MacBox GDK (0xjohnny Direct Metal) — 69.4% (Verified): Playable (20–30 FPS M4 Max · ~22 FPS M5 24G · 50m Retina M5 Max Verified · Hybrid Direct Metal) | https://metalwatch-vi.github.io/#proj-0xjohnny-halfwave-metal
 - Halfwave (VIctory-macOS) — 64.2% (Verified): Playable · 2.0–4.3 FPS + 15m boat drive (17 Macs) | https://metalwatch-vi.github.io/#proj-halfwave50-fork
-- 3r1 Graphics macOS (V5) — 64.1% (Verified): Playable (35.9–41.3 FPS M5 Pro 64G opt-in · M6 32G 36m · M1 Max ~8 FPS) | https://metalwatch-vi.github.io/#proj-3r1-graphics-macos
+- 3r1 MetalBridge (ex 3r1 Graphics) — 64.1% (Verified): Playable (35.9–41.3 FPS M5 Pro 64G opt-in · M6 32G 36m · M1 Max ~8 FPS) | https://metalwatch-vi.github.io/#proj-3r1-graphics-macos
 - Ahmet VIctory (mac-newbase) — 64.0% (Verified): Playable · 5.7–7.7 FPS median open world (M5 Max · Zero-Copy) | https://metalwatch-vi.github.io/#proj-ahmet-mac-newbase
 - ApplePickerVI (ottco-dev) — 63.5% (Self-reported): Playable (10–15 FPS on M5 Pro 24 GB · 8m · Hybrid Direct Metal) | https://metalwatch-vi.github.io/#proj-applepickervi
 - VIctory-macOS — 62.6% (Verified): Playable (3.4–12 FPS open world · Metal route 4.1 FPS M1 Max · multi-Mac) | https://metalwatch-vi.github.io/#proj-victory-macos
@@ -35,7 +35,7 @@
 - VIctory-xmem — 86.2% (18.4 FPS (4K RT) · 28–45 (1080p) · AMD RDNA 2/3/4 (Linux RADV) · GitHub Live · #1 PortWatch Lab (77.3% RT on))
 - Darner — 85.4% (19.2 FPS (4K) · 20–30+ (1080p) · NVIDIA / AMD (Windows) · GitHub 451 / CodeFloe down · Mirror live · #2 PortWatch Lab (76.1%))
 - ReVIctory — 82.8% (16.0 FPS (4K) · ~25 avg · AMD / NVIDIA (Windows) · GitHub Live · #3 PortWatch Lab (70.3%))
-- mandy — 80.5% (16.4 FPS (4K) · 18+ avg · NVIDIA / AMD (Windows) · GitHub Live · #4 PortWatch Lab (69.9%))
+- mandy — 80.5% (16.4 FPS (4K) · 18+ avg · NVIDIA / AMD (Windows) · GitHub 451 · Mirror live · #4 PortWatch Lab (69.9%))
 
 ## Structured Endpoints
 - Sitemap: https://metalwatch-vi.github.io/sitemap.xml

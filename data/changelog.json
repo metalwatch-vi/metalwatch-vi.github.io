@@ -1,5 +1,20 @@
 [
   {
+    "date": "4 Dec 08:40",
+    "timestamp": "2026-12-04T08:40:00Z",
+    "tag": "Fast Track",
+    "title": "Dec 3 DMCA wave archives VIctory-macOS & PigBun (451) + gdkrt-macos (404); MacBox GDK climbs to 69.4% (50m M5 Max / ~22 FPS M5 24G); VIne joins at 59.0%; ForjaVI hits 61.3%",
+    "text": "Morning 4 Dec update (33 Mac projects — 25 active / 8 archived — and 69 audited M1–M6 benchmarks): (1) The second GitHub DMCA HTTP 451 wave on 3 Dec took down pragyaangaur/VIctory-macOS (62.6%, no mirror), PigBun-AI/PigBun-Victory-Macos (40.0%, no mirror), PC Ceiling #4 ProjectLeonida/mandy (80.5%, read-only mirror live on git.gtahub.st), and xcl-dev/xcl (mirror live), while 64bitMango/gdkrt-macos (61.4%) returned HTTP 404 (cause unknown, no mirror) — all three offline Mac repos are now flagged archived; (2) MacBox GDK (0xjohnnydev/macbox-gdk, ★ 219, main a06ef56, now Quick Play default in AmericasLauncher-MacOS v2.0.11, community Radicle mirror attached via Issue #10 / #52) climbs to 69.4% (Verified) after Ahmet-Dedeler verified a 50-minute crash-free Retina 2976x1674 Series X session (36,626 frames, 0 GPU errors, 11.68 FPS median) on M5 Max 64 GB (#40), tathatvama confirmed ~1h runs with MACBOX_TEXTURE_BACK=1 restoring boat buoyancy on M5 Max 48 GB (#46), and ritr1t logged ~22 native FPS on a base M5 24 GB (#46; opt-in MACBOX_METALFX_FG excluded from Native FPS; Retina OOM/black-screen regressions #44/#47 remain open); (3) Clean-room fork EleshVaishnav/VIne (main 686ca62, Issue #6) joins Fast Track Hybrid at 59.0% (Self-reported), continuing the VICTORY_HOST=metal route with reproducible base M5 16 GB A/B runs (3.50–3.88 FPS, ~974 MB less peak VRAM than D3DMetal, 2,655 MTLBinaryArchive hits); (4) ForjaVI (devkingsos/ForjaVI, a7c80fc) climbs to 61.3% (Self-reported) as Recommended v2 lifts M2 Pro 32 GB averages from 8.5 to 9.9 native FPS (104 ms, 0% <5 FPS across ~11m); (5) fabriziodee/3r1-Graphics-macOS renames to 3r1-MetalBridge (64.1%, Waves 13–14.1 merged, 7–8 FPS M1 Max 1080p), BareMetalVI (58.8%) updates main to stable base 3cf230d52 (36930a8) and logs Verified 6.5 FPS headless on M3 Pro 36 GB (#996), and BetterXen (30.0%) pivots from D3DMetal 3.0 to Mullion unified memory (5.6 vs 8.2 GB; 3D still black).",
+    "delta": "Fast Track 69.4% (+0.5) · Native Metal 58.8% · 33 projects (25 active) · 69 benchmarks",
+    "highlights": [
+      "**Dec 3 DMCA wave archives 3 Mac repos:** `VIctory-macOS` (62.6%) and `PigBun` (40.0%) hit **HTTP 451** (plus PC Ceiling `mandy` with mirror live); `gdkrt-macos` (61.4%) returns **HTTP 404** (cause unknown).",
+      "**MacBox GDK climbs to 69.4% (#1 overall):** Verified **50-min / 36,626-frame 0-crash Retina 3K run** on M5 Max 64 GB (#40), **~1h runs** with `MACBOX_TEXTURE_BACK=1` fixing boats (#46), **~22 FPS** on base M5 24 GB, and community **Radicle mirror** attached (#10).",
+      "**VIne joins Fast Track Hybrid at 59.0% (Issue #6):** clean-room `VICTORY_HOST=metal` continuation (`686ca62`) logs **3.5–3.9 FPS** on base M5 16 GB with **~974 MB lower VRAM** than D3DMetal.",
+      "**ForjaVI climbs to 61.3%:** Recommended v2 (`a7c80fc`) boosts M2 Pro 32 GB averages from 8.5 to **9.9 native FPS** (`104 ms`, `0% <5 FPS` over ~11 min).",
+      "**3r1-MetalBridge** (renamed from `3r1-Graphics-macOS`, 64.1%) merges Waves 13–14.1 (`7–8 FPS` M1 Max 1080p); **BareMetalVI** (58.8%) logs **6.5 FPS** headless on M3 Pro 36 GB (#996); **BetterXen** (30.0%) pivots to **Mullion** unified memory (`5.6 GB`)."
+    ]
+  },
+  {
     "date": "3 Dec 12:20",
     "timestamp": "2026-12-03T12:20:00Z",
     "tag": "Native Metal",

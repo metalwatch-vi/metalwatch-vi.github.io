@@ -1,22 +1,22 @@
-METALWATCH-VI WIRE — 2026-12-03T12:20:00Z
+METALWATCH-VI WIRE — 2026-12-04T08:40:00Z
 Dashboard: https://metalwatch-vi.github.io/ (EN · ES · FR · DE · PT)
 Native Metal #1: BareMetalVI (58.8% · Verified) — Playable (~10–11 FPS · ARM64 AOT + Direct Metal · Rosetta 2 removed)
-Fast Track #1:   MacBox GDK (0xjohnny Direct Metal) (68.9% · Verified) — Playable (23 FPS M6 32 GB & 20–30 FPS M4 Max 128 GB Verified · Hybrid Direct Metal)
+Fast Track #1:   MacBox GDK (0xjohnny Direct Metal) (69.4% · Verified) — Playable (20–30 FPS M4 Max · ~22 FPS M5 24G · 50m Retina M5 Max Verified · Hybrid Direct Metal)
 PC #1 Ceiling:   VIctory-xmem (86.2% · 18.4 FPS (4K RT) · 28–45 (1080p) · AMD RDNA 2/3/4 (Linux RADV))
-Coverage: 32 Apple Silicon projects (27 open-source, 5 private) · 63 audited M1-M6 Mac benchmarks
+Coverage: 33 Apple Silicon projects (28 open-source, 5 private) · 69 audited M1-M6 Mac benchmarks
 
 Latest updates:
-Delta (3 Dec 12:20): Fast Track 68.9% (+1.0) · Native Metal 58.8% · 32 projects · 63 benchmarks
-* MacBox GDK hits 68.9% (#1 overall): PR #29 fixes MetalFX temporal GPU timeouts, #16 fixes M4 black screen, and #19/#26 deliver 20–30 FPS stable driving on M4 Max 128 GB (#8) alongside 23 FPS Verified on M6 32 GB.
-* shitisix surges to 58.4% (#2 Native Metal): pure ARM64 AOT + MetalFX spatial reaches 13.4 FPS cell / 10.5 FPS corridor on M5 Max 128 GB (Issue #9, zero Wine/Rosetta, no FG; ~2 GB/min leak WIP).
-* BareMetalVI freezes code at 58.8% (#1 Native): core team closed PRs to reset on a stable base (c040a32, Issues open for logs); new Verified M5 Max 64 GB run logs 8–10 FPS over 9 min (#991).
-* BetterXen climbs to 30.0%: console compute shader translation (#812) and gameplay opcodes (#821/#830) land on main, reaching unattended gameplay intro UI on 16 GB Macs.
-* VIctory-macOS (62.6%) formally merges #919 (`VICTORY_HOST=metal`) plus #1155–#1164; PC Ceiling refreshed to live leaders (`VIctory-xmem`, `Darner`, `ReVIctory`, `mandy`).
+Delta (4 Dec 08:40): Fast Track 69.4% (+0.5) · Native Metal 58.8% · 33 projects (25 active) · 69 benchmarks
+* Dec 3 DMCA wave archives 3 Mac repos: `VIctory-macOS` (62.6%) and `PigBun` (40.0%) hit HTTP 451 (plus PC Ceiling `mandy` with mirror live); `gdkrt-macos` (61.4%) returns HTTP 404 (cause unknown).
+* MacBox GDK climbs to 69.4% (#1 overall): Verified 50-min / 36,626-frame 0-crash Retina 3K run on M5 Max 64 GB (#40), ~1h runs with `MACBOX_TEXTURE_BACK=1` fixing boats (#46), ~22 FPS on base M5 24 GB, and community Radicle mirror attached (#10).
+* VIne joins Fast Track Hybrid at 59.0% (Issue #6): clean-room `VICTORY_HOST=metal` continuation (`686ca62`) logs 3.5–3.9 FPS on base M5 16 GB with ~974 MB lower VRAM than D3DMetal.
+* ForjaVI climbs to 61.3%: Recommended v2 (`a7c80fc`) boosts M2 Pro 32 GB averages from 8.5 to 9.9 native FPS (`104 ms`, `0% <5 FPS` over ~11 min).
+* 3r1-MetalBridge (renamed from `3r1-Graphics-macOS`, 64.1%) merges Waves 13–14.1 (`7–8 FPS` M1 Max 1080p); BareMetalVI (58.8%) logs 6.5 FPS headless on M3 Pro 36 GB (#996); BetterXen (30.0%) pivots to Mullion unified memory (`5.6 GB`).
 
 Earlier updates:
+- [3 Dec 12:20] MacBox GDK reaches 68.9% (#29/#16/#19 fixes + 20-30 FPS M4 Max); shitisix jumps to 58.4% (13.4 FPS M5 Max 128G, #9); BareMetalVI freezes code; Bett...
 - [3 Dec 10:42] MacBox GDK live at #1 (67.9%, 23 FPS M6 Verified); ForjaVI joins at 60.8% (8.5 FPS M2 Pro); gdkrt-macos Hybrid (61.4%); 3r1 Waves 11-12 recalibrate...
 - [2 Dec 09:19] BareMetalVI removes Rosetta 2 (#838, 58.8%); 3r1-Graphics-macOS (65.0%) & shitisix (54.6%) promoted to Playable; Dec 1 DMCA HTTP 451 wave
-- [1 Dec 10:45] 0xjohnny Direct Metal takes #1 at 66.9% (~30 FPS M5 Pro 64G); ApplePickerVI joins at 63.5% (10-15 FPS 24G); first M6 32 GB 36m world test
 
 JSON API: https://metalwatch-vi.github.io/api/v1/latest.json
 Submit Mac test or private fork: https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new/choose

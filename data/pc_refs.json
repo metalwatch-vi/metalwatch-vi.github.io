@@ -58,18 +58,19 @@
     "name": "mandy",
     "initials": "MN",
     "repo": "ProjectLeonida/mandy",
-    "url": "https://github.com/ProjectLeonida/mandy",
+    "url": "https://git.gtahub.st/github/ProjectLeonida--mandy",
     "score": 80.5,
-    "milestone": "Playable · Public (VIa upstream)",
+    "milestone": "Playable · Mirror Live (VIa upstream)",
     "gpu": "NVIDIA / AMD (Windows)",
     "fps": "16.4 FPS (4K) · 18+ avg",
-    "status": "GitHub Live · #4 PortWatch Lab (69.9%)",
-    "summary": "Custom Direct3D 12 runtime grown from VIctory (5.2k+ stars, direct PC upstream of Mac Native Metal port VIa / Mandy-MacOS). Ranks #4 in PortWatch Lab at 69.9% (224 testers, 16.4 native FPS at 1440p->4K RT off, 69% fidelity, 1.58 crashes/h), alongside foxhound (558 testers).",
+    "status": "GitHub 451 · Mirror live · #4 PortWatch Lab (69.9%)",
+    "summary": "Custom Direct3D 12 runtime grown from VIctory (5.2k+ stars prior to Dec 3 GitHub HTTP 451 DMCA takedown; read-only mirror live on git.gtahub.st and self-hosted Leonida Git active after lead fowntain stepped back; direct PC upstream of Mac Native Metal port VIa / Mandy-MacOS). Ranks #4 in PortWatch Lab at 69.9% (224 testers, 16.4 native FPS at 1440p->4K RT off, 69% fidelity, 1.58 crashes/h), alongside foxhound (558 testers).",
     "submetrics": {
       "story": "60%",
       "rendering": "69%",
       "perf": "20+ FPS",
       "stability": "1.58 crashes/h"
-    }
+    },
+    "mirror_url": "https://git.gtahub.st/github/ProjectLeonida--mandy"
   }
 ]
