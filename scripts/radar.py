@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MetalWatch-VI real-time radar v2.5.0 (100% Python 3.9+ stdlib, zero external deps; post-DMCA clean-room & high-signal compression).
+MetalWatch-VI real-time radar v2.6.0 (100% Python 3.9+ stdlib, zero external deps; post-Dec 3 DMCA, Radicle/Mullion & github/dmca contents watch).
 Reads tracked repos from data/*.json, fetches GitHub (ETag 304, prioritized Apple Silicon
 benchmarks, ETag-cached README delta diffs, non-default branch push fallback, GraphQL Discussions,
 code dorks, doesleonidaboot index, github/dmca), PortWatch live
@@ -32,12 +32,10 @@ TOKEN_FILE = os.path.join(HOME, ".watch_mac_token")
 REQUEST_DELAY = 0.12
 
 # Unpromoted Mac watch repos (promoted repos are pulled automatically from data/projects.json)
-# Why: Pruned stale/noise ZebeastSantaCruz83142069 and claytonblythe in v2.5.0; added active 16 GB/Metal watchlist repos
+# Why: Updated in v2.6.0 — VIne promoted to projects.json, quitixz pruned (HTTP 451 no mirror), froziiik renamed to strongmetal
 EXTRA_MAC_WATCH = (
     "jussisma/VIctory-Metal",
-    "froziiik/BareMetalVI",
-    "EleshVaishnav/VIne",
-    "quitixz/VIctory-macOS",
+    "froziiik/strongmetal",
 )
 # Cross-platform ecosystem tools monitored in compact release/macOS-only mode (avoids Windows support ticket noise)
 # Why: PastiiJay/klbf-lab (HTTP 451, author stepped back) pruned in v2.5.0
@@ -46,12 +44,10 @@ ECOSYSTEM_TOOL_WATCH = (
     "JzM1ckey/AmericasLauncher-MacOS",
 )
 # Specific non-default feature branches actively developing Mac/Metal backends
-# Why: Pruned HTTP 451/404 branches (Ahmet-Dedeler/VIctory, ottco-dev/VIctory-macOS-halfwave50) in v2.5.0
+# Why: Pruned HTTP 451 PigBun branches in v2.6.0
 EXTRA_MAC_BRANCH_WATCH = (
     ("2vv22mchg6-star/VIctory-macOS", "metal/m4-d3d12"),
     ("LeonMarzollDev/VIctory-macOS", "metal-route-2026-11-30"),
-    ("PigBun-AI/PigBun-Victory-Macos", "mac/livetr"),
-    ("PigBun-AI/PigBun-Victory-Macos", "metal-livetr"),
     ("AnyTogether/AnyPS5-ARM", "native-arm64"),
 )
 # Why: Require explicit port/clean-room/technical tokens to drop generic macOS launchers
@@ -59,7 +55,7 @@ RE_DISCOVER_RELEVANT = re.compile(
     r"\b(vi?ctory|scarlett|leonida|mandy|xcl|xenora|xsxemu|kyty|metaspero|anyps5|anyps5-arm|anyps5-osx|"
     r"ppsa|gta\s*(?:6|vi)|gtavi|rage|rpf|rdna|gfx10|baremetal|halfwave|foxhound|winemetal|victorymetal|"
     r"3r1|vicehex|veyra|metvl|gmac|florida_boot|d3d12_metal|bink-player|applepicker|madeira|"
-    r"macbox-?gdk|gdkrt|forjavi|vivid|darner|pengvin|bcpack|d3d12_xs|macbox_gpu|victory_gpu|victory_host)\b",
+    r"macbox-?gdk|gdkrt|forjavi|vivid|strongmetal|metalbridge|3r1-metalbridge|mullion|darner|pengvin|bcpack|d3d12_xs|macbox_gpu|victory_gpu|victory_host)\b",
     re.I,
 )
 # Why: Drop known off-topic Mac launchers, non-VI game ports, Focusrite Scarlett audio app, spam bots, and generic GTA5/awesome-list repos from discovery
@@ -75,40 +71,41 @@ EXTRA_PS5_WATCH = (
     "AnyTogether/AnyPS5-ARM",
 )
 
-# Keep monitoring upstream/reference PC repos (Marvisak/VIctory moved to KNOWN_404_MIRRORS after HTTP 451)
+# Keep monitoring live upstream/reference PC repos (Dec 3 HTTP 451 mandy & xcl moved to KNOWN_404_MIRRORS)
 UPSTREAM_WATCH_REPOS = [
     "readmet3xt-lab/foxhound",
-    "xcl-dev/xcl",
-    "ProjectLeonida/mandy",  # PC upstream (5.2k stars) for VIa (ProjectLeonida/Mandy-MacOS)
 ]
 KNOWN_404_MIRRORS = [
     "Marvisak/VIctory",
     "codec-d/cool_fox",
     "avatarmanz/VIctory-7900XTX",  # https://git.gtahub.st/github/avatarmanz--VIctory-7900XTX
+    "ProjectLeonida/mandy",  # HTTP 451 on Dec 3; mirror live on git.gtahub.st
+    "xcl-dev/xcl",  # HTTP 451 on Dec 3; mirror live on git.gtahub.st
 ]
 # Core live Mac repos monitored directly via /forks because GitHub search omits forks by default
-# Why: Replaced HTTP 451/404 parents (halfwave50, ApplePickerVI) with live post-DMCA clean-room parents in v2.5.0
+# Why: Updated in v2.6.0 — pruned Dec 3 HTTP 451/404 parents (VIctory-macOS, gdkrt-macos); added 3r1-MetalBridge, VIne, betterxen, strongmetal
 CORE_MAC_FORK_PARENTS = (
     "0xjohnnydev/macbox-gdk",
     "BareMetalVI/BareMetalVI",
-    "pragyaangaur/VIctory-macOS",
-    "64bitMango/gdkrt-macos",
+    "froziiik/strongmetal",
     "Deya012/VIvid",
     "devkingsos/ForjaVI",
-    "fabriziodee/3r1-Graphics-macOS",
+    "EleshVaishnav/VIne",
+    "fabriziodee/3r1-MetalBridge",
     "fabriziodee/3r1-Native-Metal",
+    "MacosPorters/betterxen",
     "paveledits/ScarlettMac",
     "ranveersoni98/Xenora",
     "ProjectLeonida/Mandy-MacOS",  # Official Native Metal macOS host (VIa)
     "Aoody743/MetalVI",
     "AeroUp/scarlettmac-native",
 )
-# Why: Upstream PC/PS5 parents have thousands of Windows forks; poll /forks with strict Mac/PS5/ARM64 filtering to catch stealth ports early
+# Why: Poll live upstream PC/PS5 parents (pruned 451 mandy & xcl; added live PC leaders VIctory-xmem & ReVIctory)
 UPSTREAM_FORK_HUNTER_PARENTS = (
     "readmet3xt-lab/foxhound",
-    "ProjectLeonida/mandy",
+    "lobomfz/VIctory-xmem",
+    "ReTerryDavis/ReVIctory",
     "boykopovar/AnyPS5",
-    "xcl-dev/xcl",
 )
 BOT_LOGINS = {"coderabbitai", "github-actions", "dependabot", "renovate", "mergify"}
 
@@ -182,11 +179,11 @@ RE_INBOX_MAC_PS5_KEEP = re.compile(
     r"madeira|anyps5-osx|rinnecoder|x64-arm64-aot|applepickervi|3r1-native-metal|darner|codefloe|git\.gay|"
     r"sudomota|whosbasch|fruvss|jasonbotterill|ok_bite_67|rtfm_pls|zachshallbetter|salttoe6928|"
     r"0xjohnny|0xjohnnydev|johnnyfranks|0xrif0|sentaxic|annunziatabor|yomariano|pumpinator|aronsz26|"
-    r"kingansham|eleshvaishnav|devkingsos|froziiik|neitsab_fr|niviniyahi|wine\s*11\.23|sharpemu)\b",
+    r"kingansham|eleshvaishnav|devkingsos|froziiik|strongmetal|metalbridge|mullion|radicle|vine-m5-metal|cnocnalog|ritr1t|tathatvama|anastasiskon|teamusec-krause|neitsab_fr|niviniyahi|wine\s*11\.23|sharpemu)\b",
     re.I,
 )
 RE_INBOX_OFFTOPIC = re.compile(
-    r"(qwen\s*code|cogact|hugging\s*face|arena\s*detection|inkling\s*2|glm-\d|"
+    r"(qwen\s*code|cogact|hugging\s*face|arena\s*detection|inkling\s*2|glm[-\s]?\d|minimax\s*m\d|terminal-bench|vals\s*index|ppl/sptm|backbone\s*neo|"
     r"facebook\s+account|time\s+to\s+get\s+some\s+sleep|i\s+meant\s+today\s+when\s+i\s+wake|"
     r"powerbook\s+3400|in\s+firefox|iphone\s+18|groyper|can\s+we\s+ban|can\s+we\s+stop|"
     r"don't\s+give\s+a\s+fuck|without\s+a\s+license|god\s+of\s+war|overlord\s+in\s+hd|"
@@ -770,7 +767,7 @@ def check_own_repo_inbox(repo_slug, since_dt, now, gh_headers, cache, gh_stats):
             if not dt or dt < since_dt:
                 continue
             issue_num = (cm.get("issue_url") or "").rstrip("/").split("/")[-1]
-            body = clean(cm.get("body") or "", 360)
+            body = clean(cm.get("body") or "", 2500)
             if body:
                 cm_lines.append(f"- Comentario en **#{issue_num}** ({time_ago(dt, now)}, *{user}*): {body}")
         if cm_lines:
@@ -785,24 +782,50 @@ def check_dmca_takedowns(since_dt, now, gh_headers, cache, gh_stats):
     official Take-Two DMCA notices vs voluntary deletions / ToS removals.
     """
     dmca_since = min(since_dt, now - timedelta(hours=48))
-    url = "https://api.github.com/repos/github/dmca/commits?per_page=20"
+    url = "https://api.github.com/repos/github/dmca/commits?per_page=60"
     code, commits, rh, hit = fetch_json(url, gh_headers, cache=cache)
     gh_stats["rem"] = get_header(rh, "X-RateLimit-Remaining") or gh_stats["rem"]
     if hit:
         gh_stats["hits"] += 1
-    if code not in (200, 304) or not isinstance(commits, list):
-        return ["_No se pudo consultar `github/dmca`._"]
-    gh_stats["ok"] += 1
     hits = []
-    for c in commits:
-        co = c.get("commit") or {}
-        dt = parse_iso((co.get("committer") or {}).get("date") or (co.get("author") or {}).get("date"))
-        if not dt or dt < dmca_since:
-            continue
-        msg = clean((co.get("message") or "").splitlines()[0], 180)
-        if DMCA_RE.search(msg):
-            sha = (c.get("sha") or "")[:7]
-            hits.append(f"- `{sha}` ({time_ago(dt, now)}): **{msg}** — https://github.com/github/dmca/commit/{c.get('sha', '')}")
+    seen_dmca = set()
+    if code in (200, 304) and isinstance(commits, list):
+        gh_stats["ok"] += 1
+        for c in commits:
+            co = c.get("commit") or {}
+            dt = parse_iso((co.get("committer") or {}).get("date") or (co.get("author") or {}).get("date"))
+            if not dt or dt < dmca_since:
+                continue
+            full_msg = clean(co.get("message") or "", 350)
+            if DMCA_RE.search(full_msg):
+                sha = (c.get("sha") or "")[:7]
+                if sha not in seen_dmca:
+                    seen_dmca.add(sha)
+                    hits.append(f"- `{sha}` ({time_ago(dt, now)}): **{clean(full_msg, 180)}** — https://github.com/github/dmca/commit/{c.get('sha', '')}")
+    # Also scan current month directory so high-volume DMCA days (>60 commits) never hide Take-Two/Rockstar notices
+    dir_url = f"https://api.github.com/repos/github/dmca/contents/{now.year}/{now.month:02d}"
+    d_code, d_items, d_rh, d_hit = fetch_json(dir_url, gh_headers, cache=cache)
+    gh_stats["rem"] = get_header(d_rh, "X-RateLimit-Remaining") or gh_stats["rem"]
+    if d_hit:
+        gh_stats["hits"] += 1
+    if d_code in (200, 304) and isinstance(d_items, list):
+        gh_stats["ok"] += 1
+        recent_prefixes = {
+            (now - timedelta(days=delta)).strftime("%Y-%m-%d")
+            for delta in range(0, 4)
+        }
+        for item in reversed(d_items):
+            if not isinstance(item, dict):
+                continue
+            fname = str(item.get("name") or "")
+            if not fname or fname in seen_dmca:
+                continue
+            if any(fname.startswith(pfx) for pfx in recent_prefixes) and DMCA_RE.search(fname):
+                seen_dmca.add(fname)
+                html_u = item.get("html_url") or f"https://github.com/github/dmca/blob/master/{now.year}/{now.month:02d}/{fname}"
+                hits.append(f"- Notice file `{fname}` — {html_u}")
+    if not hits and code not in (200, 304) and d_code not in (200, 304):
+        return ["_No se pudo consultar `github/dmca`._"]
     return hits if hits else ["_Sin avisos DMCA relacionados en `github/dmca` (últimas 48h)._"]
 
 
@@ -1279,11 +1302,11 @@ def build_private_signal_queries(since_dt):
         (
             "Mac Private & Clean-Room Signals (A)",
             # Why: Pure flat OR group (<=4 ORs, zero mixed AND/OR) so GitHub search honors boolean precedence
-            f'("macbox-gdk" OR "gdkrt" OR "ForjaVI" OR "BareMetalVI" OR "arnaldocarpi") updated:>={date_str}',
+            f'("macbox-gdk" OR "StrongMetal" OR "ForjaVI" OR "BareMetalVI" OR "3r1-MetalBridge") updated:>={date_str}',
         ),
         (
             "Mac Private & Hybrid Signals (B)",
-            f'("victorymetal" OR "leonida-native" OR "mach_vm_remap" OR "Deya012" OR "jussisma") updated:>={date_str}',
+            f'("victorymetal" OR "Mullion" OR "mach_vm_remap" OR "Deya012" OR "jussisma") updated:>={date_str}',
         ),
         (
             "PS5 Private Fork Signals",
@@ -1375,8 +1398,8 @@ def build_discover_queries(since_dt):
             f'fork:true (VIctory-macOS OR BareMetalVI OR ScarlettMac OR Mandy-MacOS OR Xenora) pushed:>={date_str}',
         ),
         (
-            "Post-DMCA Clean-Room Mac Lineages (macbox-gdk / gdkrt / ForjaVI / Deya012 / BetterXen)",
-            f'fork:true (macbox-gdk OR gdkrt OR ForjaVI OR Deya012 OR BetterXen) pushed:>={date_str}',
+            "Post-DMCA Clean-Room Mac Lineages (macbox-gdk / StrongMetal / ForjaVI / 3r1-MetalBridge / BetterXen)",
+            f'fork:true (macbox-gdk OR StrongMetal OR ForjaVI OR "3r1-MetalBridge" OR BetterXen) pushed:>={date_str}',
         ),
         (
             "Direct Metal & GPTK Backends (D3DMetal / MetalFX / winemetal / victorymetal)",
@@ -1483,7 +1506,7 @@ def discover_gtahub_catalog(now, known_lower):
     keywords = (
         "mac", "macos", "apple", "metal", "silicon", "arm64", "scarlett", "moltenvk", "ps5",
         "kyty", "metaspero", "xenora", "xsxemu", "halfwave", "anyps5", "macbox", "gdkrt",
-        "forjavi", "vivid", "baremetal", "3r1", "applepicker", "darner",
+        "forjavi", "vivid", "baremetal", "strongmetal", "metalbridge", "3r1", "applepicker",
     )
     found = []
     seen_gtahub = set()
@@ -1503,7 +1526,7 @@ def discover_gtahub_catalog(now, known_lower):
                 continue
             full = item.get("full_name") or item.get("name") or ""
             norm = _normalize_gtahub_slug(full)
-            if not full or full.lower() in known_lower or norm in known_lower or norm in seen_gtahub:
+            if not full or full.lower() in known_lower or norm in known_lower or norm in seen_gtahub or norm.endswith("/darner"):
                 continue
             blob = f"{full} {item.get('description') or ''}".lower()
             if any(k in blob for k in keywords):
@@ -1731,7 +1754,7 @@ def filter_inbox_for_briefing(inbox_text):
                 out.extend(blk)
 
     out.append("")
-    out.append(f"_Filtro automático radar v2.5.0: {total_kept}/{total_in} items retenidos ({dropped_noise} off-topic/memes + {capped_pc} PC secundarios omitidos; original completo en ops/inbox.md)._")
+    out.append(f"_Filtro automático radar v2.6.0: {total_kept}/{total_in} items retenidos ({dropped_noise} off-topic/memes + {capped_pc} PC secundarios omitidos; original completo en ops/inbox.md)._")
     return "\n".join(out)
 
 
@@ -1865,10 +1888,10 @@ def main():
         [t["repo"] for t in ps5_tools if is_github_slug(t.get("repo"))]
         + list(EXTRA_PS5_WATCH)
     ))
-    pc_slugs_from_refs = [r["repo"] for r in pc_refs if is_github_slug(r.get("repo")) and "404" not in str(r.get("status", ""))]
+    pc_slugs_from_refs = [r["repo"] for r in pc_refs if is_github_slug(r.get("repo")) and "404" not in str(r.get("status", "")) and "451" not in str(r.get("status", ""))]
     pc_live_repos = list(dict.fromkeys(pc_slugs_from_refs + UPSTREAM_WATCH_REPOS))
     known_404_repos = list(dict.fromkeys(
-        [r["repo"] for r in pc_refs if is_github_slug(r.get("repo")) and "404" in str(r.get("status", ""))]
+        [r["repo"] for r in pc_refs if is_github_slug(r.get("repo")) and ("404" in str(r.get("status", "")) or "451" in str(r.get("status", "")))]
         + KNOWN_404_MIRRORS
     ))
     tool_repos = list(dict.fromkeys(ECOSYSTEM_TOOL_WATCH))
@@ -2003,7 +2026,7 @@ def main():
         gtahub_stats["checks"] += 1
         if not ok:
             gtahub_stats["errors"].append(f"{slug}: {m_status}")
-        pc_section.append(f"### `{slug}` (Known GitHub 404 -> Mirror)")
+        pc_section.append(f"### `{slug}` (Known GitHub 404/451 -> Mirror)")
         pc_section.extend(m_lines)
         pc_section.append("")
 

@@ -1136,9 +1136,10 @@ a.pinned-chip:hover {
   flex-direction: column;
   gap: 12px;
 }
-.mini-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-.mini-id { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+.mini-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+.mini-id { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 54%; }
 .mini-id > div:last-child { min-width: 0; flex: 1; }
+.mini-top > div:last-child { flex: 0 1 auto; min-width: 0; max-width: 46%; }
 .mini-av {
   position: relative;
   overflow: hidden;
@@ -1155,10 +1156,10 @@ a.pinned-chip:hover {
   font-weight: 800;
   flex-shrink: 0;
 }
-.mini-name { font-weight: 800; font-size: 1.02rem; overflow-wrap: anywhere; }
+.mini-name { font-weight: 800; font-size: 1.02rem; overflow-wrap: break-word; }
 .mini-sub { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-3); display: inline-block; max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
-.mini-pct { font-size: 1.45rem; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; text-align: right; }
-.mini-ms { font-size: 0.72rem; color: var(--text-3); margin-top: 3px; text-align: right; }
+.mini-pct { font-size: 1.45rem; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; text-align: right; white-space: nowrap; }
+.mini-ms { font-size: 0.72rem; color: var(--text-3); margin-top: 3px; text-align: right; overflow-wrap: break-word; line-height: 1.35; }
 .mini-desc { font-size: 0.84rem; color: var(--text-2); line-height: 1.55; }
 
 /* HARDWARE TABLE */
