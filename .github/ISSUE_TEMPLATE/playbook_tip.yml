@@ -1,0 +1,49 @@
+name: Submit Playbook Trick or Feedback
+description: Propose a verified Apple Silicon / Metal optimization, compiler erratum, negative result, or correction for /playbook/
+title: "[Playbook] "
+labels: ["playbook"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Submit a **verified** Apple Silicon / Metal 3-4 / Darwin VM engineering finding or feedback on an existing `/playbook/` entry.
+        **Policy:** Text metadata, public PR/commit references, and sanitized benchmark numbers only. Zero copyrighted game files, binaries, proprietary shader hashes, screenshots, videos, or download links.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Submission Type
+      options:
+        - Verified Quick-Win Patch / Transfer
+        - New Bottleneck / Darwin Trap / Compiler Erratum
+        - Verified Negative Result (Dead End / Regression)
+        - Feedback / Correction on an Existing Playbook Entry
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: Hardware & Software Environment
+      placeholder: "e.g., M4 Max 48 GB / M5 24 GB, macOS 27.2.1, Metal 4 / MoltenVK 1.4.2"
+    validations:
+      required: true
+  - type: input
+    id: source_url
+    attributes:
+      label: Public Evidence Link (PR, Commit, Issue, Apple Doc, or Repro)
+      placeholder: "https://github.com/owner/repo/pull/123"
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Exact Mechanism & Measured A/B Outcome (or Failure Mode)
+      description: Include warm A/B numbers (median/p95/p99 native FPS, GPU ms, CPU ms, RAM/wired GB) and any chip/OS caveats. Never mix Frame Generation into native FPS.
+    validations:
+      required: true
+  - type: checkboxes
+    id: policy
+    attributes:
+      label: Strict Anti-DMCA & Verification Confirmation
+      options:
+        - label: I confirm this submission contains public technical metadata only (zero game files, proprietary shader hashes, videos, screenshots, or download links).
+          required: true

@@ -4085,7 +4085,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         <div class="pb-teaser-main">
           <div class="pb-teaser-kicker">NEW · APPLE SILICON PORTING PLAYBOOK &amp; AI AGENT DOSSIER (EN)</div>
           <div class="pb-teaser-title">Shared Bottlenecks, Quick-Win Patches, Darwin Traps &amp; Raw /playbook.md</div>
-          <div class="pb-teaser-desc">10 verified cross-repo fixes (+40% RT bvh_lanes, per-CB residency, Apple7–11 limits), 10 Metal compiler errata, and verified dead ends — copy straight into Claude Code, Antigravity, or Codex.</div>
+          <div class="pb-teaser-desc">v1.1: 14 verified cross-repo fixes (+40% RT bvh_lanes, Bloodborne TBDR compression, 2x native f16, pooled Metal ICBs, residency cliff), 10 Darwin traps, 12 Metal errata &amp; 11 dead ends — copy straight into Claude Code, Antigravity, or Codex.</div>
         </div>
         <div class="pb-teaser-actions">
           <a class="hero-cta glow pb-teaser-link" href="{asset_prefix}playbook/">Open Playbook →</a>
@@ -4626,7 +4626,12 @@ def build_playbook_md(playbook, meta, site_root):
         f"- **Raw Agent Endpoint:** {site_root}/playbook.md",
         f"- **Updated (UTC):** `{pm['updated_utc']}` ({pm['version']})",
         f"- **Cadence:** {pm['cadence']}",
+        f"- **Submit Verified Trick / Feedback:** https://github.com/{meta['repo_slug']}/issues/new?template=playbook_tip.yml",
         f"- **Policy:** {meta['disclaimer']}",
+        "",
+        f"## What's New in {pm['version']} ({pm['updated_utc'][:10]})",
+        "",
+    ] + [f"- {item}" for item in pm.get("whats_new", [])] + [
         "",
         "## Agent Quick-Start Protocol (Claude Code / Antigravity / Codex)",
         "",
@@ -4758,6 +4763,7 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
     raw_md_url = f"{site_root}/playbook.md"
     curl_cmd = f"curl -sL {raw_md_url}"
     gh_url = f'https://github.com/{meta["repo_slug"]}'
+    tip_issue = f'{gh_url}/issues/new?template=playbook_tip.yml'
     img_w, img_h = img_size
     gc = str(meta.get("goatcounter_code") or "").strip()
     gc_script = (
@@ -4781,6 +4787,7 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
         return f'<span class="pill {cls}">{html.escape(tag)}</span>'
 
     qs_items = "".join(f"<li>{html.escape(r)}</li>" for r in pm["agent_quickstart"])
+    wn_items = "".join(f"<li>{html.escape(r)}</li>" for r in pm.get("whats_new", []))
 
     qw_cards = "".join(
         f'<article class="pb-card">'
@@ -5005,8 +5012,13 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
           <button type="button" id="pb-copy-md" class="hero-cta glow" style="cursor:pointer">Copy Full Playbook for AI Agent (.md)</button>
           <button type="button" id="pb-copy-curl" class="hero-cta" style="cursor:pointer">Copy curl command</button>
           <a class="hero-cta" href="../playbook.md" target="_blank" rel="noopener noreferrer">Open raw /playbook.md ↗</a>
+          <a class="hero-cta" href="{html.escape(tip_issue)}" target="_blank" rel="noopener noreferrer">Submit Trick / Feedback ↗</a>
         </div>
         <div class="pb-cmd-strip" aria-label="curl command">{html.escape(curl_cmd)}</div>
+        <details class="pb-qs" open>
+          <summary><span>What's New in {html.escape(pm["version"])} ({html.escape(pm["updated_utc"][:10])})</span><span style="font-family:var(--font-mono);color:var(--pink)">+</span></summary>
+          <ol>{wn_items}</ol>
+        </details>
         <details class="pb-qs">
           <summary><span>Agent Quick-Start Protocol (5 Rules embedded in /playbook.md)</span><span style="font-family:var(--font-mono);color:var(--pink)">+</span></summary>
           <ol>{qs_items}</ol>
