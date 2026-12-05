@@ -4,3 +4,4 @@ __pycache__/
 .DS_Store
 *.tmp
 /tools/metalwatch-clipper.user.js
+/ops/PROMPT_PLAYBOOK_DELTA.md
