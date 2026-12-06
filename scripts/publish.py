@@ -64,6 +64,7 @@ def check_anti_dmca():
         ROOT / "README.md",
         ROOT / "docs" / "latest.txt",
         ROOT / "docs" / "api" / "v1" / "latest.json",
+        ROOT / "docs" / "playbook.json",
     ]
     scan_files.extend((ROOT / "data").glob("*.json"))
     scan_files.extend((ROOT / "data" / "i18n").glob("*.json"))
@@ -77,6 +78,7 @@ def check_anti_dmca():
         ROOT / "data" / "meta.json",
         ROOT / "data" / "i18n" / "ui.json",
         ROOT / "data" / "playbook.json",
+        ROOT / "docs" / "playbook.json",
         ROOT / "docs" / "playbook.md",
         ROOT / "docs" / "latest.txt",
     ]
