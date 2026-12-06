@@ -1,5 +1,19 @@
 [
   {
+    "date": "6 Dec 10:15",
+    "timestamp": "2026-12-06T10:15:00Z",
+    "tag": "Fast Track",
+    "title": "ForjaVI Verified on 2nd Mac (8.7/9.7/16.7 FPS M1 Max #12); MacBox GDK PR wave #76–#86 & #68 HWRT; Mandy-MacOS 32a71a6; Xenora DXIL #2957",
+    "text": "Morning 6 Dec update (33 Mac projects — 25 active / 8 archived — and 77 audited M1–M6 benchmarks; all project scores unchanged): (1) devkingsos/ForjaVI upgrades to Verified (61.3%) after Animacustoms posted an independent 2nd-Mac benchmark on Issue #12 (MacBookPro18,2 M1 Max 32 GB, macOS 27.3, 505815a3, Series S 720p, no FG): 8.7 native FPS avg active, 9.7 warm, and 16.7 peak (GPU-bound), with #13 measuring +12% via SERIAL_COMPUTE=0 while translucent skin and keyboard drive-mode bugs remain open; (2) 0xjohnnydev/macbox-gdk (69.4%, ★ 265, main 5558f45, Quick Play default in AmericasLauncher-MacOS v2.0.13) opens PR wave #76–#86 (#83 direct-compute overlap 22.8–23.8 vs 18.9–21.0 FPS, #80 wave64 halves-order, #81 Apple-denormal FMin/FMax, #85 Mach audio offload, #86 read-only warm archive) alongside #68 layered native MTLAccelerationStructure HWRT prototype on M4 Max (maaalrey, 13 shaders across 5m runs), #71 clearing #67 night RT green tint (ritr1t M5 24 GB), and #84 tracking subsumed spans exhausting eviction quota (~1 GB cold spans_root); (3) ProjectLeonida/Mandy-MacOS (54.3%, ★ 71) lands main 32a71a6 (default allocator malloc-trim) & 0e483d5 (fmix32 descriptor tables), BareMetalVI reaches ★ 118 (59.7%), and ranveersoni98/Xenora (9.8%, 841c665) merges #2952 (D3D11 DXBC->Metal) & #2954 (X3DAudio) and opens #2957 (clean-room DXIL->Metal, synthetic fixtures only); (4) Synced archived builds_on_this scores, updated Apple M5 / M5 Pro hardware verdicts, and refreshed PC Ceiling notes (CNF ★ 3.5k v1.1.6 with 85 hand-patched shaders, VIctory-xmem merged #363, ReVIctory merged #178 & 985d218).",
+    "delta": "Fast Track 69.4% · Native Metal 59.7% · 33 projects (25 active) · 77 benchmarks",
+    "highlights": [
+      "**ForjaVI Verified on 2nd Mac (#12/#13, holds 61.3%):** M1 Max 32 GB (`505815a3`, Series S 720p, no FG) logs **8.7 native FPS avg** (**9.7 warm · 16.7 peak**, GPU-bound) and **+12%** with `SERIAL_COMPUTE=0`; translucent skin & keyboard drive-mode bugs open.",
+      "**MacBox GDK (69.4%, ★ 265, `5558f45`) PR wave `#76–#86`:** `#83` direct-compute (`22.8–23.8` vs `18.9–21.0 FPS`), `#80` halves-order, `#81` FMin/FMax, `#85` Mach audio, `#86` read-only archive, `#68` HWRT M4 Max prototype (`13` shaders), `#71` clearing `#67` night RT tint (`M5 24 GB`), and `#84` eviction quota (`~1 GB` cold `spans_root`).",
+      "**Mandy-MacOS (`★ 71`, `32a71a6` / `0e483d5`):** defaults allocator `malloc-trim` and `fmix32` descriptor tables; **Xenora (`841c665`)** merges `#2952` (D3D11 DXBC->Metal) & `#2954` (X3DAudio) and opens `#2957` (DXIL->Metal, synthetic fixtures only); **BareMetalVI** reaches **★ 118**.",
+      "**Hardware & PC Ceiling:** M5 (10c) verdict updated to **VIne 4.10 FPS**, M5 Pro (20c) to **BareMetalVI 10–18 FPS ARM64 (24 GB)**; **CNF (`larp`)** adds **★ 3.5k / v1.1.6** (85 hand-patched shaders), **VIctory-xmem** notes merged `#363`, **ReVIctory** notes merged `#178` & `985d218`."
+    ]
+  },
+  {
     "date": "6 Dec 01:55",
     "timestamp": "2026-12-06T01:55:00Z",
     "tag": "Native Metal",

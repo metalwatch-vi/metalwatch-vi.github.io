@@ -179,7 +179,7 @@
     "hw_rt": "Yes (Gen 3)",
     "mesh": "Yes",
     "simd": "Wave32",
-    "verdict": "16 GB runs VIne 3.5–3.9 FPS (~6 GB VRAM); 24 GB M5 verified ~22 FPS on MacBox GDK"
+    "verdict": "16 GB runs VIne 4.10 FPS (~6 GB VRAM); 24 GB M5 verified ~22 FPS on MacBox GDK"
   },
   {
     "name": "Apple M5 Pro (20c)",
@@ -193,7 +193,7 @@
     "hw_rt": "Yes (Gen 3)",
     "mesh": "Yes",
     "simd": "Wave32",
-    "verdict": "Workhorse: BareMetalVI 8.5–11 FPS ARM64 (48 GB); 3r1-MetalBridge up to 35.9–41.3 FPS (64 GB opt-in)"
+    "verdict": "Workhorse: BareMetalVI 10–18 FPS ARM64 (24 GB); 3r1-MetalBridge up to 35.9–41.3 FPS (64 GB opt-in)"
   },
   {
     "name": "Apple M5 Max (40c)",

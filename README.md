@@ -4,9 +4,9 @@
 
 - **Live dashboard:** [https://metalwatch-vi.github.io/](https://metalwatch-vi.github.io/) ([EN](https://metalwatch-vi.github.io/) · [ES](https://metalwatch-vi.github.io/es/) · [FR](https://metalwatch-vi.github.io/fr/) · [DE](https://metalwatch-vi.github.io/de/) · [PT](https://metalwatch-vi.github.io/pt/))
 - **Chip guides:** [Apple M1](https://metalwatch-vi.github.io/m1/) · [Apple M2](https://metalwatch-vi.github.io/m2/) · [Apple M3](https://metalwatch-vi.github.io/m3/) · [Apple M4](https://metalwatch-vi.github.io/m4/) · [Apple M5](https://metalwatch-vi.github.io/m5/) · [Apple M6](https://metalwatch-vi.github.io/m6/) · **[Porting Playbook](https://metalwatch-vi.github.io/playbook/)** ([Raw AI Agent `.md`](https://metalwatch-vi.github.io/playbook.md))
-- **Direct sections:** [Native Metal](https://metalwatch-vi.github.io/#native-race) · [Fast Track](https://metalwatch-vi.github.io/#fast-race) · [76 Mac Benchmarks](https://metalwatch-vi.github.io/#mac-tests) · [Hardware Matrix](https://metalwatch-vi.github.io/#hardware) · [Scoring](https://metalwatch-vi.github.io/#scoring) · [FAQ](https://metalwatch-vi.github.io/#faq) · [Atom Feed](https://metalwatch-vi.github.io/feed.xml) · [llms.txt](https://metalwatch-vi.github.io/llms.txt)
-- **Last updated (UTC):** `2026-12-06T01:55:00Z`
-- **Audit log:** `ops/runs/2026-12-06_0155.md`
+- **Direct sections:** [Native Metal](https://metalwatch-vi.github.io/#native-race) · [Fast Track](https://metalwatch-vi.github.io/#fast-race) · [77 Mac Benchmarks](https://metalwatch-vi.github.io/#mac-tests) · [Hardware Matrix](https://metalwatch-vi.github.io/#hardware) · [Scoring](https://metalwatch-vi.github.io/#scoring) · [FAQ](https://metalwatch-vi.github.io/#faq) · [Atom Feed](https://metalwatch-vi.github.io/feed.xml) · [llms.txt](https://metalwatch-vi.github.io/llms.txt)
+- **Last updated (UTC):** `2026-12-06T10:15:00Z`
+- **Audit log:** `ops/runs/2026-12-06_1015.md`
 - **Policy:** Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.
 
 ## Apple Silicon Unified RAM & GPU Floors
@@ -50,7 +50,7 @@
 | **ApplePickerVI (ottco-dev)** | Xbox Series | Fork of Halfwave merging 0xjohnny's VICTORY_GPU=metal backend + 24 GB memory control (No D3DMetal) | [**63.5%**](https://metalwatch-vi.github.io/#proj-applepickervi) | Playable (10–15 FPS on M5 Pro 24 GB · 8m · Hybrid Direct Metal) | [ottco-dev/ApplePickerVI](https://github.com/ottco-dev/ApplePickerVI) |
 | **VIctory-macOS** | Xbox Series | Tracks Marvisak/VIctory · Dual backend: D3DMetal + VICTORY_HOST=metal (#919) | [**62.6%**](https://metalwatch-vi.github.io/#proj-victory-macos) | Playable (3.4–12 FPS open world · Metal route 4.1 FPS M1 Max · multi-Mac) | [pragyaangaur/VIctory-macOS](https://github.com/pragyaangaur/VIctory-macOS) |
 | **gdkrt-macos (64bitMango)** | Xbox Series | Renamed from 64bitmango/VIctory-macOS · CrossOver Wine + Rosetta 2 + native Metal bridge (play-metal.sh, No D3DMetal) | [**61.4%**](https://metalwatch-vi.github.io/#proj-64bitmango-victory-macos) | Playable (24–30 FPS M5 Pro self-rep · Hybrid Direct Metal) | [64bitMango/gdkrt-macos](https://github.com/64bitMango/gdkrt-macos) |
-| **ForjaVI (devkingsos)** | Xbox Series | Fork of ApplePickerVI / Halfwave · CrossOver Wine + Rosetta 2 + direct Metal bridge (VICTORY_GPU=metal, No D3DMetal) | [**61.3%**](https://metalwatch-vi.github.io/#proj-forjavi) | Playable (9.9 FPS avg on M2 Pro 32 GB · Recommended v2 · Hybrid Direct Metal) | [devkingsos/ForjaVI](https://github.com/devkingsos/ForjaVI) |
+| **ForjaVI (devkingsos)** | Xbox Series | Fork of ApplePickerVI / Halfwave · CrossOver Wine + Rosetta 2 + direct Metal bridge (VICTORY_GPU=metal, No D3DMetal) | [**61.3%**](https://metalwatch-vi.github.io/#proj-forjavi) | Playable (9.9 FPS M2 Pro · 8.7 FPS M1 Max Verified · Hybrid Direct Metal) | [devkingsos/ForjaVI](https://github.com/devkingsos/ForjaVI) |
 | **VIne (EleshVaishnav)** | Xbox Series | Clean-room GPL-3.0 continuation of VIctory-macOS VICTORY_HOST=metal route (CrossOver Wine + Rosetta 2 + victory-d3d12/winemetal, No D3DMetal by default) | [**59.1%**](https://metalwatch-vi.github.io/#proj-vine-macos) | Playable (4.10 FPS median on base M5 16 GB · -47% host CPU prep · Hybrid Direct Metal) | [EleshVaishnav/VIne](https://github.com/EleshVaishnav/VIne) |
 | **ScarlettMac** | Xbox Series | Based on xcl-dev/xcl & VIctory | [**56.7%**](https://metalwatch-vi.github.io/#proj-scarlettmac) | Playable (Prologue controls + BVH · ~3–4 FPS) | [paveledits/ScarlettMac](https://github.com/paveledits/ScarlettMac) |
 | **MetalVI** | Xbox Series | VIctory fork + custom victorymetal unixlib (No D3DMetal) | [**45.0%**](https://metalwatch-vi.github.io/#proj-metalvi) | In the world (lit 3D · ~0.8 FPS · 2 Macs · Hybrid Direct Metal) | [Aoody743/MetalVI](https://github.com/Aoody743/MetalVI) |
@@ -65,7 +65,7 @@
 
 | Project | Score | GPU / Performance | Status |
 | :--- | :---: | :--- | :--- |
-| **CNF (Larp)** | **90.5%** | NVIDIA / AMD (Windows) · 25.5 FPS Lab · 30–50 (4K RT 5090) | GitHub Live · #1 PortWatch Lab (87.1%) |
+| **CNF (Larp)** | **90.5%** | NVIDIA / AMD (Windows) · 25.5 FPS Lab · 30–50 (4K RT 5090) | GitHub Live (★ 3.5k · v1.1.6) · #1 PortWatch Lab (87.1%) |
 | **VIctory-xmem** | **86.8%** | AMD RDNA 2/3/4 (Linux RADV) · 18.4+ FPS (4K RT) · 28–45 (1080p) | GitHub Live (★ 2.2k) · PortWatch Lab 78.4% |
 | **Darner** | **85.4%** | NVIDIA / AMD / Intel (Windows) · 19.2–38.3 FPS (1440p/4K) | Live on git.gtahub.st · PortWatch Lab 75.5% |
 | **ReVIctory** | **84.0%** | AMD / NVIDIA (Windows) · 16–47 FPS (RX 9070 XT 4K) | GitHub Live (★ 1.1k) · PortWatch Lab 74.9% |

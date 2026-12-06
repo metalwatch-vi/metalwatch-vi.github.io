@@ -1138,5 +1138,20 @@
     "source_label": "PR #48",
     "source_url": "https://github.com/fabriziodee/3r1-MetalBridge/pull/48",
     "date": "2026-12-05"
+  },
+  {
+    "family": "m1",
+    "mac": "M1 Max",
+    "ram_gb": 32,
+    "project": "ForjaVI (devkingsos)",
+    "track": "hybrid",
+    "profile": "Series S",
+    "fps_sort": 8.7,
+    "fps_label": "8.7 FPS avg (9.7 warm · 16.7 peak)",
+    "status": "Verified",
+    "notes": "MacBookPro18,2 (32c GPU, macOS 27.3, development 505815a3, recomendado Series S 1280x720, warm cache, no FG): independent 2nd-Mac verification at 8.7 native FPS avg active (9.7 warm, 16.7 peak, GPU-bound; #13 +12% SERIAL_COMPUTE=0; Animacustoms)",
+    "source_label": "Issue #12",
+    "source_url": "https://github.com/devkingsos/ForjaVI/issues/12",
+    "date": "2026-12-06"
   }
 ]

@@ -2,8 +2,8 @@
   "meta": {
     "title": "Apple Silicon Porting Playbook & Bottlenecks",
     "subtitle": "Cross-project Metal 3 / Metal 4, Apple7–Apple11 (M1–M6), Darwin Mach VM & UMA engineering dossier for Xbox Series X|S (1.0.2.1) and PS5 (PPSA38500) compatibility runtimes on macOS.",
-    "updated_utc": "2026-12-05T17:10:00Z",
-    "version": "v1.2",
+    "updated_utc": "2026-12-06T10:55:00Z",
+    "version": "v1.3",
     "cadence": "Versioned micro-updates on verified breakthroughs/corrections + weekly Deep Research delta across Apple Metal docs, KosmicKrisp, nxnative, Mullion, MoltenVK, DXMT, and tracked Mac repos.",
     "agent_headline": "Living AI Agent Dossier — Feed Straight to Claude Code, Antigravity or Codex",
     "agent_pitch": "Every verified cross-repo quick win, Darwin memory bomb, Apple Metal compiler erratum, Apple7–Apple11 hardware limit, and dead-end experiment is compiled into one continuously updated plain-Markdown file at /playbook.md. Copy or curl it into your coding agent before hunting a bottleneck.",
@@ -15,12 +15,11 @@
       "Respect epistemic tags: [Verified] = measured in PR, driver, or Apple documentation; [Conditional] = verified gain with chip/pass caveats; [Hypothesis] = grounded in primary Metal 4/driver proof, ready for A/B validation on target ports."
     ],
     "whats_new": [
-      "Prewarm-then-drop Graphics PSOs + skip-on-disk + work-stealing (gamingwithhomie/larp pipeline/make.rs): serialize graphics PSOs to MTLBinaryArchive and drop idle live PSOs until first draw (PC anchor: -11.7 GB RAM, -43-47 s warm startup) while keeping compute & one-shot bake PSOs resident with a banked wait budget.",
-      "Physical-page-overlap tiled heap aliasing (poolheap.rs::lay_out) solves the BAREMETAL_TARGETS_IN_TITLE=1 dead end: packs native tiled color RTs/buffers into MTLHeapTypePlacement using real guest physical-page overlap (PC anchor: -63.9% pool bytes, 1,072 -> 387 MiB) while preserving TBDR compression and excluding persistent Depth/Stencil.",
-      "Engine-level texture-band stepping (cardmem.rs::ask_texture_drop) solves the MacBox #20 mutable mip-drop dead end: stepping the title's own streaming band down 1-2 levels cuts nearby texture memory coherently (~75% per band), whereas lowering the stream-pool budget dynamically at runtime triggers severe retry storms.",
-      "Event-driven tiled-texture dirtying (texevents.rs / streamed.rs) + in-flight-aware LRU (Store::trim) + <=128 KiB small-texture heap class + 16 KiB MAP_FIXED exclusive page reclaim target MacBox #58's 96% false-dirty texture churn and 16-24 GB fragmentation without copying PC buffer shadowing.",
-      "Mutex-free Metal allocation/drop + fullest-heap-first packing (heaps.rs) + persistent decoded BCPack disk cache (dstorage/store.rs, capped to 8-16 GB on Mac) + Sleep(ms) return-address profiler (framewaits.rs) and render-pass break telemetry (passes.rs).",
-      "Added UMA Anti-Patterns section warning devs/agents NOT to copy discrete-PC scaffolding (buffer shadow.rs/heapfeed.rs, 80% VRAM->RAM spillover, 256-512 MiB reserved sparse buffers, 8 subrender workers on 4-6 P-core Macs, or 0.5x upscaling benchmark mismatches)."
+      "Selective indirect-compute overlap verified: MacBox #83 (MACBOX_METAL_SERIAL_COMPUTE=direct) improves 18.9-21.0 -> 22.8-23.8 FPS with matching frames, and ForjaVI #13 gains +12% on M1 Max.",
+      "Wave64-to-Wave32 accuracy & RT fixes: MACBOX_HALVES_ORDER=1 (MacBox #80) cuts horizon popping 12->1 / 16-23->4, 4-op Apple-denormal FMin/FMax (#81) restores shader parity, and missed_va descriptor re-mirroring (#71) clears #67 night RT green tint.",
+      "First working Metal HWRT shadow-structure prototype: MacBox #68/#53 (maaalrey) mirrored batched BVH calls into MTLAccelerationStructure on M4 Max, driving 13 ray-query shaders across 5m sessions.",
+      "Mach-promoted Opus/DSP audio offload (MacBox #85), read-only warm archive lock (#86 MACBOX_METAL_ARCHIVE_READ_ONLY=1), and instruction-aligned masked-store patching (#77 vextracti128).",
+      "Four newly cataloged traps/bugs: BareMetalVI #1005 (SPAN_PRUNE=1 +137 ms CPU/frame), BareMetalVI #1002 (GPU-name-only archive key collision), BareMetalVI #8 + MacBox #84 (blind eviction quotas on live bindless/subsumed resources), and MacBox #66 ((n,0,0) indirect mesh clamp black sand on M4 Max & M5 Pro)."
     ]
   },
   "quick_wins": [
@@ -134,15 +133,15 @@
     },
     {
       "id": "qw-serial-compute",
-      "title": "Selective compute-switch barrier removal (implicit-pass guarded)",
-      "tag": "Conditional",
-      "donor": "MacBox GDK #39 (MACBOX_METAL_SERIAL_COMPUTE=0)",
-      "donor_url": "https://github.com/0xjohnnydev/macbox-gdk/pull/39",
-      "targets": "Direct Metal backends (only after per-pass barrier classification)",
-      "impact": "M4 Pro 48 GB GPU dropped 49.0 -> 42.3–42.7 ms (+2.7–3.0 FPS: 20.1 -> 22.8–23.1 FPS)",
+      "title": "Selective indirect-compute overlap (MACBOX_METAL_SERIAL_COMPUTE=direct)",
+      "tag": "Verified",
+      "donor": "MacBox GDK #83 (MACBOX_METAL_SERIAL_COMPUTE=direct) + #39 + ForjaVI #13",
+      "donor_url": "https://github.com/0xjohnnydev/macbox-gdk/pull/83",
+      "targets": "MacBox GDK, ForjaVI, Direct Metal backends (only after per-pass barrier classification)",
+      "impact": "MacBox #83: 18.9-21.0 -> 22.8-23.8 FPS (matching frames); ForjaVI #13: +12% on M1 Max; M4 Pro 48 GB #39: 49.0 -> 42.3–42.7 ms GPU",
       "effort": "Low–Med",
-      "mechanism": "Count compute barriers by reason; remove only redundant pipeline-switch drains while preserving UAV, alias, internal-translator, and implicit auto-exposure/luminance dependencies.",
-      "caveat": "DO NOT blanket-disable: unguarded SERIAL_COMPUTE=0 produced an all-white picture on M5 (ritr1t) and regressed M2 Pro in ForjaVI (8.8 -> 7.1 FPS, 26% <5 FPS)."
+      "mechanism": "Insert compute barriers on direct dispatches while overlapping indirect dispatches until an explicit title barrier (MACBOX_METAL_SERIAL_COMPUTE=direct, #83); count compute barriers by reason (#39) and remove only redundant pipeline-switch drains while preserving UAV, alias, internal-translator, and implicit auto-exposure/luminance dependencies.",
+      "caveat": "DO NOT blanket-disable with =0: unguarded MACBOX_METAL_SERIAL_COMPUTE=0 produced an all-white picture on M5 (ritr1t) and regressed M2 Pro in ForjaVI (8.8 -> 7.1 FPS, 26% <5 FPS)."
     },
     {
       "id": "qw-minimal-tex-usage",
@@ -239,6 +238,30 @@
       "effort": "Low-Med",
       "mechanism": "(1) Request under pool mutex -> release mutex -> run Metal CreateHeap/drop outside the lock inside @autoreleasepool -> revalidate on return; pack allocations into the fullest heap that fits so emptier heaps drain cleanly (keeping 1 spare). (2) Optional append-only decoded BCPack disk cache (data.bin + CRC-32 index.bin, auto-invalidated by BLAKE3 of decoder code/tables) on a QOS_CLASS_UTILITY writer.",
       "caveat": "On Macs cap the BCPack disk store to 8-16 GB (NEVER CNF's 256 GB PC default) and benchmark against warm macOS file cache + MacBox #55 fast decode to verify net I/O win."
+    },
+    {
+      "id": "qw-wave64-halves-rt",
+      "title": "Wave64->Wave32 half-order barriers, 4-op FMin/FMax & missed_va RT descriptor re-mirroring",
+      "tag": "Verified",
+      "donor": "MacBox GDK #80/#81/#71",
+      "donor_url": "https://github.com/0xjohnnydev/macbox-gdk/pull/80",
+      "targets": "MacBox GDK, ForjaVI, VIne, MetalVI, BareMetalVI, Wave64->Wave32 translators",
+      "impact": "Cuts horizon popping 12->1 / 16-23->4 (#80); restores Apple-denormal FMin/FMax parity (#81); clears #67 night RT green flood on M5 24 GB & M4 Max (#71)",
+      "effort": "Low–Med",
+      "mechanism": "Enable MACBOX_HALVES_ORDER=1 (#80) for cross-half Wave64 UAV store->load ordering across split Wave32 execution; emit 4-instruction Apple-denormal FMin/FMax lowering (#81); run event-driven missed_va descriptor re-mirroring (#71) when late descriptor views bind so night RT passes read valid shadowed descriptors.",
+      "caveat": "Scope half-order barriers to cross-half Wave64 UAV store->load hazards so non-aliased Wave32 passes avoid redundant sync."
+    },
+    {
+      "id": "qw-mach-audio-readonly",
+      "title": "Mach-promoted XApu/XDsp audio offload + read-only warm archive lock",
+      "tag": "Verified",
+      "donor": "MacBox GDK #85/#86",
+      "donor_url": "https://github.com/0xjohnnydev/macbox-gdk/pull/85",
+      "targets": "MacBox GDK, ForjaVI, VIne, BareMetalVI, all macOS A/B benchmark harnesses",
+      "impact": "Offloads XApu Opus & XDsp convolution onto Mach-promoted audio workers (#85); eliminates background MTLBinaryArchive shard write noise during A/B/B/A benchmarks (#86)",
+      "effort": "Low",
+      "mechanism": "Offload XApu Opus decode and XDsp convolution onto worker threads with Darwin Mach audio thread promotion (#85); lock prewarmed caches with MACBOX_METAL_ARCHIVE_READ_ONLY=1 (#86) to serve warm MTLBinaryArchive pipelines cleanly during A/B tests.",
+      "caveat": "Use MACBOX_METAL_ARCHIVE_READ_ONLY=1 only on prewarmed caches during A/B benchmarks or locked builds; keep writable during initial shader discovery."
     }
   ],
   "bottlenecks": [
@@ -311,13 +334,13 @@
     {
       "track": "shared",
       "name": "HWRT BVH traversal cost, builder faults & Apple7/8 64-bit atomics",
-      "affected": "M1–M6; MacBox #53, BareMetalVI #54/#920, shitisix (BVH off), ForjaVI",
+      "affected": "M1–M6; MacBox #53/#68/#71, BareMetalVI #54/#920, shitisix (BVH off), ForjaVI",
       "status": "Partial",
       "tag": "Verified",
-      "fix_or_path": "Guard bvh_lanes (ty < 6 + is_box/is_tri -> +40% RT FPS on M4 Max); pair BareMetalVI #920 fences with VIctory-xmem #429 batched BVH invalidation inside Metal 4's unified MTL4ComputeCommandEncoder; use native HW 64-bit ulong min/max on M2 (Apple8) and >=2^20-word lock tables or 2-pass 32-bit atomics on M1 (Apple7).",
-      "impact": "-16 to -18 ms GPU in RT scenes; crash-free RTGI & M1/M2 culling",
+      "fix_or_path": "Guard bvh_lanes (ty < 6 + is_box/is_tri -> +40% RT FPS on M4 Max); pair BareMetalVI #920 fences with VIctory-xmem #429 batched BVH invalidation inside Metal 4's unified MTL4ComputeCommandEncoder; mirror batched BVH calls into a layered shadow MTLAccelerationStructure (MacBox #68/#53 prototype by maaalrey on M4 Max, driving 13 ray-query shaders across 5m sessions) and enable event-driven missed_va descriptor re-mirroring (#71 clearing #67 night RT green flood); use native HW 64-bit ulong min/max on M2 (Apple8) and >=2^20-word lock tables or 2-pass 32-bit atomics on M1 (Apple7).",
+      "impact": "-16 to -18 ms GPU in RT scenes; crash-free RTGI, working HWRT shadow-structure prototype & M1/M2 culling",
       "effort": "Low–Med",
-      "refs": "MacBox #53, BareMetalVI #920/#405, xmem #429, mach9 #91, Apple Tables p. 6"
+      "refs": "MacBox #53/#68/#71, BareMetalVI #920/#405, xmem #429, mach9 #91, Apple Tables p. 6"
     },
     {
       "track": "shared",
@@ -344,13 +367,13 @@
     {
       "track": "shared",
       "name": "Event-driven tiled-texture dirtying, in-flight LRU (Store::trim) & <=128 KiB heap fragmentation",
-      "affected": "16-24 GB Macs; MacBox #58 (96% false-dirty), ForjaVI, MetalVI, BareMetalVI, VIvid",
+      "affected": "16-24 GB Macs; MacBox #58 (96% false-dirty) & #84, BareMetalVI #8, ForjaVI, MetalVI, VIvid",
       "status": "Open on Mac (proven pattern on PC)",
       "tag": "Hypothesis",
-      "fix_or_path": "Replace blind write-watch/CPU hashing on tiled textures with 4 engine lifecycle hooks (placed view creation, streaming chunk place/release, CPU write-unlock, video plane writeback) validated first against a checksum oracle; deduplicate streamed mips by (path_hash, entry_index, first_mip) + descriptor key; run a once-per-frame LRU (Store::trim) accounting for in-flight retiring bytes; isolate <=128 KiB textures in their own MTLHeap size class (prevented 600-870 MB unusable free fragments in PC runs); reclaim CPU pages holding exclusively detiled loaded textures via 16 KiB-aligned mmap(MAP_FIXED) (NEVER madvise on PROT_NONE, NEVER over live bytesNoCopy GPU buffers).",
-      "impact": "Eliminates ~96% false-dirty texture scans, cuts heap fragmentation & drops RAM peaks on 16-24 GB",
+      "fix_or_path": "Replace blind write-watch/CPU hashing on tiled textures with 4 engine lifecycle hooks (placed view creation, streaming chunk place/release, CPU write-unlock, video plane writeback) validated first against a checksum oracle; deduplicate streamed mips by (path_hash, entry_index, first_mip) + descriptor key; run a once-per-frame LRU (Store::trim) accounting for in-flight retiring bytes, gating eviction on GPU read marks and excluding non-evictable RTs/depth and subsumed in-use spans (avoids BareMetalVI #8 COLD_HEAP_EVICT evicting live bindless textures / budget.live >90% rescans and MacBox #84 exhausting per-call quota on subsumed spans while leaving ~1 GB cold spans_root); isolate <=128 KiB textures in their own MTLHeap size class (prevented 600-870 MB unusable free fragments in PC runs); reclaim CPU pages holding exclusively detiled loaded textures via 16 KiB-aligned mmap(MAP_FIXED) (NEVER madvise on PROT_NONE, NEVER over live bytesNoCopy GPU buffers).",
+      "impact": "Eliminates ~96% false-dirty texture scans, avoids live bindless/subsumed eviction traps, cuts heap fragmentation & drops RAM peaks on 16-24 GB",
       "effort": "Medium-High",
-      "refs": "gamingwithhomie/larp (texevents.rs, mips.rs, streamed.rs, d3d12ma/shim.cpp), MacBox #58"
+      "refs": "gamingwithhomie/larp (texevents.rs, mips.rs, streamed.rs, d3d12ma/shim.cpp), MacBox #58/#84, BareMetalVI #8"
     },
     {
       "track": "shared",
@@ -555,6 +578,13 @@
       "severity": "High",
       "symptom": "Rosetta 2 reserves ~385 GiB (0xFC0000000-0x6FFFFFFFFF, Commpage + GPU carveout), crashing console engines requesting MAP_FIXED inside that window (shadPS4 #4157); on macOS 26, dyld shared cache maps at 0x180000000 (6 GiB), breaking native ARM64 loaders with an 8 GB __PAGEZERO (mach9 9e13d792).",
       "fix": "Target native ARM64 hosts (macOS 27 com.apple.developer.cross-architecture-support gives 4 KiB pages + <4 GiB VA + HW TSO without Rosetta, or AOT + micro-JIT like GR2port); keep __PAGEZERO compatible with macOS 26 dyld if supporting macOS 26."
+    },
+    {
+      "id": "trap-archive-key-collision",
+      "title": "GPU-name-only MTLBinaryArchive key collision across builds/flags (BareMetalVI #1002)",
+      "severity": "High",
+      "symptom": "Keying MTLBinaryArchive solely by GPU name lets incompatible shader variants and compiler flags pollute each other across builds, causing silent PSO mismatches or corrupt rendering.",
+      "fix": "Key MTLBinaryArchive entries/files by GPU + macOS/Metal version + shader-option hash, and support read-only mode (MacBox #86 MACBOX_METAL_ARCHIVE_READ_ONLY=1) during A/B runs."
     }
   ],
   "compiler_errata": [
@@ -629,6 +659,12 @@
       "scope": "NIR->MSL compute shaders; Xcode 27 -> macOS 26 deployments",
       "bug": "Per-scalar SSBO bounds checks multiply MSL 4-10x and slow compute 2.1-11.9x; building .metallib on Xcode 27 without deployment target emits air64_v29-macosx27 that fails to load on macOS 26.",
       "workaround": "Emit one overflow-safe bounds check per packed_float4 vector (4.4x cheaper); pass MACOSX_DEPLOYMENT_TARGET=15.0 when compiling prebuilt .metallib files on Xcode 27."
+    },
+    {
+      "code": "Indirect Mesh Clamp (n,0,0) & Masked-Store Immediate Patching (MacBox #66/#77)",
+      "scope": "M4 Max & M5 Pro indirect mesh draws (#66); x86_64/MSL masked-store patching (#77)",
+      "bug": "Indirect mesh clamp dropping (n,0,0) records causes black near-camera sand (verified M4 Max & M5 Pro); raw byte scans for masked-store hotpatches overwrite instruction immediates like vextracti128.",
+      "workaround": "Do not drop (n,0,0) indirect mesh clamp records (#66); decode from the true instruction boundary before patching masked-store sequences (#77)."
     }
   ],
   "apple_limits": [
@@ -828,6 +864,18 @@
       "source": "CNF (subrender.rs, streamed.rs) vs ForjaVI & nxnative Darwin tests",
       "outcome": "Expanding recording workers to 8 on 4-6 P-core Apple Silicon Macs oversubscribes P-cores (same 1% low regression as VICTORY_METAL_HIGH_PRIORITY=2) and forces disabling async compute; translating Windows DiscardVirtualMemory to mprotect(PROT_NONE)+madvise(MADV_FREE) frees 0 bytes on Darwin.",
       "lesson": "Only benchmark >5 recording threads on 10-14 P-core Max/Ultra Macs when GPU is proven CPU-starved; on Darwin reclaim exclusive CPU-only pages via 16 KiB-aligned mmap(MAP_FIXED), never over live bytesNoCopy GPU mappings."
+    },
+    {
+      "title": "Unthrottled per-refresh span pruning (SPAN_PRUNE=1)",
+      "source": "BareMetalVI #1005",
+      "outcome": "Adds ~137 ms CPU/frame once tracked spans exceed IDLE_SPANS because every refresh rescans the span list.",
+      "lesson": "Rate-limit or amortize span pruning incrementally instead of rescanning every refresh."
+    },
+    {
+      "title": "Blind eviction quotas counting non-evictable or subsumed live entries",
+      "source": "BareMetalVI #8 & MacBox #84",
+      "outcome": "COLD_HEAP_EVICT evicted live bindless textures (keep_named missed bindless reads) while budget.live counted non-evictable RTs/depth keeping budget >90% and forcing per-submit rescans; MacBox #84 burned its per-call eviction quota on still-in-use subsumed spans, leaving ~1 GB cold spans_root.",
+      "lesson": "Gate eviction on GPU read marks (including bindless descriptor reads) and exclude non-evictable RTs/depth and subsumed entries from eviction quotas."
     }
   ],
   "architectures": [
@@ -899,6 +947,11 @@
       "tool": "MTLRenderCommandEncoder Break Taxonomy (larp passes.rs pattern)",
       "cmd": "Count encoder closes by reason (copy, resolve, compute, alias, indirect) + GPU MHz",
       "use": "Identifies avoidable TBDR tile store/load splits before merging encoders, while guarding against CB over-splitting DVFS clock-downs (BareMetalVI #1000)."
+    },
+    {
+      "tool": "Read-Only Pipeline Archive A/B Lock (MacBox #86)",
+      "cmd": "MACBOX_METAL_ARCHIVE_READ_ONLY=1",
+      "use": "Loads warm MTLBinaryArchive without background shard serialization noise during A/B/B/A testing."
     }
   ]
 }
