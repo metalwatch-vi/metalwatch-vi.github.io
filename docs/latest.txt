@@ -1,21 +1,22 @@
-METALWATCH-VI WIRE — 2026-12-06T10:15:00Z
+METALWATCH-VI WIRE — 2026-12-06T22:40:00Z
 Dashboard: https://metalwatch-vi.github.io/ (EN · ES · FR · DE · PT)
 Native Metal #1: BareMetalVI (59.7% · Verified) — Playable (10–18 FPS M5 Pro · 11.4–11.9 M4 Pro · 10m rooftop M5 Max · Pure ARM64)
 Fast Track #1:   MacBox GDK (0xjohnny Direct Metal) (69.4% · Verified) — Playable (20–30 FPS M4 Max · ~22 FPS M5 24G · 50m Retina M5 Max Verified · Hybrid Direct Metal)
 PC #1 Ceiling:   CNF (Larp) (90.5% · 25.5 FPS Lab · 30–50 (4K RT 5090) · NVIDIA / AMD (Windows))
-Coverage: 33 Apple Silicon projects (28 open-source, 5 private) · 77 audited M1-M6 Mac benchmarks
+Coverage: 33 Apple Silicon projects (28 open-source, 5 private) · 78 audited M1-M6 Mac benchmarks
 
 Latest updates:
-Delta (6 Dec 10:15): Fast Track 69.4% · Native Metal 59.7% · 33 projects (25 active) · 77 benchmarks
-* ForjaVI Verified on 2nd Mac (#12/#13, holds 61.3%): M1 Max 32 GB (`505815a3`, Series S 720p, no FG) logs 8.7 native FPS avg (9.7 warm · 16.7 peak, GPU-bound) and +12% with `SERIAL_COMPUTE=0`; translucent skin & keyboard drive-mode bugs open.
-* MacBox GDK (69.4%, ★ 265, `5558f45`) PR wave `#76–#86`: `#83` direct-compute (`22.8–23.8` vs `18.9–21.0 FPS`), `#80` halves-order, `#81` FMin/FMax, `#85` Mach audio, `#86` read-only archive, `#68` HWRT M4 Max prototype (`13` shaders), `#71` clearing `#67` night RT tint (`M5 24 GB`), and `#84` eviction quota (`~1 GB` cold `spans_root`).
-* Mandy-MacOS (`★ 71`, `32a71a6` / `0e483d5`): defaults allocator `malloc-trim` and `fmix32` descriptor tables; Xenora (`841c665`) merges `#2952` (D3D11 DXBC->Metal) & `#2954` (X3DAudio) and opens `#2957` (DXIL->Metal, synthetic fixtures only); BareMetalVI reaches ★ 118.
-* Hardware & PC Ceiling: M5 (10c) verdict updated to VIne 4.10 FPS, M5 Pro (20c) to BareMetalVI 10–18 FPS ARM64 (24 GB); CNF (`larp`) adds ★ 3.5k / v1.1.6 (85 hand-patched shaders), VIctory-xmem notes merged `#363`, ReVIctory notes merged `#178` & `985d218`.
+Delta (6 Dec 22:40): Fast Track 69.4% · Native Metal 59.7% · 33 projects (25 active) · 78 benchmarks · Playbook v2.0
+* MacBox GDK (★ 296, 69.4%) M4 Pro 24 GB RT run (#78): `5558f45` + `#53/#71/#79/#80/#83/#87/#93` hits 11.4 FPS with BVH/RT on (`50.4 ms` GPU, 0 OOM/12, clean bounce lighting), plus open PRs `#87` (eviction quota), `#88` (MetalFX FG depth/MV guards), `#92` (amortized view-cache prune), `#93` (24 GB budgets) & `#94` (telemetry).
+* ForjaVI (61.3% Verified) #13 +23% M1 Max: `#12` closed and `#13` A/B/B/A lifts M1 Max 32 GB from 7.81 -> 9.82 FPS (`60 -> 37 ms` compute) via `SERIAL_COMPUTE=0` + local `LEGACY_MUL=plain` (`10–14 ms` daytime first-touch stall open).
+* 3r1-Native-Metal V48.0 full GPL-3.0 source (45.0%): PRs `#6/#7/#8` (`94455e2`) publish the native engine (`674` shader / `1,696` synthetic tests, `99.21%` catalog, `195/195` geometry conversions, single local `3.49` HUD FPS / `269.4 ms` / `16.38 GB` sample; public gameplay still unverified).
+* VIa, BareMetalVI & Xenora: VIa (`★ 77`, `7e7f9dd`) ships `half` pixel/mesh (`144fa84`), HW-route skins (`cbc63fc`) & buffer-copy fix; BareMetalVI (`★ 120`) logs `AnastasisKon` patches on `36930a8` (`#914` `199->47` shaders, `#951`, `#968`, `#953/#949/#528`); Xenora (`1fce920`) merges `#2896`/`#2970`/`#2987`/`#2992`/`#2957` (synthetic only).
+* Mullion v0.5, PC v1.2.0/HWRT & Playbook v2.0: `dttdrv/mullion v0.5` brings D3D12 FL 12_2 / SM 6.8 on Metal 4; CNF hits `★ 5.5k` `v1.2.0` (`36.8/49` RX 9070 XT, `22.8` RTX 3070 Ti), VIctory-xmem merges `#240–#399`, ReVIctory merges `#80` HWRT & `#146`, AnyPS5-ARM merges `#237`, PS5 Private logs `~9.9/12.8` RTX 5090, and Playbook v2.0 launches.
 
 Earlier updates:
+- [6 Dec 10:15] ForjaVI Verified on 2nd Mac (8.7/9.7/16.7 FPS M1 Max #12); MacBox GDK PR wave #76–#86 & #68 HWRT; Mandy-MacOS 32a71a6; Xenora DXIL #2957
 - [6 Dec 01:55] BareMetalVI surges to 59.7% (10m rooftop M5 Max, 10–18 FPS M5 Pro, 25m M1 16G); VIne hits 59.1% (4.10 FPS M5 16G, #11); CNF enters PC Ceiling #1 (9...
 - [4 Dec 08:40] Dec 3 DMCA wave archives VIctory-macOS & PigBun (451) + gdkrt-macos (404); MacBox GDK climbs to 69.4% (50m M5 Max / ~22 FPS M5 24G); VIne joins at...
-- [3 Dec 12:20] MacBox GDK reaches 68.9% (#29/#16/#19 fixes + 20-30 FPS M4 Max); shitisix jumps to 58.4% (13.4 FPS M5 Max 128G, #9); BareMetalVI freezes code; Bett...
 
 JSON API: https://metalwatch-vi.github.io/api/v1/latest.json
 Submit Mac test or private fork: https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new/choose

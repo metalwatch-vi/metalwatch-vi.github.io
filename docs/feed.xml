@@ -3,183 +3,183 @@
   <id>https://metalwatch-vi.github.io/</id>
   <title>MetalWatch VI — Apple Silicon Compatibility Changelog</title>
   <subtitle>Every serious attempt to run, translate or recompile the leaked Xbox Series and PS5 builds on Apple Silicon, separating Native Metal / ARM64 from Fast-Track Wine.</subtitle>
-  <updated>2026-12-06T10:15:00Z</updated>
+  <updated>2026-12-06T22:40:00Z</updated>
   <link rel="self" type="application/atom+xml" href="https://metalwatch-vi.github.io/feed.xml"/>
   <link rel="alternate" type="text/html" href="https://metalwatch-vi.github.io/"/>
   <author><name>MetalWatch-VI</name></author>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-ce02360e60bb</id>
+    <id>https://metalwatch-vi.github.io/#changelog-a2c9653636ca</id>
+    <title>MacBox GDK M4 Pro 24G BVH/RT 11.4 FPS (#78) &amp; PRs #87–#94; ForjaVI #13 +23% M1 Max; 3r1-Native-Metal V48.0 full source; Playbook v2.0</title>
+    <updated>2026-12-06T22:40:00Z</updated>
+    <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
+    <summary>MacBox GDK (★ 296, 69.4%) M4 Pro 24 GB RT run (#78): `5558f45` + `#53/#71/#79/#80/#83/#87/#93` hits 11.4 FPS with BVH/RT on (`50.4 ms` GPU, 0 OOM/12, clean bounce lighting), plus open PRs `#87` (eviction quota), `#88` (MetalFX FG depth/MV guards), `#92` (amortized view-cache prune), `#93` (24 GB budgets) &amp; `#94` (telemetry). | ForjaVI (61.3% Verified) #13 +23% M1 Max: `#12` closed and `#13` A/B/B/A lifts M1 Max 32 GB from 7.81 -&gt; 9.82 FPS (`60 -&gt; 37 ms` compute) via `SERIAL_COMPUTE=0` + local `LEGACY_MUL=plain` (`10–14 ms` daytime first-touch stall open). | 3r1-Native-Metal V48.0 full GPL-3.0 source (45.0%): PRs `#6/#7/#8` (`94455e2`) publish the native engine (`674` shader / `1,696` synthetic tests, `99.21%` catalog, `195/195` geometry conversions, single local `3.49` HUD FPS / `269.4 ms` / `16.38 GB` sample; public gameplay still unverified). | VIa, BareMetalVI &amp; Xenora: VIa (`★ 77`, `7e7f9dd`) ships `half` pixel/mesh (`144fa84`), HW-route skins (`cbc63fc`) &amp; buffer-copy fix; BareMetalVI (`★ 120`) logs `AnastasisKon` patches on `36930a8` (`#914` `199-&gt;47` shaders, `#951`, `#968`, `#953/#949/#528`); Xenora (`1fce920`) merges `#2896`/`#2970`/`#2987`/`#2992`/`#2957` (synthetic only). | Mullion v0.5, PC v1.2.0/HWRT &amp; Playbook v2.0: `dttdrv/mullion v0.5` brings D3D12 FL 12_2 / SM 6.8 on Metal 4; CNF hits `★ 5.5k` `v1.2.0` (`36.8/49` RX 9070 XT, `22.8` RTX 3070 Ti), VIctory-xmem merges `#240–#399`, ReVIctory merges `#80` HWRT &amp; `#146`, AnyPS5-ARM merges `#237`, PS5 Private logs `~9.9/12.8` RTX 5090, and Playbook v2.0 launches.</summary>
+  </entry>
+  <entry>
+    <id>https://metalwatch-vi.github.io/#changelog-61e0def1168e</id>
     <title>ForjaVI Verified on 2nd Mac (8.7/9.7/16.7 FPS M1 Max #12); MacBox GDK PR wave #76–#86 &amp; #68 HWRT; Mandy-MacOS 32a71a6; Xenora DXIL #2957</title>
     <updated>2026-12-06T10:15:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>ForjaVI Verified on 2nd Mac (#12/#13, holds 61.3%): M1 Max 32 GB (`505815a3`, Series S 720p, no FG) logs 8.7 native FPS avg (9.7 warm · 16.7 peak, GPU-bound) and +12% with `SERIAL_COMPUTE=0`; translucent skin &amp; keyboard drive-mode bugs open. | MacBox GDK (69.4%, ★ 265, `5558f45`) PR wave `#76–#86`: `#83` direct-compute (`22.8–23.8` vs `18.9–21.0 FPS`), `#80` halves-order, `#81` FMin/FMax, `#85` Mach audio, `#86` read-only archive, `#68` HWRT M4 Max prototype (`13` shaders), `#71` clearing `#67` night RT tint (`M5 24 GB`), and `#84` eviction quota (`~1 GB` cold `spans_root`). | Mandy-MacOS (`★ 71`, `32a71a6` / `0e483d5`): defaults allocator `malloc-trim` and `fmix32` descriptor tables; Xenora (`841c665`) merges `#2952` (D3D11 DXBC-&gt;Metal) &amp; `#2954` (X3DAudio) and opens `#2957` (DXIL-&gt;Metal, synthetic fixtures only); BareMetalVI reaches ★ 118. | Hardware &amp; PC Ceiling: M5 (10c) verdict updated to VIne 4.10 FPS, M5 Pro (20c) to BareMetalVI 10–18 FPS ARM64 (24 GB); CNF (`larp`) adds ★ 3.5k / v1.1.6 (85 hand-patched shaders), VIctory-xmem notes merged `#363`, ReVIctory notes merged `#178` &amp; `985d218`.</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-e21db39d5f06</id>
+    <id>https://metalwatch-vi.github.io/#changelog-db5fe200ef6e</id>
     <title>BareMetalVI surges to 59.7% (10m rooftop M5 Max, 10–18 FPS M5 Pro, 25m M1 16G); VIne hits 59.1% (4.10 FPS M5 16G, #11); CNF enters PC Ceilin</title>
     <updated>2026-12-06T01:55:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>BareMetalVI surges to 59.7% (+0.9, #1 Native): stable tree `36930a809` delivers 10–18 FPS windowed on M5 Pro 24 GB (`#993`), 11.4–11.9 FPS M4 Pro (`#998`), 10-min rooftop M5 Max (`#999`), ~5.3 FPS M1 Max highway (`#1001`) &amp; 25 min freeze-free on 16 GB M1 (`#1004`). | VIne rises to 59.1% (Issue #11): `WrapTable` O(log N) indexing (`665f4ea`) slashes CPU prep -47.3% (`103.2 -&gt; 54.4 ms`), lifting base M5 16 GB to 4.10 native FPS (`243.7 ms`, `0` OOM). | MacBox GDK holds #1 at 69.4% (★ 249): merges live audio (`#56`), GPU idle-gap logging (`#49`), and FG HUD counter (`#61`), while tracking M1 Max regressions (`#73–#75`) and sand clamp fix (`#66`). | 3r1-MetalBridge (64.1%) logs 8.77 FPS on M1 Max (`Wave 15.1.7`, short sample) but notes fresh builds blocked by pinned upstream HTTP 451 (`#51/#52`); AnyPS5-ARM merges 2x native `f16` on MoltenVK (`#234`, still `0` Mac `PPSA38500` boot). | PC Ceiling &amp; Playbook v1.2: open-sourced CNF (`larp`) enters PC #1 at 90.5% (`87.1%` Lab), Darner moves to live `git.gtahub.st/TrustNo1/Darner`, foxhound hits GitHub 404 (mirror live), and `/playbook/` + `/playbook.md` reach `v1.2`.</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-d2b1c9127c95</id>
+    <id>https://metalwatch-vi.github.io/#changelog-9553d7454f1e</id>
     <title>Dec 3 DMCA wave archives VIctory-macOS &amp; PigBun (451) + gdkrt-macos (404); MacBox GDK climbs to 69.4% (50m M5 Max / ~22 FPS M5 24G); VIne jo</title>
     <updated>2026-12-04T08:40:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>Dec 3 DMCA wave archives 3 Mac repos: `VIctory-macOS` (62.6%) and `PigBun` (40.0%) hit HTTP 451 (plus PC Ceiling `mandy` with mirror live); `gdkrt-macos` (61.4%) returns HTTP 404 (cause unknown). | MacBox GDK climbs to 69.4% (#1 overall): Verified 50-min / 36,626-frame 0-crash Retina 3K run on M5 Max 64 GB (#40), ~1h runs with `MACBOX_TEXTURE_BACK=1` fixing boats (#46), ~22 FPS on base M5 24 GB, and community Radicle mirror attached (#10). | VIne joins Fast Track Hybrid at 59.0% (Issue #6): clean-room `VICTORY_HOST=metal` continuation (`686ca62`) logs 3.5–3.9 FPS on base M5 16 GB with ~974 MB lower VRAM than D3DMetal. | ForjaVI climbs to 61.3%: Recommended v2 (`a7c80fc`) boosts M2 Pro 32 GB averages from 8.5 to 9.9 native FPS (`104 ms`, `0% &lt;5 FPS` over ~11 min). | 3r1-MetalBridge (renamed from `3r1-Graphics-macOS`, 64.1%) merges Waves 13–14.1 (`7–8 FPS` M1 Max 1080p); BareMetalVI (58.8%) logs 6.5 FPS headless on M3 Pro 36 GB (#996); BetterXen (30.0%) pivots to Mullion unified memory (`5.6 GB`).</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-afd3d7d4e5a9</id>
+    <id>https://metalwatch-vi.github.io/#changelog-83d4d2e29be3</id>
     <title>MacBox GDK reaches 68.9% (#29/#16/#19 fixes + 20-30 FPS M4 Max); shitisix jumps to 58.4% (13.4 FPS M5 Max 128G, #9); BareMetalVI freezes cod</title>
     <updated>2026-12-03T12:20:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>MacBox GDK hits 68.9% (#1 overall): PR #29 fixes MetalFX temporal GPU timeouts, #16 fixes M4 black screen, and #19/#26 deliver 20–30 FPS stable driving on M4 Max 128 GB (#8) alongside 23 FPS Verified on M6 32 GB. | shitisix surges to 58.4% (#2 Native Metal): pure ARM64 AOT + MetalFX spatial reaches 13.4 FPS cell / 10.5 FPS corridor on M5 Max 128 GB (Issue #9, zero Wine/Rosetta, no FG; ~2 GB/min leak WIP). | BareMetalVI freezes code at 58.8% (#1 Native): core team closed PRs to reset on a stable base (c040a32, Issues open for logs); new Verified M5 Max 64 GB run logs 8–10 FPS over 9 min (#991). | BetterXen climbs to 30.0%: console compute shader translation (#812) and gameplay opcodes (#821/#830) land on main, reaching unattended gameplay intro UI on 16 GB Macs. | VIctory-macOS (62.6%) formally merges #919 (`VICTORY_HOST=metal`) plus #1155–#1164; PC Ceiling refreshed to live leaders (`VIctory-xmem`, `Darner`, `ReVIctory`, `mandy`).</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-0a51036f0d9e</id>
+    <id>https://metalwatch-vi.github.io/#changelog-40c30a3446bb</id>
     <title>MacBox GDK live at #1 (67.9%, 23 FPS M6 Verified); ForjaVI joins at 60.8% (8.5 FPS M2 Pro); gdkrt-macos Hybrid (61.4%); 3r1 Waves 11-12 reca</title>
     <updated>2026-12-03T10:42:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>MacBox GDK (0xjohnnydev/macbox-gdk) launches clean-room at 67.9% (#1) on Verified 23 FPS M6 32 GB median and integrates into AmericasLauncher-MacOS v2.0.10. | ForjaVI joins at 60.8% (Hybrid Direct Metal, Issue #8): 8.5 native FPS (122 ms) over 14 min open-world city/cafe on M2 Pro 32 GB with M2 Apple8/exposure fixes. | gdkrt-macos (ex 64bitmango) pivots to a native Metal bridge at 61.4% (24–30 FPS M5 Pro self-reported, capped conservatively pending frametime logs). | 3r1-Graphics-macOS merges Waves 11–12 (35.9–41.3 FPS M5 Pro 64 GB opt-in, single tester) and recalibrates to 64.1%; Deya012 renames to VIvid (Deya012/VIvid).</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-8d0eeeb26db6</id>
+    <id>https://metalwatch-vi.github.io/#changelog-fc7ca25d5745</id>
     <title>BareMetalVI removes Rosetta 2 (#838, 58.8%); 3r1-Graphics-macOS (65.0%) &amp; shitisix (54.6%) promoted to Playable; Dec 1 DMCA HTTP 451 wave</title>
     <updated>2026-12-02T09:19:30Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>Major Native Metal and Fast Track shifts alongside a Dec 1 DMCA HTTP 451 wave on GitHub: (1) BareMetalVI/BareMetalVI rises to 58.8% after merging PR #838 (ef37a6c, removing Rosetta 2 completely so ARM64 AOT + direct Metal is the sole macOS path) and reporting ~10–11 FPS on M5 Pro 48 GB (#681 + open testing PR #824, 9–10 FPS outdoors / 15 FPS indoors); (2) fabriziodee/3r1-Graphics-macOS is promoted to Playable at 65.0% (Verified) after merging opt-in --macos-perf Waves 7–10 (D3DMetal 4.0b3, 30.25–34.1 FPS M5 Pro single-reporter; M1 Max ~8 FPS; M6 32 GB 36m); (3) shitisix/native-victory-macos is promoted to Playable at 54.6% (Self-reported, 4.2–4.3 FPS GPU-bound pure ARM64 AOT with controller + audio on M5 Max, RT off); (4) fabriziodee/3r1-Native-Metal moves from Fast Track to Native Metal at 45.0% after V42.2.1–V42.5 pivoted to an ARM64 AOT host + direct Metal via BareMetalVI (2.0–5.9 HUD FPS, ~5m M1 Max 32 GB); (5) 0xjohnnydev/VIctory-macOS-halfwave50 (66.9%) and Deya012/gta6-macos-metal (54.8%) are upgraded to Verified (M6 32 GB 23 FPS median by Pumpinator; M4 16 GB ~14m / 3,776 frames by Stefa008); (6) Dec 1 GitHub HTTP 451 (DMCA) takedowns hit 0xjohnnydev/VIctory-macOS-halfwave50 (interim successor 0xjohnnydev/macbox-gdk), halfwave50/VIctory-macOS-halfwave50, Ahmet-Dedeler/VIctory, AeroUp/victory-mac, and VIctory-NVIDIA (mirror live, relocated to Codeberg TrustNo1-Coder/Darner), while ottco-dev/ApplePickerVI returned HTTP 404 (cause unknown).</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-d2fe9ac4dad9</id>
+    <id>https://metalwatch-vi.github.io/#changelog-3333fb9b57bd</id>
     <title>0xjohnny Direct Metal takes #1 at 66.9% (~30 FPS M5 Pro 64G); ApplePickerVI joins at 63.5% (10-15 FPS 24G); first M6 32 GB 36m world test</title>
     <updated>2026-12-01T10:45:48Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>Direct-to-Metal hybrid backends broke the Apple Silicon performance ceiling overnight: (1) 0xjohnnydev/VIctory-macOS-halfwave50 (★ 54) enters Fast Track with the Hybrid · Wine + Direct Metal (No D3DMetal) badge as the new overall Apple Silicon leader at 66.9% (Self-reported: replaces D3DMetal with VICTORY_GPU=metal via Wine unix-call bridge, demonstrating walking and boat-chase footage at ~30 FPS on M5 Pro 64 GB and reproduced on M4 Max 64 GB; scored conservatively at 20 FPS avg pending raw frametime logs); (2) ottco-dev/ApplePickerVI enters as its own Hybrid Direct Metal card at 63.5% after merging johnnyfranks&#x27;s VICTORY_GPU=metal backend with 24 GB mip-drop memory control (146ad3a), measuring 7-19 FPS (mostly 10-15 FPS, 65-95 ms/frame, 8-min world run) on an M5 Pro 24 GB while an independent M4 16 GB test (#12) hit OOM at world entry; (3) Pumpinator logged the first audited Apple M6 32 GB world runs in 3r1-Graphics-macOS #22 (36 min without watchdog and 30 min freeze-free into story with WINEMSYNC=0 on D3DMetal 4.0b3 overlay #33). Elsewhere: BareMetalVI (56.9%, ★ 53) updated its README to open-world walking/driving, faster-than-Rosetta ARM64 AOT (#674), 184 ms (~5.4 FPS) M5 Max measurement (#609/#653), and MetalFX PR #687; Ahmet mac-newbase (64.0%) enabled the title&#x27;s own indirect light on D3DMetal via CPU BVH unpacking (606972f) and hit 6.70 FPS (+14.54%) on M5 Max; shitisix (45.0%) reached ~4 FPS GPU-bound pure ARM64 AOT on M5 Max; VIctory-macOS (62.4%) merged #996/#977/#978/#981; and MetalVI (45.0%) merged #24/#26 and opened #27 for the M4 Max 64 GB wired-memory leak.</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-91bd2deaada1</id>
+    <id>https://metalwatch-vi.github.io/#changelog-baac06d00224</id>
     <title>4 new Mac projects join (3r1 Native Metal 42.5%, AeroUp victory-mac 30.0%, florida_boot 20.0%, MetVL 12.0%); 3r1 V5 Verified &amp; AnyPS5-ARM ad</title>
     <updated>2026-11-30T22:48:08Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>Four newly discovered Apple Silicon projects enter the board (bringing the total to 29 Mac projects and 42 M1-M6 benchmarks): (1) fabriziodee/3r1-Native-Metal joins Fast Track with the Hybrid · Wine + Direct Metal badge at 42.5% (Self-reported: ARM64 native Metal UMA service + IOSurface zero-copy bridge running 3.3-4.1 native FPS in-world on M1 Max 32 GB while D3DMetal shadow work remains active, 5d3576a); (2) AeroUp/victory-mac enters Fast Track at 30.0% (Self-reported: WineHQ 11.0 + MoltenVK 1.4.2 translating 26,503/26,503 RDNA2 shaders to SPIR-V on M3 Pro 18 GB, reaching interactive first-run controller UI and 4K YUV intro decode without D3DMetal, 69ae030); (3) florida_boot (@JasonBotterill) enters Native Metal at 20.0% (Private / Unlisted: native ARM64 + Metal decompilation on a base M5 24 GB reaching loading-screen artwork and studio logo); and (4) cloverfield11/MetVL joins Native Metal at 12.0% (Wine-free Rosetta 2 Mach-O + CAMetalLayer host running 20+ title threads on a 16 GB M5 MacBook Air with monitorx/mwaitx hotpatches, picture still black). Among existing projects, 3r1 Graphics macOS (45.0%) is upgraded to Verified after yomariano reproduced world entry on an M5 Pro 64 GB (0.6-7.9 FPS, fixing a D3DMetal 3.0 fence hang in #30) and Pumpinator validated setup on an Apple M6 32 GB (#22/#29); BareMetalVI (56.9%, now on main) added a verified M2 Ultra 64 GB 300 s A/B run (#613); VIctory-macOS (62.4%) opened PR #919 (VICTORY_HOST=metal own D3D12 on winemetal, ~138 ms / ~7.2 FPS on M5 Max and 332 ms / ~3.0 FPS on M5 Pro 24 GB #221) plus #910 (MetalHost); Deya012 (54.8%) made native ARM64 its primary path (4496975); and AnyTogether/AnyPS5-ARM joins PS5 Dump Watch at 10.0% (documenting zachshallbetter&#x27;s M4 Pro PPSA38500 relinker dry-run #27523).</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-230b7e497ae4</id>
+    <id>https://metalwatch-vi.github.io/#changelog-e35fd62ecb07</id>
     <title>BareMetalVI leads Native Metal at 56.9% (ARM64 parity); Native-Victory 404 (mirror live); Halfwave M5 Pro 5.1-5.4 FPS (#4) &amp; M5 16G 3.4 FPS</title>
     <updated>2026-11-30T17:56:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>BareMetalVI/BareMetalVI takes the Verified #1 spot in the Native Metal Race at 56.9% (~4.3 FPS across 240 s M5 Pro 48 GB runs, 99% shaders translated, save-load fixed; weights recalibrated from initial 57.4% to story 0.05 and rendering 0.25 for cross-track consistency) and reported ARM64 recompilation reaching parity with Rosetta (#464) alongside zero-copy texture PR #521. LakshanSivakumar/Native-Victory-macOS now returns GitHub HTTP 404 (cause unknown, 0 DMCA notices; read-only mirror live on git.gtahub.st). In Fast Track, Halfwave (64.2%) added a verified M5 Pro 24 GB Series X benchmark via Issue #4 (5.1-5.4 native FPS, 185-198 ms on 80b586d1 vs 191-195 ms on main-mac a8aecd4b, 7 crash-free runs; contributor fork ottco-dev/ApplePickerVI noted while canonical card name awaits upstream confirmation on #5), VIctory-macOS (62.4%) hit 3.4 FPS (295 ms) on a 16 GB M5 MacBook Air (#904) and merged HostExecution (#866), ScarlettMac Native merged #76 (6 compute shaders), BetterXen merged #749, and Xenora installed a hosted textured Metal renderer (49e3e5f).</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-df1d4bde0e45</id>
+    <id>https://metalwatch-vi.github.io/#changelog-472a6b0b643e</id>
     <title>Rustory VI (35.0% Native) &amp; PigBun Victory (40.0% Hybrid) promoted; MetalVI Verified (2 Macs), BetterXen 25.0%</title>
     <updated>2026-11-30T09:10:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>Promoted two new Apple Silicon runtimes: starsix55/rustory-vi enters Native Metal at 35.0% (Self-reported: zero-Wine Rust + Metal runtime reporting 20–30 FPS menus and prologue scene load with incomplete 3D world, a735066) and PigBun-AI/PigBun-Victory-Macos enters Fast Track with the Hybrid · Wine + Direct Metal (No D3DMetal) badge at 40.0% (Self-reported: foundation release drawing prologue room/doorway frames with HUD, 87918ec). Aoody743/MetalVI (45.0%) is upgraded to Verified (2 Macs) after an independent M1 Max 32 GB confirmation reached the 3D prologue before ~25.5 GB wired OOM (#23), while all 25,758/25,758 corpus shaders now translate and l3-native Wine-free work is underway. MacosPorters/betterxen rises to 25.0% after advancing from Boot to Picture (#723/#724) and merging gfx10-translate (1,535/4,331 target shaders). Added 4 hardware reports to #mac-tests (including VIctory-macOS #829 11–12 FPS M4 Max 128 GB Series S and Ahmet vs main M1 Max 32 GB A/B #771), while VIctory-macOS #221/#835 custom D3D12-on-Metal reached world load on M5 Pro (headless), shitisix measured a 283 ms (~3.5 FPS) ARM64 AOT Series X frame budget, and dazacode/vilauncher shipped v2.0.</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-92fe11e53fa3</id>
+    <id>https://metalwatch-vi.github.io/#changelog-9289c64817fb</id>
     <title>BetterXen (22.0% M5 32 GB first frame) &amp; Mangrove (22.0% pure ARM64 static recomp) join; VIctory-macOS merges M4 Max 128 GB 11–12 FPS report</title>
     <updated>2026-11-30T01:50:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>BetterXen (MacosPorters/betterxen) enters Fast Track at 22.0% after merging 20+ PRs (#691–#713): an independent non-VIctory layer (ARM64 Rust launcher + C++20 PE32+ shims) that now boots the retail build to its first visible screen and accepts GameInput controller input on an Apple M5 32 GB (#697, #704, #708). Mangrove (PerceptionSilent5111, r/macgaming Update 2, 414↑) enters the Native Metal Race at 22.0% (Private / Unlisted): a from-scratch pure ARM64 + Metal static recompilation (no Rosetta 2, no Wine) demonstrating intro video/text and working audio. VIctory-macOS (62.4%) merged two M4 Max 128 GB reports into its official README (#850, including 11–12 FPS prologue world at 720p Series S #829) and tuned its 24 GB Mac preset (-14 ms/frame, #831), while ScarlettMac Native (42.5%) merged single-pass heap mirroring (~19% faster world frames, #74) and stencil RT views (#67).</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-77fb6966b34a</id>
+    <id>https://metalwatch-vi.github.io/#changelog-b131fb60b6fb</id>
     <title>Deya012 Native Metal hits 54.8% (16 GB M4 playable prologue), shitisix AOT ARM64 &amp; 3r1 Graphics V5 join at 45.0%, Solarthis goes public at 4</title>
     <updated>2026-11-30T01:10:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>Deep GitHub discovery after fixing the &gt;5-OR search limit surfaced four public Apple Silicon repositories: (1) Deya012/gta6-macos-metal enters the Native Metal Race at 54.8% (Self-reported): a public continuation fork of Native-Victory-macOS running the prologue prison yard with player control at 2–3 native FPS (720p) on a 16 GB Apple M4 over 30-minute runs with zero OOM (~12.3 GB RAM), plus an experimental pure ARM64 path holding a 7-min world run. (2) shitisix/native-victory-macos joins Native Metal at 45.0% (★ 3), recompiling x86-64 to ARM64 ahead-of-time (AOT) by default and running in the 3D world at 2.6–3.8 native FPS. (3) Solarthis/victory-macos-m5 is now a public GitHub repo and rises from 40.0% to 45.0%, documenting 4–5 native FPS heavy-frame medians (185–259 ms) across story, intro, and free roam saves on a 24 GB MacBook Pro M5. (4) fabriziodee/3r1-Graphics-macOS (Graphics V5) joins Fast Track at 45.0% (★ 3), logging a 7.2 native FPS median over a 29m 44s boat scene telemetry span on M1 Max 32 GB.</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-f6fdd8275b72</id>
+    <id>https://metalwatch-vi.github.io/#changelog-6ca799b4e5ff</id>
     <title>Added Ahmet VIctory mac-newbase (64.0%), MetalVI Hybrid Direct Metal (45.0%, zero D3DMetal), and ScarlettMac Native (42.5%)</title>
     <updated>2026-11-30T00:25:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>Three public Apple Silicon repositories join the board after deep source and README audits: (1) Ahmet-Dedeler/VIctory (mac-newbase) enters Fast Track at 64.0% (Verified), achieving 5.7–7.7 native FPS median (6–8 FPS, peaks ~10 FPS) in the open world on M5 Max 64 GB via mach_vm_remap zero-copy (VICTORY_ALIAS=1), rbtree wineserver views, and 21 &gt;32 KiB Metal mesh fixes (reproduced on M1 Max 32 GB in #771). (2) Aoody743/MetalVI enters at 45.0% with a new Hybrid · Wine + Direct Metal (No D3DMetal) badge: it turns off D3DMetal by default, rendering straight to Metal via a custom victorymetal unixlib, in-process Metal Shader Converter (24/24 &gt;32 KiB mesh shaders fit), and zero-copy newBufferWithBytesNoCopy spans (~0.8 FPS lit 3D world on M1 Max 64 GB). (3) AeroUp/scarlettmac-native joins the Native Metal Race at 42.5% (zero Wine, Rust + Rosetta + MetalFX), completing 21-min windowed 3D opening runs on 18 GB M3 Pro (12–13 GB flat swap) and 4–5 FPS on 36 GB Macs.</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-8da5ea98a08b</id>
+    <id>https://metalwatch-vi.github.io/#changelog-a238d3f85e71</id>
     <title>Leonida Native (55.5%) &amp; BareMetal (35.0%) join Native Metal; Halfwave hits 64.2% (15m boat), VIctory-macOS 62.4% (past prison + Metal PRs)</title>
     <updated>2026-11-29T23:10:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>Two private Native Metal runtimes join via GitHub submissions: LakshanSivakumar&#x27;s Leonida Native enters at 55.5% (Issue #3, M5 Pro 48 GB, ~4 native FPS walkable prologue + 10+ min runs with Xbox/DS4/DualSense, white-world past-prison save at 5.9 FPS) and prex-xo&#x27;s BareMetal enters at 35.0% (Issue #2, M5 Pro 24 GB, 4–6 FPS world loop on Rosetta 2 + experimental pure ARM64 path, picture still black). In Fast Track, Halfwave rises to 64.2% (15 Macs including M4 Max 128 GB DualSense #21 and a 15-min crash-free boat drive at 3–4 FPS on M4 Pro #23) and VIctory-macOS rises to 62.4% (pawn shop robbery &amp; river chase past prison on M1 Max 32 GB #662, 17-min flat-swap M1 Pro 16 GB #781, plus open PRs #832–#835 targeting D3D12 directly on Metal without D3DMetal).</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-460e3ddcfe28</id>
+    <id>https://metalwatch-vi.github.io/#changelog-09a7f7e6bb9a</id>
     <title>Maré (arnaldocarpi) promoted to 55.8% Native Metal (private/self-reported), Halfwave adds SDL2 controllers, VIctory-macOS merges #723/#772</title>
     <updated>2026-11-29T09:15:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>Maré (arnaldocarpi, Issue #1) moves to 55.8% in the Native Metal Race (Private / Unlisted, Self-reported) after reporting prologue cell controls at 6.3–7.0 native FPS (MetalFX temporal, 134–160 ms, 200–240 s runs) on a 64 GB M1 Max via a Rosetta 2 host + separate GFX10-to-Metal GPU process; rendering and stability remain conservative pending logs or multi-Mac reproduction. Halfwave (63.7%) merged SDL2 Xbox/PlayStation controller support (PR #20, cfed0d1) and expanded its matrix to 14 Macs. VIctory-macOS (61.5%) merged ordered CPU title copies (#723) and aspect-ratio preservation (#772), while Ahmet-Dedeler shared D3DMetal 4.0b3 RT tier 1.1 (#765) and Wine+Rosetta TLS (-23% frame time, #764) benchmarks on M5 Max. Sanitized an upstream PC reference string for strict policy compliance.</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-d03f71a54ca3</id>
+    <id>https://metalwatch-vi.github.io/#changelog-4495e9f06c7a</id>
     <title>MacBox jumps to 40.0% on Halfwave engine, Halfwave hits 63.7% (M1 Pro 16 GB 2+ FPS), VIctory-macOS lands async compute</title>
     <updated>2026-11-29T08:05:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>MacBox (40.0%, up from 25.0%) replaced its legacy XCL backend with a pinned Halfwave Wine/D3DMetal engine and rendered the 3D prison prologue corridor on M5 Max 64 GB (35064f5; severe geometry artifacts remain, FPS unmeasured). Halfwave rises to 63.7% (94c6b0f): PR #19 enabled VICTORY_VIEW_INLINE=all by default, tripling 16 GB M1 Pro runs to 2.0–2.2 FPS (15 min) while restoring TV/phone DSP audio and deep interview-room shadows. VIctory-macOS (61.5%) merged async compute (#759), memory-pressure release (#754), default ray skip (#763), and HostCommands refactors (#766/#768), with M2 Air 16 GB reaching 1–2 FPS (#140). xcl-mac (27.0%) shipped 30 FPS intro/setup video (run15-planes), and Xenora (9.8%) passed XTRE Metal session tests (#1525).</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-f2a42a342063</id>
+    <id>https://metalwatch-vi.github.io/#changelog-b42f9d2a4104</id>
     <title>Multi-Mac Fast Track telemetry, Native-Victory 934 s world run, and MetalFX PR — scores held</title>
     <updated>2026-11-28T19:45:16Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>Verified 13-Mac Halfwave matrix (4.1 FPS M5 Pro 24 GB, 2.0 FPS 9-min boat run M4 Pro), VIctory-macOS #704/#707/#708 merges plus single-reporter Series S pawn shop progression (#662), ScarlettMac UI blending (#22), Native-Victory M4 Max 128 GB 934 s world run (#614) and MetalFX SR PR (#636), and avatarmanz 404 mirror persistence. No scores changed.</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-4e4a3ab6c5f9</id>
+    <id>https://metalwatch-vi.github.io/#changelog-9fa9d2897b3d</id>
     <title>VIa (ProjectLeonida/Mandy-MacOS) becomes first Native Metal build past 50% (54.3%, self-reported)</title>
     <updated>2026-11-28T13:55:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>Added ProjectLeonida/Mandy-MacOS (VIa) to the Native Metal Race at 54.3% (Self-reported): zero Wine, zero CrossOver, and zero D3DMetal via a direct d3d12_metal backend (~29,000 Metal shaders; FEXCore ARM64 reaches WinMain). On a single M4 Pro 24 GB (2f4d6c0), it reaches lit open world, HUD, audio, and keyboard/controller input at 1.8–3 FPS for 1–3 min using 12–13.5 GiB RAM (~6.7 GiB wired GPU). Pending independent multi-Mac verification. Upstream ProjectLeonida/mandy (3.1k★) added to radar watch.</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-377ca826c526</id>
+    <id>https://metalwatch-vi.github.io/#changelog-086488399a93</id>
     <title>Halfwave goes public at 63.0%, VIctory-macOS hits 61.5%, and Native-Victory moves dev private</title>
     <updated>2026-11-28T10:18:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>Halfwave (halfwave50/VIctory-macOS-halfwave50) is now a public GitHub repo and leads Apple Silicon at 63.0%: verified across 13 Macs (M1 Pro–M5 Pro) with saved games, free roam, water/reflections, 69/69 Metal checks, 2.0 FPS 9-min boat play and 3.1–3.4 FPS cell on M4 Pro 48 GB (6.1 FPS in draft PR #8 on M5 Pro 24 GB). VIctory-macOS climbs to 61.5% on a major main merge wave (#655, #668–#670, #675, #680; 3.4 FPS M4 Pro #131, 6 FPS M1 Max 32 GB #662). ScarlettMac rises to 56.7% with BVH + Wave64 merged (#15, #20) and #5 closed. Native-Victory-macOS holds 45.0%: draft #437 reached ~3.0 FPS clean lit world on M5 Max, while LakshanSivakumar moved active dev private (#578; public repo stays live). PS5 private PC builds reached 15 FPS boat gameplay (death4two, RTX 5090), while Metaspero joins PS5 Mac ARM64 Watch.</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-90d15284f897</id>
+    <id>https://metalwatch-vi.github.io/#changelog-f90f8ce884b1</id>
     <title>Native lit world lands on main, VIctory-macOS Wave64 merge wave, and Belobug GitHub 404</title>
     <updated>2026-11-28T00:31:33Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>No scores changed. Native-Victory-macOS merged preview graphics fixes to main (86cefd22) with Wave64 mesh v_readfirstlane (#518) and indirect draw caps (#459), reaching lit world frames across M3 Pro/M4 Max/M5 Pro/M5 Max but remaining unstable (#521, #522). VIctory-macOS merged Wave64 lighting fixes (#589, #591, #606) and D3DMetal GPU timing cuts (#646). ScarlettMac logged ~3 FPS on a 128 GB Mac (#16), isolating buffer-copy overhead over RAM paging. KytyPS5 logged unverified-host PPSA38500 setup/logo reports (#2600, #2601), and Belobug/VIctory-Belobug-AMD returned GitHub HTTP 404 (mirror live on git.gtahub.st).</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-f8450e878b72</id>
+    <id>https://metalwatch-vi.github.io/#changelog-ff20a4ab44f2</id>
     <title>Native-Victory-macOS reaches 45%: 3D world now renders a real (still dark) picture in long windowed runs (4cf84c8), texture-range dedup (#35</title>
-    <updated>2026-12-06T10:15:00Z</updated>
+    <updated>2026-12-06T22:40:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>Native-Victory-macOS reaches 45%: 3D world now renders a real (still dark) picture in long windowed runs (4cf84c8), texture-range dedup (#359) lands, and MetalFX spike (#381) opens.</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-30b811339e13</id>
+    <id>https://metalwatch-vi.github.io/#changelog-5c2210f39d7d</id>
     <title>VIctory-macOS crosses 60.1%: M1 Max 32 GB reaches playable prologue cell (#50), M5 Pro hits 431 ms/frame (~2.3 FPS, #584), and halfwave50 #5</title>
-    <updated>2026-12-06T10:15:00Z</updated>
+    <updated>2026-12-06T22:40:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>VIctory-macOS crosses 60.1%: M1 Max 32 GB reaches playable prologue cell (#50), M5 Pro hits 431 ms/frame (~2.3 FPS, #584), and halfwave50 #578 + #552 merge.</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-1075c80f74a8</id>
+    <id>https://metalwatch-vi.github.io/#changelog-e1c8d26bbffa</id>
     <title>trustno1-coder/VIctory-NVIDIA jumps to #2 overall on PortWatch at 90.0% (20 FPS avg), behind Belobug (91.3%) and ahead of CGBJ (89.6%) and N</title>
-    <updated>2026-12-06T10:15:00Z</updated>
+    <updated>2026-12-06T22:40:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>trustno1-coder/VIctory-NVIDIA jumps to #2 overall on PortWatch at 90.0% (20 FPS avg), behind Belobug (91.3%) and ahead of CGBJ (89.6%) and NotNozy (87.1%).</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-8f1c66e850fe</id>
+    <id>https://metalwatch-vi.github.io/#changelog-0e9b17ee5d3f</id>
     <title>Xenora hits 9.8%: merges scheduled multi-threaded Win32 synthetic guest fixture rendering native Metal frames (#991), VirtualQuery/VirtualPr</title>
-    <updated>2026-12-06T10:15:00Z</updated>
+    <updated>2026-12-06T22:40:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>Xenora hits 9.8%: merges scheduled multi-threaded Win32 synthetic guest fixture rendering native Metal frames (#991), VirtualQuery/VirtualProtect (#989) and CMPXCHG8B/16B (#993).</summary>
-  </entry>
-  <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-a611e42558ee</id>
-    <title>Native-Victory-macOS lands the lighting pass on main (60baf130) with integer SV_Target outputs; boot/menus confirmed fixed on M3 Max and M3 </title>
-    <updated>2026-12-06T10:15:00Z</updated>
-    <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
-    <summary>Native-Victory-macOS lands the lighting pass on main (60baf130) with integer SV_Target outputs; boot/menus confirmed fixed on M3 Max and M3 Pro 18 GB reaches prologue audio.</summary>
   </entry>
 </feed>
