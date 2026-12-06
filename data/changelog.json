@@ -1,5 +1,20 @@
 [
   {
+    "date": "6 Dec 01:55",
+    "timestamp": "2026-12-06T01:55:00Z",
+    "tag": "Native Metal",
+    "title": "BareMetalVI surges to 59.7% (10m rooftop M5 Max, 10–18 FPS M5 Pro, 25m M1 16G); VIne hits 59.1% (4.10 FPS M5 16G, #11); CNF enters PC Ceiling #1 (90.5%)",
+    "text": "6 Dec update (33 Mac projects — 25 active / 8 archived — and 76 audited M1–M6 benchmarks): (1) BareMetalVI/BareMetalVI (#1 Native Metal, ★ 117) climbs from 58.8% to 59.7% (Verified) after five independent multi-Mac reports on refreshed stable tree 36930a809 (+18–19% faster): M5 Pro 24 GB hit 10–18 FPS windowed with 0 swap (#993), M4 Pro 48 GB logged 11.4–11.9 FPS warm medians across 3/3 340 s runs (#998), M5 Max 64 GB completed a 10-min crash-free windowed run through cafe/cell/corridor/rooftop at 8.5–13 FPS (#999), M1 Max 32 GB drove 5 min on the highway at ~5.3 FPS (~1.7x speedup, #1001) with 50/50 clean headless runs (#1000), and a base 16 GB M1 ran 25 min freeze-free at ~3.3 FPS (9.4 GB wired, #1004); (2) EleshVaishnav/VIne climbs to 59.1% (Self-reported, Issue #11) on 3f07583/665f4ea after WrapTable O(log N) indexing cut host CPU prep -47.3% (103.2 -> 54.4 ms), lifting base M5 16 GB median to 4.10 native FPS (243.7 ms, 0 OOM); (3) MacBox GDK holds #1 overall at 69.4% (★ 249, 5558f45, merged #56 audio, #49 GPU gap stats, #61 FG HUD indicator; open M1 Max black-world/OOM tickets #73–#75 & sand clamp #66); (4) 3r1-MetalBridge holds 64.1% (Wave 15.1.7 8.77 FPS M1 Max short sample #48; fresh builds currently blocked by pinned upstream 451 in #51/#52); (5) PC Ceiling refreshed: newly open-sourced CNF (gamingwithhomie/larp, #1 PortWatch Lab 87.1%) takes #1 at 90.5%, Darner (85.4%) updates to its live git.gtahub.st/TrustNo1/Darner home, VIctory-xmem (86.8%) and ReVIctory (84.0%) refresh, while foxhound returned GitHub HTTP 404 (mirror live). Also launched MetalWatch-VI Porting Playbook v1.2 (/playbook/ & /playbook.md) extracting UMA-safe breakthroughs for developers and AI coding agents.",
+    "delta": "Fast Track 69.4% · Native Metal 59.7% (+0.9) · 33 projects (25 active) · 76 benchmarks",
+    "highlights": [
+      "**BareMetalVI surges to 59.7% (+0.9, #1 Native):** stable tree `36930a809` delivers **10–18 FPS** windowed on M5 Pro 24 GB (`#993`), **11.4–11.9 FPS** M4 Pro (`#998`), **10-min rooftop** M5 Max (`#999`), **~5.3 FPS** M1 Max highway (`#1001`) & **25 min freeze-free** on 16 GB M1 (`#1004`).",
+      "**VIne rises to 59.1% (Issue #11):** `WrapTable` O(log N) indexing (`665f4ea`) slashes CPU prep **-47.3%** (`103.2 -> 54.4 ms`), lifting base M5 16 GB to **4.10 native FPS** (`243.7 ms`, `0` OOM).",
+      "**MacBox GDK holds #1 at 69.4% (★ 249):** merges live audio (`#56`), GPU idle-gap logging (`#49`), and FG HUD counter (`#61`), while tracking M1 Max regressions (`#73–#75`) and sand clamp fix (`#66`).",
+      "**3r1-MetalBridge (64.1%)** logs **8.77 FPS** on M1 Max (`Wave 15.1.7`, short sample) but notes **fresh builds blocked** by pinned upstream HTTP 451 (`#51/#52`); **AnyPS5-ARM** merges 2x native `f16` on MoltenVK (`#234`, still `0` Mac `PPSA38500` boot).",
+      "**PC Ceiling & Playbook v1.2:** open-sourced **CNF (`larp`)** enters PC #1 at **90.5%** (`87.1%` Lab), **Darner** moves to live `git.gtahub.st/TrustNo1/Darner`, **foxhound** hits GitHub 404 (mirror live), and `/playbook/` + `/playbook.md` reach `v1.2`."
+    ]
+  },
+  {
     "date": "4 Dec 08:40",
     "timestamp": "2026-12-04T08:40:00Z",
     "tag": "Fast Track",

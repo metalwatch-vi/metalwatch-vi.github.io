@@ -2,8 +2,8 @@
   "schema_version": "1.0",
   "project": "MetalWatch-VI",
   "site_url": "https://metalwatch-vi.github.io/",
-  "last_updated_utc": "2026-12-04T08:40:00Z",
-  "portwatch_synced_utc": "2026-12-04T07:41:19.391Z",
+  "last_updated_utc": "2026-12-06T01:55:00Z",
+  "portwatch_synced_utc": "2026-12-06T01:27:37.242Z",
   "policy": "Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.",
   "counts": {
     "projects_total": 33,
@@ -11,15 +11,15 @@
     "projects_private": 5,
     "native_track": 16,
     "fast_track": 17,
-    "mac_tests": 69
+    "mac_tests": 76
   },
   "leaders": {
     "native": {
       "id": "baremetalvi",
       "name": "BareMetalVI",
-      "score": 58.8,
+      "score": 59.7,
       "verification": "Verified",
-      "milestone": "Playable (~10–11 FPS · ARM64 AOT + Direct Metal · Rosetta 2 removed)"
+      "milestone": "Playable (10–18 FPS M5 Pro · 11.4–11.9 M4 Pro · 10m rooftop M5 Max · Pure ARM64)"
     },
     "fast_track": {
       "id": "0xjohnny-halfwave-metal",
@@ -29,21 +29,21 @@
       "milestone": "Playable (20–30 FPS M4 Max · ~22 FPS M5 24G · 50m Retina M5 Max Verified · Hybrid Direct Metal)"
     },
     "pc_ceiling": {
-      "name": "VIctory-xmem",
-      "initials": "VX",
-      "repo": "lobomfz/VIctory-xmem",
-      "url": "https://github.com/lobomfz/VIctory-xmem",
-      "score": 86.2,
-      "milestone": "Playable · Linux AMD",
-      "gpu": "AMD RDNA 2/3/4 (Linux RADV)",
-      "fps": "18.4 FPS (4K RT) · 28–45 (1080p)",
-      "status": "GitHub Live · #1 PortWatch Lab (77.3% RT on)",
-      "summary": "Linux AMD VIctory fork mapping console memory directly via patched RADV with hardware Ray Tracing and DualSense haptics. Leads PortWatch Lab at 77.3% (75 testers, 18.4 native FPS at 1440p->4K RT on, 79% fidelity, 0.39 crashes/h, 13.4 GB VRAM) and hits 28.5–45 FPS across Ultra RT to Potato 1080p presets; scored on our shared 50%-Playable scale for Mac comparison.",
+      "name": "CNF (Larp)",
+      "initials": "CN",
+      "repo": "gamingwithhomie/larp",
+      "url": "https://github.com/gamingwithhomie/larp",
+      "score": 90.5,
+      "milestone": "Playable · Open-Source (Dec 5)",
+      "gpu": "NVIDIA / AMD (Windows)",
+      "fps": "25.5 FPS Lab · 30–50 (4K RT 5090)",
+      "status": "GitHub Live · #1 PortWatch Lab (87.1%)",
+      "summary": "Open-sourced on Dec 5 (integrated in VILauncher) and vaulted to #1 on PortWatch Lab at 87.1% (25 testers, 25.5 native FPS avg, NVIDIA & AMD, native KBM + DualSense adaptive triggers, 20.3 FPS RT on RTX 3060 12 GB, 30–50 FPS 4K RT on RTX 5090); major memory/PSO breakthroughs documented in our Apple Silicon Playbook v1.2.",
       "submetrics": {
-        "story": "65%",
-        "rendering": "79% (RT on)",
-        "perf": "25+ FPS",
-        "stability": "0.39 crashes/h"
+        "story": "70%",
+        "rendering": "90% (RT on)",
+        "perf": "25.5+ FPS",
+        "stability": "High (85%)"
       }
     }
   },
@@ -74,7 +74,7 @@
       "score": 69.4,
       "playable": true,
       "milestone": "Playable (20–30 FPS M4 Max · ~22 FPS M5 24G · 50m Retina M5 Max Verified · Hybrid Direct Metal)",
-      "reviewed_date": "2026-12-04",
+      "reviewed_date": "2026-12-06",
       "permalink": "https://metalwatch-vi.github.io/#proj-0xjohnny-halfwave-metal",
       "badge_url": "https://metalwatch-vi.github.io/badges/0xjohnny-halfwave-metal.svg"
     },
@@ -114,7 +114,7 @@
       "score": 64.1,
       "playable": true,
       "milestone": "Playable (35.9–41.3 FPS M5 Pro 64G opt-in · M6 32G 36m · M1 Max ~8 FPS)",
-      "reviewed_date": "2026-12-04",
+      "reviewed_date": "2026-12-06",
       "permalink": "https://metalwatch-vi.github.io/#proj-3r1-graphics-macos",
       "badge_url": "https://metalwatch-vi.github.io/badges/3r1-graphics-macos.svg"
     },
@@ -219,26 +219,6 @@
       "badge_url": "https://metalwatch-vi.github.io/badges/forjavi.svg"
     },
     {
-      "id": "vine-macos",
-      "name": "VIne (EleshVaishnav)",
-      "repo": "EleshVaishnav/VIne",
-      "url": "https://github.com/EleshVaishnav/VIne",
-      "mirror_url": "",
-      "track": "hybrid",
-      "arch_pill": "pill_hybrid",
-      "archived": false,
-      "dump": "Xbox Series",
-      "upstream": "Clean-room GPL-3.0 continuation of VIctory-macOS VICTORY_HOST=metal route (CrossOver Wine + Rosetta 2 + victory-d3d12/winemetal, No D3DMetal by default)",
-      "is_private": false,
-      "verification": "Self-reported",
-      "score": 59.0,
-      "playable": true,
-      "milestone": "Playable (3.5–3.9 FPS on base M5 16 GB · -974 MB VRAM vs D3DMetal · Hybrid Direct Metal)",
-      "reviewed_date": "2026-12-04",
-      "permalink": "https://metalwatch-vi.github.io/#proj-vine-macos",
-      "badge_url": "https://metalwatch-vi.github.io/badges/vine-macos.svg"
-    },
-    {
       "id": "baremetalvi",
       "name": "BareMetalVI",
       "repo": "BareMetalVI/BareMetalVI",
@@ -251,12 +231,32 @@
       "upstream": "Public successor to LakshanSivakumar/Native-Victory-macOS (consolidating froziiik, bulbulogludemir, and AnastasisKon ports); Zero Wine / Direct Metal",
       "is_private": false,
       "verification": "Verified",
-      "score": 58.8,
+      "score": 59.7,
       "playable": true,
-      "milestone": "Playable (~10–11 FPS · ARM64 AOT + Direct Metal · Rosetta 2 removed)",
-      "reviewed_date": "2026-12-04",
+      "milestone": "Playable (10–18 FPS M5 Pro · 11.4–11.9 M4 Pro · 10m rooftop M5 Max · Pure ARM64)",
+      "reviewed_date": "2026-12-06",
       "permalink": "https://metalwatch-vi.github.io/#proj-baremetalvi",
       "badge_url": "https://metalwatch-vi.github.io/badges/baremetalvi.svg"
+    },
+    {
+      "id": "vine-macos",
+      "name": "VIne (EleshVaishnav)",
+      "repo": "EleshVaishnav/VIne",
+      "url": "https://github.com/EleshVaishnav/VIne",
+      "mirror_url": "",
+      "track": "hybrid",
+      "arch_pill": "pill_hybrid",
+      "archived": false,
+      "dump": "Xbox Series",
+      "upstream": "Clean-room GPL-3.0 continuation of VIctory-macOS VICTORY_HOST=metal route (CrossOver Wine + Rosetta 2 + victory-d3d12/winemetal, No D3DMetal by default)",
+      "is_private": false,
+      "verification": "Self-reported",
+      "score": 59.1,
+      "playable": true,
+      "milestone": "Playable (4.10 FPS median on base M5 16 GB · -47% host CPU prep · Hybrid Direct Metal)",
+      "reviewed_date": "2026-12-06",
+      "permalink": "https://metalwatch-vi.github.io/#proj-vine-macos",
+      "badge_url": "https://metalwatch-vi.github.io/badges/vine-macos.svg"
     },
     {
       "id": "shitisix-native-victory",
@@ -374,7 +374,7 @@
       "score": 54.3,
       "playable": true,
       "milestone": "Playable (~2 FPS · 1 Mac self-reported · Native Metal)",
-      "reviewed_date": "2026-12-04",
+      "reviewed_date": "2026-12-06",
       "permalink": "https://metalwatch-vi.github.io/#proj-via-mandy-macos",
       "badge_url": "https://metalwatch-vi.github.io/badges/via-mandy-macos.svg"
     },
@@ -594,7 +594,7 @@
       "score": 30.0,
       "playable": false,
       "milestone": "Menus / Gameplay Intro UI (#812/#821 compute merged · M5 16 GB)",
-      "reviewed_date": "2026-12-04",
+      "reviewed_date": "2026-12-06",
       "permalink": "https://metalwatch-vi.github.io/#proj-betterxen",
       "badge_url": "https://metalwatch-vi.github.io/badges/betterxen.svg"
     },
@@ -654,7 +654,7 @@
       "score": 20.0,
       "playable": false,
       "milestone": "First frame (loading art & logo · Base M5 24 GB · Native ARM64 + Metal)",
-      "reviewed_date": "2026-12-03",
+      "reviewed_date": "2026-12-06",
       "permalink": "https://metalwatch-vi.github.io/#proj-florida-boot",
       "badge_url": "https://metalwatch-vi.github.io/badges/florida-boot.svg"
     },
@@ -714,7 +714,7 @@
       "score": 9.8,
       "playable": false,
       "milestone": "Groundwork (threaded Metal fixture)",
-      "reviewed_date": "2026-12-04",
+      "reviewed_date": "2026-12-06",
       "permalink": "https://metalwatch-vi.github.io/#proj-xenora",
       "badge_url": "https://metalwatch-vi.github.io/badges/xenora.svg"
     }
@@ -1754,24 +1754,147 @@
       "source_label": "#996",
       "source_url": "https://github.com/BareMetalVI/BareMetalVI/issues/996",
       "date": "2026-12-03"
+    },
+    {
+      "family": "m5",
+      "mac": "M5",
+      "ram_gb": 16,
+      "project": "VIne (EleshVaishnav)",
+      "track": "hybrid",
+      "profile": "Series S",
+      "fps_sort": 4.1,
+      "fps_label": "4.10 FPS median (244 ms)",
+      "status": "Self-reported",
+      "notes": "Mac17,3 (8c GPU, macOS 26.4, 3f07583 / 665f4ea, VICTORY_HOST=metal + WrapTable O(log N), 1280x720 stand-still.json, no FG): 243.72 ms median (4.10 FPS) & 266.05 ms avg (3.76 FPS); host prep cut -47.3% (103.2 -> 54.4 ms), 6,606 MB peak VRAM vs 7,045 MB D3DMetal, 0 black frames / 0 OOM (Issue #11)",
+      "source_label": "Issue #11 / 3f07583",
+      "source_url": "https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/11",
+      "date": "2026-12-06"
+    },
+    {
+      "family": "m4",
+      "mac": "M4 Pro",
+      "ram_gb": 48,
+      "project": "BareMetalVI",
+      "track": "native",
+      "profile": "Series X",
+      "fps_sort": 11.7,
+      "fps_label": "11.4–11.9 FPS (headless)",
+      "status": "Verified",
+      "notes": "Mac mini 12c CPU / 16c GPU, macOS 27.0, stable main 36930a809 (ARM64 lift, 720p UPSCALER=6, warm cache, headless past-intro save): 3/3 clean 340 s runs at 11.9 / 11.8 / 11.4 FPS median (+18% vs c040a32f9 9.6–10.2 FPS), 20.6–23.1 GB peak, 0 GPU errors (Tarraga)",
+      "source_label": "#998",
+      "source_url": "https://github.com/BareMetalVI/BareMetalVI/issues/998",
+      "date": "2026-12-04"
+    },
+    {
+      "family": "m5",
+      "mac": "M5 Max",
+      "ram_gb": 64,
+      "project": "BareMetalVI",
+      "track": "native",
+      "profile": "Series X",
+      "fps_sort": 10.64,
+      "fps_label": "8.5–13 FPS (10m rooftop)",
+      "status": "Verified",
+      "notes": "Mac17,7, macOS 27.2.1, stable main 36930a809 (1080p@0.6667 UPSCALER=6): 600 s crash-free windowed run through bright cafe cutscene, cell, corridor & rooftop escape (9–13 FPS indoors / 8.5 FPS ev window, 4–5 outside); headless cell 10.64 FPS mean (+19% vs old main; 85 ms CPU vs 42 ms GPU; teamusec-krause)",
+      "source_label": "#999",
+      "source_url": "https://github.com/BareMetalVI/BareMetalVI/issues/999",
+      "date": "2026-12-05"
+    },
+    {
+      "family": "m1",
+      "mac": "M1 Max",
+      "ram_gb": 32,
+      "project": "BareMetalVI",
+      "track": "native",
+      "profile": "Series S",
+      "fps_sort": 5.3,
+      "fps_label": "~5.3 FPS (5m highway)",
+      "status": "Verified",
+      "notes": "MacBookPro18,2 32c GPU, macOS 27.3, stable main 36930a80 (1080p@0.6667, DROP_TOP_MIP=1): ~5 min windowed free-play highway driving in heavy traffic at ~190 ms (~5.3 FPS, ~97 ms GPU, 17.0 GB peak, 0 GPU errors, ~1.7x faster than f45c006); submit thread 156 ms/frame (Animacustoms)",
+      "source_label": "#1001",
+      "source_url": "https://github.com/BareMetalVI/BareMetalVI/issues/1001",
+      "date": "2026-12-05"
+    },
+    {
+      "family": "m5",
+      "mac": "M5 Pro",
+      "ram_gb": 24,
+      "project": "BareMetalVI",
+      "track": "native",
+      "profile": "Series S",
+      "fps_sort": 14.0,
+      "fps_label": "10–18 FPS (windowed)",
+      "status": "Verified",
+      "notes": "macOS 27.2.1, stable main 36930a809 (native ARM64, 1280x720 scale 1.0, FRAME_OVERLAP=1): 30 FPS menus, 10.1–17.2 FPS in-world (13.36 GB app / 11.80 GB Metal, 0 swap); confirmed 4096 MB texture cap thrashes (11.1 -> 16.7 FPS when unset; scrieve)",
+      "source_label": "#993",
+      "source_url": "https://github.com/BareMetalVI/BareMetalVI/issues/993",
+      "date": "2026-12-04"
+    },
+    {
+      "family": "m1",
+      "mac": "M1",
+      "ram_gb": 16,
+      "project": "BareMetalVI",
+      "track": "native",
+      "profile": "Series S",
+      "fps_sort": 3.3,
+      "fps_label": "~3.3 FPS (25m, 9.4G wired)",
+      "status": "Verified",
+      "notes": "Native ARM64 on base 16 GB M1 (36930a809, render scale 0.4, METAL_RESIDENCY_SETS=1): 300 ms/frame (~3.3 FPS, 266 ms CPU / 239 ms GPU), 9.4 GB wired with zero stalls or freezes over 25 min vs 382 ms on =heap (daidalos4)",
+      "source_label": "#1004",
+      "source_url": "https://github.com/BareMetalVI/BareMetalVI/issues/1004",
+      "date": "2026-12-05"
+    },
+    {
+      "family": "m1",
+      "mac": "M1 Max",
+      "ram_gb": 32,
+      "project": "3r1 MetalBridge",
+      "track": "fast_track",
+      "profile": "Series S",
+      "fps_sort": 8.77,
+      "fps_label": "8.77 FPS (Wave 15.1.7)",
+      "status": "Self-reported",
+      "notes": "CrossOver 26.3 + D3DMetal 4.0b3 (PR #48 Wave 15.1.7, 1920x1080 @ 67% scale, TAA2U + RCAS 0.20, ~31 s warmed windows): 8.77 visible FPS vs 7.51 on Wave 14.1 (short local sample; fresh builds currently blocked by #51)",
+      "source_label": "PR #48",
+      "source_url": "https://github.com/fabriziodee/3r1-MetalBridge/pull/48",
+      "date": "2026-12-05"
     }
   ],
   "pc_refs": [
+    {
+      "name": "CNF (Larp)",
+      "initials": "CN",
+      "repo": "gamingwithhomie/larp",
+      "url": "https://github.com/gamingwithhomie/larp",
+      "score": 90.5,
+      "milestone": "Playable · Open-Source (Dec 5)",
+      "gpu": "NVIDIA / AMD (Windows)",
+      "fps": "25.5 FPS Lab · 30–50 (4K RT 5090)",
+      "status": "GitHub Live · #1 PortWatch Lab (87.1%)",
+      "summary": "Open-sourced on Dec 5 (integrated in VILauncher) and vaulted to #1 on PortWatch Lab at 87.1% (25 testers, 25.5 native FPS avg, NVIDIA & AMD, native KBM + DualSense adaptive triggers, 20.3 FPS RT on RTX 3060 12 GB, 30–50 FPS 4K RT on RTX 5090); major memory/PSO breakthroughs documented in our Apple Silicon Playbook v1.2.",
+      "submetrics": {
+        "story": "70%",
+        "rendering": "90% (RT on)",
+        "perf": "25.5+ FPS",
+        "stability": "High (85%)"
+      }
+    },
     {
       "name": "VIctory-xmem",
       "initials": "VX",
       "repo": "lobomfz/VIctory-xmem",
       "url": "https://github.com/lobomfz/VIctory-xmem",
-      "score": 86.2,
+      "score": 86.8,
       "milestone": "Playable · Linux AMD",
       "gpu": "AMD RDNA 2/3/4 (Linux RADV)",
-      "fps": "18.4 FPS (4K RT) · 28–45 (1080p)",
-      "status": "GitHub Live · #1 PortWatch Lab (77.3% RT on)",
-      "summary": "Linux AMD VIctory fork mapping console memory directly via patched RADV with hardware Ray Tracing and DualSense haptics. Leads PortWatch Lab at 77.3% (75 testers, 18.4 native FPS at 1440p->4K RT on, 79% fidelity, 0.39 crashes/h, 13.4 GB VRAM) and hits 28.5–45 FPS across Ultra RT to Potato 1080p presets; scored on our shared 50%-Playable scale for Mac comparison.",
+      "fps": "18.4+ FPS (4K RT) · 28–45 (1080p)",
+      "status": "GitHub Live (★ 2.2k) · PortWatch Lab 78.4%",
+      "summary": "Linux AMD VIctory fork mapping console memory directly via patched RADV with hardware Ray Tracing, DualSense speaker support (#589), AVX2 BCPack (#363), and active DXR ray-query work (#468). Scores 78.4% on PortWatch Lab alongside AMD fork ReVictory-RDNA3 (80.7% Lab).",
       "submetrics": {
         "story": "65%",
-        "rendering": "79% (RT on)",
-        "perf": "25+ FPS",
+        "rendering": "80% (RT on)",
+        "perf": "26+ FPS",
         "stability": "0.39 crashes/h"
       }
     },
@@ -1779,18 +1902,18 @@
       "name": "Darner",
       "initials": "DN",
       "repo": "TrustNo1/Darner (ex VIctory-NVIDIA)",
-      "url": "https://git.gtahub.st/github/codefloe.com--TrustNo1--Darner",
-      "mirror_url": "https://git.gtahub.st/github/codefloe.com--TrustNo1--Darner",
+      "url": "https://git.gtahub.st/TrustNo1/Darner",
+      "mirror_url": "https://git.gtahub.st/TrustNo1/Darner",
       "score": 85.4,
-      "milestone": "Playable · Mirror Live",
-      "gpu": "NVIDIA / AMD (Windows)",
-      "fps": "19.2 FPS (4K) · 20–30+ (1080p)",
-      "status": "GitHub 451 / CodeFloe down · Mirror live · #2 PortWatch Lab (76.1%)",
-      "summary": "Active successor to VIctory-NVIDIA (taken down from GitHub via HTTP 451 and CodeFloe on 3 Dec; read-only mirrors live on git.gtahub.st). Ranks #2 in PortWatch Lab at 76.1% (158 testers, 19.2 native FPS at 1440p->4K RT off, 74% fidelity, 0.37 crashes/h, 13 GB VRAM) with HDR10, DLSS, and rapid shader/VRAM patches.",
+      "milestone": "Playable · Live on git.gtahub.st",
+      "gpu": "NVIDIA / AMD / Intel (Windows)",
+      "fps": "19.2–38.3 FPS (1440p/4K)",
+      "status": "Live on git.gtahub.st · PortWatch Lab 75.5%",
+      "summary": "Active successor to VIctory-NVIDIA now hosted live at git.gtahub.st/TrustNo1/Darner (v2026.12.04.01, 300k+ downloads, DualSense adaptive triggers, ultrawide, RX 7900 XTX & Arc A770 fixes) and announced a combined Merge development branch with CNF.",
       "submetrics": {
         "story": "65%",
-        "rendering": "74% + HDR10",
-        "perf": "24+ FPS",
+        "rendering": "75% + HDR10",
+        "perf": "25+ FPS",
         "stability": "0.37 crashes/h"
       }
     },
@@ -1799,37 +1922,18 @@
       "initials": "RV",
       "repo": "ReTerryDavis/ReVIctory",
       "url": "https://github.com/ReTerryDavis/ReVIctory",
-      "score": 82.8,
-      "milestone": "Playable · Public",
+      "score": 84.0,
+      "milestone": "Playable · Public (v0.6.0)",
       "gpu": "AMD / NVIDIA (Windows)",
-      "fps": "16.0 FPS (4K) · ~25 avg",
-      "status": "GitHub Live · #3 PortWatch Lab (70.3%)",
-      "summary": "Fast Windows AMD/NVIDIA VIctory fork ranking #3 in PortWatch Lab at 70.3% (155 testers, 16.0 native FPS at 1440p->4K RT off, 74% fidelity, 0.33 crashes/h, 12 GB VRAM / 25 GB RAM) with clean visuals and strong stability.",
+      "fps": "16–47 FPS (RX 9070 XT 4K)",
+      "status": "GitHub Live (★ 1.1k) · PortWatch Lab 74.9%",
+      "summary": "Fast Windows AMD/NVIDIA VIctory fork (★ 1,087, v0.6.0) merging killflash v3 (#178), in-place copy fix (#128), Wave32 relax guard (#95), and open DXR 1.1 HWRT PR (#80); ranks 74.9% on PortWatch Lab alongside AMD sibling ReVictory-RDNA3 (80.7% Lab).",
       "submetrics": {
-        "story": "60%",
-        "rendering": "74%",
-        "perf": "22+ FPS",
+        "story": "62%",
+        "rendering": "76%",
+        "perf": "25+ FPS",
         "stability": "0.33 crashes/h"
       }
-    },
-    {
-      "name": "mandy",
-      "initials": "MN",
-      "repo": "ProjectLeonida/mandy",
-      "url": "https://git.gtahub.st/github/ProjectLeonida--mandy",
-      "score": 80.5,
-      "milestone": "Playable · Mirror Live (VIa upstream)",
-      "gpu": "NVIDIA / AMD (Windows)",
-      "fps": "16.4 FPS (4K) · 18+ avg",
-      "status": "GitHub 451 · Mirror live · #4 PortWatch Lab (69.9%)",
-      "summary": "Custom Direct3D 12 runtime grown from VIctory (5.2k+ stars prior to Dec 3 GitHub HTTP 451 DMCA takedown; read-only mirror live on git.gtahub.st and self-hosted Leonida Git active after lead fowntain stepped back; direct PC upstream of Mac Native Metal port VIa / Mandy-MacOS). Ranks #4 in PortWatch Lab at 69.9% (224 testers, 16.4 native FPS at 1440p->4K RT off, 69% fidelity, 1.58 crashes/h), alongside foxhound (558 testers).",
-      "submetrics": {
-        "story": "60%",
-        "rendering": "69%",
-        "perf": "20+ FPS",
-        "stability": "1.58 crashes/h"
-      },
-      "mirror_url": "https://git.gtahub.st/github/ProjectLeonida--mandy"
     }
   ],
   "ps5_tools": [
@@ -1867,7 +1971,7 @@
       "score": 10.0,
       "milestone": "M4 Pro PPSA38500 relinker dry-run (#27523) · M3 Pro PS5 titles",
       "stack": "C++ · ELF-to-Mach-O Relinker + Rosetta 2 / exp. native-arm64 + MoltenVK",
-      "summary": "Apple Silicon macOS fork of boykopovar/AnyPS5 (v0.2.42; merged 1,406 + 71 upstream commits in #202/#209 and indirect mesh-draw emulation in #204/#205) that relinks PS5 ELFs into native Mach-O .app bundles with compute-emulated mesh shaders on MoltenVK and develops a Rosetta-free native-arm64 AOT branch. On upstream Discussion #27523 (29 Nov), tester zachshallbetter completed the first PPSA38500 executable and bundled-module relinker dry-run on an M4 Pro (macOS 27.2.1, MoltenVK 1.4.2) after patching a 256-bit Rosetta store. No macOS PPSA38500 boot verified yet. Active macOS/MoltenVK progress continues on other titles (Marvel's Wolverine PPSA03671 reached opening cinematic up to 53m on M4 Max 36 GB, nightly 20261201.1, PR #223 call-table fix); still no PPSA38500 macOS boot. Merged macOS Mach direct-memory backing (#212), write-watch guard (#213), shared acosf (#215), and wave-ballot/latency fixes (#219/#225); still no PPSA38500 Mac boot."
+      "summary": "Apple Silicon macOS fork of boykopovar/AnyPS5 (v0.2.42; merged 1,406 + 71 upstream commits in #202/#209 and indirect mesh-draw emulation in #204/#205) that relinks PS5 ELFs into native Mach-O .app bundles with compute-emulated mesh shaders on MoltenVK and develops a Rosetta-free native-arm64 AOT branch. On upstream Discussion #27523 (29 Nov), tester zachshallbetter completed the first PPSA38500 executable and bundled-module relinker dry-run on an M4 Pro (macOS 27.2.1, MoltenVK 1.4.2) after patching a 256-bit Rosetta store. No macOS PPSA38500 boot verified yet. Active macOS/MoltenVK progress continues on other titles (Marvel's Wolverine PPSA03671 reached opening cinematic up to 53m on M4 Max 36 GB, nightly 20261201.1, PR #223 call-table fix); still no PPSA38500 macOS boot. Merged macOS Mach direct-memory backing (#212), write-watch guard (#213), shared acosf (#215), and wave-ballot/latency fixes (#219/#225); still no PPSA38500 Mac boot. Merged native f16 on MoltenVK Apple GPUs (#234: 173 -> 87 ms median frame on M5 Pro in non-VI title) and fixed-table finisher (#235); still zero macOS PPSA38500 boot (#229 is Windows-only)."
     },
     {
       "name": "Metaspero",
@@ -1895,6 +1999,21 @@
     }
   ],
   "recent_changelog": [
+    {
+      "date": "6 Dec 01:55",
+      "timestamp": "2026-12-06T01:55:00Z",
+      "tag": "Native Metal",
+      "title": "BareMetalVI surges to 59.7% (10m rooftop M5 Max, 10–18 FPS M5 Pro, 25m M1 16G); VIne hits 59.1% (4.10 FPS M5 16G, #11); CNF enters PC Ceiling #1 (90.5%)",
+      "text": "6 Dec update (33 Mac projects — 25 active / 8 archived — and 76 audited M1–M6 benchmarks): (1) BareMetalVI/BareMetalVI (#1 Native Metal, ★ 117) climbs from 58.8% to 59.7% (Verified) after five independent multi-Mac reports on refreshed stable tree 36930a809 (+18–19% faster): M5 Pro 24 GB hit 10–18 FPS windowed with 0 swap (#993), M4 Pro 48 GB logged 11.4–11.9 FPS warm medians across 3/3 340 s runs (#998), M5 Max 64 GB completed a 10-min crash-free windowed run through cafe/cell/corridor/rooftop at 8.5–13 FPS (#999), M1 Max 32 GB drove 5 min on the highway at ~5.3 FPS (~1.7x speedup, #1001) with 50/50 clean headless runs (#1000), and a base 16 GB M1 ran 25 min freeze-free at ~3.3 FPS (9.4 GB wired, #1004); (2) EleshVaishnav/VIne climbs to 59.1% (Self-reported, Issue #11) on 3f07583/665f4ea after WrapTable O(log N) indexing cut host CPU prep -47.3% (103.2 -> 54.4 ms), lifting base M5 16 GB median to 4.10 native FPS (243.7 ms, 0 OOM); (3) MacBox GDK holds #1 overall at 69.4% (★ 249, 5558f45, merged #56 audio, #49 GPU gap stats, #61 FG HUD indicator; open M1 Max black-world/OOM tickets #73–#75 & sand clamp #66); (4) 3r1-MetalBridge holds 64.1% (Wave 15.1.7 8.77 FPS M1 Max short sample #48; fresh builds currently blocked by pinned upstream 451 in #51/#52); (5) PC Ceiling refreshed: newly open-sourced CNF (gamingwithhomie/larp, #1 PortWatch Lab 87.1%) takes #1 at 90.5%, Darner (85.4%) updates to its live git.gtahub.st/TrustNo1/Darner home, VIctory-xmem (86.8%) and ReVIctory (84.0%) refresh, while foxhound returned GitHub HTTP 404 (mirror live). Also launched MetalWatch-VI Porting Playbook v1.2 (/playbook/ & /playbook.md) extracting UMA-safe breakthroughs for developers and AI coding agents.",
+      "delta": "Fast Track 69.4% · Native Metal 59.7% (+0.9) · 33 projects (25 active) · 76 benchmarks",
+      "highlights": [
+        "**BareMetalVI surges to 59.7% (+0.9, #1 Native):** stable tree `36930a809` delivers **10–18 FPS** windowed on M5 Pro 24 GB (`#993`), **11.4–11.9 FPS** M4 Pro (`#998`), **10-min rooftop** M5 Max (`#999`), **~5.3 FPS** M1 Max highway (`#1001`) & **25 min freeze-free** on 16 GB M1 (`#1004`).",
+        "**VIne rises to 59.1% (Issue #11):** `WrapTable` O(log N) indexing (`665f4ea`) slashes CPU prep **-47.3%** (`103.2 -> 54.4 ms`), lifting base M5 16 GB to **4.10 native FPS** (`243.7 ms`, `0` OOM).",
+        "**MacBox GDK holds #1 at 69.4% (★ 249):** merges live audio (`#56`), GPU idle-gap logging (`#49`), and FG HUD counter (`#61`), while tracking M1 Max regressions (`#73–#75`) and sand clamp fix (`#66`).",
+        "**3r1-MetalBridge (64.1%)** logs **8.77 FPS** on M1 Max (`Wave 15.1.7`, short sample) but notes **fresh builds blocked** by pinned upstream HTTP 451 (`#51/#52`); **AnyPS5-ARM** merges 2x native `f16` on MoltenVK (`#234`, still `0` Mac `PPSA38500` boot).",
+        "**PC Ceiling & Playbook v1.2:** open-sourced **CNF (`larp`)** enters PC #1 at **90.5%** (`87.1%` Lab), **Darner** moves to live `git.gtahub.st/TrustNo1/Darner`, **foxhound** hits GitHub 404 (mirror live), and `/playbook/` + `/playbook.md` reach `v1.2`."
+      ]
+    },
     {
       "date": "4 Dec 08:40",
       "timestamp": "2026-12-04T08:40:00Z",
@@ -1966,13 +2085,6 @@
       "tag": "Native Metal",
       "title": "BareMetalVI leads Native Metal at 56.9% (ARM64 parity); Native-Victory 404 (mirror live); Halfwave M5 Pro 5.1-5.4 FPS (#4) & M5 16G 3.4 FPS",
       "text": "BareMetalVI/BareMetalVI takes the Verified #1 spot in the Native Metal Race at 56.9% (~4.3 FPS across 240 s M5 Pro 48 GB runs, 99% shaders translated, save-load fixed; weights recalibrated from initial 57.4% to story 0.05 and rendering 0.25 for cross-track consistency) and reported ARM64 recompilation reaching parity with Rosetta (#464) alongside zero-copy texture PR #521. LakshanSivakumar/Native-Victory-macOS now returns GitHub HTTP 404 (cause unknown, 0 DMCA notices; read-only mirror live on git.gtahub.st). In Fast Track, Halfwave (64.2%) added a verified M5 Pro 24 GB Series X benchmark via Issue #4 (5.1-5.4 native FPS, 185-198 ms on 80b586d1 vs 191-195 ms on main-mac a8aecd4b, 7 crash-free runs; contributor fork ottco-dev/ApplePickerVI noted while canonical card name awaits upstream confirmation on #5), VIctory-macOS (62.4%) hit 3.4 FPS (295 ms) on a 16 GB M5 MacBook Air (#904) and merged HostExecution (#866), ScarlettMac Native merged #76 (6 compute shaders), BetterXen merged #749, and Xenora installed a hosted textured Metal renderer (49e3e5f)."
-    },
-    {
-      "date": "30 Nov 09:10",
-      "timestamp": "2026-11-30T09:10:00Z",
-      "tag": "Native Metal",
-      "title": "Rustory VI (35.0% Native) & PigBun Victory (40.0% Hybrid) promoted; MetalVI Verified (2 Macs), BetterXen 25.0%",
-      "text": "Promoted two new Apple Silicon runtimes: starsix55/rustory-vi enters Native Metal at 35.0% (Self-reported: zero-Wine Rust + Metal runtime reporting 20–30 FPS menus and prologue scene load with incomplete 3D world, a735066) and PigBun-AI/PigBun-Victory-Macos enters Fast Track with the Hybrid · Wine + Direct Metal (No D3DMetal) badge at 40.0% (Self-reported: foundation release drawing prologue room/doorway frames with HUD, 87918ec). Aoody743/MetalVI (45.0%) is upgraded to Verified (2 Macs) after an independent M1 Max 32 GB confirmation reached the 3D prologue before ~25.5 GB wired OOM (#23), while all 25,758/25,758 corpus shaders now translate and l3-native Wine-free work is underway. MacosPorters/betterxen rises to 25.0% after advancing from Boot to Picture (#723/#724) and merging gfx10-translate (1,535/4,331 target shaders). Added 4 hardware reports to #mac-tests (including VIctory-macOS #829 11–12 FPS M4 Max 128 GB Series S and Ahmet vs main M1 Max 32 GB A/B #771), while VIctory-macOS #221/#835 custom D3D12-on-Metal reached world load on M5 Pro (headless), shitisix measured a 283 ms (~3.5 FPS) ARM64 AOT Series X frame budget, and dazacode/vilauncher shipped v2.0."
     }
   ]
 }

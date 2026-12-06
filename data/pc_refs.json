@@ -1,19 +1,37 @@
 [
   {
+    "name": "CNF (Larp)",
+    "initials": "CN",
+    "repo": "gamingwithhomie/larp",
+    "url": "https://github.com/gamingwithhomie/larp",
+    "score": 90.5,
+    "milestone": "Playable · Open-Source (Dec 5)",
+    "gpu": "NVIDIA / AMD (Windows)",
+    "fps": "25.5 FPS Lab · 30–50 (4K RT 5090)",
+    "status": "GitHub Live · #1 PortWatch Lab (87.1%)",
+    "summary": "Open-sourced on Dec 5 (integrated in VILauncher) and vaulted to #1 on PortWatch Lab at 87.1% (25 testers, 25.5 native FPS avg, NVIDIA & AMD, native KBM + DualSense adaptive triggers, 20.3 FPS RT on RTX 3060 12 GB, 30–50 FPS 4K RT on RTX 5090); major memory/PSO breakthroughs documented in our Apple Silicon Playbook v1.2.",
+    "submetrics": {
+      "story": "70%",
+      "rendering": "90% (RT on)",
+      "perf": "25.5+ FPS",
+      "stability": "High (85%)"
+    }
+  },
+  {
     "name": "VIctory-xmem",
     "initials": "VX",
     "repo": "lobomfz/VIctory-xmem",
     "url": "https://github.com/lobomfz/VIctory-xmem",
-    "score": 86.2,
+    "score": 86.8,
     "milestone": "Playable · Linux AMD",
     "gpu": "AMD RDNA 2/3/4 (Linux RADV)",
-    "fps": "18.4 FPS (4K RT) · 28–45 (1080p)",
-    "status": "GitHub Live · #1 PortWatch Lab (77.3% RT on)",
-    "summary": "Linux AMD VIctory fork mapping console memory directly via patched RADV with hardware Ray Tracing and DualSense haptics. Leads PortWatch Lab at 77.3% (75 testers, 18.4 native FPS at 1440p->4K RT on, 79% fidelity, 0.39 crashes/h, 13.4 GB VRAM) and hits 28.5–45 FPS across Ultra RT to Potato 1080p presets; scored on our shared 50%-Playable scale for Mac comparison.",
+    "fps": "18.4+ FPS (4K RT) · 28–45 (1080p)",
+    "status": "GitHub Live (★ 2.2k) · PortWatch Lab 78.4%",
+    "summary": "Linux AMD VIctory fork mapping console memory directly via patched RADV with hardware Ray Tracing, DualSense speaker support (#589), AVX2 BCPack (#363), and active DXR ray-query work (#468). Scores 78.4% on PortWatch Lab alongside AMD fork ReVictory-RDNA3 (80.7% Lab).",
     "submetrics": {
       "story": "65%",
-      "rendering": "79% (RT on)",
-      "perf": "25+ FPS",
+      "rendering": "80% (RT on)",
+      "perf": "26+ FPS",
       "stability": "0.39 crashes/h"
     }
   },
@@ -21,18 +39,18 @@
     "name": "Darner",
     "initials": "DN",
     "repo": "TrustNo1/Darner (ex VIctory-NVIDIA)",
-    "url": "https://git.gtahub.st/github/codefloe.com--TrustNo1--Darner",
-    "mirror_url": "https://git.gtahub.st/github/codefloe.com--TrustNo1--Darner",
+    "url": "https://git.gtahub.st/TrustNo1/Darner",
+    "mirror_url": "https://git.gtahub.st/TrustNo1/Darner",
     "score": 85.4,
-    "milestone": "Playable · Mirror Live",
-    "gpu": "NVIDIA / AMD (Windows)",
-    "fps": "19.2 FPS (4K) · 20–30+ (1080p)",
-    "status": "GitHub 451 / CodeFloe down · Mirror live · #2 PortWatch Lab (76.1%)",
-    "summary": "Active successor to VIctory-NVIDIA (taken down from GitHub via HTTP 451 and CodeFloe on 3 Dec; read-only mirrors live on git.gtahub.st). Ranks #2 in PortWatch Lab at 76.1% (158 testers, 19.2 native FPS at 1440p->4K RT off, 74% fidelity, 0.37 crashes/h, 13 GB VRAM) with HDR10, DLSS, and rapid shader/VRAM patches.",
+    "milestone": "Playable · Live on git.gtahub.st",
+    "gpu": "NVIDIA / AMD / Intel (Windows)",
+    "fps": "19.2–38.3 FPS (1440p/4K)",
+    "status": "Live on git.gtahub.st · PortWatch Lab 75.5%",
+    "summary": "Active successor to VIctory-NVIDIA now hosted live at git.gtahub.st/TrustNo1/Darner (v2026.12.04.01, 300k+ downloads, DualSense adaptive triggers, ultrawide, RX 7900 XTX & Arc A770 fixes) and announced a combined Merge development branch with CNF.",
     "submetrics": {
       "story": "65%",
-      "rendering": "74% + HDR10",
-      "perf": "24+ FPS",
+      "rendering": "75% + HDR10",
+      "perf": "25+ FPS",
       "stability": "0.37 crashes/h"
     }
   },
@@ -41,36 +59,17 @@
     "initials": "RV",
     "repo": "ReTerryDavis/ReVIctory",
     "url": "https://github.com/ReTerryDavis/ReVIctory",
-    "score": 82.8,
-    "milestone": "Playable · Public",
+    "score": 84.0,
+    "milestone": "Playable · Public (v0.6.0)",
     "gpu": "AMD / NVIDIA (Windows)",
-    "fps": "16.0 FPS (4K) · ~25 avg",
-    "status": "GitHub Live · #3 PortWatch Lab (70.3%)",
-    "summary": "Fast Windows AMD/NVIDIA VIctory fork ranking #3 in PortWatch Lab at 70.3% (155 testers, 16.0 native FPS at 1440p->4K RT off, 74% fidelity, 0.33 crashes/h, 12 GB VRAM / 25 GB RAM) with clean visuals and strong stability.",
+    "fps": "16–47 FPS (RX 9070 XT 4K)",
+    "status": "GitHub Live (★ 1.1k) · PortWatch Lab 74.9%",
+    "summary": "Fast Windows AMD/NVIDIA VIctory fork (★ 1,087, v0.6.0) merging killflash v3 (#178), in-place copy fix (#128), Wave32 relax guard (#95), and open DXR 1.1 HWRT PR (#80); ranks 74.9% on PortWatch Lab alongside AMD sibling ReVictory-RDNA3 (80.7% Lab).",
     "submetrics": {
-      "story": "60%",
-      "rendering": "74%",
-      "perf": "22+ FPS",
+      "story": "62%",
+      "rendering": "76%",
+      "perf": "25+ FPS",
       "stability": "0.33 crashes/h"
     }
-  },
-  {
-    "name": "mandy",
-    "initials": "MN",
-    "repo": "ProjectLeonida/mandy",
-    "url": "https://git.gtahub.st/github/ProjectLeonida--mandy",
-    "score": 80.5,
-    "milestone": "Playable · Mirror Live (VIa upstream)",
-    "gpu": "NVIDIA / AMD (Windows)",
-    "fps": "16.4 FPS (4K) · 18+ avg",
-    "status": "GitHub 451 · Mirror live · #4 PortWatch Lab (69.9%)",
-    "summary": "Custom Direct3D 12 runtime grown from VIctory (5.2k+ stars prior to Dec 3 GitHub HTTP 451 DMCA takedown; read-only mirror live on git.gtahub.st and self-hosted Leonida Git active after lead fowntain stepped back; direct PC upstream of Mac Native Metal port VIa / Mandy-MacOS). Ranks #4 in PortWatch Lab at 69.9% (224 testers, 16.4 native FPS at 1440p->4K RT off, 69% fidelity, 1.58 crashes/h), alongside foxhound (558 testers).",
-    "submetrics": {
-      "story": "60%",
-      "rendering": "69%",
-      "perf": "20+ FPS",
-      "stability": "1.58 crashes/h"
-    },
-    "mirror_url": "https://git.gtahub.st/github/ProjectLeonida--mandy"
   }
 ]

@@ -1,22 +1,22 @@
-METALWATCH-VI WIRE — 2026-12-04T08:40:00Z
+METALWATCH-VI WIRE — 2026-12-06T01:55:00Z
 Dashboard: https://metalwatch-vi.github.io/ (EN · ES · FR · DE · PT)
-Native Metal #1: BareMetalVI (58.8% · Verified) — Playable (~10–11 FPS · ARM64 AOT + Direct Metal · Rosetta 2 removed)
+Native Metal #1: BareMetalVI (59.7% · Verified) — Playable (10–18 FPS M5 Pro · 11.4–11.9 M4 Pro · 10m rooftop M5 Max · Pure ARM64)
 Fast Track #1:   MacBox GDK (0xjohnny Direct Metal) (69.4% · Verified) — Playable (20–30 FPS M4 Max · ~22 FPS M5 24G · 50m Retina M5 Max Verified · Hybrid Direct Metal)
-PC #1 Ceiling:   VIctory-xmem (86.2% · 18.4 FPS (4K RT) · 28–45 (1080p) · AMD RDNA 2/3/4 (Linux RADV))
-Coverage: 33 Apple Silicon projects (28 open-source, 5 private) · 69 audited M1-M6 Mac benchmarks
+PC #1 Ceiling:   CNF (Larp) (90.5% · 25.5 FPS Lab · 30–50 (4K RT 5090) · NVIDIA / AMD (Windows))
+Coverage: 33 Apple Silicon projects (28 open-source, 5 private) · 76 audited M1-M6 Mac benchmarks
 
 Latest updates:
-Delta (4 Dec 08:40): Fast Track 69.4% (+0.5) · Native Metal 58.8% · 33 projects (25 active) · 69 benchmarks
-* Dec 3 DMCA wave archives 3 Mac repos: `VIctory-macOS` (62.6%) and `PigBun` (40.0%) hit HTTP 451 (plus PC Ceiling `mandy` with mirror live); `gdkrt-macos` (61.4%) returns HTTP 404 (cause unknown).
-* MacBox GDK climbs to 69.4% (#1 overall): Verified 50-min / 36,626-frame 0-crash Retina 3K run on M5 Max 64 GB (#40), ~1h runs with `MACBOX_TEXTURE_BACK=1` fixing boats (#46), ~22 FPS on base M5 24 GB, and community Radicle mirror attached (#10).
-* VIne joins Fast Track Hybrid at 59.0% (Issue #6): clean-room `VICTORY_HOST=metal` continuation (`686ca62`) logs 3.5–3.9 FPS on base M5 16 GB with ~974 MB lower VRAM than D3DMetal.
-* ForjaVI climbs to 61.3%: Recommended v2 (`a7c80fc`) boosts M2 Pro 32 GB averages from 8.5 to 9.9 native FPS (`104 ms`, `0% <5 FPS` over ~11 min).
-* 3r1-MetalBridge (renamed from `3r1-Graphics-macOS`, 64.1%) merges Waves 13–14.1 (`7–8 FPS` M1 Max 1080p); BareMetalVI (58.8%) logs 6.5 FPS headless on M3 Pro 36 GB (#996); BetterXen (30.0%) pivots to Mullion unified memory (`5.6 GB`).
+Delta (6 Dec 01:55): Fast Track 69.4% · Native Metal 59.7% (+0.9) · 33 projects (25 active) · 76 benchmarks
+* BareMetalVI surges to 59.7% (+0.9, #1 Native): stable tree `36930a809` delivers 10–18 FPS windowed on M5 Pro 24 GB (`#993`), 11.4–11.9 FPS M4 Pro (`#998`), 10-min rooftop M5 Max (`#999`), ~5.3 FPS M1 Max highway (`#1001`) & 25 min freeze-free on 16 GB M1 (`#1004`).
+* VIne rises to 59.1% (Issue #11): `WrapTable` O(log N) indexing (`665f4ea`) slashes CPU prep -47.3% (`103.2 -> 54.4 ms`), lifting base M5 16 GB to 4.10 native FPS (`243.7 ms`, `0` OOM).
+* MacBox GDK holds #1 at 69.4% (★ 249): merges live audio (`#56`), GPU idle-gap logging (`#49`), and FG HUD counter (`#61`), while tracking M1 Max regressions (`#73–#75`) and sand clamp fix (`#66`).
+* 3r1-MetalBridge (64.1%) logs 8.77 FPS on M1 Max (`Wave 15.1.7`, short sample) but notes fresh builds blocked by pinned upstream HTTP 451 (`#51/#52`); AnyPS5-ARM merges 2x native `f16` on MoltenVK (`#234`, still `0` Mac `PPSA38500` boot).
+* PC Ceiling & Playbook v1.2: open-sourced CNF (`larp`) enters PC #1 at 90.5% (`87.1%` Lab), Darner moves to live `git.gtahub.st/TrustNo1/Darner`, foxhound hits GitHub 404 (mirror live), and `/playbook/` + `/playbook.md` reach `v1.2`.
 
 Earlier updates:
+- [4 Dec 08:40] Dec 3 DMCA wave archives VIctory-macOS & PigBun (451) + gdkrt-macos (404); MacBox GDK climbs to 69.4% (50m M5 Max / ~22 FPS M5 24G); VIne joins at...
 - [3 Dec 12:20] MacBox GDK reaches 68.9% (#29/#16/#19 fixes + 20-30 FPS M4 Max); shitisix jumps to 58.4% (13.4 FPS M5 Max 128G, #9); BareMetalVI freezes code; Bett...
 - [3 Dec 10:42] MacBox GDK live at #1 (67.9%, 23 FPS M6 Verified); ForjaVI joins at 60.8% (8.5 FPS M2 Pro); gdkrt-macos Hybrid (61.4%); 3r1 Waves 11-12 recalibrate...
-- [2 Dec 09:19] BareMetalVI removes Rosetta 2 (#838, 58.8%); 3r1-Graphics-macOS (65.0%) & shitisix (54.6%) promoted to Playable; Dec 1 DMCA HTTP 451 wave
 
 JSON API: https://metalwatch-vi.github.io/api/v1/latest.json
 Submit Mac test or private fork: https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new/choose
