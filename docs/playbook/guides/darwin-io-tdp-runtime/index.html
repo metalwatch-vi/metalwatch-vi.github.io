@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Darwin DirectStorage, Shared-TDP Scheduling &amp; Runtime Traps — Deep Blueprint — MetalWatch VI</title>
+  <meta name="description" content="4-8 thread F_NOCACHE pread directly into [MTLBuffer contents] (6.6 vs 0.66 GB/s mmap), Shared-TDP anti-throttling (CPU spin triples GPU time), PAUSE-&gt;YIELD vs WFE, macOS 14.4+ os_sync_wait_on_address / ppsync / 1-3 us flag-word, RX-first JIT pools, and isolated AudioWorkInterval.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="canonical" href="https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime/">
+  <link rel="alternate" type="text/markdown" title="Darwin DirectStorage, Shared-TDP Scheduling &amp; Runtime Traps (Markdown)" href="https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime.md">
+  <meta name="theme-color" content="#0a0a10">
+  <meta name="application-name" content="MetalWatch VI">
+  <link rel="icon" href="../../../favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="48x48" href="../../../assets/favicon-48.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../../assets/favicon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="../../../assets/favicon-192.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MetalWatch VI">
+  <meta property="og:title" content="Darwin DirectStorage, Shared-TDP Scheduling &amp; Runtime Traps — Deep Blueprint — MetalWatch VI">
+  <meta property="og:description" content="4-8 thread F_NOCACHE pread directly into [MTLBuffer contents] (6.6 vs 0.66 GB/s mmap), Shared-TDP anti-throttling (CPU spin triples GPU time), PAUSE-&gt;YIELD vs WFE, macOS 14.4+ os_sync_wait_on_address / ppsync / 1-3 us flag-word, RX-first JIT pools, and isolated AudioWorkInterval.">
+  <meta property="og:url" content="https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime/">
+  <meta property="og:image" content="https://metalwatch-vi.github.io/assets/miami-night.jpg">
+  <meta property="og:image:width" content="2400">
+  <meta property="og:image:height" content="1491">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Darwin DirectStorage, Shared-TDP Scheduling &amp; Runtime Traps — Deep Blueprint — MetalWatch VI">
+  <meta name="twitter:description" content="4-8 thread F_NOCACHE pread directly into [MTLBuffer contents] (6.6 vs 0.66 GB/s mmap), Shared-TDP anti-throttling (CPU spin triples GPU time), PAUSE-&gt;YIELD vs WFE, macOS 14.4+ os_sync_wait_on_address / ppsync / 1-3 us flag-word, RX-first JIT pools, and isolated AudioWorkInterval.">
+  <meta name="twitter:image" content="https://metalwatch-vi.github.io/assets/miami-night.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../style.css?v=70bd8d11">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://metalwatch-vi.github.io/#website", "url": "https://metalwatch-vi.github.io/", "name": "MetalWatch VI", "alternateName": ["MetalWatch-VI", "MetalWatch"]}, {"@type": "TechArticle", "@id": "https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime/#article", "url": "https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime/", "headline": "Darwin DirectStorage, Shared-TDP Scheduling & Runtime Traps — Deep Blueprint — MetalWatch VI", "description": "4-8 thread F_NOCACHE pread directly into [MTLBuffer contents] (6.6 vs 0.66 GB/s mmap), Shared-TDP anti-throttling (CPU spin triples GPU time), PAUSE->YIELD vs WFE, macOS 14.4+ os_sync_wait_on_address / ppsync / 1-3 us flag-word, RX-first JIT pools, and isolated AudioWorkInterval.", "inLanguage": "en", "dateModified": "2026-12-07T20:20:00Z", "isPartOf": {"@id": "https://metalwatch-vi.github.io/#website"}, "author": {"@type": "Organization", "name": "MetalWatch-VI", "url": "https://metalwatch-vi.github.io/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MetalWatch VI", "item": "https://metalwatch-vi.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Porting Playbook", "item": "https://metalwatch-vi.github.io/playbook/"}, {"@type": "ListItem", "position": 3, "name": "Deep Blueprints", "item": "https://metalwatch-vi.github.io/playbook/#blueprints"}, {"@type": "ListItem", "position": 4, "name": "Darwin DirectStorage, Shared-TDP Scheduling & Runtime Traps", "item": "https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime/"}]}]}</script>
+  <script>try{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(_){}</script>
+  <script data-goatcounter="https://metalwatch.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#guide-body">Skip to Blueprint</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a href="../../../" class="brand">
+          <svg class="brand-ring" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <defs><linearGradient id="logoGrad" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#8b5cf6"/><stop offset="52%" stop-color="#ec4899"/><stop offset="100%" stop-color="#fb923c"/></linearGradient></defs>
+            <circle cx="14" cy="14" r="10.5" stroke="url(#logoGrad)" stroke-width="3.6" stroke-dasharray="52 14" stroke-linecap="round"/>
+          </svg>
+          <span>MetalWatch <span class="brand-vi">VI</span></span>
+        </a>
+        <nav class="nav-links" aria-label="Blueprint sections">
+          <a href="../../../">← Tracker</a>
+          <a href="../../">← Playbook</a>
+          <a href="#guide-toc">Contents</a>
+          <a href="#guide-body">Blueprint</a>
+          <a href="#guide-siblings">More Blueprints</a>
+        </nav>
+      </div>
+      <div class="topbar-right">
+        <a class="icon-btn" href="../darwin-io-tdp-runtime.md" target="_blank" rel="noopener noreferrer">darwin-io-tdp-runtime.md ↗</a>
+        <button id="pb-theme-toggle" class="icon-btn circle" type="button" aria-label="Toggle theme">☾</button>
+      </div>
+    </div>
+    <nav class="mobile-nav" aria-label="Quick sections">
+      <a href="../../../">← Tracker</a>
+      <a href="../../">← Playbook</a>
+      <a href="#guide-toc">Contents</a>
+      <a href="#guide-body">Blueprint</a>
+    </nav>
+  </header>
+
+  <main class="container main-wrap">
+    <section class="hub-hero">
+      <div class="hub-crumb"><a href="../../../">MetalWatch VI</a> / <a href="../../">Playbook</a> / <a href="../../#blueprints">Deep Blueprints</a> / Darwin DirectStorage, Shared-TDP Scheduling &amp; Runtime Traps</div>
+      <div class="micro-kicker">Critical · Active Path · UPDATED <time datetime="2026-12-07T20:20:00Z">2026-12-07T20:20:00Z</time></div>
+      <h1 class="hub-h1">Darwin DirectStorage, Shared-TDP Scheduling &amp; Runtime Traps</h1>
+      <p class="rc-summary">4-8 thread F_NOCACHE pread directly into [MTLBuffer contents] (6.6 vs 0.66 GB/s mmap), Shared-TDP anti-throttling (CPU spin triples GPU time), PAUSE-&gt;YIELD vs WFE, macOS 14.4+ os_sync_wait_on_address / ppsync / 1-3 us flag-word, RX-first JIT pools, and isolated AudioWorkInterval.</p>
+      <div class="pill-row" style="margin-top:12px"><span class="pill arm64">M1</span><span class="pill arm64">M2</span><span class="pill arm64">M3</span><span class="pill arm64">M4</span><span class="pill arm64">M5</span><span class="pill arm64">M6</span><span class="pill hybrid">Pure ARM64 + Metal</span><span class="pill hybrid">Hybrid Wine + Direct Metal</span><span class="pill hybrid">Wine + D3DMetal / Mullion</span></div>
+      <div class="pb-id-row" style="margin-top:10px"><a class="pb-id-chip" href="../../#pat-directstorage-pread">#pat-directstorage-pread</a><a class="pb-id-chip" href="../../#pat-shared-tdp-passive-sync">#pat-shared-tdp-passive-sync</a><a class="pb-id-chip" href="../../#pat-pe-core-qos-affinity">#pat-pe-core-qos-affinity</a><a class="pb-id-chip" href="../../#trap-libcpp-atomic-wait">#trap-libcpp-atomic-wait</a><a class="pb-id-chip" href="../../#trap-wine-qos-eperm-spin">#trap-wine-qos-eperm-spin</a><a class="pb-id-chip" href="../../#dead-pause-wfe-aio-amx">#dead-pause-wfe-aio-amx</a></div>
+      <div class="pb-agent-box" style="margin-top:16px">
+        <div class="pb-agent-actions">
+          <button type="button" id="pb-copy-md" class="hero-cta glow" style="cursor:pointer">Copy Blueprint (.md)</button>
+          <a class="hero-cta" href="../darwin-io-tdp-runtime.md" target="_blank" rel="noopener noreferrer">Open Raw .md ↗</a>
+          <a class="hero-cta" href="../../">Back to Playbook</a>
+        </div>
+        <div class="pb-cmd-strip" aria-label="curl command">curl -sL https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime.md</div>
+        <details class="pb-qs" open id="guide-toc"><summary><span>Blueprint Contents (11 Sections)</span><span style="font-family:var(--font-mono);color:var(--pink)">+</span></summary><ol><li style="margin-left:0px"><a href="#1-directstorage-on-macos-f-nocache-pread-directly-into-mtlbuffer-contents">1. DirectStorage on macOS: `F_NOCACHE pread` Directly into `[MTLBuffer contents]`</a></li><li style="margin-left:16px"><a href="#measured-apple-silicon-storage-ladder-m1-max-8-tb-ssd-macos-26-5-2-applehw-md">Measured Apple Silicon Storage Ladder (M1 Max 8 TB SSD, macOS 26.5.2, `appleHw.md`)</a></li><li style="margin-left:16px"><a href="#reference-directstorage-worker-pattern">Reference DirectStorage Worker Pattern</a></li><li style="margin-left:16px"><a href="#the-macos-vm-compressor-same-ssd-swap-death-spiral">The macOS VM Compressor &amp; Same-SSD Swap Death Spiral</a></li><li style="margin-left:0px"><a href="#2-the-shared-tdp-law-passive-synchronization">2. The Shared-TDP Law &amp; Passive Synchronization</a></li><li style="margin-left:16px"><a href="#replacing-windows-waitonaddress-sleep-0-with-darwin-os-sync-wait-on-address">Replacing Windows `WaitOnAddress` / `Sleep(0)` with Darwin `os_sync_wait_on_address`</a></li><li style="margin-left:0px"><a href="#3-p-e-core-budgeting-wine-qos-eperm-audio-rt-dual-mapped-jit">3. P/E-Core Budgeting, Wine QoS `EPERM`, Audio RT &amp; Dual-Mapped JIT</a></li><li style="margin-left:16px"><a href="#p-e-core-auto-budgeting-wine-eperm">P/E-Core Auto-Budgeting &amp; Wine `EPERM`</a></li><li style="margin-left:16px"><a href="#isolated-real-time-audio-producer-playport-0172">Isolated Real-Time Audio Producer (`playport 0172`)</a></li><li style="margin-left:16px"><a href="#zero-footprint-dual-mapped-jit-pools-playport-0184-elastic-va-playport-0180">Zero-Footprint Dual-Mapped JIT Pools (`playport 0184`) &amp; Elastic VA (`playport 0180`)</a></li><li style="margin-left:0px"><a href="#4-one-hour-validation-protocol">4. One-Hour Validation Protocol</a></li></ol></details>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <article class="pb-md-body" id="guide-body">
+        <p># Darwin DirectStorage, Shared-TDP Scheduling &amp; Runtime Traps</p>
+<blockquote class="pb-card-caveat"><strong>Epistemic Boundary:</strong> SSD streaming, shared-TDP throttling, and flag-word numbers come from Apple Silicon hardware studies (<code class="inline-code">gavamedia/deltafin</code> <code class="inline-code">appleHw.md</code>, <code class="inline-code">colibriMetal.md</code>, <code class="inline-code">ds4Metal.md</code> on M1 Max / M5 Max). Scheduler, <code class="inline-code">WFE</code>, <code class="inline-code">ppsync</code>, <code class="inline-code">AudioWorkInterval</code>, and JIT pool measurements come from <code class="inline-code">playportdev/playport</code> (<code class="inline-code">0142/0154/0157/0162/0163/0172/0180/0184</code>) on real DX11/DX12/Vulkan games. <code class="inline-code">EPERM</code> QoS, <code class="inline-code">MTLSharedEvent</code> spin, <code class="inline-code">libc++ std::atomic::wait</code>, and 1.7M/s DirectStorage spin-poll walls are directly verified in <code class="inline-code">ForjaVI</code>, <code class="inline-code">dttdrv/mullion</code>, and <code class="inline-code">BareMetalVI #953</code>. Validate all game-loop deltas via warm A/B/B/A on your target port.</blockquote>
+<h2 id="1-directstorage-on-macos-f-nocache-pread-directly-into-mtlbuffer-contents">1. DirectStorage on macOS: <code class="inline-code">F_NOCACHE pread</code> Directly into <code class="inline-code">[MTLBuffer contents]</code></h2>
+<p>Console games stream multi-gigabyte compressed archives (<code class="inline-code">BCPack</code>, BC7, Zstd/Kraken) continuously while driving or moving across cells. Porting Linux/Windows file-I/O habits (<code class="inline-code">mmap</code>, <code class="inline-code">madvise(WILLNEED)</code>, POSIX <code class="inline-code">aio</code>, or letting the GPU page-fault a file-backed <code class="inline-code">bytesNoCopy</code> buffer) collapses NVMe throughput by <strong>3x-10x</strong> on Darwin XNU.</p>
+<h3 id="measured-apple-silicon-storage-ladder-m1-max-8-tb-ssd-macos-26-5-2-applehw-md">Measured Apple Silicon Storage Ladder (M1 Max 8 TB SSD, macOS 26.5.2, <code class="inline-code">appleHw.md</code>)</h3>
+<div class="hw-table-wrap"><table class="hw-table"><thead><tr><th scope="col">I/O Method on Darwin XNU</th><th scope="col">Measured Throughput</th><th scope="col">Why It Fails or Wins on macOS</th></tr></thead><tbody><tr><td>Cold <code class="inline-code">mmap</code> page faults</td><td><code class="inline-code">0.66 GB/s</code></td><td>Serial single-page faults through XNU VM + UBC lock contention.</td></tr><tr><td><code class="inline-code">mmap</code> + <code class="inline-code">MADV_SEQUENTIAL</code></td><td><code class="inline-code">0.69 GB/s</code></td><td>Negligible improvement on cold streaming reads.</td></tr><tr><td><code class="inline-code">posix_madvise(POSIX_MADV_WILLNEED)</code></td><td>No-op</td><td>XNU ignores <code class="inline-code">WILLNEED</code> for regular file read-ahead.</td></tr><tr><td>Cold GPU fault on file-backed <code class="inline-code">bytesNoCopy</code></td><td><code class="inline-code">2.0 GB/s</code></td><td>Letting Apple GPU demand-fault cold file pages stalls GPU queues (<code class="inline-code">2.0 GB/s</code> vs <code class="inline-code">242-275 GB/s</code> warm).</td></tr><tr><td>POSIX <code class="inline-code">aio</code> / <code class="inline-code">kqueue EVFILT_READ</code></td><td>Capped / Broken</td><td><code class="inline-code">kern.aiomax = 90</code> with only 4 kernel threads; <code class="inline-code">kqueue</code> always reports regular files as immediately ready.</td></tr><tr><td><code class="inline-code">fcntl(F_RDADVISE)</code> + CPU read</td><td><code class="inline-code">4.96 GB/s</code></td><td>Better, but double-buffers through macOS Unified Buffer Cache (UBC), bloating RAM and triggering VM pressure.</td></tr><tr><td><strong><code class="inline-code">4-8</code> thread <code class="inline-code">pread</code> + <code class="inline-code">F_NOCACHE</code> directly into <code class="inline-code">[MTLBuffer contents]</code></strong></td><td><strong><code class="inline-code">6.60-6.66 GB/s</code></strong></td><td><strong>Saturates SSD</strong> (<code class="inline-code">10x</code> cold <code class="inline-code">mmap</code>; random == sequential at <code class="inline-code">QD &gt;= 4</code>; QD1 <code class="inline-code">0.38 ms / 1 MiB</code>, <code class="inline-code">0.57 ms / 2 MiB</code>; <code class="inline-code">colibriMetal</code> M5 Max <code class="inline-code">DIRECT=1</code> ran <code class="inline-code">~2x</code> faster than cached reads). Zero UBC pollution.</td></tr></tbody></table></div>
+<h3 id="reference-directstorage-worker-pattern">Reference DirectStorage Worker Pattern</h3>
+<p>Allocate a ring of 16 KiB-aligned <code class="inline-code">MTLResourceStorageModeShared | MTLResourceHazardTrackingModeUntracked</code> staging buffers, run 4-8 <code class="inline-code">QOS_CLASS_UTILITY</code> pthreads (<code class="inline-code">&lt;= E-core + spare budget</code>, keeping P-cores clear for render/submit), open archives with <code class="inline-code">F_NOCACHE</code>, and land <code class="inline-code">pread</code> directly into <code class="inline-code">[mtlBuf contents]</code> before signaling the GPU consumer:</p>
+<pre class="pb-md-pre"><code>#include &lt;fcntl.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;stdint.h&gt;
+#include &lt;errno.h&gt;
+
+int open_direct_archive(const char *path) {
+    int fd = open(path, O_RDONLY);
+    if (fd &gt;= 0) {
+        // Bypass macOS UBC page cache to prevent RAM bloat and swap feedback loops
+        fcntl(fd, F_NOCACHE, 1);
+    }
+    return fd;
+}
+
+// Execute on 4-8 QOS_CLASS_UTILITY worker pthreads with 1-8 MiB chunks
+// dst_mtl_contents MUST point inside a 16 KiB-aligned MTLStorageModeShared buffer
+ssize_t pread_into_metal_staging(int fd, void *dst_mtl_contents, size_t len, off_t off) {
+    uint8_t *p = (uint8_t *)dst_mtl_contents;
+    size_t done = 0;
+    while (done &lt; len) {
+        ssize_t n = pread(fd, p + done, len - done, off + (off_t)done);
+        if (n &lt; 0) {
+            if (errno == EINTR) continue;
+            return -1;
+        }
+        if (n == 0) break;
+        done += (size_t)n;
+    }
+    return (ssize_t)done;
+}</code></pre>
+<h3 id="the-macos-vm-compressor-same-ssd-swap-death-spiral">The macOS VM Compressor &amp; Same-SSD Swap Death Spiral</h3>
+<p>Compressed game archives and BCn textures have high entropy and are <strong>incompressible</strong>. Once resident footprint exceeds <code class="inline-code">~80-85%</code> of free RAM (<code class="inline-code">appleHw.md</code>, <code class="inline-code">colibriMetal.md</code>, <code class="inline-code">osmates 0064</code>), XNU&#x27;s VM compressor burns CPU trying to compress incompressible pages and starts paging swap <strong>onto the exact same NVMe SSD</strong> serving your <code class="inline-code">pread</code> asset stream.</p>
+<ul><li><strong>Cap VRAM heap size (not only budget):</strong> Report a heap size ceiling <code class="inline-code">&lt;= 80-85%</code> of <code class="inline-code">recommendedMaxWorkingSetSize</code> (or <code class="inline-code">&lt;= 0.55x</code> total RAM on 16-24 GB Macs to stay below the ~13.7 GiB IOGPU cliff; see <code class="inline-code">playport 0142</code> and the <code class="inline-code">mach-vm-uma</code> blueprint).</li><li><strong>Sample memory strictly off the present thread:</strong> Query <code class="inline-code">task_info(TASK_VM_INFO)</code> (<code class="inline-code">phys_footprint</code>) and <code class="inline-code">DISPATCH_SOURCE_TYPE_MEMORYPRESSURE</code> on a 1 Hz <code class="inline-code">QOS_CLASS_UTILITY</code> background thread and expose a relaxed <code class="inline-code">AtomicU64</code> to the HUD (<code class="inline-code">larp #1000</code> proved 250 ms present-thread walks cause 3-4 Hz judder at 20-30 GB). Never call <code class="inline-code">os_proc_available_memory()</code> on macOS (<code class="inline-code">API_UNAVAILABLE(macos)</code> / returns <code class="inline-code">0</code>).</li></ul>
+<hr class="pb-md-hr">
+<h2 id="2-the-shared-tdp-law-passive-synchronization">2. The Shared-TDP Law &amp; Passive Synchronization</h2>
+<p>On discrete PCs, burning 100% of one CPU core in a spin-wait loop leaves GPU power untouched. On Apple Silicon, <strong>CPU and GPU share one SoC thermal and power envelope</strong>:</p>
+<ol><li><strong>Active CPU spin triples GPU kernel time (<code class="inline-code">colibriMetal.md</code>, M5 Max):</strong> A ~97% active CPU spin-wait starved shared SoC TDP and inflated GPU kernel time from <strong><code class="inline-code">76 s -&gt; 223 s</code> (<code class="inline-code">-39%</code> throughput)</strong>. Switching to passive waiting restored GPU clocks immediately (<code class="inline-code">223 s -&gt; 85 s</code>), and overlapping async I/O workers cut wake overhead (<code class="inline-code">84 s -&gt; 44 s</code>).</li><li><strong>Never lower x86 <code class="inline-code">PAUSE</code> to ARM64 <code class="inline-code">WFE</code> (<code class="inline-code">playport 0162/0163</code>):</strong> Compiling <code class="inline-code">PAUSE -&gt; WFE</code> raised mean FPS <code class="inline-code">+8.7%</code> in Witcher 3, <strong>but quintupled <code class="inline-code">&gt;150 ms</code> frame hitches (<code class="inline-code">3-4 -&gt; 18-26</code>, p99 <code class="inline-code">108 -&gt; 175 ms</code>, spikes to <code class="inline-code">400-600 ms</code>)</strong> because XNU bills <code class="inline-code">WFE</code> as running time and stretches spin counts ~100x. Always compile <code class="inline-code">PAUSE -&gt; YIELD</code>, and evaluate scheduler changes on hot-device p99 tail latency, never average FPS alone.</li><li><strong><code class="inline-code">libc++ std::atomic::wait</code> hidden syscall burn (<code class="inline-code">mullion 54b0c9abc</code>):</strong> Darwin <code class="inline-code">libc++</code> calls <code class="inline-code">high_resolution_clock</code> (<code class="inline-code">mach_continuous_time</code> / Wine <code class="inline-code">QueryPerformanceCounter</code>) <em>before</em> checking the atomic value, burning <strong>10-20% of the command-encoding thread</strong> (<code class="inline-code">9.2-14.7% __wine_syscall_dispatcher</code> + <code class="inline-code">1.6-5.3% mach_continuous_time</code>). Always pre-check before sleeping:</li></ol>
+<p><code class="inline-code">if (val.load(order) == old) val.wait(old, order);</code></p>
+<ol><li><strong><code class="inline-code">MTLSharedEvent</code> premature-wake spin (<code class="inline-code">ForjaVI 715687658</code>):</strong> <code class="inline-code">MTLSharedEvent</code> can wake a waiting thread before <code class="inline-code">completedHandler</code> stores the completion word, spinning <code class="inline-code">7M</code> calls / <code class="inline-code">5 s</code> (burning <code class="inline-code">34/35 ms</code> per frame on one core). Add a <code class="inline-code">30 us</code> backoff (<code class="inline-code">usleep(30)</code> / <code class="inline-code">nanosleep</code>) on the fallback spin.</li></ol>
+<h3 id="replacing-windows-waitonaddress-sleep-0-with-darwin-os-sync-wait-on-address">Replacing Windows <code class="inline-code">WaitOnAddress</code> / <code class="inline-code">Sleep(0)</code> with Darwin <code class="inline-code">os_sync_wait_on_address</code></h3>
+<p><code class="inline-code">BareMetalVI #953</code> logged <strong>1.7M/s DirectStorage spin-polls</strong> causing XNU E-core demotion. Profile hot <code class="inline-code">Sleep(0)</code> / <code class="inline-code">Sleep(1)</code> call sites (gaps <code class="inline-code">&lt; 100 us</code>) and replace polling loops with macOS 14.4+&#x27;s public <code class="inline-code">&lt;os/os_sync_wait_on_address.h&gt;</code> futex API (adopted by LLVM <code class="inline-code">libc++</code> <code class="inline-code">#146142</code> in place of private <code class="inline-code">__ulock_wait</code>):</p>
+<pre class="pb-md-pre"><code>#include &lt;errno.h&gt;
+#include &lt;stdatomic.h&gt;
+#include &lt;stdint.h&gt;
+#include &lt;mach/mach_time.h&gt;
+#include &lt;os/os_sync_wait_on_address.h&gt;
+
+// Valid ONLY for 4-byte or 8-byte aligned Win32 WaitOnAddress targets (macOS 14.4+).
+// NEVER widen 1-byte or 2-byte Win32 targets to an adjacent 4-byte word (neighbor writes
+// break equality semantics); route 1/2-byte WaitOnAddress through an address-keyed wait
+// table with an epoch counter + mutex/condvar instead.
+int darwin_wait_on_address_u32(_Atomic uint32_t *addr, uint32_t undesired, uint64_t deadline_mach) {
+    for (;;) {
+        uint32_t cur = atomic_load_explicit(addr, memory_order_acquire);
+        if (cur != undesired) return 0;
+
+        int ret = (deadline_mach == UINT64_MAX)
+            ? os_sync_wait_on_address(addr, cur, sizeof(uint32_t), OS_SYNC_WAIT_ON_ADDRESS_NONE)
+            : os_sync_wait_on_address_with_deadline(
+                  addr, cur, sizeof(uint32_t), OS_SYNC_WAIT_ON_ADDRESS_NONE,
+                  OS_CLOCK_MACH_ABSOLUTE_TIME, deadline_mach);
+
+        if (ret &gt;= 0) return 0;
+        if (errno == EINTR || errno == EFAULT) continue; // Retry on transient EINTR/EFAULT
+        if (errno == ETIMEDOUT) return ETIMEDOUT;
+        return errno;
+    }
+}</code></pre>
+<p><strong>Three mandatory synchronization rules:</strong></p>
+<ul><li><strong>No priority-inversion avoidance:</strong> Apple explicitly documents that <code class="inline-code">os_sync_wait_on_address</code> has <strong>no priority-inversion inheritance</strong>. Use it for <code class="inline-code">WaitOnAddress</code>, events, and semaphores, but map ownership locks (<code class="inline-code">CRITICAL_SECTION</code>, exclusive <code class="inline-code">SRWLOCK</code>) to <code class="inline-code">os_unfair_lock</code> or <code class="inline-code">pthread_mutex_t</code>.</li><li><strong>Wine <code class="inline-code">ppsync</code> (<code class="inline-code">playport 0157</code>):</strong> Keying userspace ntsync waits by <strong>TID</strong> with system-APC wake cuts Wine sync round-trips from <strong><code class="inline-code">425 -&gt; 9 IPCs/frame</code> (<code class="inline-code">-40 mW</code>)</strong> while keeping Windows named-pipe RPC intact.</li><li><strong>1-3 us GPU -&gt; CPU notification without multi-core spin (<code class="inline-code">ds4Metal.md</code>):</strong> Where <code class="inline-code">MTLSharedEvent.signaledValue</code> polling costs <code class="inline-code">10-20 us</code>, append a 1-thread compute micro-kernel writing a monotonic sequence word into <code class="inline-code">Shared</code> RAM watched by <strong>one</strong> <code class="inline-code">QOS_USER_INTERACTIVE</code> thread (<code class="inline-code">1-3 us</code> arrival), and keep CPU -&gt; GPU gates inside the <strong>same command buffer</strong> via <code class="inline-code">encodeWaitForEvent:</code> (avoids CB splitting and DVFS clock-downs; proven with 86 gates in 1 CB).</li></ul>
+<hr class="pb-md-hr">
+<h2 id="3-p-e-core-budgeting-wine-qos-eperm-audio-rt-dual-mapped-jit">3. P/E-Core Budgeting, Wine QoS <code class="inline-code">EPERM</code>, Audio RT &amp; Dual-Mapped JIT</h2>
+<h3 id="p-e-core-auto-budgeting-wine-eperm">P/E-Core Auto-Budgeting &amp; Wine <code class="inline-code">EPERM</code></h3>
+<div class="hw-table-wrap"><table class="hw-table"><thead><tr><th scope="col">Environment</th><th scope="col">How to Query / Set Thread Priority</th><th scope="col">Hard Ceiling</th></tr></thead><tbody><tr><td><strong>Core discovery (all stacks)</strong></td><td><code class="inline-code">sysctlbyname(&quot;hw.perflevel0.physicalcpu&quot;, ...)</code> (P-cores) and <code class="inline-code">hw.perflevel1.physicalcpu</code> (E-cores).</td><td>Intercept hardcoded console <code class="inline-code">SetThreadGroupAffinity</code> bitmasks (which pin 5 recording threads to cores 8..12).</td></tr><tr><td><strong>Pure ARM64 / Native Metal</strong></td><td><code class="inline-code">pthread_set_qos_class_self_np(QOS_CLASS_USER_INITIATED, 0)</code> for render/submit/hot workers; <code class="inline-code">QOS_CLASS_UTILITY</code> for BCPack/detile/reaper; <code class="inline-code">QOS_CLASS_BACKGROUND</code> for background shader specialization.</td><td><strong>Strictly <code class="inline-code">&lt;= P-core count</code></strong> at high priority. Promoting 10 threads on a 6 P-core M2 Pro spiked <code class="inline-code">&lt;5 FPS</code> frames from <code class="inline-code">0% -&gt; 11%</code> (<code class="inline-code">ForjaVI</code>).</td></tr><tr><td><strong>Hybrid Wine + Direct Metal</strong></td><td><code class="inline-code">pthread_set_qos_class_self_np</code> returns <strong><code class="inline-code">EPERM</code></strong> on Wine threads (<code class="inline-code">ForjaVI 272b98b5d</code>). Use Win32 <code class="inline-code">SetThreadPriority(THREAD_PRIORITY_HIGHEST)</code> instead (Darwin maps Mach priority to core class).</td><td>Same <code class="inline-code">&lt;= P-core count</code> hard cap; keep detiling, <code class="inline-code">pread</code> workers, and audio decode off P-cores.</td></tr></tbody></table></div>
+<h3 id="isolated-real-time-audio-producer-playport-0172">Isolated Real-Time Audio Producer (<code class="inline-code">playport 0172</code>)</h3>
+<p>Under sustained GPU/thermal clamp, normal-priority audio producers starve (measured <code class="inline-code">44-47%</code> underruns in open-world workloads). Fix without destabilizing Core Audio:</p>
+<ol><li>Promote <strong>only</strong> a verified steady audio producer (observed <code class="inline-code">32</code> consecutive <code class="inline-code">GetBuffer</code> calls post-<code class="inline-code">Start</code>).</li><li>Assign <code class="inline-code">THREAD_TIME_CONSTRAINT_POLICY</code> (<code class="inline-code">10 ms</code> period / <code class="inline-code">5 ms</code> computation / <code class="inline-code">10 ms</code> constraint) inside <strong>its own <code class="inline-code">AudioWorkIntervalCreate</code></strong> — <strong>never</strong> join <code class="inline-code">RemoteIO</code>&#x27;s workgroup.</li><li>Attach an 80% CPU utilization auto-demote guard with hysteresis so a runaway guest thread cannot lock up the audio engine.</li></ol>
+<h3 id="zero-footprint-dual-mapped-jit-pools-playport-0184-elastic-va-playport-0180">Zero-Footprint Dual-Mapped JIT Pools (<code class="inline-code">playport 0184</code>) &amp; Elastic VA (<code class="inline-code">playport 0180</code>)</h3>
+<ul><li><strong>RX-First JIT Fault-In (Mandatory for <code class="inline-code">MADV_FREE_REUSABLE</code>):</strong> On dual-mapped JIT pools (<code class="inline-code">RX</code> blessed mapping + <code class="inline-code">RW</code> <code class="inline-code">mach_vm_remap</code> alias), calling <code class="inline-code">madvise(..., MADV_FREE_REUSABLE)</code> via the <code class="inline-code">RW</code> alias removes untouched pages from <code class="inline-code">phys_footprint</code> (<code class="inline-code">695 MiB</code> saved in Hollow Knight). <strong>Trap:</strong> re-faulting a reclaimed page via the <code class="inline-code">RW</code> alias first clears XNU&#x27;s <code class="inline-code">PMAP_OPTIONS_XNU_USER_DEBUG</code> (<code class="inline-code">vme_xnu_user_debug</code>), breaking execution on jump! Always execute:</li></ul>
+<ol><li>Cancel <code class="inline-code">MADV_FREE_REUSABLE</code> (<code class="inline-code">MADV_FREE_REUSE</code>).</li><li><strong>Read/touch the page through the <code class="inline-code">RX</code> view first</strong> (restores <code class="inline-code">PMAP_OPTIONS_XNU_USER_DEBUG</code>).</li><li>Write generated code via the <code class="inline-code">RW</code> alias and call <code class="inline-code">sys_icache_invalidate(rx_ptr, len)</code>.</li></ol>
+<ul><li><strong>Elastic VA Reservations (<code class="inline-code">playport 0180</code>):</strong> For 64-bit titles with huge sparse VA reserves, lend untouched tails of <code class="inline-code">&gt;= 256 MiB</code> reservations <em>only</em> after a real address placement failure, keeping <code class="inline-code">max(2 * committed, committed + 64 MiB)</code> plus a <code class="inline-code">32 MiB</code> <code class="inline-code">PROT_NONE</code> guard.</li><li><strong>CPU Vector Hygiene (AMX vs NEON, <code class="inline-code">appleHw.md</code>):</strong> On M1 Max, 8-thread hand NEON (<code class="inline-code">105.7 GB/s</code>) beats Accelerate/AMX <code class="inline-code">cblas_sgemv</code> (<code class="inline-code">29.9 GB/s</code>) by <strong><code class="inline-code">3.5x</code></strong> on bandwidth-bound CPU workloads. Reserve AMX (<code class="inline-code">1.62 TFLOPS</code> FP32 <code class="inline-code">sgemm</code>) strictly for compute-bound batches (<code class="inline-code">M &gt;= 32-64</code>).</li><li><strong>ARM64 Silent Integer Div-by-Zero (<code class="inline-code">mullion e620f296e</code>):</strong> Unlike x86 <code class="inline-code">#DE</code>, ARM64 integer division by zero silently returns <code class="inline-code">0</code>, masking uninitialized runtime/SIMD-width fields until downstream corruption occurs. Assert non-zero divisors before replay/dispatch initialization.</li></ul>
+<hr class="pb-md-hr">
+<h2 id="4-one-hour-validation-protocol">4. One-Hour Validation Protocol</h2>
+<ol><li><strong>Storage Streaming A/B (15 min):</strong> On a cold file cache (or freshly opened multi-GB archive), benchmark <code class="inline-code">mmap</code> vs <code class="inline-code">4/6/8</code>-thread <code class="inline-code">F_NOCACHE pread</code> into a <code class="inline-code">MTLStorageModeShared</code> buffer (<code class="inline-code">1-4 MiB</code> chunks). Log GB/s, <code class="inline-code">vm_stat</code> / <code class="inline-code">phys_footprint</code> delta, and GPU first-use latency. Pass criteria: <code class="inline-code">&gt;= 4 GB/s</code> sustained on internal Apple SSD with zero UBC growth and zero GPU cold-fault stall.</li><li><strong>Shared-TDP &amp; Tail-Latency Soak (30 min):</strong> Run a 5-10 min warm thermal-steady-state loop comparing baseline spin-waits / <code class="inline-code">WFE</code> against <code class="inline-code">YIELD</code> + <code class="inline-code">os_sync_wait_on_address</code> + guarded <code class="inline-code">atomic::wait</code>. Capture <code class="inline-code">metalperftrace --last 5m</code> or Instruments (<code class="inline-code">Time Profiler</code> + <code class="inline-code">Metal System Trace</code>). Pass criteria: higher sustained GPU MHz, lower GPU ms, <code class="inline-code">&lt; 1%</code> encode-thread time in <code class="inline-code">mach_continuous_time</code> / <code class="inline-code">__wine_syscall_dispatcher</code>, and strictly lower hot-device p95/p99 frame time (zero increase in <code class="inline-code">&gt;150 ms</code> hitches).</li><li><strong>Audio &amp; Memory-Pressure Check (15 min):</strong> Under full GPU load, confirm zero audible underruns with isolated <code class="inline-code">AudioWorkIntervalCreate</code> and verify that memory HUD polling adds <code class="inline-code">0.0 ms</code> to the present thread (<code class="inline-code">1 Hz</code> <code class="inline-code">QOS_CLASS_UTILITY</code> reader).</li></ol>
+      </article>
+    </section>
+
+    <section class="section-block" id="guide-siblings"><div class="sec-head"><div><div class="micro-kicker">MORE DEEP BLUEPRINTS</div><h2 class="sec-title">Related Architectural Blueprints</h2></div></div><div class="pb-grid"><article class="pb-card"><div class="pb-card-head"><div style="min-width:0"><div style="margin-bottom:5px"><span class="pill hybrid">Critical · Active Path</span></div><h3 class="pb-card-title">Zero-Copy Guest Physical Memory &amp; Residency on Darwin Mach VM + Metal 4</h3></div></div><p class="pb-card-body">Exact mach_vm_allocate / mach_make_memory_entry_64 / mach_vm_map / mach_vm_remap lifecycle, 64/16/4 KiB alignment, 4 GiB-16 KiB offset truncation ceiling, VM_PURGABLE vs broken madvise, Metal 4 2 ms chunking, and 4-study reconciliation of the ~13.7 GiB Wire/Unwire cliff.</p><div class="pb-agent-actions" style="margin-top:10px"><a class="hero-cta glow" href="../mach-vm-uma/">Read Blueprint →</a><a class="hero-cta" href="../mach-vm-uma.md" target="_blank" rel="noopener noreferrer">Raw .md ↗</a></div></article></div></section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only. · Versioned Schema v2.0 micro-updates on verified breakthroughs/corrections + weekly Deep Research delta across Apple Metal docs, KosmicKrisp, nxnative, Mullion, MoltenVK, DXMT, and tracked Mac &amp; clean-room donor repos.</div>
+      <div class="footer-links">
+        <a href="../../../">Full Tracker (EN)</a>
+        <a href="../../">Playbook</a>
+        <a href="../darwin-io-tdp-runtime.md">darwin-io-tdp-runtime.md</a>
+        <a href="../../../llms.txt">llms.txt</a>
+        <a href="https://github.com/metalwatch-vi/metalwatch-vi.github.io" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+  <script>
+  (function(){
+    function copyTxt(txt, btn, orig) {
+      const done = () => { btn.textContent = 'Copied ✓'; setTimeout(() => { btn.textContent = orig; }, 1500); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(done).catch(() => {
+          const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); } catch (_) {}
+          document.body.removeChild(ta); done();
+        });
+      } else {
+        const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (_) {}
+        document.body.removeChild(ta); done();
+      }
+    }
+    const mdBtn = document.getElementById('pb-copy-md');
+    if (mdBtn) {
+      const orig = mdBtn.textContent;
+      mdBtn.addEventListener('click', () => {
+        if (window.location && window.location.protocol === 'file:') {
+          window.open('../darwin-io-tdp-runtime.md', '_blank', 'noopener');
+          mdBtn.textContent = 'Opened darwin-io-tdp-runtime.md ↗';
+          setTimeout(() => { mdBtn.textContent = orig; }, 1800);
+          return;
+        }
+        mdBtn.textContent = 'Fetching .md...';
+        fetch('../darwin-io-tdp-runtime.md').then(r => {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.text();
+        }).then(txt => copyTxt(txt, mdBtn, orig)).catch(() => {
+          window.open('../darwin-io-tdp-runtime.md', '_blank', 'noopener');
+          mdBtn.textContent = 'Opened darwin-io-tdp-runtime.md ↗';
+          setTimeout(() => { mdBtn.textContent = orig; }, 1800);
+        });
+      });
+    }
+    const tBtn = document.getElementById('pb-theme-toggle');
+    if (tBtn) {
+      const syncIcon = () => { tBtn.textContent = document.documentElement.getAttribute('data-theme') === 'light' ? '☀' : '☾'; };
+      syncIcon();
+      tBtn.addEventListener('click', () => {
+        const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        if (next === 'light') document.documentElement.setAttribute('data-theme', 'light');
+        else document.documentElement.removeAttribute('data-theme');
+        try { localStorage.setItem('mw-theme', next); } catch (_) {}
+        syncIcon();
+      });
+    }
+    if (window.location && window.location.protocol === 'file:') {
+      document.querySelectorAll('a[href="../../"], a[href="../../../"], a[href^="../"]').forEach(a => {
+        const h = a.getAttribute('href');
+        if (h && h.endsWith('/')) a.setAttribute('href', h + 'index.html');
+      });
+    }
+  })();
+  </script>
+  <noscript><img src="https://metalwatch.goatcounter.com/count?p=/playbook/guides/darwin-io-tdp-runtime/" alt="" width="1" height="1" style="position:absolute;left:-9999px"></noscript>
+</body>
+</html>

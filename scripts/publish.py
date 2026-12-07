@@ -65,10 +65,15 @@ def check_anti_dmca():
         ROOT / "docs" / "latest.txt",
         ROOT / "docs" / "api" / "v1" / "latest.json",
         ROOT / "docs" / "playbook.json",
+        ROOT / "docs" / "playbook.md",
     ]
     scan_files.extend((ROOT / "data").glob("*.json"))
     scan_files.extend((ROOT / "data" / "i18n").glob("*.json"))
     scan_files.extend((ROOT / "docs").rglob("*.html"))
+    if (ROOT / "data" / "guides").is_dir():
+        scan_files.extend((ROOT / "data" / "guides").rglob("*.md"))
+    if (ROOT / "docs" / "playbook" / "guides").is_dir():
+        scan_files.extend((ROOT / "docs" / "playbook" / "guides").rglob("*.md"))
     brand_files = [
         ROOT / "data" / "projects.json",
         ROOT / "data" / "mac_tests.json",
@@ -82,6 +87,11 @@ def check_anti_dmca():
         ROOT / "docs" / "playbook.md",
         ROOT / "docs" / "latest.txt",
     ]
+    if (ROOT / "data" / "guides").is_dir():
+        brand_files.extend((ROOT / "data" / "guides").rglob("*.md"))
+    if (ROOT / "docs" / "playbook" / "guides").is_dir():
+        brand_files.extend((ROOT / "docs" / "playbook" / "guides").rglob("*.md"))
+        brand_files.extend((ROOT / "docs" / "playbook" / "guides").rglob("*.html"))
     hits = []
     for p in scan_files:
         if not p.exists():

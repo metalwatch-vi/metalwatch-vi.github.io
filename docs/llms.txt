@@ -50,3 +50,7 @@
 - Hardware Readiness Matrix: https://metalwatch-vi.github.io/#hardware
 - PortWatch Scoring Methodology: https://metalwatch-vi.github.io/#scoring
 - Technical FAQ: https://metalwatch-vi.github.io/#faq
+
+## Deep Architectural Blueprints (On-Demand Raw Markdown)
+- Zero-Copy Guest Physical Memory & Residency on Darwin Mach VM + Metal 4: https://metalwatch-vi.github.io/playbook/guides/mach-vm-uma.md
+- Darwin DirectStorage, Shared-TDP Scheduling & Runtime Traps: https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime.md

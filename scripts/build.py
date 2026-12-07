@@ -10,6 +10,7 @@ import json
 import os
 import re
 import secrets
+import shutil
 import struct
 import sys
 
@@ -178,9 +179,9 @@ def validate_project_scores(projects):
 
 
 def validate_playbook(playbook, playbook_md=None):
-    """Enforce Schema v2.0 invariants, epistemic separation, zero dangling IDs, and .md byte budget."""
-    if playbook.get("schema_version") != "2.0":
-        raise ValueError(f"Playbook schema_version must be '2.0', got {playbook.get('schema_version')!r}")
+    """Enforce Schema v2.0/v2.1 invariants, epistemic separation, zero dangling IDs, guides, and .md byte budgets."""
+    if playbook.get("schema_version") not in {"2.0", "2.1"}:
+        raise ValueError(f"Playbook schema_version must be '2.0' or '2.1', got {playbook.get('schema_version')!r}")
 
     sections = (
         "patterns",
@@ -208,7 +209,7 @@ def validate_playbook(playbook, playbook_md=None):
             all_ids.add(item_id)
 
     for p in playbook["patterns"]:
-        if p.get("evidence") not in {"mac_verified", "apple_docs", "guest_exact"}:
+        if p.get("evidence") not in {"mac_verified", "mac_verified_adjacent", "apple_docs", "guest_exact"}:
             raise ValueError(f"Pattern {p['id']} has invalid evidence {p.get('evidence')!r}")
 
     for h in playbook["hypotheses"]:
@@ -241,13 +242,58 @@ def validate_playbook(playbook, playbook_md=None):
     for d in playbook["dead_ends"]:
         check_refs(d["id"], d.get("instead_see"))
 
+    guide_slugs = set()
+    guides_raw = playbook.get("guides")
+    if guides_raw is not None:
+        if not isinstance(guides_raw, list):
+            raise ValueError("Playbook 'guides' must be a list")
+        for idx, g in enumerate(guides_raw):
+            if not isinstance(g, dict):
+                raise ValueError(f"Playbook guides[{idx}] must be an object")
+            slug = g.get("slug")
+            if not isinstance(slug, str) or not re.fullmatch(r"[a-z0-9-]+", slug):
+                raise ValueError(f"Playbook guides[{idx}] has invalid slug {slug!r}")
+            if slug in guide_slugs:
+                raise ValueError(f"Duplicate guide slug {slug!r}")
+            for req_str in ("title", "priority", "summary", "updated_utc"):
+                if not isinstance(g.get(req_str), str) or not g.get(req_str).strip():
+                    raise ValueError(f"Guide {slug!r} missing/invalid {req_str!r}")
+            for req_list in ("chips", "stacks", "related_ids"):
+                if not isinstance(g.get(req_list), list):
+                    raise ValueError(f"Guide {slug!r} field {req_list!r} must be a list")
+            check_refs(f"guide:{slug}", g.get("related_ids"))
+            guide_path = os.path.join(DATA_DIR, "guides", f"{slug}.md")
+            if not os.path.isfile(guide_path):
+                raise ValueError(f"Guide {slug!r} missing source file data/guides/{slug}.md")
+            with open(guide_path, "r", encoding="utf-8") as gf:
+                guide_bytes = len(gf.read().encode("utf-8"))
+            if guide_bytes > 38000:
+                raise ValueError(f"Guide {slug!r} exceeds 38000-byte guard ({guide_bytes} bytes)")
+            guide_slugs.add(slug)
+
+    def check_guide_ref(source_label, item):
+        g_ref = item.get("guide")
+        if g_ref is None or g_ref == "":
+            return
+        if not isinstance(g_ref, str) or g_ref not in guide_slugs:
+            raise ValueError(f"{source_label} references unknown guide {g_ref!r}")
+
+    for row in (playbook.get("meta") or {}).get("routing_table") or []:
+        check_guide_ref(f"routing_table:{row.get('symptom', '')[:40]}", row)
+    for p in playbook["patterns"]:
+        check_guide_ref(p["id"], p)
+    for h in playbook["hypotheses"]:
+        check_guide_ref(h["id"], h)
+    for b in playbook["bottlenecks"]:
+        check_guide_ref(b["id"], b)
+
     if dangling:
         raise ValueError(f"Dangling playbook ID references: {dangling[:10]}")
 
     if playbook_md is not None:
         md_bytes = len(playbook_md.encode("utf-8"))
-        if md_bytes > 110000:
-            raise ValueError(f"playbook.md exceeds 110000-byte anti-snowball guard ({md_bytes} bytes)")
+        if md_bytes > 120000:
+            raise ValueError(f"playbook.md exceeds 120000-byte anti-snowball guard ({md_bytes} bytes)")
 
 
 STYLE_CSS = r"""
@@ -2089,6 +2135,57 @@ tr.mt-extra.is-collapsed { display: none; }
 }
 .pb-anchor-btn:hover { border-color: var(--pink); color: var(--pink); }
 .pb-is-hidden { display: none !important; }
+.pb-md-body {
+  line-height: 1.65;
+  font-size: 0.92rem;
+  color: var(--text-2);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.pb-md-body h2, .pb-md-body h3, .pb-md-body h4 {
+  color: var(--text);
+  font-weight: 800;
+  scroll-margin-top: 84px;
+}
+.pb-md-body h2 {
+  border-top: 1px solid var(--border);
+  padding-top: 18px;
+  margin-top: 12px;
+  font-size: 1.32rem;
+}
+.pb-md-body h3 {
+  font-size: 1.05rem;
+  margin-top: 8px;
+}
+.pb-md-body ul, .pb-md-body ol {
+  margin-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pb-md-body strong { color: var(--text); }
+.pb-md-body a {
+  color: var(--pink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pb-md-pre {
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--text);
+}
+.pb-md-hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 8px 0;
+}
 @media (max-width: 920px) {
   .pb-grid { grid-template-columns: minmax(0, 1fr); }
 }
@@ -4297,7 +4394,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         <div class="pb-teaser-main">
           <div class="pb-teaser-kicker">APPLE SILICON PORTING PLAYBOOK · SCHEMA v2.0 (EN)</div>
           <div class="pb-teaser-title">Shared Bottlenecks, Verified Patterns, PC→Mac Hypotheses, Traps &amp; /playbook.json</div>
-          <div class="pb-teaser-desc">{html.escape(f"{(playbook or {}).get('meta', {}).get('version', 'v2.0')}: {len((playbook or {}).get('patterns', []))} Mac-verified & clean-room patterns (Tier 0-3), {len((playbook or {}).get('hypotheses', []))} quarantined PC->Mac hypotheses with 1h tests, {len((playbook or {}).get('traps', []))} Darwin/Metal traps, {len((playbook or {}).get('compiler_errata', []))} compiler errata & {len((playbook or {}).get('dead_ends', []))} dead ends — feed /playbook.md or /playbook.json straight into Claude Code, Antigravity, or Codex.")}</div>
+          <div class="pb-teaser-desc">{html.escape(f"{(playbook or {}).get('meta', {}).get('version', 'v2.0')}: {len((playbook or {}).get('patterns', []))} Mac-verified & clean-room patterns (Tier 0-3), {len((playbook or {}).get('hypotheses', []))} quarantined PC->Mac hypotheses with 1h tests, {len((playbook or {}).get('traps', []))} Darwin/Metal traps, {len((playbook or {}).get('compiler_errata', []))} compiler errata & {len((playbook or {}).get('dead_ends', []))} dead ends" + (f" + {len((playbook or {}).get('guides') or [])} deep blueprints" if (playbook or {}).get('guides') else "") + " — feed /playbook.md or /playbook.json straight into Claude Code, Antigravity, or Codex.")}</div>
         </div>
         <div class="pb-teaser-actions">
           <a class="hero-cta glow pb-teaser-link" href="{asset_prefix}playbook/">Open Playbook →</a>
@@ -4847,6 +4944,448 @@ def _stack_tokens(stacks, extra_text=""):
     return ",".join(tokens)
 
 
+def render_guide_markdown(md_text):
+    """Stdlib Markdown-to-HTML renderer for Deep Blueprints. Returns (body_html, toc_entries)."""
+    code_re = re.compile(r"`([^`\n]+)`")
+    link_re = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
+    bold_re = re.compile(r"\*\*([^*]+)\*\*")
+    italic_re = re.compile(r"(?<!\*)\*([^*]+)\*(?!\*)")
+
+    def format_inline(raw):
+        tokens = []
+
+        def _stash_code(m):
+            tokens.append(f'<code class="inline-code">{html.escape(m.group(1))}</code>')
+            return f"\x00C{len(tokens) - 1}\x00"
+
+        staged = code_re.sub(_stash_code, raw)
+        escaped = html.escape(staged)
+
+        def _repl_link(m):
+            ltxt, lurl = m.group(1), m.group(2)
+            allowed = lurl.startswith(("http://", "https://", "/", "#", "./", "../"))
+            if not allowed:
+                return ltxt
+            ext = ' target="_blank" rel="noopener noreferrer"' if lurl.startswith(("http://", "https://")) else ""
+            return f'<a href="{lurl}"{ext}>{ltxt}</a>'
+
+        escaped = link_re.sub(_repl_link, escaped)
+        escaped = bold_re.sub(r"<strong>\1</strong>", escaped)
+        escaped = italic_re.sub(r"<em>\1</em>", escaped)
+        for idx, tok in enumerate(tokens):
+            escaped = escaped.replace(f"\x00C{idx}\x00", tok)
+        return escaped
+
+    lines = (md_text or "").replace("\r\n", "\n").split("\n")
+    out = []
+    toc_entries = []
+    used_ids = set()
+    n = len(lines)
+    i = 0
+
+    def split_pipe_row(line_str):
+        s = line_str.strip()
+        if s.startswith("|"):
+            s = s[1:]
+        if s.endswith("|"):
+            s = s[:-1]
+        return [c.strip() for c in s.split("|")]
+
+    sep_re = re.compile(r"^\s*\|?\s*:?-{3,}:?(?:\s*\|\s*:?-{3,}:?)*\s*\|?\s*$")
+    hr_re = re.compile(r"^\s*(?:-{3,}|\*{3,}|_{3,})\s*$")
+    heading_re = re.compile(r"^(#{2,4})\s+(.+?)\s*#*$")
+    ul_re = re.compile(r"^\s*[-*]\s+(.+)$")
+    ol_re = re.compile(r"^\s*\d+\.\s+(.+)$")
+
+    while i < n:
+        line = lines[i]
+        stripped = line.strip()
+        if not stripped:
+            i += 1
+            continue
+
+        # Fenced code block
+        if stripped.startswith("```"):
+            i += 1
+            code_lines = []
+            while i < n and not lines[i].strip().startswith("```"):
+                code_lines.append(lines[i])
+                i += 1
+            if i < n:
+                i += 1
+            out.append(f'<pre class="pb-md-pre"><code>{html.escape(chr(10).join(code_lines))}</code></pre>')
+            continue
+
+        # Headings ##, ###, ####
+        hm = heading_re.match(stripped)
+        if hm:
+            lvl = len(hm.group(1))
+            htext = hm.group(2).strip()
+            base_slug = re.sub(r"[^a-z0-9]+", "-", htext.lower()).strip("-") or "section"
+            anchor = base_slug
+            suffix = 2
+            while anchor in used_ids:
+                anchor = f"{base_slug}-{suffix}"
+                suffix += 1
+            used_ids.add(anchor)
+            if lvl in (2, 3):
+                toc_entries.append((lvl, anchor, htext))
+            out.append(f'<h{lvl} id="{html.escape(anchor)}">{format_inline(htext)}</h{lvl}>')
+            i += 1
+            continue
+
+        # Horizontal rule
+        if hr_re.match(stripped):
+            out.append('<hr class="pb-md-hr">')
+            i += 1
+            continue
+
+        # Pipe table
+        if "|" in stripped and i + 1 < n and sep_re.match(lines[i + 1]):
+            headers = split_pipe_row(stripped)
+            i += 2
+            body_rows = []
+            while i < n and "|" in lines[i] and lines[i].strip():
+                body_rows.append(split_pipe_row(lines[i]))
+                i += 1
+            th_html = "".join(f"<th scope=\"col\">{format_inline(h)}</th>" for h in headers)
+            tr_html = "".join(
+                "<tr>" + "".join(f"<td>{format_inline(c)}</td>" for c in row) + "</tr>"
+                for row in body_rows
+            )
+            out.append(
+                f'<div class="hw-table-wrap"><table class="hw-table">'
+                f"<thead><tr>{th_html}</tr></thead><tbody>{tr_html}</tbody></table></div>"
+            )
+            continue
+
+        # Blockquote
+        if stripped.startswith(">"):
+            q_lines = []
+            while i < n and lines[i].strip().startswith(">"):
+                q_lines.append(lines[i].strip()[1:].lstrip())
+                i += 1
+            q_html = "<br>".join(format_inline(ql) for ql in q_lines if ql)
+            out.append(f'<blockquote class="pb-card-caveat">{q_html}</blockquote>')
+            continue
+
+        # Unordered list
+        if ul_re.match(line):
+            items = []
+            while i < n:
+                um = ul_re.match(lines[i])
+                if not um:
+                    break
+                items.append(f"<li>{format_inline(um.group(1).strip())}</li>")
+                i += 1
+            out.append(f"<ul>{''.join(items)}</ul>")
+            continue
+
+        # Ordered list
+        if ol_re.match(line):
+            items = []
+            while i < n:
+                om = ol_re.match(lines[i])
+                if not om:
+                    break
+                items.append(f"<li>{format_inline(om.group(1).strip())}</li>")
+                i += 1
+            out.append(f"<ol>{''.join(items)}</ol>")
+            continue
+
+        # Paragraph
+        p_lines = []
+        while i < n:
+            cur = lines[i]
+            cs = cur.strip()
+            if (
+                not cs
+                or cs.startswith("```")
+                or heading_re.match(cs)
+                or hr_re.match(cs)
+                or cs.startswith(">")
+                or ul_re.match(cur)
+                or ol_re.match(cur)
+                or ("|" in cs and i + 1 < n and sep_re.match(lines[i + 1]))
+            ):
+                break
+            p_lines.append(cs)
+            i += 1
+        if p_lines:
+            out.append(f'<p>{format_inline(" ".join(p_lines))}</p>')
+        else:
+            i += 1
+
+    return "\n".join(out), toc_entries
+
+
+def build_guide_html(guide, md_text, all_guides, playbook, meta, site_root, css_ver, img_size):
+    slug = guide["slug"]
+    pm = playbook["meta"]
+    canonical = f"{site_root}/playbook/guides/{slug}/"
+    raw_md_url = f"{site_root}/playbook/guides/{slug}.md"
+    curl_cmd = f"curl -sL {raw_md_url}"
+    gh_url = f'https://github.com/{meta["repo_slug"]}'
+    img_w, img_h = img_size
+    gc = str(meta.get("goatcounter_code") or "").strip()
+    gc_script = (
+        f'\n  <script data-goatcounter="https://{html.escape(gc)}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>'
+        if gc else ""
+    )
+    gc_noscript = (
+        f'\n  <noscript><img src="https://{html.escape(gc)}.goatcounter.com/count?p=/playbook/guides/{html.escape(slug)}/" alt="" width="1" height="1" style="position:absolute;left:-9999px"></noscript>'
+        if gc else ""
+    )
+
+    body_html, toc_entries = render_guide_markdown(md_text)
+    page_title = f"{guide['title']} — Deep Blueprint — MetalWatch VI"
+    page_desc = guide["summary"]
+
+    toc_html = ""
+    if toc_entries:
+        toc_items = "".join(
+            f'<li style="margin-left:{16 if lvl == 3 else 0}px"><a href="#{html.escape(aid)}">{html.escape(htxt)}</a></li>'
+            for lvl, aid, htxt in toc_entries
+        )
+        toc_html = (
+            '<details class="pb-qs" open id="guide-toc">'
+            f'<summary><span>Blueprint Contents ({len(toc_entries)} Sections)</span><span style="font-family:var(--font-mono);color:var(--pink)">+</span></summary>'
+            f'<ol>{toc_items}</ol></details>'
+        )
+
+    chip_pills = "".join(f'<span class="pill arm64">{html.escape(c)}</span>' for c in guide.get("chips", []))
+    stack_pills = "".join(f'<span class="pill hybrid">{html.escape(s)}</span>' for s in guide.get("stacks", []))
+    rel_chips = "".join(
+        f'<a class="pb-id-chip" href="../../#{html.escape(rid)}">#{html.escape(rid)}</a>'
+        for rid in guide.get("related_ids", [])
+    )
+    rel_block = f'<div class="pb-id-row" style="margin-top:10px">{rel_chips}</div>' if rel_chips else ""
+
+    siblings = [g for g in (all_guides or []) if g["slug"] != slug]
+    siblings_html = ""
+    if siblings:
+        sib_cards = "".join(
+            f'<article class="pb-card">'
+            f'<div class="pb-card-head"><div style="min-width:0">'
+            f'<div style="margin-bottom:5px"><span class="pill hybrid">{html.escape(sg["priority"])}</span></div>'
+            f'<h3 class="pb-card-title">{html.escape(sg["title"])}</h3></div></div>'
+            f'<p class="pb-card-body">{html.escape(sg["summary"])}</p>'
+            f'<div class="pb-agent-actions" style="margin-top:10px">'
+            f'<a class="hero-cta glow" href="../{html.escape(sg["slug"])}/">Read Blueprint →</a>'
+            f'<a class="hero-cta" href="../{html.escape(sg["slug"])}.md" target="_blank" rel="noopener noreferrer">Raw .md ↗</a>'
+            f'</div></article>'
+            for sg in siblings
+        )
+        siblings_html = (
+            '<section class="section-block" id="guide-siblings">'
+            '<div class="sec-head"><div>'
+            '<div class="micro-kicker">MORE DEEP BLUEPRINTS</div>'
+            '<h2 class="sec-title">Related Architectural Blueprints</h2>'
+            '</div></div>'
+            f'<div class="pb-grid">{sib_cards}</div></section>'
+        )
+
+    jsonld = json.dumps(
+        {
+            "@context": "https://schema.org",
+            "@graph": [
+                {"@type": "WebSite", "@id": f"{site_root}/#website", "url": f"{site_root}/", "name": "MetalWatch VI", "alternateName": ["MetalWatch-VI", "MetalWatch"]},
+                {
+                    "@type": "TechArticle",
+                    "@id": f"{canonical}#article",
+                    "url": canonical,
+                    "headline": page_title,
+                    "description": page_desc,
+                    "inLanguage": "en",
+                    "dateModified": guide["updated_utc"],
+                    "isPartOf": {"@id": f"{site_root}/#website"},
+                    "author": {"@type": "Organization", "name": "MetalWatch-VI", "url": f"{site_root}/"},
+                },
+                {
+                    "@type": "BreadcrumbList",
+                    "itemListElement": [
+                        {"@type": "ListItem", "position": 1, "name": "MetalWatch VI", "item": f"{site_root}/"},
+                        {"@type": "ListItem", "position": 2, "name": "Porting Playbook", "item": f"{site_root}/playbook/"},
+                        {"@type": "ListItem", "position": 3, "name": "Deep Blueprints", "item": f"{site_root}/playbook/#blueprints"},
+                        {"@type": "ListItem", "position": 4, "name": guide["title"], "item": canonical},
+                    ],
+                },
+            ],
+        },
+        ensure_ascii=False,
+    ).replace("</", "<\\/")
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{html.escape(page_title)}</title>
+  <meta name="description" content="{html.escape(page_desc)}">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="canonical" href="{html.escape(canonical)}">
+  <link rel="alternate" type="text/markdown" title="{html.escape(guide['title'])} (Markdown)" href="{html.escape(raw_md_url)}">
+  <meta name="theme-color" content="#0a0a10">
+  <meta name="application-name" content="MetalWatch VI">
+  <link rel="icon" href="../../../favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="48x48" href="../../../assets/favicon-48.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../../assets/favicon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="../../../assets/favicon-192.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MetalWatch VI">
+  <meta property="og:title" content="{html.escape(page_title)}">
+  <meta property="og:description" content="{html.escape(page_desc)}">
+  <meta property="og:url" content="{html.escape(canonical)}">
+  <meta property="og:image" content="{html.escape(site_root)}/assets/miami-night.jpg">
+  <meta property="og:image:width" content="{img_w}">
+  <meta property="og:image:height" content="{img_h}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{html.escape(page_title)}">
+  <meta name="twitter:description" content="{html.escape(page_desc)}">
+  <meta name="twitter:image" content="{html.escape(site_root)}/assets/miami-night.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../style.css?v={css_ver}">
+  <script type="application/ld+json">{jsonld}</script>
+  <script>try{{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}}catch(_){{}}</script>{gc_script}
+</head>
+<body>
+  <a class="skip-link" href="#guide-body">Skip to Blueprint</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a href="../../../" class="brand">
+          <svg class="brand-ring" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <defs><linearGradient id="logoGrad" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#8b5cf6"/><stop offset="52%" stop-color="#ec4899"/><stop offset="100%" stop-color="#fb923c"/></linearGradient></defs>
+            <circle cx="14" cy="14" r="10.5" stroke="url(#logoGrad)" stroke-width="3.6" stroke-dasharray="52 14" stroke-linecap="round"/>
+          </svg>
+          <span>MetalWatch <span class="brand-vi">VI</span></span>
+        </a>
+        <nav class="nav-links" aria-label="Blueprint sections">
+          <a href="../../../">← Tracker</a>
+          <a href="../../">← Playbook</a>
+          <a href="#guide-toc">Contents</a>
+          <a href="#guide-body">Blueprint</a>
+          {('<a href="#guide-siblings">More Blueprints</a>' if siblings else '')}
+        </nav>
+      </div>
+      <div class="topbar-right">
+        <a class="icon-btn" href="../{html.escape(slug)}.md" target="_blank" rel="noopener noreferrer">{html.escape(slug)}.md ↗</a>
+        <button id="pb-theme-toggle" class="icon-btn circle" type="button" aria-label="Toggle theme">☾</button>
+      </div>
+    </div>
+    <nav class="mobile-nav" aria-label="Quick sections">
+      <a href="../../../">← Tracker</a>
+      <a href="../../">← Playbook</a>
+      <a href="#guide-toc">Contents</a>
+      <a href="#guide-body">Blueprint</a>
+    </nav>
+  </header>
+
+  <main class="container main-wrap">
+    <section class="hub-hero">
+      <div class="hub-crumb"><a href="../../../">MetalWatch VI</a> / <a href="../../">Playbook</a> / <a href="../../#blueprints">Deep Blueprints</a> / {html.escape(guide["title"])}</div>
+      <div class="micro-kicker">{html.escape(guide["priority"])} · UPDATED <time datetime="{html.escape(guide["updated_utc"])}">{html.escape(guide["updated_utc"])}</time></div>
+      <h1 class="hub-h1">{html.escape(guide["title"])}</h1>
+      <p class="rc-summary">{html.escape(guide["summary"])}</p>
+      <div class="pill-row" style="margin-top:12px">{chip_pills}{stack_pills}</div>
+      {rel_block}
+      <div class="pb-agent-box" style="margin-top:16px">
+        <div class="pb-agent-actions">
+          <button type="button" id="pb-copy-md" class="hero-cta glow" style="cursor:pointer">Copy Blueprint (.md)</button>
+          <a class="hero-cta" href="../{html.escape(slug)}.md" target="_blank" rel="noopener noreferrer">Open Raw .md ↗</a>
+          <a class="hero-cta" href="../../">Back to Playbook</a>
+        </div>
+        <div class="pb-cmd-strip" aria-label="curl command">{html.escape(curl_cmd)}</div>
+        {toc_html}
+      </div>
+    </section>
+
+    <section class="section-block">
+      <article class="pb-md-body" id="guide-body">
+        {body_html}
+      </article>
+    </section>
+
+    {siblings_html}
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>{html.escape(meta["disclaimer"])} · {html.escape(pm["cadence"])}</div>
+      <div class="footer-links">
+        <a href="../../../">Full Tracker (EN)</a>
+        <a href="../../">Playbook</a>
+        <a href="../{html.escape(slug)}.md">{html.escape(slug)}.md</a>
+        <a href="../../../llms.txt">llms.txt</a>
+        <a href="{gh_url}" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+  <script>
+  (function(){{
+    function copyTxt(txt, btn, orig) {{
+      const done = () => {{ btn.textContent = 'Copied ✓'; setTimeout(() => {{ btn.textContent = orig; }}, 1500); }};
+      if (navigator.clipboard && navigator.clipboard.writeText) {{
+        navigator.clipboard.writeText(txt).then(done).catch(() => {{
+          const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+          try {{ document.execCommand('copy'); }} catch (_) {{}}
+          document.body.removeChild(ta); done();
+        }});
+      }} else {{
+        const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+        try {{ document.execCommand('copy'); }} catch (_) {{}}
+        document.body.removeChild(ta); done();
+      }}
+    }}
+    const mdBtn = document.getElementById('pb-copy-md');
+    if (mdBtn) {{
+      const orig = mdBtn.textContent;
+      mdBtn.addEventListener('click', () => {{
+        if (window.location && window.location.protocol === 'file:') {{
+          window.open('../{html.escape(slug)}.md', '_blank', 'noopener');
+          mdBtn.textContent = 'Opened {html.escape(slug)}.md ↗';
+          setTimeout(() => {{ mdBtn.textContent = orig; }}, 1800);
+          return;
+        }}
+        mdBtn.textContent = 'Fetching .md...';
+        fetch('../{html.escape(slug)}.md').then(r => {{
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.text();
+        }}).then(txt => copyTxt(txt, mdBtn, orig)).catch(() => {{
+          window.open('../{html.escape(slug)}.md', '_blank', 'noopener');
+          mdBtn.textContent = 'Opened {html.escape(slug)}.md ↗';
+          setTimeout(() => {{ mdBtn.textContent = orig; }}, 1800);
+        }});
+      }});
+    }}
+    const tBtn = document.getElementById('pb-theme-toggle');
+    if (tBtn) {{
+      const syncIcon = () => {{ tBtn.textContent = document.documentElement.getAttribute('data-theme') === 'light' ? '☀' : '☾'; }};
+      syncIcon();
+      tBtn.addEventListener('click', () => {{
+        const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        if (next === 'light') document.documentElement.setAttribute('data-theme', 'light');
+        else document.documentElement.removeAttribute('data-theme');
+        try {{ localStorage.setItem('mw-theme', next); }} catch (_) {{}}
+        syncIcon();
+      }});
+    }}
+    if (window.location && window.location.protocol === 'file:') {{
+      document.querySelectorAll('a[href="../../"], a[href="../../../"], a[href^="../"]').forEach(a => {{
+        const h = a.getAttribute('href');
+        if (h && h.endsWith('/')) a.setAttribute('href', h + 'index.html');
+      }});
+    }}
+  }})();
+  </script>{gc_noscript}
+</body>
+</html>
+"""
+
+
 def build_playbook_md(playbook, meta, site_root):
     pm = playbook["meta"]
 
@@ -4883,7 +5422,22 @@ def build_playbook_md(playbook, meta, site_root):
         "| :--- | :--- |",
     ]
     for row in pm.get("routing_table", []):
-        lines.append(f"| {row['symptom']} | {', '.join(f'`{r}`' for r in row.get('ids', []))} |")
+        ids_cell = ", ".join(f"`{r}`" for r in row.get("ids", []))
+        if row.get("guide"):
+            ids_cell += f" | Guide: {site_root}/playbook/guides/{row['guide']}.md"
+        lines.append(f"| {row['symptom']} | {ids_cell} |")
+
+    guides = playbook.get("guides") or []
+    if guides:
+        lines += [
+            "",
+            "## Deep Architectural Blueprints (Fetch On Demand)",
+            "",
+            "| Blueprint | Priority | Raw .md URL |",
+            "| :--- | :--- | :--- |",
+        ]
+        for g in guides:
+            lines.append(f"| **{g['title']}** | {g['priority']} | {site_root}/playbook/guides/{g['slug']}.md |")
 
     lines += ["", "## Agent Quick-Start Protocol", ""]
     for idx, rule in enumerate(pm["agent_quickstart"], 1):
@@ -4892,7 +5446,7 @@ def build_playbook_md(playbook, meta, site_root):
     patterns = playbook["patterns"]
     active_pats = [p for p in patterns if p.get("lifecycle") != "baseline"]
     baseline_pats = [p for p in patterns if p.get("lifecycle") == "baseline"]
-    ev_labels = {"mac_verified": "Mac-Verified", "apple_docs": "Apple Docs", "guest_exact": "Guest-Exact"}
+    ev_labels = {"mac_verified": "Mac-Verified", "mac_verified_adjacent": "Mac-Verified (Adjacent)", "apple_docs": "Apple Docs", "guest_exact": "Guest-Exact"}
 
     lines += ["", "---", "", f"## 1. Verified Apple Silicon Patterns ({len(patterns)})", ""]
     for tier_num, tier_label in (
@@ -4927,6 +5481,8 @@ def build_playbook_md(playbook, meta, site_root):
                 tail.append("**Rel:** " + ", ".join(f"`{r}`" for r in p["related_ids"]))
             if tail:
                 lines.append("- " + " | ".join(tail))
+            if p.get("guide"):
+                lines.append(f"- **Blueprint:** {site_root}/playbook/guides/{p['guide']}.md")
             lines.append("")
 
     if baseline_pats:
@@ -5030,7 +5586,10 @@ def build_playbook_md(playbook, meta, site_root):
             ]
             if h.get("mac_caveats"):
                 lines.append(f"- **Caveats:** {'; '.join(h['mac_caveats'])}")
-            lines += [f"- **1h Test:** {h['validation_test_1h']}", ""]
+            lines.append(f"- **1h Test:** {h['validation_test_1h']}")
+            if h.get("guide"):
+                lines.append(f"- **Blueprint:** {site_root}/playbook/guides/{h['guide']}.md")
+            lines.append("")
 
     lines += [
         "---",
@@ -5085,7 +5644,9 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
     dead_ends = playbook["dead_ends"]
 
     mac_n = sum(1 for p in patterns if p["evidence"] == "mac_verified")
+    adj_n = sum(1 for p in patterns if p["evidence"] == "mac_verified_adjacent")
     docs_guest_n = sum(1 for p in patterns if p["evidence"] in ("apple_docs", "guest_exact"))
+    guides = playbook.get("guides") or []
     hyp_n = len(hypotheses)
     bn_n = len(bottlenecks)
     trap_n = len(traps)
@@ -5102,6 +5663,7 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
     def evidence_pill(ev):
         mapping = {
             "mac_verified": ("verified", "Mac-Verified"),
+            "mac_verified_adjacent": ("hybrid", "Mac-Verified · Adjacent"),
             "apple_docs": ("arm64", "Apple Docs"),
             "guest_exact": ("xbox", "Guest-Exact"),
             "pc_verified_mac_untested": ("ps5", "PC-Proven · Mac-Untested"),
@@ -5111,13 +5673,15 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
         cls, lbl = mapping.get(ev, ("arm64", ev))
         return f'<span class="pill {cls}">{html.escape(lbl)}</span>'
 
-    def id_chips(ids):
-        if not ids:
+    def id_chips(ids, guide_slug=None):
+        if not ids and not guide_slug:
             return ""
         chips_html = "".join(
             f'<a class="pb-id-chip" href="#{html.escape(rid)}">#{html.escape(rid)}</a>'
-            for rid in ids
+            for rid in (ids or [])
         )
+        if guide_slug:
+            chips_html += f'<a class="pb-id-chip" href="guides/{html.escape(guide_slug)}/">Blueprint: {html.escape(guide_slug)} -&gt;</a>'
         return f'<div class="pb-id-row">{chips_html}</div>'
 
     def anchor_btn(item_id):
@@ -5126,7 +5690,7 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
     wn_items = "".join(f"<li>{html.escape(r)}</li>" for r in pm.get("whats_new", []))
     qs_items = "".join(f"<li>{html.escape(r)}</li>" for r in pm["agent_quickstart"])
     rt_rows = "".join(
-        f'<tr><td style="color:var(--text);font-weight:600">{html.escape(r["symptom"])}</td><td>{id_chips(r["ids"])}</td></tr>'
+        f'<tr><td style="color:var(--text);font-weight:600">{html.escape(r["symptom"])}</td><td>{id_chips(r["ids"], r.get("guide"))}</td></tr>'
         for r in pm.get("routing_table", [])
     )
 
@@ -5156,7 +5720,7 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
                 for d in p["do_not_combine_with"]
             )
             dnc_html = f'<div class="pb-warn-box"><strong>DO NOT COMBINE WITH:</strong>{dnc_items}</div>'
-        rel_html = id_chips(p.get("related_ids", []))
+        rel_html = id_chips(p.get("related_ids", []), p.get("guide"))
         req_html = id_chips(p.get("requires", []))
         return (
             f'<article id="{html.escape(p["id"])}" class="pb-card pb-filterable" '
@@ -5347,7 +5911,7 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
             f'{caveats_html}'
             f'<div class="pb-card-body" style="color:var(--text)"><strong>1-Hour Validation Test:</strong> {html.escape(h["validation_test_1h"])}</div>'
             + (f'<div class="pb-card-meta">Donors: {donors_html}</div>' if donors_html else '')
-            + (f'<div class="pb-card-meta">Related IDs:</div>{id_chips(h.get("related_ids", []))}' if h.get("related_ids") else '')
+            + (f'<div class="pb-card-meta">Related IDs:</div>{id_chips(h.get("related_ids", []), h.get("guide"))}' if (h.get("related_ids") or h.get("guide")) else '')
             + f'</div></details></article>'
         )
 
@@ -5393,6 +5957,33 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
             f'<div class="pb-diag-cmd">{html.escape(dg["cmd_or_pattern"])}</div>'
             f'<div class="pb-card-body">{html.escape(dg["use"])}</div>'
             f'</div>'
+        )
+
+    blueprints_section = ""
+    if guides:
+        bp_cards = "".join(
+            f'<article class="pb-card">'
+            f'<div class="pb-card-head"><div style="min-width:0">'
+            f'<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px">'
+            f'<span class="pill hybrid">{html.escape(g["priority"])}</span>'
+            f'<span class="pb-card-meta">{html.escape(", ".join(g.get("chips", [])))}</span></div>'
+            f'<h3 class="pb-card-title">{html.escape(g["title"])}</h3></div></div>'
+            f'<p class="pb-card-body">{html.escape(g["summary"])}</p>'
+            f'<div class="pb-agent-actions" style="margin-top:10px">'
+            f'<a class="hero-cta glow" href="guides/{html.escape(g["slug"])}/">Read Blueprint →</a>'
+            f'<a class="hero-cta" href="guides/{html.escape(g["slug"])}.md" target="_blank" rel="noopener noreferrer">Raw .md ↗</a>'
+            f'</div></article>'
+            for g in guides
+        )
+        blueprints_section = (
+            '<section class="section-block" id="blueprints">'
+            '<div class="sec-head"><div>'
+            '<div class="micro-kicker">DEEP ARCHITECTURAL BLUEPRINTS (HUB &amp; SPOKE)</div>'
+            f'<h2 class="sec-title">{len(guides)} On-Demand Engineering Blueprints</h2>'
+            '<p class="sec-sub">Full-length architectural guides fetched on demand so /playbook.md stays compact.</p>'
+            '</div></div>'
+            f'<div class="pb-grid">{bp_cards}</div>'
+            '</section>'
         )
 
     shared_n = sum(1 for b in bottlenecks if b["track"] == "shared")
@@ -5480,6 +6071,7 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
         </a>
         <nav class="nav-links" aria-label="Playbook sections">
           <a href="../">← Tracker</a>
+          {('<a href="#blueprints">Blueprints</a>' if guides else '')}
           <a href="#quick-wins">Quick Wins</a>
           <a href="#bottlenecks">3-Track Matrix</a>
           <a href="#traps">Traps &amp; Errata</a>
@@ -5497,6 +6089,7 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
     <nav class="mobile-nav" aria-label="Quick sections">
       <a href="../">← Tracker</a>
       <a href="#agent-box">AI Agent</a>
+      {('<a href="#blueprints">Blueprints</a>' if guides else '')}
       <a href="#quick-wins">Quick Wins</a>
       <a href="#bottlenecks">3-Track Matrix</a>
       <a href="#traps">Traps &amp; Errata</a>
@@ -5515,6 +6108,7 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
       <p class="rc-summary">{html.escape(pm["subtitle"])}</p>
       <div class="pill-row" style="margin-top:12px">
         <span class="pill verified">{mac_n} Mac-Verified Patterns</span>
+        {(f'<span class="pill hybrid">{adj_n} Mac-Verified Adjacent</span>' if adj_n > 0 else '')}
         <span class="pill xbox">{docs_guest_n} Apple Docs / Guest Fixes</span>
         <span class="pill ps5">{hyp_n} PC→Mac Hypotheses</span>
         <span class="pill arm64">{bn_n} Bottlenecks (3 Tracks)</span>
@@ -5579,6 +6173,7 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
         <span class="pb-filter-label">Evidence</span>
         <button type="button" class="pb-f-pill active" data-f-ev="all">All</button>
         <button type="button" class="pb-f-pill" data-f-ev="mac_verified">Mac Verified</button>
+        <button type="button" class="pb-f-pill" data-f-ev="mac_verified_adjacent">Mac Adjacent</button>
         <button type="button" class="pb-f-pill" data-f-ev="apple_docs,guest_exact">Apple Docs / Guest</button>
         <button type="button" class="pb-f-pill" data-f-ev="pc_verified_mac_untested">PC→Mac Hypothesis</button>
         <button type="button" class="pb-f-pill" data-f-ev="hypothesis">Moonshot</button>
@@ -5587,6 +6182,8 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
         <span id="pb-match-count" class="pb-match-count" aria-live="polite"></span>
       </div>
     </div>
+
+    {blueprints_section}
 
     <section class="section-block" id="quick-wins">
       <div class="sec-head"><div>
@@ -5881,7 +6478,7 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
       }});
     }}
     if (window.location && window.location.protocol === 'file:') {{
-      document.querySelectorAll('a[href="../"], a[href^="../m"]').forEach(a => {{
+      document.querySelectorAll('a[href="../"], a[href^="../m"], a[href^="guides/"]').forEach(a => {{
         const h = a.getAttribute('href');
         if (h && h.endsWith('/')) a.setAttribute('href', h + 'index.html');
       }});
@@ -5893,7 +6490,7 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
 """
 
 
-def build_sitemap_xml(meta, site_root):
+def build_sitemap_xml(meta, site_root, playbook=None):
     lastmod = html.escape(meta["last_updated_utc"])
     alt_links = "\n".join(
         [
@@ -5932,6 +6529,15 @@ def build_sitemap_xml(meta, site_root):
         f"    <priority>0.90</priority>\n"
         f"  </url>"
     )
+    for g in ((playbook or {}).get("guides") or []):
+        url_blocks.append(
+            f"  <url>\n"
+            f"    <loc>{html.escape(site_root + '/playbook/guides/' + g['slug'] + '/')}</loc>\n"
+            f"    <lastmod>{lastmod}</lastmod>\n"
+            f"    <changefreq>weekly</changefreq>\n"
+            f"    <priority>0.85</priority>\n"
+            f"  </url>"
+        )
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n'
@@ -6166,7 +6772,7 @@ def build_latest_txt(meta, projects, pc_refs, changelog, mac_tests, site_root):
     return "\n".join(lines) + "\n"
 
 
-def build_llms_txt(meta, projects, pc_refs, ps5_tools, mac_tests, site_root):
+def build_llms_txt(meta, projects, pc_refs, ps5_tools, mac_tests, site_root, playbook=None):
     active_count = sum(1 for p in projects if not p.get("archived"))
     archived_count = len(projects) - active_count
     native_top = sorted((p for p in projects if p["track"] == "native" and not p.get("archived")), key=lambda x: -x["score"])[:6]
@@ -6222,6 +6828,12 @@ def build_llms_txt(meta, projects, pc_refs, ps5_tools, mac_tests, site_root):
         f"- Technical FAQ: {site_root}/#faq",
         "",
     ]
+    guides = (playbook or {}).get("guides") or []
+    if guides:
+        lines += ["## Deep Architectural Blueprints (On-Demand Raw Markdown)"]
+        for g in guides:
+            lines.append(f"- {g['title']}: {site_root}/playbook/guides/{g['slug']}.md")
+        lines.append("")
     return "\n".join(lines)
 
 
@@ -6232,6 +6844,8 @@ def build_readme(meta, projects, pc_refs, ps5_tools, mac_tests=None, playbook=No
     )
     pb = playbook or {}
     pb_ver = (pb.get("meta") or {}).get("version", "v2.0")
+    pb_guides = pb.get("guides") or []
+    bp_suffix = f" · {len(pb_guides)} deep blueprints" if pb_guides else ""
     lines = [
         "# MetalWatch VI",
         "",
@@ -6239,7 +6853,7 @@ def build_readme(meta, projects, pc_refs, ps5_tools, mac_tests=None, playbook=No
         "",
         "> [!IMPORTANT]",
         f"> **Apple Silicon Porting Playbook ({pb_ver}) — For Mac Graphics Devs & AI Coding Agents**",
-        f"> {len(pb.get('patterns', []))} Mac-verified & clean-room patterns (Tier 0–3) · {len(pb.get('hypotheses', []))} quarantined PC->Mac hypotheses (with 1h validation tests) · {len(pb.get('traps', []))} Darwin/Metal traps · {len(pb.get('compiler_errata', []))} compiler errata · {len(pb.get('guest_quirks', []))} clean-room guest quirks · {len(pb.get('dead_ends', []))} verified dead ends.",
+        f"> {len(pb.get('patterns', []))} Mac-verified & clean-room patterns (Tier 0–3) · {len(pb.get('hypotheses', []))} quarantined PC->Mac hypotheses (with 1h validation tests) · {len(pb.get('traps', []))} Darwin/Metal traps · {len(pb.get('compiler_errata', []))} compiler errata · {len(pb.get('guest_quirks', []))} clean-room guest quirks · {len(pb.get('dead_ends', []))} verified dead ends{bp_suffix}.",
         f"> **Read HTML:** [metalwatch-vi.github.io/playbook/]({site_root}/playbook/) · **Raw AI Agent `.md`:** [playbook.md]({site_root}/playbook.md) · **Structured JSON:** [playbook.json]({site_root}/playbook.json)",
         f"> Quick agent pull: `curl -sL {site_root}/playbook.md`",
         "",
@@ -6368,11 +6982,11 @@ def main():
     with open(os.path.join(DOCS_DIR, "robots.txt"), "w", encoding="utf-8") as f:
         f.write(build_robots_txt(site_root))
     with open(os.path.join(DOCS_DIR, "sitemap.xml"), "w", encoding="utf-8") as f:
-        f.write(build_sitemap_xml(meta, site_root))
+        f.write(build_sitemap_xml(meta, site_root, playbook=playbook))
     with open(os.path.join(DOCS_DIR, "feed.xml"), "w", encoding="utf-8") as f:
         f.write(build_atom_feed(meta, changelog, site_root))
     with open(os.path.join(DOCS_DIR, "llms.txt"), "w", encoding="utf-8") as f:
-        f.write(build_llms_txt(meta, projects, pc_refs, ps5_tools, mac_tests, site_root))
+        f.write(build_llms_txt(meta, projects, pc_refs, ps5_tools, mac_tests, site_root, playbook=playbook))
     with open(os.path.join(DOCS_DIR, "latest.txt"), "w", encoding="utf-8") as f:
         f.write(build_latest_txt(meta, projects, pc_refs, changelog, mac_tests, site_root))
     api_dir = os.path.join(DOCS_DIR, "api", "v1")
@@ -6423,6 +7037,34 @@ def main():
     built_pages.append(os.path.relpath(pb_file, ROOT))
     built_pages.append("docs/playbook.md")
     built_pages.append("docs/playbook.json")
+
+    guides_list = playbook.get("guides") or []
+    guides_out_dir = os.path.join(pb_dir, "guides")
+    if guides_list:
+        os.makedirs(guides_out_dir, exist_ok=True)
+        active_slugs = {g["slug"] for g in guides_list}
+        for g in guides_list:
+            slug = g["slug"]
+            src_md_path = os.path.join(DATA_DIR, "guides", f"{slug}.md")
+            with open(src_md_path, "r", encoding="utf-8") as gf:
+                guide_md = gf.read()
+            out_md_path = os.path.join(guides_out_dir, f"{slug}.md")
+            with open(out_md_path, "w", encoding="utf-8") as f:
+                f.write(guide_md)
+            g_dir = os.path.join(guides_out_dir, slug)
+            os.makedirs(g_dir, exist_ok=True)
+            g_html_path = os.path.join(g_dir, "index.html")
+            with open(g_html_path, "w", encoding="utf-8") as f:
+                f.write(build_guide_html(g, guide_md, guides_list, playbook, meta, site_root, css_ver, img_size))
+            built_pages.append(os.path.relpath(g_html_path, ROOT))
+            built_pages.append(os.path.relpath(out_md_path, ROOT))
+        for entry in os.listdir(guides_out_dir):
+            epath = os.path.join(guides_out_dir, entry)
+            if entry.endswith(".md"):
+                if entry[:-3] not in active_slugs:
+                    os.remove(epath)
+            elif os.path.isdir(epath) and entry not in active_slugs:
+                shutil.rmtree(epath)
 
     with open(os.path.join(ROOT, "README.md"), "w", encoding="utf-8") as f:
         f.write(build_readme(meta, projects, pc_refs, ps5_tools, mac_tests, playbook))

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zero-Copy Guest Physical Memory &amp; Residency on Darwin Mach VM + Metal 4 — Deep Blueprint — MetalWatch VI</title>
+  <meta name="description" content="Exact mach_vm_allocate / mach_make_memory_entry_64 / mach_vm_map / mach_vm_remap lifecycle, 64/16/4 KiB alignment, 4 GiB-16 KiB offset truncation ceiling, VM_PURGABLE vs broken madvise, Metal 4 2 ms chunking, and 4-study reconciliation of the ~13.7 GiB Wire/Unwire cliff.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="canonical" href="https://metalwatch-vi.github.io/playbook/guides/mach-vm-uma/">
+  <link rel="alternate" type="text/markdown" title="Zero-Copy Guest Physical Memory &amp; Residency on Darwin Mach VM + Metal 4 (Markdown)" href="https://metalwatch-vi.github.io/playbook/guides/mach-vm-uma.md">
+  <meta name="theme-color" content="#0a0a10">
+  <meta name="application-name" content="MetalWatch VI">
+  <link rel="icon" href="../../../favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="48x48" href="../../../assets/favicon-48.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../../assets/favicon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="../../../assets/favicon-192.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MetalWatch VI">
+  <meta property="og:title" content="Zero-Copy Guest Physical Memory &amp; Residency on Darwin Mach VM + Metal 4 — Deep Blueprint — MetalWatch VI">
+  <meta property="og:description" content="Exact mach_vm_allocate / mach_make_memory_entry_64 / mach_vm_map / mach_vm_remap lifecycle, 64/16/4 KiB alignment, 4 GiB-16 KiB offset truncation ceiling, VM_PURGABLE vs broken madvise, Metal 4 2 ms chunking, and 4-study reconciliation of the ~13.7 GiB Wire/Unwire cliff.">
+  <meta property="og:url" content="https://metalwatch-vi.github.io/playbook/guides/mach-vm-uma/">
+  <meta property="og:image" content="https://metalwatch-vi.github.io/assets/miami-night.jpg">
+  <meta property="og:image:width" content="2400">
+  <meta property="og:image:height" content="1491">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Zero-Copy Guest Physical Memory &amp; Residency on Darwin Mach VM + Metal 4 — Deep Blueprint — MetalWatch VI">
+  <meta name="twitter:description" content="Exact mach_vm_allocate / mach_make_memory_entry_64 / mach_vm_map / mach_vm_remap lifecycle, 64/16/4 KiB alignment, 4 GiB-16 KiB offset truncation ceiling, VM_PURGABLE vs broken madvise, Metal 4 2 ms chunking, and 4-study reconciliation of the ~13.7 GiB Wire/Unwire cliff.">
+  <meta name="twitter:image" content="https://metalwatch-vi.github.io/assets/miami-night.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../style.css?v=70bd8d11">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://metalwatch-vi.github.io/#website", "url": "https://metalwatch-vi.github.io/", "name": "MetalWatch VI", "alternateName": ["MetalWatch-VI", "MetalWatch"]}, {"@type": "TechArticle", "@id": "https://metalwatch-vi.github.io/playbook/guides/mach-vm-uma/#article", "url": "https://metalwatch-vi.github.io/playbook/guides/mach-vm-uma/", "headline": "Zero-Copy Guest Physical Memory & Residency on Darwin Mach VM + Metal 4 — Deep Blueprint — MetalWatch VI", "description": "Exact mach_vm_allocate / mach_make_memory_entry_64 / mach_vm_map / mach_vm_remap lifecycle, 64/16/4 KiB alignment, 4 GiB-16 KiB offset truncation ceiling, VM_PURGABLE vs broken madvise, Metal 4 2 ms chunking, and 4-study reconciliation of the ~13.7 GiB Wire/Unwire cliff.", "inLanguage": "en", "dateModified": "2026-12-07T20:20:00Z", "isPartOf": {"@id": "https://metalwatch-vi.github.io/#website"}, "author": {"@type": "Organization", "name": "MetalWatch-VI", "url": "https://metalwatch-vi.github.io/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MetalWatch VI", "item": "https://metalwatch-vi.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Porting Playbook", "item": "https://metalwatch-vi.github.io/playbook/"}, {"@type": "ListItem", "position": 3, "name": "Deep Blueprints", "item": "https://metalwatch-vi.github.io/playbook/#blueprints"}, {"@type": "ListItem", "position": 4, "name": "Zero-Copy Guest Physical Memory & Residency on Darwin Mach VM + Metal 4", "item": "https://metalwatch-vi.github.io/playbook/guides/mach-vm-uma/"}]}]}</script>
+  <script>try{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(_){}</script>
+  <script data-goatcounter="https://metalwatch.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#guide-body">Skip to Blueprint</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a href="../../../" class="brand">
+          <svg class="brand-ring" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <defs><linearGradient id="logoGrad" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#8b5cf6"/><stop offset="52%" stop-color="#ec4899"/><stop offset="100%" stop-color="#fb923c"/></linearGradient></defs>
+            <circle cx="14" cy="14" r="10.5" stroke="url(#logoGrad)" stroke-width="3.6" stroke-dasharray="52 14" stroke-linecap="round"/>
+          </svg>
+          <span>MetalWatch <span class="brand-vi">VI</span></span>
+        </a>
+        <nav class="nav-links" aria-label="Blueprint sections">
+          <a href="../../../">← Tracker</a>
+          <a href="../../">← Playbook</a>
+          <a href="#guide-toc">Contents</a>
+          <a href="#guide-body">Blueprint</a>
+          <a href="#guide-siblings">More Blueprints</a>
+        </nav>
+      </div>
+      <div class="topbar-right">
+        <a class="icon-btn" href="../mach-vm-uma.md" target="_blank" rel="noopener noreferrer">mach-vm-uma.md ↗</a>
+        <button id="pb-theme-toggle" class="icon-btn circle" type="button" aria-label="Toggle theme">☾</button>
+      </div>
+    </div>
+    <nav class="mobile-nav" aria-label="Quick sections">
+      <a href="../../../">← Tracker</a>
+      <a href="../../">← Playbook</a>
+      <a href="#guide-toc">Contents</a>
+      <a href="#guide-body">Blueprint</a>
+    </nav>
+  </header>
+
+  <main class="container main-wrap">
+    <section class="hub-hero">
+      <div class="hub-crumb"><a href="../../../">MetalWatch VI</a> / <a href="../../">Playbook</a> / <a href="../../#blueprints">Deep Blueprints</a> / Zero-Copy Guest Physical Memory &amp; Residency on Darwin Mach VM + Metal 4</div>
+      <div class="micro-kicker">Critical · Active Path · UPDATED <time datetime="2026-12-07T20:20:00Z">2026-12-07T20:20:00Z</time></div>
+      <h1 class="hub-h1">Zero-Copy Guest Physical Memory &amp; Residency on Darwin Mach VM + Metal 4</h1>
+      <p class="rc-summary">Exact mach_vm_allocate / mach_make_memory_entry_64 / mach_vm_map / mach_vm_remap lifecycle, 64/16/4 KiB alignment, 4 GiB-16 KiB offset truncation ceiling, VM_PURGABLE vs broken madvise, Metal 4 2 ms chunking, and 4-study reconciliation of the ~13.7 GiB Wire/Unwire cliff.</p>
+      <div class="pill-row" style="margin-top:12px"><span class="pill arm64">M1</span><span class="pill arm64">M2</span><span class="pill arm64">M3</span><span class="pill arm64">M4</span><span class="pill arm64">M5</span><span class="pill arm64">M6</span><span class="pill hybrid">Pure ARM64 + Metal</span><span class="pill hybrid">Hybrid Wine + Direct Metal</span><span class="pill hybrid">Wine + D3DMetal / Mullion</span></div>
+      <div class="pb-id-row" style="margin-top:10px"><a class="pb-id-chip" href="../../#pat-residency-cliff">#pat-residency-cliff</a><a class="pb-id-chip" href="../../#pat-watch-compaction">#pat-watch-compaction</a><a class="pb-id-chip" href="../../#trap-residency-queue">#trap-residency-queue</a><a class="pb-id-chip" href="../../#trap-madvise-darwin">#trap-madvise-darwin</a><a class="pb-id-chip" href="../../#trap-ro-wrap-silent-drop">#trap-ro-wrap-silent-drop</a><a class="pb-id-chip" href="../../#trap-bytesnocopy-4gb-trunc">#trap-bytesnocopy-4gb-trunc</a><a class="pb-id-chip" href="../../#hyp-gpu-guest-descriptors">#hyp-gpu-guest-descriptors</a></div>
+      <div class="pb-agent-box" style="margin-top:16px">
+        <div class="pb-agent-actions">
+          <button type="button" id="pb-copy-md" class="hero-cta glow" style="cursor:pointer">Copy Blueprint (.md)</button>
+          <a class="hero-cta" href="../mach-vm-uma.md" target="_blank" rel="noopener noreferrer">Open Raw .md ↗</a>
+          <a class="hero-cta" href="../../">Back to Playbook</a>
+        </div>
+        <div class="pb-cmd-strip" aria-label="curl command">curl -sL https://metalwatch-vi.github.io/playbook/guides/mach-vm-uma.md</div>
+        <details class="pb-qs" open id="guide-toc"><summary><span>Blueprint Contents (10 Sections)</span><span style="font-family:var(--font-mono);color:var(--pink)">+</span></summary><ol><li style="margin-left:0px"><a href="#1-scope-what-zero-copy-eliminates-and-what-it-does-not">1. Scope: What Zero-Copy Eliminates (and What It Does Not)</a></li><li style="margin-left:0px"><a href="#2-canonical-mach-vm-metal-lifecycle">2. Canonical Mach VM + Metal Lifecycle</a></li><li style="margin-left:16px"><a href="#exact-user-space-mach-signatures">Exact User-Space Mach Signatures</a></li><li style="margin-left:16px"><a href="#stage-1-canonical-backing-slabs-xmemallocatephysicalpages">Stage 1: Canonical Backing Slabs (`XMemAllocatePhysicalPages`)</a></li><li style="margin-left:16px"><a href="#stage-2-aperture-reservation-cpu-aliases-xmemmapphysicalpages">Stage 2: Aperture Reservation &amp; CPU Aliases (`XMemMapPhysicalPages*`)</a></li><li style="margin-left:16px"><a href="#stage-3-canonical-bytesnocopy-window-zero-trap-sync-metal-4-chunking">Stage 3: Canonical `bytesNoCopy` Window, Zero-Trap Sync &amp; Metal 4 Chunking</a></li><li style="margin-left:16px"><a href="#stage-4-physical-reclamation-xmemfreephysicalpages-vm-purgable-vs-broken-madvise">Stage 4: Physical Reclamation (`XMemFreePhysicalPages`, `VM_PURGABLE` vs Broken `madvise`)</a></li><li style="margin-left:0px"><a href="#3-alignment-4-kib-sub-pages-4-gib-ceiling-matrix">3. Alignment, 4 KiB Sub-Pages &amp; 4 GiB Ceiling Matrix</a></li><li style="margin-left:0px"><a href="#4-reconciling-the-13-7-gib-iogpu-wire-unwire-cliff">4. Reconciling the ~13.7 GiB IOGPU Wire/Unwire Cliff</a></li><li style="margin-left:0px"><a href="#5-one-hour-validation-protocol">5. One-Hour Validation Protocol</a></li></ol></details>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <article class="pb-md-body" id="guide-body">
+        <p># Zero-Copy Guest Physical Memory &amp; Residency on Darwin Mach VM + Metal 4</p>
+<blockquote class="pb-card-caveat"><strong>Epistemic Boundary:</strong> Mach VM call semantics are verified against Apple kernel documentation and public XNU source (<code class="inline-code">xnu-12377.1.9</code>). GPU and residency measurements come from published Apple Silicon traces (<code class="inline-code">MoltenVK #2890</code>, <code class="inline-code">nxnative #2715</code>, <code class="inline-code">BareMetalVI #811</code>, <code class="inline-code">MacBox GDK #58/#94</code>, <code class="inline-code">ForjaVI</code>, <code class="inline-code">Bloodborne Mac</code>, <code class="inline-code">dkb-pc-recomp</code>). Combining all four stages into a single zero-trap Xbox Series X|S (<code class="inline-code">1.0.2.1</code>) runtime remains a <strong>Tier 2/3 Hypothesis</strong> until A/B validated end-to-end on target hardware.</blockquote>
+<h2 id="1-scope-what-zero-copy-eliminates-and-what-it-does-not">1. Scope: What Zero-Copy Eliminates (and What It Does Not)</h2>
+<p>Console GDK runtimes separate physical allocation (<code class="inline-code">XMemAllocatePhysicalPages</code>, 64 KiB pages or 2 MiB clusters) from virtual reservation (<code class="inline-code">MEM_RESERVE | XMEM_MAPPABLE</code>) and virtual-to-physical projection (<code class="inline-code">XMemMapPhysicalPages</code> / <code class="inline-code">XMemMapPhysicalPagesScatter</code>). Multiple guest virtual addresses (VAs) can alias the same physical page with different protections (<code class="inline-code">PAGE_READWRITE</code> vs <code class="inline-code">PAGE_READONLY</code>) while GPU page tables independently reference those same pages.</p>
+<p>On Apple Silicon, a single Darwin <code class="inline-code">vm_object_t</code> backing pool shared across CPU aliases and partitioned <code class="inline-code">&lt; 4 GiB</code> Metal <code class="inline-code">bytesNoCopy</code> windows eliminates host <code class="inline-code">shadow.rs</code> buffer duplication and <code class="inline-code">mprotect</code> write-watch trap storms <strong>strictly for linear compatible buffers</strong> (constant, vertex, index, raw/structured buffers, and GPU descriptor tables).</p>
+<p><strong>Hard limits to respect up front:</strong></p>
+<ul><li><strong>Tiled / swizzled console textures &amp; RTs:</strong> Console texture swizzles and native TBDR compressed render targets still require native Metal layouts (<code class="inline-code">MTLStorageModePrivate</code> / <code class="inline-code">MTLHeap</code>) and explicit cache invalidation.</li><li><strong>Uninstrumented guest stores:</strong> A CPU seqlock or API generation counter tracks instrumented runtime writes (<code class="inline-code">DirectStorage</code>, <code class="inline-code">CopyPageMappingsX</code>, remap calls); it does <strong>not</strong> observe uninstrumented Rosetta 2 / AOT CPU stores into texture-conversion caches.</li><li><strong>Residency cliff realism:</strong> Moving <code class="inline-code">MTLResidencySet</code> from queue-level to per-CB solved <code class="inline-code">MoltenVK #2890</code> and <code class="inline-code">nxnative #2715</code>, <strong>but produced a null A/B in <code class="inline-code">MacBox GDK #58</code></strong> where total live resident bytes (<code class="inline-code">17.1 GiB</code> in <code class="inline-code">IOAccelerator</code>, driven by <code class="inline-code">5.6 GB</code> live textures + RTs) remained above the ~13.7 GiB kernel wall. Zero-copy mapping and live-byte reduction are separate levers; both are required on 16-24 GB Macs.</li></ul>
+<hr class="pb-md-hr">
+<h2 id="2-canonical-mach-vm-metal-lifecycle">2. Canonical Mach VM + Metal Lifecycle</h2>
+<h3 id="exact-user-space-mach-signatures">Exact User-Space Mach Signatures</h3>
+<p>Use the macOS SDK headers (<code class="inline-code">&lt;mach/mach.h&gt;</code>, <code class="inline-code">&lt;mach/mach_vm.h&gt;</code>). Note a frequent bug source: in <code class="inline-code">mach_vm_remap</code>, <code class="inline-code">cur_protection</code> and <code class="inline-code">max_protection</code> are <strong>OUT parameters</strong>; in <code class="inline-code">mach_vm_map</code>, they are <strong>IN parameters</strong>.</p>
+<pre class="pb-md-pre"><code>kern_return_t mach_vm_allocate(vm_map_t target, mach_vm_address_t *address,
+    mach_vm_size_t size, int flags);
+kern_return_t mach_vm_deallocate(vm_map_t target, mach_vm_address_t address,
+    mach_vm_size_t size);
+kern_return_t mach_make_memory_entry_64(vm_map_t target_task,
+    memory_object_size_t *size, memory_object_offset_t offset,
+    vm_prot_t permission, mach_port_t *object_handle,
+    mem_entry_name_port_t parent_entry);
+kern_return_t mach_vm_map(vm_map_t target_task, mach_vm_address_t *address,
+    mach_vm_size_t size, mach_vm_offset_t mask, int flags,
+    mem_entry_name_port_t object, memory_object_offset_t offset, boolean_t copy,
+    vm_prot_t cur_protection, vm_prot_t max_protection, vm_inherit_t inheritance);
+kern_return_t mach_vm_remap(vm_map_t target_task, mach_vm_address_t *target_address,
+    mach_vm_size_t size, mach_vm_offset_t mask, int flags, vm_map_t src_task,
+    mach_vm_address_t src_address, boolean_t copy, vm_prot_t *cur_protection,
+    vm_prot_t *max_protection, vm_inherit_t inheritance);
+kern_return_t mach_vm_purgable_control(vm_map_t target_task,
+    mach_vm_address_t address, vm_purgable_t control, int *state);</code></pre>
+<h3 id="stage-1-canonical-backing-slabs-xmemallocatephysicalpages">Stage 1: Canonical Backing Slabs (<code class="inline-code">XMemAllocatePhysicalPages</code>)</h3>
+<ol><li>Query <code class="inline-code">vm_page_size</code> at startup (16,384 B on Apple Silicon ARM64, dividing 64 KiB Xbox physical pages cleanly 4:1).</li><li>Allocate canonical anonymous RW slabs sized strictly below the 32-bit Metal index/indirect offset ceiling:</li></ol>
+<p><code class="inline-code">slab_bytes &lt;= floor_to_page(min(device.maxBufferLength, 2^32 - vm_page_size, budget_window))</code> Recommended: <strong>1 GiB or 2 GiB slabs</strong> (<code class="inline-code">0x4000_0000</code> / <code class="inline-code">0x8000_0000</code>), 2 MiB-aligned, <code class="inline-code">VM_PROT_READ | VM_PROT_WRITE</code> (<strong>never <code class="inline-code">VM_PROT_EXECUTE</code></strong> and <strong>never <code class="inline-code">VM_FLAGS_PURGABLE</code></strong> on GPU-wrapped slabs).</p>
+<ol><li>Serve <code class="inline-code">XMemAllocatePhysicalPages</code> (64 KiB pages / 32-page 2 MiB clusters) from an in-process bitmap or buddy allocator over these pre-allocated slabs: zero Mach syscalls on the hot path. XNU faults physical <code class="inline-code">vm_page_t</code> frames on demand.</li></ol>
+<h3 id="stage-2-aperture-reservation-cpu-aliases-xmemmapphysicalpages">Stage 2: Aperture Reservation &amp; CPU Aliases (<code class="inline-code">XMemMapPhysicalPages*</code>)</h3>
+<p>Reserve guest VA apertures with <code class="inline-code">mach_vm_map(..., MACH_PORT_NULL, 0, FALSE, VM_PROT_NONE, VM_PROT_NONE, VM_INHERIT_NONE)</code> (<code class="inline-code">mask = 0xffff</code> if 64 KiB alignment is needed). Always validate aperture ownership before passing <code class="inline-code">VM_FLAGS_FIXED | VM_FLAGS_OVERWRITE</code>: <code class="inline-code">VM_FLAGS_FIXED</code> is <code class="inline-code">0</code>, so <code class="inline-code">VM_FLAGS_OVERWRITE</code> silently replaces any pre-existing mapping at the target address.</p>
+<p><strong>Pick ONE mapping path per view</strong> (do not create a <code class="inline-code">mach_make_memory_entry_64</code> handle and then call <code class="inline-code">mach_vm_remap</code> on the original VA):</p>
+<ul><li><strong>Path A (Same-task RW alias via <code class="inline-code">mach_vm_remap</code>):</strong> Best when guest alias protection matches the canonical RW slab. Verified in <code class="inline-code">AetherPS4</code> that <code class="inline-code">VM_FLAGS_FIXED | VM_FLAGS_OVERWRITE</code> with <code class="inline-code">copy = FALSE</code> atomically replaces the target slot while leaving the source slab intact even after the alias is later overwritten or unmapped.</li><li><strong>Path B (Strict RO CPU alias or cross-process GPU host via <code class="inline-code">mach_make_memory_entry_64</code> + <code class="inline-code">mach_vm_map</code>):</strong> Anchor the canonical RW slab once with <code class="inline-code">mach_make_memory_entry_64(..., VM_PROT_READ | VM_PROT_WRITE, &amp;entry, MACH_PORT_NULL)</code> (without <code class="inline-code">MAP_MEM_VM_COPY</code>). Project guest RO views with <code class="inline-code">mach_vm_map(..., entry, offset, FALSE, VM_PROT_READ, VM_PROT_READ, VM_INHERIT_NONE)</code> while keeping the canonical backing VA RW for Metal (<code class="inline-code">Bloodborne Mac</code> GPU host pattern).</li></ul>
+<pre class="pb-md-pre"><code>// Path A: Coalesced RW alias inside the same task (zero physical duplication)
+kern_return_t map_phys_run_rw(
+    mach_vm_address_t slab_base_va,
+    uint32_t first_64k_page,
+    uint32_t num_64k_pages,
+    mach_vm_address_t guest_va
+) {
+    mach_vm_address_t dst = guest_va;
+    mach_vm_address_t src = slab_base_va + ((mach_vm_address_t)first_64k_page &lt;&lt; 16);
+    mach_vm_size_t    len = (mach_vm_size_t)num_64k_pages &lt;&lt; 16;
+    vm_prot_t cur_out = VM_PROT_NONE, max_out = VM_PROT_NONE;
+    return mach_vm_remap(
+        mach_task_self(), &amp;dst, len, 0,
+        VM_FLAGS_FIXED | VM_FLAGS_OVERWRITE,
+        mach_task_self(), src, FALSE,
+        &amp;cur_out, &amp;max_out, VM_INHERIT_NONE
+    );
+}
+
+// Path B: Atomic per-alias RO/RW projection via named memory entry
+kern_return_t map_phys_run_entry(
+    mach_port_t mem_entry,
+    uint32_t first_64k_page,
+    uint32_t num_64k_pages,
+    mach_vm_address_t guest_va,
+    vm_prot_t cur_prot,
+    vm_prot_t max_prot
+) {
+    mach_vm_address_t dst = guest_va;
+    memory_object_offset_t off = (memory_object_offset_t)first_64k_page &lt;&lt; 16;
+    mach_vm_size_t len = (mach_vm_size_t)num_64k_pages &lt;&lt; 16;
+    return mach_vm_map(
+        mach_task_self(), &amp;dst, len, 0,
+        VM_FLAGS_FIXED | VM_FLAGS_OVERWRITE,
+        mem_entry, off, FALSE,
+        cur_prot, max_prot, VM_INHERIT_NONE
+    );
+}</code></pre>
+<p><strong>Scatter coalescing &amp; rollback:</strong> For <code class="inline-code">XMemMapPhysicalPagesScatter</code>, coalesce adjacent entries only when both <code class="inline-code">guest_va</code> and <code class="inline-code">(slab_id, phys_page)</code> advance contiguously with identical protections. Validate the entire scatter list before mutating mappings; if step <code class="inline-code">N</code> fails, restore prior views or <code class="inline-code">PROT_NONE</code> placeholders before resuming readers.</p>
+<h3 id="stage-3-canonical-bytesnocopy-window-zero-trap-sync-metal-4-chunking">Stage 3: Canonical <code class="inline-code">bytesNoCopy</code> Window, Zero-Trap Sync &amp; Metal 4 Chunking</h3>
+<p>Wrap each <strong>canonical backing slab</strong> once (never scattered guest VAs) with <code class="inline-code">newBufferWithBytesNoCopy</code>:</p>
+<pre class="pb-md-pre"><code>MTLResourceOptions opts = MTLResourceStorageModeShared
+                        | MTLResourceCPUCacheModeDefaultCache
+                        | MTLResourceHazardTrackingModeUntracked;
+id&lt;MTLBuffer&gt; slabBuf = [device newBufferWithBytesNoCopy:(void *)slab-&gt;base_va
+                                                  length:(NSUInteger)slab-&gt;size
+                                                 options:opts
+                                             deallocator:nil];</code></pre>
+<p>Why canonical-slab wrapping works where scattered VA wrapping breaks:</p>
+<ol><li><strong>Single contiguous <code class="inline-code">vm_map_entry</code>:</strong> <code class="inline-code">newBufferWithBytesNoCopy</code> requires the entire <code class="inline-code">[ptr, ptr+len)</code> span to lie inside one contiguous VM region; scattered <code class="inline-code">mach_vm_remap</code> guest VAs span multiple entries and fail with <code class="inline-code">nil</code> or faults.</li><li><strong>Zero multi-buffer aliasing (<code class="inline-code">dkb-pc-recomp</code> / <code class="inline-code">reims-vgpu Q51</code>):</strong> Each physical pool gets exactly one <code class="inline-code">MTLBuffer</code>. Guest VAs resolve via a compact GPU page table (<code class="inline-code">guest_va &gt;&gt; 16 -&gt; (slab_id, offset)</code>) using <code class="inline-code">slabBuf.gpuAddress + phys_offset</code> (matching <code class="inline-code">BareMetalVI #46</code>&#x27;s GPU descriptor translation design).</li><li><strong>Immune to RO wrap silent drops (<code class="inline-code">ForjaVI bf40868d8</code>):</strong> Metal snapshots page protection at wrap time and silently drops GPU writes to pages wrapped while read-only. Keeping the canonical backing VA permanently RW (and applying guest RO strictly on Path B CPU aliases) eliminates silent GPU write loss.</li></ol>
+<p><strong>Separate three version domains (never conflate them):</strong></p>
+<ol><li><strong>Mapping generation:</strong> Bumped on <code class="inline-code">XMemMapPhysicalPages*</code> / unmap; freezes immutable per-batch GPU page tables.</li><li><strong>Content version:</strong> Bumped on instrumented runtime writes (<code class="inline-code">DirectStorage</code>, <code class="inline-code">CopyPageMappingsX</code>, state transitions) to invalidate texture-conversion caches.</li><li><strong>GPU timeline (<code class="inline-code">MTLSharedEvent</code>):</strong> Governs resource/slab reclamation lifetime.</li></ol>
+<div class="hw-table-wrap"><table class="hw-table"><thead><tr><th scope="col">Dependency</th><th scope="col">Metal 3 (<code class="inline-code">MTLCommandQueue</code>)</th><th scope="col">Metal 4 (<code class="inline-code">MTL4CommandQueue</code>)</th></tr></thead><tbody><tr><td>CPU write -&gt; GPU read</td><td>Publish before <code class="inline-code">commit</code>, or CPU signal + GPU <code class="inline-code">encodeWaitForEvent:</code> (<code class="inline-code">MTLSharedEvent</code>).</td><td>Same protocol using <code class="inline-code">MTL4CommandQueue</code> wait/signal methods.</td></tr><tr><td>GPU produce -&gt; GPU consume</td><td>Explicit <code class="inline-code">MTLFence</code> (inter-pass), intra-pass barrier, or <code class="inline-code">MTLEvent</code> across queues for untracked/aliased slabs.</td><td><code class="inline-code">hazardTrackingMode</code> is ignored on <code class="inline-code">MTL4CommandQueue</code>; explicit intra-pass barriers, inter-pass fences, or cross-queue <code class="inline-code">MTLEvent</code> / <code class="inline-code">MTLSharedEvent</code> are mandatory.</td></tr><tr><td>GPU write -&gt; CPU read / free</td><td>Completion handler or <code class="inline-code">MTLSharedEvent</code> wait after last producer/consumer across all queues.</td><td>Same ownership rule; <code class="inline-code">MTL4CommandBuffer</code> holds <strong>unretained</strong> references, so host must retain backing, tables, and allocators until completion.</td></tr></tbody></table></div>
+<p><strong>Metal 4 console-recompiler execution pack (<code class="inline-code">dkb-pc-recomp</code>):</strong></p>
+<ul><li><strong>Mandatory drawable residency:</strong> Call <code class="inline-code">[queue addResidencySet:layer.residencySet]</code> on <code class="inline-code">MTL4CommandQueue</code>; without it, drawables are not resident.</li><li><strong>2 ms intra-frame chunking:</strong> Rather than holding an entire frame until <code class="inline-code">Present</code>, flush partial command buffers every <code class="inline-code">CHUNK_NS = 2 ms</code> (splitting an active render pass only after <code class="inline-code">CUT_DRAWS = 32</code>) from the <strong>same <code class="inline-code">MTL4CommandAllocator</code></strong> with <code class="inline-code">barrierAfterQueueStages:MTLStageAll</code> so the GPU starts executing while CPU translation continues (<code class="inline-code">1 ms</code> wastes replay overhead; <code class="inline-code">4 ms</code> or uncut passes worsen frame time).</li><li><strong>3-allocator ring &amp; frame-2 retire:</strong> Cycle 3 <code class="inline-code">MTL4CommandAllocator</code> instances with <code class="inline-code">waitForDrawable -&gt; commit -&gt; signalDrawable -&gt; present</code> and retire transient allocations at <code class="inline-code">frame - 2</code>.</li></ul>
+<p><strong>Mach dirty-query caveat:</strong> <code class="inline-code">mach_vm_region</code> (<code class="inline-code">VM_REGION_EXTENDED_INFO</code>) and <code class="inline-code">mach_vm_page_range_query</code> (<code class="inline-code">VM_PAGE_QUERY_PAGE_DIRTY</code>) are <strong>off-frame diagnostic tools only</strong>. Verify <code class="inline-code">returned_address &lt;= requested_address</code> on <code class="inline-code">mach_vm_region</code> (a lookup inside a hole returns the next region), release any returned object port, and never treat <code class="inline-code">mach_vm_page_range_query</code> as an atomic per-frame write-watch replacement.</p>
+<h3 id="stage-4-physical-reclamation-xmemfreephysicalpages-vm-purgable-vs-broken-madvise">Stage 4: Physical Reclamation (<code class="inline-code">XMemFreePhysicalPages</code>, <code class="inline-code">VM_PURGABLE</code> vs Broken <code class="inline-code">madvise</code>)</h3>
+<ul><li><strong>Why <code class="inline-code">mprotect(PROT_NONE) + madvise(MADV_FREE / MADV_DONTNEED)</code> fails on Darwin:</strong> In XNU (<code class="inline-code">bsd/kern/kern_mman.c</code>), <code class="inline-code">MADV_DONTNEED</code> maps to <code class="inline-code">VM_BEHAVIOR_DONTNEED</code> (deactivates toward inactive queue, never discards or zeroes anonymous RAM), <code class="inline-code">PROT_NONE</code> clears PTEs while leaving <code class="inline-code">vm_page_t</code> frames dirty in <code class="inline-code">phys_footprint</code>, and <code class="inline-code">MADV_FREE</code> is lazy and ignored on wired GPU pages (<code class="inline-code">nxnative</code> confirmed 0 bytes freed).</li><li><strong><code class="inline-code">mach_vm_purgable_control</code> is for non-wired CPU scratch ONLY:</strong> Requires <code class="inline-code">VM_FLAGS_PURGABLE</code> at allocation (<code class="inline-code">KERN_INVALID_ARGUMENT</code> otherwise), acts at <strong><code class="inline-code">vm_object_t</code> granularity</strong> (not per 64 KiB sub-page), skips wired/busy pages, and requires checking <code class="inline-code">(prior_state &amp; VM_PURGABLE_STATE_MASK) == VM_PURGABLE_EMPTY</code> on <code class="inline-code">VM_PURGABLE_NONVOLATILE</code> reactivation.</li><li><strong>GPU-wrapped slab teardown order:</strong></li></ul>
+<ol><li>Sub-slab 64 KiB frees: restore <code class="inline-code">PROT_NONE</code> on guest VA aliases and return PFN tokens to the slab free-list (zero kernel unwire churn).</li><li>Whole-slab release (live page count == 0): wait on last <code class="inline-code">MTLSharedEvent</code> referencing the slab -&gt; remove <code class="inline-code">slabBuf</code> from <code class="inline-code">MTLResidencySet</code> + <code class="inline-code">commit()</code> -&gt; release <code class="inline-code">slabBuf</code> -&gt; <code class="inline-code">mach_port_deallocate(mach_task_self(), mem_entry)</code> (if Path B) -&gt; <code class="inline-code">mach_vm_deallocate(mach_task_self(), base_va, size)</code>.</li><li><strong>Locking rule:</strong> Never call Metal residency commits or GPU waits while holding the mapping/remap lock (<code class="inline-code">nxnative #2715</code> / <code class="inline-code">BetterXen #880</code>).</li></ol>
+<hr class="pb-md-hr">
+<h2 id="3-alignment-4-kib-sub-pages-4-gib-ceiling-matrix">3. Alignment, 4 KiB Sub-Pages &amp; 4 GiB Ceiling Matrix</h2>
+<div class="hw-table-wrap"><table class="hw-table"><thead><tr><th scope="col">Constraint / Edge Case</th><th scope="col">Apple Silicon / Darwin</th><th scope="col">Console / Guest</th><th scope="col">Failure Mode if Violated</th><th scope="col">Required Rule</th></tr></thead><tbody><tr><td><strong>Hardware VM page size</strong></td><td><code class="inline-code">16,384 B</code> (16 KiB)</td><td><code class="inline-code">64 KiB</code> (<code class="inline-code">XMem*</code>), <code class="inline-code">2 MiB</code> clusters, <code class="inline-code">4 KiB</code> Win32 <code class="inline-code">VirtualAlloc</code></td><td><code class="inline-code">KERN_INVALID_ARGUMENT</code> or rounding clobber on unaligned <code class="inline-code">OVERWRITE</code></td><td>64 KiB maps 4:1 cleanly. Reject unaligned addresses before calling Mach; check integer overflow on <code class="inline-code">count * size</code>.</td></tr><tr><td><strong>4 KiB sub-page aliasing</strong></td><td>1 PTE per 16 KiB host page</td><td>Distinct 4 KiB PFNs or mixed RO/RW neighbors</td><td>Direct mapping <code class="inline-code">P+[0,4,8,12]</code> works; mixed <code class="inline-code">[P+0, Q+4, ...]</code> or RO/RW split inside 16 KiB corrupts/faults sibling 12 KiB</td><td>Use a 4 KiB logical translation table (or macOS 26.5+ <code class="inline-code">posix_spawnattr_set_4k_page_size_np</code> on entitled builds); never <code class="inline-code">mprotect(PROT_READ)</code> a GPU-wrapped slab.</td></tr><tr><td><strong>Single <code class="inline-code">bytesNoCopy</code> ceiling</strong></td><td><code class="inline-code">device.maxBufferLength</code>, plus 32-bit offset truncation on indexed/indirect draws (<code class="inline-code">Bloodborne</code> M4 Max probe)</td><td>10-13.5 GiB console pool</td><td>Wrapping 8 GiB succeeded for shader bindings on M4 Max, <strong>but indexed/indirect commands truncated <code class="inline-code">4 GiB + x -&gt; x</code></strong></td><td>Cap every backing slab at <code class="inline-code">floor_to_page(min(maxBufferLength, 2^32 - vm_page_size, budget))</code> (max <code class="inline-code">4 GiB - 16 KiB</code>, recommended <code class="inline-code">1-2 GiB</code>).</td></tr><tr><td><strong>Single contiguous VM region</strong></td><td><code class="inline-code">bytesNoCopy</code> requires 1 <code class="inline-code">vm_map_entry</code></td><td>Scattered <code class="inline-code">XMemMapPhysicalPagesScatter</code> VA range</td><td>Returns <code class="inline-code">nil</code> or triggers GPU faults / <code class="inline-code">SIGBUS</code></td><td>Always wrap the canonical backing slab (<code class="inline-code">slab-&gt;base_va</code>), never scattered guest VAs.</td></tr><tr><td><strong><code class="inline-code">VM_PROT_EXECUTE</code> in remap</strong></td><td>Darwin forbids remapping <code class="inline-code">PROT_EXEC</code></td><td>Mixed guest code/data</td><td><code class="inline-code">mach_vm_remap</code> fails with <code class="inline-code">KERN_PROTECTION_FAILURE</code></td><td>Keep GPU/physical data backing slabs strictly `VM_PROT_READ</td><td>VM_PROT_WRITE`.</td></tr><tr><td><strong>Residency set cap</strong></td><td>Hard cap <code class="inline-code">&lt;= 32</code> <code class="inline-code">MTLResidencySet</code> per CB or queue</td><td>Thousands of console heaps/resources</td><td>API validation failure / assert</td><td>Coalesce into 4-12 coarse static sets per domain attached via per-CB <code class="inline-code">useResidencySet:</code>.</td></tr></tbody></table></div>
+<hr class="pb-md-hr">
+<h2 id="4-reconciling-the-13-7-gib-iogpu-wire-unwire-cliff">4. Reconciling the ~13.7 GiB IOGPU Wire/Unwire Cliff</h2>
+<p>Four primary Apple Silicon measurements show why <strong>both</strong> residency scope <strong>and</strong> total live resident bytes matter:</p>
+<div class="hw-table-wrap"><table class="hw-table"><thead><tr><th scope="col">Evidence</th><th scope="col">Measured Behavior</th><th scope="col">Engineering Takeaway</th></tr></thead><tbody><tr><td><strong><code class="inline-code">MoltenVK #2890</code></strong> (M4 Pro 24 GB, macOS 27.0.1)</td><td>Queue-wide set at 11.6 GiB Metal caused wired RAM to sawtooth <code class="inline-code">13.68 -&gt; 6.5 GiB</code> every 300-400 ms: <code class="inline-code">521,385</code> Wire / <code class="inline-code">549,067</code> Unwire events in 8.9 s, p90 commit-to-start <code class="inline-code">234.6 ms</code>, <code class="inline-code">3.4x</code> FPS drop (<code class="inline-code">8.8 -&gt; 2.3</code>). <code class="inline-code">sysctl iogpu.wired_limit_mb</code> did not move the cliff. Per-encoder cut wires to <code class="inline-code">303</code> (p90 <code class="inline-code">21.0 ms</code>).</td><td>Queue-attached residency forces IOGPU to wire every allocation on every submit.</td></tr><tr><td><strong><code class="inline-code">nxnative #2715</code></strong> (M4 16 GB, macOS 27.2)</td><td>Queue-attached set hit wiring slow mode on <code class="inline-code">10/20</code> boots (<code class="inline-code">53k-93k</code> wires/s, <code class="inline-code">23-36 FPS</code>). Attaching the exact same set per-CB (<code class="inline-code">83a74d7dd</code>) dropped slow starts to <code class="inline-code">0/20</code> (<code class="inline-code">54-56 FPS</code>, <code class="inline-code">~0.03 ms/frame</code>).</td><td>Moving declaration to per-CB <code class="inline-code">useResidencySet:</code> can eliminate kernel re-wiring when working set sits near the cliff.</td></tr><tr><td><strong><code class="inline-code">BareMetalVI #811</code></strong> (M1 Max 32 GB)</td><td><code class="inline-code">RESIDENCY_SETS=heap</code> was bimodal (<code class="inline-code">5/10</code> slow starts @ <code class="inline-code">760 MHz</code> vs <code class="inline-code">0/40</code> slow with <code class="inline-code">=1</code>).</td><td>Residency partitioning granularity directly affects IOGPU scheduler state and DVFS clocks.</td></tr><tr><td><strong><code class="inline-code">MacBox GDK #58/#94</code></strong> (<code class="inline-code">filiph07</code>, M4 Pro 24 GB)</td><td><strong>Critical counter-example:</strong> Per-CB residency gave a <strong>null A/B</strong>. <code class="inline-code">63/63</code> lazy 64 MiB chunks mapped within 60 s, and dedicated textures regressed <code class="inline-code">15.2 -&gt; 9.0 FPS</code>. Pre-<code class="inline-code">kernelStartTime</code> stalls (<code class="inline-code">260-390 ms</code>) tracked total <code class="inline-code">IOAccelerator Alloc system memory</code> (<code class="inline-code">~17.1 GiB</code> vs <code class="inline-code">~13 GiB</code>, with <code class="inline-code">5.6 GB</code> live textures + RTs).</td><td><strong>Residency scope alone cannot save a 24 GB Mac once live textures + RTs push <code class="inline-code">IOAccelerator</code> to ~17 GiB.</strong> Keep 32 MiB texture heaps and cut actual live resident bytes (band stepping, <code class="inline-code">Memoryless</code> RTs, pool aliasing).</td></tr></tbody></table></div>
+<p><strong>Why LLM queue-residency advice (<code class="inline-code">colibriMetal</code>) does NOT apply to 16-24 GB console ports:</strong> Static LLM weights fit inside a fixed working set with zero dynamic heap churn, so a single queue-attached <code class="inline-code">MTLResidencySet</code> removes <code class="inline-code">useResource:</code> overhead cleanly. Dynamic 16-24 GB console worlds cross the IOGPU cliff if pinned at queue scope.</p>
+<p><strong>Dual Residency Policy (Safe Across 16-64 GB):</strong></p>
+<ol><li><strong>Per-CB static residency sets:</strong> Detach data sets from <code class="inline-code">MTLCommandQueue</code> (keep only <code class="inline-code">layer.residencySet</code> on <code class="inline-code">MTL4CommandQueue</code>). Group slabs and heaps into 4-12 coarse static sets (<code class="inline-code">&lt;= 32/CB</code>) and bind only sets used by each CB via <code class="inline-code">useResidencySet:</code>. Pre-warm persistent core sets once off the submit lock with <code class="inline-code">requestResidency()</code>.</li><li><strong>Active byte budget:</strong> Keep per-CB union of resident bytes below <code class="inline-code">~0.55x</code> total RAM (<code class="inline-code">&lt; 13 GiB</code> on 24 GB Macs, <code class="inline-code">&lt; 9 GiB</code> on 16 GB Macs) rather than trusting <code class="inline-code">recommendedMaxWorkingSetSize</code> (<code class="inline-code">17.76 GiB</code> on 24 GB sits above the <code class="inline-code">13.68 GiB</code> cliff).</li><li><strong>Never confuse memory counters:</strong> Log unique backing bytes, union of in-flight CB sets, <code class="inline-code">phys_footprint</code>, <code class="inline-code">IOAccelerator Alloc system memory</code>, and <code class="inline-code">currentAllocatedSize</code> separately (<code class="inline-code">Bloodborne</code> proved a 4 GiB aliased <code class="inline-code">bytesNoCopy</code> view adds 4 GiB to <code class="inline-code">currentAllocatedSize</code> while <code class="inline-code">phys_footprint</code> stays flat). Log <code class="inline-code">commit -&gt; kernelStartTime -&gt; GPUStart</code> to separate pre-driver stalls from GPU execution.</li></ol>
+<hr class="pb-md-hr">
+<h2 id="5-one-hour-validation-protocol">5. One-Hour Validation Protocol</h2>
+<ol><li><strong>Synthetic Alias Coherence Fixture (15 min):</strong> Allocate two 64 KiB pages from a 1 GiB backing slab. Map VA1 (RW via <code class="inline-code">mach_vm_remap</code>), VA2 (RO via <code class="inline-code">mach_make_memory_entry_64</code> + <code class="inline-code">mach_vm_map</code>), and a scattered order VA3; wrap <code class="inline-code">slab-&gt;base_va</code> with <code class="inline-code">newBufferWithBytesNoCopy</code>. Verify CPU writes to VA1 match VA2, VA3, and Metal compute reads/writes; run a <code class="inline-code">copy = TRUE</code> negative control confirming divergence; verify <code class="inline-code">vmmap -summary</code> <code class="inline-code">phys_footprint</code> grows by <code class="inline-code">128 KiB</code> (not <code class="inline-code">256+ KiB</code>).</li><li><strong>4 GiB Offset-Width Fixture (15 min):</strong> On a 24+ GB Mac, compare sentinels at <code class="inline-code">4 GiB - 16 KiB</code>, <code class="inline-code">4 GiB</code>, and <code class="inline-code">4 GiB + 64 KiB</code> across shader bindings, indexed draws, and indirect dispatches. Confirm <code class="inline-code">&lt;= 4 GiB - 16 KiB</code> has zero truncation.</li><li><strong>4-Arm Residency A/B (30 min):</strong> Warm A/B/B/A on identical route/resolution/shaders/cache: (A) baseline with <code class="inline-code">watch.rs</code> fix, (B) per-CB <code class="inline-code">useResidencySet:</code> with identical membership, (C) partitioned <code class="inline-code">1-2 GiB</code> canonical slabs, (D) reduced live texture/RT bytes (keeping 32 MiB heaps). Compare native frame p50/p95/p99, <code class="inline-code">commit -&gt; kernelStartTime</code> p90, Wire/Unwire count per 10 s in Metal System Trace, and <code class="inline-code">IOAccelerator Alloc system memory</code>. Promote each arm only if it beats A/A variance with zero visual/sync corruption.</li></ol>
+      </article>
+    </section>
+
+    <section class="section-block" id="guide-siblings"><div class="sec-head"><div><div class="micro-kicker">MORE DEEP BLUEPRINTS</div><h2 class="sec-title">Related Architectural Blueprints</h2></div></div><div class="pb-grid"><article class="pb-card"><div class="pb-card-head"><div style="min-width:0"><div style="margin-bottom:5px"><span class="pill hybrid">Critical · Active Path</span></div><h3 class="pb-card-title">Darwin DirectStorage, Shared-TDP Scheduling &amp; Runtime Traps</h3></div></div><p class="pb-card-body">4-8 thread F_NOCACHE pread directly into [MTLBuffer contents] (6.6 vs 0.66 GB/s mmap), Shared-TDP anti-throttling (CPU spin triples GPU time), PAUSE-&gt;YIELD vs WFE, macOS 14.4+ os_sync_wait_on_address / ppsync / 1-3 us flag-word, RX-first JIT pools, and isolated AudioWorkInterval.</p><div class="pb-agent-actions" style="margin-top:10px"><a class="hero-cta glow" href="../darwin-io-tdp-runtime/">Read Blueprint →</a><a class="hero-cta" href="../darwin-io-tdp-runtime.md" target="_blank" rel="noopener noreferrer">Raw .md ↗</a></div></article></div></section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only. · Versioned Schema v2.0 micro-updates on verified breakthroughs/corrections + weekly Deep Research delta across Apple Metal docs, KosmicKrisp, nxnative, Mullion, MoltenVK, DXMT, and tracked Mac &amp; clean-room donor repos.</div>
+      <div class="footer-links">
+        <a href="../../../">Full Tracker (EN)</a>
+        <a href="../../">Playbook</a>
+        <a href="../mach-vm-uma.md">mach-vm-uma.md</a>
+        <a href="../../../llms.txt">llms.txt</a>
+        <a href="https://github.com/metalwatch-vi/metalwatch-vi.github.io" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+  <script>
+  (function(){
+    function copyTxt(txt, btn, orig) {
+      const done = () => { btn.textContent = 'Copied ✓'; setTimeout(() => { btn.textContent = orig; }, 1500); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(done).catch(() => {
+          const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); } catch (_) {}
+          document.body.removeChild(ta); done();
+        });
+      } else {
+        const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (_) {}
+        document.body.removeChild(ta); done();
+      }
+    }
+    const mdBtn = document.getElementById('pb-copy-md');
+    if (mdBtn) {
+      const orig = mdBtn.textContent;
+      mdBtn.addEventListener('click', () => {
+        if (window.location && window.location.protocol === 'file:') {
+          window.open('../mach-vm-uma.md', '_blank', 'noopener');
+          mdBtn.textContent = 'Opened mach-vm-uma.md ↗';
+          setTimeout(() => { mdBtn.textContent = orig; }, 1800);
+          return;
+        }
+        mdBtn.textContent = 'Fetching .md...';
+        fetch('../mach-vm-uma.md').then(r => {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.text();
+        }).then(txt => copyTxt(txt, mdBtn, orig)).catch(() => {
+          window.open('../mach-vm-uma.md', '_blank', 'noopener');
+          mdBtn.textContent = 'Opened mach-vm-uma.md ↗';
+          setTimeout(() => { mdBtn.textContent = orig; }, 1800);
+        });
+      });
+    }
+    const tBtn = document.getElementById('pb-theme-toggle');
+    if (tBtn) {
+      const syncIcon = () => { tBtn.textContent = document.documentElement.getAttribute('data-theme') === 'light' ? '☀' : '☾'; };
+      syncIcon();
+      tBtn.addEventListener('click', () => {
+        const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        if (next === 'light') document.documentElement.setAttribute('data-theme', 'light');
+        else document.documentElement.removeAttribute('data-theme');
+        try { localStorage.setItem('mw-theme', next); } catch (_) {}
+        syncIcon();
+      });
+    }
+    if (window.location && window.location.protocol === 'file:') {
+      document.querySelectorAll('a[href="../../"], a[href="../../../"], a[href^="../"]').forEach(a => {
+        const h = a.getAttribute('href');
+        if (h && h.endsWith('/')) a.setAttribute('href', h + 'index.html');
+      });
+    }
+  })();
+  </script>
+  <noscript><img src="https://metalwatch.goatcounter.com/count?p=/playbook/guides/mach-vm-uma/" alt="" width="1" height="1" style="position:absolute;left:-9999px"></noscript>
+</body>
+</html>
