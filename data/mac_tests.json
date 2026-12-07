@@ -1,5 +1,20 @@
 [
   {
+    "family": "m5",
+    "mac": "MacBook Pro M5 Pro",
+    "ram_gb": 48,
+    "project": "VIvid (Deya012)",
+    "track": "native",
+    "profile": "Series S · Native Metal",
+    "fps_sort": 0,
+    "fps_label": "Playable (slow walk)",
+    "status": "Verified",
+    "notes": "Independent 3rd-Mac run on commit 5957122b (macOS 27.2.1, pool windows 16 MiB, residency=heap): prologue loaded and walked around slowly; no numeric FPS logged.",
+    "source_label": "VIvid #6",
+    "source_url": "https://github.com/Deya012/VIvid/issues/6",
+    "date": "2026-12-07"
+  },
+  {
     "family": "m4",
     "mac": "MacBook Pro M4 Pro (16c)",
     "ram_gb": 24,

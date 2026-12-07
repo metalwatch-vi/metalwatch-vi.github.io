@@ -5,8 +5,8 @@
 - Canonical URL: https://metalwatch-vi.github.io/
 - Localized editions: https://metalwatch-vi.github.io/ (EN), https://metalwatch-vi.github.io/es/ (ES), https://metalwatch-vi.github.io/fr/ (FR), https://metalwatch-vi.github.io/de/ (DE), https://metalwatch-vi.github.io/pt/ (PT)
 - Dedicated chip guides: https://metalwatch-vi.github.io/m1/, https://metalwatch-vi.github.io/m2/, https://metalwatch-vi.github.io/m3/, https://metalwatch-vi.github.io/m4/, https://metalwatch-vi.github.io/m5/, https://metalwatch-vi.github.io/m6/
-- Last updated (UTC): 2026-12-07T21:15:00Z
-- Tracked Apple Silicon projects: 33 (25 active, 8 archived) | Audited M1–M6 Mac benchmarks: 79
+- Last updated (UTC): 2026-12-07T22:15:00Z
+- Tracked Apple Silicon projects: 34 (26 active, 8 archived) | Audited M1–M6 Mac benchmarks: 80
 - Policy: Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.
 
 ## Key Hardware & RAM Thresholds (Apple Silicon)
@@ -25,14 +25,14 @@
 
 ## Top Fast Track & Hybrid Track (Rosetta 2 + Wine + D3DMetal / Direct Metal)
 - MacBox GDK (0xjohnny Direct Metal) — 69.4% (Verified): Playable (20–30 FPS M4 Max · ~22 FPS M5 24G · 50m Retina M5 Max Verified · Hybrid Direct Metal) | https://metalwatch-vi.github.io/#proj-0xjohnny-halfwave-metal
+- MacBox GDK · srt54558 Fork (@1kristijan) — 67.7% (Verified): Playable (19.9 FPS intro / 8-10 FPS gameplay M4 Pro 24G · 16G M4 Air world · Hybrid Direct Metal) | https://metalwatch-vi.github.io/#proj-srt54558-macbox-gdk
 - 3r1 MetalBridge (ex 3r1 Graphics) — 64.1% (Verified): Playable (35.9–41.3 FPS M5 Pro 64G opt-in · M6 32G 36m · M1 Max ~8 FPS) | https://metalwatch-vi.github.io/#proj-3r1-graphics-macos
 - ForjaVI (devkingsos) — 61.3% (Verified): Playable (9.9 FPS M2 Pro · 8.7 FPS M1 Max Verified · Hybrid Direct Metal) | https://metalwatch-vi.github.io/#proj-forjavi
 - VIne (EleshVaishnav) — 59.1% (Self-reported): Playable (4.10 FPS median on base M5 16 GB · -47% host CPU prep · Hybrid Direct Metal) | https://metalwatch-vi.github.io/#proj-vine-macos
 - ScarlettMac — 56.7% (Verified): Playable (Prologue controls + BVH · ~3–4 FPS) | https://metalwatch-vi.github.io/#proj-scarlettmac
-- MetalVI — 45.0% (Verified): In the world (lit 3D · ~0.8 FPS · 2 Macs · Hybrid Direct Metal) | https://metalwatch-vi.github.io/#proj-metalvi
 
 ## PC Ceiling Reference (PortWatch Live Top 4)
-- CNF (Larp) — 90.5% (25.5 FPS Lab · 30–50 (4K RT 5090) · NVIDIA / AMD (Windows) · GitHub Live (★ 5.5k · v1.2.0) · #1 PortWatch Lab (87.1%))
+- CNF (Larp) — 90.5% (25.5 FPS Lab · 30–50 (4K RT 5090) · NVIDIA / AMD (Windows) · GitHub Live (★ 9.1k · v1.2.4) · #1 PortWatch Lab (87.1%))
 - VIctory-xmem — 86.8% (18.4+ FPS (4K RT) · 28–45 (1080p) · AMD RDNA 2/3/4 (Linux RADV) · GitHub Live (★ 2.2k) · PortWatch Lab 78.4%)
 - Darner — 85.4% (19.2–38.3 FPS (1440p/4K) · NVIDIA / AMD / Intel (Windows) · Live on git.gtahub.st · PortWatch Lab 75.5%)
 - ReVIctory — 84.0% (16–47 FPS (RX 9070 XT 4K) · AMD / NVIDIA (Windows) · GitHub Live (★ 1.1k) · PortWatch Lab 74.9%)

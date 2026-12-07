@@ -1,3 +1,2 @@
-# MetalWatch-VI Manual Radar Capture
-- **Capturado (UTC):** (vacío)
-- **Política:** solo texto técnico; cero enlaces de descargas/repacks.
+# MetalWatch-VI Manual Inbox
+<!-- Paste technical notes, links, or Clipper output below. Automatically reset after each Radar run. -->

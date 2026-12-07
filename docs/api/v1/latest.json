@@ -2,16 +2,16 @@
   "schema_version": "1.0",
   "project": "MetalWatch-VI",
   "site_url": "https://metalwatch-vi.github.io/",
-  "last_updated_utc": "2026-12-07T21:15:00Z",
+  "last_updated_utc": "2026-12-07T22:15:00Z",
   "portwatch_synced_utc": "2026-12-06T22:00:01.244Z",
   "policy": "Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.",
   "counts": {
-    "projects_total": 33,
-    "projects_public": 28,
+    "projects_total": 34,
+    "projects_public": 29,
     "projects_private": 5,
     "native_track": 16,
-    "fast_track": 17,
-    "mac_tests": 79
+    "fast_track": 18,
+    "mac_tests": 80
   },
   "leaders": {
     "native": {
@@ -37,8 +37,8 @@
       "milestone": "Playable · Open-Source (Dec 5)",
       "gpu": "NVIDIA / AMD (Windows)",
       "fps": "25.5 FPS Lab · 30–50 (4K RT 5090)",
-      "status": "GitHub Live (★ 5.5k · v1.2.0) · #1 PortWatch Lab (87.1%)",
-      "summary": "Open-sourced on Dec 5 (★ 5.5k, v1.2.0 merging #1587 zero-alloc watch scan & #1576 slotfree cursor; integrated in VILauncher) and #1 on PortWatch Lab at 87.1% (25 testers, 25.5 native FPS avg, NVIDIA & AMD, native KBM + DualSense adaptive triggers, 36.8 avg / 49 peak FPS on RX 9070 XT 4K RT no FG, 22.8 FPS on RTX 3070 Ti 8 GB, 20.3 FPS RT on RTX 3060 12 GB, 30–50 FPS 4K RT on RTX 5090); major memory/PSO breakthroughs documented in our Apple Silicon Playbook v2.0.",
+      "status": "GitHub Live (★ 9.1k · v1.2.4) · #1 PortWatch Lab (87.1%)",
+      "summary": "Open-sourced on Dec 5 (★ 9.1k, v1.2.4 30a7400 following v1.2.0 #1587 zero-alloc watch scan & #1576 slotfree cursor; integrated in VILauncher) and #1 on PortWatch Lab at 87.1% (25 testers, 25.5 native FPS avg, NVIDIA & AMD, native KBM + DualSense adaptive triggers, 36.8 avg / 49 peak FPS on RX 9070 XT 4K RT no FG, 22.8 FPS on RTX 3070 Ti 8 GB, 20.3 FPS RT on RTX 3060 12 GB, 30–50 FPS 4K RT on RTX 5090); major memory/PSO breakthroughs documented in our Apple Silicon Playbook v2.0.",
       "submetrics": {
         "story": "70%",
         "rendering": "90% (RT on)",
@@ -74,9 +74,29 @@
       "score": 69.4,
       "playable": true,
       "milestone": "Playable (20–30 FPS M4 Max · ~22 FPS M5 24G · 50m Retina M5 Max Verified · Hybrid Direct Metal)",
-      "reviewed_date": "2026-12-06",
+      "reviewed_date": "2026-12-07",
       "permalink": "https://metalwatch-vi.github.io/#proj-0xjohnny-halfwave-metal",
       "badge_url": "https://metalwatch-vi.github.io/badges/0xjohnny-halfwave-metal.svg"
+    },
+    {
+      "id": "srt54558-macbox-gdk",
+      "name": "MacBox GDK · srt54558 Fork (@1kristijan)",
+      "repo": "srt54558/macbox-gdk",
+      "url": "https://github.com/srt54558/macbox-gdk",
+      "mirror_url": "",
+      "track": "hybrid",
+      "arch_pill": "pill_hybrid",
+      "archived": false,
+      "dump": "Xbox Series",
+      "upstream": "Active community fork of 0xjohnnydev/macbox-gdk (31+ commits ahead · Direct Metal, No D3DMetal)",
+      "is_private": false,
+      "verification": "Verified",
+      "score": 67.7,
+      "playable": true,
+      "milestone": "Playable (19.9 FPS intro / 8-10 FPS gameplay M4 Pro 24G · 16G M4 Air world · Hybrid Direct Metal)",
+      "reviewed_date": "2026-12-07",
+      "permalink": "https://metalwatch-vi.github.io/#proj-srt54558-macbox-gdk",
+      "badge_url": "https://metalwatch-vi.github.io/badges/srt54558-macbox-gdk.svg"
     },
     {
       "id": "halfwave50-fork",
@@ -114,7 +134,7 @@
       "score": 64.1,
       "playable": true,
       "milestone": "Playable (35.9–41.3 FPS M5 Pro 64G opt-in · M6 32G 36m · M1 Max ~8 FPS)",
-      "reviewed_date": "2026-12-06",
+      "reviewed_date": "2026-12-07",
       "permalink": "https://metalwatch-vi.github.io/#proj-3r1-graphics-macos",
       "badge_url": "https://metalwatch-vi.github.io/badges/3r1-graphics-macos.svg"
     },
@@ -214,7 +234,7 @@
       "score": 61.3,
       "playable": true,
       "milestone": "Playable (9.9 FPS M2 Pro · 8.7 FPS M1 Max Verified · Hybrid Direct Metal)",
-      "reviewed_date": "2026-12-06",
+      "reviewed_date": "2026-12-07",
       "permalink": "https://metalwatch-vi.github.io/#proj-forjavi",
       "badge_url": "https://metalwatch-vi.github.io/badges/forjavi.svg"
     },
@@ -234,7 +254,7 @@
       "score": 59.7,
       "playable": true,
       "milestone": "Playable (10–18 FPS M5 Pro · 11.4–11.9 M4 Pro · 10m rooftop M5 Max · Pure ARM64)",
-      "reviewed_date": "2026-12-06",
+      "reviewed_date": "2026-12-07",
       "permalink": "https://metalwatch-vi.github.io/#proj-baremetalvi",
       "badge_url": "https://metalwatch-vi.github.io/badges/baremetalvi.svg"
     },
@@ -354,7 +374,7 @@
       "score": 54.8,
       "playable": true,
       "milestone": "Playable (2–3 FPS on 16 GB M4 · 30m no-OOM · Native Metal)",
-      "reviewed_date": "2026-12-04",
+      "reviewed_date": "2026-12-07",
       "permalink": "https://metalwatch-vi.github.io/#proj-deya012-macos-metal",
       "badge_url": "https://metalwatch-vi.github.io/badges/deya012-macos-metal.svg"
     },
@@ -374,7 +394,7 @@
       "score": 54.3,
       "playable": true,
       "milestone": "Playable (~2 FPS · 1 Mac self-reported · Native Metal)",
-      "reviewed_date": "2026-12-06",
+      "reviewed_date": "2026-12-07",
       "permalink": "https://metalwatch-vi.github.io/#proj-via-mandy-macos",
       "badge_url": "https://metalwatch-vi.github.io/badges/via-mandy-macos.svg"
     },
@@ -519,6 +539,26 @@
       "badge_url": "https://metalwatch-vi.github.io/badges/pigbun-victory-macos.svg"
     },
     {
+      "id": "betterxen",
+      "name": "BetterXen",
+      "repo": "MacosPorters/betterxen",
+      "url": "https://github.com/MacosPorters/betterxen",
+      "mirror_url": "",
+      "track": "fast_track",
+      "arch_pill": "",
+      "archived": false,
+      "dump": "Xbox Series",
+      "upstream": "Independent modular layer (Rust ARM64 + C++20 PE32+ · CrossOver + Rosetta 2 + Mullion D3D12-on-Metal)",
+      "is_private": false,
+      "verification": "Self-reported",
+      "score": 40.0,
+      "playable": false,
+      "milestone": "In the world (6m 3D gameplay ~27 FPS on Mullion v0.5 · 0 PSO refusals · #887/#901)",
+      "reviewed_date": "2026-12-07",
+      "permalink": "https://metalwatch-vi.github.io/#proj-betterxen",
+      "badge_url": "https://metalwatch-vi.github.io/badges/betterxen.svg"
+    },
+    {
       "id": "baremetal-native",
       "name": "BareMetal (prex-xo)",
       "repo": "Private / Unlisted · commit 4970b597 (Issue #2)",
@@ -577,26 +617,6 @@
       "reviewed_date": "2026-12-02",
       "permalink": "https://metalwatch-vi.github.io/#proj-aeroup-victory-mac",
       "badge_url": "https://metalwatch-vi.github.io/badges/aeroup-victory-mac.svg"
-    },
-    {
-      "id": "betterxen",
-      "name": "BetterXen",
-      "repo": "MacosPorters/betterxen",
-      "url": "https://github.com/MacosPorters/betterxen",
-      "mirror_url": "",
-      "track": "fast_track",
-      "arch_pill": "",
-      "archived": false,
-      "dump": "Xbox Series",
-      "upstream": "Independent modular layer (Rust ARM64 + C++20 PE32+ · CrossOver + Rosetta 2 + Mullion D3D12-on-Metal)",
-      "is_private": false,
-      "verification": "Self-reported",
-      "score": 30.0,
-      "playable": false,
-      "milestone": "Menus / Gameplay Intro UI (#812/#821 compute merged · M5 16 GB)",
-      "reviewed_date": "2026-12-06",
-      "permalink": "https://metalwatch-vi.github.io/#proj-betterxen",
-      "badge_url": "https://metalwatch-vi.github.io/badges/betterxen.svg"
     },
     {
       "id": "xcl-mac",
@@ -714,12 +734,27 @@
       "score": 9.8,
       "playable": false,
       "milestone": "Groundwork (threaded Metal fixture)",
-      "reviewed_date": "2026-12-06",
+      "reviewed_date": "2026-12-07",
       "permalink": "https://metalwatch-vi.github.io/#proj-xenora",
       "badge_url": "https://metalwatch-vi.github.io/badges/xenora.svg"
     }
   ],
   "mac_tests": [
+    {
+      "family": "m5",
+      "mac": "MacBook Pro M5 Pro",
+      "ram_gb": 48,
+      "project": "VIvid (Deya012)",
+      "track": "native",
+      "profile": "Series S · Native Metal",
+      "fps_sort": 0,
+      "fps_label": "Playable (slow walk)",
+      "status": "Verified",
+      "notes": "Independent 3rd-Mac run on commit 5957122b (macOS 27.2.1, pool windows 16 MiB, residency=heap): prologue loaded and walked around slowly; no numeric FPS logged.",
+      "source_label": "VIvid #6",
+      "source_url": "https://github.com/Deya012/VIvid/issues/6",
+      "date": "2026-12-07"
+    },
     {
       "family": "m4",
       "mac": "MacBook Pro M4 Pro (16c)",
@@ -1916,8 +1951,8 @@
       "milestone": "Playable · Open-Source (Dec 5)",
       "gpu": "NVIDIA / AMD (Windows)",
       "fps": "25.5 FPS Lab · 30–50 (4K RT 5090)",
-      "status": "GitHub Live (★ 5.5k · v1.2.0) · #1 PortWatch Lab (87.1%)",
-      "summary": "Open-sourced on Dec 5 (★ 5.5k, v1.2.0 merging #1587 zero-alloc watch scan & #1576 slotfree cursor; integrated in VILauncher) and #1 on PortWatch Lab at 87.1% (25 testers, 25.5 native FPS avg, NVIDIA & AMD, native KBM + DualSense adaptive triggers, 36.8 avg / 49 peak FPS on RX 9070 XT 4K RT no FG, 22.8 FPS on RTX 3070 Ti 8 GB, 20.3 FPS RT on RTX 3060 12 GB, 30–50 FPS 4K RT on RTX 5090); major memory/PSO breakthroughs documented in our Apple Silicon Playbook v2.0.",
+      "status": "GitHub Live (★ 9.1k · v1.2.4) · #1 PortWatch Lab (87.1%)",
+      "summary": "Open-sourced on Dec 5 (★ 9.1k, v1.2.4 30a7400 following v1.2.0 #1587 zero-alloc watch scan & #1576 slotfree cursor; integrated in VILauncher) and #1 on PortWatch Lab at 87.1% (25 testers, 25.5 native FPS avg, NVIDIA & AMD, native KBM + DualSense adaptive triggers, 36.8 avg / 49 peak FPS on RX 9070 XT 4K RT no FG, 22.8 FPS on RTX 3070 Ti 8 GB, 20.3 FPS RT on RTX 3060 12 GB, 30–50 FPS 4K RT on RTX 5090); major memory/PSO breakthroughs documented in our Apple Silicon Playbook v2.0.",
       "submetrics": {
         "story": "70%",
         "rendering": "90% (RT on)",
@@ -1935,7 +1970,7 @@
       "gpu": "AMD RDNA 2/3/4 (Linux RADV)",
       "fps": "18.4+ FPS (4K RT) · 28–45 (1080p)",
       "status": "GitHub Live (★ 2.2k) · PortWatch Lab 78.4%",
-      "summary": "Linux AMD VIctory fork mapping console memory directly via patched RADV with hardware Ray Tracing, DualSense speaker support (#589), merged AVX2 BCPack (#363) and #240/#247/#302/#304/#305/#399 (SipHash/alloc removal in bitcode::opt), plus active DXR ray-query work (#468). Scores 78.4% on PortWatch Lab alongside AMD fork ReVictory-RDNA3 (80.7% Lab).",
+      "summary": "Linux AMD VIctory fork mapping console memory directly via patched RADV with hardware Ray Tracing, DualSense speaker support (#589), #711 ray extent cap, #385 LATE_MOST, #390 real vs presented FG HUD, merged AVX2 BCPack (#363) and #240/#247/#302/#304/#305/#399 (SipHash/alloc removal in bitcode::opt), plus active DXR ray-query work (#468). Scores 78.4% on PortWatch Lab alongside AMD fork ReVictory-RDNA3 (80.7% Lab).",
       "submetrics": {
         "story": "65%",
         "rendering": "80% (RT on)",
@@ -1972,7 +2007,7 @@
       "gpu": "AMD / NVIDIA (Windows)",
       "fps": "16–47 FPS (RX 9070 XT 4K)",
       "status": "GitHub Live (★ 1.1k) · PortWatch Lab 74.9%",
-      "summary": "Fast Windows AMD/NVIDIA VIctory fork (★ 1.1k, v0.6.0, 985d218 soft-page guards) merging opt-in DXR 1.1 HWRT (#80), PS5 save import (#146), killflash v3 (#178), in-place copy fix (#128), and Wave32 relax guard (#95); ranks 74.9% on PortWatch Lab alongside AMD sibling ReVictory-RDNA3 (80.7% Lab).",
+      "summary": "Fast Windows AMD/NVIDIA VIctory fork (★ 1.1k, Launcher v0.8.0 5aed864, live RT toggle & THIN_SPLIT default-on, v0.6.0 985d218 soft-page guards) merging opt-in DXR 1.1 HWRT (#80), PS5 save import (#146), killflash v3 (#178), in-place copy fix (#128), and Wave32 relax guard (#95); ranks 74.9% on PortWatch Lab alongside AMD sibling ReVictory-RDNA3 (80.7% Lab).",
       "submetrics": {
         "story": "62%",
         "rendering": "76%",
@@ -2014,9 +2049,9 @@
       "mirror_url": "",
       "badge": "PS5 Mac Relinker Watch",
       "score": 10.0,
-      "milestone": "M4 Pro PPSA38500 relinker dry-run (#27523) · M3 Pro PS5 titles",
+      "milestone": "M4 Pro PPSA38500 relinker dry-run (#27523) · #238/#242 merged · #229 VA overlap",
       "stack": "C++ · ELF-to-Mach-O Relinker + Rosetta 2 / exp. native-arm64 + MoltenVK",
-      "summary": "Apple Silicon macOS fork of boykopovar/AnyPS5 (v0.2.42; merged 1,406 + 71 upstream commits in #202/#209 and indirect mesh-draw emulation in #204/#205) that relinks PS5 ELFs into native Mach-O .app bundles with compute-emulated mesh shaders on MoltenVK and develops a Rosetta-free native-arm64 AOT branch. On upstream Discussion #27523 (29 Nov), tester zachshallbetter completed the first PPSA38500 executable and bundled-module relinker dry-run on an M4 Pro (macOS 27.2.1, MoltenVK 1.4.2) after patching a 256-bit Rosetta store. No macOS PPSA38500 boot verified yet. Active macOS/MoltenVK progress continues on other titles (Marvel's Wolverine PPSA03671 reached opening cinematic up to 53m on M4 Max 36 GB, nightly 20261201.1, PR #223 call-table fix); still no PPSA38500 macOS boot. Merged macOS Mach direct-memory backing (#212), write-watch guard (#213), shared acosf (#215), and wave-ballot/latency fixes (#219/#225); still no PPSA38500 Mac boot. Merged native f16 on MoltenVK Apple GPUs (#234: 173 -> 87 ms median frame on M5 Pro in non-VI title) and fixed-table finisher (#235); still zero macOS PPSA38500 boot (#229 is Windows-only). Merged macOS libmimalloc.dylib bundling (#237) with open PRs #238 (2,481 upstream commits), #239 (MoltenVK VS-unpack/list-restart/timestamp cap), and #240 (quad_perm bit masks); still 0 macOS PPSA38500 boot."
+      "summary": "Apple Silicon macOS fork of boykopovar/AnyPS5 (★ 102, v0.2.42) that relinks PS5 ELFs into native Mach-O .app bundles with compute-emulated mesh shaders on MoltenVK and develops a Rosetta-free native-arm64 AOT branch. Merged #238 (2,481 upstream commits), #242 (GPU HTILE fast-clear check), #244 (CompactListRestart), #241 (timestamp pool cap), #240 (quad_perm), and #237 (libmimalloc.dylib). On upstream #27523, M4 Pro completed a PPSA38500 relinker dry-run, and other PS5 titles run on M3/M4/M5, but open #229 (PPSA38500 fixed-mapping VA overlap crash on macOS) blocks boot — still 0 macOS PPSA38500 boot."
     },
     {
       "name": "Metaspero",
@@ -2044,6 +2079,20 @@
     }
   ],
   "recent_changelog": [
+    {
+      "date": "2026-12-07",
+      "timestamp": "2026-12-07T22:15:00Z",
+      "tag": "Mullion 3D & srt54558 Fork",
+      "delta": "BetterXen 40.0% (+10%) · srt54558 promoted 67.7% · 80 Mac Tests",
+      "title": "BetterXen hits 3D gameplay on Mullion v0.5 (40.0%); srt54558/macbox-gdk promoted (67.7% Verified); MacBox #98 fixes 24 GB stutter",
+      "text": "BetterXen jumps from 30.0% to 40.0% after 6-minute Apple Silicon 3D gameplay runs (~27 FPS, 0 PSO refusals) on Mullion v0.5 (ed40cd36); srt54558/macbox-gdk (★ 104, 31+ commits ahead) is promoted at 67.7% Verified; MacBox PR #98 resolves 24 GB M4 Pro stutter and #75 fixes M1 Ultra black screen; VIvid logs 3rd-Mac test #80 on M5 Pro 48 GB.",
+      "highlights": [
+        "**BetterXen surges 30.0% -> 40.0% (`ed40cd36`, Mullion v0.5):** First open-source zero-D3DMetal Mullion runtime to reach 6-minute 3D gameplay on Apple Silicon (~27 FPS, `0` PSO refusals `#887`, VEH `#899` cut `clwb` traps `2M+ -> 4`).",
+        "**Promoted: `srt54558/macbox-gdk` (`67.7%` Verified, ★ 104):** 31+ commits ahead of MacBox GDK with `SIGSEGV+mprotect` write-watch and `live_slots > 0` RT guards; multi-Mac verified on M4 Pro 24 GB (`19.9` intro `#79`, `8-10` gameplay) & 16 GB M4 Air world entry.",
+        "**MacBox GDK `#98` & `#75` breakthroughs:** 2nd small `MTLResidencySet` for wraps (`#98`) fixed 24 GB M4 Pro stutter (`@filiph07`); clearing Apple 7 flag `0x100` (`#75`) restored 3D rendering on M1 Ultra 128 GB.",
+        "**BareMetalVI, VIvid `#80` & PS5 Watch:** BareMetalVI `#1011` fixed null-CBV GPU faults (`71fedfb0`) + `#1009` `-27 ms` M1 shader wins; VIvid verified on 3rd Mac (`#80`, M5 Pro 48 GB); AnyPS5-ARM merged `#238` (2,481 commits) & `#242` HTILE GPU check (`#229` VA overlap blocks `PPSA38500`)."
+      ]
+    },
     {
       "date": "2026-12-07",
       "timestamp": "2026-12-07T21:15:00Z",
@@ -2144,13 +2193,6 @@
         "**gdkrt-macos (ex 64bitmango)** pivots to a native Metal bridge at **61.4%** (24–30 FPS M5 Pro self-reported, capped conservatively pending frametime logs).",
         "**3r1-Graphics-macOS** merges Waves 11–12 (**35.9–41.3 FPS** M5 Pro 64 GB opt-in, single tester) and recalibrates to **64.1%**; **Deya012** renames to **VIvid (Deya012/VIvid)**."
       ]
-    },
-    {
-      "date": "2 Dec 09:19",
-      "timestamp": "2026-12-02T09:19:30Z",
-      "tag": "Native Metal",
-      "title": "BareMetalVI removes Rosetta 2 (#838, 58.8%); 3r1-Graphics-macOS (65.0%) & shitisix (54.6%) promoted to Playable; Dec 1 DMCA HTTP 451 wave",
-      "text": "Major Native Metal and Fast Track shifts alongside a Dec 1 DMCA HTTP 451 wave on GitHub: (1) BareMetalVI/BareMetalVI rises to 58.8% after merging PR #838 (ef37a6c, removing Rosetta 2 completely so ARM64 AOT + direct Metal is the sole macOS path) and reporting ~10–11 FPS on M5 Pro 48 GB (#681 + open testing PR #824, 9–10 FPS outdoors / 15 FPS indoors); (2) fabriziodee/3r1-Graphics-macOS is promoted to Playable at 65.0% (Verified) after merging opt-in --macos-perf Waves 7–10 (D3DMetal 4.0b3, 30.25–34.1 FPS M5 Pro single-reporter; M1 Max ~8 FPS; M6 32 GB 36m); (3) shitisix/native-victory-macos is promoted to Playable at 54.6% (Self-reported, 4.2–4.3 FPS GPU-bound pure ARM64 AOT with controller + audio on M5 Max, RT off); (4) fabriziodee/3r1-Native-Metal moves from Fast Track to Native Metal at 45.0% after V42.2.1–V42.5 pivoted to an ARM64 AOT host + direct Metal via BareMetalVI (2.0–5.9 HUD FPS, ~5m M1 Max 32 GB); (5) 0xjohnnydev/VIctory-macOS-halfwave50 (66.9%) and Deya012/gta6-macos-metal (54.8%) are upgraded to Verified (M6 32 GB 23 FPS median by Pumpinator; M4 16 GB ~14m / 3,776 frames by Stefa008); (6) Dec 1 GitHub HTTP 451 (DMCA) takedowns hit 0xjohnnydev/VIctory-macOS-halfwave50 (interim successor 0xjohnnydev/macbox-gdk), halfwave50/VIctory-macOS-halfwave50, Ahmet-Dedeler/VIctory, AeroUp/victory-mac, and VIctory-NVIDIA (mirror live, relocated to Codeberg TrustNo1-Coder/Darner), while ottco-dev/ApplePickerVI returned HTTP 404 (cause unknown)."
     }
   ]
 }
