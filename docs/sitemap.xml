@@ -115,4 +115,22 @@
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
+  <url>
+    <loc>https://metalwatch-vi.github.io/playbook/guides/tbdr-pass-fusion/</loc>
+    <lastmod>2026-12-06T22:40:00Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://metalwatch-vi.github.io/playbook/guides/shaders-air-agx/</loc>
+    <lastmod>2026-12-06T22:40:00Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://metalwatch-vi.github.io/playbook/guides/aot-hw-tso-post-rosetta/</loc>
+    <lastmod>2026-12-06T22:40:00Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
 </urlset>

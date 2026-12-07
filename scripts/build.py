@@ -5424,7 +5424,7 @@ def build_playbook_md(playbook, meta, site_root):
     for row in pm.get("routing_table", []):
         ids_cell = ", ".join(f"`{r}`" for r in row.get("ids", []))
         if row.get("guide"):
-            ids_cell += f" | Guide: {site_root}/playbook/guides/{row['guide']}.md"
+            ids_cell += f" | Guide: /playbook/guides/{row['guide']}.md"
         lines.append(f"| {row['symptom']} | {ids_cell} |")
 
     guides = playbook.get("guides") or []
@@ -5448,7 +5448,7 @@ def build_playbook_md(playbook, meta, site_root):
     baseline_pats = [p for p in patterns if p.get("lifecycle") == "baseline"]
     ev_labels = {"mac_verified": "Mac-Verified", "mac_verified_adjacent": "Mac-Verified (Adjacent)", "apple_docs": "Apple Docs", "guest_exact": "Guest-Exact"}
 
-    lines += ["", "---", "", f"## 1. Verified Apple Silicon Patterns ({len(patterns)})", ""]
+    lines += ["", f"## 1. Verified Apple Silicon Patterns ({len(patterns)})", ""]
     for tier_num, tier_label in (
         (0, "### Tier 0 — Critical Cliffs, Crashes, Parity & 2-4x Wins"),
         (1, "### Tier 1 — High-ROI Perf, Memory & Correctness"),
@@ -5479,16 +5479,16 @@ def build_playbook_md(playbook, meta, site_root):
                 tail.append("**Donors:** " + "; ".join(d["label"] for d in p["donors"]))
             if p.get("related_ids"):
                 tail.append("**Rel:** " + ", ".join(f"`{r}`" for r in p["related_ids"]))
+            if p.get("guide"):
+                tail.append(f"**Blueprint:** `/playbook/guides/{p['guide']}.md`")
             if tail:
                 lines.append("- " + " | ".join(tail))
-            if p.get("guide"):
-                lines.append(f"- **Blueprint:** {site_root}/playbook/guides/{p['guide']}.md")
             lines.append("")
 
     if baseline_pats:
         lines += ["**Baseline:** " + "; ".join(f"`{p['id']}` ({p['title']})" for p in baseline_pats), ""]
 
-    lines += ["---", "", f"## 2. Open Bottleneck Tracker ({len(playbook['bottlenecks'])} Slim 3-Track Walls)", ""]
+    lines += [f"## 2. Open Bottleneck Tracker ({len(playbook['bottlenecks'])} Slim 3-Track Walls)", ""]
     for tk, heading in (
         ("shared", "### A. Shared GPU / Metal / UMA"),
         ("native", "### B. Native Metal / Pure ARM64"),
@@ -5513,7 +5513,6 @@ def build_playbook_md(playbook, meta, site_root):
     errata = playbook["compiler_errata"]
     guest_quirks = playbook["guest_quirks"]
     lines += [
-        "---",
         "",
         "## 3. Darwin Traps, Compiler Errata & Guest Quirks",
         "",
@@ -5549,8 +5548,6 @@ def build_playbook_md(playbook, meta, site_root):
 
     lines += [
         "",
-        "---",
-        "",
         "## 4. Apple7 (M1) -> Apple11 (M6) Silicon Limits",
         "",
         "| ID | Feature | M1 | M2 | M3/M4 | M5 | M6 | Impact |",
@@ -5561,7 +5558,7 @@ def build_playbook_md(playbook, meta, site_root):
             f"| `{lim['id']}` | **{lim['feature']}** | {lim['m1']} | {lim['m2']} | {lim['m34']} | {lim['m5']} | {lim['m6']} | {lim['impact']} |"
         )
 
-    lines += ["", "---", "", f"## 5. Verified Dead Ends ({len(playbook['dead_ends'])})", ""]
+    lines += ["", f"## 5. Verified Dead Ends ({len(playbook['dead_ends'])})", ""]
     for nr in playbook["dead_ends"]:
         instead = f" Instead see: {', '.join(f'`{r}`' for r in nr['instead_see'])}" if nr.get("instead_see") else ""
         lines.append(
@@ -5569,10 +5566,10 @@ def build_playbook_md(playbook, meta, site_root):
         )
 
     hyps = playbook["hypotheses"]
-    lines += ["", "---", "", f"## 6. Quarantined PC->Mac Hypotheses & Moonshots ({len(hyps)} — A/B Required)", ""]
-    for h_tier, h_heading, tag_str in (
-        (2, "### Tier 2 — PC->Mac Hypotheses `[PC-Proven / Mac-Untested]`", "[PC-Proven / Mac-Untested]"),
-        (3, "### Tier 3 — Apple Silicon Moonshots `[Moonshot Hypothesis]`", "[Moonshot Hypothesis]"),
+    lines += ["", f"## 6. Quarantined PC->Mac Hypotheses & Moonshots ({len(hyps)} — A/B Required)", ""]
+    for h_tier, h_heading in (
+        (2, "### Tier 2 — PC->Mac Hypotheses `[PC-Proven / Mac-Untested]`"),
+        (3, "### Tier 3 — Apple Silicon Moonshots `[Moonshot Hypothesis]`"),
     ):
         tier_hyps = [h for h in hyps if h.get("tier") == h_tier]
         if not tier_hyps:
@@ -5580,7 +5577,7 @@ def build_playbook_md(playbook, meta, site_root):
         lines += [h_heading, ""]
         for h in tier_hyps:
             lines += [
-                f"#### `{h['id']}` — {h['title']} {tag_str}",
+                f"#### `{h['id']}` — {h['title']}",
                 f"- {h['effort']} | {cc(h['applies_to_chips'])} | **PC Anchor:** {h['pc_or_engine_anchor']}",
                 f"- **Expected:** {h['expected_mac_impact']} | **Mech:** {h['metal_mechanism']}",
             ]
@@ -5588,12 +5585,10 @@ def build_playbook_md(playbook, meta, site_root):
                 lines.append(f"- **Caveats:** {'; '.join(h['mac_caveats'])}")
             lines.append(f"- **1h Test:** {h['validation_test_1h']}")
             if h.get("guide"):
-                lines.append(f"- **Blueprint:** {site_root}/playbook/guides/{h['guide']}.md")
+                lines.append(f"- **Blueprint:** `/playbook/guides/{h['guide']}.md`")
             lines.append("")
 
     lines += [
-        "---",
-        "",
         "## 7. Architecture Ceilings & Diagnostics",
         "",
         "| ID | Stack | 30 FPS Today | 16 GB | Long-Term | Joint ROI |",

@@ -3,23 +3,24 @@
 > Cross-project Metal 3 / Metal 4, Apple7-Apple11 (M1-M6), Darwin Mach VM & UMA engineering dossier for Xbox Series X|S (1.0.2.1) and PS5 (PPSA38500) compatibility runtimes on macOS.
 
 - **HTML:** https://metalwatch-vi.github.io/playbook/ | **Raw .md:** https://metalwatch-vi.github.io/playbook.md | **JSON:** https://metalwatch-vi.github.io/playbook.json
-- **Updated:** `2026-12-07T20:20:00Z` (v3.0) | **Submit Trick:** https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new?template=playbook_tip.yml
+- **Updated:** `2026-12-07T21:00:00Z` (v3.1) | **Submit Trick:** https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new?template=playbook_tip.yml
 - **Policy:** Clean-room metadata, public benchmarks & hardware specs only. Zero game files, binaries, keys, or RVAs.
 
 ## Symptom -> ID Routing Table
 
 | Symptom | IDs |
 | :--- | :--- |
-| 16-24 GB OOM, ~13.7 GiB kernel Wire/Unwire cliff, or 2-4x GPU slow mode | `pat-residency-cliff`, `pat-retina-metalfx`, `pat-evict-offlock-reaper`, `bn-shared-residency-cliff`, `bn-native-start-slow`, `trap-residency-queue`, `trap-hold-release-heap-blowup`, `dead-lazy-physical-sections`, `dead-dedicated-tex-vs-heap`, `dead-auto-taa-bypass-upscaler`, `diag-physical-wrap-stats`, `diag-ioreg-ioaccelerator`, `trap-bytesnocopy-4gb-trunc` | Guide: https://metalwatch-vi.github.io/playbook/guides/mach-vm-uma.md |
-| 1-3 FPS driving freezes, watch.rs lock growth (5 -> 309 ms), or 96% false-dirty scans | `pat-watch-compaction`, `pat-wine-sysmmap-inline`, `bn-ft-watch-bcpack`, `bn-shared-aliased-uma`, `trap-madvise-darwin`, `trap-ro-wrap-silent-drop` | Guide: https://metalwatch-vi.github.io/playbook/guides/mach-vm-uma.md |
+| 16-24 GB OOM, ~13.7 GiB kernel Wire/Unwire cliff, or 2-4x GPU slow mode | `pat-residency-cliff`, `pat-retina-metalfx`, `pat-evict-offlock-reaper`, `bn-shared-residency-cliff`, `bn-native-start-slow`, `trap-residency-queue`, `trap-hold-release-heap-blowup`, `dead-lazy-physical-sections`, `dead-dedicated-tex-vs-heap`, `dead-auto-taa-bypass-upscaler`, `diag-physical-wrap-stats`, `diag-ioreg-ioaccelerator`, `trap-bytesnocopy-4gb-trunc` | Guide: /playbook/guides/mach-vm-uma.md |
+| 1-3 FPS driving freezes, watch.rs lock growth (5 -> 309 ms), or 96% false-dirty scans | `pat-watch-compaction`, `pat-wine-sysmmap-inline`, `bn-ft-watch-bcpack`, `bn-shared-aliased-uma`, `trap-madvise-darwin`, `trap-ro-wrap-silent-drop` | Guide: /playbook/guides/mach-vm-uma.md |
 | Slow inline/software BVH RT, night RT green tint, or black near-camera sand | `pat-bvh-lanes`, `pat-rt-descriptor-remirror`, `bn-shared-wave64-hwrt-ir`, `err-indirect-mesh-clamp` |
-| Single ~110-156 ms TITLE lock, >1,000 tiny CBs, or 1.7M/s DirectStorage spin-poll | `pat-pe-core-qos-affinity`, `pat-evict-offlock-reaper`, `pat-wine-sysmmap-inline`, `pat-mullion-spec-bg`, `pat-arm64-neon-helpers`, `hyp-gpu-guest-descriptors`, `hyp-arm64-fpcr-ah-aot`, `bn-native-title-lock`, `bn-native-dstorage-spin`, `bn-ft-metalvi-cbs`, `bn-shared-metal4-cbs-indirect`, `trap-libcpp-atomic-wait`, `trap-wine-qos-eperm-spin`, `dead-present-thread-memwalk`, `dead-eyeball-timestep-rcpps`, `guest-heapl-page-churn`, `pat-shared-tdp-passive-sync`, `trap-x18-tso-sptm-darwin`, `hyp-post-rosetta-hwtso-twotrack`, `dead-pause-wfe-aio-amx` | Guide: https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime.md |
-| High GPU ms from uncompressed RTs, global compute drains, or sparse ExecuteIndirect | `pat-minimal-tex-usage`, `pat-mullion-tbdr-passes`, `pat-icb-indirect`, `pat-serial-compute-direct`, `bn-shared-tbdr-hdr-retina`, `dead-serial-compute-blanket`, `dead-linear-rt-aliasing`, `dead-global-fragment-fence`, `trap-open-encoder-sigabrt`, `trap-memoryless-zeros-views`, `pat-apple-gpu-codegen-hygiene`, `pat-darwin-jit-audiowi-mtl4` |
-| Emulated f16 compute bottleneck, scalar bounds-check MSL bloat, or >16 sampler shader refusals | `pat-native-f16-mvk`, `bn-shared-samplers-mesh`, `bn-ft-ps5-mvk-kk`, `err-scalar-robust-buffer`, `err-split-join-descriptor`, `err-typed-uint-null-views`, `dead-float-emu-plain-m1`, `pat-cold-msl40-builtins`, `err-msl41-bloat-clt-matmul`, `err-simd-shuffle-oob-inf-cull`, `err-apple9-atomics-bfloat-fastmath`, `hyp-direct-air-and-nax-frontier` |
-| M4 Pro/Max mesh XPC crashes, M1/M2 1,024-group mesh cap, or high-register compute zeros | `pat-mesh-link-32k`, `pat-merge-indirect-mesh`, `bn-shared-samplers-mesh`, `err-kk-wa19-spill` |
-| 1-px shifted/corrupt BC7 textures, slow BCPack decode, or 25k-28k/s clzero/monitorx traps | `pat-bcpack-bc7-shift`, `pat-bcpack-tables`, `pat-console-insn-prepatch`, `bn-ft-watch-bcpack`, `pat-directstorage-pread` | Guide: https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime.md |
+| Single ~110-156 ms TITLE lock, >1,000 tiny CBs, or 1.7M/s DirectStorage spin-poll | `pat-pe-core-qos-affinity`, `pat-evict-offlock-reaper`, `pat-wine-sysmmap-inline`, `pat-mullion-spec-bg`, `pat-arm64-neon-helpers`, `hyp-gpu-guest-descriptors`, `hyp-arm64-fpcr-ah-aot`, `bn-native-title-lock`, `bn-native-dstorage-spin`, `bn-ft-metalvi-cbs`, `bn-shared-metal4-cbs-indirect`, `trap-libcpp-atomic-wait`, `trap-wine-qos-eperm-spin`, `dead-present-thread-memwalk`, `dead-eyeball-timestep-rcpps`, `guest-heapl-page-churn`, `pat-shared-tdp-passive-sync`, `trap-x18-tso-sptm-darwin`, `hyp-post-rosetta-hwtso-twotrack`, `dead-pause-wfe-aio-amx` | Guide: /playbook/guides/darwin-io-tdp-runtime.md |
+| High GPU ms from uncompressed RTs, global compute drains, or sparse ExecuteIndirect | `pat-minimal-tex-usage`, `pat-mullion-tbdr-passes`, `pat-icb-indirect`, `pat-serial-compute-direct`, `bn-shared-tbdr-hdr-retina`, `dead-serial-compute-blanket`, `dead-linear-rt-aliasing`, `dead-global-fragment-fence`, `trap-open-encoder-sigabrt`, `trap-memoryless-zeros-views`, `pat-apple-gpu-codegen-hygiene`, `pat-darwin-jit-audiowi-mtl4` | Guide: /playbook/guides/tbdr-pass-fusion.md |
+| Emulated f16 compute bottleneck, scalar bounds-check MSL bloat, or >16 sampler shader refusals | `pat-native-f16-mvk`, `bn-shared-samplers-mesh`, `bn-ft-ps5-mvk-kk`, `err-scalar-robust-buffer`, `err-split-join-descriptor`, `err-typed-uint-null-views`, `dead-float-emu-plain-m1`, `pat-cold-msl40-builtins`, `err-msl41-bloat-clt-matmul`, `err-simd-shuffle-oob-inf-cull`, `err-apple9-atomics-bfloat-fastmath`, `hyp-direct-air-and-nax-frontier` | Guide: /playbook/guides/shaders-air-agx.md |
+| M4 Pro/Max mesh XPC crashes, M1/M2 1,024-group mesh cap, or high-register compute zeros | `pat-mesh-link-32k`, `pat-merge-indirect-mesh`, `bn-shared-samplers-mesh`, `err-kk-wa19-spill` | Guide: /playbook/guides/shaders-air-agx.md |
+| 1-px shifted/corrupt BC7 textures, slow BCPack decode, or 25k-28k/s clzero/monitorx traps | `pat-bcpack-bc7-shift`, `pat-bcpack-tables`, `pat-console-insn-prepatch`, `bn-ft-watch-bcpack`, `pat-directstorage-pread` | Guide: /playbook/guides/darwin-io-tdp-runtime.md |
 | HDR10 PQ 22 ms compositor lag, DRS MetalFX stalls, black/flat 3D worlds, or dropped depth/DoF | `pat-hdr-edr-compose`, `pat-mullion-tbdr-passes`, `pat-depth-blit-readback`, `pat-chip-msc-flags`, `pat-wave64-halves`, `bn-shared-tbdr-hdr-retina`, `trap-metalfx-first-frame`, `dead-heldwork-texback-pair`, `dead-display-sync-off` |
 | >40 GB session leaks, 10.6 s hold_list stalls, or poisoned/colliding MTLBinaryArchive shards | `pat-evict-offlock-reaper`, `pat-mullion-spec-bg`, `bn-native-leaks-cold-pso`, `trap-autoreleasepool`, `trap-hold-release-heap-blowup`, `trap-vertex-archive`, `trap-usb-archive`, `trap-archive-key-collision`, `trap-archive-usage-lmdb`, `trap-metal-profiling-distortion`, `guest-placed-view-padding`, `guest-recset-16bit-overflow` |
+| Post-Rosetta (macOS 28) ARM64 AOT, Hardware TSO, x18 TEB wipe, or 4 KiB guard-page aliasing | `hyp-post-rosetta-hwtso-twotrack`, `pat-arm64-neon-helpers`, `trap-x18-tso-sptm-darwin`, `dead-tso-arm-dualview-macos`, `dead-bolt-macho-ghccc-spill` | Guide: /playbook/guides/aot-hw-tso-post-rosetta.md |
 
 ## Deep Architectural Blueprints (Fetch On Demand)
 
@@ -27,6 +28,9 @@
 | :--- | :--- | :--- |
 | **Zero-Copy Guest Physical Memory & Residency on Darwin Mach VM + Metal 4** | Critical · Active Path | https://metalwatch-vi.github.io/playbook/guides/mach-vm-uma.md |
 | **Darwin DirectStorage, Shared-TDP Scheduling & Runtime Traps** | Critical · Active Path | https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime.md |
+| **TBDR Pass Fusion, Imageblock Math & Lossless Compression (M1-M6)** | High · GPU Bandwidth & RAM | https://metalwatch-vi.github.io/playbook/guides/tbdr-pass-fusion.md |
+| **Apple GPU Codegen, Cold Compile & Direct AIR / MTLB Blueprint** | High · Shaders & Cold Stalls | https://metalwatch-vi.github.io/playbook/guides/shaders-air-agx.md |
+| **Post-Rosetta (macOS 28) Static AOT, Hardware TSO & Darwin ABI** | High · Native ARM64 & macOS 28 | https://metalwatch-vi.github.io/playbook/guides/aot-hw-tso-post-rosetta.md |
 
 ## Agent Quick-Start Protocol
 
@@ -35,8 +39,6 @@
 3. Benchmark warm A/B/B/A native FPS with ZERO Frame Gen (no MVFG) using the idle-cinematic camera loop (±1% variance over 26 windows vs ±5% driving, ForjaVI #13) and NEVER eyeball FPS when VICTORY_TIME_STEP_MAX=0.25 is active (real-time ground speed masks ~9 FPS): freeze commit, macOS build, READ_ONLY archive, px, RT mode, foreground; log p50/p95/p99, GPU/CPU ms, MHz, wired RAM.
 4. Enforce do_not_combine_with & requires edges (never mix pat-serial-compute-direct + dead-serial-compute-blanket, pat-depth-blit-readback + dead-heldwork-texback-pair, or pat-evict-offlock-reaper + dead-blind-eviction-quotas).
 5. Check routing_table, traps[], compiler_errata[], guest_quirks[], and dead_ends[] before debugging hangs, slow modes, leaks, or shader errors.
-
----
 
 ## 1. Verified Apple Silicon Patterns (30)
 
@@ -48,8 +50,7 @@
 - **Mechanism:** (1) VRAM clamp <=80-85% recommendedMaxWorkingSetSize on 16 GB/Series X (8-9 GiB/16 GB; 24 GB Series S sees 7.6 GB per #58/#94); (2) per-CB useResidencySet: (<=32/CB, nxnative #2715) off remap locks; BAREMETAL_METAL_RESIDENCY_SETS=1 on M1 Max (#811).
 - **Caveats:** Above ~13.7-17 GiB resident on 24 GB, per-CB residency & iogpu.wired_limit_mb fail.; M1 Max 32 GB =heap is bimodal (5/10 slow @ 760 MHz vs 0/40 slow =1).; MacBox #58 (M4 Pro 24 GB): texture heaps sit at 71% (max ~0.7 GiB compaction) & RT heaps 98% — keep 32 MiB heaps and cut total resident bytes (dead-dedicated-tex-vs-heap).; MacBox #58 per-CB residency A/B was null when live textures+RTs pushed IOAccelerator to ~17.1 GiB: apply BOTH per-CB <=32/CB AND live-byte cuts; cap bytesNoCopy slabs <= 4 GiB - 16 KiB (Bloodborne M4 Max 32-bit index/indirect offset truncation).
 - **DO NOT COMBINE WITH:** `dead-skip-compute-async-residency` (ASYNC_RESIDENCY causes title exits & breaks ordering.)
-- **Donors:** MacBox GDK #58; MoltenVK #2890 / #2916; nxnative #2715; BareMetalVI #811 | **Rel:** `bn-shared-residency-cliff`, `bn-native-start-slow`, `trap-residency-queue`, `trap-m3pro-depth-oom`, `pat-evict-offlock-reaper`, `dead-lazy-physical-sections`, `dead-dedicated-tex-vs-heap`, `diag-physical-wrap-stats`, `diag-ioreg-ioaccelerator`
-- **Blueprint:** https://metalwatch-vi.github.io/playbook/guides/mach-vm-uma.md
+- **Donors:** MacBox GDK #58; MoltenVK #2890 / #2916; nxnative #2715; BareMetalVI #811 | **Rel:** `bn-shared-residency-cliff`, `bn-native-start-slow`, `trap-residency-queue`, `trap-m3pro-depth-oom`, `pat-evict-offlock-reaper`, `dead-lazy-physical-sections`, `dead-dedicated-tex-vs-heap`, `diag-physical-wrap-stats`, `diag-ioreg-ioaccelerator` | **Blueprint:** `/playbook/guides/mach-vm-uma.md`
 
 #### `pat-bvh-lanes` — Guarded bvh_lanes RT traversal (+40% indoor RT FPS)
 - Mac-Verified | Low | M1-M6 (ARM64/Hybrid/D3D12) | `bvh_lanes`, `bvh_box`, `bvh_triangle`, `node_dwords`
@@ -64,7 +65,7 @@
 - **Mechanism:** Create private non-BC textures w/ ShaderRead/RenderTarget only (omit ShaderWrite/PixelFormatView); upgrade via pre-bind blit & retire old gen post-GPU.
 - **Caveats:** Post-bind upgrade corrupts mips; budget transient blit RAM on 16 GB; M1-M4 lose RT compression w/ ShaderWrite; ForjaVI #13: mid-frame RT remakes fault at ~1 FPS -> resolve pre-bind.
 - **DO NOT COMBINE WITH:** `dead-linear-rt-aliasing` (Linear pool RT views disable TBDR tiling and lossless compression (4.0 -> 1.5 FPS).)
-- **Donors:** Bloodborne Mac PR #33 (4fcca1d); Apple Tech Talk 111431 (TBDR Compression) | **Rel:** `bn-shared-tbdr-hdr-retina`, `dead-linear-rt-aliasing`
+- **Donors:** Bloodborne Mac PR #33 (4fcca1d); Apple Tech Talk 111431 (TBDR Compression) | **Rel:** `bn-shared-tbdr-hdr-retina`, `dead-linear-rt-aliasing` | **Blueprint:** `/playbook/guides/tbdr-pass-fusion.md`
 
 #### `pat-native-f16-mvk` — Native Metal half/f16 on MoltenVK + static round16 RNE/RTZ & half_shift R11G11B10 unpack
 - Mac-Verified | Low | M1-M6 (MVK/KK/ARM64/Hybrid) | `shaderDenormPreserveFloat16`, `fma(a, b, -0)`, `round16`, `half_shift`
@@ -87,8 +88,7 @@
 - **Mechanism:** MACBOX_NMT_PAGES=1 + Tracked::drop*/title_memory_remapped (~50k alias fix); per-pool guard tables + write-seq coalesce (nxnative #2507); ResourceAlias on aliased spans; larp #1587 zero-alloc missing_runs() scan, O(log K) ahead_covers, 1-block zero-alloc fault & #1576 O(1) slotfree cursor.
 - **Caveats:** Separate watch.rs CPU leaks from residency GPU start gaps (#58 Dec 5); verify #43 races; Device barriers faster (45 vs 70 us) unaliased.
 - **DO NOT COMBINE WITH:** `dead-upload-budget-24` (UPLOAD_BUDGET_MB=24 + NMT_PAGES=1 dropped FPS to 7.6 & corrupted textures.)
-- **Donors:** MacBox GDK #58; MacBox GDK #19 / #26; nxnative #2507 | **Rel:** `bn-ft-watch-bcpack`, `bn-shared-aliased-uma`, `dead-upload-budget-24`
-- **Blueprint:** https://metalwatch-vi.github.io/playbook/guides/mach-vm-uma.md
+- **Donors:** MacBox GDK #58; MacBox GDK #19 / #26; nxnative #2507 | **Rel:** `bn-ft-watch-bcpack`, `bn-shared-aliased-uma`, `dead-upload-budget-24` | **Blueprint:** `/playbook/guides/mach-vm-uma.md`
 
 #### `pat-bcpack-bc7-shift` — Fix 1-pixel BC7 dictionary index shift in VIctory-derived bcpack.rs decoders
 - Guest-Exact | Very Low | M1-M6 (ARM64/Hybrid/D3D12/MVK/KK) | `bcpack.rs`, `BCPack BC7`, `cache_identity_hash`
@@ -116,23 +116,21 @@
 - **Impact:** M6 probes: streaming_copies 0.785->0.116 ms (6.8x), whole-buffer rename draws_copies 22.09->0.150 ms (147x), 4x 4K RT/DSV pool 5.3->0.6 ms (8.8x), polled_queries 1.402->0.119 ms (11.8x), MSAA discard 0.147->0.127 ms, Apple10+ typeless 0.29->0.19 ms, pass cache 0.702->0.534 ms.
 - **Mechanism:** (1) Hoist readbacks/uploads/copies touching no open-pass target to pass prelude (HoistedCopy) & rename overwritten whole buffers; (2) pool released >=256 KiB private RTs/DSVs for 2 s (<=1/16 working set / 512 MiB, lazy GPU zero-on-read); (3) flush GetData only if query ended in current open chunk; keep pass open across wildcard aliasing barriers when no target is aliasable; map DiscardResource to DontCare; (4) 16-entry direct-mapped pass-resource cache; (5) on Apple10+ (M5/M6) omit PixelFormatView on typeless textures & use D3D11 deferFormatView / D3D12 MakeTwins (BC formats) to preserve lossless compression.
 - **Caveats:** Apple10+ (M5/M6) compression uses supportsFamily(Apple10), but Mullion's M5 Pro probe showed cross-family compressed casts (e.g. RGBA8 -> R32/RG16) still require PixelFormatView to avoid corrupted reads.; Mullion #514 HoistedCopy targets D3D11 (porting to D3D12 requires full alias/hazard commutativity); evict RT/DSV pools under memory pressure and exclude pooled bytes from QueryVideoMemoryInfo.
-- **Donors:** dttdrv/mullion (#512/#514/#515, M6 / Metal 4) | **Rel:** `pat-minimal-tex-usage`, `bn-shared-tbdr-hdr-retina`, `dead-linear-rt-aliasing`
+- **Donors:** dttdrv/mullion (#512/#514/#515, M6 / Metal 4) | **Rel:** `pat-minimal-tex-usage`, `bn-shared-tbdr-hdr-retina`, `dead-linear-rt-aliasing` | **Blueprint:** `/playbook/guides/tbdr-pass-fusion.md`
 
 #### `pat-directstorage-pread` — macOS DirectStorage: 4-8 thread F_NOCACHE pread directly into [MTLBuffer contents]
 - Mac-Verified (Adjacent) | Low-Med | M1-M6 (ARM64/Hybrid/D3DMetal/Mullion) | `F_NOCACHE`, `pread`, `MTLResourceStorageModeShared`, `DISPATCH_SOURCE_TYPE_MEMORYPRESSURE`
 - **Impact:** M1 Max 8 TB SSD (adjacent LLM/SSD study): 6.60-6.66 GB/s (random==seq QD>=4) vs 0.66 GB/s cold mmap & 2.0 GB/s cold GPU bytesNoCopy fault; M5 Max DIRECT=1 ~2x cached reads.
 - **Mechanism:** Bypass UBC/mmap/aio via 4-8 QOS_CLASS_UTILITY pthreads running fcntl(F_NOCACHE) preads (1-8 MiB chunks) directly into 16 KiB-aligned Shared|Untracked MTLBuffer contents before GPU dispatch; keep RAM <=80-85% free to prevent same-SSD VM swap.
 - **Caveats:** Measured on adjacent SSD/LLM workloads (A/B worker count on 4-6 P-core Macs).; Do NOT copy colibriMetal queue-attached MTLResidencySet to 16-24 GB console worlds (use per-CB pat-residency-cliff).
-- **Donors:** gavamedia/deltafin (appleHw.md / colibriMetal.md) | **Rel:** `pat-bcpack-tables`, `pat-residency-cliff`, `trap-madvise-darwin`
-- **Blueprint:** https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime.md
+- **Donors:** gavamedia/deltafin (appleHw.md / colibriMetal.md) | **Rel:** `pat-bcpack-tables`, `pat-residency-cliff`, `trap-madvise-darwin` | **Blueprint:** `/playbook/guides/darwin-io-tdp-runtime.md`
 
 #### `pat-shared-tdp-passive-sync` — Shared-TDP passive waits (os_sync_wait_on_address / ppsync) + PAUSE->YIELD + 1-3 us flag-word
 - Mac-Verified (Adjacent) | Low-Med | M1-M6 (ARM64/Hybrid/D3DMetal/Mullion) | `os_sync_wait_on_address`, `os_unfair_lock`, `ppsync`, `PAUSE->YIELD`, `encodeWaitForEvent:`
 - **Impact:** M5 Max (colibriMetal): killing 97% CPU spin cut GPU time 223->85 s (+52%); playport: ppsync cut sync IPCs 425->9/frame (-40 mW) & YIELD cut >150 ms hitches 5x vs WFE; ds4Metal: flag-word 1-3 us vs 10-20 us.
 - **Mechanism:** Replace Spin/Sleep(0) loops on 4/8B targets with macOS 14.4+ os_sync_wait_on_address (epoch wait-table for 1/2B; os_unfair_lock for ownership locks/PI); compile x86 PAUSE->YIELD; use 1-thread Shared seq word + single-CB encodeWaitForEvent: for ultra-low GPU<->CPU sync.
 - **Caveats:** Adjacent-stack measurements (LLM & DX11/12 titles); evaluate scheduler changes on hot-device p99 tail latency, never mean FPS alone.
-- **Donors:** gavamedia/deltafin (colibriMetal.md / ds4Metal.md); playportdev/playport (0157/0162/0163) | **Rel:** `bn-native-dstorage-spin`, `pat-pe-core-qos-affinity`, `trap-libcpp-atomic-wait`, `trap-wine-qos-eperm-spin`
-- **Blueprint:** https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime.md
+- **Donors:** gavamedia/deltafin (colibriMetal.md / ds4Metal.md); playportdev/playport (0157/0162/0163) | **Rel:** `bn-native-dstorage-spin`, `pat-pe-core-qos-affinity`, `trap-libcpp-atomic-wait`, `trap-wine-qos-eperm-spin` | **Blueprint:** `/playbook/guides/darwin-io-tdp-runtime.md`
 
 ### Tier 1 — High-ROI Perf, Memory & Correctness
 
@@ -179,8 +177,7 @@
 - **Mechanism:** Read hw.perflevel0/1.physicalcpu (cpus.rs); map SetThreadGroupAffinity (placement.rs) to QOS_CLASS_USER_INITIATED (<= P-cores) vs QOS_CLASS_UTILITY.
 - **Caveats:** Keep high-prio <= P-cores; use os_sync_wait_on_address.; Wine EPERM (trap-wine-qos-eperm-spin): pthread_set_qos_class_self_np fails in Wine — use SetThreadPriority(THREAD_PRIORITY_HIGHEST) strictly <= P-cores in Wine, native QoS on ARM64.
 - **DO NOT COMBINE WITH:** `dead-high-priority-oversub` (Promoting more high-priority threads than P-core count oversubscribes P-cores.)
-- **Donors:** gamingwithhomie/larp (cpus.rs & placement.rs); Apple Silicon CPU Optimization Guide | **Rel:** `bn-native-dstorage-spin`, `dead-high-priority-oversub`, `pat-mach-audio-xma`, `trap-wine-qos-eperm-spin`
-- **Blueprint:** https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime.md
+- **Donors:** gamingwithhomie/larp (cpus.rs & placement.rs); Apple Silicon CPU Optimization Guide | **Rel:** `bn-native-dstorage-spin`, `dead-high-priority-oversub`, `pat-mach-audio-xma`, `trap-wine-qos-eperm-spin` | **Blueprint:** `/playbook/guides/darwin-io-tdp-runtime.md`
 
 #### `pat-depth-blit-readback` — Depth32Float_Stencil8 <-> Depth32Float temp-buffer blit + writer-ticket GPU readback
 - Mac-Verified | Low | M1-M6 (ARM64/Hybrid) | `Depth32Float_Stencil8`, `Depth32Float`, `MACBOX_TEXTURE_BACK=1`, `WaitForWriter`, `barriers.rs`
@@ -238,29 +235,28 @@
 - **Impact:** Bit-exact NEON fast paths default-on for AOT lifting; shader_opt bit 8192 cuts group barriers -35% (2,769->1,794) & UAV fences -63% (1,571->586) on 47/21,571 corpus shaders; #889 deduplicates unchanged page-table MTLBuffers; #53 reclaims dead Constant/Placed views via vm_read_overwrite.
 - **Mechanism:** (1) Inline ARM64 NEON for FMA/add/sub/mul/div/hadd/pshufb (vqtbl1q_u8 mask 0x8F)/cmpps/blendvps/packssdw/cvtps2ph using vceqq+vminvq_u32 NaN gate -> scalar fallback & vbslq x86 default NaN (0xFFC00000); (2) emit FORCE_EARLY_DEPTH_STENCIL only when DEPTH_BEFORE_SHADER is set with no depth/stencil/mask export, coverage input, or ROVs; (3) pick lockstep over split-wave when strictly fewer barriers (8192), share barrier across adjacent ds_read_b32 (#901), fix signed-zero once on min3/max3 (#907), keep bcpack step_header #[cold] (#874); (4) keep current page-table MTLBuffer when rebuilt words match (#889) and sweep unnamed views via Mach vm_read_overwrite (#53).
 - **Caveats:** Keep rcpps/rsqrtps scalar (NEON table lookup showed 0 gain, dead-eyeball-timestep-rcpps).; Early depth changes coverage inputs — must exclude shaders reading SV_Coverage or using ROVs.
-- **Donors:** BareMetalVI (36930a809, #894/#912, #889, #53, #901, #907, #874) | **Rel:** `bn-native-title-lock`, `bn-shared-wave64-hwrt-ir`, `dead-eyeball-timestep-rcpps`, `pat-bcpack-tables`
+- **Donors:** BareMetalVI (36930a809, #894/#912, #889, #53, #901, #907, #874) | **Rel:** `bn-native-title-lock`, `bn-shared-wave64-hwrt-ir`, `dead-eyeball-timestep-rcpps`, `pat-bcpack-tables` | **Blueprint:** `/playbook/guides/aot-hw-tso-post-rosetta.md`
 
 #### `pat-cold-msl40-builtins` — Cold MSL frontend pack (MSL 4.0 + __metal_* builtins + no zero-init + bipolar unroll + vec4 bounds)
 - Mac-Verified (Adjacent) | Medium | M1-M6 (MVK/KK/D3DMetal/Mullion) | `MTLLanguageVersion4_0`, `__metal_texture_2d_t`, `unroll_count(16)`, `4096 unroll cap`, `45f552a`
 - **Impact:** playport (OS 27): MSL 4.0 2.0-2.6x faster than 4.1; __metal_* 116->34 ms; no zero-init 748->474 ms; 4096 cap shrinks 6.7 MB OOM MSL; M1 Max unroll_count(16) FMA 4.0->9.07 TF; Mach9 #62 vec4 check 0.44->0.10 ms GPU in MSL.
 - **Mechanism:** Target MTLLanguageVersion4_0 (4.1 opt-in only); emit __metal_texture_* builtins instead of metal_stdlib C++ templates; omit T tN=T(0) zero-init; bipolar unroll (strip branched loops >4096, inject unroll_count(8..16) on branchless FMA); emit 1 vec4 bounds check per 16B load; skip D3D11 draw <=30 ms if RTs drew in last 5 frames.
 - **Caveats:** MSL frontend gains apply ONLY to SPIR-V/NIR->MSL stacks (MoltenVK/KosmicKrisp/PS5), NOT ports lowering DXIL->AIR via libmetalirconverter (MacBox/ForjaVI/BareMetalVI/MetalVI).
-- **Donors:** playportdev/playport (0139/0159/0186); athei/mach9 #62 (45f552a) | **Rel:** `err-scalar-robust-buffer`, `bn-ft-ps5-mvk-kk`, `bn-native-leaks-cold-pso`
+- **Donors:** playportdev/playport (0139/0159/0186); athei/mach9 #62 (45f552a) | **Rel:** `err-scalar-robust-buffer`, `bn-ft-ps5-mvk-kk`, `bn-native-leaks-cold-pso` | **Blueprint:** `/playbook/guides/shaders-air-agx.md`
 
 #### `pat-apple-gpu-codegen-hygiene` — Apple GPU codegen hygiene (16B TG pad, no DIV32/1-thread kernels, <=104 regs & <=16 float8x8)
 - Mac-Verified (Adjacent) | Low-Med | M1-M6 (ARM64/Hybrid/D3DMetal/Mullion/MVK/KK) | `TG pad 16B`, `simd_shuffle`, `agx_pressure_schedule`, `float8x8<=16`
 - **Impact:** enceladus (M4 Pro): TG stride 16/32/64 costs 3.0-5.35x; DIV32/MOD32 50x slower than FMA; >16 float8x8 fragments hits 15x spill cliff (5.4->0.36 TF); 1-thread helper kernel 93x slower; Asahi M1 <=104 16-bit regs holds max 1024-thread occupancy.
 - **Mechanism:** Pad threadgroup arrays +16 B/row & prefer simd_shuffle (256 B/cycle/core); strength-reduce INT32 / and %; never emit 1-thread GPU helper dispatches; cap float8x8 accumulators <=16/simdgroup & rematerialize cheap constants to stay under register cliffs.
 - **Caveats:** M1 104-reg occupancy step is Apple7-specific; verify register/spill counters separately on Apple9-11 (M3-M6).
-- **Donors:** kashifulhaque/enceladus (02-apple-gpu-and-metal.md); Mesa Asahi AGX (agx_pressure_schedule.c) | **Rel:** `err-kk-wa19-spill`, `bn-shared-wave64-hwrt-ir`, `pat-native-f16-mvk`
+- **Donors:** kashifulhaque/enceladus (02-apple-gpu-and-metal.md); Mesa Asahi AGX (agx_pressure_schedule.c) | **Rel:** `err-kk-wa19-spill`, `bn-shared-wave64-hwrt-ir`, `pat-native-f16-mvk` | **Blueprint:** `/playbook/guides/shaders-air-agx.md`
 
 #### `pat-darwin-jit-audiowi-mtl4` — Metal 4 2 ms chunking + layer.residencySet + RX-first JIT pool & isolated AudioWorkInterval
 - Mac-Verified (Adjacent) | Medium | M1-M6 (ARM64/Hybrid/D3DMetal/Mullion) | `CHUNK_NS=2ms`, `layer.residencySet`, `MADV_FREE_REUSABLE`, `AudioWorkIntervalCreate`, `GB_COMPACT`
 - **Impact:** dkb-pc-recomp: 2 ms Metal 4 chunking beats 1/4 ms; playport: RX-first MADV_FREE_REUSABLE saves 695 MiB JIT RAM, command retire saves 0.7-0.8 GB, isolated AudioWorkInterval rescues 44-47% thermal-clamp audio; GB_COMPACT halves G-buffer tile size.
 - **Mechanism:** In Metal 4 register [queue addResidencySet:layer.residencySet], commit 2 ms CB chunks (cut render pass after 32 draws) from the same MTL4CommandAllocator + frame-2 retire; fault reclaimed dual-map JIT pages via RX read before RW write; isolate verified audio producer (32 GetBuffers) in its own AudioWorkIntervalCreate w/ 80% CPU auto-demote.
 - **Caveats:** Adjacent-stack measurements (dkb-pc-recomp / playport / nfs-mw-mac); A/B chunk cadence and frame-2 retire against GPU MHz.
-- **Donors:** Lucas-blip-png/dkb-pc-recomp (mtl_exec.m / mtl_present.m); playportdev/playport (0172/0180/0184) | **Rel:** `hyp-mtl4-allocator-fillclose`, `pat-mach-audio-xma`, `bn-shared-metal4-cbs-indirect`
-- **Blueprint:** https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime.md
+- **Donors:** Lucas-blip-png/dkb-pc-recomp (mtl_exec.m / mtl_present.m); playportdev/playport (0172/0180/0184) | **Rel:** `hyp-mtl4-allocator-fillclose`, `pat-mach-audio-xma`, `bn-shared-metal4-cbs-indirect` | **Blueprint:** `/playbook/guides/darwin-io-tdp-runtime.md`
 
 ### Tier 3 — Auxiliary Offload
 
@@ -270,8 +266,6 @@
 - **Mechanism:** Mach-promoted Opus/DSP workers (#85); larp audio.rs 60 ms XMA ahead / 50 ms dry-hold + TSan (aarch64 macOS) voice-vs-ring lock split, ContextWords snapshot + masked bitfield merge & round-robin 1-block; larpcity #722 (29ba7abf8) host-side CARRIES map (16B VXO2 marker in overlap buffer, max 1,024 carries) stopping ~1 KiB stereo carry overflow; #1824 (63b25ff0e) safe #![forbid(unsafe_code)] 1024-pt R2C/C2R FFT convolution (native ARM64 without x86 AVX2).
 - **Caveats:** Keep bulk audio work within E-core/QoS limits on 4-6 P-core Macs.
 - **Donors:** MacBox GDK #85; gamingwithhomie/larp (audio.rs XMA buffer) | **Rel:** `pat-pe-core-qos-affinity`, `bn-native-dstorage-spin`
-
----
 
 ## 2. Open Bottleneck Tracker (14 Slim 3-Track Walls)
 
@@ -304,7 +298,6 @@
 | `bn-ft-prep-mullion-deadlock` (Partial·Medium) | VIne prep 54.4 ms (from 103.2 ms) + 36-40 ms copy-backs; BetterXen #880 (3-step Wrapping record outside remap_lock, closing #879) merged; Rosetta 2 16 KiB MTLHeap (KK_WORKAROUND_8) & prep remain. | BetterXen #880 merged (Wrapping outside remap_lock); remaining: partition watch tables per pool, bound upload staging, & Rosetta 2 16 KiB MTLHeap (KK_WORKAROUND_8). (*-30 to -49 ms prep/copy-back; eliminates 8m unkillable ?E kernel hangs*) | `pat-depth-blit-readback`, `pat-residency-cliff`, `trap-mtlio-singleton`, `err-kk-wa8-rosetta-heap` |
 | `bn-ft-ps5-mvk-kk` (Open·Medium-High) | 0 macOS PPSA38500 boot; >16 sampler AB (#227), prim-restart/mesh gaps, emu f16 (173 vs 87 ms), Rosetta 385 GiB VA hole. | Native f16 in MVK (AnyPS5-ARM #234: 2.0x) + #240 quad_perm broadcast; test >16-sampler / updateAfterBind on MVK vs KK. macOS 27 cross-arch + FEX skips Rosetta VA hole. (*2.0x f16 frame speed; bypasses MoltenVK descriptor/mesh/VA blockers*) | `pat-native-f16-mvk`, `pat-icb-indirect`, `trap-rosetta-va-hole`, `trap-pthread-stack` |
 
----
 
 ## 3. Darwin Traps, Compiler Errata & Guest Quirks
 
@@ -383,8 +376,6 @@
 | `guest-recset-16bit-overflow` | `16-bit record-set capacity wrap (recguard.rs)` | Record-set container (0x30 header) stores grown capacity in a 16-bit field (u16), wrapping past 0xffe0 (~1,365 non-deduplicated type-0x1a 48B records) to 0x00e0 and corrupting 64 KiB below its buffer. | Compact oldest dead/stale records down to <= 0x8000 bytes before pushing once live + new bytes exceed 0xff00 (Gimzzy 3.0.0 default-on LARP_RECSET_GUARD=1 in defaults.rs, recguard.rs). |
 | `guest-heapl-page-churn` | `Small-block CPU allocator (heap L) per-frame physical page unmap/remap churn (heapkeep.rs)` | Title unmaps and remaps ~1,765-1,781 64 KiB physical pages/sec every frame via XMemMapPhysicalPagesScatter, burning 1.0-1.7 ms/frame under xmem locks and stressing Mach VM / wineserver. | Retain empty heap-L physical pages mapped across frames (title never reads uninitialized recycled contents; Gimzzy 3.0.0 opt-in LARP_HEAPL_KEEP). |
 
----
-
 ## 4. Apple7 (M1) -> Apple11 (M6) Silicon Limits
 
 | ID | Feature | M1 | M2 | M3/M4 | M5 | M6 | Impact |
@@ -402,8 +393,6 @@
 | `lim-msaa-tex2d-imageblock` | **Max MSAA / 2D Texture / Imageblock** | 4x / 16K / 128K | 4x / 16K / 128K | 4x / 16K / 256K | 8x / 32K / 256K | 8x / 32K / 256K | 128 B/px/sample implicit cap & 32 KiB explicit/TG cap across M1-M6; reject 8x MSAA PSOs before compile on M1-M4 (Mullion #34); M3+ doubles implicit tile imageblock 128->256 KiB. |
 | `lim-max-residency-sets` | **Max Residency Sets per Queue or CB** | 32 | 32 | 32 | 32 | 32 | Hard ceiling when designing per-CB useResidencySet: partitioning. |
 | `lim-render-encoder-barrier-rtmesh` | **Render Encoder Barrier & RT+Mesh Mix** | Forbidden | Forbidden | Forbidden | Forbidden | Forbidden | No fragment/tile/RT barrier inside MTLRenderCommandEncoder (use pass break or [[color(n)]]); no RT function pointers in mesh pipelines. |
-
----
 
 ## 5. Verified Dead Ends (35)
 
@@ -443,85 +432,83 @@
 - **`dead-ane-skinning-bc7-iokit-m1` Offloading dynamic skinning/cloth or BC7 to ANE, direct IOKit ANE & M1 HWX** (maderix/ANE, tmc/apple v0.6.21 & Basalt): ANE bakes weights immutably (runtime weightsBuffer ignored); BC7 is already fixed-function GPU HW; W8A16 gives 0x speedup; direct IOKit triggers AMFI kill; M1 h13g rejects kANEFModelPreCompiled (57/4); 32 KiB private event hit 5.271 ms p99 & broke on macOS 27.2.1. **Lesson:** Use public MTLFXTemporalDenoisedScaler / GPU NAX on M5/M6 and standard Metal compute/samplers for skinning/BC7; reserve ANE for static spatial audio or M2-M4 R&D. Instead see: `hyp-rrdecode-metalfx-denoised`, `hyp-direct-air-and-nax-frontier`
 - **`dead-bolt-macho-ghccc-spill` LLVM BOLT on Mach-O, ghccc AArch64 TCO & BareMetalVI ABI/write-set spill** (LLVM #72205 & BareMetalVI #912 (4cf1caee)): Upstream llvm-bolt is Linux ELF-only; AArch64 canGuaranteeTCO rejects ghccc; BareMetalVI #912 adding ABI+write-set spill onto NEON regressed presents/s -8.1% (3.58->3.29). **Lesson:** Use Clang PGO + Apple ld -Wl,-order_file for 192 KiB L1i layout, [[clang::preserve_none]] + musttail for hot subgraphs, and benchmark one lift pass at a time. Instead see: `hyp-post-rosetta-hwtso-twotrack`, `pat-arm64-neon-helpers`
 
----
-
 ## 6. Quarantined PC->Mac Hypotheses & Moonshots (21 — A/B Required)
 
 ### Tier 2 — PC->Mac Hypotheses `[PC-Proven / Mac-Untested]`
 
-#### `hyp-readers-opt-ir` — O(N) Readers::of (>50% shader xlat speedup) + 6-pass exact IR cleanup (opt.rs) [PC-Proven / Mac-Untested]
+#### `hyp-readers-opt-ir` — O(N) Readers::of (>50% shader xlat speedup) + 6-pass exact IR cleanup (opt.rs)
 - Medium | M1-M6 | **PC Anchor:** >50% O(N) Readers::of + larpcity #2233/#1769 -39% Wave32 xlat wall time (201.8->122.9 s, slowest 41.3->16.5 s, 8-job -46% 273.2->147.3 s, 19,077 shaders, bit-exact DXIL).
 - **Expected:** -30-55% cold xlat CPU ms & smaller MSL/AIR. | **Mech:** O(N) Readers::of + DEAD/FOLD/REUSE/FACTS/LOADS/FIXED; zero-alloc InstSet GVN + flat undo + O(1) const fn GFX10 LUTs + unspill fast-exit (xmem #399); larpcity #2233 (dc8fb7bd8) + #1769 (2d63cd79f): subset-pruned Walked live_edges, indexed Readers::loaded_uses, hoisted Fixed tables, flat zero-alloc post-dominators, open-addressed Bools unique table + growable lossy ite memo (256->2^20); Gimzzy opt-in LARP_F16_NATIVE (f16native.rs: short bit-exact f32->f16 via fptoui(round(|x|*2^24)) for subnormals w/o non-deterministic fptrunc).
 - **Caveats:** Never promote title SRVs to FIXED in buffer-writing shaders.
 - **1h Test:** ~26k shader xlat+compile A/B M4/M5 + 1h parity.
 
-#### `hyp-wave64-simd32-stack` — wave_local SIMD32 prover + symbolic whole-wave wave.rs + loop-aware made.rs/alike.rs [PC-Proven / Mac-Untested]
+#### `hyp-wave64-simd32-stack` — wave_local SIMD32 prover + symbolic whole-wave wave.rs + loop-aware made.rs/alike.rs
 - Medium-High | M1-M6 | **PC Anchor:** Collapses Wave64 LDS emu -> Wave32 on larp.
 - **Expected:** Lower compute/RT GPU ms via native simd_* ops. | **Mech:** wave_local (scalar_made/lds_left_out/half_atoms) + loop-aware made.rs/alike.rs + wave.rs -> simd_* + Rule::LanePairs on SIMD32 fixing 16x16 tiled shadow blocks (a813d790).
 - **Caveats:** Keep pat-wave64-halves if incomplete; guard ballots (err-kk-wa3-ballot), 16-bit partial()/one_round (err-made-partial-one-round-f64), & non-uniform joins (err-split-join-descriptor).
 - **1h Test:** 371+ shaders + 1h M4 Max/M5 Pro world+RT A/B: GPU ms & popping.
 
-#### `hyp-unspill-deadwave` — SGPR-spill web virtualization (ir.rs::unspill) & dead-wave-safe s_cbranch_execz stripping [PC-Proven / Mac-Untested]
+#### `hyp-unspill-deadwave` — SGPR-spill web virtualization (ir.rs::unspill) & dead-wave-safe s_cbranch_execz stripping
 - Medium | M1-M6 | **PC Anchor:** SGPR-spill virtualization & proven-safe s_cbranch_execz stripping in larp.
 - **Expected:** Prevents EXEC==0 2.0 s GPU watchdog hangs & cuts register pressure. | **Mech:** ir.rs::unspill + site_pairs; strip s_cbranch_execz only when stalls/ways/unfit rule out EXEC==0 loops.
 - **Caveats:** Unsafe stripping trips 2.0 s GPU watchdog; verify M1/M2 spills (err-kk-wa19-spill).
 - **1h Test:** 1h heavy compute/RT stress on M1/M2 & M4/M5 confirming 0 watchdog resets.
 
-#### `hyp-pso-warm-cullfirst` — Prewarm-drop graphics PSOs + LARP_WARM=used + compute-first + quad dedup + cullfirst.rs + STUCK_LEFT [PC-Proven / Mac-Untested]
+#### `hyp-pso-warm-cullfirst` — Prewarm-drop graphics PSOs + LARP_WARM=used + compute-first + quad dedup + cullfirst.rs + STUCK_LEFT
 - Low-Med | M1-M6 | **PC Anchor:** -11.7 GB RAM (~95k idle PSOs), -43-47 s boot, quad dedup 6,924->~451 on PC.
 - **Expected:** -3 to -11 GB PSO RAM on 16-24 GB & faster warm boot/culling. | **Mech:** Cull-first + deferred compile, 1-by-1 catalog (visit_list #1240), per-key Flight mutex coalescing concurrent shader cache misses w/o serializing distinct keys (larpcity #687 631c53958 — stops duplicate XPC/MSC compiles), skip frame-blocking waits on non-lasting quad-mask variants up to 2.7 s while keeping wait on lasting bake-targets (#1640 d241fd198), & drawn-pipelines.txt gated on DISPATCH_SOURCE_TYPE_MEMORYPRESSURE + task_vm_info.phys_footprint.
 - **Caveats:** Filter vertex-only PSOs; NSDataReadingMappedAlways; NEVER use os_proc_available_memory on macOS (API_UNAVAILABLE/0); currentAllocatedSize over-counts bytesNoCopy (nxnative).
 - **1h Test:** 1h cold/warm boot & world A/B 16 GB M4/M5: resident RAM, boot s, 0 DoF/foliage loss.
 
-#### `hyp-descriptor-lock-shatter` — 64-stripe align(128) locks + AtomicU8/AtomicU64 descriptors + epoch ring + gpuAddress & Ranged filter [PC-Proven / Mac-Untested]
+#### `hyp-descriptor-lock-shatter` — 64-stripe align(128) locks + AtomicU8/AtomicU64 descriptors + epoch ring + gpuAddress & Ranged filter
 - Medium-High | M1-M6 | **PC Anchor:** Shatters descriptor lock contention in larp host.rs & stage.rs.
 - **Expected:** Cuts 32+ ms/frame descriptor cost inside BareMetalVI's ~110-156 ms TITLE lock. | **Mech:** Striped read-mostly tables, 2048-spin backoff (READ_SPINS = 2048, ~tens of us) before 1 ms sleep (larpcity #1419 a9d77b861: 32 spins/~1 us slept on normal same-stripe writes causing 50-100 ms spikes), take kept resources under next lock before freeing slots (#1735 b3d429e12, stops slot-reuse UAF), purge HostHeap-keyed HEAP_PICKS/memory in Heap::drop (#1836 3b064aeb3), single-pass aliases_of_range (#1926 b217c7ea4), per-class seqlocks (fence(Acquire)+seq.load(Acquire), #1566/#1526/#1537 — pad #[repr(align(128))] on Apple Silicon), lock-free RangeSet<8>, bounded TLS texture_at (16,384 cap), & CoW spans (xmem #304).
 - **Caveats:** MTL4CommandBuffer does NOT retain resources; bare gpuAddress faults unless MTLBuffers are in MTLResidencySet (trap-mtl4-unretained); align(128) (trap-cacheline-128).
 - **1h Test:** 1h A/B BareMetalVI/VIne: descriptor ms, 0 GPU faults, clean epoch reclaim.
 
-#### `hyp-mtl4-allocator-fillclose` — Per-thread frame-leased MTL4CommandAllocator Taken/Lease pooling + close-time transient fills [PC-Proven / Mac-Untested]
+#### `hyp-mtl4-allocator-fillclose` — Per-thread frame-leased MTL4CommandAllocator Taken/Lease pooling + close-time transient fills
 - Medium | M1-M6 | **PC Anchor:** allocators.rs Taken/Lease + fillclose.rs close-time fills.
 - **Expected:** -20+ GB Metal 4 allocator bloat & -50 to -85 ms submit CPU. | **Mech:** Frame-lease MTL4CommandAllocator/thread (drop empty CBs, reset post-GPU) + close-time fills.
 - **Caveats:** Avoid CB over-splitting (57->92 CBs clocked M1 Max down, #1000); MTL4CB does not retain.
 - **1h Test:** 1h A/B BareMetalVI/Mullion: allocator MB, CBs/frame, GPU MHz & submit ms.
 
-#### `hyp-tiled-poolheap-alias` — Physical-page-overlap tiled heap aliasing in MTLHeapTypePlacement (poolheap.rs) [PC-Proven / Mac-Untested]
+#### `hyp-tiled-poolheap-alias` — Physical-page-overlap tiled heap aliasing in MTLHeapTypePlacement (poolheap.rs)
 - Medium | M1-M6 | **PC Anchor:** -63.9% alias-pool RAM (1,072->387 MiB on 530; -1.17 GiB on 644) keeping tiled layout.
 - **Expected:** -0.5 to -1.2 GiB transient pool RAM on 16-24 GB keeping TBDR. | **Mech:** Pack tiled textures in MTLHeapTypePlacement (+ makeAliasable()) largest-first via 64 KiB overlap shares[i][j]; keep 1-2 spare empty texture MTLHeaps vs late-read GPU faults; Gimzzy 3.0.0 opt-in LARP_KEPT_ORDER (mips/keptorder.rs: evict kept textures by title mip-residency tier table REQUESTED/NEAR/UNKNOWN/FAR vs blind LRU, 1 GB cap LARP_KEPT_MIPS_MB=1024 in mips.rs) + LARP_CAP_GUARD (descriptor/bound.rs: bound placed-view entries past shape cap) + LARP_TEX_BEFORE_LOCK (viewhold.rs: pre-create registry textures outside view lock).
 - **Caveats:** Exclude persistent Depth/Stencil (trap-depth-mtlheap); scope ResourceAlias; 16 KiB Rosetta align; NEVER copy PC 64 spare heaps (4 GiB) to 16-24 GB UMA.
 - **1h Test:** 1h 16-24 GB driving A/B: pool wired MB, TBDR FPS & 0 alias glitches.
 
-#### `hyp-band-step` — Startup engine streaming band step -1/-2 (cardmem.rs) instead of backend mip-drop [PC-Proven / Mac-Untested]
+#### `hyp-band-step` — Startup engine streaming band step -1/-2 (cardmem.rs) instead of backend mip-drop
 - Low-Med | M1-M6 | **PC Anchor:** ~75% less nearby streamed-texture RAM per band step in cardmem.rs (0 mip corruption).
 - **Expected:** 2-4 GB texture relief on 16-24 GB below ~13.7 GiB cliff. | **Mech:** Step title texture streaming band down 1-2 levels at startup so engine manages views coherently.
 - **Caveats:** NEVER shrink stream budget dynamically at runtime (10k+ retries/frame); disclose 16 GB visual tradeoff.
 - **1h Test:** 1h 16 GB M4/M5 driving A/B tracking wired peak, retries/frame & 0 corrupt mips.
 
-#### `hyp-movrel-waterfall` — Single-block M0-relative VGPR waterfall collapsing (resource.rs::waterfall) [PC-Proven / Mac-Untested]
+#### `hyp-movrel-waterfall` — Single-block M0-relative VGPR waterfall collapsing (resource.rs::waterfall)
 - Medium | M1-M6 | **PC Anchor:** Collapses single-block M0-relative VGPR waterfalls + #780.
 - **Expected:** Drops per-lane waterfall serialization in dynamic-indexed shaders. | **Mech:** Collapse M0-relative VGPR indexing into log2(N) binary select trees for v_movrels_b32 (perm.rs) pre-MSL.
 - **Caveats:** Audit loop side effects; watch M1/M2 spills (err-kk-wa19-spill).
 - **1h Test:** 1h foliage/compute A/B M1/M2 & M4/M5: GPU ms & 0 spills.
 
-#### `hyp-shader-micro-levers` — Dataflow-scoped s_barrier UAV fences (levers.rs) + Apple-hardened MINMAX_NONZERO, BFE_NATIVE & LEGACY_NEUTRAL [PC-Proven / Mac-Untested]
+#### `hyp-shader-micro-levers` — Dataflow-scoped s_barrier UAV fences (levers.rs) + Apple-hardened MINMAX_NONZERO, BFE_NATIVE & LEGACY_NEUTRAL
 - Low-Med | M1-M6 | **PC Anchor:** levers.rs UAV fences + micro-levers.
 - **Expected:** Fewer UAV stalls & leaner min/max/bitfield ALU. | **Mech:** Emit s_barrier only on write->read edges (keep reads dirty) + Apple-hardened micro-levers.
 - **Caveats:** M1-M5 FTZ/Inf/NaN: LEGACY_NEUTRAL requires ((bits & 0x7F800000u) != 0u) && ((bits & 0x7F800000u) != 0x7F800000u) (exp!=0 alone turns 0*Inf->NaN) (err-apple7-10-ftz-subnormal); MSL extract_bits UB >32 (err-msl-extract-bits-ub).
 - **1h Test:** Shader suite + 1h M4/M5 A/B: 0 white frames & bit-exact BFE/min-max.
 
-#### `hyp-indirect-watchdog-clamp` — Reactive compute clamp (indirect.rs::guard()) + barrier widening (barriers.rs::Read::widen) [PC-Proven / Mac-Untested]
+#### `hyp-indirect-watchdog-clamp` — Reactive compute clamp (indirect.rs::guard()) + barrier widening (barriers.rs::Read::widen)
 - Low-Med | M1-M6 | **PC Anchor:** Zeroes draws >=1<<23 & mesh >65535 on PC.
 - **Expected:** Stops corrupt indirect counts tripping 2s GPU watchdog w/o black sand & cuts 3rd-hottest Instruments compute pass. | **Mech:** Pre-consumer indirect.rs::guard() clamp + barriers.rs::Read::widen, keeping (n,0,0)->(n,1,1) (#66); larpcity #1477 (81f6c0ec4) group-shared pre-sum + changed_count aggregation eliminates per-thread global atomics & CAS retry loops (targets 3rd hottest shader in ForjaVI #13 Instruments).
 - **Caveats:** Keep valid (n,0,0) mesh (err-indirect-mesh-clamp); M1/M2 max 1,024 groups (dead-clamp-mesh-65535).
 - **1h Test:** 1h near-camera sand + world A/B M4 Max/M5 Pro: 0 watchdog kills & 0 black sand.
 
-#### `hyp-destinations-bitmask` — 32-bucket bitmask interval index + mutex-free heaps (heaps.rs) + 8 GiB F_NOCACHE BCPack cache [PC-Proven / Mac-Untested]
+#### `hyp-destinations-bitmask` — 32-bucket bitmask interval index + mutex-free heaps (heaps.rs) + 8 GiB F_NOCACHE BCPack cache
 - Low-Med | M1-M6 | **PC Anchor:** destinations.rs bitmask + mutex-free heaps.rs + ring store.rs.
 - **Expected:** Cuts watch/prune ms, unblocks CreateHeap, turns repeat decodes into pread+memcpy. | **Mech:** 32-bucket bitmask index + mutex-free CreateHeap/drop in @autoreleasepool + 8 GiB F_NOCACHE ring BCPack cache (QOS_CLASS_UTILITY).
 - **Caveats:** Cap <=8 GiB F_NOCACHE (not 256 GB); A/B vs page cache + pat-bcpack-tables; avoid dead-dstorage-same-hash.
 - **1h Test:** 1h driving A/B 16-24 GB M4/M5: watch/prune ms, heap stalls, SSD writes & p99.
 
-#### `hyp-gpu-guest-descriptors` — GPU-side Metal guest descriptor translation (#46) + exact compute hazard/dependency elision (#681) + subresource sync (#14) [PC-Proven / Mac-Untested]
+#### `hyp-gpu-guest-descriptors` — GPU-side Metal guest descriptor translation (#46) + exact compute hazard/dependency elision (#681) + subresource sync (#14)
 - High | M1-M6 | **PC Anchor:** Implemented & unit-tested in BareMetalVI stable tree 36930a809; targets 32 ms/frame CPU remirror & ~17 ms compute-barrier idle.
 - **Expected:** -20 to -32 ms CPU submit time (aiming at 11-12+ FPS on M5 Pro) + safe compute-barrier elision without white screens. | **Mech:** Run Metal compute kernels (translate_guest_compact/compare_guest) resolving 16B V# via 2-level 64 KiB page table directly into Argument Buffer with atomic Feedback ring & power-of-2 BufferPool; track canonical linear PoolRanges for RAW/WAW/WAR + 12B/4B indirect args (Verify/Elide modes) leaving aliases & raw bindless conservative; hash/detile/write-back only changed mips/slices (subresource.rs #14) and merge adjacent draws sharing parentTexture+mip+slice (#909).
 - **Caveats:** A/B native FPS gain in live world still pending confirmation; keep aliases & raw bindless conservative in PoolRanges or silent corruption occurs.; Drain GPU work marks before reusing BufferPool leases.
@@ -529,55 +516,56 @@
 
 ### Tier 3 — Apple Silicon Moonshots `[Moonshot Hypothesis]`
 
-#### `hyp-root-indexed-residency` — Draw-time CPU bindless resolution (RootIndexedView) feeding exact LRU read marks & per-CB residency [Moonshot Hypothesis]
+#### `hyp-root-indexed-residency` — Draw-time CPU bindless resolution (RootIndexedView) feeding exact LRU read marks & per-CB residency
 - High | M1-M6 | **PC Anchor:** Fixes BareMetalVI #8 (live bindless eviction) & residency cliff.
 - **Expected:** Safe 16-24 GB eviction w/ 0 killed bindless textures & tighter per-CB residency. | **Mech:** Resolve bindless indices CPU-side at draw/dispatch for exact Store::trim marks & <=32/CB useResidencySet:.
 - **Caveats:** Retain indirect descriptor tables conservatively; hard cap <=32 sets/CB.
 - **1h Test:** 1h driving 16 GB M4/M5: 0 evicted live bindless textures & lower wired RAM.
 
-#### `hyp-fnconst-colour-guard` — Per-MRT MTLFunctionConstantValues Colour Guard saturating RG11B10Float/RGBA16Float exports [Moonshot Hypothesis]
+#### `hyp-fnconst-colour-guard` — Per-MRT MTLFunctionConstantValues Colour Guard saturating RG11B10Float/RGBA16Float exports
 - Low-Med | M1,M2,M3,M4,M5 | **PC Anchor:** Stops M1-M5 HDR +/-Inf & NaN exports from poisoning MetalFX Temporal history.
 - **Expected:** Eliminates NaN/Inf black squares in MetalFX Temporal & bloom w/ 0 cost on R32Float. | **Mech:** Per-MRT MTLFunctionConstantValues clamps +/-Inf/NaN on RG11B10Float/RGBA16Float & compiles out on R32Float.
 - **Caveats:** Needed on Apple7-10 (M1-M5); M6 has full IEEE-754 vertex Inf/NaN parity.
 - **1h Test:** 1h MetalFX + HDR night A/B on M1-M5 checking MTL_HUD_ENABLED=1 NaN flags & GPU ms.
 
-#### `hyp-xbox-bvh-hwrt` — Complete batched HWRT builder on M3-M6 MTLAccelerationStructure (4 MiB MTLHeap slabs) [Moonshot Hypothesis]
+#### `hyp-xbox-bvh-hwrt` — Complete batched HWRT builder on M3-M6 MTLAccelerationStructure (4 MiB MTLHeap slabs)
 - High | M3,M4,M5,M6 | **PC Anchor:** MacBox #68 (M4 Max, 13 shaders) + xmem #468 / ReVIctory #80 DXR 1.1 HWRT; drops SW BVH.
 - **Expected:** Major RTGI/reflection speedup over SW BVH on M3-M6. | **Mech:** MTLAccelerationStructure (shadow BLAS/TLAS), SHIFT_STRUCTURE (0x80) AS-slot guard on indirect shadow rays, intersection_params::assume_geometry_type(geometry_type::triangle) (MSL Spec 2026-06-04 p.338), hoisted 3x4 transforms (#1278), RwLock RT map + cached VAs (#1202), per-resource UAV barriers, & Gimzzy 3.0.0 opt-in LARP_RT_STRUCT_CACHE (rt/cache.rs: cache built BLAS by sampled 16 KiB geometry+flags hash excluding ALLOW_UPDATE/TLAS) + LARP_RT_BUILD_QUEUE=compute (rt/buildq.rs).
 - **Caveats:** M3-M6 only; NO Metal 4 Sparse Buffers on MTLAccelerationStructure (#35); pair w/ missed_va & #920/#429.
 - **1h Test:** 1h RT A/B M4 Max/M5 Pro vs pat-bvh-lanes FPS, BLAS MB, 0 night tint.
 
-#### `hyp-rrdecode-metalfx-denoised` — G-buffer decode compute pass (rrdecode.rs) -> Apple MTLFXTemporalDenoisedScaler [Moonshot Hypothesis]
+#### `hyp-rrdecode-metalfx-denoised` — G-buffer decode compute pass (rrdecode.rs) -> Apple MTLFXTemporalDenoisedScaler
 - High | M3,M4,M5,M6 | **PC Anchor:** Offline G-buffer decode -> denoiser on PC.
 - **Expected:** Offloads SW RT denoising to MetalFX / M5 Neural Accelerators. | **Mech:** Decode normal/roughness/albedo (rrdecode.rs), intercept noisy RT, wire camera/jitter/MV to MTLFXTemporalDenoisedScaler / MTL4FXTemporalDenoisedScaler.
 - **Caveats:** Measure public MTLFXTemporalDenoisedScaler / MTL4MachineLearningCommandEncoder (M5/M6 GPU NAX + ANE) FIRST before any custom private ANE denoiser.; Needs pre-composite noisy RT + exact camera/jitter/MV; check MTL_HUD_ENABLED=1. Private ANE bridges (tmc/apple 5.271 ms p99 @ 32 KiB, macOS 27.2.1 signal break) remain Tier-3 R&D.
 - **1h Test:** 1h RT camera-pan A/B M4 Max/M5 Pro: GPU ms & ghosting (MTL_HUD_ENABLED=1).
 
-#### `hyp-posfetch-a10-vertexpull` — UMA zero-copy BLAS vertex reads vs perPrimitiveDataBuffer + Apple10 pre-raster vertex pull & BETWEEN_DRAWS [Moonshot Hypothesis]
+#### `hyp-posfetch-a10-vertexpull` — UMA zero-copy BLAS vertex reads vs perPrimitiveDataBuffer + Apple10 pre-raster vertex pull & BETWEEN_DRAWS
 - Medium | M3,M4,M5,M6 | **PC Anchor:** posfetch.rs BLAS reads + Apple10 vertex pull / BETWEEN_DRAWS.
 - **Expected:** Cuts BLAS vertex dup on UMA & speeds M5/M6 vertex fetch. | **Mech:** Track BLAS prebuild/compacted MiB (posfetch.rs); A/B UMA zero-copy vs perPrimitiveDataBuffer; test GetAttributeAtVertex & BETWEEN_DRAWS on M5/M6.
 - **Caveats:** Apple10+ (M5/M6) only; avoid BETWEEN_DRAWS splits causing DVFS clock-down.
 - **1h Test:** 1h RT+geo A/B M5 Pro/Max: BLAS MiB, GPU ms & pass splits.
 
-#### `hyp-arm64-fpcr-ah-aot` — ARM64 AOT FEAT_AFP (FPCR.AH) hardware NaN parity, LRCPC2 (-mcpu) & second compute queue (BAREMETAL_SIDE_QUEUE) [Moonshot Hypothesis]
+#### `hyp-arm64-fpcr-ah-aot` — ARM64 AOT FEAT_AFP (FPCR.AH) hardware NaN parity, LRCPC2 (-mcpu) & second compute queue (BAREMETAL_SIDE_QUEUE)
 - Medium-High | M2,M3,M4,M5,M6 | **PC Anchor:** Diff-tested against Rosetta 2 & Metal tests in BareMetalVI (#904/#906); live world FPS A/B pending.
 - **Expected:** Shrinks per-lane nanfix_* overhead in lifted AOT code on M2+, cuts ordered-offset insns via LRCPC2, and overlaps independent compute passes on a second MTLCommandQueue. | **Mech:** Set FPCR.AH (bit 1) on guest entry and clear on host imports/faults so M2+ hardware yields x86 negative default NaN (keeping only first-operand NaN check against clang commutation); target host CPU (-mcpu=apple-m4) for LRCPC2 ldapur/stlur; optionally offload listed barrier-free compute passes to a per-queue side MTLCommandQueue synced via go/done MTLSharedEvents (with CPU raise_at_least recovery on CB failure).
 - **Caveats:** M1 (Apple7) lacks FEAT_AFP and traps if FPCR.AH lift is run — gate via sysctl hw.optional.arm.FEAT_AFP.; Experimental lift passes tso_relaxed (breaks vector-polling ordering), write_spill (requires noinline for fault attribution), and saved_regs were held back from stable 36930a809 — keep quarantined until litmus+long-run verified.; BareMetalVI #912 M5 Max measured TSO=relaxed only +0.2 FPS (104.9->102.5 ms) vs NEON #941 +18% and ABI/write-set spill -8.1%: break the HLE TITLE lock before chasing TSO.
 - **1h Test:** Run BAREMETAL_LIFT_FPCR_AH=check (0 mismatches) + 1h M2/M5 A/B vs baseline lift measuring CPU prep ms and 0 rt_trap regressions.
+- **Blueprint:** `/playbook/guides/aot-hw-tso-post-rosetta.md`
 
-#### `hyp-post-rosetta-hwtso-twotrack` — Post-Rosetta (macOS 28) two-track HW TSO: stock thread_set_x86_64_compat vs ad-hoc sogen Micro-HVF [Moonshot Hypothesis]
+#### `hyp-post-rosetta-hwtso-twotrack` — Post-Rosetta (macOS 28) two-track HW TSO: stock thread_set_x86_64_compat vs ad-hoc sogen Micro-HVF
 - High | M1-M6 | **PC Anchor:** oryon-tso M3 Pro: ldapr/stlr costs 2.58x/block vs ldr/str; BareMetalVI #912 M5 Max measured TSO=relaxed only +0.2 FPS (104.9->102.5 ms) vs NEON +18% because the ~110-156 ms TITLE lock dominates today.
 - **Expected:** Removes software TSO tax (~2x on memory-dense lifted loops) once HLE TITLE lock is solved and enables 4 KiB pages / low-4 GB layout post-Rosetta. | **Mech:** Signed Developer ID track (macOS 26.5+/27): com.apple.developer.cross-architecture-support -> thread_set_x86_64_compat(1) on guest threads ONLY (keep Metal encode non-TSO to avoid ~9% driver hit) + 4k spawn + -Wl,-x86_64_layout_emulation. Unentitled OSS track: SW TSO + FPCR.FIZ + Clang PGO + -Wl,-order_file + [[clang::preserve_none]]/musttail, or quarantined sogen in-process HVF (ACTLR_EL1.EnTSO=1 + 4 KiB Stage-1 + PROT_RW host backing checked by mach_vm_region_recurse).
 - **Caveats:** Break the ~110-156 ms HLE TITLE lock first; verify ACTLR_EL1 readback on macOS 27.2; ad-hoc builds cannot use cross-architecture-support; keep x18 untouched (use reserved GPR/TLS for guest TEB).
 - **1h Test:** Run 20M-iter SB/MP/LB/IRIW litmus (0 fails) + warm A/B/B/A comparing SW strict vs SW default vs HW TSO on identical lift/ABI/no-PGO, logging guest ms, Metal encode ms & p95/p99.
+- **Blueprint:** `/playbook/guides/aot-hw-tso-post-rosetta.md`
 
-#### `hyp-direct-air-and-nax-frontier` — Direct in-process AIR/MTLB emission (DXMT / 141 KiB airbc) + M5/M6 NAX tensor_inline & ANE reality check [Moonshot Hypothesis]
+#### `hyp-direct-air-and-nax-frontier` — Direct in-process AIR/MTLB emission (DXMT / 141 KiB airbc) + M5/M6 NAX tensor_inline & ANE reality check
 - High | M1-M6 | **PC Anchor:** DXMT & spirv2air (141.2 KiB writer) emit unsigned in-memory MTLB; M5 Max NAX matmul2d floor 22.5 us (+1.77 W); tmc/apple M4 Max ANE 512 KiB 0.943 ms vs 32 KiB 5.271 ms p99; M6 dual ANE 39.5 TFLOP/s.
 - **Expected:** Eliminates MSL frontend XPC on NIR/SPIR-V stacks with pre-backend LLVM cleanup; on M5/M6 public MTLFXTemporalDenoisedScaler + inline GPU NAX replaces fragile private ANE hacks. | **Mech:** Emit 88-byte MTLB + pre-backend LLVM/SSA optimization passes (note: AGX backend XPC & WA2/WA3/WA18/WA19 remain on cold PSOs); for ML passes measure public MTLFXTemporalDenoisedScaler / MTL4MachineLearningCommandEncoder & M5/M6 tensor_inline+matmul2d FIRST; restrict private ANE to static spatial audio (ane-synth 157 us) or M2-M4 R&D.
 - **Caveats:** Direct AIR does NOT bypass MTLCompilerService backend on cold PSOs or fix M4 Pro mesh regalloc (#41); private ANE event bridge broke a signal type on macOS 27.2.1 & hits 32 MB SRAM / ~119 compile cap.
 - **1h Test:** 4-arm shader bench (MSL vs MSC vs direct AIR vs binary archive) logging translate/load/PSO/GPU ms; for ML compare MTLFXTemporalDenoisedScaler vs inline GPU vs ANE p99 (<2 ms under live render).
-
----
+- **Blueprint:** `/playbook/guides/shaders-air-agx.md`
 
 ## 7. Architecture Ceilings & Diagnostics
 

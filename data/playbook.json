@@ -3,16 +3,16 @@
   "meta": {
     "title": "Apple Silicon Porting Playbook & Bottlenecks",
     "subtitle": "Cross-project Metal 3 / Metal 4, Apple7-Apple11 (M1-M6), Darwin Mach VM & UMA engineering dossier for Xbox Series X|S (1.0.2.1) and PS5 (PPSA38500) compatibility runtimes on macOS.",
-    "version": "v3.0",
-    "updated_utc": "2026-12-07T20:20:00Z",
+    "version": "v3.1",
+    "updated_utc": "2026-12-07T21:00:00Z",
     "cadence": "Versioned Schema v2.0 micro-updates on verified breakthroughs/corrections + weekly Deep Research delta across Apple Metal docs, KosmicKrisp, nxnative, Mullion, MoltenVK, DXMT, and tracked Mac & clean-room donor repos.",
     "agent_headline": "Living AI Agent Dossier — Schema v2.1 Hub-and-Spoke (/playbook.md, /playbook.json & /playbook/guides/)",
     "agent_pitch": "Every Mac-verified pattern, quarantined PC-to-Mac hypothesis, Darwin memory bomb, Apple Metal compiler erratum, guest ISA quirk, Apple7-Apple11 hardware limit, and negative result is structured in Schema v2.0 at /playbook.json and rendered for humans and agents at /playbook/ and /playbook.md.",
     "whats_new": [
+      "v3.1 Complete 5-Pillar Deep Blueprints: published tbdr-pass-fusion (M1-M6 128/256 KiB imageblock math, Memoryless & HoistedCopy D3D12), shaders-air-agx (MSL vs MSC stack split, AGX codegen & 88B MTLB/AIR reality), and aot-hw-tso-post-rosetta (macOS 28 two-track HW TSO, BareMetalVI #912, x18 trap & PGO/-order_file), completing all 5 canonical /playbook/guides/ modules.",
       "v3.0 Hub-and-Spoke & Epistemic Calibration: added on-demand Deep Blueprints (/playbook/guides/*.md) and mac_verified_adjacent evidence tier separating VI-measured wins from adjacent Apple Silicon workloads; sanitized v2.3 clean-room wording and corrected Mullion deferFormatView/MakeTwins & M5 cross-family cast rules.",
       "v3.0 Six-Study Gold Ingots: macOS DirectStorage via 4-8 thread F_NOCACHE pread into [MTLBuffer contents] (6.6 vs 0.66 GB/s mmap), Shared-TDP passive sync (CPU spin 3x GPU time; PAUSE->YIELD vs WFE; os_sync_wait_on_address / ppsync), MSL-only cold compile pack (MSL 4.0 2-2.6x, __metal_*, bipolar unroll), Apple GPU codegen hygiene, Metal 4 2 ms chunking, Post-Rosetta two-track HW TSO, and 15 new lethal traps/errata/dead ends (incl. ANE/NAX reality check).",
-      "v2.3 larpcity/larp v1.2.3 & Gimzzy 3.0.0: 9 Wave32 deferred/probe/shadow passes (#1691) + tiled water atomic_add, -39% Wave32 xlat time (#2233/#1769), XMA host CARRIES + safe ARM64 FFT (#722/#1824), READ_SPINS=2048 (#1419), Flight/quad-mask/clamp (#687/#1640/#1477), taa=0 revert (#1691), and Gimzzy defaults.rs (INTERP_HIGH_HALF=1, MESH_EXACT=1, RECSET_GUARD=1).",
-      "v2.2 Apple Silicon Primary Wave: ForjaVI #13/#14 (SERIAL_COMPUTE=0 +12%, VICTORY_MERGE_DRAWS=1 +11-13% M1 Max), SYS_mmap + mach_vm_remap (~88%->~1% wineserver CPU), Mullion TBDR/Darwin traps (HoistedCopy, 2 s RT pool, archiveUsage.db 1 MB LMDB, 134 s MetalFX stall, libc++ atomic::wait), BareMetalVI 36930a809 NEON/barriers, and MacBox #58 IOAccelerator memory correlation."
+      "v2.3 larpcity/larp v1.2.3 & Gimzzy 3.0.0: 9 Wave32 deferred/probe/shadow passes (#1691) + tiled water atomic_add, -39% Wave32 xlat time (#2233/#1769), XMA host CARRIES + safe ARM64 FFT (#722/#1824), READ_SPINS=2048 (#1419), Flight/quad-mask/clamp (#687/#1640/#1477), taa=0 revert (#1691), and Gimzzy defaults.rs (INTERP_HIGH_HALF=1, MESH_EXACT=1, RECSET_GUARD=1)."
     ],
     "agent_quickstart": [
       "Apply Tier 0/1 wins first (pat-residency-cliff, pat-bvh-lanes, pat-minimal-tex-usage, pat-native-f16-mvk, pat-icb-indirect, pat-watch-compaction, pat-bcpack-bc7-shift, pat-console-insn-prepatch).",
@@ -103,7 +103,8 @@
           "trap-memoryless-zeros-views",
           "pat-apple-gpu-codegen-hygiene",
           "pat-darwin-jit-audiowi-mtl4"
-        ]
+        ],
+        "guide": "tbdr-pass-fusion"
       },
       {
         "symptom": "Emulated f16 compute bottleneck, scalar bounds-check MSL bloat, or >16 sampler shader refusals",
@@ -120,7 +121,8 @@
           "err-simd-shuffle-oob-inf-cull",
           "err-apple9-atomics-bfloat-fastmath",
           "hyp-direct-air-and-nax-frontier"
-        ]
+        ],
+        "guide": "shaders-air-agx"
       },
       {
         "symptom": "M4 Pro/Max mesh XPC crashes, M1/M2 1,024-group mesh cap, or high-register compute zeros",
@@ -129,7 +131,8 @@
           "pat-merge-indirect-mesh",
           "bn-shared-samplers-mesh",
           "err-kk-wa19-spill"
-        ]
+        ],
+        "guide": "shaders-air-agx"
       },
       {
         "symptom": "1-px shifted/corrupt BC7 textures, slow BCPack decode, or 25k-28k/s clzero/monitorx traps",
@@ -172,6 +175,17 @@
           "guest-placed-view-padding",
           "guest-recset-16bit-overflow"
         ]
+      },
+      {
+        "symptom": "Post-Rosetta (macOS 28) ARM64 AOT, Hardware TSO, x18 TEB wipe, or 4 KiB guard-page aliasing",
+        "ids": [
+          "hyp-post-rosetta-hwtso-twotrack",
+          "pat-arm64-neon-helpers",
+          "trap-x18-tso-sptm-darwin",
+          "dead-tso-arm-dualview-macos",
+          "dead-bolt-macho-ghccc-spill"
+        ],
+        "guide": "aot-hw-tso-post-rosetta"
       }
     ]
   },
@@ -231,6 +245,94 @@
         "trap-libcpp-atomic-wait",
         "trap-wine-qos-eperm-spin",
         "dead-pause-wfe-aio-amx"
+      ]
+    },
+    {
+      "slug": "tbdr-pass-fusion",
+      "title": "TBDR Pass Fusion, Imageblock Math & Lossless Compression (M1-M6)",
+      "priority": "High · GPU Bandwidth & RAM",
+      "summary": "Apple7-Apple11 exact tile imageblock limits (128 vs 256 KiB, 128 B/px/sample), honest 1080p/1440p/4K Memoryless RAM/BW math, [[color(n)]] + R32Float eye-depth fusion, GB_COMPACT 32-bit G-buffer, HoistedCopy D3D12 commutativity, and family-gated lossless compression with M5 cross-family caveats.",
+      "chips": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6"
+      ],
+      "stacks": [
+        "Pure ARM64 + Metal",
+        "Hybrid Wine + Direct Metal",
+        "Wine + D3DMetal / Mullion",
+        "MoltenVK / KosmicKrisp"
+      ],
+      "updated_utc": "2026-12-07T21:00:00Z",
+      "related_ids": [
+        "pat-minimal-tex-usage",
+        "pat-mullion-tbdr-passes",
+        "trap-memoryless-zeros-views",
+        "err-async-copy-banned-m5-cast",
+        "lim-msaa-tex2d-imageblock",
+        "bn-shared-tbdr-hdr-retina",
+        "dead-linear-rt-aliasing"
+      ]
+    },
+    {
+      "slug": "shaders-air-agx",
+      "title": "Apple GPU Codegen, Cold Compile & Direct AIR / MTLB Blueprint",
+      "priority": "High · Shaders & Cold Stalls",
+      "summary": "Strict MSL vs DXIL->MSC stack split, cold MSL 4.0 + __metal_* + bipolar unroll + Mach9 #62 vec4 bounds check, AGX register/bank-conflict/DIV32 codegen hygiene, and 88-byte MTLB / direct AIR (DXMT & 141 KiB spirv2air) with explicit AGX backend & errata reality checks.",
+      "chips": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6"
+      ],
+      "stacks": [
+        "MoltenVK / KosmicKrisp",
+        "Wine + D3DMetal / Mullion",
+        "Pure ARM64 + Metal",
+        "Hybrid Wine + Direct Metal"
+      ],
+      "updated_utc": "2026-12-07T21:00:00Z",
+      "related_ids": [
+        "pat-cold-msl40-builtins",
+        "pat-apple-gpu-codegen-hygiene",
+        "hyp-direct-air-and-nax-frontier",
+        "err-msl41-bloat-clt-matmul",
+        "err-simd-shuffle-oob-inf-cull",
+        "err-apple9-atomics-bfloat-fastmath",
+        "err-kk-wa19-spill",
+        "dead-spirv2air-frontend-gen9"
+      ]
+    },
+    {
+      "slug": "aot-hw-tso-post-rosetta",
+      "title": "Post-Rosetta (macOS 28) Static AOT, Hardware TSO & Darwin ABI",
+      "priority": "High · Native ARM64 & macOS 28",
+      "summary": "Two-track HW TSO (macOS 26.5+ cross-architecture-support thread_set_x86_64_compat + 4 KiB pages vs unentitled SW TSO / quarantined sogen HVF with SPTM guard), BareMetalVI #912 reality check (+0.2 FPS TSO vs +18% NEON), x18 UNTIL-SWITCH trap, preserve_none, PGO + -Wl,-order_file, and DAISY v1.2 / XenonRecomp patterns.",
+      "chips": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6"
+      ],
+      "stacks": [
+        "Pure ARM64 + Metal"
+      ],
+      "updated_utc": "2026-12-07T21:00:00Z",
+      "related_ids": [
+        "pat-arm64-neon-helpers",
+        "hyp-post-rosetta-hwtso-twotrack",
+        "hyp-arm64-fpcr-ah-aot",
+        "trap-x18-tso-sptm-darwin",
+        "bn-native-title-lock",
+        "dead-tso-arm-dualview-macos",
+        "dead-bolt-macho-ghccc-spill"
       ]
     }
   ],
@@ -436,6 +538,7 @@
         "bn-shared-tbdr-hdr-retina",
         "dead-linear-rt-aliasing"
       ],
+      "guide": "tbdr-pass-fusion",
       "last_verified_utc": "2026-12-06T22:45:00Z"
     },
     {
@@ -1603,6 +1706,7 @@
         "bn-shared-tbdr-hdr-retina",
         "dead-linear-rt-aliasing"
       ],
+      "guide": "tbdr-pass-fusion",
       "last_verified_utc": "2026-12-07T11:00:00Z"
     },
     {
@@ -1777,6 +1881,7 @@
         "dead-eyeball-timestep-rcpps",
         "pat-bcpack-tables"
       ],
+      "guide": "aot-hw-tso-post-rosetta",
       "last_verified_utc": "2026-12-07T11:00:00Z"
     },
     {
@@ -1958,6 +2063,7 @@
         "bn-ft-ps5-mvk-kk",
         "bn-native-leaks-cold-pso"
       ],
+      "guide": "shaders-air-agx",
       "last_verified_utc": "2026-12-07T20:20:00Z"
     },
     {
@@ -2019,6 +2125,7 @@
         "bn-shared-wave64-hwrt-ir",
         "pat-native-f16-mvk"
       ],
+      "guide": "shaders-air-agx",
       "last_verified_utc": "2026-12-07T20:20:00Z"
     },
     {
@@ -2187,7 +2294,8 @@
         "dead-display-sync-off"
       ],
       "est_impact": "-10 to -25 ms GPU (+20-41% FPS); -3 to -6 GB RAM; removes 40 FPS cap",
-      "effort": "Low-Med"
+      "effort": "Low-Med",
+      "guide": "tbdr-pass-fusion"
     },
     {
       "id": "bn-shared-samplers-mesh",
@@ -2255,7 +2363,8 @@
         "dead-global-fragment-fence"
       ],
       "est_impact": "+40% RT FPS; 2.0-3.6x f16/compute speedup; clears night RT tint & popping",
-      "effort": "Medium"
+      "effort": "Medium",
+      "guide": "shaders-air-agx"
     },
     {
       "id": "bn-shared-metal4-cbs-indirect",
@@ -2316,7 +2425,8 @@
         "err-kk-wa11-compiler-mt"
       ],
       "est_impact": "-50 to -85 ms CPU (2-3x FPS lift toward GPU floor)",
-      "effort": "Med-High"
+      "effort": "Med-High",
+      "guide": "aot-hw-tso-post-rosetta"
     },
     {
       "id": "bn-native-dstorage-spin",
@@ -2528,7 +2638,8 @@
         "trap-pthread-stack"
       ],
       "est_impact": "2.0x f16 frame speed; bypasses MoltenVK descriptor/mesh/VA blockers",
-      "effort": "Medium-High"
+      "effort": "Medium-High",
+      "guide": "shaders-air-agx"
     }
   ],
   "hypotheses": [
@@ -3517,6 +3628,7 @@
         "bn-native-title-lock",
         "trap-wine-qos-eperm-spin"
       ],
+      "guide": "aot-hw-tso-post-rosetta",
       "last_verified_utc": "2026-12-07T11:00:00Z"
     },
     {
@@ -3571,6 +3683,7 @@
         "pat-arm64-neon-helpers",
         "hyp-arm64-fpcr-ah-aot"
       ],
+      "guide": "aot-hw-tso-post-rosetta",
       "last_verified_utc": "2026-12-07T20:20:00Z"
     },
     {
@@ -3628,6 +3741,7 @@
         "pat-apple-gpu-codegen-hygiene",
         "hyp-rrdecode-metalfx-denoised"
       ],
+      "guide": "shaders-air-agx",
       "last_verified_utc": "2026-12-07T20:20:00Z"
     }
   ],

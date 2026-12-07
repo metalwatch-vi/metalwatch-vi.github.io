@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Post-Rosetta (macOS 28) Static AOT, Hardware TSO &amp; Darwin ABI — Deep Blueprint — MetalWatch VI</title>
+  <meta name="description" content="Two-track HW TSO (macOS 26.5+ cross-architecture-support thread_set_x86_64_compat + 4 KiB pages vs unentitled SW TSO / quarantined sogen HVF with SPTM guard), BareMetalVI #912 reality check (+0.2 FPS TSO vs +18% NEON), x18 UNTIL-SWITCH trap, preserve_none, PGO + -Wl,-order_file, and DAISY v1.2 / XenonRecomp patterns.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="canonical" href="https://metalwatch-vi.github.io/playbook/guides/aot-hw-tso-post-rosetta/">
+  <link rel="alternate" type="text/markdown" title="Post-Rosetta (macOS 28) Static AOT, Hardware TSO &amp; Darwin ABI (Markdown)" href="https://metalwatch-vi.github.io/playbook/guides/aot-hw-tso-post-rosetta.md">
+  <meta name="theme-color" content="#0a0a10">
+  <meta name="application-name" content="MetalWatch VI">
+  <link rel="icon" href="../../../favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="48x48" href="../../../assets/favicon-48.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../../assets/favicon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="../../../assets/favicon-192.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MetalWatch VI">
+  <meta property="og:title" content="Post-Rosetta (macOS 28) Static AOT, Hardware TSO &amp; Darwin ABI — Deep Blueprint — MetalWatch VI">
+  <meta property="og:description" content="Two-track HW TSO (macOS 26.5+ cross-architecture-support thread_set_x86_64_compat + 4 KiB pages vs unentitled SW TSO / quarantined sogen HVF with SPTM guard), BareMetalVI #912 reality check (+0.2 FPS TSO vs +18% NEON), x18 UNTIL-SWITCH trap, preserve_none, PGO + -Wl,-order_file, and DAISY v1.2 / XenonRecomp patterns.">
+  <meta property="og:url" content="https://metalwatch-vi.github.io/playbook/guides/aot-hw-tso-post-rosetta/">
+  <meta property="og:image" content="https://metalwatch-vi.github.io/assets/miami-night.jpg">
+  <meta property="og:image:width" content="2400">
+  <meta property="og:image:height" content="1491">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Post-Rosetta (macOS 28) Static AOT, Hardware TSO &amp; Darwin ABI — Deep Blueprint — MetalWatch VI">
+  <meta name="twitter:description" content="Two-track HW TSO (macOS 26.5+ cross-architecture-support thread_set_x86_64_compat + 4 KiB pages vs unentitled SW TSO / quarantined sogen HVF with SPTM guard), BareMetalVI #912 reality check (+0.2 FPS TSO vs +18% NEON), x18 UNTIL-SWITCH trap, preserve_none, PGO + -Wl,-order_file, and DAISY v1.2 / XenonRecomp patterns.">
+  <meta name="twitter:image" content="https://metalwatch-vi.github.io/assets/miami-night.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../style.css?v=70bd8d11">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://metalwatch-vi.github.io/#website", "url": "https://metalwatch-vi.github.io/", "name": "MetalWatch VI", "alternateName": ["MetalWatch-VI", "MetalWatch"]}, {"@type": "TechArticle", "@id": "https://metalwatch-vi.github.io/playbook/guides/aot-hw-tso-post-rosetta/#article", "url": "https://metalwatch-vi.github.io/playbook/guides/aot-hw-tso-post-rosetta/", "headline": "Post-Rosetta (macOS 28) Static AOT, Hardware TSO & Darwin ABI — Deep Blueprint — MetalWatch VI", "description": "Two-track HW TSO (macOS 26.5+ cross-architecture-support thread_set_x86_64_compat + 4 KiB pages vs unentitled SW TSO / quarantined sogen HVF with SPTM guard), BareMetalVI #912 reality check (+0.2 FPS TSO vs +18% NEON), x18 UNTIL-SWITCH trap, preserve_none, PGO + -Wl,-order_file, and DAISY v1.2 / XenonRecomp patterns.", "inLanguage": "en", "dateModified": "2026-12-07T21:00:00Z", "isPartOf": {"@id": "https://metalwatch-vi.github.io/#website"}, "author": {"@type": "Organization", "name": "MetalWatch-VI", "url": "https://metalwatch-vi.github.io/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MetalWatch VI", "item": "https://metalwatch-vi.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Porting Playbook", "item": "https://metalwatch-vi.github.io/playbook/"}, {"@type": "ListItem", "position": 3, "name": "Deep Blueprints", "item": "https://metalwatch-vi.github.io/playbook/#blueprints"}, {"@type": "ListItem", "position": 4, "name": "Post-Rosetta (macOS 28) Static AOT, Hardware TSO & Darwin ABI", "item": "https://metalwatch-vi.github.io/playbook/guides/aot-hw-tso-post-rosetta/"}]}]}</script>
+  <script>try{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(_){}</script>
+  <script data-goatcounter="https://metalwatch.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#guide-body">Skip to Blueprint</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a href="../../../" class="brand">
+          <svg class="brand-ring" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <defs><linearGradient id="logoGrad" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#8b5cf6"/><stop offset="52%" stop-color="#ec4899"/><stop offset="100%" stop-color="#fb923c"/></linearGradient></defs>
+            <circle cx="14" cy="14" r="10.5" stroke="url(#logoGrad)" stroke-width="3.6" stroke-dasharray="52 14" stroke-linecap="round"/>
+          </svg>
+          <span>MetalWatch <span class="brand-vi">VI</span></span>
+        </a>
+        <nav class="nav-links" aria-label="Blueprint sections">
+          <a href="../../../">← Tracker</a>
+          <a href="../../">← Playbook</a>
+          <a href="#guide-toc">Contents</a>
+          <a href="#guide-body">Blueprint</a>
+          <a href="#guide-siblings">More Blueprints</a>
+        </nav>
+      </div>
+      <div class="topbar-right">
+        <a class="icon-btn" href="../aot-hw-tso-post-rosetta.md" target="_blank" rel="noopener noreferrer">aot-hw-tso-post-rosetta.md ↗</a>
+        <button id="pb-theme-toggle" class="icon-btn circle" type="button" aria-label="Toggle theme">☾</button>
+      </div>
+    </div>
+    <nav class="mobile-nav" aria-label="Quick sections">
+      <a href="../../../">← Tracker</a>
+      <a href="../../">← Playbook</a>
+      <a href="#guide-toc">Contents</a>
+      <a href="#guide-body">Blueprint</a>
+    </nav>
+  </header>
+
+  <main class="container main-wrap">
+    <section class="hub-hero">
+      <div class="hub-crumb"><a href="../../../">MetalWatch VI</a> / <a href="../../">Playbook</a> / <a href="../../#blueprints">Deep Blueprints</a> / Post-Rosetta (macOS 28) Static AOT, Hardware TSO &amp; Darwin ABI</div>
+      <div class="micro-kicker">High · Native ARM64 &amp; macOS 28 · UPDATED <time datetime="2026-12-07T21:00:00Z">2026-12-07T21:00:00Z</time></div>
+      <h1 class="hub-h1">Post-Rosetta (macOS 28) Static AOT, Hardware TSO &amp; Darwin ABI</h1>
+      <p class="rc-summary">Two-track HW TSO (macOS 26.5+ cross-architecture-support thread_set_x86_64_compat + 4 KiB pages vs unentitled SW TSO / quarantined sogen HVF with SPTM guard), BareMetalVI #912 reality check (+0.2 FPS TSO vs +18% NEON), x18 UNTIL-SWITCH trap, preserve_none, PGO + -Wl,-order_file, and DAISY v1.2 / XenonRecomp patterns.</p>
+      <div class="pill-row" style="margin-top:12px"><span class="pill arm64">M1</span><span class="pill arm64">M2</span><span class="pill arm64">M3</span><span class="pill arm64">M4</span><span class="pill arm64">M5</span><span class="pill arm64">M6</span><span class="pill hybrid">Pure ARM64 + Metal</span></div>
+      <div class="pb-id-row" style="margin-top:10px"><a class="pb-id-chip" href="../../#pat-arm64-neon-helpers">#pat-arm64-neon-helpers</a><a class="pb-id-chip" href="../../#hyp-post-rosetta-hwtso-twotrack">#hyp-post-rosetta-hwtso-twotrack</a><a class="pb-id-chip" href="../../#hyp-arm64-fpcr-ah-aot">#hyp-arm64-fpcr-ah-aot</a><a class="pb-id-chip" href="../../#trap-x18-tso-sptm-darwin">#trap-x18-tso-sptm-darwin</a><a class="pb-id-chip" href="../../#bn-native-title-lock">#bn-native-title-lock</a><a class="pb-id-chip" href="../../#dead-tso-arm-dualview-macos">#dead-tso-arm-dualview-macos</a><a class="pb-id-chip" href="../../#dead-bolt-macho-ghccc-spill">#dead-bolt-macho-ghccc-spill</a></div>
+      <div class="pb-agent-box" style="margin-top:16px">
+        <div class="pb-agent-actions">
+          <button type="button" id="pb-copy-md" class="hero-cta glow" style="cursor:pointer">Copy Blueprint (.md)</button>
+          <a class="hero-cta" href="../aot-hw-tso-post-rosetta.md" target="_blank" rel="noopener noreferrer">Open Raw .md ↗</a>
+          <a class="hero-cta" href="../../">Back to Playbook</a>
+        </div>
+        <div class="pb-cmd-strip" aria-label="curl command">curl -sL https://metalwatch-vi.github.io/playbook/guides/aot-hw-tso-post-rosetta.md</div>
+        <details class="pb-qs" open id="guide-toc"><summary><span>Blueprint Contents (11 Sections)</span><span style="font-family:var(--font-mono);color:var(--pink)">+</span></summary><ol><li style="margin-left:0px"><a href="#1-premise-check-live-port-reality-kill-the-myths-first">1. Premise Check &amp; Live-Port Reality (Kill the Myths First)</a></li><li style="margin-left:0px"><a href="#2-two-track-hardware-tso-architecture-signed-vs-open-source-ad-hoc">2. Two-Track Hardware TSO Architecture (Signed vs Open-Source Ad-Hoc)</a></li><li style="margin-left:16px"><a href="#track-a-implementation-blueprint-macos-26-5-27-entitled-builds">Track A Implementation Blueprint (macOS 26.5+ / 27 Entitled Builds)</a></li><li style="margin-left:16px"><a href="#track-b2-safety-rules-sogen-micro-hvf-guesthouse-0013-guard">Track B2 Safety Rules (`sogen` Micro-HVF + `guesthouse 0013` Guard)</a></li><li style="margin-left:0px"><a href="#3-darwin-abi-traps-x18-teb-calling-conventions-pgo-code-signing">3. Darwin ABI Traps (`x18` TEB), Calling Conventions, PGO &amp; Code Signing</a></li><li style="margin-left:16px"><a href="#the-x18-gs-teb-until-switch-silent-wipe-trap-playport-xnu-12377-121-6">The `x18` (`gs:` TEB) `UNTIL-SWITCH` Silent Wipe Trap (`playport`, `xnu-12377.121.6`)</a></li><li style="margin-left:16px"><a href="#calling-conventions-preserve-none-vs-ghccc-fpcr-fiz">Calling Conventions (`preserve_none` vs `ghccc`) &amp; `FPCR.FIZ`</a></li><li style="margin-left:16px"><a href="#pgo-apple-ld-wl-order-file-replacing-linux-only-llvm-bolt">PGO + Apple `ld -Wl,-order_file` (Replacing Linux-Only `llvm-bolt`)</a></li><li style="margin-left:16px"><a href="#dynamic-trampoline-w-x-hardened-runtime-signing">Dynamic Trampoline W^X &amp; Hardened Runtime Signing</a></li><li style="margin-left:0px"><a href="#4-static-aot-donor-matrix">4. Static AOT Donor Matrix</a></li><li style="margin-left:0px"><a href="#5-one-hour-validation-protocol-litmus-4-arm-a-b">5. One-Hour Validation Protocol (Litmus + 4-Arm A/B)</a></li></ol></details>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <article class="pb-md-body" id="guide-body">
+        <p># Post-Rosetta (macOS 28) Static AOT, Hardware TSO &amp; Darwin ABI</p>
+<blockquote class="pb-card-caveat"><strong>Epistemic Boundary:</strong> XNU TSO/page/x18 interfaces are verified against public XNU source (<code class="inline-code">xnu-12377.101.15+</code>, <code class="inline-code">xnu-12377.121.6</code>), Wine 11.23 / <code class="inline-code">Broyojo/hadron</code>, <code class="inline-code">playport</code>, and Apple platform docs. Hardware microbenchmarks come from <code class="inline-code">CristianMG/oryon-tso</code> (M3 Pro), Wrenger et al. TOSTING (M1 Ultra), and FEX M1 benchmarks; live port A/B data comes from <code class="inline-code">BareMetalVI #912/#921/#938/#941</code> (M5 Max 64 GB). No public controlled A/B has yet measured the <strong>same</strong> lifted VI binary running software TSO vs hardware TSO in-world; combining static AOT with hardware TSO remains a <strong>Tier 3 Hypothesis</strong> until benchmarked per Section 5.</blockquote>
+<h2 id="1-premise-check-live-port-reality-kill-the-myths-first">1. Premise Check &amp; Live-Port Reality (Kill the Myths First)</h2>
+<p>Apple retires general-purpose Rosetta 2 after macOS 27 (limiting macOS 28 compatibility to select older unmaintained Intel games). Pure ARM64 static AOT recompilation (<code class="inline-code">BareMetalVI</code>, <code class="inline-code">StrongMetal</code>, <code class="inline-code">shitisix</code>, <code class="inline-code">VIvid</code>) is the only stack that survives macOS 28 without Rosetta or Wine.</p>
+<p>Before writing a single line of TSO code, separate two facts and three common myths:</p>
+<ol><li><strong>Non-existent stock sysctls:</strong> <code class="inline-code">kern.tso_enable</code> is <strong>not</strong> a stock macOS sysctl (it belongs to Saagar Jha&#x27;s third-party <code class="inline-code">TSOEnabler.kext</code>, requiring lowered boot security). Neither <code class="inline-code">hw.optional.arm.FEAT_TSO</code> nor <code class="inline-code">PTHREAD_START_TSO</code> is a public stock Darwin user-space interface. On Apple Silicon hardware, <code class="inline-code">AIDR_EL1[9]</code> advertises TSO and <code class="inline-code">ACTLR_EL1[1]</code> (<code class="inline-code">1 &lt;&lt; 1</code>) enables it in EL1.</li><li><strong>Microbenchmark vs real VI port reality:</strong></li></ol>
+<ul><li><strong>Microbenchmark (<code class="inline-code">CristianMG/oryon-tso</code>, M3 Pro P-core, macOS):</strong> Apple never optimized <code class="inline-code">LDAPR</code>/<code class="inline-code">STLR</code> throughput because Rosetta uses hardware TSO. <code class="inline-code">ldr</code> (<code class="inline-code">0.088 ns</code>) vs <code class="inline-code">ldapr</code> (<strong><code class="inline-code">0.226 ns</code>, <code class="inline-code">2.57x</code> slower</strong>, identical to <code class="inline-code">ldar</code> <code class="inline-code">0.227 ns</code>); <code class="inline-code">str</code> (<code class="inline-code">0.123 ns</code>) vs <code class="inline-code">stlr</code> (<strong><code class="inline-code">0.247 ns</code>, <code class="inline-code">2.01x</code></strong>); an x86-like <code class="inline-code">4 ldr + 4 str</code> block jumps <code class="inline-code">0.507 -&gt; 1.310 ns</code> (<strong><code class="inline-code">2.58x</code></strong>). Litmus on M3 Pro: ARM64 relaxed produced <code class="inline-code">4,968</code> TSO violations / <code class="inline-code">20.48M</code> iterations vs <code class="inline-code">0</code> under Rosetta. Hardware TSO itself averages <strong><code class="inline-code">-8.94%</code></strong> vs native ARM64 Weak Ordering (Wrenger et al., SPEC CPU2017 FP OpenMP, M1 Ultra) and still does NOT make 16-byte-crossing unaligned atomics atomic (FEX M1 bench).</li><li><strong>Real VI port (<code class="inline-code">BareMetalVI #912</code>, M5 Max 64 GB, commit <code class="inline-code">f45c0066</code>):</strong> Relaxing software TSO (<code class="inline-code">default -&gt; BAREMETAL_LIFT_TSO=relaxed</code>, cutting static barriers <code class="inline-code">3,021 -&gt; 1,826</code> in <code class="inline-code">#938</code>) moved median frame time only <strong><code class="inline-code">104.9 -&gt; 102.5 ms</code> (~<code class="inline-code">+0.2 FPS</code>, ~3 ms main thread)</strong> with overlapping run ranges (and <code class="inline-code">tso_relaxed.rs</code> notes two vector accesses can lose ordering). By contrast, <strong>bit-exact NEON helpers (<code class="inline-code">#941</code>) jumped <code class="inline-code">3.31 -&gt; 3.91 presents/s (+18%)</code> (<code class="inline-code">186.4 -&gt; 155.0 ms</code>)</strong>, while adding <strong>ABI + write-set spill (<code class="inline-code">4cf1caee</code>) regressed <code class="inline-code">-8.1%</code> (<code class="inline-code">3.58 -&gt; 3.29</code>)</strong>.</li><li><strong>Tactical order:</strong> Break the ~110-156 ms HLE TITLE lock and scalar math FIRST before chasing Hardware TSO, and benchmark one lift pass at a time.</li></ul>
+<hr class="pb-md-hr">
+<h2 id="2-two-track-hardware-tso-architecture-signed-vs-open-source-ad-hoc">2. Two-Track Hardware TSO Architecture (Signed vs Open-Source Ad-Hoc)</h2>
+<div class="hw-table-wrap"><table class="hw-table"><thead><tr><th scope="col">Track</th><th scope="col">Distribution / Signing</th><th scope="col">Memory Ordering &amp; Page Size</th><th scope="col">Pros &amp; Hard Blockers</th></tr></thead><tbody><tr><td><strong>Track A: Stock Cross-Arch User-Space API (macOS 26.5+ / 27)</strong></td><td>Signed Apple Developer ID + provisioning profile with <code class="inline-code">com.apple.developer.cross-architecture-support</code></td><td>Per-thread HW TSO via <code class="inline-code">thread_set_x86_64_compat()</code> + 4 KiB process spawn (<code class="inline-code">posix_spawnattr_set_4k_page_size_np</code>) + soft <code class="inline-code">__PAGEZERO</code> (<code class="inline-code">-Wl,-x86_64_layout_emulation</code>)</td><td>Zero hypervisor complexity; works with SIP enabled; fixes 4 KiB <code class="inline-code">PAGE_GUARD</code> aliasing and <code class="inline-code">0x7ffe0000</code> low mapping. <strong>Blocker:</strong> ad-hoc / unsigned OSS builds get <code class="inline-code">KERN_FAILURE</code>.</td></tr><tr><td><strong>Track B1: Unentitled Software-TSO AOT (macOS 15-28)</strong></td><td>Plain ad-hoc / local build (zero restricted entitlements)</td><td>Dual-backend lifter (<code class="inline-code">strict</code> oracle + default SW TSO) + NEON helpers + <code class="inline-code">FPCR.FIZ</code> + Clang PGO + <code class="inline-code">-Wl,-order_file</code></td><td>Works on every Mac today with zero provisioning friction; must rebase low &lt;4 GiB addresses and handle 16 KiB host guard granularity.</td></tr><tr><td><strong>Track B2 (Tier-3 Moonshot): In-Process Micro-HVF (<code class="inline-code">momo5502/sogen</code>)</strong></td><td>Local ad-hoc build with stock <code class="inline-code">com.apple.security.hypervisor</code></td><td>In-process HVF vCPUs with <code class="inline-code">ACTLR_EL1.EnTSO = 1</code> + private 4 KiB Stage-1 tables + zero-copy Metal 4 <code class="inline-code">bytesNoCopy</code> over <code class="inline-code">PROT_RW</code> host RAM</td><td>Unlocks HW TSO + 4 KiB pages on ad-hoc OSS builds once SW TSO becomes dominant. <strong>Blocker:</strong> macOS 27 SPTM panic if any host <code class="inline-code">VM_PROT_EXECUTE</code>/<code class="inline-code">MAP_JIT</code> page enters <code class="inline-code">hv_vm_map</code>; guest <code class="inline-code">ACTLR_EL1</code> writes bypass VMM on 27.2.</td></tr><tr><td><strong>Dead End: <code class="inline-code">DustinHab/tso-arm</code> Dual-View on macOS</strong></td><td>N/A</td><td>Page-protection ownership switching</td><td>Incompatible with Darwin 16 KiB pages (4x false sharing), caps at 11-15 threads (AAA games spawn 32-128+), and hit <code class="inline-code">47,175</code> transitions in <code class="inline-code">0.09 s</code> on <code class="inline-code">zstd</code>. Cherry-pick ONLY <code class="inline-code">FEX_MAXINST = 150</code> compile-unit cap &amp; instruction-boundary signal deferral.</td></tr></tbody></table></div>
+<h3 id="track-a-implementation-blueprint-macos-26-5-27-entitled-builds">Track A Implementation Blueprint (macOS 26.5+ / 27 Entitled Builds)</h3>
+<ol><li><strong>Soft <code class="inline-code">__PAGEZERO</code> link flag (macOS 26.4+; Wine MR <code class="inline-code">#12716 v7</code> targets macOS 27 for 8 GiB low reserve without colliding with dyld shared cache at 6 GiB):</strong></li></ol>
+<p><code class="inline-code">clang -arch arm64 -Wl,-x86_64_layout_emulation -o host_arm64 host.o lifted_units.a</code></p>
+<ol><li><strong>4 KiB Page Emulation spawn (when <code class="inline-code">sysconf(_SC_PAGESIZE) == 16384</code>):</strong></li></ol>
+<p>Use <code class="inline-code">posix_spawnattr_set_4k_page_size_np(&amp;attr, 1)</code> so 4 KiB Windows <code class="inline-code">PAGE_GUARD</code> / <code class="inline-code">PAGE_NOACCESS</code> allocations do not alias sibling 12 KiB <code class="inline-code">PAGE_READWRITE</code> regions inside one 16 KiB host page.</p>
+<ol><li><strong>Per-thread HW TSO activation (NEVER on Metal encode threads!):</strong></li></ol>
+<pre class="pb-md-pre"><code>#include &lt;stdbool.h&gt;
+#include &lt;mach/mach.h&gt;
+
+// macOS 26.5+ Cross-architecture Compatibility Framework
+extern bool os_cross_arch_is_supported(int arch); // 1 = OS_CROSS_ARCH_X86_64
+extern kern_return_t thread_set_x86_64_compat(thread_t thread, boolean_t enable);
+
+bool arm_guest_thread_hw_tso(void) {
+    if (!os_cross_arch_is_supported(1)) return false;
+    // NOT inherited by pthread_create() children; call inside every guest thread trampoline.
+    // NEVER enable on Metal/AGX command-encoding threads (~9% driver TSO penalty).
+    return thread_set_x86_64_compat(mach_thread_self(), 1) == KERN_SUCCESS;
+}</code></pre>
+<p>If <code class="inline-code">arm_guest_thread_hw_tso()</code> fails on any thread, do not mix HW-TSO and Weak-Ordering guest threads: fall back cleanly to the software-TSO backend for the session.</p>
+<h3 id="track-b2-safety-rules-sogen-micro-hvf-guesthouse-0013-guard">Track B2 Safety Rules (<code class="inline-code">sogen</code> Micro-HVF + <code class="inline-code">guesthouse 0013</code> Guard)</h3>
+<ul><li><strong>Anti-SPTM panic guard (macOS 27):</strong> Backing guest AOT code with any host page that has <code class="inline-code">VM_PROT_EXECUTE</code> or <code class="inline-code">MAP_JIT</code> triggers an immediate kernel panic (<code class="inline-code">SPTM VIOLATION_ILLEGAL_MAPPING_TYPE</code>) on <code class="inline-code">hv_vm_map</code>. Allocate guest code strictly in anonymous <code class="inline-code">PROT_READ | PROT_WRITE</code> host RAM, verify EVERY 16 KiB block recursively via <code class="inline-code">mach_vm_region_recurse</code> (descending submaps) before <code class="inline-code">hv_vm_map</code>, and grant execute ONLY in Stage-2 (<code class="inline-code">HV_MEMORY_EXEC</code>) / Stage-1.</li><li><strong><code class="inline-code">ACTLR_EL1</code> read-back check (<code class="inline-code">guesthouse 0013</code>, macOS 27.2):</strong> Guest writes to <code class="inline-code">ACTLR_EL1</code> hit Apple silicon directly without trapping to the VMM. Always set <code class="inline-code">hv_vcpu_set_sys_reg(vcpu, 0xc081, val | (1ULL &lt;&lt; 1))</code> on init/reset/PSCI/snapshot AND read <code class="inline-code">ACTLR_EL1</code> back to verify bit 1 stays set.</li></ul>
+<hr class="pb-md-hr">
+<h2 id="3-darwin-abi-traps-x18-teb-calling-conventions-pgo-code-signing">3. Darwin ABI Traps (<code class="inline-code">x18</code> TEB), Calling Conventions, PGO &amp; Code Signing</h2>
+<h3 id="the-x18-gs-teb-until-switch-silent-wipe-trap-playport-xnu-12377-121-6">The <code class="inline-code">x18</code> (<code class="inline-code">gs:</code> TEB) <code class="inline-code">UNTIL-SWITCH</code> Silent Wipe Trap (<code class="inline-code">playport</code>, <code class="inline-code">xnu-12377.121.6</code>)</h3>
+<p>Apple&#x27;s Darwin ARM64 ABI reserves <code class="inline-code">x18</code> for the OS and zeroes it on <code class="inline-code">exception_return</code> (<code class="inline-code">osfmk/arm64/locore.s</code>) unless <code class="inline-code">TPIDR_EL0</code> bit 48 (<code class="inline-code">MACHDEP_TPIDR_FLAG_PRESERVE_X18</code>) is enabled:</p>
+<ul><li><strong>Silent failure mode:</strong> Without <code class="inline-code">com.apple.security.custom-x18-abi-toggle</code> (unrestricted on macOS, rejected on free-team iOS <code class="inline-code">0xe8008015</code>) or <code class="inline-code">cross-architecture-support</code>, setting bit 48 preserves <code class="inline-code">x18</code> across synchronous syscalls — fooling simple unit tests — <strong>until the first preemptive context switch silently wipes both bit 48 and <code class="inline-code">x18</code> (<code class="inline-code">UNTIL-SWITCH</code>)</strong>.</li><li><strong>Double-toggle crash:</strong> Calling <code class="inline-code">os_set_custom_x18_abi_enabled()</code> with the state the thread already has executes <strong><code class="inline-code">__builtin_trap()</code></strong>! Always guard with <code class="inline-code">if (!os_custom_x18_abi_enabled()) os_set_custom_x18_abi_enabled(true);</code> and toggle off (note: toggling off zeroes <code class="inline-code">x18</code>) before calling Darwin/Cocoa/Metal frameworks.</li><li><strong>Safest AOT rule (<code class="inline-code">BareMetalVI</code>, <code class="inline-code">nullmoth/daisy</code>):</strong> Store guest <code class="inline-code">gs:</code> TEB in the CPU context struct (<code class="inline-code">c-&gt;fsbase</code>), pthread TLS, or a reserved callee-saved GPR (<code class="inline-code">x28</code>) and never touch <code class="inline-code">x18</code>.</li></ul>
+<h3 id="calling-conventions-preserve-none-vs-ghccc-fpcr-fiz">Calling Conventions (<code class="inline-code">preserve_none</code> vs <code class="inline-code">ghccc</code>) &amp; <code class="inline-code">FPCR.FIZ</code></h3>
+<ul><li><strong>Never use <code class="inline-code">ghccc</code> on AArch64:</strong> LLVM <code class="inline-code">canGuaranteeTCO</code> historically rejects <code class="inline-code">ghccc</code> for guaranteed tail-call optimization on AArch64.</li><li><strong>Test <code class="inline-code">[[clang::preserve_none]]</code> + <code class="inline-code">[[clang::musttail]]</code> on isolated hot subgraphs:</strong> Keeps hot guest GPRs + context pointer live without callee-save prologues/epilogues (<code class="inline-code">4%</code> geomean, up to <code class="inline-code">16%</code> on tail-call loops). Note: <code class="inline-code">preserve_none</code> does NOT change FP/SIMD preservation (<code class="inline-code">v0-v7</code> / <code class="inline-code">d8-d15</code>) and has an unstable ABI — every HLE exit to Rust/C/Darwin MUST cross a standard <code class="inline-code">extern &quot;C&quot;</code> wrapper. Validate emitted LLVM IR first via <code class="inline-code">xcrun clang -target arm64-apple-macos15.0 -O2 -Werror=ignored-attributes -Werror=unknown-attributes -S -emit-llvm</code>.</li><li><strong><code class="inline-code">FPCR.FIZ</code> without <code class="inline-code">FEAT_AFP</code> (<code class="inline-code">playport 0154</code>):</strong> Driving <code class="inline-code">FPCR.FIZ</code> from <code class="inline-code">LDMXCSR</code> with <code class="inline-code">FPCR.AH = 0</code> avoids <code class="inline-code">MSR FPCR</code> on every x64 &lt;-&gt; ARM64 boundary while preserving IEEE behavior and working even on M1 (which lacks ARMv8.7 <code class="inline-code">FEAT_AFP</code> required by <code class="inline-code">BAREMETAL_LIFT_FPCR_AH=1</code>).</li></ul>
+<h3 id="pgo-apple-ld-wl-order-file-replacing-linux-only-llvm-bolt">PGO + Apple <code class="inline-code">ld -Wl,-order_file</code> (Replacing Linux-Only <code class="inline-code">llvm-bolt</code>)</h3>
+<p>Upstream <code class="inline-code">llvm-bolt</code> targets Linux ELF (<code class="inline-code">llvm-project #72205</code>) and is not production-ready on Mach-O. To pack hot lifted functions into Apple Silicon&#x27;s <strong>192 KiB P-core L1i cache</strong> (Firestorm/Everest in <code class="inline-code">osfmk/arm64/proc_reg.h</code>), use 2-pass Clang PGO + Apple <code class="inline-code">ld</code> symbol ordering (and hash compiler version + all lift flags into the lift cache key per <code class="inline-code">BareMetalVI #816/#952</code>):</p>
+<pre class="pb-md-pre"><code>D=&quot;$PWD&quot;
+A=arm64-apple-macos15.0
+# Pass 1: Instrumented lift (pin paths for deterministic content-addressed lift keys)
+xcrun clang -target &quot;$A&quot; -O3 -flto=thin -fprofile-instr-generate \
+  -fmacro-prefix-map=&quot;$D&quot;= . lifted_units.c rt_host.c -o aot-train
+LLVM_PROFILE_FILE=&quot;$D/profiles/%m-%p.profraw&quot; ./aot-train
+xcrun llvm-profdata merge &quot;$D&quot;/profiles/*.profraw -o &quot;$D/lifted.profdata&quot;
+
+# Pass 2: PGO + Mach-O L1i hot-symbol ordering (hot.order extracted from profile/nm)
+xcrun clang -target &quot;$A&quot; -O3 -flto=thin -fprofile-instr-use=&quot;$D/lifted.profdata&quot; \
+  -Wl,-order_file,&quot;$D/hot.order&quot; lifted_units.c rt_host.c -o aot-pgo-ordered</code></pre>
+<h3 id="dynamic-trampoline-w-x-hardened-runtime-signing">Dynamic Trampoline W^X &amp; Hardened Runtime Signing</h3>
+<ul><li><strong>W^X sequence for dynamic stubs (<code class="inline-code">MAP_JIT</code> + <code class="inline-code">com.apple.security.cs.allow-jit</code>):</strong> <code class="inline-code">pthread_jit_write_protect_np(0)</code> -&gt; <code class="inline-code">memcpy</code> -&gt; <code class="inline-code">sys_icache_invalidate(ptr, len)</code> -&gt; <code class="inline-code">pthread_jit_write_protect_np(1)</code>.</li><li><strong>Bundle sealing &amp; Library Validation:</strong> Mutating Mach-O binaries inside a signed <code class="inline-code">.app</code> invalidates its signature; loading locally generated external ARM64 <code class="inline-code">.dylib</code> units requires matching Team ID or <code class="inline-code">com.apple.security.cs.disable-library-validation</code>. Neither <code class="inline-code">allow-jit</code> nor <code class="inline-code">disable-library-validation</code> grants HW TSO or 4 KiB pages. Inspect signing locally with <code class="inline-code">codesign -d --entitlements :- App.app/Contents/MacOS/loader</code> and <code class="inline-code">security cms -D -i App.app/Contents/embedded.provisionprofile</code>.</li></ul>
+<hr class="pb-md-hr">
+<h2 id="4-static-aot-donor-matrix">4. Static AOT Donor Matrix</h2>
+<div class="hw-table-wrap"><table class="hw-table"><thead><tr><th scope="col">Donor Repo</th><th scope="col">Verified Transferable Patterns</th><th scope="col">Scope &amp; Limits</th></tr></thead><tbody><tr><td><strong><code class="inline-code">BareMetalVI</code></strong> (<code class="inline-code">#196/#816/#912/#921/#938/#941</code>)</td><td>Direct console x86-64 -&gt; C/LLVM ARM64 lift; <code class="inline-code">#921</code> strict SW-TSO differential oracle; <code class="inline-code">#941</code> bit-exact NEON helpers (<code class="inline-code">+18%</code>); <code class="inline-code">#816</code> content-addressed lift cache hashing compiler + flags.</td><td>Main bottleneck is ~110-156 ms HLE TITLE lock, not TSO alone; <code class="inline-code">#938</code> <code class="inline-code">tso_relaxed</code> can drop vector-to-vector order.</td></tr><tr><td><strong><code class="inline-code">nullmoth/daisy</code> v1.2</strong> (<code class="inline-code">886245e9</code>)</td><td><code class="inline-code">pe2mac/lift_a64.py::Disc64</code> (<code class="inline-code">.pdata</code> + exports + relocations + RIP-relative tables + leaf descent); <code class="inline-code">w64/a64glue.c</code> ordered-module indirect dispatch + <code class="inline-code">c-&gt;fsbase</code> TEB (avoids <code class="inline-code">x18</code>); <code class="inline-code">w64/seh.c</code> <code class="inline-code">RtlVirtualUnwind</code> &amp; VEH.</td><td>Desktop PE64/PE32 rewriter; does not enable HW TSO; <code class="inline-code">CreateStateObject</code> RT/tiled D3D12 paths incomplete.</td></tr><tr><td><strong><code class="inline-code">XenonRecomp</code></strong></td><td>Adjacent guest-offset indirect lookup table next to guest VA base (single load for <code class="inline-code">call rax</code>/vtables vs hashing); local CR/GPR elimination (~20 MB smaller binary in Unleashed Recompiled).</td><td>PowerPC/XEX ISA; limited exception handling.</td></tr><tr><td><strong><code class="inline-code">N64Recomp</code></strong></td><td>Direct <code class="inline-code">JAL</code> + <code class="inline-code">LOOKUP_FUNC</code> for indirects + <code class="inline-code">switch</code> for verified jump tables + overlay metadata.</td><td>MIPS/ELF ISA; x86 memory ordering &amp; register policy remain host lifter work.</td></tr></tbody></table></div>
+<hr class="pb-md-hr">
+<h2 id="5-one-hour-validation-protocol-litmus-4-arm-a-b">5. One-Hour Validation Protocol (Litmus + 4-Arm A/B)</h2>
+<ol><li><strong>Memory-Ordering Litmus Harness (15 min):</strong> Run 20M iterations of SB, MP, LB, IRIW, vector seqlock, unaligned 16-byte line-crossing atomics, and REP/memcpy across workers on M3/M4/M5. Include an unbarriered WO negative control confirming failures are caught, and verify <code class="inline-code">thread_set_x86_64_compat</code> (or <code class="inline-code">ACTLR_EL1</code> readback) on every worker thread.</li><li><strong>4-Arm Controlled A/B (30 min):</strong> Freeze lift commit, ABI, no-PGO, camera/save, resolution, warm shader cache, and native FPS (zero Frame Gen):</li></ol>
+<ul><li><strong>Arm 1:</strong> Software TSO <code class="inline-code">strict</code> oracle.</li><li><strong>Arm 2:</strong> Software TSO default.</li><li><strong>Arm 3:</strong> Hardware TSO + plain <code class="inline-code">ldr</code>/<code class="inline-code">str</code> (keeping LOCK/XCHG, line-crossing atomics, guest fences, and Metal/host handoffs intact).</li><li><strong>Arm 4:</strong> Hardware TSO + software barrier instructions (isolates raw HW TSO mode overhead from barrier removal).</li></ul>
+<ol><li><strong>Separate ABI / PGO / Order-File Arms (15 min):</strong> Benchmark <code class="inline-code">preserve_none</code>, PGO, and <code class="inline-code">-Wl,-order_file</code> independently (never bundled). Adopt each arm only on repeatable p95/p99 improvement in both guest thread and native frame times above A/A variance, with visual parity and software-TSO fallback preserved.</li></ol>
+      </article>
+    </section>
+
+    <section class="section-block" id="guide-siblings"><div class="sec-head"><div><div class="micro-kicker">MORE DEEP BLUEPRINTS</div><h2 class="sec-title">Related Architectural Blueprints</h2></div></div><div class="pb-grid"><article class="pb-card"><div class="pb-card-head"><div style="min-width:0"><div style="margin-bottom:5px"><span class="pill hybrid">Critical · Active Path</span></div><h3 class="pb-card-title">Zero-Copy Guest Physical Memory &amp; Residency on Darwin Mach VM + Metal 4</h3></div></div><p class="pb-card-body">Exact mach_vm_allocate / mach_make_memory_entry_64 / mach_vm_map / mach_vm_remap lifecycle, 64/16/4 KiB alignment, 4 GiB-16 KiB offset truncation ceiling, VM_PURGABLE vs broken madvise, Metal 4 2 ms chunking, and 4-study reconciliation of the ~13.7 GiB Wire/Unwire cliff.</p><div class="pb-agent-actions" style="margin-top:10px"><a class="hero-cta glow" href="../mach-vm-uma/">Read Blueprint →</a><a class="hero-cta" href="../mach-vm-uma.md" target="_blank" rel="noopener noreferrer">Raw .md ↗</a></div></article><article class="pb-card"><div class="pb-card-head"><div style="min-width:0"><div style="margin-bottom:5px"><span class="pill hybrid">Critical · Active Path</span></div><h3 class="pb-card-title">Darwin DirectStorage, Shared-TDP Scheduling &amp; Runtime Traps</h3></div></div><p class="pb-card-body">4-8 thread F_NOCACHE pread directly into [MTLBuffer contents] (6.6 vs 0.66 GB/s mmap), Shared-TDP anti-throttling (CPU spin triples GPU time), PAUSE-&gt;YIELD vs WFE, macOS 14.4+ os_sync_wait_on_address / ppsync / 1-3 us flag-word, RX-first JIT pools, and isolated AudioWorkInterval.</p><div class="pb-agent-actions" style="margin-top:10px"><a class="hero-cta glow" href="../darwin-io-tdp-runtime/">Read Blueprint →</a><a class="hero-cta" href="../darwin-io-tdp-runtime.md" target="_blank" rel="noopener noreferrer">Raw .md ↗</a></div></article><article class="pb-card"><div class="pb-card-head"><div style="min-width:0"><div style="margin-bottom:5px"><span class="pill hybrid">High · GPU Bandwidth &amp; RAM</span></div><h3 class="pb-card-title">TBDR Pass Fusion, Imageblock Math &amp; Lossless Compression (M1-M6)</h3></div></div><p class="pb-card-body">Apple7-Apple11 exact tile imageblock limits (128 vs 256 KiB, 128 B/px/sample), honest 1080p/1440p/4K Memoryless RAM/BW math, [[color(n)]] + R32Float eye-depth fusion, GB_COMPACT 32-bit G-buffer, HoistedCopy D3D12 commutativity, and family-gated lossless compression with M5 cross-family caveats.</p><div class="pb-agent-actions" style="margin-top:10px"><a class="hero-cta glow" href="../tbdr-pass-fusion/">Read Blueprint →</a><a class="hero-cta" href="../tbdr-pass-fusion.md" target="_blank" rel="noopener noreferrer">Raw .md ↗</a></div></article><article class="pb-card"><div class="pb-card-head"><div style="min-width:0"><div style="margin-bottom:5px"><span class="pill hybrid">High · Shaders &amp; Cold Stalls</span></div><h3 class="pb-card-title">Apple GPU Codegen, Cold Compile &amp; Direct AIR / MTLB Blueprint</h3></div></div><p class="pb-card-body">Strict MSL vs DXIL-&gt;MSC stack split, cold MSL 4.0 + __metal_* + bipolar unroll + Mach9 #62 vec4 bounds check, AGX register/bank-conflict/DIV32 codegen hygiene, and 88-byte MTLB / direct AIR (DXMT &amp; 141 KiB spirv2air) with explicit AGX backend &amp; errata reality checks.</p><div class="pb-agent-actions" style="margin-top:10px"><a class="hero-cta glow" href="../shaders-air-agx/">Read Blueprint →</a><a class="hero-cta" href="../shaders-air-agx.md" target="_blank" rel="noopener noreferrer">Raw .md ↗</a></div></article></div></section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only. · Versioned Schema v2.0 micro-updates on verified breakthroughs/corrections + weekly Deep Research delta across Apple Metal docs, KosmicKrisp, nxnative, Mullion, MoltenVK, DXMT, and tracked Mac &amp; clean-room donor repos.</div>
+      <div class="footer-links">
+        <a href="../../../">Full Tracker (EN)</a>
+        <a href="../../">Playbook</a>
+        <a href="../aot-hw-tso-post-rosetta.md">aot-hw-tso-post-rosetta.md</a>
+        <a href="../../../llms.txt">llms.txt</a>
+        <a href="https://github.com/metalwatch-vi/metalwatch-vi.github.io" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+  <script>
+  (function(){
+    function copyTxt(txt, btn, orig) {
+      const done = () => { btn.textContent = 'Copied ✓'; setTimeout(() => { btn.textContent = orig; }, 1500); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(done).catch(() => {
+          const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); } catch (_) {}
+          document.body.removeChild(ta); done();
+        });
+      } else {
+        const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (_) {}
+        document.body.removeChild(ta); done();
+      }
+    }
+    const mdBtn = document.getElementById('pb-copy-md');
+    if (mdBtn) {
+      const orig = mdBtn.textContent;
+      mdBtn.addEventListener('click', () => {
+        if (window.location && window.location.protocol === 'file:') {
+          window.open('../aot-hw-tso-post-rosetta.md', '_blank', 'noopener');
+          mdBtn.textContent = 'Opened aot-hw-tso-post-rosetta.md ↗';
+          setTimeout(() => { mdBtn.textContent = orig; }, 1800);
+          return;
+        }
+        mdBtn.textContent = 'Fetching .md...';
+        fetch('../aot-hw-tso-post-rosetta.md').then(r => {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.text();
+        }).then(txt => copyTxt(txt, mdBtn, orig)).catch(() => {
+          window.open('../aot-hw-tso-post-rosetta.md', '_blank', 'noopener');
+          mdBtn.textContent = 'Opened aot-hw-tso-post-rosetta.md ↗';
+          setTimeout(() => { mdBtn.textContent = orig; }, 1800);
+        });
+      });
+    }
+    const tBtn = document.getElementById('pb-theme-toggle');
+    if (tBtn) {
+      const syncIcon = () => { tBtn.textContent = document.documentElement.getAttribute('data-theme') === 'light' ? '☀' : '☾'; };
+      syncIcon();
+      tBtn.addEventListener('click', () => {
+        const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        if (next === 'light') document.documentElement.setAttribute('data-theme', 'light');
+        else document.documentElement.removeAttribute('data-theme');
+        try { localStorage.setItem('mw-theme', next); } catch (_) {}
+        syncIcon();
+      });
+    }
+    if (window.location && window.location.protocol === 'file:') {
+      document.querySelectorAll('a[href="../../"], a[href="../../../"], a[href^="../"]').forEach(a => {
+        const h = a.getAttribute('href');
+        if (h && h.endsWith('/')) a.setAttribute('href', h + 'index.html');
+      });
+    }
+  })();
+  </script>
+  <noscript><img src="https://metalwatch.goatcounter.com/count?p=/playbook/guides/aot-hw-tso-post-rosetta/" alt="" width="1" height="1" style="position:absolute;left:-9999px"></noscript>
+</body>
+</html>

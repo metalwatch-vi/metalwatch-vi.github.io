@@ -54,3 +54,6 @@
 ## Deep Architectural Blueprints (On-Demand Raw Markdown)
 - Zero-Copy Guest Physical Memory & Residency on Darwin Mach VM + Metal 4: https://metalwatch-vi.github.io/playbook/guides/mach-vm-uma.md
 - Darwin DirectStorage, Shared-TDP Scheduling & Runtime Traps: https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime.md
+- TBDR Pass Fusion, Imageblock Math & Lossless Compression (M1-M6): https://metalwatch-vi.github.io/playbook/guides/tbdr-pass-fusion.md
+- Apple GPU Codegen, Cold Compile & Direct AIR / MTLB Blueprint: https://metalwatch-vi.github.io/playbook/guides/shaders-air-agx.md
+- Post-Rosetta (macOS 28) Static AOT, Hardware TSO & Darwin ABI: https://metalwatch-vi.github.io/playbook/guides/aot-hw-tso-post-rosetta.md
