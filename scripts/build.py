@@ -5402,7 +5402,7 @@ def build_playbook_md(playbook, meta, site_root):
 
     def cos(os_list):
         if os_list == ["macOS 15", "macOS 26", "macOS 27"]:
-            return "macOS 15-27"
+            return "15-27"
         return ",".join(o.replace("macOS ", "") for o in os_list)
 
     def cs(stacks):
@@ -5423,17 +5423,18 @@ def build_playbook_md(playbook, meta, site_root):
         f"- **HTML:** {site_root}/playbook/ | **Raw .md:** {site_root}/playbook.md | **JSON:** {site_root}/playbook.json",
         f"- **Updated:** `{pm['updated_utc']}` ({pm['version']}) | **Submit Trick:** https://github.com/{meta['repo_slug']}/issues/new?template=playbook_tip.yml",
         f"- **Policy:** Clean-room metadata, public benchmarks & hardware specs only. Zero game files, binaries, keys, or RVAs.",
+        "- **Legend:** `Mac-Ver`=Mac-Verified | `Mac-Adj`=Mac-Verified (Adjacent) | `AppleDocs`=Apple Docs | `Guest`=Guest-Exact | OS=`macOS`",
         "",
         "## Symptom -> ID Routing Table",
         "",
-        "| Symptom | IDs |",
-        "| :--- | :--- |",
+        "|Symptom|IDs|",
+        "|:--|:--|",
     ]
     for row in pm.get("routing_table", []):
-        ids_cell = ", ".join(f"`{r}`" for r in row.get("ids", []))
+        ids_cell = ", ".join(row.get("ids", []))
         if row.get("guide"):
             ids_cell += f" | Guide: /playbook/guides/{row['guide']}.md"
-        lines.append(f"| {row['symptom']} | {ids_cell} |")
+        lines.append(f"|{row['symptom']}|{ids_cell}|")
 
     guides = playbook.get("guides") or []
     if guides:
@@ -5441,11 +5442,11 @@ def build_playbook_md(playbook, meta, site_root):
             "",
             "## Deep Architectural Blueprints (Fetch On Demand)",
             "",
-            "| Blueprint | Priority | Raw .md URL |",
-            "| :--- | :--- | :--- |",
+            "|Blueprint|Priority|Raw .md URL|",
+            "|:--|:--|:--|",
         ]
         for g in guides:
-            lines.append(f"| **{g['title']}** | {g['priority']} | {site_root}/playbook/guides/{g['slug']}.md |")
+            lines.append(f"|**{g['title']}**|{g['priority']}|{site_root}/playbook/guides/{g['slug']}.md|")
 
     lines += ["", "## Agent Quick-Start Protocol", ""]
     for idx, rule in enumerate(pm["agent_quickstart"], 1):
@@ -5454,7 +5455,7 @@ def build_playbook_md(playbook, meta, site_root):
     patterns = playbook["patterns"]
     active_pats = [p for p in patterns if p.get("lifecycle") != "baseline"]
     baseline_pats = [p for p in patterns if p.get("lifecycle") == "baseline"]
-    ev_labels = {"mac_verified": "Mac-Verified", "mac_verified_adjacent": "Mac-Verified (Adjacent)", "apple_docs": "Apple Docs", "guest_exact": "Guest-Exact"}
+    ev_labels = {"mac_verified": "Mac-Ver", "mac_verified_adjacent": "Mac-Adj", "apple_docs": "AppleDocs", "guest_exact": "Guest"}
 
     lines += ["", f"## 1. Verified Apple Silicon Patterns ({len(patterns)})", ""]
     for tier_num, tier_label in (
@@ -5467,31 +5468,34 @@ def build_playbook_md(playbook, meta, site_root):
             continue
         lines += [tier_label, ""]
         for p in t_pats:
-            flags = ", ".join(f"`{s}`" for s in p.get("symbols_or_flags", []))
-            meta_line = f"- {ev_labels.get(p['evidence'], p['evidence'])} | {p['effort']} | {cc(p.get('applies_to_chips', []))} ({cs(p.get('applies_to_stacks'))})"
+            raw_flags = p.get("symbols_or_flags", [])
+            flags = f"`{raw_flags[0]}`" if len(raw_flags) == 1 else ", ".join(raw_flags)
+            ev = ev_labels.get(p["evidence"], p["evidence"])
+            chips = cc(p.get("applies_to_chips", []))
+            stacks = cs(p.get("applies_to_stacks"))
+            hdr = f"#### {p['id']} — {p['title']} [{ev}|{p['effort']}|{chips}|{stacks}]"
             if flags:
-                meta_line += f" | {flags}"
+                hdr += f" | {flags}"
             lines += [
-                f"#### `{p['id']}` — {p['title']}",
-                meta_line,
-                f"- **Impact:** {p['impact_measured']}",
-                f"- **Mechanism:** {p['mechanism']}",
+                hdr,
+                f"- Impact: {p['impact_measured']}",
+                f"- Mech: {p['mechanism']}",
             ]
             if p.get("caveats"):
-                lines.append(f"- **Caveats:** {'; '.join(p['caveats'])}")
+                lines.append(f"- Caveats: {'; '.join(p['caveats'])}")
             if p.get("do_not_combine_with"):
-                dnc = "; ".join(f"`{d['id']}` ({d['reason']})" for d in p["do_not_combine_with"])
-                lines.append(f"- **DO NOT COMBINE WITH:** {dnc}")
+                dnc = "; ".join(f"{d['id']} ({d['reason']})" for d in p["do_not_combine_with"])
+                lines.append(f"- DNC: {dnc}")
             tail = []
             if p.get("donors"):
-                tail.append("**Donors:** " + "; ".join(d["label"] for d in p["donors"]))
+                tail.append("Src: " + "; ".join(d["label"] for d in p["donors"]))
             if p.get("related_ids"):
-                tail.append("**Rel:** " + ", ".join(f"`{r}`" for r in p["related_ids"]))
+                tail.append("Rel: " + ", ".join(p["related_ids"]))
             if p.get("guide"):
-                tail.append(f"**Blueprint:** `/playbook/guides/{p['guide']}.md`")
+                tail.append(f"Guide: /playbook/guides/{p['guide']}.md")
             if tail:
                 lines.append("- " + " | ".join(tail))
-            lines.append("")
+        lines.append("")
 
     if baseline_pats:
         lines += ["**Baseline:** " + "; ".join(f"`{p['id']}` ({p['title']})" for p in baseline_pats), ""]
@@ -5505,15 +5509,15 @@ def build_playbook_md(playbook, meta, site_root):
         lines += [
             heading,
             "",
-            "| ID | Wall | Attack Pointer | IDs |",
-            "| :--- | :--- | :--- | :--- |",
+            "|ID|Wall|Attack Pointer|IDs|",
+            "|:--|:--|:--|:--|",
         ]
         for b in playbook["bottlenecks"]:
             if b["track"] != tk:
                 continue
-            lids = ", ".join(f"`{rid}`" for rid in b.get("linked_ids", []))
+            lids = ", ".join(b.get("linked_ids", []))
             lines.append(
-                f"| `{b['id']}` ({b['status']}·{b['effort']}) | {b['measured_wall']} | {b['attack_summary']} (*{b['est_impact']}*) | {lids} |"
+                f"|`{b['id']}` ({b['status']}·{b['effort']})|{b['measured_wall']}|{b['attack_summary']} (*{b['est_impact']}*)|{lids}|"
             )
         lines.append("")
 
@@ -5529,48 +5533,48 @@ def build_playbook_md(playbook, meta, site_root):
     ]
     for tr in traps:
         lines.append(
-            f"- **`{tr['id']}`** [{tr['severity']}·{tr['category']}] **{tr['title']}** ({cc(tr['applies_to_chips'])}; {cos(tr['applies_to_os'])}): {tr['symptom']} **Fix:** {tr['fix']}"
+            f"- {tr['id']} [{tr['severity'][0]}·{tr['category']}|{cc(tr['applies_to_chips'])}|{cos(tr['applies_to_os'])}] **{tr['title']}**: {tr['symptom']} Fix: {tr['fix']}"
         )
 
     lines += [
         "",
         f"### 3B. {len(errata)} Apple Metal / RDNA2 Compiler Errata",
         "",
-        "| ID | Code | Scope | Bug | Workaround |",
-        "| :--- | :--- | :--- | :--- | :--- |",
+        "|ID|Code|Scope|Bug|Workaround|",
+        "|:--|:--|:--|:--|:--|",
     ]
     for er in errata:
         lines.append(
-            f"| `{er['id']}` | `{er['code']}` | {cc(er['applies_to_chips'])} ({cos(er['applies_to_os'])}) | {er['bug']} | {er['workaround']} |"
+            f"|`{er['id']}`|`{er['code']}`|{cc(er['applies_to_chips'])} ({cos(er['applies_to_os'])})|{er['bug']}|{er['workaround']}|"
         )
 
     lines += [
         "",
         f"### 3C. {len(guest_quirks)} Xbox 1.0.2.1 Clean-Room Guest Quirks",
         "",
-        "| ID | Symbol | Symptom | Clean-Room Fix |",
-        "| :--- | :--- | :--- | :--- |",
+        "|ID|Symbol|Symptom|Clean-Room Fix|",
+        "|:--|:--|:--|:--|",
     ]
     for gq in guest_quirks:
-        lines.append(f"| `{gq['id']}` | `{gq['symbol']}` | {gq['symptom']} | {gq['clean_room_fix']} |")
+        lines.append(f"|`{gq['id']}`|`{gq['symbol']}`|{gq['symptom']}|{gq['clean_room_fix']}|")
 
     lines += [
         "",
         "## 4. Apple7 (M1) -> Apple11 (M6) Silicon Limits",
         "",
-        "| ID | Feature | M1 | M2 | M3/M4 | M5 | M6 | Impact |",
-        "| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |",
+        "|ID|Feature|M1|M2|M3/M4|M5|M6|Impact|",
+        "|:--|:--|:--:|:--:|:--:|:--:|:--:|:--|",
     ]
     for lim in playbook["apple_limits"]:
         lines.append(
-            f"| `{lim['id']}` | **{lim['feature']}** | {lim['m1']} | {lim['m2']} | {lim['m34']} | {lim['m5']} | {lim['m6']} | {lim['impact']} |"
+            f"|`{lim['id']}`|**{lim['feature']}**|{lim['m1']}|{lim['m2']}|{lim['m34']}|{lim['m5']}|{lim['m6']}|{lim['impact']}|"
         )
 
     lines += ["", f"## 5. Verified Dead Ends ({len(playbook['dead_ends'])})", ""]
     for nr in playbook["dead_ends"]:
-        instead = f" Instead see: {', '.join(f'`{r}`' for r in nr['instead_see'])}" if nr.get("instead_see") else ""
+        instead = f" See: {', '.join(nr['instead_see'])}" if nr.get("instead_see") else ""
         lines.append(
-            f"- **`{nr['id']}` {nr['title']}** ({nr['source']}): {nr['outcome']} **Lesson:** {nr['lesson']}{instead}"
+            f"- {nr['id']} **{nr['title']}** ({nr['source']}): {nr['outcome']} Lesson: {nr['lesson']}{instead}"
         )
 
     hyps = playbook["hypotheses"]
@@ -5584,27 +5588,28 @@ def build_playbook_md(playbook, meta, site_root):
             continue
         lines += [h_heading, ""]
         for h in tier_hyps:
-            lines += [
-                f"#### `{h['id']}` — {h['title']}",
-                f"- {h['effort']} | {cc(h['applies_to_chips'])} | **PC Anchor:** {h['pc_or_engine_anchor']}",
-                f"- **Expected:** {h['expected_mac_impact']} | **Mech:** {h['metal_mechanism']}",
-            ]
+            mech_line = f"- Mech: {h['metal_mechanism']}"
             if h.get("mac_caveats"):
-                lines.append(f"- **Caveats:** {'; '.join(h['mac_caveats'])}")
-            lines.append(f"- **1h Test:** {h['validation_test_1h']}")
+                mech_line += f" | Caveats: {'; '.join(h['mac_caveats'])}"
             if h.get("guide"):
-                lines.append(f"- **Blueprint:** `/playbook/guides/{h['guide']}.md`")
-            lines.append("")
+                mech_line += f" | Guide: /playbook/guides/{h['guide']}.md"
+            lines += [
+                f"#### {h['id']} — {h['title']} [{h['effort']}|{cc(h['applies_to_chips'])}]",
+                f"- Anchor: {h['pc_or_engine_anchor']} | Exp: {h['expected_mac_impact']}",
+                mech_line,
+                f"- Test1h: {h['validation_test_1h']}",
+            ]
+        lines.append("")
 
     lines += [
         "## 7. Architecture Ceilings & Diagnostics",
         "",
-        "| ID | Stack | 30 FPS Today | 16 GB | Long-Term | Joint ROI |",
-        "| :--- | :--- | :--- | :--- | :--- | :--- |",
+        "|ID|Stack|30 FPS Today|16 GB|Long-Term|Joint ROI|",
+        "|:--|:--|:--|:--|:--|:--|",
     ]
     for ar in playbook["architectures"]:
         lines.append(
-            f"| `{ar['id']}` | **{ar['stack']}** ({ar['examples']}) | {ar['today_30fps']} | {ar['ram_16gb']} | {ar['ceiling']} | {ar['joint_roi']} |"
+            f"|`{ar['id']}`|**{ar['stack']}** ({ar['examples']})|{ar['today_30fps']}|{ar['ram_16gb']}|{ar['ceiling']}|{ar['joint_roi']}|"
         )
 
     cli_diags = [dg for dg in playbook["diagnostics"] if dg.get("kind") in ("cli_command", "env_var")]
