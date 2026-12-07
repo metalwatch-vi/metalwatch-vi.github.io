@@ -3760,6 +3760,14 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
     overall = fast_best if fast_best["score"] >= native_best["score"] else native_best
     pc_top = max(pc_refs, key=lambda x: x["score"])
     booting = sum(1 for p in projects if p["score"] >= 20)
+    pb_ver = (playbook or {}).get("meta", {}).get("version", "v3.1")
+    pb_schema = (playbook or {}).get("schema_version", "2.1")
+    guides_n = len((playbook or {}).get("guides") or [])
+    pb_teaser_title = (
+        f"Shared Bottlenecks, {guides_n} Deep Blueprints, Verified Patterns, Traps &amp; /playbook.json"
+        if guides_n > 0 else
+        "Shared Bottlenecks, Verified Patterns, Traps &amp; /playbook.json"
+    )
 
     page_title = t_py("seo_title_tpl")
     page_desc = t_py("seo_desc_tpl").format(
@@ -4392,9 +4400,9 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
       </div>
       <div class="pb-teaser">
         <div class="pb-teaser-main">
-          <div class="pb-teaser-kicker">APPLE SILICON PORTING PLAYBOOK · SCHEMA v2.0 (EN)</div>
-          <div class="pb-teaser-title">Shared Bottlenecks, Verified Patterns, PC→Mac Hypotheses, Traps &amp; /playbook.json</div>
-          <div class="pb-teaser-desc">{html.escape(f"{(playbook or {}).get('meta', {}).get('version', 'v2.0')}: {len((playbook or {}).get('patterns', []))} Mac-verified & clean-room patterns (Tier 0-3), {len((playbook or {}).get('hypotheses', []))} quarantined PC->Mac hypotheses with 1h tests, {len((playbook or {}).get('traps', []))} Darwin/Metal traps, {len((playbook or {}).get('compiler_errata', []))} compiler errata & {len((playbook or {}).get('dead_ends', []))} dead ends" + (f" + {len((playbook or {}).get('guides') or [])} deep blueprints" if (playbook or {}).get('guides') else "") + " — feed /playbook.md or /playbook.json straight into Claude Code, Antigravity, or Codex.")}</div>
+          <div class="pb-teaser-kicker">APPLE SILICON PORTING PLAYBOOK · {html.escape(pb_ver)} (SCHEMA v{html.escape(pb_schema)} · EN)</div>
+          <div class="pb-teaser-title">{pb_teaser_title}</div>
+          <div class="pb-teaser-desc">{html.escape(f"{pb_ver}: {len((playbook or {}).get('patterns', []))} Mac-verified & clean-room patterns (Tier 0-3), {len((playbook or {}).get('hypotheses', []))} quarantined PC->Mac hypotheses with 1h tests, {len((playbook or {}).get('traps', []))} Darwin/Metal traps, {len((playbook or {}).get('compiler_errata', []))} compiler errata & {len((playbook or {}).get('dead_ends', []))} dead ends" + (f" + {guides_n} deep blueprints" if guides_n > 0 else "") + " — feed /playbook.md or /playbook.json straight into Claude Code, Antigravity, or Codex.")}</div>
         </div>
         <div class="pb-teaser-actions">
           <a class="hero-cta glow pb-teaser-link" href="{asset_prefix}playbook/">Open Playbook →</a>
@@ -4491,11 +4499,11 @@ CHIP_PROFILES = {
         "hw_rt": False,
         "mesh": False,
         "arch": "Apple7 GPU · 32-lane SIMD (Wave32) · No HW Ray Tracing or Mesh Shaders",
-        "ram_guidance": "16 GB unified RAM is an extreme Series S breaking limit (Wine heap ~17–18 GB). M1 Max 32–64 GB runs live 3r1-MetalBridge (7–8 FPS 1080p HD), MacBox GDK (~10 FPS with M1 patches), and Pure ARM64 3r1-Native-Metal (2–5.9 FPS).",
+        "ram_guidance": "16 GB unified RAM is an extreme Series S breaking limit (Wine heap ~17-18 GB), though Pure ARM64 BareMetalVI sustains 25-min freeze-free runs at 9.4 GB wired on M1 16 GB. M1 Max 32-64 GB runs Verified ForjaVI (8.7-9.8+ FPS, +23% #13 & +11-13% MERGE_DRAWS #14), 3r1-MetalBridge (7-8 FPS 1080p), MacBox GDK (~10 FPS), and 3r1-Native-Metal (2-5.9 FPS).",
         "faq": [
-            ("Can Apple M1 / M1 Pro / M1 Max run VI / Leonida console builds?", "Yes, with caveats: 16 GB M1 Pro machines hit the extreme memory limit (1–2 FPS on Series S 720p), while 32–64 GB M1 Max systems reach 7–8 host FPS on live 3r1-MetalBridge (Wave 14.1 1080p), ~10 FPS on MacBox GDK with M1 patches, 2.0–5.9 HUD FPS on Pure ARM64 3r1-Native-Metal, and 6.3–7.0 FPS on private Native Metal Maré."),
+            ("Can Apple M1 / M1 Pro / M1 Max run VI / Leonida console builds?", "Yes, with caveats: 16 GB M1 machines hit the extreme memory limit on Wine/Rosetta (1-2 FPS on Series S 720p), though Pure ARM64 BareMetalVI sustains 25-min freeze-free runs at 9.4 GB wired on M1 16 GB. On 32-64 GB M1 Max, Verified ForjaVI reaches 8.7 active / 9.7 warm FPS (+23% #13 + MERGE_DRAWS #14), 3r1-MetalBridge hits 7-8 host FPS (Wave 14.1 1080p), MacBox GDK ~10 FPS with M1 patches, 3r1-Native-Metal 2.0-5.9 HUD FPS, and private Native Metal Maré 6.3-7.0 FPS."),
             ("What hardware limitations affect Apple M1 GPUs?", "M1 (Apple7) GPUs lack hardware Ray Tracing and hardware Mesh Shaders, and execute 32-lane SIMD (Wave32) compared to RDNA2 Wave64 on Xbox Series and PS5 — increasing shader translation overhead."),
-            ("Which active stack works best on M1 Macs right now?", "Following the Dec 1–3 GitHub DMCA wave that archived Halfwave and VIctory-macOS, live M1 Max 32 GB+ options are led by 3r1-MetalBridge (D3DMetal 4), MacBox GDK (Hybrid Direct Metal), MetalVI (#23 verified), and Pure ARM64 3r1-Native-Metal."),
+            ("Which active stack works best on M1 Macs right now?", "Following the Dec 1–3 GitHub DMCA wave that archived Halfwave and VIctory-macOS, live M1 Max 32 GB+ options are led by Verified ForjaVI (8.7 active / 9.7 warm FPS, +23% #13 + MERGE_DRAWS #14), 3r1-MetalBridge (D3DMetal 4), MacBox GDK (Hybrid Direct Metal), MetalVI (#23 verified), and 3r1-Native-Metal — while Pure ARM64 BareMetalVI sustains 25-min freeze-free runs at 9.4 GB wired on M1 16 GB."),
         ],
     },
     "m2": {
@@ -4530,10 +4538,10 @@ CHIP_PROFILES = {
         "hw_rt": True,
         "mesh": True,
         "arch": "Apple9+ GPU · Hardware Ray Tracing + Mesh Shaders · High Memory Bandwidth · Wave32",
-        "ram_guidance": "16 GB M4 runs zero-Wine Native Metal VIvid for 30 min at ~12.3 GB (0 OOM, verified #2); 24–48 GB M4 Pro runs VIa and BareMetalVI (+15% warm-cache); 128 GB M4 Max hits a verified 20–30 FPS stable on Hybrid Direct Metal MacBox GDK (#8).",
+        "ram_guidance": "16 GB M4 runs zero-Wine Native Metal VIvid for 30 min at ~12.3 GB (0 OOM, verified #2); 24-48 GB M4 Pro runs BareMetalVI (11.4-11.9 FPS), MacBox GDK with BVH RT on (11.4 FPS, 0 OOM #78), and srt54558/macbox-gdk (19.9 FPS intro #79); 128 GB M4 Max hits a verified 20-30 FPS stable on MacBox GDK (#8).",
         "faq": [
             ("Does VI / Leonida run on a 16 GB Apple M4 Mac?", "Yes on Series S: zero-Wine Native Metal port VIvid (Deya012/VIvid) logged 30-minute playable prologue runs at 2–3 FPS using ~12.3 GB RAM with zero OOM and was independently verified on a second 16 GB M4 (#2, ~14m / 3,776 frames)."),
-            ("What FPS do M4 Pro and M4 Max achieve?", "On M4 Max 128 GB, live #1 Hybrid Direct Metal runtime MacBox GDK (69.4% Verified) sustains 20–30 native FPS with driving streaming stutters resolved (#8, MACBOX_NMT_PAGES=1) and Apple 9 black-screen fixes (#16); M4 Pro 24–48 GB also runs VIa (12–13.5 GiB RAM) and BareMetalVI."),
+            ("What FPS do M4 Pro and M4 Max achieve?", "On M4 Max 128 GB, live #1 Hybrid Direct Metal runtime MacBox GDK (69.4% Verified) sustains 20–30 native FPS with driving streaming stutters resolved (#8, MACBOX_NMT_PAGES=1) and Apple 9 black-screen fixes (#16); on M4 Pro 24 GB, verified runs include MacBox GDK at 11.4 FPS with BVH RT on (0 OOM #78), srt54558/macbox-gdk at 19.9 FPS intro (#79), BareMetalVI at 11.4-11.9 FPS, and VIa (12–13.5 GiB RAM)."),
             ("Which active stack is best on Apple M4 right now?", "On 16 GB M4, zero-Wine Native Metal VIvid avoids OOM; on 24–128 GB M4 Pro/Max, MacBox GDK (Hybrid Direct Metal, no D3DMetal) leads verified speed and stability while BareMetalVI leads Pure ARM64."),
         ],
     },
@@ -4543,11 +4551,11 @@ CHIP_PROFILES = {
         "hw_rt": True,
         "mesh": True,
         "arch": "Apple10 GPU · Gen 3 Hardware Ray Tracing + Mesh Shaders · Wave32",
-        "ram_guidance": "16 GB M5 runs live Hybrid VIne at 3.5–3.9 FPS (~6.0 GB VRAM, -974 MB vs D3DMetal) and Mullion BetterXen (~5.6 GB intro); 24 GB base M5 hits ~22 FPS on MacBox GDK (#46); 48–128 GB M5 Pro/Max reaches 50-min zero-crash Retina 3K runs on MacBox GDK (#40) and 13.4 FPS Pure ARM64 on shitisix (#9).",
+        "ram_guidance": "16 GB M5 runs live Hybrid VIne at 4.10 FPS median (~6.0 GB VRAM, -974 MB vs D3DMetal, #11) and Mullion BetterXen (~5.6 GB intro); 24 GB base M5 hits ~22 FPS on MacBox GDK (#46); 48-128 GB M5 Pro/Max reaches 50-min zero-crash Retina 3K runs on MacBox GDK (#40), BareMetalVI 10-18 FPS M5 Pro / 10m rooftop M5 Max, and 13.4 FPS Pure ARM64 on shitisix (#9).",
         "faq": [
             ("What is the fastest verified performance on Apple M5 / M5 Pro / M5 Max?", "MacBox GDK (69.4% Verified, Hybrid Direct Metal) logged a 50-minute crash-free 2976x1674 Retina Series X session (36,626 frames, 0 GPU errors, 11.7 FPS median) on M5 Max 64 GB (#40), ~1-hour runs on M5 Max 48 GB (#46), and ~22 native FPS on a base 10-core M5 24 GB (#46). Single-reporter opt-in 3r1-MetalBridge reports 35.9–41.3 FPS on M5 Pro 64 GB."),
-            ("How do Pure ARM64 (zero Wine / zero Rosetta) ports run on M5?", "BareMetalVI (58.8% Verified) runs ~8.5–11 FPS on M5 Pro 48 GB (GPU floor ~17 FPS) and 8–10 FPS over 9 min on M5 Max 64 GB (#991), while shitisix (58.4% Self-reported) reaches 13.4 FPS cell / 10.5 FPS corridor on M5 Max 128 GB (Issue #9, MetalFX spatial, no FG)."),
-            ("Is 16 GB or 24 GB enough on an M5 Mac?", "16 GB M5 works on Series S 720p using Hybrid VIne (3.5–3.9 FPS, ~6.0 GB VRAM) or Mullion-backed BetterXen; 24 GB base M5 already reaches ~22 FPS on MacBox GDK, while 48–128 GB delivers full Series X and 50–60 min crash-free headroom."),
+            ("How do Pure ARM64 (zero Wine / zero Rosetta) ports run on M5?", "BareMetalVI (59.7% Verified) runs 10-18 FPS on M5 Pro 48 GB and 10m rooftop sessions on M5 Max 64 GB (#991), while shitisix (58.4% Self-reported) reaches 13.4 FPS cell / 10.5 FPS corridor on M5 Max 128 GB (Issue #9, MetalFX spatial, no FG)."),
+            ("Is 16 GB or 24 GB enough on an M5 Mac?", "16 GB M5 works on Series S 720p using Hybrid VIne (4.10 FPS median, #11, ~6.0 GB VRAM) or Mullion-backed BetterXen; 24 GB base M5 already reaches ~22 FPS on MacBox GDK, while 48–128 GB delivers full Series X and 50–60 min crash-free headroom."),
         ],
     },
     "m6": {
@@ -5642,6 +5650,8 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
     adj_n = sum(1 for p in patterns if p["evidence"] == "mac_verified_adjacent")
     docs_guest_n = sum(1 for p in patterns if p["evidence"] in ("apple_docs", "guest_exact"))
     guides = playbook.get("guides") or []
+    guides_n = len(guides)
+    pb_schema = playbook.get("schema_version", "2.1")
     hyp_n = len(hypotheses)
     bn_n = len(bottlenecks)
     trap_n = len(traps)
@@ -5650,7 +5660,7 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
 
     page_title = f"{pm['title']} — MetalWatch VI"
     page_desc = (
-        f"Schema v2.0 Apple Silicon (M1-M6) Metal 3/4 porting playbook, /playbook.md & /playbook.json: "
+        f"Schema v{pb_schema} Apple Silicon (M1-M6) Metal 3/4 porting playbook, /playbook.md & /playbook.json: "
         f"{mac_n} Mac-verified patterns, {docs_guest_n} Apple Docs/guest fixes, {hyp_n} PC->Mac hypotheses, "
         f"{bn_n} bottlenecks, {trap_n} Darwin traps, {err_n} errata & {dead_n} dead ends."
     )
@@ -6025,7 +6035,7 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <link rel="canonical" href="{html.escape(canonical)}">
   <link rel="alternate" type="text/markdown" title="MetalWatch-VI AI Agent Playbook (Markdown)" href="{html.escape(raw_md_url)}">
-  <link rel="alternate" type="application/json" title="MetalWatch-VI Playbook Schema v2.0 (JSON)" href="{html.escape(raw_json_url)}">
+  <link rel="alternate" type="application/json" title="MetalWatch-VI Playbook Schema v{html.escape(pb_schema)} (JSON)" href="{html.escape(raw_json_url)}">
   <meta name="theme-color" content="#0a0a10">
   <meta name="application-name" content="MetalWatch VI">
   <link rel="icon" href="../favicon.ico" sizes="48x48">
@@ -6097,7 +6107,7 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
 
   <main class="container main-wrap">
     <section class="hub-hero">
-      <div class="hub-crumb"><a href="../">MetalWatch VI</a> / Apple Silicon Porting Playbook (Schema v2.0)</div>
+      <div class="hub-crumb"><a href="../">MetalWatch VI</a> / Apple Silicon Porting Playbook (Schema v{html.escape(pb_schema)})</div>
       <div class="micro-kicker">ENGINEERING DOSSIER ({html.escape(pm["version"])}) · UPDATED <time datetime="{html.escape(pm["updated_utc"])}">{html.escape(pm["updated_utc"])}</time></div>
       <h1 class="hub-h1">{html.escape(pm["title"])}</h1>
       <p class="rc-summary">{html.escape(pm["subtitle"])}</p>
@@ -6114,7 +6124,7 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
 
       <div class="pb-agent-box" id="agent-box">
         <div class="pb-agent-head">
-          <span class="pb-agent-kicker">SCHEMA v2.0 KNOWLEDGE GRAPH · /playbook.md &amp; /playbook.json</span>
+          <span class="pb-agent-kicker">{f"SCHEMA v{html.escape(pb_schema)} HUB-AND-SPOKE · /playbook.md, /playbook.json &amp; {guides_n} DEEP BLUEPRINTS" if guides_n > 0 else f"SCHEMA v{html.escape(pb_schema)} HUB-AND-SPOKE · /playbook.md &amp; /playbook.json"}</span>
           <span class="pill verified">Zero Game Files · Clean-Room Only</span>
         </div>
         <h2 class="pb-agent-title">{html.escape(pm["agent_headline"])}</h2>
@@ -6838,7 +6848,7 @@ def build_readme(meta, projects, pc_refs, ps5_tools, mac_tests=None, playbook=No
         f"[{lc.upper()}]({lang_canonical_url(site_root, lc)})" for lc in SUPPORTED_LANGS
     )
     pb = playbook or {}
-    pb_ver = (pb.get("meta") or {}).get("version", "v2.0")
+    pb_ver = (pb.get("meta") or {}).get("version", "v3.1")
     pb_guides = pb.get("guides") or []
     bp_suffix = f" · {len(pb_guides)} deep blueprints" if pb_guides else ""
     lines = [
