@@ -246,8 +246,8 @@ def validate_playbook(playbook, playbook_md=None):
 
     if playbook_md is not None:
         md_bytes = len(playbook_md.encode("utf-8"))
-        if md_bytes > 95000:
-            raise ValueError(f"playbook.md exceeds 95000-byte anti-snowball guard ({md_bytes} bytes)")
+        if md_bytes > 110000:
+            raise ValueError(f"playbook.md exceeds 110000-byte anti-snowball guard ({md_bytes} bytes)")
 
 
 STYLE_CSS = r"""

@@ -3,19 +3,19 @@
   "meta": {
     "title": "Apple Silicon Porting Playbook & Bottlenecks",
     "subtitle": "Cross-project Metal 3 / Metal 4, Apple7-Apple11 (M1-M6), Darwin Mach VM & UMA engineering dossier for Xbox Series X|S (1.0.2.1) and PS5 (PPSA38500) compatibility runtimes on macOS.",
-    "version": "v2.2",
-    "updated_utc": "2026-12-07T11:00:00Z",
+    "version": "v2.3",
+    "updated_utc": "2026-12-07T13:00:00Z",
     "cadence": "Versioned Schema v2.0 micro-updates on verified breakthroughs/corrections + weekly Deep Research delta across Apple Metal docs, KosmicKrisp, nxnative, Mullion, MoltenVK, DXMT, and tracked Mac & clean-room donor repos.",
     "agent_headline": "Living AI Agent Dossier — Schema v2.0 Knowledge Graph (/playbook.json & /playbook.md)",
     "agent_pitch": "Every Mac-verified pattern, quarantined PC-to-Mac hypothesis, Darwin memory bomb, Apple Metal compiler erratum, guest ISA quirk, Apple7-Apple11 hardware limit, and negative result is structured in Schema v2.0 at /playbook.json and rendered for humans and agents at /playbook/ and /playbook.md.",
     "whats_new": [
+      "v2.3 larpcity/larp v1.2.3: 9 Wave32 reflection/probe/shadow passes (#1691) + TV_GenerateTiles atomic_add, -39% Wave32 xlat time (#2233/#1769), XMA host CARRIES + safe ARM64 FFT (#722/#1824), READ_SPINS=2048 (#1419) & Flight/quad-mask/clamp (#687/#1640/#1477), plus taa=0 revert (#1691).",
+      "v2.3 Gimzzy 3.0.0: defaults.rs (Darner half_into + INTERP_HIGH_HALF=1 fixing rectangular smoke/fire/blood, MESH_EXACT=1, RECSET_GUARD=1) vs opt-in switches (F16_NATIVE, KEPT_ORDER, CAP_GUARD, TEX_BEFORE_LOCK, HEAPL_KEEP, RT_STRUCT_CACHE).",
       "v2.2 Credibility & indirect mesh wins: corrected @Animacustoms ForjaVI #13 (+12% M1 Max via VICTORY_METAL_SERIAL_COMPUTE=0; =direct untested on M1) & LEGACY_NEUTRAL Inf/NaN guard (exp != 0xFF); added VICTORY_MERGE_DRAWS=1 (+11-13% M1 Max, 4,600 empty draws 19.65->0.66 ms), SYS_mmap + mach_vm_remap (~88%->~1% wineserver CPU), VIEW_INLINE=all (2x boat FPS) & CONCURRENT_RUN=256.",
       "v2.2 Mullion M6/Metal 4 TBDR & Darwin traps: HoistedCopy prelude (6.8x), whole-buffer rename (147x), 2 s RT/DSV pool (8.8x), Apple10+ (M5/M6) typeless compression, QOS_CLASS_BACKGROUND root-constant specialization (p99 82->36 ms), plus archiveUsage.db 1 MB LMDB map trap, 134 s MTLFXTemporalScaler first-frame stall & libc++ std::atomic::wait 10-20% burn.",
       "v2.2 BareMetalVI 36930a809 & MacBox #58: bit-exact NEON AOT helpers + lockstep -35%/-63% barriers, quarantined GPU descriptor translation (#46) & hazard/subresource sync (#681/#14) + M2+ FPCR.AH/LRCPC2, plus filiph07 IOAccelerator Alloc system memory (~13 vs ~17.1 GiB) & dedicated-tex-vs-heap dead end.",
-      "v2.1 ARM64 TSan-verified XMA audio lock split (voice vs ring + snapshot/masked bitfields for weak ARM64 ordering), placed-view stack-padding leak (16.7 GB/70m) + mandatory #939 slot-remake caveat, and auto title-TAA bypass for MetalFX Temporal + Series S 1080p swapchain cap.",
-      "v2.1 Wave32/Metal shader & HWRT hardening: SHIFT_STRUCTURE (0x80) AS-slot guard, Metal intersection_params::assume_geometry_type(geometry_type::triangle), strict non-uniform per-lane descriptor joins on SIMD32, strict uint textureLoad/typed-atomic/null-UAV typing, Rule::LanePairs for 16x16 tiled shadows, log2 v_movrels tree & zero-alloc InstSet/LUT optimizer.",
-      "v2.1 16-24 GB RAM & CPU hitch cuts: drawn-pipelines.txt hot residency gated on macOS DISPATCH_SOURCE_TYPE_MEMORYPRESSURE + background phys_footprint (os_proc_available_memory=0 on macOS & currentAllocatedSize over-counts bytesNoCopy!), zero-alloc watch.rs missing_runs + O(1) slotfree cursor + Store::trim ceiling + present-thread memory-walk dead end.",
-      "v2.0.1 MacBox #58/#94 (filiph07, M4 Pro 24 GB): disproved lazy physical sections (63/63 64 MiB chunks touched in 60s -> Dead Ends), scoped VRAM clamp to 16 GB/Series X (24 GB Series S sees 7.6 GB; 5.6 GB live textures is dominant cut); #87 fixes #84 quota."
+      "v2.1 ARM64 TSan-verified XMA audio lock split (voice vs ring + snapshot/masked bitfields for weak ARM64 ordering), placed-view stack-padding leak (16.7 GB/70m) + mandatory #939 slot-remake caveat, and Series S 1080p swapchain cap.",
+      "v2.1 Wave32/Metal shader & HWRT hardening: SHIFT_STRUCTURE (0x80) AS-slot guard, Metal intersection_params::assume_geometry_type(geometry_type::triangle), strict non-uniform per-lane descriptor joins on SIMD32, strict uint textureLoad/typed-atomic/null-UAV typing, Rule::LanePairs for 16x16 tiled shadows, log2 v_movrels tree & zero-alloc InstSet/LUT optimizer."
     ],
     "agent_quickstart": [
       "Apply Tier 0/1 wins first (pat-residency-cliff, pat-bvh-lanes, pat-minimal-tex-usage, pat-native-f16-mvk, pat-icb-indirect, pat-watch-compaction, pat-bcpack-bc7-shift, pat-console-insn-prepatch).",
@@ -37,6 +37,7 @@
           "trap-hold-release-heap-blowup",
           "dead-lazy-physical-sections",
           "dead-dedicated-tex-vs-heap",
+          "dead-auto-taa-bypass-upscaler",
           "diag-physical-wrap-stats",
           "diag-ioreg-ioaccelerator"
         ]
@@ -78,7 +79,8 @@
           "trap-libcpp-atomic-wait",
           "trap-wine-qos-eperm-spin",
           "dead-present-thread-memwalk",
-          "dead-eyeball-timestep-rcpps"
+          "dead-eyeball-timestep-rcpps",
+          "guest-heapl-page-churn"
         ]
       },
       {
@@ -151,7 +153,8 @@
           "trap-archive-key-collision",
           "trap-archive-usage-lmdb",
           "trap-metal-profiling-distortion",
-          "guest-placed-view-padding"
+          "guest-placed-view-padding",
+          "guest-recset-16bit-overflow"
         ]
       }
     ]
@@ -846,8 +849,8 @@
           "url": "https://developer.apple.com/videos/play/wwdc2026/356/"
         }
       ],
-      "impact_measured": "Fixes MetalFX Temporal timeouts (#29), saves 3-6 GB RAM, stops 24-36 GB Retina OOM & 40 FPS lock; TAA bypass cuts double-AA blur/ms.",
-      "mechanism": "Ad-hoc sign Wine loaders (codesign --force --sign -); decouple 3D from 2x Retina (<48 GB off; WWDC26-356 2336x1460 cap); auto-bypass title TAA (0) on MetalFX Temporal (larp b76c36ce); cap Series S swapchain 1920x1080 (b274006b); 120 Hz ProMotion link; Mullion (#506/#508): warm MTLFXTemporalScaler 1 dummy frame on background thread while serving MetalFX Spatial (avoids up to 134 s stall, trap-metalfx-first-frame) + depth resize & 4x viewport enlargement cap.",
+      "impact_measured": "Fixes MetalFX Temporal timeouts (#29), saves 3-6 GB RAM, stops 24-36 GB Retina OOM & 40 FPS lock.",
+      "mechanism": "Ad-hoc sign Wine loaders (codesign --force --sign -); decouple 3D from 2x Retina (<48 GB off; WWDC26-356 2336x1460 cap); leave title taa at default (larpcity #1691 e6f4f6c47 reverted b76c36ce: single upscaler instantiated, FidelityFX mode 7 never instantiates TAA2); cap Series S swapchain 1920x1080 (b274006b); 120 Hz ProMotion link; Mullion (#506/#508): warm MTLFXTemporalScaler 1 dummy frame on background thread while serving MetalFX Spatial (avoids up to 134 s stall, trap-metalfx-first-frame) + depth resize & 4x viewport enlargement cap.",
       "caveats": [
         "ProMotion fullscreen requires 120 Hz display link to avoid 40 FPS cadence."
       ],
@@ -857,9 +860,10 @@
         "bn-shared-tbdr-hdr-retina",
         "pat-hdr-edr-compose",
         "pat-residency-cliff",
-        "trap-metalfx-first-frame"
+        "trap-metalfx-first-frame",
+        "dead-auto-taa-bypass-upscaler"
       ],
-      "last_verified_utc": "2026-12-06T23:45:00Z"
+      "last_verified_utc": "2026-12-07T13:00:00Z"
     },
     {
       "id": "pat-bcpack-tables",
@@ -1182,8 +1186,8 @@
           "url": "https://github.com/0xjohnnydev/macbox-gdk/pull/81"
         }
       ],
-      "impact_measured": "Cuts horizon popping 12->1 / 16-23->4 (#80); restores Apple-denormal FMin/FMax parity (#81).",
-      "mechanism": "MACBOX_HALVES_ORDER=1 (#80) for cross-half Wave64 UAV store->load ordering over split Wave32, plus 4-op Apple-denormal FMin/FMax lowering (#81).",
+      "impact_measured": "Cuts horizon popping 12->1 / 16-23->4 (#80); restores Apple-denormal FMin/FMax parity (#81); fixes 8x4 half-wave squares & water tile collisions.",
+      "mechanism": "MACBOX_HALVES_ORDER=1 (#80) + 4-op Apple-denormal FMin/FMax (#81); larpcity #1691 (3782be1c2) exact Wave64->Wave32 rules for 9 reflection/probe/shadow passes (CS_DeferredFallback_*, CS_ClusterLightsWorldSpaceIntensityBased, CS_Gather/_Reference, CS_ResolveVBuffer_Voxels, CS_GenerateShadowMasks/_Raytraced, CS_IrradianceCache_Shade, + CS_TV_Tiled in IDLE_LDS_READS) fixing 8x4 half-wave squares; Gimzzy by_hash/code.rs TV_GenerateTiles per-lane atomic_add(1) preventing cross-half water tile slot collisions.",
       "caveats": [
         "Scope barriers to cross-half Wave64 UAV hazards only."
       ],
@@ -1193,7 +1197,7 @@
         "bn-shared-wave64-hwrt-ir",
         "pat-serial-compute-direct"
       ],
-      "last_verified_utc": "2026-12-06T21:30:00Z"
+      "last_verified_utc": "2026-12-07T13:00:00Z"
     },
     {
       "id": "pat-rt-descriptor-remirror",
@@ -1276,7 +1280,8 @@
         "macOS 27"
       ],
       "symbols_or_flags": [
-        "MACBOX_LINK_MESH_OVER=32768"
+        "MACBOX_LINK_MESH_OVER=32768",
+        "LARP_MESH_EXACT=1"
       ],
       "donors": [
         {
@@ -1285,7 +1290,7 @@
         }
       ],
       "impact_measured": "Drops Apple 9 (M4 Max) mesh XPC regalloc crashes 2->0 w/ zero compute rewrite.",
-      "mechanism": "MACBOX_LINK_MESH_OVER=32768 (Metal 32 KiB limit) splits 24-32 KiB mesh+pixel pairs; Mandy-MacOS (144fa84/cbc63fc) uses half4 mesh->half pixel <32 KiB.",
+      "mechanism": "MACBOX_LINK_MESH_OVER=32768 (Metal 32 KiB limit) splits 24-32 KiB mesh+pixel pairs; Mandy-MacOS (144fa84/cbc63fc) uses half4 mesh->half pixel <32 KiB; Gimzzy 3.0.0 default-on LARP_MESH_EXACT=1 (defaults.rs, meshexact.rs/meshcounts.rs) emits actual dynamic vertex/primitive counts from s_sendmsg 9 at dominating block exit instead of worst-case maxima.",
       "caveats": [
         "Re-verify M4 Pro 20c (#41); keep attr compaction (MetalVI 24/24) & dynamic outputs (3r1 #38) >32 KiB."
       ],
@@ -1294,7 +1299,7 @@
       "related_ids": [
         "bn-shared-samplers-mesh"
       ],
-      "last_verified_utc": "2026-12-06T22:45:00Z"
+      "last_verified_utc": "2026-12-07T13:00:00Z"
     },
     {
       "id": "pat-chip-msc-flags",
@@ -1391,8 +1396,8 @@
           "url": "https://github.com/gamingwithhomie/larp"
         }
       ],
-      "impact_measured": "Offloads Opus/DSP off P-cores (#85); TSan ARM64 XMA fix cuts BareMetalVI #949 dropouts + 60 ms ahead / 50 ms dry-hold.",
-      "mechanism": "Mach-promoted Opus/DSP workers (#85); larp audio.rs 60 ms XMA ahead / 50 ms dry-hold + TSan (aarch64 macOS) voice-vs-ring lock split, ContextWords snapshot + masked bitfield merge (ARM64 ordering) & round-robin 1-block.",
+      "impact_measured": "Offloads Opus/DSP off P-cores (#85); TSan ARM64 XMA fix cuts BareMetalVI #949 dropouts + 60 ms ahead / 50 ms dry-hold; stops ~1 KiB stereo carry heap overflows.",
+      "mechanism": "Mach-promoted Opus/DSP workers (#85); larp audio.rs 60 ms XMA ahead / 50 ms dry-hold + TSan (aarch64 macOS) voice-vs-ring lock split, ContextWords snapshot + masked bitfield merge & round-robin 1-block; larpcity #722 (29ba7abf8) host-side CARRIES map (16B VXO2 marker in overlap buffer, max 1,024 carries) stopping ~1 KiB stereo carry overflow; #1824 (63b25ff0e) safe #![forbid(unsafe_code)] 1024-pt R2C/C2R FFT convolution (native ARM64 without x86 AVX2).",
       "caveats": [
         "Keep bulk audio work within E-core/QoS limits on 4-6 P-core Macs."
       ],
@@ -1402,7 +1407,7 @@
         "pat-pe-core-qos-affinity",
         "bn-native-dstorage-spin"
       ],
-      "last_verified_utc": "2026-12-06T23:45:00Z"
+      "last_verified_utc": "2026-12-07T13:00:00Z"
     },
     {
       "id": "pat-merge-indirect-mesh",
@@ -2178,9 +2183,9 @@
           "url": "https://github.com/gamingwithhomie/larp"
         }
       ],
-      "pc_or_engine_anchor": ">50% shader xlat CPU speedup on larp PC.",
+      "pc_or_engine_anchor": ">50% O(N) Readers::of + larpcity #2233/#1769 -39% Wave32 xlat wall time (201.8->122.9 s, slowest 41.3->16.5 s, 8-job -46% 273.2->147.3 s, 19,077 shaders, bit-exact DXIL).",
       "expected_mac_impact": "-30-55% cold xlat CPU ms & smaller MSL/AIR.",
-      "metal_mechanism": "O(N) Readers::of + DEAD/FOLD/REUSE/FACTS/LOADS/FIXED; zero-alloc InstSet GVN + flat undo + O(1) const fn GFX10 LUTs + unspill fast-exit (xmem #399); 3r1-Native-Metal V48.0 adds 2-generation bounded BDD memoization (memo/memo_previous + canonical key, 99.21% offline catalog — offline-only, runtime gameplay unverified) and shared page-table cache.",
+      "metal_mechanism": "O(N) Readers::of + DEAD/FOLD/REUSE/FACTS/LOADS/FIXED; zero-alloc InstSet GVN + flat undo + O(1) const fn GFX10 LUTs + unspill fast-exit (xmem #399); larpcity #2233 (dc8fb7bd8) + #1769 (2d63cd79f): subset-pruned Walked live_edges, indexed Readers::loaded_uses, hoisted Fixed tables, flat zero-alloc post-dominators, open-addressed Bools unique table + growable lossy ite memo (256->2^20); Gimzzy opt-in LARP_F16_NATIVE (f16native.rs: short bit-exact f32->f16 via fptoui(round(|x|*2^24)) for subnormals w/o non-deterministic fptrunc).",
       "mac_caveats": [
         "Never promote title SRVs to FIXED in buffer-writing shaders."
       ],
@@ -2191,7 +2196,7 @@
         "hyp-wave64-simd32-stack",
         "err-typed-uint-null-views"
       ],
-      "last_verified_utc": "2026-12-06T23:45:00Z"
+      "last_verified_utc": "2026-12-07T13:00:00Z"
     },
     {
       "id": "hyp-wave64-simd32-stack",
@@ -2340,7 +2345,7 @@
       ],
       "pc_or_engine_anchor": "-11.7 GB RAM (~95k idle PSOs), -43-47 s boot, quad dedup 6,924->~451 on PC.",
       "expected_mac_impact": "-3 to -11 GB PSO RAM on 16-24 GB & faster warm boot/culling.",
-      "metal_mechanism": "Cull-first + deferred compile, 1-by-1 catalog (visit_list #1240), 0 ms quad_mask wait + fallback (#1277), & drawn-pipelines.txt gated on DISPATCH_SOURCE_TYPE_MEMORYPRESSURE + background task_vm_info.phys_footprint vs recommendedMaxWorkingSetSize.",
+      "metal_mechanism": "Cull-first + deferred compile, 1-by-1 catalog (visit_list #1240), per-key Flight mutex coalescing concurrent shader cache misses w/o serializing distinct keys (larpcity #687 631c53958 — stops duplicate XPC/MSC compiles), skip frame-blocking waits on non-lasting quad-mask variants up to 2.7 s while keeping wait on lasting bake-targets (#1640 d241fd198), & drawn-pipelines.txt gated on DISPATCH_SOURCE_TYPE_MEMORYPRESSURE + task_vm_info.phys_footprint.",
       "mac_caveats": [
         "Filter vertex-only PSOs; NSDataReadingMappedAlways; NEVER use os_proc_available_memory on macOS (API_UNAVAILABLE/0); currentAllocatedSize over-counts bytesNoCopy (nxnative)."
       ],
@@ -2353,7 +2358,7 @@
         "trap-usb-archive",
         "dead-quad-targetset-prewarm"
       ],
-      "last_verified_utc": "2026-12-06T23:45:00Z"
+      "last_verified_utc": "2026-12-07T13:00:00Z"
     },
     {
       "id": "hyp-descriptor-lock-shatter",
@@ -2394,7 +2399,7 @@
       ],
       "pc_or_engine_anchor": "Shatters descriptor lock contention in larp host.rs & stage.rs.",
       "expected_mac_impact": "Cuts 32+ ms/frame descriptor cost inside BareMetalVI's ~110-156 ms TITLE lock.",
-      "metal_mechanism": "Striped read-mostly tables, 32-spin backoff (1 ms sleep vs XNU E-core starvation), lock-free RangeSet<8>, bounded TLS texture_at (16,384 cap), & CoW spans (xmem #304).",
+      "metal_mechanism": "Striped read-mostly tables, 2048-spin backoff (READ_SPINS = 2048, ~tens of us) before 1 ms sleep (larpcity #1419 a9d77b861: 32 spins/~1 us slept on normal same-stripe writes causing 50-100 ms spikes), take kept resources under next lock before freeing slots (#1735 b3d429e12, stops slot-reuse UAF), purge HostHeap-keyed HEAP_PICKS/memory in Heap::drop (#1836 3b064aeb3), single-pass aliases_of_range (#1926 b217c7ea4), per-class seqlocks (fence(Acquire)+seq.load(Acquire), #1566/#1526/#1537 — pad #[repr(align(128))] on Apple Silicon), lock-free RangeSet<8>, bounded TLS texture_at (16,384 cap), & CoW spans (xmem #304).",
       "mac_caveats": [
         "MTL4CommandBuffer does NOT retain resources; bare gpuAddress faults unless MTLBuffers are in MTLResidencySet (trap-mtl4-unretained); align(128) (trap-cacheline-128)."
       ],
@@ -2405,7 +2410,7 @@
         "trap-cacheline-128",
         "hyp-mtl4-allocator-fillclose"
       ],
-      "last_verified_utc": "2026-12-06T23:45:00Z"
+      "last_verified_utc": "2026-12-07T13:00:00Z"
     },
     {
       "id": "hyp-mtl4-allocator-fillclose",
@@ -2490,7 +2495,11 @@
         "poolheap.rs::lay_out",
         "MTLHeapTypePlacement",
         "makeAliasable",
-        "MTL4VisibilityOptionResourceAlias"
+        "MTL4VisibilityOptionResourceAlias",
+        "LARP_KEPT_ORDER",
+        "LARP_CAP_GUARD",
+        "LARP_TEX_BEFORE_LOCK",
+        "LARP_KEPT_MIPS_MB=1024"
       ],
       "donors": [
         {
@@ -2500,7 +2509,7 @@
       ],
       "pc_or_engine_anchor": "-63.9% alias-pool RAM (1,072->387 MiB on 530; -1.17 GiB on 644) keeping tiled layout.",
       "expected_mac_impact": "-0.5 to -1.2 GiB transient pool RAM on 16-24 GB keeping TBDR.",
-      "metal_mechanism": "Pack tiled textures in MTLHeapTypePlacement (+ makeAliasable()) largest-first via 64 KiB overlap shares[i][j]; keep 1-2 spare empty texture MTLHeaps vs late-read GPU faults.",
+      "metal_mechanism": "Pack tiled textures in MTLHeapTypePlacement (+ makeAliasable()) largest-first via 64 KiB overlap shares[i][j]; keep 1-2 spare empty texture MTLHeaps vs late-read GPU faults; Gimzzy 3.0.0 opt-in LARP_KEPT_ORDER (mips/keptorder.rs: evict kept textures by title g_tex_mip_slots tiers REQUESTED/NEAR/UNKNOWN/FAR vs blind LRU, 1 GB cap LARP_KEPT_MIPS_MB=1024 in mips.rs) + LARP_CAP_GUARD (descriptor/bound.rs: bound placed-view entries past shape cap) + LARP_TEX_BEFORE_LOCK (viewhold.rs: pre-create registry textures outside view lock).",
       "mac_caveats": [
         "Exclude persistent Depth/Stencil (trap-depth-mtlheap); scope ResourceAlias; 16 KiB Rosetta align; NEVER copy PC 64 spare heaps (4 GiB) to 16-24 GB UMA."
       ],
@@ -2511,7 +2520,7 @@
         "dead-linear-rt-aliasing",
         "err-kk-wa8-rosetta-heap"
       ],
-      "last_verified_utc": "2026-12-06T23:45:00Z"
+      "last_verified_utc": "2026-12-07T13:00:00Z"
     },
     {
       "id": "hyp-band-step",
@@ -2698,8 +2707,8 @@
         }
       ],
       "pc_or_engine_anchor": "Zeroes draws >=1<<23 & mesh >65535 on PC.",
-      "expected_mac_impact": "Stops corrupt indirect counts tripping 2s GPU watchdog w/o black sand.",
-      "metal_mechanism": "Pre-consumer indirect.rs::guard() clamp + barriers.rs::Read::widen, keeping (n,0,0)->(n,1,1) (#66).",
+      "expected_mac_impact": "Stops corrupt indirect counts tripping 2s GPU watchdog w/o black sand & cuts 3rd-hottest Instruments compute pass.",
+      "metal_mechanism": "Pre-consumer indirect.rs::guard() clamp + barriers.rs::Read::widen, keeping (n,0,0)->(n,1,1) (#66); larpcity #1477 (81f6c0ec4) group-shared pre-sum + changed_count aggregation eliminates per-thread global atomics & CAS retry loops (targets 3rd hottest shader in ForjaVI #13 Instruments).",
       "mac_caveats": [
         "Keep valid (n,0,0) mesh (err-indirect-mesh-clamp); M1/M2 max 1,024 groups (dead-clamp-mesh-65535)."
       ],
@@ -2709,7 +2718,7 @@
         "dead-clamp-mesh-65535",
         "lim-mesh-threadgroups"
       ],
-      "last_verified_utc": "2026-12-06T21:30:00Z"
+      "last_verified_utc": "2026-12-07T13:00:00Z"
     },
     {
       "id": "hyp-destinations-bitmask",
@@ -2887,7 +2896,9 @@
         "MTL4ComputeCommandEncoder",
         "preferFastIntersection",
         "accelerationStructureIndex",
-        "MTLHeap"
+        "MTLHeap",
+        "LARP_RT_STRUCT_CACHE",
+        "LARP_RT_BUILD_QUEUE=compute"
       ],
       "donors": [
         {
@@ -2905,7 +2916,7 @@
       ],
       "pc_or_engine_anchor": "MacBox #68 (M4 Max, 13 shaders) + xmem #468 / ReVIctory #80 DXR 1.1 HWRT; drops SW BVH.",
       "expected_mac_impact": "Major RTGI/reflection speedup over SW BVH on M3-M6.",
-      "metal_mechanism": "MTLAccelerationStructure (shadow BLAS/TLAS), SHIFT_STRUCTURE (0x80) AS-slot guard on indirect shadow rays, intersection_params::assume_geometry_type(geometry_type::triangle) (MSL Spec 2026-06-04 p.338), hoisted 3x4 transforms (#1278), RwLock RT map + cached VAs (#1202), & per-resource UAV barriers.",
+      "metal_mechanism": "MTLAccelerationStructure (shadow BLAS/TLAS), SHIFT_STRUCTURE (0x80) AS-slot guard on indirect shadow rays, intersection_params::assume_geometry_type(geometry_type::triangle) (MSL Spec 2026-06-04 p.338), hoisted 3x4 transforms (#1278), RwLock RT map + cached VAs (#1202), per-resource UAV barriers, & Gimzzy 3.0.0 opt-in LARP_RT_STRUCT_CACHE (rt/cache.rs: cache built BLAS by sampled 16 KiB geometry+flags hash excluding ALLOW_UPDATE/TLAS) + LARP_RT_BUILD_QUEUE=compute (rt/buildq.rs).",
       "mac_caveats": [
         "M3-M6 only; NO Metal 4 Sparse Buffers on MTLAccelerationStructure (#35); pair w/ missed_va & #920/#429."
       ],
@@ -2917,7 +2928,7 @@
         "guest-bvh-formats",
         "dead-console-bvh-rehydrate"
       ],
-      "last_verified_utc": "2026-12-06T23:45:00Z"
+      "last_verified_utc": "2026-12-07T13:00:00Z"
     },
     {
       "id": "hyp-rrdecode-metalfx-denoised",
@@ -4127,8 +4138,8 @@
         "macOS 26",
         "macOS 27"
       ],
-      "bug": "VOP3 omod/clamp/opsel dst-high around f16 interpolation corrupts packed 16-bit lane halves.",
-      "workaround": "Apply omod/clamp to scalar half first, then insert into low/high 16-bit lane preserving sibling half.",
+      "bug": "Writing v_interp_p2_f16 (or VOP3 16-bit results) without honoring op_sel[3] high-half destination drops the packed f16 V-coordinate / edge-fade alpha, rendering smoke, fire, blood, and vortices as full-opacity rectangles.",
+      "workaround": "Apply omod + clamp + single f16 rounding (Darner VIctory e29391f / Gimzzy 3.0.0 default-on LARP_INTERP_HIGH_HALF=1 in defaults.rs, half_into) and insert into low/high 16-bit lane via (old & 0xFFFF) | ((x & 0xFFFF) << 16).",
       "related_ids": [
         "pat-native-f16-mvk",
         "err-made-partial-one-round-f64"
@@ -4276,6 +4287,26 @@
       "clean_room_fix": "Zero padding before shape keying, cap ownerless FIFO (1<<20), AND ALWAYS force-remake descriptor slot on placed SRV/UAV create (larp #939) or re-placed textures sharing shape render black squares.",
       "refs": [
         "gamingwithhomie/larp (descriptor.rs, #939)"
+      ]
+    },
+    {
+      "id": "guest-recset-16bit-overflow",
+      "title_build": "xbox_1.0.2.1",
+      "symbol": "16-bit record-set capacity wrap (recguard.rs)",
+      "symptom": "Record-set container (0x30 header) stores grown capacity in a 16-bit field (u16), wrapping past 0xffe0 (~1,365 non-deduplicated type-0x1a 48B records) to 0x00e0 and corrupting 64 KiB below its buffer.",
+      "clean_room_fix": "Compact oldest dead/stale records down to <= 0x8000 bytes before pushing once live + new bytes exceed 0xff00 (Gimzzy 3.0.0 default-on LARP_RECSET_GUARD=1 in defaults.rs, recguard.rs).",
+      "refs": [
+        "Gimzzy LARP 3.0.0 (recguard.rs)"
+      ]
+    },
+    {
+      "id": "guest-heapl-page-churn",
+      "title_build": "xbox_1.0.2.1",
+      "symbol": "Small-block CPU allocator (heap L) per-frame physical page unmap/remap churn (heapkeep.rs)",
+      "symptom": "Title unmaps and remaps ~1,765-1,781 64 KiB physical pages/sec every frame via XMemMapPhysicalPagesScatter, burning 1.0-1.7 ms/frame under xmem locks and stressing Mach VM / wineserver.",
+      "clean_room_fix": "Retain empty heap-L physical pages mapped across frames (title never reads uninitialized recycled contents; Gimzzy 3.0.0 opt-in LARP_HEAPL_KEEP).",
+      "refs": [
+        "Gimzzy LARP 3.0.0 (heapkeep.rs)"
       ]
     }
   ],
@@ -4789,6 +4820,18 @@
       "lesson": "Always report warm A/B/B/A native frame times (idle-cinematic loop ±1% variance) and keep rcpps/rsqrtps scalar.",
       "instead_see": [
         "pat-pe-core-qos-affinity"
+      ]
+    },
+    {
+      "id": "dead-auto-taa-bypass-upscaler",
+      "title": "Auto-forcing title taa=0 when an external upscaler (MetalFX/DLSS/FSR/DittoSR) is active",
+      "domain": "Display & HDR",
+      "evidence": "pc_verified",
+      "source": "larpcity/larp #1691 (e6f4f6c47)",
+      "outcome": "Automatically forcing taa=0 when an external upscaler (DLSS/FSR/DittoSR/MetalFX) is active was reverted: the title instantiates only one upscaler at a time and routes external upscalers through FidelityFX mode 7 where TAA2 is never instantiated (its TAA slot is a no-op).",
+      "lesson": "Leave title taa at default when routing through FidelityFX mode 7 / MetalFX; only apply explicit user overrides.",
+      "instead_see": [
+        "pat-retina-metalfx"
       ]
     }
   ],
