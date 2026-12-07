@@ -1,5 +1,18 @@
 [
   {
+    "date": "2026-12-07",
+    "timestamp": "2026-12-07T21:15:00Z",
+    "tag": "Playbook v3.1 & Mac Test #79",
+    "title": "Playbook v3.1 Hub-and-Spoke (5 Deep Blueprints) & MacBox GDK srt54558 fork 19.9 FPS on M4 Pro 24 GB (#79)",
+    "text": "Shipped Apple Silicon Porting Playbook v3.1 (Schema 2.1) with 5 on-demand Deep Blueprints, mac_verified_adjacent calibration, and 15 new Darwin/Metal traps, errata & dead ends; logged audited benchmark #79 on srt54558/macbox-gdk (19.93 native FPS intro on M4 Pro 24 GB, 0 OOM).",
+    "delta": "Playbook v3.1 (5 Deep Blueprints) · #79 M4 Pro 24G 19.9 FPS",
+    "highlights": [
+      "**Playbook v3.1 Hub-and-Spoke (Schema 2.1):** 5 canonical Deep Blueprints (`/playbook/guides/` — Mach VM UMA, DirectStorage & Shared-TDP, TBDR Pass Fusion, Shaders/AIR/AGX, Post-Rosetta HW TSO), `mac_verified_adjacent` tier, 30 patterns, 29 traps, 24 errata & 35 dead ends.",
+      "**Mac Test #79 (MetalWatch #13):** Independent M4 Pro 16c / 24 GB (`macOS 27.2.1`) run on `srt54558/macbox-gdk` (`4585e0e1`, ★ 103, 31 commits ahead) hit **19.93 native FPS** (50.2 ms, 95 s intro, 720p MetalFX spatial, 11.4 GiB Metal, 10+ min 0 OOM).",
+      "**Watchlist momentum:** `srt54558/macbox-gdk` linked under MacBox GDK (`builds_on_this`); added `Animacustoms/ForjaVI_Aleksey_M1Max` (M1 Max 32 GB optimization fork following `ForjaVI #13/#14`)."
+    ]
+  },
+  {
     "date": "6 Dec 22:40",
     "timestamp": "2026-12-06T22:40:00Z",
     "tag": "Fast Track",

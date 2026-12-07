@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "project": "MetalWatch-VI",
   "site_url": "https://metalwatch-vi.github.io/",
-  "last_updated_utc": "2026-12-06T22:40:00Z",
+  "last_updated_utc": "2026-12-07T21:15:00Z",
   "portwatch_synced_utc": "2026-12-06T22:00:01.244Z",
   "policy": "Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.",
   "counts": {
@@ -11,7 +11,7 @@
     "projects_private": 5,
     "native_track": 16,
     "fast_track": 17,
-    "mac_tests": 78
+    "mac_tests": 79
   },
   "leaders": {
     "native": {
@@ -720,6 +720,21 @@
     }
   ],
   "mac_tests": [
+    {
+      "family": "m4",
+      "mac": "MacBook Pro M4 Pro (16c)",
+      "ram_gb": 24,
+      "project": "MacBox GDK (srt54558)",
+      "track": "hybrid",
+      "profile": "Series S · 720p MetalFX",
+      "fps_sort": 19.93,
+      "fps_label": "19.9 FPS (intro)",
+      "status": "Verified",
+      "notes": "19.93 native FPS avg / 50.2 ms (15.5-20.8, 95 s intro cutscene, no FG) on srt54558/macbox-gdk 4585e0e1 (macOS 27.2.1, patched CW Wine 26.3.0); 14.0 GB RAM / 11.4 GiB Metal, 10+ min 0 OOM, CPU-bound (submit_idle 115-130 ms).",
+      "source_label": "MetalWatch #13",
+      "source_url": "https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/13",
+      "date": "2026-12-07"
+    },
     {
       "family": "m1",
       "mac": "M1 Pro",
@@ -2030,6 +2045,19 @@
   ],
   "recent_changelog": [
     {
+      "date": "2026-12-07",
+      "timestamp": "2026-12-07T21:15:00Z",
+      "tag": "Playbook v3.1 & Mac Test #79",
+      "title": "Playbook v3.1 Hub-and-Spoke (5 Deep Blueprints) & MacBox GDK srt54558 fork 19.9 FPS on M4 Pro 24 GB (#79)",
+      "text": "Shipped Apple Silicon Porting Playbook v3.1 (Schema 2.1) with 5 on-demand Deep Blueprints, mac_verified_adjacent calibration, and 15 new Darwin/Metal traps, errata & dead ends; logged audited benchmark #79 on srt54558/macbox-gdk (19.93 native FPS intro on M4 Pro 24 GB, 0 OOM).",
+      "delta": "Playbook v3.1 (5 Deep Blueprints) · #79 M4 Pro 24G 19.9 FPS",
+      "highlights": [
+        "**Playbook v3.1 Hub-and-Spoke (Schema 2.1):** 5 canonical Deep Blueprints (`/playbook/guides/` — Mach VM UMA, DirectStorage & Shared-TDP, TBDR Pass Fusion, Shaders/AIR/AGX, Post-Rosetta HW TSO), `mac_verified_adjacent` tier, 30 patterns, 29 traps, 24 errata & 35 dead ends.",
+        "**Mac Test #79 (MetalWatch #13):** Independent M4 Pro 16c / 24 GB (`macOS 27.2.1`) run on `srt54558/macbox-gdk` (`4585e0e1`, ★ 103, 31 commits ahead) hit **19.93 native FPS** (50.2 ms, 95 s intro, 720p MetalFX spatial, 11.4 GiB Metal, 10+ min 0 OOM).",
+        "**Watchlist momentum:** `srt54558/macbox-gdk` linked under MacBox GDK (`builds_on_this`); added `Animacustoms/ForjaVI_Aleksey_M1Max` (M1 Max 32 GB optimization fork following `ForjaVI #13/#14`)."
+      ]
+    },
+    {
       "date": "6 Dec 22:40",
       "timestamp": "2026-12-06T22:40:00Z",
       "tag": "Fast Track",
@@ -2123,13 +2151,6 @@
       "tag": "Native Metal",
       "title": "BareMetalVI removes Rosetta 2 (#838, 58.8%); 3r1-Graphics-macOS (65.0%) & shitisix (54.6%) promoted to Playable; Dec 1 DMCA HTTP 451 wave",
       "text": "Major Native Metal and Fast Track shifts alongside a Dec 1 DMCA HTTP 451 wave on GitHub: (1) BareMetalVI/BareMetalVI rises to 58.8% after merging PR #838 (ef37a6c, removing Rosetta 2 completely so ARM64 AOT + direct Metal is the sole macOS path) and reporting ~10–11 FPS on M5 Pro 48 GB (#681 + open testing PR #824, 9–10 FPS outdoors / 15 FPS indoors); (2) fabriziodee/3r1-Graphics-macOS is promoted to Playable at 65.0% (Verified) after merging opt-in --macos-perf Waves 7–10 (D3DMetal 4.0b3, 30.25–34.1 FPS M5 Pro single-reporter; M1 Max ~8 FPS; M6 32 GB 36m); (3) shitisix/native-victory-macos is promoted to Playable at 54.6% (Self-reported, 4.2–4.3 FPS GPU-bound pure ARM64 AOT with controller + audio on M5 Max, RT off); (4) fabriziodee/3r1-Native-Metal moves from Fast Track to Native Metal at 45.0% after V42.2.1–V42.5 pivoted to an ARM64 AOT host + direct Metal via BareMetalVI (2.0–5.9 HUD FPS, ~5m M1 Max 32 GB); (5) 0xjohnnydev/VIctory-macOS-halfwave50 (66.9%) and Deya012/gta6-macos-metal (54.8%) are upgraded to Verified (M6 32 GB 23 FPS median by Pumpinator; M4 16 GB ~14m / 3,776 frames by Stefa008); (6) Dec 1 GitHub HTTP 451 (DMCA) takedowns hit 0xjohnnydev/VIctory-macOS-halfwave50 (interim successor 0xjohnnydev/macbox-gdk), halfwave50/VIctory-macOS-halfwave50, Ahmet-Dedeler/VIctory, AeroUp/victory-mac, and VIctory-NVIDIA (mirror live, relocated to Codeberg TrustNo1-Coder/Darner), while ottco-dev/ApplePickerVI returned HTTP 404 (cause unknown)."
-    },
-    {
-      "date": "1 Dec 10:45",
-      "timestamp": "2026-12-01T10:45:48Z",
-      "tag": "Fast Track",
-      "title": "0xjohnny Direct Metal takes #1 at 66.9% (~30 FPS M5 Pro 64G); ApplePickerVI joins at 63.5% (10-15 FPS 24G); first M6 32 GB 36m world test",
-      "text": "Direct-to-Metal hybrid backends broke the Apple Silicon performance ceiling overnight: (1) 0xjohnnydev/VIctory-macOS-halfwave50 (★ 54) enters Fast Track with the Hybrid · Wine + Direct Metal (No D3DMetal) badge as the new overall Apple Silicon leader at 66.9% (Self-reported: replaces D3DMetal with VICTORY_GPU=metal via Wine unix-call bridge, demonstrating walking and boat-chase footage at ~30 FPS on M5 Pro 64 GB and reproduced on M4 Max 64 GB; scored conservatively at 20 FPS avg pending raw frametime logs); (2) ottco-dev/ApplePickerVI enters as its own Hybrid Direct Metal card at 63.5% after merging johnnyfranks's VICTORY_GPU=metal backend with 24 GB mip-drop memory control (146ad3a), measuring 7-19 FPS (mostly 10-15 FPS, 65-95 ms/frame, 8-min world run) on an M5 Pro 24 GB while an independent M4 16 GB test (#12) hit OOM at world entry; (3) Pumpinator logged the first audited Apple M6 32 GB world runs in 3r1-Graphics-macOS #22 (36 min without watchdog and 30 min freeze-free into story with WINEMSYNC=0 on D3DMetal 4.0b3 overlay #33). Elsewhere: BareMetalVI (56.9%, ★ 53) updated its README to open-world walking/driving, faster-than-Rosetta ARM64 AOT (#674), 184 ms (~5.4 FPS) M5 Max measurement (#609/#653), and MetalFX PR #687; Ahmet mac-newbase (64.0%) enabled the title's own indirect light on D3DMetal via CPU BVH unpacking (606972f) and hit 6.70 FPS (+14.54%) on M5 Max; shitisix (45.0%) reached ~4 FPS GPU-bound pure ARM64 AOT on M5 Max; VIctory-macOS (62.4%) merged #996/#977/#978/#981; and MetalVI (45.0%) merged #24/#26 and opened #27 for the M4 Max 64 GB wired-memory leak."
     }
   ]
 }

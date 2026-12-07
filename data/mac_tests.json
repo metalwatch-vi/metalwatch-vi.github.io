@@ -1,5 +1,20 @@
 [
   {
+    "family": "m4",
+    "mac": "MacBook Pro M4 Pro (16c)",
+    "ram_gb": 24,
+    "project": "MacBox GDK (srt54558)",
+    "track": "hybrid",
+    "profile": "Series S · 720p MetalFX",
+    "fps_sort": 19.93,
+    "fps_label": "19.9 FPS (intro)",
+    "status": "Verified",
+    "notes": "19.93 native FPS avg / 50.2 ms (15.5-20.8, 95 s intro cutscene, no FG) on srt54558/macbox-gdk 4585e0e1 (macOS 27.2.1, patched CW Wine 26.3.0); 14.0 GB RAM / 11.4 GiB Metal, 10+ min 0 OOM, CPU-bound (submit_idle 115-130 ms).",
+    "source_label": "MetalWatch #13",
+    "source_url": "https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/13",
+    "date": "2026-12-07"
+  },
+  {
     "family": "m1",
     "mac": "M1 Pro",
     "ram_gb": 16,

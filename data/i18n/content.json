@@ -9237,5 +9237,75 @@
     "fr": "11.4 FPS (BVH RT oui · 0 OOM/12)",
     "de": "11.4 FPS (BVH RT an · 0 OOM/12)",
     "pt": "11.4 FPS (BVH RT sim · 0 OOM/12)"
+  },
+  "d90798466b41": {
+    "en": "19.9 FPS intro (M4 Pro 24G, 0 OOM · #13)",
+    "es": "19.9 FPS intro (M4 Pro 24G, 0 OOM · #13)",
+    "fr": "19.9 FPS intro (M4 Pro 24 Go, 0 OOM · #13)",
+    "de": "19.9 FPS Intro (M4 Pro 24G, 0 OOM · #13)",
+    "pt": "19.9 FPS intro (M4 Pro 24G, 0 OOM · #13)"
+  },
+  "8d5935f47087": {
+    "en": "Public fork · 31 ahead",
+    "es": "Fork público · 31 por delante",
+    "fr": "Fork public · 31 commits d'avance",
+    "de": "Öffentlicher Fork · 31 voraus",
+    "pt": "Fork público · 31 à frente"
+  },
+  "d2dac3e5afd3": {
+    "en": "Playbook v3.1 Hub-and-Spoke (5 Deep Blueprints) & MacBox GDK srt54558 fork 19.9 FPS on M4 Pro 24 GB (#79)",
+    "es": "Playbook v3.1 Hub-and-Spoke (5 Deep Blueprints) y fork MacBox GDK srt54558 a 19.9 FPS en M4 Pro 24 GB (#79)",
+    "fr": "Playbook v3.1 Hub-and-Spoke (5 Deep Blueprints) & fork MacBox GDK srt54558 à 19.9 FPS sur M4 Pro 24 Go (#79)",
+    "de": "Playbook v3.1 Hub-and-Spoke (5 Deep Blueprints) & MacBox GDK srt54558 Fork mit 19.9 FPS auf M4 Pro 24 GB (#79)",
+    "pt": "Playbook v3.1 Hub-and-Spoke (5 Deep Blueprints) e fork MacBox GDK srt54558 a 19.9 FPS no M4 Pro 24 GB (#79)"
+  },
+  "c9e085ebb741": {
+    "en": "Shipped Apple Silicon Porting Playbook v3.1 (Schema 2.1) with 5 on-demand Deep Blueprints, mac_verified_adjacent calibration, and 15 new Darwin/Metal traps, errata & dead ends; logged audited benchmark #79 on srt54558/macbox-gdk (19.93 native FPS intro on M4 Pro 24 GB, 0 OOM).",
+    "es": "Publicado el Apple Silicon Porting Playbook v3.1 (Schema 2.1) con 5 Deep Blueprints bajo demanda, calibración mac_verified_adjacent y 15 nuevas trampas, erratas y callejones sin salida de Darwin/Metal; registrado el benchmark auditado #79 en srt54558/macbox-gdk (19.93 FPS nativos en intro en M4 Pro 24 GB, 0 OOM).",
+    "fr": "Publication de l'Apple Silicon Porting Playbook v3.1 (Schema 2.1) avec 5 Deep Blueprints à la demande, calibration mac_verified_adjacent et 15 nouveaux pièges, errata et impasses Darwin/Metal ; benchmark audité #79 enregistré sur srt54558/macbox-gdk (19.93 FPS natifs en intro sur M4 Pro 24 Go, 0 OOM).",
+    "de": "Apple Silicon Porting Playbook v3.1 (Schema 2.1) mit 5 On-Demand-Deep-Blueprints, mac_verified_adjacent-Kalibrierung und 15 neuen Darwin/Metal-Fallen, Errata & Sackgassen veröffentlicht; auditierten Benchmark #79 auf srt54558/macbox-gdk protokolliert (19.93 native FPS Intro auf M4 Pro 24 GB, 0 OOM).",
+    "pt": "Lançado o Apple Silicon Porting Playbook v3.1 (Schema 2.1) com 5 Deep Blueprints sob demanda, calibração mac_verified_adjacent e 15 novas armadilhas, erratas e becos sem saída de Darwin/Metal; registrado o benchmark auditado #79 em srt54558/macbox-gdk (19.93 FPS nativos na intro no M4 Pro 24 GB, 0 OOM)."
+  },
+  "e99962b685a5": {
+    "en": "Playbook v3.1 & Mac Test #79",
+    "es": "Playbook v3.1 y Mac Test #79",
+    "fr": "Playbook v3.1 & Test Mac #79",
+    "de": "Playbook v3.1 & Mac-Test #79",
+    "pt": "Playbook v3.1 e Mac Test #79"
+  },
+  "532b6cf41398": {
+    "en": "**Playbook v3.1 Hub-and-Spoke (Schema 2.1):** 5 canonical Deep Blueprints (`/playbook/guides/` — Mach VM UMA, DirectStorage & Shared-TDP, TBDR Pass Fusion, Shaders/AIR/AGX, Post-Rosetta HW TSO), `mac_verified_adjacent` tier, 30 patterns, 29 traps, 24 errata & 35 dead ends.",
+    "es": "**Playbook v3.1 Hub-and-Spoke (Schema 2.1):** 5 Deep Blueprints canónicos (`/playbook/guides/` — Mach VM UMA, DirectStorage y Shared-TDP, TBDR Pass Fusion, Shaders/AIR/AGX, Post-Rosetta HW TSO), nivel `mac_verified_adjacent`, 30 patrones, 29 trampas, 24 erratas y 35 callejones sin salida.",
+    "fr": "**Playbook v3.1 Hub-and-Spoke (Schema 2.1) :** 5 Deep Blueprints canoniques (`/playbook/guides/` — Mach VM UMA, DirectStorage & Shared-TDP, TBDR Pass Fusion, Shaders/AIR/AGX, Post-Rosetta HW TSO), palier `mac_verified_adjacent`, 30 motifs, 29 pièges, 24 errata et 35 impasses.",
+    "de": "**Playbook v3.1 Hub-and-Spoke (Schema 2.1):** 5 kanonische Deep Blueprints (`/playbook/guides/` — Mach VM UMA, DirectStorage & Shared-TDP, TBDR Pass Fusion, Shaders/AIR/AGX, Post-Rosetta HW TSO), `mac_verified_adjacent`-Stufe, 30 Muster, 29 Fallen, 24 Errata & 35 Sackgassen.",
+    "pt": "**Playbook v3.1 Hub-and-Spoke (Schema 2.1):** 5 Deep Blueprints canônicos (`/playbook/guides/` — Mach VM UMA, DirectStorage e Shared-TDP, TBDR Pass Fusion, Shaders/AIR/AGX, Post-Rosetta HW TSO), nível `mac_verified_adjacent`, 30 padrões, 29 armadilhas, 24 erratas e 35 becos sem saída."
+  },
+  "a73d815ee97b": {
+    "en": "**Mac Test #79 (MetalWatch #13):** Independent M4 Pro 16c / 24 GB (`macOS 27.2.1`) run on `srt54558/macbox-gdk` (`4585e0e1`, ★ 103, 31 commits ahead) hit **19.93 native FPS** (50.2 ms, 95 s intro, 720p MetalFX spatial, 11.4 GiB Metal, 10+ min 0 OOM).",
+    "es": "**Mac Test #79 (MetalWatch #13):** Prueba independiente en M4 Pro 16c / 24 GB (`macOS 27.2.1`) sobre `srt54558/macbox-gdk` (`4585e0e1`, ★ 103, 31 commits por delante) alcanzó **19.93 FPS nativos** (50.2 ms, 95 s intro, 720p MetalFX espacial, 11.4 GiB Metal, 10+ min 0 OOM).",
+    "fr": "**Test Mac #79 (MetalWatch #13) :** Un test indépendant sur M4 Pro 16c / 24 Go (`macOS 27.2.1`) avec `srt54558/macbox-gdk` (`4585e0e1`, ★ 103, 31 commits d'avance) a atteint **19.93 FPS natifs** (50.2 ms, 95 s intro, 720p MetalFX spatial, 11.4 Gio Metal, 10+ min 0 OOM).",
+    "de": "**Mac-Test #79 (MetalWatch #13):** Unabhängiger Lauf auf M4 Pro 16c / 24 GB (`macOS 27.2.1`) mit `srt54558/macbox-gdk` (`4585e0e1`, ★ 103, 31 Commits voraus) erreichte **19.93 native FPS** (50.2 ms, 95 s Intro, 720p Spatial MetalFX, 11.4 GiB Metal, 10+ Min. 0 OOM).",
+    "pt": "**Mac Test #79 (MetalWatch #13):** Execução independente em M4 Pro 16c / 24 GB (`macOS 27.2.1`) no `srt54558/macbox-gdk` (`4585e0e1`, ★ 103, 31 commits à frente) atingiu **19.93 FPS nativos** (50.2 ms, 95 s intro, 720p MetalFX espacial, 11.4 GiB Metal, 10+ min 0 OOM)."
+  },
+  "8ca4f1b163d4": {
+    "en": "**Watchlist momentum:** `srt54558/macbox-gdk` linked under MacBox GDK (`builds_on_this`); added `Animacustoms/ForjaVI_Aleksey_M1Max` (M1 Max 32 GB optimization fork following `ForjaVI #13/#14`).",
+    "es": "**Impulso en watchlist:** `srt54558/macbox-gdk` enlazado bajo MacBox GDK (`builds_on_this`); añadido `Animacustoms/ForjaVI_Aleksey_M1Max` (fork de optimización para M1 Max 32 GB tras `ForjaVI #13/#14`).",
+    "fr": "**Dynamique watchlist :** `srt54558/macbox-gdk` lié sous MacBox GDK (`builds_on_this`) ; ajout de `Animacustoms/ForjaVI_Aleksey_M1Max` (fork d'optimisation M1 Max 32 Go suite à `ForjaVI #13/#14`).",
+    "de": "**Watchlist-Dynamik:** `srt54558/macbox-gdk` unter MacBox GDK (`builds_on_this`) verlinkt; `Animacustoms/ForjaVI_Aleksey_M1Max` hinzugefügt (M1 Max 32 GB Optimierungs-Fork nach `ForjaVI #13/#14`).",
+    "pt": "**Impulso na watchlist:** `srt54558/macbox-gdk` vinculado em MacBox GDK (`builds_on_this`); adicionado `Animacustoms/ForjaVI_Aleksey_M1Max` (fork de otimização para M1 Max 32 GB após `ForjaVI #13/#14`)."
+  },
+  "9d9c9a80e969": {
+    "en": "19.93 native FPS avg / 50.2 ms (15.5-20.8, 95 s intro cutscene, no FG) on srt54558/macbox-gdk 4585e0e1 (macOS 27.2.1, patched CW Wine 26.3.0); 14.0 GB RAM / 11.4 GiB Metal, 10+ min 0 OOM, CPU-bound (submit_idle 115-130 ms).",
+    "es": "19.93 FPS nativos prom. / 50.2 ms (15.5-20.8, cinemática intro 95 s, sin FG) en srt54558/macbox-gdk 4585e0e1 (macOS 27.2.1, CW Wine 26.3.0 parcheado); 14.0 GB RAM / 11.4 GiB Metal, 10+ min 0 OOM, limitado por CPU (submit_idle 115-130 ms).",
+    "fr": "19.93 FPS natifs moy. / 50.2 ms (15.5-20.8, cinématique d'intro 95 s, sans FG) sur srt54558/macbox-gdk 4585e0e1 (macOS 27.2.1, CW Wine 26.3.0 patché) ; 14.0 Go RAM / 11.4 Gio Metal, 10+ min 0 OOM, limité par le CPU (submit_idle 115-130 ms).",
+    "de": "19.93 native FPS Ø / 50.2 ms (15.5-20.8, 95 s Intro-Cutscene, ohne FG) auf srt54558/macbox-gdk 4585e0e1 (macOS 27.2.1, gepatchtes CW Wine 26.3.0); 14.0 GB RAM / 11.4 GiB Metal, 10+ Min. 0 OOM, CPU-limitiert (submit_idle 115-130 ms).",
+    "pt": "19.93 FPS nativos méd. / 50.2 ms (15.5-20.8, cena intro de 95 s, sem FG) no srt54558/macbox-gdk 4585e0e1 (macOS 27.2.1, CW Wine 26.3.0 com patch); 14.0 GB RAM / 11.4 GiB Metal, 10+ min 0 OOM, limitado por CPU (submit_idle 115-130 ms)."
+  },
+  "36d96e037b2b": {
+    "en": "19.9 FPS (intro)",
+    "es": "19.9 FPS (intro)",
+    "fr": "19.9 FPS (intro)",
+    "de": "19.9 FPS (Intro)",
+    "pt": "19.9 FPS (intro)"
   }
 }

@@ -908,6 +908,14 @@
       "Retina backing-scale (3263232) triggers 24 GB OOM (#44) and 36 GB black screens (#47); 24 GB M4 Pro/M5 sessions hit 250–470 ms residency-wiring GPU start delays (#58/#68, 4.57 GiB physical sections pinned at alloc) and #84 eviction-quota exhaustion (fix in #87); water requires MACBOX_TEXTURE_BACK=1 (#46/#82)",
       "Beach sand renders black from (n,0,0) indirect mesh clamp (#66); open PRs pending merge include #87 (eviction quota), #88 (MetalFX FG depth/MV guards), #92 (amortized view-cache prune), #93 (24 GB budgets), #94 (physical-map & wrap_age telemetry), #76–#86, #68 HWRT, #71, #41, #43 & #59"
     ],
+    "builds_on_this": [
+      {
+        "name": "srt54558/macbox-gdk (★ 103)",
+        "type": "Public fork · 31 ahead",
+        "milestone": "19.9 FPS intro (M4 Pro 24G, 0 OOM · #13)",
+        "score": 69.4
+      }
+    ],
     "use_github_avatar": true,
     "archived": false
   },
