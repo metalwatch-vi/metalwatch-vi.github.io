@@ -1,5 +1,20 @@
 [
   {
+    "family": "m4",
+    "mac": "MacBook Pro M4 Pro (16c)",
+    "ram_gb": 24,
+    "project": "MacBox GDK (srt54558)",
+    "track": "hybrid",
+    "profile": "Series S · 720p balanced",
+    "fps_sort": 20.5,
+    "fps_label": "19-22 drive · 21-24 foot (27 peak)",
+    "status": "Self-reported",
+    "notes": "Mac16,8 (16c GPU, macOS 27.2.1 26B131, commit f0118a9, balanced preset --no-retina --max-tex-dim 256, software BVH4 RT, MetalFX FG excluded): open city downtown at night, zero crashes, 19-22 native FPS driving and 21-24 on foot (27 peak in lighter scenes), ~14.5 GB peak RAM with mimalloc, prompt Wine arena decommit, 32 MiB DirectStorage cap, and GPU VRAM leak fix (streaming off 7200 RPM SMB NAS; indoor lighting and texture artifacts remain).",
+    "source_label": "MetalWatch #16",
+    "source_url": "https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/16",
+    "date": "2026-12-08"
+  },
+  {
     "family": "m1",
     "mac": "M1 Pro",
     "ram_gb": 16,

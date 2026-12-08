@@ -1,6 +1,20 @@
 [
   {
     "date": "2026-12-08",
+    "timestamp": "2026-12-08T23:15:00Z",
+    "tag": "New #1 Mac Port & Metal Diagnostics",
+    "delta": "srt54558 #1 at 69.7% · larp-macos MetalFX/RT · 85 Mac Tests",
+    "title": "srt54558/macbox-gdk takes #1 Mac spot (69.7% · 19-24 FPS downtown night); larp-macos adds MetalFX & signed-loader RT; BareMetalVI isolates hidden per-queue GPU scratch",
+    "text": "Bumped srt54558/macbox-gdk to 69.7% Verified (new #1 overall, ★ 154, endorsed by 0xjohnny) after MetalWatch #16 logged 19-22 native FPS driving and 21-24 on foot (27 peak, FG excluded, ~14.5 GB peak) crash-free in downtown night on M4 Pro 24 GB (f0118a9/332cf60); logged larp-macos MetalFX upscaling and signed-loader ray tracing (tip 7ff7ed1, holds 62.5%), 0xjohnnydev/macbox-gdk #114 root-view lighting diagnosis (★ 333, holds 69.4%), and BareMetalVI #8 standalone repro of hidden per-MTLCommandQueue shader stack memory (+2.4/+4.8/+7.4 GB invisible to currentAllocatedSize).",
+    "highlights": [
+      "**New #1 Mac Port: srt54558/macbox-gdk (69.7% Verified, ★ 154, Issue #16):** Commit f0118a9/332cf60 (mimalloc, headroom-capped mlock, 32 MiB DirectStorage cap, GPU VRAM leak fix) sustains **19-22 native FPS driving / 21-24 on foot (27 peak)** crash-free in downtown night on M4 Pro 24 GB (benchmark #85, FG excluded), publicly endorsed by upstream author 0xjohnny.",
+      "**baghdady92usa/larp-macos (holds 62.5%, ★ 4, tip 7ff7ed1):** 50 new commits wire MetalFX upscaling (b2680f5), secondary sampler LOD bias (0546a2b), and a signed Wine loader unlocking all ray families (1a13073/c119616); MetalFX FG (dfcf460) excluded from native FPS.",
+      "**0xjohnnydev/macbox-gdk (holds 69.4%, ★ 333):** #114 identifies the 16/32 MiB translate_root_view window behind over-lit/black interiors; PRs #108-#113 target Apple 10 bit 32 NaN-to-zero, fragment format packing variants, and scoped Enhanced Barriers.",
+      "**BareMetalVI #8 & AnyPS5-ARM #246:** Standalone Metal compute tests on M2/M2 Pro 16 GB prove ~16 KiB/thread private shader scratch adds +2.4/+4.8/+7.4 GB per live MTLCommandQueue invisible to currentAllocatedSize; AnyPS5-ARM opens 7 perf(agc) PRs (still 0 macOS PPSA38500 boot)."
+    ]
+  },
+  {
+    "date": "2026-12-08",
     "timestamp": "2026-12-08T11:10:00Z",
     "tag": "larp-macos & M1 Breakthroughs",
     "delta": "larp-macos promoted 62.5% · 35 projects (27 active) · 84 Mac Tests",

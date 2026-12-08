@@ -1,2 +1,3 @@
-# MetalWatch-VI Manual Inbox
-<!-- Paste technical notes, links, or Clipper output below. Automatically reset after each Radar run. -->
+# MetalWatch-VI Manual Radar Capture
+- **Capturado (UTC):** `2026-12-08T23:15:00Z` · **Items:** 0
+- **Política:** solo texto técnico; enlaces de descargas/repacks censurados automáticamente.

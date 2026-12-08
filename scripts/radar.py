@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MetalWatch-VI real-time radar v2.6.0 (100% Python 3.9+ stdlib, zero external deps; post-Dec 3 DMCA, Radicle/Mullion & github/dmca contents watch).
+MetalWatch-VI real-time radar v2.7.0 (100% Python 3.9+ stdlib, zero external deps; post-Dec 3 DMCA, Radicle/Mullion & github/dmca contents watch).
 Reads tracked repos from data/*.json, fetches GitHub (ETag 304, prioritized Apple Silicon
 benchmarks, ETag-cached README delta diffs, non-default branch push fallback, GraphQL Discussions,
 code dorks, doesleonidaboot index, github/dmca), PortWatch live
@@ -36,6 +36,8 @@ REQUEST_DELAY = 0.12
 EXTRA_MAC_WATCH = (
     "jussisma/VIctory-Metal",
     "froziiik/strongmetal",
+    "Animacustoms/ForjaVI_Aleksey_M1Max",
+    "dttdrv/mullion",
 )
 # Cross-platform ecosystem tools monitored in compact release/macOS-only mode (avoids Windows support ticket noise)
 # Why: PastiiJay/klbf-lab (HTTP 451, author stepped back) pruned in v2.5.0
@@ -46,6 +48,7 @@ ECOSYSTEM_TOOL_WATCH = (
 # Specific non-default feature branches actively developing Mac/Metal backends
 # Why: Pruned HTTP 451 PigBun branches in v2.6.0
 EXTRA_MAC_BRANCH_WATCH = (
+    ("froziiik/strongmetal", "main"),
     ("2vv22mchg6-star/VIctory-macOS", "metal/m4-d3d12"),
     ("LeonMarzollDev/VIctory-macOS", "metal-route-2026-11-30"),
     ("AnyTogether/AnyPS5-ARM", "native-arm64"),
@@ -55,14 +58,14 @@ RE_DISCOVER_RELEVANT = re.compile(
     r"\b(vi?ctory|scarlett|leonida|mandy|xcl|xenora|xsxemu|kyty|metaspero|anyps5|anyps5-arm|anyps5-osx|"
     r"ppsa|gta\s*(?:6|vi)|gtavi|rage|rpf|rdna|gfx10|baremetal|halfwave|foxhound|winemetal|victorymetal|"
     r"3r1|vicehex|veyra|metvl|gmac|florida_boot|d3d12_metal|bink-player|applepicker|madeira|"
-    r"macbox-?gdk|gdkrt|forjavi|strongmetal|metalbridge|3r1-metalbridge|darner|pengvin|bcpack|d3d12_xs|macbox_gpu|victory_gpu|victory_host)\b",
+    r"macbox-?gdk|gdkrt|forjavi|larp-?macos|mullion|americaslauncher|strongmetal|metalbridge|3r1-metalbridge|darner|pengvin|bcpack|d3d12_xs|macbox_gpu|victory_gpu|victory_host)\b",
     re.I,
 )
 # Why: Drop known off-topic Mac launchers, non-VI game ports, Focusrite Scarlett audio app, spam bots, and generic GTA5/awesome-list repos from discovery
 RE_OFFTOPIC_DISCOVER_REPO = re.compile(
     r"(xiv-on-mac|gw2-on-mac|jdrly/dxmt|astral-chain|darling-lol|what-to-beat|native-ports|"
     r"bridgeplay|playhub|arcane|gta5|playglide|saros-recomp|awesome-gta6-reverse-engineering|"
-    r"macintofh4|macgacha|Echarnus/Cellar|sorane-dev/docs|gta6-gtavi-pc-port|scarlett-mix-desktop)",
+    r"macintofh4|macgacha|Echarnus/Cellar|sorane-dev/docs|gta6-gtavi-pc-port|scarlett-mix-desktop|church-media-tools|victory-faith|whisper)",
     re.I,
 )
 # Why: Dormant PS5 forks (AnyPS5-OSX, RINNECODER/*, madeira-anyps5, 24-65d idle) pruned in v2.4.2; upstream fork hunter catches them automatically if they wake up
@@ -72,9 +75,7 @@ EXTRA_PS5_WATCH = (
 )
 
 # Keep monitoring live upstream/reference PC repos (Dec 3 HTTP 451 mandy & xcl moved to KNOWN_404_MIRRORS)
-UPSTREAM_WATCH_REPOS = [
-    "readmet3xt-lab/foxhound",
-]
+UPSTREAM_WATCH_REPOS = []
 KNOWN_404_MIRRORS = [
     "Marvisak/VIctory",
     "codec-d/cool_fox",
@@ -86,6 +87,8 @@ KNOWN_404_MIRRORS = [
 # Why: Updated in v2.6.0 — pruned Dec 3 HTTP 451/404 parents (VIctory-macOS, gdkrt-macos); added 3r1-MetalBridge, VIne, betterxen, strongmetal
 CORE_MAC_FORK_PARENTS = (
     "0xjohnnydev/macbox-gdk",
+    "srt54558/macbox-gdk",
+    "baghdady92usa/larp-macos",
     "BareMetalVI/BareMetalVI",
     "froziiik/strongmetal",
     "Deya012/VIvid",
@@ -102,7 +105,7 @@ CORE_MAC_FORK_PARENTS = (
 )
 # Why: Poll live upstream PC/PS5 parents (pruned 451 mandy & xcl; added live PC leaders VIctory-xmem & ReVIctory)
 UPSTREAM_FORK_HUNTER_PARENTS = (
-    "readmet3xt-lab/foxhound",
+    "larpcity/larp",
     "lobomfz/VIctory-xmem",
     "ReTerryDavis/ReVIctory",
     "boykopovar/AnyPS5",
@@ -172,14 +175,14 @@ RE_GROUNDWORK_SIGNAL = re.compile(
 RE_INBOX_MAC_PS5_KEEP = re.compile(
     r"\b(apple\s*silicon|macos|mac\b|macbook|mac\s*mini|m[1-6](?:\s*(?:pro|max|ultra|air))?|"
     r"metal\b|metalfx|d3dmetal|moltenvk|crossover|rosetta|arm64|gptk|winemetal|victorymetal|"
-    r"mach_vm_remap|metalwatch|portwatch|ps5|ppsa38500|kyty|metaspero|anyps5|sparkiv|vicehex|"
+    r"mach_vm_remap|metalwatch|portwatch|ps5\s*(?:dump|recomp|port|emu|mac|arm|build|patch|sdk)|ppsa38500|kyty|metaspero|anyps5|sparkiv|vicehex|"
     r"veyra|macframegen|dmca|takedown|native-victory|scarlettmac|macbox|macbox-?gdk|gdkrt|forjavi|"
     r"halfwave|metalvi|betterxen|rustory|pigbun|baremetal|mar[eé]\b|mangrove|shitisix|deya012|solarthis|3r1|"
     r"xenora|xsxemu|mandy-macos|vilauncher|metvl|florida_boot|gmac|zarexdevs|cloverfield11|"
     r"madeira|anyps5-osx|rinnecoder|x64-arm64-aot|applepickervi|3r1-native-metal|darner|codefloe|git\.gay|"
     r"sudomota|whosbasch|fruvss|jasonbotterill|ok_bite_67|rtfm_pls|zachshallbetter|salttoe6928|"
     r"0xjohnny|0xjohnnydev|johnnyfranks|0xrif0|sentaxic|annunziatabor|yomariano|pumpinator|aronsz26|"
-    r"kingansham|eleshvaishnav|devkingsos|froziiik|strongmetal|metalbridge|mullion|radicle|vine-m5-metal|cnocnalog|ritr1t|tathatvama|anastasiskon|teamusec-krause|neitsab_fr|niviniyahi|wine\s*11\.23|sharpemu)\b",
+    r"kingansham|eleshvaishnav|devkingsos|froziiik|strongmetal|metalbridge|mullion|radicle|vine-m5-metal|cnocnalog|ritr1t|tathatvama|anastasiskon|teamusec-krause|neitsab_fr|niviniyahi|wine\s*11\.23|sharpemu|larp-?macos|srt54558|baghdady92usa|1kristijan|americaslauncher)\b",
     re.I,
 )
 RE_INBOX_OFFTOPIC = re.compile(
@@ -605,7 +608,9 @@ def inspect_github_repo(
     gh_stats["rem"] = get_header(rh, "X-RateLimit-Remaining") or gh_stats["rem"]
     if hit:
         gh_stats["hits"] += 1
+    any_updated_issue = True
     if i_code in (200, 304) and isinstance(issues, list):
+        any_updated_issue = False
         gh_stats["ok"] += 1
         pr_rows, is_rows = [], []
         total_prs, total_issues = 0, 0
@@ -613,6 +618,7 @@ def inspect_github_repo(
             udt = parse_iso(it.get("updated_at"))
             if not udt or udt < since_dt:
                 continue
+            any_updated_issue = True
             num = str(it.get("number"))
             title = clean(it.get("title") or "", 135)
             raw_body = it.get("body") or ""
@@ -667,7 +673,7 @@ def inspect_github_repo(
             sections.append(f"_Issues en ventana: {total_issues} (0 con señal relevante filtrada)._")
 
     # 3. Human comments on Issues/PRs (skip bots, spam issues, and off-topic noise)
-    if include_comments:
+    if include_comments and any_updated_issue:
         cm_url = f"https://api.github.com/repos/{slug}/issues/comments?sort=updated&direction=desc&per_page=40&page=1"
         cm_code, comments, rh, hit = fetch_json(cm_url, gh_headers, cache=cache)
         gh_stats["rem"] = get_header(rh, "X-RateLimit-Remaining") or gh_stats["rem"]
@@ -803,7 +809,7 @@ def check_external_citations(own_repo, since_dt, now, gh_headers, cache, gh_stat
     if code not in (200, 304) or not isinstance(data, dict):
         return []
 
-    eff_since = min(since_dt, now - timedelta(days=7))
+    eff_since = min(since_dt, now - timedelta(hours=36))
     out = []
     for it in (data.get("items") or [])[:10]:
         udt = parse_iso(it.get("updated_at"))
@@ -1322,12 +1328,14 @@ def fetch_portwatch(cache, existing_pc_refs=None):
                             elif isinstance(p, str) and p.strip():
                                 extra_buckets.append(({"title": p.strip(), "name": p.strip()}, scout_key))
 
+            stale_pw_leads = {"realdody/americas-recomp", "jamescicada/gtavi-recomp", "dark3581/anybox", "macosporters/betterxen"}
+            strict_mac_headline_re = re.compile(r"\b(apple\s*silicon|macos|macbook|mac\s*mini|m[1-6](?:\s*(?:pro|max|ultra|air))?|metal(?:fx)?|d3dmetal|moltenvk|arm64|rosetta)\b", re.I)
             lead_seen = set()
             mac_ps5_leads = []
             for p, is_priv in combined:
                 if _is_mac_or_ps5_lead(p):
                     ident = (_first_str(p, ("id", "name", "repo", "slug")) or "").lower()
-                    if ident and ident not in lead_seen:
+                    if ident and ident not in stale_pw_leads and ident not in lead_seen:
                         lead_seen.add(ident)
                         sc = _extract_portwatch_score(p, weights=weights)
                         mac_ps5_leads.append(_format_portwatch_lead(p, sc, "private" if is_priv else "tracker"))
@@ -1335,11 +1343,10 @@ def fetch_portwatch(cache, existing_pc_refs=None):
                 title_blob = _first_str(p, ("title", "headline", "text", "summary", "name", "repo"))
                 if bucket in ("headlines", "news", "changes"):
                     # Why: Generic "ps5" in headlines/changes (e.g. "39M PS5 Players") is clickbait; require Mac HW or explicit PS5 port/emu tokens
-                    no_generic_ps5 = re.sub(r"\bps5\b", "", title_blob, flags=re.I)
                     is_lead = bool(
                         title_blob and (
-                            MAC_HW_RE.search(no_generic_ps5)
-                            or re.search(r"\b(ppsa38500|anyps5|kyty|metaspero|madeira|ps5\s*(?:port|emu|build|dump|runtime))\b", title_blob, re.I)
+                            strict_mac_headline_re.search(title_blob)
+                            or re.search(r"\b(ppsa38500|anyps5-arm|kyty|metaspero|madeira|ps5\s*(?:port|emu|build|dump|runtime))\b", title_blob, re.I)
                         )
                     )
                 else:
@@ -1351,7 +1358,7 @@ def fetch_portwatch(cache, existing_pc_refs=None):
                     )
                 if is_lead:
                     ident = (_first_str(p, ("id", "name", "repo", "slug", "title", "headline")) or title_blob or "").lower()
-                    if ident and ident not in lead_seen:
+                    if ident and ident not in stale_pw_leads and ident not in lead_seen:
                         lead_seen.add(ident)
                         sc = _extract_portwatch_score(p, weights=weights)
                         mac_ps5_leads.append(_format_portwatch_lead(p, sc, bucket))
@@ -1425,15 +1432,14 @@ def build_private_signal_queries(since_dt):
     ]
 
 
-def scan_private_fork_signals(private_watch, fetched_text_blocks, since_dt, now, gh_headers, cache):
+def scan_private_fork_signals(private_watch, fetched_text_blocks, since_dt, now, gh_headers, cache, known_lower=None):
     """
     Detect cross-repo mentions of private/unlisted Apple Silicon, PS5, and tech lead keywords
     without echoing a repo's own name back to itself or pulling unrelated XIV/AnyPS5 SDK PRs.
     """
     apple_kw = private_watch.get("apple_silicon_private") or []
     ps5_kw = private_watch.get("ps5_private") or []
-    tech_kw = private_watch.get("apple_silicon_tech_leads") or []
-    all_kw = list(dict.fromkeys(apple_kw + ps5_kw + tech_kw))
+    priv_only_kw = list(dict.fromkeys(apple_kw + ps5_kw))
     out = []
 
     local_hits = []
@@ -1442,11 +1448,11 @@ def scan_private_fork_signals(private_watch, fetched_text_blocks, since_dt, now,
         slug_low = slug.lower()
         for raw_ln in block_lines:
             for line in raw_ln.splitlines():
-                if not line.startswith("-"):
+                if not line.startswith("-") or "|" in line:
                     continue
                 low = line.lower()
                 matched = [
-                    kw for kw in all_kw
+                    kw for kw in priv_only_kw
                     if kw.lower() not in slug_low and re.search(rf"\b{re.escape(kw.lower())}\b", low)
                 ]
                 if matched:
@@ -1470,6 +1476,8 @@ def scan_private_fork_signals(private_watch, fetched_text_blocks, since_dt, now,
                 repo_url = item.get("repository_url") or ""
                 repo_slug = "/".join(repo_url.rstrip("/").split("/")[-2:]) if "/" in repo_url else "?"
                 repo_low = repo_slug.lower()
+                if known_lower and repo_low in known_lower:
+                    continue
                 title = clean(item.get("title") or "", 130)
                 if RE_OFFTOPIC_DISCOVER_REPO.search(repo_low):
                     continue
@@ -1682,7 +1690,7 @@ def discover_code_dorks(now, gh_headers, cache, known_lower):
     return []
 
 
-def discover_gitlab_and_indexes(now, gh_headers, cache, known_lower):
+def discover_gitlab_and_indexes(since_dt, now, gh_headers, cache, known_lower):
     """
     Scan doesleonidaboot.com/api/snapshot for untracked Mac/Metal/ARM64/PS5 repos.
     Why: GitLab Public search and awesome-gta6-reverse-engineering README dump produced 100% non-Mac noise and were pruned in v2.4.2.
@@ -1730,8 +1738,10 @@ def discover_gitlab_and_indexes(now, gh_headers, cache, known_lower):
                 desc = clean(proj.get("description") or "", 130)
                 blob = f"{path_ns} {desc}"
                 if RE_DISCOVER_RELEVANT.search(blob) or MAC_HW_RE.search(blob) or extra_sig_re.search(blob):
-                    seen.add(path_ns.lower())
                     pdt = parse_iso(proj.get("last_activity_at"))
+                    if pdt and pdt < min(since_dt, now - timedelta(days=3)):
+                        continue
+                    seen.add(path_ns.lower())
                     stars = int(proj.get("star_count") or 0)
                     gl_found.append(f"- **`gitlab:{path_ns}`** (⭐ {stars}, {time_ago(pdt, now)}): {desc}")
     if gl_found:
@@ -1771,7 +1781,7 @@ def discover_repos(since_dt, now, gh_headers, cache, known_lower):
     out.extend(discover_code_dorks(now, gh_headers, cache, seen_disc))
     out.extend(check_mac_forks(since_dt, now, gh_headers, cache, seen_disc))
     out.extend(discover_gtahub_catalog(now, seen_disc))
-    out.extend(discover_gitlab_and_indexes(now, gh_headers, cache, seen_disc))
+    out.extend(discover_gitlab_and_indexes(since_dt, now, gh_headers, cache, seen_disc))
     return out if out else ["_Sin repos nuevos relevantes fuera de la lista actual._"]
 
 
@@ -1862,7 +1872,7 @@ def filter_inbox_for_briefing(inbox_text):
                 out.extend(blk)
 
     out.append("")
-    out.append(f"_Filtro automático radar v2.6.0: {total_kept}/{total_in} items retenidos ({dropped_noise} off-topic/memes + {capped_pc} PC secundarios omitidos; original completo en ops/inbox.md)._")
+    out.append(f"_Filtro automático radar v2.7.0: {total_kept}/{total_in} items retenidos ({dropped_noise} off-topic/memes + {capped_pc} PC secundarios omitidos; original completo en ops/inbox.md)._")
     return "\n".join(out)
 
 
@@ -1974,9 +1984,12 @@ def build_briefing_text(prompt_txt, memory_txt, health_md, top4_md, snap_lines, 
 def main():
     hours = 10.0
     do_discover = False
+    check_archived = False
     for arg in sys.argv[1:]:
         if arg == "--discover":
             do_discover = True
+        elif arg == "--check-archived":
+            check_archived = True
         else:
             try:
                 hours = float(arg)
@@ -2041,8 +2054,14 @@ def main():
         and ("451" in str(p.get("repo_status", "")) or "404" in str(p.get("repo_status", "")))
         and "no mirror" in str(p.get("repo_status", "")).lower()
     }
+    archived_repos = {str(p.get("repo", "")).lower() for p in projects if p.get("archived") and is_github_slug(p.get("repo"))}
+    skipped_archived = []
+    idle_mac_summaries = []
     mac_section = ["## Apple Silicon Repos (Native + Fast Track)"]
     for slug in mac_repos:
+        if not check_archived and slug.lower() in archived_repos:
+            skipped_archived.append(slug)
+            continue
         print(f"Consultando {slug}...", file=sys.stderr)
         is_groundwork = slug.lower() in proj_scores and proj_scores[slug.lower()] < 10.0
         lines_repo = inspect_github_repo(
@@ -2060,7 +2079,13 @@ def main():
         )
         fetched_text_blocks.append((slug, lines_repo))
         mac_ps5_blocks.append((slug, lines_repo))
-        mac_section.extend(lines_repo)
+        if len(lines_repo) == 3 and lines_repo[-1] == "_Sin actividad relevante en esta ventana._":
+            idle_mac_summaries.append(f"`{slug}` ({lines_repo[1]})")
+        else:
+            mac_section.extend(lines_repo)
+            mac_section.append("")
+    if idle_mac_summaries:
+        mac_section.append(f"_Sin actividad en ventana ({len(idle_mac_summaries)} repos activos):_ " + " · ".join(idle_mac_summaries))
         mac_section.append("")
 
     for slug in tool_repos:
@@ -2177,7 +2202,7 @@ def main():
     print("Comprobando citas externas de metalwatch-vi en otros repos...", file=sys.stderr)
     ext_cite_lines = check_external_citations(own_repo, since_dt, now, gh_headers, cache, gh_stats)
     if ext_cite_lines:
-        delta_sections.append("## GitHub External Citations (Non-Mentioned Issues/PRs, 7d)")
+        delta_sections.append("## GitHub External Citations (Non-Mentioned Issues/PRs, 36h)")
         delta_sections.extend(ext_cite_lines)
         delta_sections.append("")
 
@@ -2212,7 +2237,7 @@ def main():
     delta_sections.append("")
 
     print("Escaneando señales de forks privados...", file=sys.stderr)
-    priv_lines = scan_private_fork_signals(private_watch, fetched_text_blocks, since_dt, now, gh_headers, cache)
+    priv_lines = scan_private_fork_signals(private_watch, fetched_text_blocks, since_dt, now, gh_headers, cache, known_lower=known_lower)
     delta_sections.append("## Private Fork Signals")
     delta_sections.extend(priv_lines)
     delta_sections.append("")
@@ -2236,6 +2261,8 @@ def main():
 
     gh_status = "OK" if not gh_stats["errors"] else f"WARN ({len(gh_stats['errors'])} errors)"
     gh_detail = f"{gh_stats['ok']} calls OK · {gh_stats['hits']} cache 304 · quota left: {gh_stats['rem']}"
+    if skipped_archived:
+        gh_detail += f" · archived skipped: {len(skipped_archived)} (--check-archived to probe)"
     if gh_stats["known_or_gone"]:
         gh_detail += f" · gone/mirror: {', '.join(gh_stats['known_or_gone'])}"
     if gh_stats["errors"]:

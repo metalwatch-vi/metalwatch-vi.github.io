@@ -33,7 +33,7 @@
     "score": 10.0,
     "milestone": "M4 Pro PPSA38500 relinker dry-run (#27523) · #238/#242 merged · #229 VA overlap",
     "stack": "C++ · ELF-to-Mach-O Relinker + Rosetta 2 / exp. native-arm64 + MoltenVK",
-    "summary": "Apple Silicon macOS fork of boykopovar/AnyPS5 (★ 102, v0.2.42) that relinks PS5 ELFs into native Mach-O .app bundles with compute-emulated mesh shaders on MoltenVK and develops a Rosetta-free native-arm64 AOT branch. Merged #238 (2,481 upstream commits), #242 (GPU HTILE fast-clear check), #244 (CompactListRestart), #241 (timestamp pool cap), #240 (quad_perm), and #237 (libmimalloc.dylib). On upstream #27523, M4 Pro completed a PPSA38500 relinker dry-run, and other PS5 titles run on M3/M4/M5, but open #229 (PPSA38500 fixed-mapping VA overlap crash on macOS) blocks boot — still 0 macOS PPSA38500 boot."
+    "summary": "Apple Silicon macOS fork of boykopovar/AnyPS5 (★ 102, v0.2.42) that relinks PS5 ELFs into native Mach-O .app bundles with compute-emulated mesh shaders on MoltenVK and develops a Rosetta-free native-arm64 AOT branch. Merged #238 (2,481 upstream commits), #242 (GPU HTILE fast-clear check), #244 (CompactListRestart), #241 (timestamp pool cap), #240 (quad_perm), and #237 (libmimalloc.dylib), with active perf(agc) PRs #246-#252 (incl. #246 MoltenVK deferred buffer release when queues are idle and #247 Wave64 full-subgroup compute). On upstream #27523, M4 Pro completed a PPSA38500 relinker dry-run, and other PS5 titles run on M3/M4/M5, but open #229 (PPSA38500 fixed-mapping VA overlap crash on macOS) blocks boot; still 0 macOS PPSA38500 boot."
   },
   {
     "name": "Metaspero",
