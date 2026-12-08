@@ -720,6 +720,7 @@ def check_github_notifications(now, gh_headers, gh_stats):
     """
     Poll unread GitHub /notifications (mentions, replies in external repos or closed issues)
     so the owner never needs to open the GitHub Notifications inbox manually.
+    Prioritizes high-signal reasons before consuming comment-body fetches.
     Fails soft if the gh token lacks the `notifications` scope.
     """
     if not gh_headers.get("Authorization"):
@@ -737,13 +738,29 @@ def check_github_notifications(now, gh_headers, gh_stats):
     if not notifs:
         return ["_Sin notificaciones ni menciones pendientes._"]
 
+    prio_rank = {
+        "mention": 0,
+        "team_mention": 0,
+        "author": 1,
+        "comment": 1,
+        "assign": 2,
+        "review_requested": 2,
+        "state_change": 3,
+    }
+    def _sort_key(n):
+        udt = parse_iso(n.get("updated_at"))
+        ts = udt.timestamp() if udt else 0.0
+        return (prio_rank.get(n.get("reason") or "", 9), -ts)
+
+    ordered = sorted(notifs, key=_sort_key)
     out = []
     fetched_bodies = 0
-    for n in notifs[:15]:
+    for n in ordered[:20]:
         tid = n.get("id") or "?"
         reason = n.get("reason") or "?"
         repo = (n.get("repository") or {}).get("full_name") or "?"
         subj = n.get("subject") or {}
+        s_type = subj.get("type") or ""
         title = clean(subj.get("title") or "", 120)
         s_url = subj.get("url") or ""
         m_num = re.search(r"/(?:issues|pulls|discussions)/(\d+)$", s_url)
@@ -752,16 +769,55 @@ def check_github_notifications(now, gh_headers, gh_stats):
         icon = "🔔 " if reason in ("mention", "team_mention", "comment", "author") else ""
         line = f"- {icon}[`{reason}`] {ref} ({time_ago(udt, now)}, thread `{tid}`): **{title}**"
         c_url = subj.get("latest_comment_url")
-        if c_url and fetched_bodies < 6:
+        skip_body = reason == "ci_activity" or s_type in ("Release", "Commit", "CheckSuite")
+        if c_url and not skip_body and fetched_bodies < 10:
             c_code, c_data, c_rh, _ = fetch_json(c_url, gh_headers, use_cache=False)
             gh_stats["rem"] = get_header(c_rh, "X-RateLimit-Remaining") or gh_stats["rem"]
             if c_code == 200 and isinstance(c_data, dict):
+                gh_stats["ok"] += 1
                 fetched_bodies += 1
                 c_user = (c_data.get("user") or {}).get("login") or "?"
-                c_body = clean(c_data.get("body") or "", 350)
+                c_body = clean(c_data.get("body") or "", 600)
                 if c_body:
-                    line += f" — *{c_user}*: _{c_body}_"
+                    line += f" | *{c_user}*: _{c_body}_"
         out.append(line)
+    return out
+
+
+def check_external_citations(own_repo, since_dt, now, gh_headers, cache, gh_stats):
+    """
+    Poll GitHub Search Issues API (1 cached call) for external Issues/PRs citing
+    metalwatch-vi or metalwatch-vi.github.io without directly @mentioning the account.
+    """
+    if not gh_headers.get("Authorization"):
+        return []
+    from urllib.parse import quote
+    q = quote(f'"metalwatch-vi" -repo:{own_repo}', safe="")
+    url = f"https://api.github.com/search/issues?q={q}&sort=updated&order=desc&per_page=10"
+    code, data, rh, hit = fetch_json(url, gh_headers, cache=cache)
+    gh_stats["rem"] = get_header(rh, "X-RateLimit-Remaining") or gh_stats["rem"]
+    if hit:
+        gh_stats["hits"] += 1
+    elif code == 200:
+        gh_stats["ok"] += 1
+    if code not in (200, 304) or not isinstance(data, dict):
+        return []
+
+    eff_since = min(since_dt, now - timedelta(days=7))
+    out = []
+    for it in (data.get("items") or [])[:10]:
+        udt = parse_iso(it.get("updated_at"))
+        if udt and udt < eff_since:
+            continue
+        repo_url = it.get("repository_url") or ""
+        m_repo = re.search(r"/repos/([^/]+/[^/]+)$", repo_url)
+        repo_slug = m_repo.group(1) if m_repo else "?"
+        num = it.get("number") or "?"
+        state = it.get("state") or "?"
+        title = clean(it.get("title") or "", 110)
+        html_url = it.get("html_url") or ""
+        user = (it.get("user") or {}).get("login") or "?"
+        out.append(f"- `{repo_slug}` **#{num}** ({state}, by `{user}`, {time_ago(udt, now)}): **{title}** ({html_url})")
     return out
 
 
@@ -1719,6 +1775,9 @@ def discover_repos(since_dt, now, gh_headers, cache, known_lower):
     return out if out else ["_Sin repos nuevos relevantes fuera de la lista actual._"]
 
 
+RE_VIVID_EXACT = re.compile(r"\bVIvid\b")
+
+
 def filter_inbox_for_briefing(inbox_text):
     """
     Compress ops/inbox.md for briefing_ia.md without modifying ops/inbox.md on disk:
@@ -1775,7 +1834,7 @@ def filter_inbox_for_briefing(inbox_text):
             if RE_INBOX_OFFTOPIC.search(blob):
                 dropped_noise += 1
                 continue
-            is_mac_ps5 = bool(RE_INBOX_MAC_PS5_KEEP.search(blob))
+            is_mac_ps5 = bool(RE_INBOX_MAC_PS5_KEEP.search(blob) or RE_VIVID_EXACT.search(blob))
             if is_mac_ps5:
                 kept_blocks.append(blk)
                 continue
@@ -1887,11 +1946,17 @@ def load_playbook_queue_section():
     pq_file = os.path.join(OPS_DIR, "playbook_queue.md")
     if not os.path.exists(pq_file):
         return []
-    raw = open(pq_file, "r", encoding="utf-8").read()
-    pending = [ln.strip() for ln in raw.splitlines() if ln.strip().startswith("- [")]
+    with open(pq_file, "r", encoding="utf-8") as f:
+        raw = f.read()
+    raw = re.sub(r"<!--.*?-->", "", raw, flags=re.S)
+    pending = []
+    for ln in raw.splitlines():
+        s = ln.strip()
+        if s.startswith("- [") and not s.lower().startswith("- [x]"):
+            pending.append(s)
     if not pending:
         return []
-    return ["## Playbook Delta Queue (Persistent)", *pending, ""]
+    return [f"## Playbook Delta Queue (Persistent: {len(pending)} pending)", *pending, ""]
 
 
 def build_briefing_text(prompt_txt, memory_txt, health_md, top4_md, snap_lines, delta_sections):
@@ -2108,6 +2173,13 @@ def main():
     delta_sections.append(f"## MetalWatch-VI Incoming Issues & PRs (`{own_repo}`)")
     delta_sections.extend(own_inbox_lines)
     delta_sections.append("")
+
+    print("Comprobando citas externas de metalwatch-vi en otros repos...", file=sys.stderr)
+    ext_cite_lines = check_external_citations(own_repo, since_dt, now, gh_headers, cache, gh_stats)
+    if ext_cite_lines:
+        delta_sections.append("## GitHub External Citations (Non-Mentioned Issues/PRs, 7d)")
+        delta_sections.extend(ext_cite_lines)
+        delta_sections.append("")
 
     # Place high-signal Apple Silicon & PS5 hardware benchmarks right at the top of the delta
     bench_digest = extract_benchmark_digest(mac_ps5_blocks, inbox_text)

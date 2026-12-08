@@ -30,6 +30,7 @@ TRACKED_PATHS = [
     "ops/PROMPT_EDITOR.md",
     "ops/WORKFLOW.md",
     "ops/inbox.md",
+    "ops/playbook_queue.md",
     "ops/runs",
     "scripts",
     "tools",
@@ -66,6 +67,7 @@ def check_anti_dmca():
         ROOT / "docs" / "api" / "v1" / "latest.json",
         ROOT / "docs" / "playbook.json",
         ROOT / "docs" / "playbook.md",
+        ROOT / "ops" / "playbook_queue.md",
     ]
     scan_files.extend((ROOT / "data").glob("*.json"))
     scan_files.extend((ROOT / "data" / "i18n").glob("*.json"))
@@ -86,6 +88,7 @@ def check_anti_dmca():
         ROOT / "docs" / "playbook.json",
         ROOT / "docs" / "playbook.md",
         ROOT / "docs" / "latest.txt",
+        ROOT / "ops" / "playbook_queue.md",
     ]
     if (ROOT / "data" / "guides").is_dir():
         brand_files.extend((ROOT / "data" / "guides").rglob("*.md"))

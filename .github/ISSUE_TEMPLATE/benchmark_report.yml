@@ -1,4 +1,4 @@
-name: "Submit Verified Apple Silicon Benchmark"
+name: "Submit Apple Silicon Benchmark"
 description: "Report a macOS / Apple Silicon test result with scene, commit SHA, and Native FPS (text only)."
 title: "[Mac Test] <Project> on <Chip / RAM>: <Scene / Native FPS>"
 labels: ["benchmark"]
@@ -6,32 +6,32 @@ body:
   - type: markdown
     attributes:
       value: |
-        **Step 1 — Copy your Mac specs in 1 click (Terminal, leaks zero personal info):**
+        **Step 1 - Copy your Mac specs in 1 click (Terminal, leaks zero personal info):**
         ```bash
-        printf "Model: %s | Chip: %s | GPU: %s | RAM: %d GB | macOS: %s (%s)\n" "$(sysctl -n hw.model)" "$(sysctl -n machdep.cpu.brand_string)" "$(system_profiler SPDisplaysDataType 2>/dev/null | awk -F": " '/Total Number of Cores/{print $2"c"; exit}')" "$(($(sysctl -n hw.memsize) / 1073741824 ))" "$(sw_vers -productVersion)" "$(sw_vers -buildVersion)"
+        printf "Model: %s | Chip: %s | GPU: %s | RAM: %d GB | macOS: %s (%s)\n" "$(sysctl -n hw.model)" "$(sysctl -n machdep.cpu.brand_string)" "$(LC_ALL=C system_profiler SPDisplaysDataType 2>/dev/null | awk -F": " '/Total Number of Cores/{print $2"c"; exit}')" "$(( $(sysctl -n hw.memsize) / 1073741824 ))" "$(sw_vers -productVersion)" "$(sw_vers -buildVersion)"
         ```
         Paste the output line into the **Mac Hardware** box below.
 
         ### Quick Rules (Anti-DMCA & Fair Benchmarks)
         - **TEXT ONLY:** Zero game files, binaries, shaders, keys, screenshots, videos, repacks, or download links. Violations are deleted immediately.
-        - **NO TECH SUPPORT:** Don't ask how to install or if your Mac can run it — check the [Hardware Matrix](https://metalwatch-vi.github.io/#hardware).
+        - **NO TECH SUPPORT:** Don't ask how to install or if your Mac can run it. Check the [Hardware Matrix](https://metalwatch-vi.github.io/#hardware).
         - **NATIVE FPS ONLY:** Upscalers (MetalFX Spatial/Temporal, FSR) are fine if you state resolution/scale. **Never** include Frame Generation (including MetalFX Frame Interpolation).
-        - **WARM CACHE:** Skip the first ~1–2 min of shader compilation and report sustained average/median FPS (ideally 2–3+ min), not peak spikes.
+        - **WARM CACHE:** Skip the first ~1-2 min of shader compilation and report sustained average/median FPS (ideally 2-3+ min), not peak spikes.
 
   - type: input
     id: project
     attributes:
       label: Project / Fork Name
-      placeholder: "e.g., MacBox GDK, BareMetalVI, ForjaVI, VIctory-macOS, Halfwave, 3r1-MetalBridge, VIne"
+      placeholder: "e.g., MacBox GDK, srt54558/macbox-gdk, larp-macos, BareMetalVI, ForjaVI, 3r1-MetalBridge, VIvid, BetterXen"
     validations:
       required: true
 
   - type: input
     id: source_url
     attributes:
-      label: Public GitHub URL & Commit SHA (or Release Tag)
-      description: "Link the public repo, issue, PR, or release you tested (never file hosts). Built from git? Run `git rev-parse --short HEAD`."
-      placeholder: "https://github.com/owner/repo (commit 648036d or v0.2.0)"
+      label: Public GitHub URL & Commit SHA (or Release / Launcher Version)
+      description: "Link the public repo, issue, PR, release tag, or launcher version you tested (never file hosts). Built from git? Run `git rev-parse --short HEAD`."
+      placeholder: "https://github.com/owner/repo (commit 648036d or AmericasLauncher v2.0.16)"
     validations:
       required: true
 
@@ -49,10 +49,10 @@ body:
       label: Execution Stack
       description: "Not sure? Match your project name in parentheses."
       options:
-        - "Pure ARM64 + Direct Metal — Zero Wine, Zero Rosetta (e.g., BareMetalVI, shitisix)"
-        - "Native Metal + Rosetta 2 — Zero Wine, Zero D3DMetal (e.g., VIvid, Native-Victory, VIa/Mandy)"
-        - "Hybrid — Wine + Direct Metal, No D3DMetal (e.g., MacBox GDK, ForjaVI, VIne, MetalVI, ApplePickerVI)"
-        - "Fast Track — Rosetta 2 + CrossOver/Wine + D3DMetal (e.g., VIctory-macOS, Halfwave, 3r1-MetalBridge)"
+        - "Pure ARM64 + Direct Metal - Zero Wine, Zero Rosetta (e.g., BareMetalVI, shitisix)"
+        - "Native Metal + Rosetta 2 - Zero Wine, Zero D3DMetal (e.g., VIvid, Native-Victory, VIa/Mandy)"
+        - "Hybrid - Wine + Direct Metal, No D3DMetal (e.g., MacBox GDK, ForjaVI, VIne, MetalVI, ApplePickerVI)"
+        - "Fast Track - Rosetta 2 + CrossOver/Wine + D3DMetal or Mullion (e.g., larp-macos, 3r1-MetalBridge, BetterXen, ScarlettMac)"
         - "PS5 / Vulkan / Experimental (MoltenVK, FEXCore, other)"
     validations:
       required: true
@@ -76,11 +76,11 @@ body:
       description: "Pick the main area where FPS was measured (ordered lightest to heaviest)."
       options:
         - "Menus / Intro / Cutscene (non-gameplay)"
-        - "Prologue — Prison Cell / Corridor (light interior)"
-        - "Prologue — Payday Loan / Rooftop / Police Chase (mixed)"
-        - "Chapter 1 — Gone Fishing / Boat & Water (GPU-heavy exterior)"
-        - "Open World — Free Roam / Driving / City / Highway (heaviest)"
-        - "Automated Replay / Headless (e.g., stand-still.json, frame replay)"
+        - "Prologue - Cell / Corridor (light interior)"
+        - "Prologue - Interior / Rooftop / Street Chase (mixed)"
+        - "Chapter 1 - Boat & Water Sequence (GPU-heavy exterior)"
+        - "Open World - Free Roam / Driving / City / Highway (heaviest)"
+        - "Automated Replay / Headless (e.g., fixed-camera / frame replay)"
     validations:
       required: true
 
@@ -88,7 +88,8 @@ body:
     id: ray_tracing
     attributes:
       label: Ray Tracing / BVH Setting
-      description: "If you didn't touch RT/BVH flags, select Stock defaults."
+      description: "If you didn't touch RT/BVH flags, leave Stock defaults selected."
+      default: 0
       options:
         - "Stock defaults / Not sure"
         - "Software BVH ON (default translated compute RT)"
