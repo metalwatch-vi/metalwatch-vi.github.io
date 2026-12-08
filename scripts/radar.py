@@ -716,6 +716,55 @@ def inspect_github_repo(
     return out
 
 
+def check_github_notifications(now, gh_headers, gh_stats):
+    """
+    Poll unread GitHub /notifications (mentions, replies in external repos or closed issues)
+    so the owner never needs to open the GitHub Notifications inbox manually.
+    Fails soft if the gh token lacks the `notifications` scope.
+    """
+    if not gh_headers.get("Authorization"):
+        return ["_Sin token GitHub para leer notificaciones._"]
+
+    url = "https://api.github.com/notifications?all=false&per_page=30"
+    code, notifs, rh, _ = fetch_json(url, gh_headers, use_cache=False)
+    gh_stats["rem"] = get_header(rh, "X-RateLimit-Remaining") or gh_stats["rem"]
+    if code in (401, 403):
+        return ["_Sin permiso `notifications` en `gh` (ejecuta una vez: `gh auth refresh -h github.com -s notifications`)._"]
+    if code != 200 or not isinstance(notifs, list):
+        return [f"_Error consultando `/notifications` (HTTP {code})._"]
+
+    gh_stats["ok"] += 1
+    if not notifs:
+        return ["_Sin notificaciones ni menciones pendientes._"]
+
+    out = []
+    fetched_bodies = 0
+    for n in notifs[:15]:
+        tid = n.get("id") or "?"
+        reason = n.get("reason") or "?"
+        repo = (n.get("repository") or {}).get("full_name") or "?"
+        subj = n.get("subject") or {}
+        title = clean(subj.get("title") or "", 120)
+        s_url = subj.get("url") or ""
+        m_num = re.search(r"/(?:issues|pulls|discussions)/(\d+)$", s_url)
+        ref = f"`{repo}` **#{m_num.group(1)}**" if m_num else f"`{repo}`"
+        udt = parse_iso(n.get("updated_at"))
+        icon = "🔔 " if reason in ("mention", "team_mention", "comment", "author") else ""
+        line = f"- {icon}[`{reason}`] {ref} ({time_ago(udt, now)}, thread `{tid}`): **{title}**"
+        c_url = subj.get("latest_comment_url")
+        if c_url and fetched_bodies < 6:
+            c_code, c_data, c_rh, _ = fetch_json(c_url, gh_headers, use_cache=False)
+            gh_stats["rem"] = get_header(c_rh, "X-RateLimit-Remaining") or gh_stats["rem"]
+            if c_code == 200 and isinstance(c_data, dict):
+                fetched_bodies += 1
+                c_user = (c_data.get("user") or {}).get("login") or "?"
+                c_body = clean(c_data.get("body") or "", 350)
+                if c_body:
+                    line += f" — *{c_user}*: _{c_body}_"
+        out.append(line)
+    return out
+
+
 def check_own_repo_inbox(repo_slug, since_dt, now, gh_headers, cache, gh_stats):
     """
     Poll open Issues/PRs and recent human comments on MetalWatch-VI's own repository.
@@ -2047,6 +2096,12 @@ def main():
     inbox_text = ""
     if os.path.exists(inbox_path):
         inbox_text = open(inbox_path, "r", encoding="utf-8").read().strip()
+
+    print("Comprobando GitHub Notifications (menciones/respuestas sin leer)...", file=sys.stderr)
+    notif_lines = check_github_notifications(now, gh_headers, gh_stats)
+    delta_sections.append("## GitHub Unread Notifications & Mentions")
+    delta_sections.extend(notif_lines)
+    delta_sections.append("")
 
     print(f"Comprobando Issues/PRs propios ({own_repo})...", file=sys.stderr)
     own_inbox_lines = check_own_repo_inbox(own_repo, since_dt, now, gh_headers, cache, gh_stats)
