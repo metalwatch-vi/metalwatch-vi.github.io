@@ -1,21 +1,21 @@
-METALWATCH-VI WIRE — 2026-12-07T22:15:00Z
+METALWATCH-VI WIRE — 2026-12-08T11:10:00Z
 Dashboard: https://metalwatch-vi.github.io/ (EN · ES · FR · DE · PT)
 Native Metal #1: BareMetalVI (59.7% · Verified) — Playable (10–18 FPS M5 Pro · 11.4–11.9 M4 Pro · 10m rooftop M5 Max · Pure ARM64)
 Fast Track #1:   MacBox GDK (0xjohnny Direct Metal) (69.4% · Verified) — Playable (20–30 FPS M4 Max · ~22 FPS M5 24G · 50m Retina M5 Max Verified · Hybrid Direct Metal)
 PC #1 Ceiling:   CNF (Larp) (90.5% · 25.5 FPS Lab · 30–50 (4K RT 5090) · NVIDIA / AMD (Windows))
-Coverage: 34 Apple Silicon projects (29 open-source, 5 private) · 80 audited M1-M6 Mac benchmarks
+Coverage: 35 Apple Silicon projects (30 open-source, 5 private) · 84 audited M1-M6 Mac benchmarks
 
 Latest updates:
-Delta (2026-12-07): BetterXen 40.0% (+10%) · srt54558 promoted 67.7% · 80 Mac Tests
-* BetterXen surges 30.0% -> 40.0% (`ed40cd36`, Mullion v0.5): First open-source zero-D3DMetal Mullion runtime to reach 6-minute 3D gameplay on Apple Silicon (~27 FPS, `0` PSO refusals `#887`, VEH `#899` cut `clwb` traps `2M+ -> 4`).
-* Promoted: `srt54558/macbox-gdk` (`67.7%` Verified, ★ 104): 31+ commits ahead of MacBox GDK with `SIGSEGV+mprotect` write-watch and `live_slots > 0` RT guards; multi-Mac verified on M4 Pro 24 GB (`19.9` intro `#79`, `8-10` gameplay) & 16 GB M4 Air world entry.
-* MacBox GDK `#98` & `#75` breakthroughs: 2nd small `MTLResidencySet` for wraps (`#98`) fixed 24 GB M4 Pro stutter (`@filiph07`); clearing Apple 7 flag `0x100` (`#75`) restored 3D rendering on M1 Ultra 128 GB.
-* BareMetalVI, VIvid `#80` & PS5 Watch: BareMetalVI `#1011` fixed null-CBV GPU faults (`71fedfb0`) + `#1009` `-27 ms` M1 shader wins; VIvid verified on 3rd Mac (`#80`, M5 Pro 48 GB); AnyPS5-ARM merged `#238` (2,481 commits) & `#242` HTILE GPU check (`#229` VA overlap blocks `PPSA38500`).
+Delta (2026-12-08): larp-macos promoted 62.5% · 35 projects (27 active) · 84 Mac Tests
+* Promoted: `baghdady92usa/larp-macos` (`62.5%` Self-reported, Fast Track, Issue #15): First public macOS branch of `larpcity/larp` (`83a825ad`, Wine 26.3 + D3DMetal 4.0b3) reaches 22–25 native FPS over 9–10 min at 1080p Series X (RT off default) on M4 Max 128 GB and passes 1,117/1,117 tests.
+* `srt54558/macbox-gdk` open-city test `#82` (holds `67.7%`, ★ 119): `b7739ae` logs ~18.3 native FPS driving / ~22–26 on foot (`~12.1 GiB` resident) on M4 Pro 24 GB with water & buoyancy fixed (`1166ea8`), FG stall fixes (`b58d4e1`), and empirical M4 Pro A/B showing Metal HW RT still neutral-to-slower than software BVH4.
+* M1 breakthroughs (`#83` & `#84`): `Animacustoms/ForjaVI_Aleksey_M1Max` (`ForjaVI #16`) jumps ~7.9 -> 15.26 FPS (1.93x) on M1 Max 32 GB; `AmericasLauncher-MacOS v2.0.16` 16 GB patch runs MacBox GDK ~23 min at ~10 FPS (bank to boat, `0` GPU errors) on a 16 GB M1 Pro.
+* MacBox GDK `#106` & BareMetalVI community fixes: `MACBOX_METAL_BOUNDS_SHADERS` (`#106`) fixes `#67` night green RT flood on M4 Max; `froziiik/main` ports 5 BareMetalVI community fixes (`#866/#1005/#1007/#1008/#1009`); `AnyPS5-ARM` merges `#244` (still `0` macOS `PPSA38500` boot).
 
 Earlier updates:
+- [2026-12-07] BetterXen hits 3D gameplay on Mullion v0.5 (40.0%); srt54558/macbox-gdk promoted (67.7% Verified); MacBox #98 fixes 24 GB stutter
 - [2026-12-07] Playbook v3.1 Hub-and-Spoke (5 Deep Blueprints) & MacBox GDK srt54558 fork 19.9 FPS on M4 Pro 24 GB (#79)
 - [6 Dec 22:40] MacBox GDK M4 Pro 24G BVH/RT 11.4 FPS (#78) & PRs #87–#94; ForjaVI #13 +23% M1 Max; 3r1-Native-Metal V48.0 full source; Playbook v2.0
-- [6 Dec 10:15] ForjaVI Verified on 2nd Mac (8.7/9.7/16.7 FPS M1 Max #12); MacBox GDK PR wave #76–#86 & #68 HWRT; Mandy-MacOS 32a71a6; Xenora DXIL #2957
 
 JSON API: https://metalwatch-vi.github.io/api/v1/latest.json
 Submit Mac test or private fork: https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new/choose

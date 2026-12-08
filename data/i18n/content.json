@@ -9671,5 +9671,362 @@
     "fr": "Jouable (marche lente)",
     "de": "Spielbar (langsames Gehen)",
     "pt": "Jogável (caminhada lenta)"
+  },
+  "9860cbf19e45": {
+    "en": "Clean-room GPL-3.0 runtime (0xjohnnydev/macbox-gdk, ★ 321, community Radicle mirror via #52) passing 71 synthetic Metal GPU tests and serving as Quick Play default in AmericasLauncher-MacOS",
+    "es": "Runtime GPL-3.0 de sala limpia (0xjohnnydev/macbox-gdk, ★ 321, espejo comunitario en Radicle vía #52) que supera 71 pruebas sintéticas de GPU Metal y actúa como opción predeterminada de Quick Play en AmericasLauncher-MacOS",
+    "fr": "Runtime GPL-3.0 en salle blanche (0xjohnnydev/macbox-gdk, ★ 321, miroir communautaire Radicle via #52) réussissant 71 tests GPU Metal synthétiques et servant de mode Quick Play par défaut dans AmericasLauncher-MacOS",
+    "de": "Clean-Room-GPL-3.0-Runtime (0xjohnnydev/macbox-gdk, ★ 321, Community-Radicle-Mirror über #52), die 71 synthetische Metal-GPU-Tests besteht und als Quick-Play-Standard in AmericasLauncher-MacOS dient",
+    "pt": "Runtime GPL-3.0 clean-room (0xjohnnydev/macbox-gdk, ★ 321, espelho comunitário Radicle via #52) que passa em 71 testes sintéticos de GPU Metal e atua como padrão de Quick Play no AmericasLauncher-MacOS"
+  },
+  "b81c8fade6eb": {
+    "en": "Hybrid · Wine + Direct Metal (No D3DMetal): #106 MACBOX_METAL_BOUNDS_SHADERS (2 irradiance-cache shaders) confirmed fixing #67 night green RT flood on M4 Max alongside #71; #98 2nd small residency set fixes 24 GB M4 Pro stutter (filiph07); #75 Apple 7 flag 0x100 clear restores M1 Ultra 128 GB 3D world; #100/#103 mesh clamp, #101 1x scale <24 GiB, #96 sparse mips, #95 Wave64 comb, #97/#82 water buoyancy readback, and opt-in MACBOX_METALFX_FG (excluded from Native FPS)",
+    "es": "Híbrido · Wine + Direct Metal (sin D3DMetal): #106 MACBOX_METAL_BOUNDS_SHADERS (2 shaders de caché de irradiancia) confirma la corrección del desbordamiento verde nocturno de RT #67 en M4 Max junto a #71; #98 2.º residency set pequeño corrige el stutter en M4 Pro de 24 GB (filiph07); #75 limpiar el flag 0x100 en Apple 7 restaura el mundo 3D en M1 Ultra 128 GB; #100/#103 clamp de malla, #101 escala 1x <24 GiB, #96 mips dispersos, #95 Wave64 comb, #97/#82 readback de flotabilidad del agua y MACBOX_METALFX_FG opcional (excluido de FPS nativos)",
+    "fr": "Hybride · Wine + Direct Metal (sans D3DMetal) : #106 MACBOX_METAL_BOUNDS_SHADERS (2 shaders de cache d'irradiance) corrige le débordement vert nocturne RT #67 sur M4 Max avec #71 ; #98 2e petit residency set corrige les saccades sur M4 Pro 24 Go (filiph07) ; #75 suppression du flag 0x100 Apple 7 restaure le monde 3D sur M1 Ultra 128 Go ; #100/#103 clamp mesh, #101 échelle 1x <24 Gio, #96 mips épars, #95 Wave64 comb, #97/#82 readback de flottabilité de l'eau et MACBOX_METALFX_FG optionnel (exclu des FPS natifs)",
+    "de": "Hybrid · Wine + Direct Metal (ohne D3DMetal): #106 MACBOX_METAL_BOUNDS_SHADERS (2 Irradiance-Cache-Shader) behebt bestätigt #67 Nacht-Grün-RT-Flood auf M4 Max zusammen mit #71; #98 2. kleines Residency Set behebt Stutter auf 24 GB M4 Pro (filiph07); #75 Löschen des Apple-7-Flags 0x100 stellt 3D-Welt auf M1 Ultra 128 GB wieder her; #100/#103 Mesh-Clamp, #101 1x-Skalierung <24 GiB, #96 Sparse Mips, #95 Wave64 Comb, #97/#82 Wasser-Auftriebs-Readback und optionales MACBOX_METALFX_FG (von nativen FPS ausgeschlossen)",
+    "pt": "Híbrido · Wine + Direct Metal (sem D3DMetal): #106 MACBOX_METAL_BOUNDS_SHADERS (2 shaders de cache de irradiância) corrige confirmadamente o flood verde noturno de RT #67 no M4 Max junto com #71; #98 2.º residency set pequeno corrige stutter no M4 Pro 24 GB (filiph07); #75 limpar flag 0x100 Apple 7 restaura mundo 3D no M1 Ultra 128 GB; #100/#103 clamp de malha, #101 escala 1x <24 GiB, #96 mips esparsos, #95 Wave64 comb, #97/#82 readback de flutuabilidade da água e MACBOX_METALFX_FG opcional (excluído dos FPS nativos)"
+  },
+  "fab69298968a": {
+    "en": "Multi-Mac Verified: M4 Pro 24 GB test stack (filiph07 on 5558f45 + #53/#71/#79/#80/#83/#87/#93) logs 11.4 FPS with BVH/RT on (50.4 ms GPU, 0 OOM/12, clean bounce lighting); 50m Retina 3K Series X session (11.68 FPS median) on M5 Max 64 GB (#40), ~1h on M5 Max 48 GB (#46), ~22 FPS on M5 24 GB (#46), 20–30 FPS on M4 Max 128 GB (#8 closed), 23 FPS on M6 32 GB (f42960ce), and AmericasLauncher v2.0.16 16 GB patch logs ~23m at ~10 FPS on a 16 GB M1 Pro (0 GPU errors)",
+    "es": "Verificado en múltiples Mac: el stack de prueba en M4 Pro 24 GB (filiph07 en 5558f45 + #53/#71/#79/#80/#83/#87/#93) registra 11.4 FPS con BVH/RT activo (50.4 ms GPU, 0 OOM/12, iluminación de rebote limpia); sesión Retina 3K Series X de 50m (11.68 FPS mediana) en M5 Max 64 GB (#40), ~1h en M5 Max 48 GB (#46), ~22 FPS en M5 24 GB (#46), 20–30 FPS en M4 Max 128 GB (#8 cerrado), 23 FPS en M6 32 GB (f42960ce), y el parche de 16 GB de AmericasLauncher v2.0.16 registra ~23m a ~10 FPS en un M1 Pro de 16 GB (0 errores de GPU)",
+    "fr": "Vérifié sur plusieurs Mac : la pile de test M4 Pro 24 Go (filiph07 sur 5558f45 + #53/#71/#79/#80/#83/#87/#93) atteint 11,4 FPS avec BVH/RT activé (50,4 ms GPU, 0 OOM/12, éclairage indirect propre) ; session 50m Retina 3K Series X (11,68 FPS médiane) sur M5 Max 64 Go (#40), ~1h sur M5 Max 48 Go (#46), ~22 FPS sur M5 24 Go (#46), 20–30 FPS sur M4 Max 128 Go (#8 fermé), 23 FPS sur M6 32 Go (f42960ce), et le patch 16 Go d'AmericasLauncher v2.0.16 tient ~23m à ~10 FPS sur M1 Pro 16 Go (0 erreur GPU)",
+    "de": "Multi-Mac-verifiziert: M4 Pro 24 GB Test-Stack (filiph07 auf 5558f45 + #53/#71/#79/#80/#83/#87/#93) erreicht 11,4 FPS mit BVH/RT an (50,4 ms GPU, 0 OOM/12, sauberes Bounce-Lighting); 50m Retina 3K Series X Session (11,68 FPS Median) auf M5 Max 64 GB (#40), ~1h auf M5 Max 48 GB (#46), ~22 FPS auf M5 24 GB (#46), 20–30 FPS auf M4 Max 128 GB (#8 geschlossen), 23 FPS auf M6 32 GB (f42960ce), und AmericasLauncher v2.0.16 16-GB-Patch läuft ~23m bei ~10 FPS auf 16 GB M1 Pro (0 GPU-Fehler)",
+    "pt": "Verificado em vários Macs: stack de teste no M4 Pro 24 GB (filiph07 em 5558f45 + #53/#71/#79/#80/#83/#87/#93) registra 11,4 FPS com BVH/RT ligado (50,4 ms GPU, 0 OOM/12, iluminação de rebote limpa); sessão de 50m Retina 3K Series X (mediana de 11,68 FPS) no M5 Max 64 GB (#40), ~1h no M5 Max 48 GB (#46), ~22 FPS no M5 24 GB (#46), 20–30 FPS no M4 Max 128 GB (#8 fechado), 23 FPS no M6 32 GB (f42960ce), e patch de 16 GB do AmericasLauncher v2.0.16 registra ~23m a ~10 FPS em um M1 Pro 16 GB (0 erros de GPU)"
+  },
+  "db1c69709668": {
+    "en": "Direct-Metal lineage also powers downstream forks srt54558/macbox-gdk, ApplePickerVI (10–15 FPS M5 Pro 24 GB), and ForjaVI (9.9 FPS M2 Pro 32 GB)",
+    "es": "El linaje Direct-Metal también impulsa los forks derivados srt54558/macbox-gdk, ApplePickerVI (10–15 FPS M5 Pro 24 GB) y ForjaVI (9.9 FPS M2 Pro 32 GB)",
+    "fr": "La lignée Direct-Metal alimente aussi les forks dérivés srt54558/macbox-gdk, ApplePickerVI (10–15 FPS M5 Pro 24 Go) et ForjaVI (9,9 FPS M2 Pro 32 Go)",
+    "de": "Die Direct-Metal-Linie treibt auch die Downstream-Forks srt54558/macbox-gdk, ApplePickerVI (10–15 FPS M5 Pro 24 GB) und ForjaVI (9,9 FPS M2 Pro 32 GB) an",
+    "pt": "A linhagem Direct-Metal também alimenta os forks derivados srt54558/macbox-gdk, ApplePickerVI (10–15 FPS M5 Pro 24 GB) e ForjaVI (9,9 FPS M2 Pro 32 GB)"
+  },
+  "ecf5f978af71": {
+    "en": "Retina backing-scale (3263232) triggers 24 GB OOM (#44) and 36 GB black screens (#47); 24 GB M4 Pro/M5 sessions hit 250–470 ms residency-wiring GPU start delays (#58/#68); #105 tracks fluid physics failing around models on M4 Max (steady 25–30 FPS session); water requires MACBOX_TEXTURE_BACK=1 (#46/#82)",
+    "es": "El escalado Retina (3263232) provoca OOM en 24 GB (#44) y pantallas negras en 36 GB (#47); las sesiones en M4 Pro/M5 de 24 GB sufren retrasos de inicio GPU de 250–470 ms por residency-wiring (#58/#68); #105 registra fallos de física de fluidos alrededor de modelos en M4 Max (sesión estable a 25–30 FPS); el agua requiere MACBOX_TEXTURE_BACK=1 (#46/#82)",
+    "fr": "L'échelle Retina (3263232) déclenche des OOM sur 24 Go (#44) et des écrans noirs sur 36 Go (#47) ; les sessions M4 Pro/M5 24 Go subissent des délais de démarrage GPU de 250–470 ms liés au residency-wiring (#58/#68) ; #105 suit des bugs de physique des fluides autour des modèles sur M4 Max (session stable à 25–30 FPS) ; l'eau exige MACBOX_TEXTURE_BACK=1 (#46/#82)",
+    "de": "Retina-Backing-Scale (3263232) löst 24-GB-OOM (#44) und 36-GB-Blackscreens (#47) aus; 24-GB-M4-Pro/M5-Sessions treffen auf 250–470 ms Residency-Wiring-GPU-Startverzögerungen (#58/#68); #105 verfolgt fehlerhafte Fluid-Physik um Modelle auf M4 Max (stabile 25–30 FPS Session); Wasser erfordert MACBOX_TEXTURE_BACK=1 (#46/#82)",
+    "pt": "A escala Retina (3263232) dispara OOM em 24 GB (#44) e telas pretas em 36 GB (#47); sessões M4 Pro/M5 24 GB sofrem atrasos de início GPU de 250–470 ms por residency-wiring (#58/#68); #105 acompanha falhas na física de fluidos ao redor de modelos no M4 Max (sessão estável a 25–30 FPS); água exige MACBOX_TEXTURE_BACK=1 (#46/#82)"
+  },
+  "91db255c24b4": {
+    "en": "Beach sand renders black from (n,0,0) indirect mesh clamp (#66); open PRs pending merge include #106 (bounds shaders), #98 (2nd residency set), #87 (eviction quota), #88 (MetalFX FG guards), #92–#96, #71, #68 HWRT, #43 & #59",
+    "es": "La arena de la playa se renderiza en negro por el clamp de malla indirecto (n,0,0) (#66); los PR abiertos pendientes de fusión incluyen #106 (bounds shaders), #98 (2.º residency set), #87 (cuota de desalojo), #88 (guardas MetalFX FG), #92–#96, #71, #68 HWRT, #43 y #59",
+    "fr": "Le sable de la plage s'affiche en noir à cause du clamp mesh indirect (n,0,0) (#66) ; les PR ouvertes en attente de fusion incluent #106 (bounds shaders), #98 (2e residency set), #87 (quota d'éviction), #88 (gardes MetalFX FG), #92–#96, #71, #68 HWRT, #43 et #59",
+    "de": "Strandsand rendert schwarz durch (n,0,0) Indirect-Mesh-Clamp (#66); offene PRs vor Merge umfassen #106 (Bounds-Shader), #98 (2. Residency Set), #87 (Eviction-Quote), #88 (MetalFX-FG-Guards), #92–#96, #71, #68 HWRT, #43 & #59",
+    "pt": "A areia da praia renderiza preta devido ao clamp indireto de malha (n,0,0) (#66); PRs abertos aguardando merge incluem #106 (bounds shaders), #98 (2.º residency set), #87 (cota de despejo), #88 (guardas MetalFX FG), #92–#96, #71, #68 HWRT, #43 e #59"
+  },
+  "fba340412863": {
+    "en": "Playable (~18.3 drive / 22–26 foot M4 Pro 24G · 19.9 intro Verified)",
+    "es": "Jugable (~18.3 conduciendo / 22–26 a pie M4 Pro 24G · 19.9 intro Verificado)",
+    "fr": "Jouable (~18,3 conduite / 22–26 à pied M4 Pro 24G · 19,9 intro Vérifié)",
+    "de": "Spielbar (~18,3 Fahren / 22–26 zu Fuß M4 Pro 24G · 19,9 Intro Verifiziert)",
+    "pt": "Jogável (~18,3 dirigindo / 22–26 a pé M4 Pro 24G · 19,9 intro Verificado)"
+  },
+  "9e75c11f9614": {
+    "en": "Public fork · tip b58d4e1",
+    "es": "Fork público · tip b58d4e1",
+    "fr": "Fork public · tip b58d4e1",
+    "de": "Öffentlicher Fork · Tip b58d4e1",
+    "pt": "Fork público · tip b58d4e1"
+  },
+  "4e7e7bc5c27b": {
+    "en": "Playable (~18.3 drive / 22–26 foot M4 Pro 24G self-rep · 19.9 intro Verified · Hybrid Direct Metal)",
+    "es": "Jugable (~18.3 conduciendo / 22–26 a pie M4 Pro 24G autoinf. · 19.9 intro Verificado · Direct Metal Híbrido)",
+    "fr": "Jouable (~18,3 conduite / 22–26 à pied M4 Pro 24G auto-rapp. · 19,9 intro Vérifié · Direct Metal Hybride)",
+    "de": "Spielbar (~18,3 Fahren / 22–26 zu Fuß M4 Pro 24G selbstber. · 19,9 Intro Verifiziert · Hybrid Direct Metal)",
+    "pt": "Jogável (~18,3 dirigindo / 22–26 a pé M4 Pro 24G autorrel. · 19,9 intro Verificado · Direct Metal Híbrido)"
+  },
+  "ea8c5a46dcdb": {
+    "en": "Fast-moving community fork of 0xjohnnydev/macbox-gdk (★ 119, tip b58d4e1) adding Unix SIGSEGV+mprotect write-watch, auto-detected RAM presets (e03bd3c), intra-pass indirect barrier water fix across all angles (1166ea8, #3/#4), DiscardResource MTLLoadActionDontCare (600936f), bvh_box fast_math NaN fix (13555d9), and FG 3-drawable present stall fixes (8ed3a75/b58d4e1). Independently verified on M4 Pro 24 GB (19.93 native FPS intro 10+ min 0 OOM in MetalWatch #13; 8–10 FPS gameplay on 20c M4 Pro) and reaches open world on 16 GB M4 Air; author benchmark #14 on M4 Pro 16c / 24 GB (b7739ae, Series S balanced, no FG) logs ~18.3 native FPS driving (~47.2 ms GPU) and ~22–26 FPS on foot (~12.10 GiB resident, water + SW_64KB_R_X buoyancy working), while finding opt-in MACBOX_METAL_HW_RT=1 neutral-to-slower than software BVH4. Holds 67.7% pending 2nd-Mac open-city verification and resolution of recent 24 GB loading OOM / M3 Max prologue screen reports.",
+    "es": "Fork comunitario de rápido avance de 0xjohnnydev/macbox-gdk (★ 119, tip b58d4e1) que añade write-watch Unix SIGSEGV+mprotect, perfiles de RAM autodetectados (e03bd3c), corrección del agua con barrera indirecta intrapase en todos los ángulos (1166ea8, #3/#4), DiscardResource MTLLoadActionDontCare (600936f), corrección de NaN en fast_math de bvh_box (13555d9) y correcciones de bloqueos de presentación FG de 3 drawables (8ed3a75/b58d4e1). Verificado de forma independiente en M4 Pro 24 GB (19.93 FPS nativos en la intro 10+ min 0 OOM en MetalWatch #13; 8–10 FPS en gameplay en M4 Pro 20c) y alcanza el mundo abierto en M4 Air de 16 GB; el benchmark del autor #14 en M4 Pro 16c / 24 GB (b7739ae, Series S equilibrado, sin FG) registra ~18.3 FPS nativos conduciendo (~47.2 ms GPU) y ~22–26 FPS a pie (~12.10 GiB residentes, agua + flotabilidad SW_64KB_R_X funcionando), mientras halla MACBOX_METAL_HW_RT=1 opcional neutro o más lento que BVH4 por software. Mantiene 67.7% a la espera de verificación en un 2.º Mac en ciudad abierta y resolución de reportes recientes de OOM de carga en 24 GB / pantalla del prólogo en M3 Max.",
+    "fr": "Fork communautaire très actif de 0xjohnnydev/macbox-gdk (★ 119, tip b58d4e1) ajoutant le write-watch Unix SIGSEGV+mprotect, des préréglages RAM auto-détectés (e03bd3c), la correction de l'eau sous tous les angles via barrière indirecte intra-passe (1166ea8, #3/#4), DiscardResource MTLLoadActionDontCare (600936f), le correctif NaN fast_math bvh_box (13555d9) et des correctifs de blocage de présentation FG à 3 drawables (8ed3a75/b58d4e1). Vérifié indépendamment sur M4 Pro 24 Go (19,93 FPS natifs en intro 10+ min 0 OOM dans MetalWatch #13 ; 8–10 FPS en jeu sur M4 Pro 20c) et atteint le monde ouvert sur M4 Air 16 Go ; le benchmark auteur #14 sur M4 Pro 16c / 24 Go (b7739ae, Series S équilibré, sans FG) relève ~18,3 FPS natifs en conduite (~47,2 ms GPU) et ~22–26 FPS à pied (~12,10 Gio résidents, eau + flottabilité SW_64KB_R_X fonctionnelles), tout en constatant MACBOX_METAL_HW_RT=1 optionnel neutre à plus lent que le BVH4 logiciel. Maintient 67,7% en attendant une vérification sur un 2e Mac en ville ouverte et la résolution de récents OOM au chargement 24 Go / écran de prologue M3 Max.",
+    "de": "Schnell voranschreitender Community-Fork von 0xjohnnydev/macbox-gdk (★ 119, Tip b58d4e1) mit Unix SIGSEGV+mprotect Write-Watch, automatisch erkannten RAM-Presets (e03bd3c), Intra-Pass-Indirect-Barrier-Wasser-Fix aus allen Winkeln (1166ea8, #3/#4), DiscardResource MTLLoadActionDontCare (600936f), bvh_box fast_math NaN-Fix (13555d9) und FG-3-Drawable-Present-Stall-Fixes (8ed3a75/b58d4e1). Unabhängig verifiziert auf M4 Pro 24 GB (19,93 native FPS Intro 10+ Min. 0 OOM in MetalWatch #13; 8–10 FPS Gameplay auf 20c M4 Pro) und erreicht offene Welt auf 16 GB M4 Air; Autoren-Benchmark #14 auf M4 Pro 16c / 24 GB (b7739ae, Series S Balanced, ohne FG) misst ~18,3 native FPS beim Fahren (~47,2 ms GPU) und ~22–26 FPS zu Fuß (~12,10 GiB resident, Wasser + SW_64KB_R_X-Auftrieb funktional), während opt-in MACBOX_METAL_HW_RT=1 neutral bis langsamer als Software-BVH4 ist. Hält 67,7% bis zur Zweit-Mac-Open-City-Verifizierung und Klärung jüngster 24-GB-Lade-OOM- / M3-Max-Prolog-Screen-Meldungen.",
+    "pt": "Fork comunitário ágil de 0xjohnnydev/macbox-gdk (★ 119, tip b58d4e1) adicionando write-watch Unix SIGSEGV+mprotect, presets de RAM autodetectados (e03bd3c), correção da água com barreira indireta intrapasse em todos os ângulos (1166ea8, #3/#4), DiscardResource MTLLoadActionDontCare (600936f), correção de NaN fast_math em bvh_box (13555d9) e correções de travamento de apresentação FG de 3 drawables (8ed3a75/b58d4e1). Verificado de forma independente no M4 Pro 24 GB (19,93 FPS nativos na intro 10+ min 0 OOM no MetalWatch #13; 8–10 FPS em gameplay no M4 Pro 20c) e alcança mundo aberto no M4 Air 16 GB; benchmark #14 do autor no M4 Pro 16c / 24 GB (b7739ae, Series S balanceado, sem FG) registra ~18,3 FPS nativos dirigindo (~47,2 ms GPU) e ~22–26 FPS a pé (~12,10 GiB residentes, água + flutuabilidade SW_64KB_R_X funcionando), constatando que MACBOX_METAL_HW_RT=1 opcional é neutro a mais lento que BVH4 por software. Mantém 67,7% aguardando verificação em 2.º Mac na cidade aberta e resolução de relatos recentes de OOM no carregamento em 24 GB / tela de prólogo no M3 Max."
+  },
+  "9474b08b8a8d": {
+    "en": "Independent M4 Pro 16c / 24 GB run (MetalWatch #13, 4585e0e1, macOS 27.2.1): 19.93 native FPS intro (50.2 ms, 11.4 GiB Metal, 10+ min 0 OOM, no FG); independent M4 Pro 20c / 24 GB reaches 8–10 FPS gameplay and 16 GB M4 Air reaches open world",
+    "es": "Prueba independiente en M4 Pro 16c / 24 GB (MetalWatch #13, 4585e0e1, macOS 27.2.1): 19.93 FPS nativos en la intro (50.2 ms, 11.4 GiB Metal, 10+ min 0 OOM, sin FG); M4 Pro 20c / 24 GB independiente alcanza 8–10 FPS en gameplay y M4 Air de 16 GB llega al mundo abierto",
+    "fr": "Test indépendant sur M4 Pro 16c / 24 Go (MetalWatch #13, 4585e0e1, macOS 27.2.1) : 19,93 FPS natifs en intro (50,2 ms, 11,4 Gio Metal, 10+ min 0 OOM, sans FG) ; un M4 Pro 20c / 24 Go indépendant atteint 8–10 FPS en jeu et un M4 Air 16 Go atteint le monde ouvert",
+    "de": "Unabhängiger Lauf auf M4 Pro 16c / 24 GB (MetalWatch #13, 4585e0e1, macOS 27.2.1): 19,93 native FPS Intro (50,2 ms, 11,4 GiB Metal, 10+ Min. 0 OOM, ohne FG); unabhängiger M4 Pro 20c / 24 GB erreicht 8–10 FPS Gameplay und 16 GB M4 Air erreicht offene Welt",
+    "pt": "Execução independente no M4 Pro 16c / 24 GB (MetalWatch #13, 4585e0e1, macOS 27.2.1): 19,93 FPS nativos na intro (50,2 ms, 11,4 GiB Metal, 10+ min 0 OOM, sem FG); M4 Pro 20c / 24 GB independente alcança 8–10 FPS em gameplay e M4 Air 16 GB alcança mundo aberto"
+  },
+  "a4c58b523e28": {
+    "en": "Author open-city report (MetalWatch #14, b7739ae, M4 Pro 16c Mac16,8 24 GB, Series S balanced, software BVH4, MetalFX temporal, no FG): ~18.3 native FPS driving (~47.2 ms GPU) and ~22–26 FPS on foot (~12.10 GiB resident), with water across all angles (1166ea8) and SW_64KB_R_X buoyancy working",
+    "es": "Informe del autor en ciudad abierta (MetalWatch #14, b7739ae, M4 Pro 16c Mac16,8 24 GB, Series S equilibrado, BVH4 por software, MetalFX temporal, sin FG): ~18.3 FPS nativos conduciendo (~47.2 ms GPU) y ~22–26 FPS a pie (~12.10 GiB residentes), con agua en todos los ángulos (1166ea8) y flotabilidad SW_64KB_R_X funcionando",
+    "fr": "Rapport de l'auteur en ville ouverte (MetalWatch #14, b7739ae, M4 Pro 16c Mac16,8 24 Go, Series S équilibré, BVH4 logiciel, MetalFX temporel, sans FG) : ~18,3 FPS natifs en conduite (~47,2 ms GPU) et ~22–26 FPS à pied (~12,10 Gio résidents), avec eau sous tous les angles (1166ea8) et flottabilité SW_64KB_R_X fonctionnelle",
+    "de": "Autorenbericht offene Stadt (MetalWatch #14, b7739ae, M4 Pro 16c Mac16,8 24 GB, Series S Balanced, Software-BVH4, MetalFX Temporal, ohne FG): ~18,3 native FPS beim Fahren (~47,2 ms GPU) und ~22–26 FPS zu Fuß (~12,10 GiB resident), mit Wasser aus allen Winkeln (1166ea8) und funktionierendem SW_64KB_R_X-Auftrieb",
+    "pt": "Relato do autor em cidade aberta (MetalWatch #14, b7739ae, M4 Pro 16c Mac16,8 24 GB, Series S balanceado, BVH4 por software, MetalFX temporal, sem FG): ~18,3 FPS nativos dirigindo (~47,2 ms GPU) e ~22–26 FPS a pé (~12,10 GiB residentes), com água em todos os ângulos (1166ea8) e flutuabilidade SW_64KB_R_X funcionando"
+  },
+  "f7f45e56e728": {
+    "en": "Tip b58d4e1 adds Unix SIGSEGV+mprotect write-watch, auto-RAM preset detection (e03bd3c), watchdog-safe compile waits (6a226b8), DiscardResource MTLLoadActionDontCare (600936f), bvh_box NaN fix (13555d9), and 90–560 ms FG drawable-pool stall fixes (8ed3a75/b58d4e1)",
+    "es": "El tip b58d4e1 añade write-watch Unix SIGSEGV+mprotect, detección automática de perfil RAM (e03bd3c), esperas de compilación seguras frente al watchdog (6a226b8), DiscardResource MTLLoadActionDontCare (600936f), corrección de NaN en bvh_box (13555d9) y correcciones de bloqueos de 90–560 ms en el pool de drawables FG (8ed3a75/b58d4e1)",
+    "fr": "Le tip b58d4e1 ajoute le write-watch Unix SIGSEGV+mprotect, la détection auto du préréglage RAM (e03bd3c), des attentes de compilation sûres pour le watchdog (6a226b8), DiscardResource MTLLoadActionDontCare (600936f), le correctif NaN bvh_box (13555d9) et des correctifs de blocage de 90–560 ms du pool de drawables FG (8ed3a75/b58d4e1)",
+    "de": "Tip b58d4e1 ergänzt Unix SIGSEGV+mprotect Write-Watch, automatische RAM-Preset-Erkennung (e03bd3c), Watchdog-sichere Compile-Waits (6a226b8), DiscardResource MTLLoadActionDontCare (600936f), bvh_box NaN-Fix (13555d9) sowie Fixes für 90–560 ms FG-Drawable-Pool-Stalls (8ed3a75/b58d4e1)",
+    "pt": "O tip b58d4e1 adiciona write-watch Unix SIGSEGV+mprotect, detecção automática de preset de RAM (e03bd3c), esperas de compilação seguras para watchdog (6a226b8), DiscardResource MTLLoadActionDontCare (600936f), correção de NaN em bvh_box (13555d9) e correções de travamentos de 90–560 ms no pool de drawables FG (8ed3a75/b58d4e1)"
+  },
+  "8df83f5a1837": {
+    "en": "Open-city ~18.3–26 FPS run (#14) is self-reported (n=1, SMB NAS streaming stalls noted; session duration/resolution pending); opt-in Metal Hardware RT (MACBOX_METAL_HW_RT=1) currently measures neutral-to-slower than software BVH4 while missing static world chunks",
+    "es": "La prueba de ciudad abierta a ~18.3–26 FPS (#14) es autoinformada (n=1, con tirones de streaming por SMB NAS; duración/resolución pendientes); el RT por hardware de Metal opcional (MACBOX_METAL_HW_RT=1) mide actualmente neutro o más lento que BVH4 por software y omite chunks estáticos del mundo",
+    "fr": "Le test en ville ouverte à ~18,3–26 FPS (#14) est auto-rapporté (n=1, saccades de streaming SMB NAS notées ; durée/résolution en attente) ; le RT matériel Metal optionnel (MACBOX_METAL_HW_RT=1) mesure actuellement neutre à plus lent que le BVH4 logiciel tout en manquant des chunks statiques du monde",
+    "de": "Der Open-City-Lauf mit ~18,3–26 FPS (#14) ist selbstberichtet (n=1, SMB-NAS-Streaming-Stalls vermerkt; Sitzungsdauer/Auflösung ausstehend); opt-in Metal Hardware RT (MACBOX_METAL_HW_RT=1) misst derzeit neutral bis langsamer als Software-BVH4 und lässt statische Welt-Chunks aus",
+    "pt": "A execução em cidade aberta a ~18,3–26 FPS (#14) é autorrelatada (n=1, travamentos de streaming SMB NAS observados; duração/resolução pendentes); o RT por hardware Metal opcional (MACBOX_METAL_HW_RT=1) mede atualmente neutro a mais lento que BVH4 por software e perde chunks estáticos do mundo"
+  },
+  "9c2e75cd9989": {
+    "en": "Community reports note unresolved M1 Max (Apple 7) black-screen / 1 FPS bug, recent 24 GB M4 Pro loading-screen OOMs, and an M3 Max prologue static white/blue screen",
+    "es": "Los reportes de la comunidad señalan un bug sin resolver de pantalla negra / 1 FPS en M1 Max (Apple 7), OOM recientes en pantalla de carga en M4 Pro de 24 GB y una pantalla estática blanca/azul en el prólogo en M3 Max",
+    "fr": "Les retours de la communauté signalent un bug non résolu d'écran noir / 1 FPS sur M1 Max (Apple 7), des OOM récents sur écran de chargement M4 Pro 24 Go et un écran figé blanc/bleu dans le prologue sur M3 Max",
+    "de": "Community-Berichte vermerken einen ungelösten M1 Max (Apple 7) Blackscreen- / 1-FPS-Bug, jüngste 24-GB-M4-Pro-Ladebildschirm-OOMs sowie einen statischen weiß/blauen Prolog-Screen auf M3 Max",
+    "pt": "Relatos da comunidade apontam bug não resolvido de tela preta / 1 FPS no M1 Max (Apple 7), OOMs recentes na tela de carregamento em M4 Pro 24 GB e tela estática branca/azul no prólogo em M3 Max"
+  },
+  "10de0b8d2140": {
+    "en": "16 GB Macs remain memory-tight on extended script/event loads; requires patched CrossOver Wine 26.3.0",
+    "es": "Los Mac de 16 GB siguen justos de memoria en cargas prolongadas de scripts/eventos; requiere CrossOver Wine 26.3.0 parcheado",
+    "fr": "Les Mac 16 Go restent justes en mémoire lors de charges prolongées de scripts/événements ; nécessite CrossOver Wine 26.3.0 patché",
+    "de": "16-GB-Macs bleiben bei längeren Script-/Event-Lasten speicherknapp; erfordert gepatchtes CrossOver Wine 26.3.0",
+    "pt": "Macs de 16 GB continuam com memória apertada em cargas prolongadas de scripts/eventos; requer CrossOver Wine 26.3.0 com patch"
+  },
+  "a9eee8601c94": {
+    "en": "Playable (22–25 FPS 1080p Series X · RT off · M4 Max 128G self-reported · larp lineage)",
+    "es": "Jugable (22–25 FPS 1080p Series X · RT off · M4 Max 128G autoinformado · linaje larp)",
+    "fr": "Jouable (22–25 FPS 1080p Series X · RT off · M4 Max 128G auto-rapporté · lignée larp)",
+    "de": "Spielbar (22–25 FPS 1080p Series X · RT aus · M4 Max 128G selbstberichtet · larp-Linie)",
+    "pt": "Jogável (22–25 FPS 1080p Series X · RT off · M4 Max 128G autorrelatado · linhagem larp)"
+  },
+  "3d74cd83a8be": {
+    "en": "First public Apple Silicon port of the leading PC larpcity/larp lineage (default branch macos, GPL-3.0, tip 83a825ad, 63 commits over upstream 06c7b857), running the Windows larp build under CrossOver Wine 26.3, Rosetta 2, and D3DMetal 4.0b3 (submitted via MetalWatch Issue #15). On the maintainer's M4 Max 40-core / 128 GB MacBook Pro (macOS 27.2.1, Xbox Series X 1920x1080, no Frame Generation), the first playable scene runs at 23–25 native FPS for 9 minutes with zero GPU errors (39.1 ms median present time) and 22–23 native FPS over 10 minutes after rebase (5,400–6,000 draws/frame, surviving 3 GPU page faults) with host ray tracing disabled by default (ambient stand-in + miss-only reflections). Passes 1,117/1,117 tests under Wine + D3DMetal. Scored conservatively at 62.5% (Self-reported, single-Mac FPS capped at 20.0) because host RT currently faults after 3–5 minutes and 330 attributeAtVertex pipelines plus ~50 >32 KiB mesh pipelines remain refused.",
+    "es": "Primer port público para Apple Silicon del linaje líder en PC larpcity/larp (rama predeterminada macos, GPL-3.0, tip 83a825ad, 63 commits sobre el upstream 06c7b857), ejecutando la compilación Windows de larp bajo CrossOver Wine 26.3, Rosetta 2 y D3DMetal 4.0b3 (enviado vía MetalWatch Issue #15). En el MacBook Pro M4 Max de 40 núcleos / 128 GB del mantenedor (macOS 27.2.1, Xbox Series X 1920x1080, sin Frame Generation), la primera escena jugable corre a 23–25 FPS nativos durante 9 minutos con cero errores de GPU (39.1 ms de tiempo de presentación mediano) y 22–23 FPS nativos durante 10 minutos tras el rebase (5,400–6,000 draws/frame, sobreviviendo a 3 fallos de página GPU) con el ray tracing del host desactivado por defecto (sustituto ambiental + reflejos solo de miss). Supera 1,117/1,117 pruebas bajo Wine + D3DMetal. Puntuado de forma conservadora con 62.5% (Autoinformado, FPS de un solo Mac limitado a 20.0) porque el RT del host falla tras 3–5 minutos y 330 pipelines attributeAtVertex más ~50 pipelines mesh >32 KiB siguen rechazados.",
+    "fr": "Premier portage public Apple Silicon de la lignée PC de référence larpcity/larp (branche par défaut macos, GPL-3.0, tip 83a825ad, 63 commits au-dessus de l'upstream 06c7b857), exécutant le build Windows de larp sous CrossOver Wine 26.3, Rosetta 2 et D3DMetal 4.0b3 (soumis via MetalWatch Issue #15). Sur le MacBook Pro M4 Max 40 cœurs / 128 Go du mainteneur (macOS 27.2.1, Xbox Series X 1920x1080, sans Frame Generation), la première scène jouable tourne à 23–25 FPS natifs pendant 9 minutes sans erreur GPU (39,1 ms de temps de présentation médian) et 22–23 FPS natifs sur 10 minutes après rebase (5 400–6 000 draws/frame, survivant à 3 fautes de page GPU) avec le ray tracing hôte désactivé par défaut (ambiant de substitution + reflets miss uniquement). Réussit 1 117/1 117 tests sous Wine + D3DMetal. Noté prudemment à 62,5% (Auto-rapporté, FPS mono-Mac plafonné à 20,0) car le RT hôte plante après 3–5 minutes et 330 pipelines attributeAtVertex plus ~50 pipelines mesh >32 Kio restent refusés.",
+    "de": "Erster öffentlicher Apple-Silicon-Port der führenden PC-Linie larpcity/larp (Standardbranch macos, GPL-3.0, Tip 83a825ad, 63 Commits über Upstream 06c7b857), der den Windows-larp-Build unter CrossOver Wine 26.3, Rosetta 2 und D3DMetal 4.0b3 ausführt (eingereicht über MetalWatch Issue #15). Auf dem M4 Max 40-Core / 128 GB MacBook Pro des Maintainers (macOS 27.2.1, Xbox Series X 1920x1080, ohne Frame Generation) läuft die erste spielbare Szene 9 Minuten lang mit 23–25 nativen FPS ohne GPU-Fehler (39,1 ms Median Present-Time) und nach Rebase 10 Minuten lang mit 22–23 nativen FPS (5.400–6.000 Draws/Frame, 3 GPU-Page-Faults überstanden) bei standardmäßig deaktiviertem Host-Raytracing (Ambient-Ersatz + Miss-only-Reflexionen). Besteht 1.117/1.117 Tests unter Wine + D3DMetal. Konservativ mit 62,5% bewertet (Selbstberichtet, Einzel-Mac-FPS auf 20,0 gedeckelt), da Host-RT nach 3–5 Minuten abstürzt und 330 attributeAtVertex-Pipelines sowie ~50 >32-KiB-Mesh-Pipelines weiterhin abgelehnt werden.",
+    "pt": "Primeiro port público para Apple Silicon da principal linhagem de PC larpcity/larp (branch padrão macos, GPL-3.0, tip 83a825ad, 63 commits sobre o upstream 06c7b857), executando o build Windows do larp sob CrossOver Wine 26.3, Rosetta 2 e D3DMetal 4.0b3 (enviado via MetalWatch Issue #15). No MacBook Pro M4 Max 40 núcleos / 128 GB do mantenedor (macOS 27.2.1, Xbox Series X 1920x1080, sem Frame Generation), a primeira cena jogável roda a 23–25 FPS nativos por 9 minutos com zero erros de GPU (39,1 ms de tempo mediano de apresentação) e 22–23 FPS nativos por 10 minutos após rebase (5.400–6.000 draws/frame, sobrevivendo a 3 page faults de GPU) com ray tracing do host desativado por padrão (substituto ambiente + reflexos apenas miss). Passa em 1.117/1.117 testes sob Wine + D3DMetal. Pontuado de forma conservadora em 62,5% (Autorrelatado, FPS de Mac único limitado a 20,0) porque o RT do host falha após 3–5 minutos e 330 pipelines attributeAtVertex mais ~50 pipelines mesh >32 KiB continuam recusados."
+  },
+  "9bc11c08f33c": {
+    "en": "Rebased larpcity/larp macOS branch (83a825ad, GPL-3.0) with map-time Rosetta 2 patches for AVX masked stores into watched memory and clzero loops, plus Xbox USB controller wake-up",
+    "es": "Rama macOS de larpcity/larp rebaseada (83a825ad, GPL-3.0) con parches de Rosetta 2 en tiempo de mapeo para almacenamientos enmascarados AVX en memoria vigilada y bucles clzero, además de activación de mando Xbox USB",
+    "fr": "Branche macOS rebasée de larpcity/larp (83a825ad, GPL-3.0) avec patchs Rosetta 2 au moment du mappage pour les écritures masquées AVX en mémoire surveillée et les boucles clzero, plus réveil de manette Xbox USB",
+    "de": "Rebaster larpcity/larp macOS-Branch (83a825ad, GPL-3.0) mit Map-Time-Rosetta-2-Patches für AVX-Masked-Stores in überwachten Speicher und clzero-Schleifen sowie Xbox-USB-Controller-Wake-up",
+    "pt": "Branch macOS de larpcity/larp com rebase (83a825ad, GPL-3.0) com patches Rosetta 2 em tempo de mapeamento para stores mascarados AVX em memória monitorada e loops clzero, além de ativação de controle Xbox USB"
+  },
+  "b5ed2b867b12": {
+    "en": "Self-reported M4 Max 128 GB (Series X 1080p, no FG, host RT off default): 23–25 native FPS for 9 min (39.1 ms median, 0 GPU errors) and 22–23 native FPS for 10 min after rebase (5,400–6,000 draws/frame)",
+    "es": "Autoinformado en M4 Max 128 GB (Series X 1080p, sin FG, RT del host desactivado por defecto): 23–25 FPS nativos durante 9 min (39.1 ms mediana, 0 errores GPU) y 22–23 FPS nativos durante 10 min tras rebase (5,400–6,000 draws/frame)",
+    "fr": "Auto-rapporté sur M4 Max 128 Go (Series X 1080p, sans FG, RT hôte désactivé par défaut) : 23–25 FPS natifs pendant 9 min (39,1 ms médiane, 0 erreur GPU) et 22–23 FPS natifs pendant 10 min après rebase (5 400–6 000 draws/frame)",
+    "de": "Selbstberichtet auf M4 Max 128 GB (Series X 1080p, ohne FG, Host-RT standardmäßig aus): 23–25 native FPS für 9 Min. (39,1 ms Median, 0 GPU-Fehler) und 22–23 native FPS für 10 Min. nach Rebase (5.400–6.000 Draws/Frame)",
+    "pt": "Autorrelatado no M4 Max 128 GB (Series X 1080p, sem FG, RT do host desligado por padrão): 23–25 FPS nativos por 9 min (39,1 ms mediana, 0 erros de GPU) e 22–23 FPS nativos por 10 min após rebase (5.400–6.000 draws/frame)"
+  },
+  "0082e382d76d": {
+    "en": "Per-thread Wine heaps cut 12-thread translation of 244 compute shaders from 123 s to 57 s; adds D3DMetal fence-recheck waits, 2^14 loop cap, mesh output pruning for Metal's 32 KiB limit, F10 live per-ray-family toggle, and 1,117/1,117 passing Wine+D3DMetal tests",
+    "es": "Los heaps de Wine por hilo reducen la traducción en 12 hilos de 244 shaders de cómputo de 123 s a 57 s; añade esperas de recomprobación de fence en D3DMetal, límite de bucles 2^14, poda de salida mesh para el límite de 32 KiB de Metal, conmutador en vivo F10 por familia de rayos y 1,117/1,117 pruebas Wine+D3DMetal superadas",
+    "fr": "Les tas Wine par thread réduisent la traduction sur 12 threads de 244 compute shaders de 123 s à 57 s ; ajoute des attentes de revérification de fence D3DMetal, un plafond de boucle 2^14, l'élagage des sorties mesh pour la limite de 32 Kio de Metal, le basculement en direct F10 par famille de rayons et 1 117/1 117 tests Wine+D3DMetal réussis",
+    "de": "Thread-lokale Wine-Heaps verkürzen die 12-Thread-Übersetzung von 244 Compute-Shadern von 123 s auf 57 s; ergänzt D3DMetal-Fence-Recheck-Waits, 2^14-Loop-Cap, Mesh-Output-Pruning für Metals 32-KiB-Limit, F10-Live-Toggle pro Ray-Familie und 1.117/1.117 bestandene Wine+D3DMetal-Tests",
+    "pt": "Heaps do Wine por thread reduzem a tradução em 12 threads de 244 shaders de computação de 123 s para 57 s; adiciona esperas de reverificação de fence D3DMetal, limite de loop 2^14, poda de saída mesh para o limite de 32 KiB do Metal, alternância ao vivo F10 por família de raios e 1.117/1.117 testes Wine+D3DMetal aprovados"
+  },
+  "5d54568c74b0": {
+    "en": "Single-Mac Self-reported result (M4 Max 128 GB) — pending independent second-Mac reproduction across lower-RAM Apple Silicon Macs",
+    "es": "Resultado autoinformado en un solo Mac (M4 Max 128 GB) — pendiente de reproducción independiente en un segundo Mac con Apple Silicon de menor RAM",
+    "fr": "Résultat auto-rapporté sur un seul Mac (M4 Max 128 Go) — en attente de reproduction indépendante sur un second Mac Apple Silicon moins doté en RAM",
+    "de": "Selbstberichtetes Einzel-Mac-Ergebnis (M4 Max 128 GB) — unabhängige Reproduktion auf einem zweiten Apple-Silicon-Mac mit weniger RAM ausstehend",
+    "pt": "Resultado autorrelatado em um único Mac (M4 Max 128 GB) — aguardando reprodução independente em um segundo Mac Apple Silicon com menos RAM"
+  },
+  "5090925094dd": {
+    "en": "Host D3DMetal ray tracing renders title lighting at ~23 native FPS but GPU page-faults or hangs after 3–5 minutes; world load can also occasionally stall or fault",
+    "es": "El ray tracing D3DMetal del host renderiza la iluminación del título a ~23 FPS nativos pero sufre fallos de página GPU o cuelgues tras 3–5 minutos; la carga del mundo también puede detenerse o fallar ocasionalmente",
+    "fr": "Le ray tracing D3DMetal hôte restitue l'éclairage du titre à ~23 FPS natifs mais subit des fautes de page GPU ou des blocages après 3–5 minutes ; le chargement du monde peut aussi parfois se figer ou planter",
+    "de": "Host-D3DMetal-Raytracing rendert die Titelbeleuchtung mit ~23 nativen FPS, führt aber nach 3–5 Minuten zu GPU-Page-Faults oder Hängern; das Laden der Welt kann ebenfalls gelegentlich hängen bleiben oder fehlschlagen",
+    "pt": "O ray tracing D3DMetal do host renderiza a iluminação do título a ~23 FPS nativos, mas sofre page faults de GPU ou travamentos após 3–5 minutos; o carregamento do mundo também pode travar ou falhar ocasionalmente"
+  },
+  "9c7dbd51365a": {
+    "en": "164 pixel shaders using attributeAtVertex are refused by Apple's Metal converter (330 pipelines including cascaded shadows, leaving blocky shadows) and ~50 mesh pipelines still exceed Metal's 32 KiB output limit",
+    "es": "164 pixel shaders que usan attributeAtVertex son rechazados por el conversor Metal de Apple (330 pipelines incluyendo sombras en cascada, dejando sombras en bloques) y ~50 pipelines mesh siguen superando el límite de salida de 32 KiB de Metal",
+    "fr": "164 pixel shaders utilisant attributeAtVertex sont refusés par le convertisseur Metal d'Apple (330 pipelines dont les ombres en cascade, laissant des ombres en blocs) et ~50 pipelines mesh dépassent encore la limite de sortie de 32 Kio de Metal",
+    "de": "164 Pixel-Shader mit attributeAtVertex werden von Apples Metal-Konverter abgelehnt (330 Pipelines inklusive kaskadierter Schatten, was blockige Schatten hinterlässt) und ~50 Mesh-Pipelines überschreiten weiterhin Metals 32-KiB-Ausgabelimit",
+    "pt": "164 pixel shaders usando attributeAtVertex são recusados pelo conversor Metal da Apple (330 pipelines incluindo sombras em cascata, deixando sombras em blocos) e ~50 pipelines mesh ainda excedem o limite de saída de 32 KiB do Metal"
+  },
+  "7113ad657adb": {
+    "en": "Opening + first playable scene (1 Mac)",
+    "es": "Apertura + primera escena jugable (1 Mac)",
+    "fr": "Ouverture + première scène jouable (1 Mac)",
+    "de": "Eröffnung + erste spielbare Szene (1 Mac)",
+    "pt": "Abertura + primeira cena jogável (1 Mac)"
+  },
+  "1bc2a9f5ecea": {
+    "en": "Host RT off · 330 attrAtVertex refused",
+    "es": "RT del host off · 330 attrAtVertex rechazados",
+    "fr": "RT hôte off · 330 attrAtVertex refusés",
+    "de": "Host-RT aus · 330 attrAtVertex abgelehnt",
+    "pt": "RT do host off · 330 attrAtVertex recusados"
+  },
+  "5970767a6f6f": {
+    "en": "22–25 FPS M4 Max 1080p (1 Mac; cap 20)",
+    "es": "22–25 FPS M4 Max 1080p (1 Mac; tope 20)",
+    "fr": "22–25 FPS M4 Max 1080p (1 Mac ; plafond 20)",
+    "de": "22–25 FPS M4 Max 1080p (1 Mac; Cap 20)",
+    "pt": "22–25 FPS M4 Max 1080p (1 Mac; teto 20)"
+  },
+  "9c8b6d775793": {
+    "en": "9–10m RT off · 3–5m RT on · 1,117 tests",
+    "es": "9–10m RT off · 3–5m RT on · 1,117 pruebas",
+    "fr": "9–10m RT off · 3–5m RT on · 1 117 tests",
+    "de": "9–10m RT aus · 3–5m RT an · 1.117 Tests",
+    "pt": "9–10m RT off · 3–5m RT on · 1.117 testes"
+  },
+  "b79322b7e9e4": {
+    "en": "15.26 FPS M1 Max (1.93x speedup, ForjaVI #16)",
+    "es": "15.26 FPS M1 Max (mejora 1.93x, ForjaVI #16)",
+    "fr": "15,26 FPS M1 Max (accélération 1,93x, ForjaVI #16)",
+    "de": "15,26 FPS M1 Max (1,93x Speedup, ForjaVI #16)",
+    "pt": "15,26 FPS M1 Max (ganho 1,93x, ForjaVI #16)"
+  },
+  "6ca2017d79f0": {
+    "en": "Open-sourced on Dec 5 (★ 10.5k, v1.2.4 06c7b85 with #2226 zero-alloc copyback dedup & #3256 skipping host D3D12 init on shader replacement, following v1.2.0 #1587/#1576; integrated in VILauncher) and #1 on PortWatch Lab at 87.1% (25 testers, 25.5 native FPS avg, NVIDIA & AMD, native KBM + DualSense adaptive triggers, 36.8 avg / 49 peak FPS on RX 9070 XT 4K RT no FG, 22.8 FPS on RTX 3070 Ti 8 GB, 20.3 FPS RT on RTX 3060 12 GB, 30–50 FPS 4K RT on RTX 5090); major memory/PSO breakthroughs documented in our Apple Silicon Playbook.",
+    "es": "Publicado en código abierto el 5 de dic. (★ 10.5k, v1.2.4 06c7b85 con #2226 dedup copyback sin asignaciones y #3256 omitiendo la inicialización D3D12 del host al reemplazar shaders, tras v1.2.0 #1587/#1576; integrado en VILauncher) y #1 en PortWatch Lab con 87.1% (25 testers, media de 25.5 FPS nativos, NVIDIA y AMD, teclado/ratón nativos + gatillos adaptativos DualSense, 36.8 media / 49 pico FPS en RX 9070 XT 4K RT sin FG, 22.8 FPS en RTX 3070 Ti 8 GB, 20.3 FPS RT en RTX 3060 12 GB, 30–50 FPS 4K RT en RTX 5090); grandes avances de memoria/PSO documentados en nuestro Playbook de Apple Silicon.",
+    "fr": "Passé en open source le 5 déc. (★ 10,5k, v1.2.4 06c7b85 avec #2226 dédup copyback sans allocation et #3256 ignorant l'init D3D12 hôte lors du remplacement de shaders, après v1.2.0 #1587/#1576 ; intégré dans VILauncher) et #1 sur PortWatch Lab à 87,1% (25 testeurs, 25,5 FPS natifs en moyenne, NVIDIA & AMD, clavier/souris natifs + gâchettes adaptatives DualSense, 36,8 moy. / 49 pic FPS sur RX 9070 XT 4K RT sans FG, 22,8 FPS sur RTX 3070 Ti 8 Go, 20,3 FPS RT sur RTX 3060 12 Go, 30–50 FPS 4K RT sur RTX 5090) ; avancées majeures mémoire/PSO documentées dans notre Playbook Apple Silicon.",
+    "de": "Am 5. Dez. als Open Source veröffentlicht (★ 10,5k, v1.2.4 06c7b85 mit #2226 Zero-Alloc-Copyback-Dedup & #3256 Überspringen der Host-D3D12-Init bei Shader-Ersetzung, nach v1.2.0 #1587/#1576; in VILauncher integriert) und #1 im PortWatch Lab mit 87,1% (25 Tester, 25,5 native FPS im Schnitt, NVIDIA & AMD, natives Maus/Tastatur + DualSense adaptive Trigger, 36,8 Schnitt / 49 Peak FPS auf RX 9070 XT 4K RT ohne FG, 22,8 FPS auf RTX 3070 Ti 8 GB, 20,3 FPS RT auf RTX 3060 12 GB, 30–50 FPS 4K RT auf RTX 5090); große Speicher-/PSO-Durchbrüche in unserem Apple-Silicon-Playbook dokumentiert.",
+    "pt": "Tornado código aberto em 5 de dez. (★ 10,5k, v1.2.4 06c7b85 com #2226 dedup de copyback zero-alloc e #3256 pulando init D3D12 do host na substituição de shaders, após v1.2.0 #1587/#1576; integrado ao VILauncher) e #1 no PortWatch Lab com 87,1% (25 testadores, média de 25,5 FPS nativos, NVIDIA e AMD, teclado/mouse nativos + gatilhos adaptativos DualSense, 36,8 média / 49 pico FPS na RX 9070 XT 4K RT sem FG, 22,8 FPS na RTX 3070 Ti 8 GB, 20,3 FPS RT na RTX 3060 12 GB, 30–50 FPS 4K RT na RTX 5090); grandes avanços de memória/PSO documentados no nosso Playbook de Apple Silicon."
+  },
+  "610ec94db68e": {
+    "en": "GitHub Live (★ 10.5k · v1.2.4) · #1 PortWatch Lab (87.1%)",
+    "es": "GitHub activo (★ 10.5k · v1.2.4) · #1 PortWatch Lab (87.1%)",
+    "fr": "GitHub actif (★ 10,5k · v1.2.4) · #1 PortWatch Lab (87,1%)",
+    "de": "GitHub Live (★ 10,5k · v1.2.4) · #1 PortWatch Lab (87,1%)",
+    "pt": "GitHub ativo (★ 10,5k · v1.2.4) · #1 PortWatch Lab (87,1%)"
+  },
+  "98004f6f2919": {
+    "en": "Linux AMD VIctory fork mapping console memory directly via patched RADV with hardware Ray Tracing, DualSense speaker support (#589), RADV committed-buffer fencing (1615c35) & 2-min downtown check (f31bd1a), #711 ray extent cap, #385 LATE_MOST, #390 real vs presented FG HUD, merged AVX2 BCPack (#363) and #240–#399 (SipHash/alloc removal in bitcode::opt), plus active DXR ray-query work (#468). Scores 78.4% on PortWatch Lab alongside AMD fork ReVictory-RDNA3 (80.7% Lab).",
+    "es": "Fork de VIctory para Linux AMD que mapea la memoria de consola directamente vía RADV parcheado con Ray Tracing por hardware, soporte de altavoz DualSense (#589), fencing de búferes comprometidos RADV (1615c35) y verificación de 2 min en el centro (f31bd1a), límite de extensión de rayos #711, #385 LATE_MOST, #390 HUD de FG real vs presentado, AVX2 BCPack fusionado (#363) y #240–#399 (eliminación de SipHash/asignaciones en bitcode::opt), además de trabajo activo en DXR ray-query (#468). Obtiene 78.4% en PortWatch Lab junto al fork AMD ReVictory-RDNA3 (80.7% Lab).",
+    "fr": "Fork Linux AMD de VIctory mappant directement la mémoire console via RADV patché avec Ray Tracing matériel, prise en charge du haut-parleur DualSense (#589), fencing de tampons engagés RADV (1615c35) et test 2 min au centre-ville (f31bd1a), plafond d'étendue de rayons #711, #385 LATE_MOST, #390 HUD FG réel vs présenté, AVX2 BCPack fusionné (#363) et #240–#399 (suppression SipHash/alloc dans bitcode::opt), plus travail actif sur DXR ray-query (#468). Obtient 78,4% sur PortWatch Lab aux côtés du fork AMD ReVictory-RDNA3 (80,7% Lab).",
+    "de": "Linux-AMD-VIctory-Fork, der Konsolenspeicher direkt über gepatchtes RADV mit Hardware-Raytracing mappt, DualSense-Lautsprecher-Support (#589), RADV Committed-Buffer-Fencing (1615c35) & 2-Min-Downtown-Check (f31bd1a), #711 Ray-Extent-Cap, #385 LATE_MOST, #390 echtes vs. präsentiertes FG-HUD, gemergtes AVX2 BCPack (#363) und #240–#399 (SipHash/Alloc-Entfernung in bitcode::opt) sowie aktive DXR-Ray-Query-Arbeit (#468). Erreicht 78,4% im PortWatch Lab neben AMD-Fork ReVictory-RDNA3 (80,7% Lab).",
+    "pt": "Fork Linux AMD do VIctory mapeando memória de console diretamente via RADV com patch e Ray Tracing por hardware, suporte a alto-falante DualSense (#589), fencing de buffers confirmados RADV (1615c35) e checagem de 2 min no centro (f31bd1a), limite de extensão de raios #711, #385 LATE_MOST, #390 HUD de FG real vs apresentado, AVX2 BCPack integrado (#363) e #240–#399 (remoção de SipHash/alloc em bitcode::opt), além de trabalho ativo em DXR ray-query (#468). Marca 78,4% no PortWatch Lab ao lado do fork AMD ReVictory-RDNA3 (80,7% Lab)."
+  },
+  "841f93b0cf7b": {
+    "en": "GitHub Live (★ 2.25k) · PortWatch Lab 78.4%",
+    "es": "GitHub activo (★ 2.25k) · PortWatch Lab 78.4%",
+    "fr": "GitHub actif (★ 2,25k) · PortWatch Lab 78,4%",
+    "de": "GitHub Live (★ 2,25k) · PortWatch Lab 78,4%",
+    "pt": "GitHub ativo (★ 2,25k) · PortWatch Lab 78,4%"
+  },
+  "cbfc6bcb7ff3": {
+    "en": "Playable · Public (v0.9.0)",
+    "es": "Jugable · Público (v0.9.0)",
+    "fr": "Jouable · Public (v0.9.0)",
+    "de": "Spielbar · Öffentlich (v0.9.0)",
+    "pt": "Jogável · Público (v0.9.0)"
+  },
+  "0bc076726393": {
+    "en": "Fast Windows AMD/NVIDIA VIctory fork (★ 1.15k, Launcher v0.9.0 6161d06 with enhanced HWRT WAR/WAW barriers, DXIL uniformity fix, merged #289 direct ExecuteIndirect & #291 O(1) BLAS eviction, live RT toggle & THIN_SPLIT default-on) plus merged opt-in DXR 1.1 HWRT (#80), PS5 save import (#146), killflash v3 (#178), in-place copy fix (#128), and Wave32 relax guard (#95); ranks 74.9% on PortWatch Lab alongside AMD sibling ReVictory-RDNA3 (80.7% Lab).",
+    "es": "Rápido fork de VIctory para Windows AMD/NVIDIA (★ 1.15k, Launcher v0.9.0 6161d06 con barreras HWRT WAR/WAW mejoradas, corrección de uniformidad DXIL, ExecuteIndirect directo #289 y desalojo BLAS O(1) #291 fusionados, conmutador RT en vivo y THIN_SPLIT activo por defecto) además de DXR 1.1 HWRT opcional fusionado (#80), importación de partidas PS5 (#146), killflash v3 (#178), corrección de copia in-place (#128) y guarda Wave32 relax (#95); ocupa el 74.9% en PortWatch Lab junto a su hermano AMD ReVictory-RDNA3 (80.7% Lab).",
+    "fr": "Fork rapide de VIctory pour Windows AMD/NVIDIA (★ 1,15k, Launcher v0.9.0 6161d06 avec barrières HWRT WAR/WAW renforcées, correctif d'uniformité DXIL, ExecuteIndirect direct #289 et éviction BLAS O(1) #291 fusionnés, bascule RT en direct et THIN_SPLIT activé par défaut) ainsi que DXR 1.1 HWRT optionnel fusionné (#80), import de sauvegardes PS5 (#146), killflash v3 (#178), correctif de copie sur place (#128) et garde Wave32 relax (#95) ; classé 74,9% sur PortWatch Lab aux côtés de son homologue AMD ReVictory-RDNA3 (80,7% Lab).",
+    "de": "Schneller Windows-AMD/NVIDIA-VIctory-Fork (★ 1,15k, Launcher v0.9.0 6161d06 mit verbesserten HWRT-WAR/WAW-Barrieren, DXIL-Uniformity-Fix, gemergtem #289 direktem ExecuteIndirect & #291 O(1)-BLAS-Eviction, Live-RT-Toggle & standardmäßig aktivem THIN_SPLIT) plus gemergtem opt-in DXR 1.1 HWRT (#80), PS5-Save-Import (#146), Killflash v3 (#178), In-Place-Copy-Fix (#128) und Wave32-Relax-Guard (#95); erreicht 74,9% im PortWatch Lab neben AMD-Ableger ReVictory-RDNA3 (80,7% Lab).",
+    "pt": "Fork rápido do VIctory para Windows AMD/NVIDIA (★ 1,15k, Launcher v0.9.0 6161d06 com barreiras HWRT WAR/WAW aprimoradas, correção de uniformidade DXIL, ExecuteIndirect direto #289 e despejo BLAS O(1) #291 integrados, alternância de RT ao vivo e THIN_SPLIT ativo por padrão) além de DXR 1.1 HWRT opcional integrado (#80), importação de saves PS5 (#146), killflash v3 (#178), correção de cópia in-place (#128) e guarda Wave32 relax (#95); marca 74,9% no PortWatch Lab ao lado do irmão AMD ReVictory-RDNA3 (80,7% Lab)."
+  },
+  "79310a6e4214": {
+    "en": "GitHub Live (★ 1.15k) · PortWatch Lab 74.9%",
+    "es": "GitHub activo (★ 1.15k) · PortWatch Lab 74.9%",
+    "fr": "GitHub actif (★ 1,15k) · PortWatch Lab 74,9%",
+    "de": "GitHub Live (★ 1,15k) · PortWatch Lab 74,9%",
+    "pt": "GitHub ativo (★ 1,15k) · PortWatch Lab 74,9%"
+  },
+  "cc0c2dd2e2b8": {
+    "en": "larp-macos joins Fast Track (62.5% · 22–25 FPS M4 Max); ForjaVI M1 Max fork hits 15.26 FPS; 16 GB M1 Pro runs 23m at ~10 FPS",
+    "es": "larp-macos se une a Fast Track (62.5% · 22–25 FPS M4 Max); el fork M1 Max de ForjaVI alcanza 15.26 FPS; M1 Pro de 16 GB corre 23m a ~10 FPS",
+    "fr": "larp-macos rejoint Fast Track (62,5% · 22–25 FPS M4 Max) ; le fork M1 Max de ForjaVI atteint 15,26 FPS ; M1 Pro 16 Go tient 23m à ~10 FPS",
+    "de": "larp-macos startet im Fast Track (62,5% · 22–25 FPS M4 Max); ForjaVI-M1-Max-Fork erreicht 15,26 FPS; 16 GB M1 Pro läuft 23m bei ~10 FPS",
+    "pt": "larp-macos entra no Fast Track (62,5% · 22–25 FPS M4 Max); fork M1 Max do ForjaVI atinge 15,26 FPS; M1 Pro 16 GB roda 23m a ~10 FPS"
+  },
+  "670345a0c833": {
+    "en": "Promoted baghdady92usa/larp-macos (first public Apple Silicon port of larpcity/larp) at 62.5% Self-reported (22–25 native FPS Series X 1080p RT-off on M4 Max 128 GB, MetalWatch #15); logged srt54558/macbox-gdk open-city M4 Pro 24 GB run (~18.3 driving / 22–26 on foot, MetalWatch #14, holds 67.7%), Animacustoms M1 Max ForjaVI fork hitting 15.26 FPS (1.93x, #16), and AmericasLauncher v2.0.16 16 GB patch sustaining ~10 FPS for 23 minutes on a 16 GB M1 Pro; MacBox GDK #106 fixes #67 night green RT flood.",
+    "es": "Promovido baghdady92usa/larp-macos (primer port público para Apple Silicon de larpcity/larp) con 62.5% Autoinformado (22–25 FPS nativos Series X 1080p sin RT en M4 Max 128 GB, MetalWatch #15); registradas la prueba en ciudad abierta de srt54558/macbox-gdk en M4 Pro 24 GB (~18.3 conduciendo / 22–26 a pie, MetalWatch #14, mantiene 67.7%), el fork ForjaVI M1 Max de Animacustoms alcanzando 15.26 FPS (1.93x, #16) y el parche de 16 GB de AmericasLauncher v2.0.16 sosteniendo ~10 FPS durante 23 minutos en un M1 Pro de 16 GB; MacBox GDK #106 corrige el desbordamiento verde nocturno de RT #67.",
+    "fr": "Promotion de baghdady92usa/larp-macos (premier portage Apple Silicon public de larpcity/larp) à 62,5% Auto-rapporté (22–25 FPS natifs Series X 1080p sans RT sur M4 Max 128 Go, MetalWatch #15) ; ajout du test ville ouverte srt54558/macbox-gdk sur M4 Pro 24 Go (~18,3 conduite / 22–26 à pied, MetalWatch #14, maintient 67,7%), du fork ForjaVI M1 Max d'Animacustoms à 15,26 FPS (1,93x, #16) et du patch 16 Go d'AmericasLauncher v2.0.16 tenant ~10 FPS pendant 23 minutes sur M1 Pro 16 Go ; MacBox GDK #106 corrige le débordement vert nocturne RT #67.",
+    "de": "Aufgenommen: baghdady92usa/larp-macos (erster öffentlicher Apple-Silicon-Port von larpcity/larp) mit 62,5% Selbstberichtet (22–25 native FPS Series X 1080p RT-off auf M4 Max 128 GB, MetalWatch #15); protokolliert: srt54558/macbox-gdk Open-City-Lauf auf M4 Pro 24 GB (~18,3 Fahren / 22–26 zu Fuß, MetalWatch #14, hält 67,7%), Animacustoms M1 Max ForjaVI-Fork mit 15,26 FPS (1,93x, #16) und AmericasLauncher v2.0.16 16-GB-Patch mit ~10 FPS über 23 Minuten auf einem 16 GB M1 Pro; MacBox GDK #106 behebt #67 Nacht-Grün-RT-Flood.",
+    "pt": "Promovido baghdady92usa/larp-macos (primeiro port público para Apple Silicon de larpcity/larp) com 62,5% Autorrelatado (22–25 FPS nativos Series X 1080p RT-off no M4 Max 128 GB, MetalWatch #15); registrados o teste em cidade aberta do srt54558/macbox-gdk no M4 Pro 24 GB (~18,3 dirigindo / 22–26 a pé, MetalWatch #14, mantém 67,7%), o fork ForjaVI M1 Max da Animacustoms atingindo 15,26 FPS (1,93x, #16) e o patch de 16 GB do AmericasLauncher v2.0.16 sustentando ~10 FPS por 23 minutos em um M1 Pro 16 GB; MacBox GDK #106 corrige o flood verde noturno de RT #67."
+  },
+  "e404f5585997": {
+    "en": "larp-macos & M1 Breakthroughs",
+    "es": "larp-macos y avances en M1",
+    "fr": "larp-macos et avancées M1",
+    "de": "larp-macos & M1-Durchbrüche",
+    "pt": "larp-macos e avanços no M1"
+  },
+  "0f0f97c68079": {
+    "en": "**Promoted: `baghdady92usa/larp-macos` (`62.5%` Self-reported, Fast Track, Issue #15):** First public macOS branch of `larpcity/larp` (`83a825ad`, Wine 26.3 + D3DMetal 4.0b3) reaches **22–25 native FPS** over 9–10 min at 1080p Series X (RT off default) on M4 Max 128 GB and passes 1,117/1,117 tests.",
+    "es": "**Promovido: `baghdady92usa/larp-macos` (`62.5%` Autoinformado, Fast Track, Issue #15):** La primera rama pública macOS de `larpcity/larp` (`83a825ad`, Wine 26.3 + D3DMetal 4.0b3) alcanza **22–25 FPS nativos** durante 9–10 min a 1080p Series X (RT desactivado por defecto) en M4 Max 128 GB y supera 1,117/1,117 pruebas.",
+    "fr": "**Promu : `baghdady92usa/larp-macos` (`62.5%` Auto-rapporté, Fast Track, Issue #15) :** La première branche macOS publique de `larpcity/larp` (`83a825ad`, Wine 26.3 + D3DMetal 4.0b3) atteint **22–25 FPS natifs** sur 9–10 min en 1080p Series X (RT désactivé par défaut) sur M4 Max 128 Go et réussit 1 117/1 117 tests.",
+    "de": "**Aufgenommen: `baghdady92usa/larp-macos` (`62.5%` Selbstberichtet, Fast Track, Issue #15):** Erster öffentlicher macOS-Branch von `larpcity/larp` (`83a825ad`, Wine 26.3 + D3DMetal 4.0b3) erreicht **22–25 native FPS** über 9–10 Min. bei 1080p Series X (RT standardmäßig aus) auf M4 Max 128 GB und besteht 1.117/1.117 Tests.",
+    "pt": "**Promovido: `baghdady92usa/larp-macos` (`62.5%` Autorrelatado, Fast Track, Issue #15):** Primeira branch macOS pública de `larpcity/larp` (`83a825ad`, Wine 26.3 + D3DMetal 4.0b3) alcança **22–25 FPS nativos** por 9–10 min em 1080p Series X (RT desligado por padrão) no M4 Max 128 GB e passa em 1.117/1.117 testes."
+  },
+  "8fede2dfcce1": {
+    "en": "**`srt54558/macbox-gdk` open-city test `#82` (holds `67.7%`, ★ 119):** `b7739ae` logs **~18.3 native FPS driving / ~22–26 on foot** (`~12.1 GiB` resident) on M4 Pro 24 GB with water & buoyancy fixed (`1166ea8`), FG stall fixes (`b58d4e1`), and empirical M4 Pro A/B showing Metal HW RT still neutral-to-slower than software BVH4.",
+    "es": "**Prueba en ciudad abierta `#82` de `srt54558/macbox-gdk` (mantiene `67.7%`, ★ 119):** `b7739ae` registra **~18.3 FPS nativos conduciendo / ~22–26 a pie** (`~12.1 GiB` residentes) en M4 Pro 24 GB con agua y flotabilidad corregidas (`1166ea8`), correcciones de bloqueos FG (`b58d4e1`) y comparativa A/B empírica en M4 Pro mostrando que Metal HW RT sigue siendo neutro o más lento que BVH4 por software.",
+    "fr": "**Test ville ouverte `#82` de `srt54558/macbox-gdk` (maintient `67.7%`, ★ 119) :** `b7739ae` relève **~18,3 FPS natifs en conduite / ~22–26 à pied** (`~12,1 Gio` résidents) sur M4 Pro 24 Go avec eau et flottabilité corrigées (`1166ea8`), correctifs de blocage FG (`b58d4e1`) et test A/B empirique sur M4 Pro montrant que Metal HW RT reste neutre à plus lent que le BVH4 logiciel.",
+    "de": "**`srt54558/macbox-gdk` Open-City-Test `#82` (hält `67.7%`, ★ 119):** `b7739ae` misst **~18,3 native FPS beim Fahren / ~22–26 zu Fuß** (`~12,1 GiB` resident) auf M4 Pro 24 GB mit behobenem Wasser & Auftrieb (`1166ea8`), FG-Stall-Fixes (`b58d4e1`) und empirischem M4-Pro-A/B-Test, wonach Metal HW RT weiterhin neutral bis langsamer als Software-BVH4 ist.",
+    "pt": "**Teste em cidade aberta `#82` do `srt54558/macbox-gdk` (mantém `67.7%`, ★ 119):** `b7739ae` registra **~18,3 FPS nativos dirigindo / ~22–26 a pé** (`~12,1 GiB` residentes) no M4 Pro 24 GB com água e flutuabilidade corrigidas (`1166ea8`), correções de travamento FG (`b58d4e1`) e A/B empírico no M4 Pro mostrando Metal HW RT ainda neutro a mais lento que BVH4 por software."
+  },
+  "95f8b37ec13a": {
+    "en": "**M1 breakthroughs (`#83` & `#84`):** `Animacustoms/ForjaVI_Aleksey_M1Max` (`ForjaVI #16`) jumps **~7.9 -> 15.26 FPS (1.93x)** on M1 Max 32 GB; `AmericasLauncher-MacOS v2.0.16` 16 GB patch runs MacBox GDK **~23 min at ~10 FPS** (bank to boat, `0` GPU errors) on a **16 GB M1 Pro**.",
+    "es": "**Avances en M1 (`#83` y `#84`):** `Animacustoms/ForjaVI_Aleksey_M1Max` (`ForjaVI #16`) salta de **~7.9 -> 15.26 FPS (1.93x)** en M1 Max 32 GB; el parche de 16 GB de `AmericasLauncher-MacOS v2.0.16` ejecuta MacBox GDK **~23 min a ~10 FPS** (del banco al barco, `0` errores de GPU) en un **M1 Pro de 16 GB**.",
+    "fr": "**Avancées M1 (`#83` & `#84`) :** `Animacustoms/ForjaVI_Aleksey_M1Max` (`ForjaVI #16`) bondit de **~7,9 -> 15,26 FPS (1,93x)** sur M1 Max 32 Go ; le patch 16 Go d'`AmericasLauncher-MacOS v2.0.16` fait tourner MacBox GDK **~23 min à ~10 FPS** (de la banque au bateau, `0` erreur GPU) sur un **M1 Pro 16 Go**.",
+    "de": "**M1-Durchbrüche (`#83` & `#84`):** `Animacustoms/ForjaVI_Aleksey_M1Max` (`ForjaVI #16`) springt von **~7,9 -> 15,26 FPS (1,93x)** auf M1 Max 32 GB; der 16-GB-Patch von `AmericasLauncher-MacOS v2.0.16` läuft mit MacBox GDK **~23 Min. bei ~10 FPS** (Bank bis Boot, `0` GPU-Fehler) auf einem **16 GB M1 Pro**.",
+    "pt": "**Avanços no M1 (`#83` & `#84`):** `Animacustoms/ForjaVI_Aleksey_M1Max` (`ForjaVI #16`) salta de **~7,9 -> 15,26 FPS (1,93x)** no M1 Max 32 GB; o patch de 16 GB do `AmericasLauncher-MacOS v2.0.16` roda o MacBox GDK por **~23 min a ~10 FPS** (do banco ao barco, `0` erros de GPU) em um **M1 Pro de 16 GB**."
+  },
+  "10516b23d0ca": {
+    "en": "**MacBox GDK `#106` & BareMetalVI community fixes:** `MACBOX_METAL_BOUNDS_SHADERS` (`#106`) fixes `#67` night green RT flood on M4 Max; `froziiik/main` ports 5 BareMetalVI community fixes (`#866/#1005/#1007/#1008/#1009`); `AnyPS5-ARM` merges `#244` (still `0` macOS `PPSA38500` boot).",
+    "es": "**MacBox GDK `#106` y correcciones comunitarias de BareMetalVI:** `MACBOX_METAL_BOUNDS_SHADERS` (`#106`) corrige el desbordamiento verde nocturno de RT `#67` en M4 Max; `froziiik/main` porta 5 correcciones comunitarias de BareMetalVI (`#866/#1005/#1007/#1008/#1009`); `AnyPS5-ARM` fusiona `#244` (sigue con `0` arranques macOS `PPSA38500`).",
+    "fr": "**MacBox GDK `#106` & correctifs communautaires BareMetalVI :** `MACBOX_METAL_BOUNDS_SHADERS` (`#106`) corrige le débordement vert nocturne RT `#67` sur M4 Max ; `froziiik/main` porte 5 correctifs communautaires BareMetalVI (`#866/#1005/#1007/#1008/#1009`) ; `AnyPS5-ARM` fusionne `#244` (toujours `0` démarrage macOS `PPSA38500`).",
+    "de": "**MacBox GDK `#106` & BareMetalVI-Community-Fixes:** `MACBOX_METAL_BOUNDS_SHADERS` (`#106`) behebt `#67` Nacht-Grün-RT-Flood auf M4 Max; `froziiik/main` portiert 5 BareMetalVI-Community-Fixes (`#866/#1005/#1007/#1008/#1009`); `AnyPS5-ARM` merged `#244` (weiterhin `0` macOS-`PPSA38500`-Boot).",
+    "pt": "**MacBox GDK `#106` & correções comunitárias do BareMetalVI:** `MACBOX_METAL_BOUNDS_SHADERS` (`#106`) corrige o flood verde noturno de RT `#67` no M4 Max; `froziiik/main` porta 5 correções comunitárias do BareMetalVI (`#866/#1005/#1007/#1008/#1009`); `AnyPS5-ARM` integra `#244` (ainda `0` boots macOS `PPSA38500`)."
+  },
+  "d3e433fe1eb9": {
+    "en": "AmericasLauncher-MacOS v2.0.16 (45075bb) opt-in 16 GB memory patch for MacBox GDK (lower stream pool + on-disk shader containers, ~1.5 GB less wired RAM): played ~23 min from bank to boat mission at ~10 FPS with ~1.7 GB released and 0 GPU errors (vs ~3.5 min GPU OOM before; all other apps closed).",
+    "es": "Parche de memoria opcional de 16 GB en AmericasLauncher-MacOS v2.0.16 (45075bb) para MacBox GDK (menor pool de streaming + contenedores de shaders en disco, ~1.5 GB menos de RAM cableada): jugó ~23 min desde el banco hasta la misión del barco a ~10 FPS con ~1.7 GB liberados y 0 errores de GPU (frente a ~3.5 min GPU OOM antes; el resto de apps cerradas).",
+    "fr": "Patch mémoire 16 Go optionnel d'AmericasLauncher-MacOS v2.0.16 (45075bb) pour MacBox GDK (pool de streaming réduit + conteneurs de shaders sur disque, ~1,5 Go de RAM câblée en moins) : joué ~23 min de la banque à la mission du bateau à ~10 FPS avec ~1,7 Go libérés et 0 erreur GPU (contre ~3,5 min OOM GPU avant ; toutes les autres apps fermées).",
+    "de": "Optionaler 16-GB-Speicherpatch in AmericasLauncher-MacOS v2.0.16 (45075bb) für MacBox GDK (kleinerer Stream-Pool + On-Disk-Shader-Container, ~1,5 GB weniger Wired-RAM): ~23 Min. von der Bank bis zur Bootsmission bei ~10 FPS gespielt mit ~1,7 GB freigegeben und 0 GPU-Fehlern (gegenüber ~3,5 Min. GPU-OOM zuvor; alle anderen Apps geschlossen).",
+    "pt": "Patch opcional de memória de 16 GB no AmericasLauncher-MacOS v2.0.16 (45075bb) para MacBox GDK (pool de streaming menor + contêineres de shaders em disco, ~1,5 GB menos de RAM wired): jogou ~23 min do banco até a missão do barco a ~10 FPS com ~1,7 GB liberados e 0 erros de GPU (vs ~3,5 min de OOM de GPU antes; todos os outros apps fechados)."
+  },
+  "2958873d0b35": {
+    "en": "~10 FPS (23m · 16 GB)",
+    "es": "~10 FPS (23m · 16 GB)",
+    "fr": "~10 FPS (23m · 16 Go)",
+    "de": "~10 FPS (23m · 16 GB)",
+    "pt": "~10 FPS (23m · 16 GB)"
+  },
+  "f27e25653323": {
+    "en": "MacBookPro18,2 (32c GPU, 32 GB, macOS Tahoe) on Animacustoms/ForjaVI_Aleksey_M1Max (ForjaVI #16): optimization stack lifted performance from ~7.9 FPS baseline to 15.26 native FPS (1.93x speedup); author marks it playable on M1 Max with visual glitches remaining (M1 Max-specific profiling).",
+    "es": "MacBookPro18,2 (GPU 32c, 32 GB, macOS Tahoe) en Animacustoms/ForjaVI_Aleksey_M1Max (ForjaVI #16): el stack de optimización elevó el rendimiento desde ~7.9 FPS base hasta 15.26 FPS nativos (mejora de 1.93x); el autor lo marca como jugable en M1 Max aunque persisten fallos visuales (perfilado específico para M1 Max).",
+    "fr": "MacBookPro18,2 (GPU 32c, 32 Go, macOS Tahoe) sur Animacustoms/ForjaVI_Aleksey_M1Max (ForjaVI #16) : la pile d'optimisations a fait passer les performances de ~7,9 FPS de base à 15,26 FPS natifs (gain 1,93x) ; l'auteur le juge jouable sur M1 Max avec des artefacts visuels restants (profilage spécifique M1 Max).",
+    "de": "MacBookPro18,2 (32c GPU, 32 GB, macOS Tahoe) auf Animacustoms/ForjaVI_Aleksey_M1Max (ForjaVI #16): Der Optimierungs-Stack steigerte die Leistung von ~7,9 FPS Basis auf 15,26 native FPS (1,93x Speedup); der Autor stuft es auf M1 Max als spielbar ein, wobei visuelle Glitches verbleiben (M1-Max-spezifisches Profiling).",
+    "pt": "MacBookPro18,2 (GPU 32c, 32 GB, macOS Tahoe) em Animacustoms/ForjaVI_Aleksey_M1Max (ForjaVI #16): a pilha de otimizações elevou o desempenho da base de ~7,9 FPS para 15,26 FPS nativos (ganho de 1,93x); o autor marca como jogável no M1 Max com falhas visuais restantes (perfilamento específico para M1 Max)."
+  },
+  "220d9ec8ba35": {
+    "en": "15.26 FPS (1.93x vs 7.9)",
+    "es": "15.26 FPS (1.93x vs 7.9)",
+    "fr": "15,26 FPS (1,93x vs 7,9)",
+    "de": "15,26 FPS (1,93x vs. 7,9)",
+    "pt": "15,26 FPS (1,93x vs 7,9)"
+  },
+  "405454a817e3": {
+    "en": "Mac16,8 (16c GPU, macOS 27.2.1, commit b7739ae, default balanced preset, software BVH4 RT, MetalFX temporal, MetalFX FG excluded): open city ~18.3 native FPS driving (~47.2 ms GPU) and ~22–26 FPS on foot; ~12.10 GiB resident / ~12.55 GiB Metal; water & SW_64KB_R_X buoyancy working; opt-in Metal HW RT tested neutral-to-slower than SW BVH4; SMB NAS caused 150–632 ms streaming stalls.",
+    "es": "Mac16,8 (GPU 16c, macOS 27.2.1, commit b7739ae, perfil equilibrado por defecto, RT BVH4 por software, MetalFX temporal, MetalFX FG excluido): ciudad abierta ~18.3 FPS nativos conduciendo (~47.2 ms GPU) y ~22–26 FPS a pie; ~12.10 GiB residentes / ~12.55 GiB Metal; agua y flotabilidad SW_64KB_R_X funcionando; Metal HW RT opcional resultó neutro o más lento que SW BVH4; SMB NAS causó tirones de streaming de 150–632 ms.",
+    "fr": "Mac16,8 (GPU 16c, macOS 27.2.1, commit b7739ae, préréglage équilibré par défaut, RT BVH4 logiciel, MetalFX temporel, MetalFX FG exclu) : ville ouverte ~18,3 FPS natifs en conduite (~47,2 ms GPU) et ~22–26 FPS à pied ; ~12,10 Gio résidents / ~12,55 Gio Metal ; eau et flottabilité SW_64KB_R_X fonctionnelles ; Metal HW RT optionnel testé neutre à plus lent que SW BVH4 ; le NAS SMB a causé des saccades de streaming de 150–632 ms.",
+    "de": "Mac16,8 (16c GPU, macOS 27.2.1, Commit b7739ae, Standard-Balanced-Preset, Software-BVH4-RT, MetalFX Temporal, MetalFX FG ausgeschlossen): offene Stadt ~18,3 native FPS beim Fahren (~47,2 ms GPU) und ~22–26 FPS zu Fuß; ~12,10 GiB resident / ~12,55 GiB Metal; Wasser & SW_64KB_R_X-Auftrieb funktional; opt-in Metal HW RT maß neutral bis langsamer als SW BVH4; SMB-NAS verursachte 150–632 ms Streaming-Stalls.",
+    "pt": "Mac16,8 (GPU 16c, macOS 27.2.1, commit b7739ae, preset balanceado padrão, RT BVH4 por software, MetalFX temporal, MetalFX FG excluído): cidade aberta ~18,3 FPS nativos dirigindo (~47,2 ms GPU) e ~22–26 FPS a pé; ~12,10 GiB residentes / ~12,55 GiB Metal; água e flutuabilidade SW_64KB_R_X funcionando; Metal HW RT opcional testado neutro a mais lento que SW BVH4; NAS SMB causou travamentos de streaming de 150–632 ms."
+  },
+  "ecb1d56e57df": {
+    "en": "~18.3 drive · 22–26 foot",
+    "es": "~18.3 conduciendo · 22–26 a pie",
+    "fr": "~18,3 conduite · 22–26 à pied",
+    "de": "~18,3 Fahren · 22–26 zu Fuß",
+    "pt": "~18,3 dirigindo · 22–26 a pé"
+  },
+  "36a1d59824b7": {
+    "en": "macOS 27.2.1 (26B131), CrossOver Wine 26.3 + D3DMetal 4.0b3 on baghdady92usa/larp-macos macos branch (83a825ad, no FG): 23–25 native FPS for 9 min (39.1 ms median, 0 GPU errors) and 22–23 native FPS over 10 min after rebase (5,400–6,000 draws/frame, 3 survived GPU page faults) with host RT off default (ambient stand-in); D3DMetal RT on hits ~23 FPS but faults after 3–5 min.",
+    "es": "macOS 27.2.1 (26B131), CrossOver Wine 26.3 + D3DMetal 4.0b3 en la rama macos de baghdady92usa/larp-macos (83a825ad, sin FG): 23–25 FPS nativos durante 9 min (39.1 ms mediana, 0 errores GPU) y 22–23 FPS nativos durante 10 min tras rebase (5,400–6,000 draws/frame, 3 fallos de página GPU sobrevividos) con RT del host desactivado por defecto (sustituto ambiental); con D3DMetal RT activo alcanza ~23 FPS pero falla tras 3–5 min.",
+    "fr": "macOS 27.2.1 (26B131), CrossOver Wine 26.3 + D3DMetal 4.0b3 sur la branche macos de baghdady92usa/larp-macos (83a825ad, sans FG) : 23–25 FPS natifs pendant 9 min (39,1 ms médiane, 0 erreur GPU) et 22–23 FPS natifs sur 10 min après rebase (5 400–6 000 draws/frame, 3 fautes de page GPU surmontées) avec RT hôte désactivé par défaut (ambiant de substitution) ; avec D3DMetal RT activé, atteint ~23 FPS mais plante après 3–5 min.",
+    "de": "macOS 27.2.1 (26B131), CrossOver Wine 26.3 + D3DMetal 4.0b3 auf dem macos-Branch von baghdady92usa/larp-macos (83a825ad, ohne FG): 23–25 native FPS für 9 Min. (39,1 ms Median, 0 GPU-Fehler) und 22–23 native FPS über 10 Min. nach Rebase (5.400–6.000 Draws/Frame, 3 überstandene GPU-Page-Faults) bei standardmäßig deaktiviertem Host-RT (Ambient-Ersatz); mit aktivem D3DMetal-RT ~23 FPS, aber Absturz nach 3–5 Min.",
+    "pt": "macOS 27.2.1 (26B131), CrossOver Wine 26.3 + D3DMetal 4.0b3 na branch macos de baghdady92usa/larp-macos (83a825ad, sem FG): 23–25 FPS nativos por 9 min (39,1 ms mediana, 0 erros de GPU) e 22–23 FPS nativos por 10 min após rebase (5.400–6.000 draws/frame, 3 page faults de GPU superados) com RT do host desligado por padrão (substituto ambiente); com D3DMetal RT ligado atinge ~23 FPS, mas falha após 3–5 min."
+  },
+  "d27973b1c5b5": {
+    "en": "22–25 FPS (9–10m)",
+    "es": "22–25 FPS (9–10m)",
+    "fr": "22–25 FPS (9–10m)",
+    "de": "22–25 FPS (9–10m)",
+    "pt": "22–25 FPS (9–10m)"
   }
 }
