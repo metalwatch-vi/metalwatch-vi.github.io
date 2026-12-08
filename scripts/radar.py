@@ -55,7 +55,7 @@ RE_DISCOVER_RELEVANT = re.compile(
     r"\b(vi?ctory|scarlett|leonida|mandy|xcl|xenora|xsxemu|kyty|metaspero|anyps5|anyps5-arm|anyps5-osx|"
     r"ppsa|gta\s*(?:6|vi)|gtavi|rage|rpf|rdna|gfx10|baremetal|halfwave|foxhound|winemetal|victorymetal|"
     r"3r1|vicehex|veyra|metvl|gmac|florida_boot|d3d12_metal|bink-player|applepicker|madeira|"
-    r"macbox-?gdk|gdkrt|forjavi|vivid|strongmetal|metalbridge|3r1-metalbridge|darner|pengvin|bcpack|d3d12_xs|macbox_gpu|victory_gpu|victory_host)\b",
+    r"macbox-?gdk|gdkrt|forjavi|strongmetal|metalbridge|3r1-metalbridge|darner|pengvin|bcpack|d3d12_xs|macbox_gpu|victory_gpu|victory_host)\b",
     re.I,
 )
 # Why: Drop known off-topic Mac launchers, non-VI game ports, Focusrite Scarlett audio app, spam bots, and generic GTA5/awesome-list repos from discovery
@@ -173,7 +173,7 @@ RE_INBOX_MAC_PS5_KEEP = re.compile(
     r"\b(apple\s*silicon|macos|mac\b|macbook|mac\s*mini|m[1-6](?:\s*(?:pro|max|ultra|air))?|"
     r"metal\b|metalfx|d3dmetal|moltenvk|crossover|rosetta|arm64|gptk|winemetal|victorymetal|"
     r"mach_vm_remap|metalwatch|portwatch|ps5|ppsa38500|kyty|metaspero|anyps5|sparkiv|vicehex|"
-    r"veyra|macframegen|dmca|takedown|native-victory|scarlettmac|macbox|macbox-?gdk|gdkrt|forjavi|vivid|"
+    r"veyra|macframegen|dmca|takedown|native-victory|scarlettmac|macbox|macbox-?gdk|gdkrt|forjavi|"
     r"halfwave|metalvi|betterxen|rustory|pigbun|baremetal|mar[eé]\b|mangrove|shitisix|deya012|solarthis|3r1|"
     r"xenora|xsxemu|mandy-macos|vilauncher|metvl|florida_boot|gmac|zarexdevs|cloverfield11|"
     r"madeira|anyps5-osx|rinnecoder|x64-arm64-aot|applepickervi|3r1-native-metal|darner|codefloe|git\.gay|"
@@ -1833,6 +1833,18 @@ def check_anyps5_discussions(since_dt, now, gh_headers, hours=10.0):
     return []
 
 
+def load_playbook_queue_section():
+    """Return formatted Playbook Delta Queue section from ops/playbook_queue.md if pending items exist."""
+    pq_file = os.path.join(OPS_DIR, "playbook_queue.md")
+    if not os.path.exists(pq_file):
+        return []
+    raw = open(pq_file, "r", encoding="utf-8").read()
+    pending = [ln.strip() for ln in raw.splitlines() if ln.strip().startswith("- [")]
+    if not pending:
+        return []
+    return ["## Playbook Delta Queue (Persistent)", *pending, ""]
+
+
 def build_briefing_text(prompt_txt, memory_txt, health_md, top4_md, snap_lines, delta_sections):
     """Assemble briefing_ia.md with ops/PROMPT_EDITOR.md first, right before ops/MEMORY.md."""
     return "\n\n---\n\n".join(filter(None, [
@@ -2083,6 +2095,10 @@ def main():
         delta_sections.append("## GitHub Discovery")
         delta_sections.extend(discover_repos(since_dt, now, gh_headers, cache, known_lower))
         delta_sections.append("")
+
+    pq_lines = load_playbook_queue_section()
+    if pq_lines:
+        delta_sections.extend(pq_lines)
 
     if inbox_text:
         delta_sections.append("## Manual Inbox (ops/inbox.md — Filtered)")
