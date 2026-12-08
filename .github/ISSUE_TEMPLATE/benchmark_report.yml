@@ -1,55 +1,62 @@
 name: "Submit Verified Apple Silicon Benchmark"
-description: "Report a reproducible macOS / Apple Silicon test result with commit SHA and Native FPS (text only)."
-title: "[Mac Test] <Project> on <Chip / RAM>: <Milestone / FPS>"
+description: "Report a macOS / Apple Silicon test result with scene, commit SHA, and Native FPS (text only)."
+title: "[Mac Test] <Project> on <Chip / RAM>: <Scene / Native FPS>"
 labels: ["benchmark"]
 body:
   - type: markdown
     attributes:
       value: |
-        **Fast 1-line Mac hardware check (paste output in your report — leaks zero personal info):**
+        **Step 1 — Copy your Mac specs in 1 click (Terminal, leaks zero personal info):**
         ```bash
-        printf "Chip: %s\nRAM: %d GB\nmacOS: %s (%s)\n" "$(sysctl -n machdep.cpu.brand_string)" "$(( $(sysctl -n hw.memsize) / 1073741824 ))" "$(sw_vers -productVersion)" "$(sw_vers -buildVersion)" && system_profiler SPDisplaysDataType 2>/dev/null | awk -F": " '/Total Number of Cores/{print "GPU cores:", $2; exit}'
+        printf "Model: %s | Chip: %s | GPU: %s | RAM: %d GB | macOS: %s (%s)\n" "$(sysctl -n hw.model)" "$(sysctl -n machdep.cpu.brand_string)" "$(system_profiler SPDisplaysDataType 2>/dev/null | awk -F": " '/Total Number of Cores/{print $2"c"; exit}')" "$(($(sysctl -n hw.memsize) / 1073741824 ))" "$(sw_vers -productVersion)" "$(sw_vers -buildVersion)"
         ```
-  - type: markdown
-    attributes:
-      value: |
-        ### Strict Rules (Anti-DMCA & Anti-Noise)
-        - **TEXT ONLY:** Zero game files, binaries, shaders, keys, screenshots, videos, repacks, or download links. Violations are deleted and blocked immediately.
-        - **NO TECH SUPPORT:** Do not ask how to install or whether your Mac can run it — check the [Hardware Matrix](https://metalwatch-vi.github.io/#hardware).
-        - **NATIVE FPS ONLY:** Never report Frame Generation multiplied FPS.
+        Paste the output line into the **Mac Hardware** box below.
+
+        ### Quick Rules (Anti-DMCA & Fair Benchmarks)
+        - **TEXT ONLY:** Zero game files, binaries, shaders, keys, screenshots, videos, repacks, or download links. Violations are deleted immediately.
+        - **NO TECH SUPPORT:** Don't ask how to install or if your Mac can run it — check the [Hardware Matrix](https://metalwatch-vi.github.io/#hardware).
+        - **NATIVE FPS ONLY:** Upscalers (MetalFX Spatial/Temporal, FSR) are fine if you state resolution/scale. **Never** include Frame Generation (including MetalFX Frame Interpolation).
+        - **WARM CACHE:** Skip the first ~1–2 min of shader compilation and report sustained average/median FPS (ideally 2–3+ min), not peak spikes.
+
   - type: input
     id: project
     attributes:
       label: Project / Fork Name
-      placeholder: "e.g., Halfwave (VIctory-macOS), Native-Victory-macOS, ScarlettMac"
+      placeholder: "e.g., MacBox GDK, BareMetalVI, ForjaVI, VIctory-macOS, Halfwave, 3r1-MetalBridge, VIne"
     validations:
       required: true
+
   - type: input
     id: source_url
     attributes:
-      label: Public GitHub Repo / Issue / PR URL & Commit SHA
-      description: "Must link to a public technical source (GitHub commit, issue, PR, or mirror) — never file hosts."
-      placeholder: "https://github.com/owner/repo/issues/123 (commit 648036d)"
+      label: Public GitHub URL & Commit SHA (or Release Tag)
+      description: "Link the public repo, issue, PR, or release you tested (never file hosts). Built from git? Run `git rev-parse --short HEAD`."
+      placeholder: "https://github.com/owner/repo (commit 648036d or v0.2.0)"
     validations:
       required: true
+
   - type: input
     id: hardware
     attributes:
-      label: Mac Model, Chip, Unified RAM & macOS Version
-      placeholder: "e.g., MacBook Pro M4 Pro (20c GPU), 48 GB RAM, macOS 27.2.1"
+      label: Mac Hardware (paste Terminal output from Step 1)
+      placeholder: "Model: Mac16,7 | Chip: Apple M4 Pro | GPU: 20c | RAM: 48 GB | macOS: 27.2.1 (26D123)"
     validations:
       required: true
+
   - type: dropdown
     id: track
     attributes:
       label: Execution Stack
+      description: "Not sure? Match your project name in parentheses."
       options:
-        - "Native Metal (Zero Wine / Zero D3DMetal)"
-        - "Pure ARM64 + Native Metal (No Rosetta 2)"
-        - "Fast Track (Rosetta 2 + CrossOver/Wine + D3DMetal)"
-        - "PS5 Watch (MoltenVK / FEXCore / Experimental)"
+        - "Pure ARM64 + Direct Metal — Zero Wine, Zero Rosetta (e.g., BareMetalVI, shitisix)"
+        - "Native Metal + Rosetta 2 — Zero Wine, Zero D3DMetal (e.g., VIvid, Native-Victory, VIa/Mandy)"
+        - "Hybrid — Wine + Direct Metal, No D3DMetal (e.g., MacBox GDK, ForjaVI, VIne, MetalVI, ApplePickerVI)"
+        - "Fast Track — Rosetta 2 + CrossOver/Wine + D3DMetal (e.g., VIctory-macOS, Halfwave, 3r1-MetalBridge)"
+        - "PS5 / Vulkan / Experimental (MoltenVK, FEXCore, other)"
     validations:
       required: true
+
   - type: dropdown
     id: profile
     attributes:
@@ -61,20 +68,62 @@ body:
         - "Synthetic fixture / Non-retail test"
     validations:
       required: true
+
+  - type: dropdown
+    id: scene
+    attributes:
+      label: Benchmark Scene / Workload
+      description: "Pick the main area where FPS was measured (ordered lightest to heaviest)."
+      options:
+        - "Menus / Intro / Cutscene (non-gameplay)"
+        - "Prologue — Prison Cell / Corridor (light interior)"
+        - "Prologue — Payday Loan / Rooftop / Police Chase (mixed)"
+        - "Chapter 1 — Gone Fishing / Boat & Water (GPU-heavy exterior)"
+        - "Open World — Free Roam / Driving / City / Highway (heaviest)"
+        - "Automated Replay / Headless (e.g., stand-still.json, frame replay)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: ray_tracing
+    attributes:
+      label: Ray Tracing / BVH Setting
+      description: "If you didn't touch RT/BVH flags, select Stock defaults."
+      options:
+        - "Stock defaults / Not sure"
+        - "Software BVH ON (default translated compute RT)"
+        - "RT / BVH Disabled (e.g., BVH_BUILDER=0 or RT skip)"
+        - "Hardware Metal RT (M3+ experimental ray queries)"
+    validations:
+      required: true
+
   - type: input
     id: metrics
     attributes:
-      label: Milestone, Native FPS & Frame Time
-      placeholder: "e.g., Playable prison cell, 3.4 native FPS (296 ms median), 1080p scale 0.5, 10 min crash-free"
+      label: Native FPS, Frame Time & Session Duration
+      description: "Warm-cache average/median Native FPS (no peaks, no Frame Gen). Add frame time (ms) and how long it ran without crashing/OOM."
+      placeholder: "e.g., 11.4 native FPS avg (~88 ms), 10 min crash-free (warm cache)"
     validations:
       required: true
+
+  - type: input
+    id: visuals
+    attributes:
+      label: Resolution, Upscaler & Visual Cuts (Optional)
+      description: "Leave blank if stock defaults. Mention output res/render scale, MetalFX/FSR upscaler, or quality cuts like MIP_DROP=2 / RETINA=0."
+      placeholder: "e.g., 1280x720 (scale 1.0), MetalFX Spatial, RETINA=0, default mips"
+    validations:
+      required: false
+
   - type: textarea
     id: notes
     attributes:
-      label: Technical Observations (flags, memory usage, crashes, rendering notes)
-      placeholder: "Flags used, peak memory/swap behavior, visual defects or crashes observed (text only, no screenshots/videos)."
+      label: Technical Observations, Flags & Memory Notes (Optional)
+      description: "Helpful if you have it: custom env flags/presets, peak RAM/wired/swap usage, crashes/OOM timing, or major visual bugs (text only)."
+      placeholder: "e.g., VICTORY_SET=play-24gb, ~14 GB RAM / 0 swap, green night lights fixed when BVH=0."
     validations:
-      required: true
+      required: false
+
   - type: checkboxes
     id: compliance
     attributes:
@@ -82,5 +131,5 @@ body:
       options:
         - label: "I confirm this report contains ZERO game files, binaries, shaders, keys, screenshots, videos, repacks, or download links."
           required: true
-        - label: "I confirm all FPS figures are Native FPS (no Frame Generation)."
+        - label: "I confirm all FPS figures are Native FPS (zero Frame Generation / zero MetalFX Frame Interpolation)."
           required: true
