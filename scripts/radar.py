@@ -36,7 +36,6 @@ REQUEST_DELAY = 0.12
 EXTRA_MAC_WATCH = (
     "jussisma/VIctory-Metal",
     "froziiik/strongmetal",
-    "Animacustoms/ForjaVI_Aleksey_M1Max",
     "dttdrv/mullion",
 )
 # Cross-platform ecosystem tools monitored in compact release/macOS-only mode (avoids Windows support ticket noise)
