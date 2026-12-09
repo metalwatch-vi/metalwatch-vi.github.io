@@ -32,10 +32,8 @@
 - VIne (EleshVaishnav) — 59.1% (Self-reported): Playable (4.10 FPS median on base M5 16 GB · -47% host CPU prep · Hybrid Direct Metal) | https://metalwatch-vi.github.io/#proj-vine-macos
 
 ## PC Ceiling Reference (PortWatch Live Top 4)
-- CNF (Larp) — 90.5% (25.5 FPS Lab · 30–50 (4K RT 5090) · NVIDIA / AMD (Windows) · GitHub Live (★ 11.9k · v1.2.4 / v1.2.6-rc) · #1 PortWatch Lab (87.1%))
-- VIctory-xmem — 86.8% (18.4+ FPS (4K RT) · 28–45 (1080p) · AMD RDNA 2/3/4 (Linux RADV) · GitHub Live (★ 2.26k) · PortWatch Lab 78.4%)
-- Darner — 85.4% (19.2–38.3 FPS (1440p/4K) · NVIDIA / AMD / Intel (Windows) · Live on git.gtahub.st · PortWatch Lab 75.5%)
-- ReVIctory — 84.0% (16–47 FPS (RX 9070 XT 4K) · AMD / NVIDIA (Windows) · GitHub Live (★ 1.17k) · PortWatch Lab 74.9%)
+- LarpCity — 90.5% (27.4 FPS Lab [26.7-28.1] · 30-50 (4K RT 5090) · NVIDIA / AMD (Windows & Linux) · GitHub Live (★ 11.95k) · #1 PortWatch Lab (88.8%))
+- larp-amd — 89.8% (28.5 FPS Lab [27.5-29.4] · 30-38+ (RDNA 3/4) · AMD RDNA / Intel Arc (Windows) · GitHub Live (★ 2.73k) · #2 PortWatch Lab (88.5%))
 
 ## Structured Endpoints
 - Sitemap: https://metalwatch-vi.github.io/sitemap.xml

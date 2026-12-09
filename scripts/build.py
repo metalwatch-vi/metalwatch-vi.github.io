@@ -178,6 +178,23 @@ def validate_project_scores(projects):
                 )
 
 
+def sync_builds_on_this(projects):
+    """Sync child project scores into parent builds_on_this rows so they never drift stale."""
+    by_id = {p["id"]: p for p in projects if p.get("id")}
+    by_repo = {str(p.get("repo", "")).lower(): p for p in projects if p.get("repo")}
+    for p in projects:
+        for b in p.get("builds_on_this") or []:
+            child = by_id.get(b.get("project_id"))
+            if child is None:
+                bname = str(b.get("name", "")).lower()
+                for repo, cand in by_repo.items():
+                    if repo and bname.startswith(repo):
+                        child = cand
+                        break
+            if child is not None:
+                b["score"] = float(child["score"])
+
+
 def validate_playbook(playbook, playbook_md=None):
     """Enforce Schema v2.0/v2.1 invariants, epistemic separation, zero dangling IDs, guides, and .md byte budgets."""
     if playbook.get("schema_version") not in {"2.0", "2.1"}:
@@ -952,6 +969,15 @@ a.pinned-chip:hover {
   inset: 0;
   pointer-events: none;
 }
+.zoom-scale-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 7px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-3);
+}
 .master-tick {
   position: absolute;
   top: 0;
@@ -1543,11 +1569,29 @@ table.hw-table tr:hover td { background: var(--card-hover); }
 [data-theme="light"] .mt-cta { color: #be185d; background: rgba(236, 72, 153, 0.10); }
 .mt-pill { font-size: 0.7rem; padding: 2px 8px; white-space: nowrap; display: inline-block; }
 .mt-prof { font-family: var(--font-mono); font-size: 0.67rem; color: var(--text-3); margin-top: 2px; }
-table.mt-table th, table.mt-table td { padding: 9px 8px; }
+table.mt-table { width: 100%; border-collapse: collapse; }
+table.mt-table th, table.mt-table td { padding: 9px 8px; vertical-align: top; }
 table.mt-table th:first-child, table.mt-table td:first-child { padding-left: 14px; }
 table.mt-table th:last-child, table.mt-table td:last-child { padding-right: 14px; text-align: right; white-space: nowrap; }
-td.mt-proj { font-weight: 700; color: var(--text); max-width: 148px; white-space: normal; line-height: 1.25; }
-td.mt-notes { max-width: 285px; line-height: 1.4; font-size: 0.81rem; }
+table.mt-table td.hw-chip-name { white-space: normal; line-height: 1.28; }
+table.mt-table td.mt-fps { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text); white-space: normal; line-height: 1.3; font-size: 0.8rem; }
+td.mt-proj { font-weight: 700; color: var(--text); white-space: normal; line-height: 1.25; }
+td.mt-notes { line-height: 1.4; font-size: 0.8rem; }
+.mt-note-txt { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
+.mt-note-txt.is-expanded { display: block; -webkit-line-clamp: unset; overflow: visible; }
+.mt-note-txt:hover { color: var(--text); }
+@media (min-width: 960px) {
+  table.mt-table { table-layout: fixed; }
+  table.mt-table th:nth-child(1) { width: 13%; }
+  table.mt-table th:nth-child(2) { width: 6%; }
+  table.mt-table th:nth-child(3) { width: 13%; }
+  table.mt-table th:nth-child(4) { width: 12%; }
+  table.mt-table th:nth-child(5) { width: 15%; }
+  table.mt-table th:nth-child(6) { width: 9%; }
+  table.mt-table th:nth-child(7) { width: 24%; }
+  table.mt-table th:nth-child(8) { width: 8%; }
+}
+@media (max-width: 959px) { table.mt-table { min-width: 780px; } }
 .mt-more-wrap {
   border-top: 1px solid var(--border);
   background: var(--card-2);
@@ -2776,9 +2820,9 @@ APP_JS = r"""
         <td class="num-cell">${Number(r.ram_gb)} GB</td>
         <td class="mt-proj">${esc(r.project)}</td>
         <td>${stackPill}</td>
-        <td class="num-cell"><div>${esc(tr(r.fps_label))}</div><div class="mt-prof">${esc(r.profile)}</div></td>
+        <td class="mt-fps"><div>${esc(tr(r.fps_label))}</div><div class="mt-prof">${esc(r.profile)}</div></td>
         <td>${statusPill}</td>
-        <td class="mt-notes">${esc(tr(r.notes))}</td>
+        <td class="mt-notes"><div class="mt-note-txt" title="Click to expand/collapse">${esc(tr(r.notes))}</div></td>
         <td><a class="mt-src" href="${esc(r.source_url)}" target="_blank" rel="noopener noreferrer">${esc(r.source_label)} ↗</a></td>
       </tr>`;
     }).join('');
@@ -3126,6 +3170,10 @@ APP_JS = r"""
       if (e.key === 'Escape') closeLangMenu();
     });
   }
+  document.addEventListener('click', (e) => {
+    const n = e.target.closest('.mt-note-txt');
+    if (n) n.classList.toggle('is-expanded');
+  });
 })();
 """
 
@@ -3566,9 +3614,9 @@ def render_mac_tests_html(mac_tests, t_py, tr_py, preview_limit=8):
             f'<td class="num-cell">{int(r["ram_gb"])} GB</td>'
             f'<td class="mt-proj">{html.escape(r["project"])}</td>'
             f'<td>{stack_pill}</td>'
-            f'<td class="num-cell"><div>{html.escape(tr_py(r["fps_label"]))}</div><div class="mt-prof">{html.escape(r["profile"])}</div></td>'
+            f'<td class="mt-fps"><div>{html.escape(tr_py(r["fps_label"]))}</div><div class="mt-prof">{html.escape(r["profile"])}</div></td>'
             f'<td>{status_pill}</td>'
-            f'<td class="mt-notes">{html.escape(tr_py(r["notes"]))}</td>'
+            f'<td class="mt-notes"><div class="mt-note-txt" title="Click to expand/collapse">{html.escape(tr_py(r["notes"]))}</div></td>'
             f'<td><a class="mt-src" href="{html.escape(r["source_url"])}" target="_blank" rel="noopener noreferrer">{html.escape(r["source_label"])} ↗</a></td>'
             f'</tr>'
         )
@@ -3755,8 +3803,10 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
 
     native_projs = [p for p in projects if p["track"] == "native"]
     fast_projs = [p for p in projects if p["track"] == "fast_track"]
-    native_best = max(native_projs, key=lambda x: x["score"])
-    fast_best = max(fast_projs, key=lambda x: x["score"])
+    native_bar_projs = [p for p in native_projs if not p.get("archived")]
+    fast_bar_projs = [p for p in fast_projs if not p.get("archived")]
+    native_best = max(native_bar_projs or native_projs, key=lambda x: x["score"])
+    fast_best = max(fast_bar_projs or fast_projs, key=lambda x: x["score"])
     overall = fast_best if fast_best["score"] >= native_best["score"] else native_best
     pc_top = max(pc_refs, key=lambda x: x["score"])
     booting = sum(1 for p in projects if p["score"] >= 20)
@@ -3791,9 +3841,14 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         if lc != lang
     )
 
-    def render_track_pins(track_projects, leader_id, include_pc=False):
+    def render_track_pins(track_projects, leader_id, include_pc=False, min_score=0.0, max_score=100.0):
         raw_pins = []
+        span = max(1.0, max_score - min_score)
         for p in track_projects:
+            sc = float(p["score"])
+            if not (min_score <= sc <= max_score):
+                continue
+            true_pct = max(0.0, min(100.0, ((sc - min_score) / span) * 100.0))
             sm = p.get("submetrics") or {}
             perf_lbl = tr_py((sm.get("performance") or {}).get("label", ""))
             track_lbl = t_py("pop_private") if p.get("is_private") else (t_py("pop_native") if p["track"] == "native" else t_py("pop_fast"))
@@ -3803,7 +3858,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
             use_gh_av = p.get("use_github_avatar", True) is not False
             raw_pins.append(
                 {
-                    "true_pct": float(p["score"]),
+                    "true_pct": true_pct,
                     "href": f'#proj-{p["id"]}',
                     "cls": "bar-pin pin-leader" if p["id"] == leader_id else "bar-pin",
                     "accent": p["accent"],
@@ -3818,23 +3873,25 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
                 }
             )
         if include_pc:
-            raw_pins.append(
-                {
-                    "true_pct": float(pc_top["score"]),
-                    "href": "#pc-ceiling",
-                    "cls": "bar-pin",
-                    "accent": "#fb923c",
-                    "tip": f'PC #1: {pc_top["name"]} · {pc_top["score"]:.1f}%',
-                    "sub": f'{t_py("pop_pc_ceiling")} · {pc_top["name"]} · {pc_top["fps"]} {pc_top["gpu"]}',
-                    "initials": pc_top.get("initials", "PC"),
-                    "owner": github_owner(pc_top.get("repo"), False, True),
-                    "use_github_avatar": True,
-                    "is_private": False,
-                    "pin_kind": "pc",
-                    "pin_id": "",
-                }
-            )
-        placed = separate_pin_positions(raw_pins)
+            pc_sc = float(pc_top["score"])
+            if min_score <= pc_sc <= max_score:
+                raw_pins.append(
+                    {
+                        "true_pct": max(0.0, min(100.0, ((pc_sc - min_score) / span) * 100.0)),
+                        "href": "#pc-ceiling",
+                        "cls": "bar-pin",
+                        "accent": "#fb923c",
+                        "tip": f'PC #1: {pc_top["name"]} · {pc_top["score"]:.1f}%',
+                        "sub": f'{t_py("pop_pc_ceiling")} · {pc_top["name"]} · {pc_top["fps"]} {pc_top["gpu"]}',
+                        "initials": pc_top.get("initials", "PC"),
+                        "owner": github_owner(pc_top.get("repo"), False, True),
+                        "use_github_avatar": True,
+                        "is_private": False,
+                        "pin_kind": "pc",
+                        "pin_id": "",
+                    }
+                )
+        placed = separate_pin_positions(raw_pins, min_gap=4.2 if min_score > 0 else 3.1)
         p_html, d_html, paths = [], [], []
         for pin in placed:
             lock_html = LOCK_BADGE_SVG if pin["is_private"] else ""
@@ -3858,8 +3915,10 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
             )
         return "".join(p_html), "".join(d_html), "".join(paths)
 
-    nat_pins_html, nat_dots_str, nat_lines_svg = render_track_pins(native_projs, native_best["id"], include_pc=False)
-    fast_pins_html, fast_dots_str, fast_lines_svg = render_track_pins(fast_projs, fast_best["id"], include_pc=True)
+    nat_pins_html, nat_dots_str, nat_lines_svg = render_track_pins(native_bar_projs, native_best["id"], include_pc=False)
+    fast_pins_html, fast_dots_str, fast_lines_svg = render_track_pins(fast_bar_projs, fast_best["id"], include_pc=False)
+    fast_zoom_pins_html, fast_zoom_dots_str, fast_zoom_lines_svg = render_track_pins(fast_bar_projs, fast_best["id"], include_pc=False, min_score=60.0, max_score=100.0)
+    fast_zoom_fill = max(0.0, min(100.0, ((float(fast_best["score"]) - 60.0) / 40.0) * 100.0))
 
     latest_cl = changelog[0] if changelog else {}
     latest_hl = latest_cl.get("highlights") or []
@@ -4209,6 +4268,35 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         </div>
       </div>
 
+      <div class="bar-track-block">
+        <div class="bar-track-head">
+          <span class="bar-track-title" data-i18n="bar_fast_zoom_title">{html.escape(t_py("bar_fast_zoom_title"))}</span>
+          <span class="bar-track-pct" style="color:var(--orange)">{fast_best['score']:.1f}%</span>
+        </div>
+        <div class="bar-stage">
+          <div class="bar-pins">
+            <svg class="pin-connectors" viewBox="0 0 1000 30" preserveAspectRatio="none">{fast_zoom_lines_svg}</svg>
+            {fast_zoom_dots_str}
+            {fast_zoom_pins_html}
+          </div>
+          <div class="master-track">
+            <div class="master-fill" style="width:{fast_zoom_fill:.1f}%;background:var(--grad-warm)" data-width="{fast_zoom_fill:.1f}%"></div>
+            <div class="master-ticks">
+              <span class="master-tick" style="left:25%"></span>
+              <span class="master-tick" style="left:50%"></span>
+              <span class="master-tick" style="left:75%"></span>
+            </div>
+          </div>
+          <div class="zoom-scale-row">
+            <span style="color:var(--orange)">60%</span>
+            <span>70%</span>
+            <span>80%</span>
+            <span>90%</span>
+            <span style="color:var(--pink)">100%</span>
+          </div>
+        </div>
+      </div>
+
       <div class="spark-wrap">
         <div class="spark-head">
           <span data-i18n="spark_title">{html.escape(t_py("spark_title"))}</span>
@@ -4368,6 +4456,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         <div class="seg-pills">
           <button class="seg-btn active" data-hw-filter="all" data-i18n="hw_filter_all">{html.escape(t_py("hw_filter_all"))}</button>
           <button class="seg-btn" data-hw-filter="console" data-i18n="hw_filter_console">{html.escape(t_py("hw_filter_console"))}</button>
+          <button class="seg-btn" data-hw-filter="m1" data-i18n="hw_filter_m1">{html.escape(t_py("hw_filter_m1"))}</button>
           <button class="seg-btn" data-hw-filter="m2m3" data-i18n="hw_filter_m2m3">{html.escape(t_py("hw_filter_m2m3"))}</button>
           <button class="seg-btn" data-hw-filter="m4" data-i18n="hw_filter_m4">{html.escape(t_py("hw_filter_m4"))}</button>
           <button class="seg-btn" data-hw-filter="m5m6" data-i18n="hw_filter_m5m6">{html.escape(t_py("hw_filter_m5m6"))}</button>
@@ -4614,9 +4703,9 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
             f'<td class="mt-proj">{html.escape(r["project"])}</td>'
             f'<td><span class="pill {"native" if r["track"] == "native" else ("hybrid" if r["track"] == "hybrid" else "fast")} mt-pill">'
             f'{"Native Metal" if r["track"] == "native" else ("Wine + Direct Metal" if r["track"] == "hybrid" else "Wine + D3DMetal")}</span></td>'
-            f'<td class="num-cell"><div>{html.escape(r["fps_label"])}</div><div class="mt-prof">{html.escape(r["profile"])}</div></td>'
+            f'<td class="mt-fps"><div>{html.escape(r["fps_label"])}</div><div class="mt-prof">{html.escape(r["profile"])}</div></td>'
             f'<td><span class="pill {"verified" if r["status"] == "Verified" else "warn"} mt-pill">{html.escape(r["status"])}</span></td>'
-            f'<td class="mt-notes">{html.escape(r["notes"])}</td>'
+            f'<td class="mt-notes"><div class="mt-note-txt" title="Click to expand/collapse">{html.escape(r["notes"])}</div></td>'
             f'<td><a class="mt-src" href="{html.escape(r["source_url"])}" target="_blank" rel="noopener noreferrer">{html.escape(r["source_label"])} ↗</a></td>'
             f'</tr>'
             for r in chip_tests
@@ -4857,6 +4946,7 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
       </div>
     </div>
   </footer>{gc_noscript}
+  <script>document.addEventListener('click',function(e){{var n=e.target.closest('.mt-note-txt');if(n)n.classList.toggle('is-expanded');}});</script>
 </body>
 </html>
 """
@@ -6941,6 +7031,7 @@ def main():
     meta = load_json("meta.json")
     projects = load_json("projects.json")
     validate_project_scores(projects)
+    sync_builds_on_this(projects)
     pc_refs = load_json("pc_refs.json")
     ps5_tools = load_json("ps5_tools.json")
     changelog = load_json("changelog.json")

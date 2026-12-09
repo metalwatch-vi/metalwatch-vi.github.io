@@ -10294,5 +10294,75 @@
     "fr": "19-22 conduite · 21-24 à pied (27 pic)",
     "de": "19-22 Fahren · 21-24 zu Fuß (27 Spitze)",
     "pt": "19-22 carro · 21-24 a pé (27 pico)"
+  },
+  "abd614432b76": {
+    "en": "Playable · #1 Open-Source PC",
+    "es": "Jugable · #1 PC Open-Source",
+    "fr": "Jouable · #1 PC Open-Source",
+    "de": "Spielbar · #1 Open-Source-PC",
+    "pt": "Jogável · #1 PC Open-Source"
+  },
+  "697687aa6b9e": {
+    "en": "Leading open-source PC build (larpcity/larp, ★ 11.95k, v1.2.4 / v1.2.6-rc; e33e369 #3986 incremental descriptor sweep outside submit lock) and #1 on PortWatch Lab at 88.8% across 1,083 testers / 498 reports (27.4 native FPS median, 0.76 crashes/h, 10 GB VRAM / 18 GB RAM, 76% render; native KBM + DualSense adaptive triggers, 30-50 FPS 4K RT on RTX 5090). Also serves as the upstream base for macOS branch baghdady92usa/larp-macos; major memory and PSO wins are documented in our Apple Silicon Playbook.",
+    "es": "Build PC open-source líder (larpcity/larp, ★ 11.95k, v1.2.4 / v1.2.6-rc; e33e369 #3986 barrido incremental de descriptores fuera del submit lock) y #1 en PortWatch Lab con 88,8 % entre 1.083 testers / 498 reportes (27,4 FPS nativos de mediana, 0,76 cierres/h, 10 GB VRAM / 18 GB RAM, 76 % render; teclado/ratón nativos + gatillos adaptativos DualSense, 30-50 FPS 4K RT en RTX 5090). También sirve de base upstream para la rama macOS baghdady92usa/larp-macos; los principales avances de memoria y PSO están documentados en nuestro Playbook de Apple Silicon.",
+    "fr": "Build PC open-source leader (larpcity/larp, ★ 11.95k, v1.2.4 / v1.2.6-rc ; e33e369 #3986 balayage incrémental des descripteurs hors submit lock) et #1 sur PortWatch Lab à 88,8 % sur 1 083 testeurs / 498 rapports (27,4 FPS natifs médian, 0,76 crash/h, 10 Go VRAM / 18 Go RAM, 76 % rendu ; clavier/souris natifs + gâchettes adaptatives DualSense, 30-50 FPS 4K RT sur RTX 5090). Sert aussi de base upstream à la branche macOS baghdady92usa/larp-macos ; les gains majeurs de mémoire et PSO sont documentés dans notre Playbook Apple Silicon.",
+    "de": "Führender Open-Source-PC-Build (larpcity/larp, ★ 11.95k, v1.2.4 / v1.2.6-rc; e33e369 #3986 inkrementeller Descriptor-Sweep außerhalb des Submit-Locks) und #1 auf PortWatch Lab mit 88,8 % bei 1.083 Testern / 498 Berichten (27,4 native FPS Median, 0,76 Abstürze/h, 10 GB VRAM / 18 GB RAM, 76 % Render; natives KBM + DualSense-Adaptive-Trigger, 30-50 FPS 4K RT auf RTX 5090). Dient auch als Upstream-Basis für den macOS-Branch baghdady92usa/larp-macos; wichtige Speicher- und PSO-Fortschritte sind in unserem Apple Silicon Playbook dokumentiert.",
+    "pt": "Build PC open-source líder (larpcity/larp, ★ 11.95k, v1.2.4 / v1.2.6-rc; e33e369 #3986 varredura incremental de descritores fora do submit lock) e #1 no PortWatch Lab com 88,8% entre 1.083 testadores / 498 relatórios (27,4 FPS nativos de mediana, 0,76 crashes/h, 10 GB VRAM / 18 GB RAM, 76% render; KBM nativo + gatilhos adaptativos DualSense, 30-50 FPS 4K RT na RTX 5090). Também serve como base upstream para o branch macOS baghdady92usa/larp-macos; os principais ganhos de memória e PSO estão documentados no nosso Playbook Apple Silicon."
+  },
+  "5de0f830f8ee": {
+    "en": "GitHub Live (★ 11.95k) · #1 PortWatch Lab (88.8%)",
+    "es": "GitHub Activo (★ 11.95k) · #1 PortWatch Lab (88,8 %)",
+    "fr": "GitHub Actif (★ 11.95k) · #1 PortWatch Lab (88,8 %)",
+    "de": "GitHub Aktiv (★ 11.95k) · #1 PortWatch Lab (88,8 %)",
+    "pt": "GitHub Ativo (★ 11.95k) · #1 PortWatch Lab (88,8%)"
+  },
+  "fda47b12e8b1": {
+    "en": "Playable · AMD & Intel Fork",
+    "es": "Jugable · Fork AMD e Intel",
+    "fr": "Jouable · Fork AMD & Intel",
+    "de": "Spielbar · AMD & Intel Fork",
+    "pt": "Jogável · Fork AMD e Intel"
+  },
+  "f105ca0fd6c5": {
+    "en": "High-speed AMD RDNA and Intel Arc fork of LarpCity (iceboerg00/larp-amd, ★ 2.73k) ranking #2 on PortWatch Lab at 88.5% across 567 testers / 273 reports (28.5 native FPS median, 0.97 crashes/h, 12 GB VRAM / 13 GB RAM, 76% render) with major copy-queue, card-memory heap, and RDNA perf bundles.",
+    "es": "Fork rápido para AMD RDNA e Intel Arc de LarpCity (iceboerg00/larp-amd, ★ 2.73k), #2 en PortWatch Lab con 88,5 % entre 567 testers / 273 reportes (28,5 FPS nativos de mediana, 0,97 cierres/h, 12 GB VRAM / 13 GB RAM, 76 % render) con mejoras clave en copy-queue, heap de memoria de tarjeta y rendimiento RDNA.",
+    "fr": "Fork rapide AMD RDNA et Intel Arc de LarpCity (iceboerg00/larp-amd, ★ 2.73k) classé #2 sur PortWatch Lab à 88,5 % sur 567 testeurs / 273 rapports (28,5 FPS natifs médian, 0,97 crash/h, 12 Go VRAM / 13 Go RAM, 76 % rendu) avec des optimisations majeures de copy-queue, heap mémoire carte et performances RDNA.",
+    "de": "Schneller AMD-RDNA- und Intel-Arc-Fork von LarpCity (iceboerg00/larp-amd, ★ 2.73k) auf Platz #2 im PortWatch Lab mit 88,5 % bei 567 Testern / 273 Berichten (28,5 native FPS Median, 0,97 Abstürze/h, 12 GB VRAM / 13 GB RAM, 76 % Render) mit wichtigen Copy-Queue-, Card-Memory-Heap- und RDNA-Performance-Paketen.",
+    "pt": "Fork rápido para AMD RDNA e Intel Arc do LarpCity (iceboerg00/larp-amd, ★ 2.73k), #2 no PortWatch Lab com 88,5% entre 567 testadores / 273 relatórios (28,5 FPS nativos de mediana, 0,97 crashes/h, 12 GB VRAM / 13 GB RAM, 76% render) com melhorias importantes em copy-queue, heap de memória da placa e desempenho RDNA."
+  },
+  "269f05189e53": {
+    "en": "GitHub Live (★ 2.73k) · #2 PortWatch Lab (88.5%)",
+    "es": "GitHub Activo (★ 2.73k) · #2 PortWatch Lab (88,5 %)",
+    "fr": "GitHub Actif (★ 2.73k) · #2 PortWatch Lab (88,5 %)",
+    "de": "GitHub Aktiv (★ 2.73k) · #2 PortWatch Lab (88,5 %)",
+    "pt": "GitHub Ativo (★ 2.73k) · #2 PortWatch Lab (88,5%)"
+  },
+  "5413cb1680b0": {
+    "en": "No HW RT/Mesh; 16 GB runs BareMetalVI Pure ARM64 25m crash-free at ~3.3 FPS (9.4 GB wired)",
+    "es": "Sin RT/Mesh por HW; 16 GB ejecuta BareMetalVI Pure ARM64 25m sin cierres a ~3,3 FPS (9,4 GB wired)",
+    "fr": "Sans RT/Mesh matériel ; 16 Go fait tourner BareMetalVI Pure ARM64 25m sans crash à ~3,3 FPS (9,4 Go wired)",
+    "de": "Kein HW-RT/Mesh; 16 GB läuft mit BareMetalVI Pure ARM64 25m absturzfrei bei ~3,3 FPS (9,4 GB wired)",
+    "pt": "Sem RT/Mesh por HW; 16 GB roda BareMetalVI Pure ARM64 25m sem crashes a ~3,3 FPS (9,4 GB wired)"
+  },
+  "1821022e60a4": {
+    "en": "No HW RT/Mesh; 16 GB hits ~10 FPS for 23m with AmericasLauncher 16G patch (0 GPU errors); 32 GB safer",
+    "es": "Sin RT/Mesh por HW; 16 GB alcanza ~10 FPS durante 23m con el parche 16G de AmericasLauncher (0 errores GPU); 32 GB más seguro",
+    "fr": "Sans RT/Mesh matériel ; 16 Go atteint ~10 FPS pendant 23m avec le patch 16G d'AmericasLauncher (0 erreur GPU) ; 32 Go plus sûr",
+    "de": "Kein HW-RT/Mesh; 16 GB erreicht ~10 FPS für 23m mit dem AmericasLauncher-16G-Patch (0 GPU-Fehler); 32 GB sicherer",
+    "pt": "Sem RT/Mesh por HW; 16 GB atinge ~10 FPS por 23m com o patch 16G do AmericasLauncher (0 erros de GPU); 32 GB mais seguro"
+  },
+  "57ddd5738033": {
+    "en": "400 GB/s BW, no HW RT/Mesh; ForjaVI Verified 8.7 FPS (Animacustoms fork hits 15.26 FPS)",
+    "es": "400 GB/s BW, sin RT/Mesh por HW; ForjaVI Verificado 8,7 FPS (el fork Animacustoms alcanza 15,26 FPS)",
+    "fr": "400 Go/s BW, sans RT/Mesh matériel ; ForjaVI Vérifié 8,7 FPS (le fork Animacustoms atteint 15,26 FPS)",
+    "de": "400 GB/s BW, kein HW-RT/Mesh; ForjaVI Verifiziert 8,7 FPS (Animacustoms-Fork erreicht 15,26 FPS)",
+    "pt": "400 GB/s BW, sem RT/Mesh por HW; ForjaVI Verificado 8,7 FPS (fork Animacustoms atinge 15,26 FPS)"
+  },
+  "1456c95b354c": {
+    "en": "800 GB/s BW, no HW RT/Mesh; MacBox GDK PR #75 (Apple7 flag 0x100 clear) restores 3D world on 128 GB",
+    "es": "800 GB/s BW, sin RT/Mesh por HW; MacBox GDK PR #75 (limpiar flag Apple7 0x100) restaura el mundo 3D en 128 GB",
+    "fr": "800 Go/s BW, sans RT/Mesh matériel ; MacBox GDK PR #75 (effacement du flag Apple7 0x100) restaure le monde 3D sur 128 Go",
+    "de": "800 GB/s BW, kein HW-RT/Mesh; MacBox GDK PR #75 (Apple7-Flag 0x100 löschen) stellt die 3D-Welt auf 128 GB wieder her",
+    "pt": "800 GB/s BW, sem RT/Mesh por HW; MacBox GDK PR #75 (limpar flag Apple7 0x100) restaura o mundo 3D em 128 GB"
   }
 }

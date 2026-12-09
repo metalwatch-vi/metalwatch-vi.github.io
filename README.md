@@ -73,10 +73,8 @@
 
 | Project | Score | GPU / Performance | Status |
 | :--- | :---: | :--- | :--- |
-| **CNF (Larp)** | **90.5%** | NVIDIA / AMD (Windows) · 25.5 FPS Lab · 30–50 (4K RT 5090) | GitHub Live (★ 11.9k · v1.2.4 / v1.2.6-rc) · #1 PortWatch Lab (87.1%) |
-| **VIctory-xmem** | **86.8%** | AMD RDNA 2/3/4 (Linux RADV) · 18.4+ FPS (4K RT) · 28–45 (1080p) | GitHub Live (★ 2.26k) · PortWatch Lab 78.4% |
-| **Darner** | **85.4%** | NVIDIA / AMD / Intel (Windows) · 19.2–38.3 FPS (1440p/4K) | Live on git.gtahub.st · PortWatch Lab 75.5% |
-| **ReVIctory** | **84.0%** | AMD / NVIDIA (Windows) · 16–47 FPS (RX 9070 XT 4K) | GitHub Live (★ 1.17k) · PortWatch Lab 74.9% |
+| **LarpCity** | **90.5%** | NVIDIA / AMD (Windows & Linux) · 27.4 FPS Lab [26.7-28.1] · 30-50 (4K RT 5090) | GitHub Live (★ 11.95k) · #1 PortWatch Lab (88.8%) |
+| **larp-amd** | **89.8%** | AMD RDNA / Intel Arc (Windows) · 28.5 FPS Lab [27.5-29.4] · 30-38+ (RDNA 3/4) | GitHub Live (★ 2.73k) · #2 PortWatch Lab (88.5%) |
 
 ## PS5 Dump Watch & Native Tools
 

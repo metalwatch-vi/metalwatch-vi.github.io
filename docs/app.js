@@ -569,9 +569,9 @@
         <td class="num-cell">${Number(r.ram_gb)} GB</td>
         <td class="mt-proj">${esc(r.project)}</td>
         <td>${stackPill}</td>
-        <td class="num-cell"><div>${esc(tr(r.fps_label))}</div><div class="mt-prof">${esc(r.profile)}</div></td>
+        <td class="mt-fps"><div>${esc(tr(r.fps_label))}</div><div class="mt-prof">${esc(r.profile)}</div></td>
         <td>${statusPill}</td>
-        <td class="mt-notes">${esc(tr(r.notes))}</td>
+        <td class="mt-notes"><div class="mt-note-txt" title="Click to expand/collapse">${esc(tr(r.notes))}</div></td>
         <td><a class="mt-src" href="${esc(r.source_url)}" target="_blank" rel="noopener noreferrer">${esc(r.source_label)} ↗</a></td>
       </tr>`;
     }).join('');
@@ -919,4 +919,8 @@
       if (e.key === 'Escape') closeLangMenu();
     });
   }
+  document.addEventListener('click', (e) => {
+    const n = e.target.closest('.mt-note-txt');
+    if (n) n.classList.toggle('is-expanded');
+  });
 })();

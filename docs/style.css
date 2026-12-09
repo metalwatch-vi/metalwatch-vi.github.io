@@ -653,6 +653,15 @@ a.pinned-chip:hover {
   inset: 0;
   pointer-events: none;
 }
+.zoom-scale-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 7px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-3);
+}
 .master-tick {
   position: absolute;
   top: 0;
@@ -1244,11 +1253,29 @@ table.hw-table tr:hover td { background: var(--card-hover); }
 [data-theme="light"] .mt-cta { color: #be185d; background: rgba(236, 72, 153, 0.10); }
 .mt-pill { font-size: 0.7rem; padding: 2px 8px; white-space: nowrap; display: inline-block; }
 .mt-prof { font-family: var(--font-mono); font-size: 0.67rem; color: var(--text-3); margin-top: 2px; }
-table.mt-table th, table.mt-table td { padding: 9px 8px; }
+table.mt-table { width: 100%; border-collapse: collapse; }
+table.mt-table th, table.mt-table td { padding: 9px 8px; vertical-align: top; }
 table.mt-table th:first-child, table.mt-table td:first-child { padding-left: 14px; }
 table.mt-table th:last-child, table.mt-table td:last-child { padding-right: 14px; text-align: right; white-space: nowrap; }
-td.mt-proj { font-weight: 700; color: var(--text); max-width: 148px; white-space: normal; line-height: 1.25; }
-td.mt-notes { max-width: 285px; line-height: 1.4; font-size: 0.81rem; }
+table.mt-table td.hw-chip-name { white-space: normal; line-height: 1.28; }
+table.mt-table td.mt-fps { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text); white-space: normal; line-height: 1.3; font-size: 0.8rem; }
+td.mt-proj { font-weight: 700; color: var(--text); white-space: normal; line-height: 1.25; }
+td.mt-notes { line-height: 1.4; font-size: 0.8rem; }
+.mt-note-txt { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
+.mt-note-txt.is-expanded { display: block; -webkit-line-clamp: unset; overflow: visible; }
+.mt-note-txt:hover { color: var(--text); }
+@media (min-width: 960px) {
+  table.mt-table { table-layout: fixed; }
+  table.mt-table th:nth-child(1) { width: 13%; }
+  table.mt-table th:nth-child(2) { width: 6%; }
+  table.mt-table th:nth-child(3) { width: 13%; }
+  table.mt-table th:nth-child(4) { width: 12%; }
+  table.mt-table th:nth-child(5) { width: 15%; }
+  table.mt-table th:nth-child(6) { width: 9%; }
+  table.mt-table th:nth-child(7) { width: 24%; }
+  table.mt-table th:nth-child(8) { width: 8%; }
+}
+@media (max-width: 959px) { table.mt-table { min-width: 780px; } }
 .mt-more-wrap {
   border-top: 1px solid var(--border);
   background: var(--card-2);

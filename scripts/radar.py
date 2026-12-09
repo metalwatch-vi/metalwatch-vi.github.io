@@ -1403,6 +1403,39 @@ def fetch_portwatch(cache, existing_pc_refs=None):
                     if len(top4_sync) < 4 and score_val is not None and score_val > 50.0:
                         top4_sync.append(_normalize_pc_top4_entry(p, score_val, is_priv, existing_by_name))
 
+            try:
+                lab_code, lab_data, _, _ = fetch_json("https://portwatch-vi.xyz/data/community.json", headers, cache=cache, timeout=18)
+                if lab_code in (200, 304) and isinstance(lab_data, dict):
+                    builds_obj = lab_data.get("builds") or {}
+                    builds = sorted(
+                        (b for b in builds_obj.values() if isinstance(b, dict)),
+                        key=lambda b: float((b.get("lab") or {}).get("score") or 0),
+                        reverse=True,
+                    )
+                    if builds:
+                        lab_updated = _first_str(lab_data, ("updated", "updatedAt", "updated_at", "timestamp")) or "?"
+                        tot_testers = sum(int((b.get("lab") or {}).get("testers") or 0) for b in builds)
+                        tot_reports = sum(int((b.get("lab") or {}).get("reports") or 0) for b in builds)
+                        lab_lines = [
+                            f"**PortWatch Lab Live Top 5** ({lab_updated}, {tot_testers} testers / {tot_reports} reports)",
+                            "| # | Build | Repo | Lab Score | Native FPS | Crashes/h | Testers |",
+                            "| --- | --- | --- | --- | --- | --- | --- |",
+                        ]
+                        for lidx, b in enumerate(builds[:5], 1):
+                            lab = b.get("lab") or {}
+                            bname = b.get("name") or b.get("id") or "?"
+                            brepo = b.get("repo") or "-"
+                            lscore = float(lab.get("score") or 0)
+                            lfps = lab.get("fps_median") if lab.get("fps_median") is not None else lab.get("fps")
+                            lfps_str = f"{float(lfps):.1f}" if lfps is not None else "?"
+                            lcrashes = lab.get("crashes_per_hour") if lab.get("crashes_per_hour") is not None else lab.get("crashes")
+                            lcrashes_str = f"{float(lcrashes):.2f}" if lcrashes is not None else "?"
+                            ltesters = int(lab.get("testers") or 0)
+                            lab_lines.append(f"| {lidx} | {bname} | `{brepo}` | **{lscore:.1f}%** | {lfps_str} | {lcrashes_str} | {ltesters} |")
+                        lines = lab_lines + [""] + lines
+            except Exception:
+                pass
+
             return ("CACHE 304" if hit else "OK"), lines, top4_sync, updated, mac_ps5_leads
     return "ERROR", ["_No se pudo leer PortWatch tracker.json._"], [], "?", []
 

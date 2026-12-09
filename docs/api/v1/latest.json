@@ -3,7 +3,7 @@
   "project": "MetalWatch-VI",
   "site_url": "https://metalwatch-vi.github.io/",
   "last_updated_utc": "2026-12-08T23:15:00Z",
-  "portwatch_synced_utc": "2026-12-06T22:00:01.244Z",
+  "portwatch_synced_utc": "2026-12-08T23:24:21Z",
   "policy": "Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.",
   "counts": {
     "projects_total": 35,
@@ -29,21 +29,21 @@
       "milestone": "Playable (19-22 drive / 21-24 foot M4 Pro 24G downtown night · 19.9 intro Verified · Hybrid Direct Metal)"
     },
     "pc_ceiling": {
-      "name": "CNF (Larp)",
-      "initials": "CN",
-      "repo": "gamingwithhomie/larp",
-      "url": "https://github.com/gamingwithhomie/larp",
+      "name": "LarpCity",
+      "initials": "LC",
+      "repo": "larpcity/larp",
+      "url": "https://github.com/larpcity/larp",
       "score": 90.5,
-      "milestone": "Playable · Open-Source (Dec 5)",
-      "gpu": "NVIDIA / AMD (Windows)",
-      "fps": "25.5 FPS Lab · 30–50 (4K RT 5090)",
-      "status": "GitHub Live (★ 11.9k · v1.2.4 / v1.2.6-rc) · #1 PortWatch Lab (87.1%)",
-      "summary": "Open-sourced on Dec 5 (★ 11.9k, v1.2.4 06c7b85 + e33e369 #3986 incremental descriptor stage table sweep outside submit lock and v1.2.6-rc testing; #2226 zero-alloc copyback dedup & #3256 skipping host D3D12 init on shader replacement, following v1.2.0 #1587/#1576; integrated in VILauncher) and #1 on PortWatch Lab at 87.1% (25 testers, 25.5 native FPS avg, NVIDIA & AMD, native KBM + DualSense adaptive triggers, 36.8 avg / 49 peak FPS on RX 9070 XT 4K RT no FG, 22.8 FPS on RTX 3070 Ti 8 GB, 20.3 FPS RT on RTX 3060 12 GB, 30–50 FPS 4K RT on RTX 5090); major memory/PSO breakthroughs documented in our Apple Silicon Playbook.",
+      "milestone": "Playable · #1 Open-Source PC",
+      "gpu": "NVIDIA / AMD (Windows & Linux)",
+      "fps": "27.4 FPS Lab [26.7-28.1] · 30-50 (4K RT 5090)",
+      "status": "GitHub Live (★ 11.95k) · #1 PortWatch Lab (88.8%)",
+      "summary": "Leading open-source PC build (larpcity/larp, ★ 11.95k, v1.2.4 / v1.2.6-rc; e33e369 #3986 incremental descriptor sweep outside submit lock) and #1 on PortWatch Lab at 88.8% across 1,083 testers / 498 reports (27.4 native FPS median, 0.76 crashes/h, 10 GB VRAM / 18 GB RAM, 76% render; native KBM + DualSense adaptive triggers, 30-50 FPS 4K RT on RTX 5090). Also serves as the upstream base for macOS branch baghdady92usa/larp-macos; major memory and PSO wins are documented in our Apple Silicon Playbook.",
       "submetrics": {
         "story": "70%",
-        "rendering": "90% (RT on)",
-        "perf": "25.5+ FPS",
-        "stability": "High (85%)"
+        "rendering": "76% Lab (RT on)",
+        "perf": "27.4 FPS Lab",
+        "stability": "0.76 crashes/h"
       }
     }
   },
@@ -2038,76 +2038,39 @@
   ],
   "pc_refs": [
     {
-      "name": "CNF (Larp)",
-      "initials": "CN",
-      "repo": "gamingwithhomie/larp",
-      "url": "https://github.com/gamingwithhomie/larp",
+      "name": "LarpCity",
+      "initials": "LC",
+      "repo": "larpcity/larp",
+      "url": "https://github.com/larpcity/larp",
       "score": 90.5,
-      "milestone": "Playable · Open-Source (Dec 5)",
-      "gpu": "NVIDIA / AMD (Windows)",
-      "fps": "25.5 FPS Lab · 30–50 (4K RT 5090)",
-      "status": "GitHub Live (★ 11.9k · v1.2.4 / v1.2.6-rc) · #1 PortWatch Lab (87.1%)",
-      "summary": "Open-sourced on Dec 5 (★ 11.9k, v1.2.4 06c7b85 + e33e369 #3986 incremental descriptor stage table sweep outside submit lock and v1.2.6-rc testing; #2226 zero-alloc copyback dedup & #3256 skipping host D3D12 init on shader replacement, following v1.2.0 #1587/#1576; integrated in VILauncher) and #1 on PortWatch Lab at 87.1% (25 testers, 25.5 native FPS avg, NVIDIA & AMD, native KBM + DualSense adaptive triggers, 36.8 avg / 49 peak FPS on RX 9070 XT 4K RT no FG, 22.8 FPS on RTX 3070 Ti 8 GB, 20.3 FPS RT on RTX 3060 12 GB, 30–50 FPS 4K RT on RTX 5090); major memory/PSO breakthroughs documented in our Apple Silicon Playbook.",
+      "milestone": "Playable · #1 Open-Source PC",
+      "gpu": "NVIDIA / AMD (Windows & Linux)",
+      "fps": "27.4 FPS Lab [26.7-28.1] · 30-50 (4K RT 5090)",
+      "status": "GitHub Live (★ 11.95k) · #1 PortWatch Lab (88.8%)",
+      "summary": "Leading open-source PC build (larpcity/larp, ★ 11.95k, v1.2.4 / v1.2.6-rc; e33e369 #3986 incremental descriptor sweep outside submit lock) and #1 on PortWatch Lab at 88.8% across 1,083 testers / 498 reports (27.4 native FPS median, 0.76 crashes/h, 10 GB VRAM / 18 GB RAM, 76% render; native KBM + DualSense adaptive triggers, 30-50 FPS 4K RT on RTX 5090). Also serves as the upstream base for macOS branch baghdady92usa/larp-macos; major memory and PSO wins are documented in our Apple Silicon Playbook.",
       "submetrics": {
         "story": "70%",
-        "rendering": "90% (RT on)",
-        "perf": "25.5+ FPS",
-        "stability": "High (85%)"
+        "rendering": "76% Lab (RT on)",
+        "perf": "27.4 FPS Lab",
+        "stability": "0.76 crashes/h"
       }
     },
     {
-      "name": "VIctory-xmem",
-      "initials": "VX",
-      "repo": "lobomfz/VIctory-xmem",
-      "url": "https://github.com/lobomfz/VIctory-xmem",
-      "score": 86.8,
-      "milestone": "Playable · Linux AMD",
-      "gpu": "AMD RDNA 2/3/4 (Linux RADV)",
-      "fps": "18.4+ FPS (4K RT) · 28–45 (1080p)",
-      "status": "GitHub Live (★ 2.26k) · PortWatch Lab 78.4%",
-      "summary": "Linux AMD VIctory fork mapping console memory directly via patched RADV with hardware Ray Tracing, DualSense speaker support (#589), RADV committed-buffer fencing (1615c35) & 2-min downtown check (f31bd1a), merged HWRT PRs #825/#833/#842 (a7c24fb), #711 ray extent cap, #385 LATE_MOST, #390 real vs presented FG HUD, merged AVX2 BCPack (#363) and #240–#399 (SipHash/alloc removal in bitcode::opt), plus active DXR ray-query work (#468). Scores 78.4% on PortWatch Lab alongside AMD fork ReVictory-RDNA3 (80.7% Lab).",
+      "name": "larp-amd",
+      "initials": "LA",
+      "repo": "iceboerg00/larp-amd",
+      "url": "https://github.com/iceboerg00/larp-amd",
+      "score": 89.8,
+      "milestone": "Playable · AMD & Intel Fork",
+      "gpu": "AMD RDNA / Intel Arc (Windows)",
+      "fps": "28.5 FPS Lab [27.5-29.4] · 30-38+ (RDNA 3/4)",
+      "status": "GitHub Live (★ 2.73k) · #2 PortWatch Lab (88.5%)",
+      "summary": "High-speed AMD RDNA and Intel Arc fork of LarpCity (iceboerg00/larp-amd, ★ 2.73k) ranking #2 on PortWatch Lab at 88.5% across 567 testers / 273 reports (28.5 native FPS median, 0.97 crashes/h, 12 GB VRAM / 13 GB RAM, 76% render) with major copy-queue, card-memory heap, and RDNA perf bundles.",
       "submetrics": {
-        "story": "65%",
-        "rendering": "80% (RT on)",
-        "perf": "26+ FPS",
-        "stability": "0.39 crashes/h"
-      }
-    },
-    {
-      "name": "Darner",
-      "initials": "DN",
-      "repo": "TrustNo1/Darner (ex VIctory-NVIDIA)",
-      "url": "https://git.gtahub.st/TrustNo1/Darner",
-      "mirror_url": "https://git.gtahub.st/TrustNo1/Darner",
-      "score": 85.4,
-      "milestone": "Playable · Live on git.gtahub.st",
-      "gpu": "NVIDIA / AMD / Intel (Windows)",
-      "fps": "19.2–38.3 FPS (1440p/4K)",
-      "status": "Live on git.gtahub.st · PortWatch Lab 75.5%",
-      "summary": "Active successor to VIctory-NVIDIA now hosted live at git.gtahub.st/TrustNo1/Darner (v2026.12.04.01, 300k+ downloads, DualSense adaptive triggers, ultrawide, RX 7900 XTX & Arc A770 fixes) and pulled larp v1.1.0 as a read-only reference (no combined Merge branch).",
-      "submetrics": {
-        "story": "65%",
-        "rendering": "75% + HDR10",
-        "perf": "25+ FPS",
-        "stability": "0.37 crashes/h"
-      }
-    },
-    {
-      "name": "ReVIctory",
-      "initials": "RV",
-      "repo": "ReTerryDavis/ReVIctory",
-      "url": "https://github.com/ReTerryDavis/ReVIctory",
-      "score": 84.0,
-      "milestone": "Playable · Public (v0.9.0)",
-      "gpu": "AMD / NVIDIA (Windows)",
-      "fps": "16–47 FPS (RX 9070 XT 4K)",
-      "status": "GitHub Live (★ 1.17k) · PortWatch Lab 74.9%",
-      "summary": "Fast Windows AMD/NVIDIA VIctory fork (★ 1.17k, Launcher v0.9.0 6161d06 with enhanced HWRT WAR/WAW barriers, DXIL uniformity fix, merged #289 direct ExecuteIndirect & #291 O(1) BLAS eviction, live RT toggle & THIN_SPLIT default-on) plus merged opt-in DXR 1.1 HWRT (#80), PS5 save import (#146), killflash v3 (#178), in-place copy fix (#128), and Wave32 relax guard (#95); ranks 74.9% on PortWatch Lab alongside AMD sibling ReVictory-RDNA3 (80.7% Lab).",
-      "submetrics": {
-        "story": "62%",
-        "rendering": "76%",
-        "perf": "25+ FPS",
-        "stability": "0.33 crashes/h"
+        "story": "70%",
+        "rendering": "76% Lab (RT on)",
+        "perf": "28.5 FPS Lab",
+        "stability": "0.97 crashes/h"
       }
     }
   ],
