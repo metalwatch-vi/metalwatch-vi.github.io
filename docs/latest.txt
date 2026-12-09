@@ -1,21 +1,21 @@
-METALWATCH-VI WIRE — 2026-12-08T23:15:00Z
+METALWATCH-VI WIRE — 2026-12-09T12:18:43Z
 Dashboard: https://metalwatch-vi.github.io/ (EN · ES · FR · DE · PT)
 Fast Track #1:   MacBox GDK · srt54558 Fork (@1kristijan) (69.7% · Verified) — Playable (19-22 drive / 21-24 foot M4 Pro 24G downtown night · 19.9 intro Verified · Hybrid Direct Metal)
 Native Metal #1: BareMetalVI (59.7% · Verified) — Playable (10–18 FPS M5 Pro · 11.4–11.9 M4 Pro · 10m rooftop M5 Max · Pure ARM64)
 PC #1 Ceiling:   LarpCity (90.5% · 27.4 FPS Lab [26.7-28.1] · 30-50 (4K RT 5090) · NVIDIA / AMD (Windows & Linux))
-Coverage: 35 Apple Silicon projects (30 open-source, 5 private) · 85 audited M1-M6 Mac benchmarks
+Coverage: 36 Apple Silicon projects (31 open-source, 5 private) · 86 audited M1-M6 Mac benchmarks
 
 Latest updates:
-Delta (2026-12-08): srt54558 #1 at 69.7% · larp-macos MetalFX/RT · 85 Mac Tests
-* New #1 Mac Port: srt54558/macbox-gdk (69.7% Verified, ★ 154, Issue #16): Commit f0118a9/332cf60 (mimalloc, headroom-capped mlock, 32 MiB DirectStorage cap, GPU VRAM leak fix) sustains 19-22 native FPS driving / 21-24 on foot (27 peak) crash-free in downtown night on M4 Pro 24 GB (benchmark #85, FG excluded), publicly endorsed by upstream author 0xjohnny.
-* baghdady92usa/larp-macos (holds 62.5%, ★ 4, tip 7ff7ed1): 50 new commits wire MetalFX upscaling (b2680f5), secondary sampler LOD bias (0546a2b), and a signed Wine loader unlocking all ray families (1a13073/c119616); MetalFX FG (dfcf460) excluded from native FPS.
-* 0xjohnnydev/macbox-gdk (holds 69.4%, ★ 333): #114 identifies the 16/32 MiB translate_root_view window behind over-lit/black interiors; PRs #108-#113 target Apple 10 bit 32 NaN-to-zero, fragment format packing variants, and scoped Enhanced Barriers.
-* BareMetalVI #8 & AnyPS5-ARM #246: Standalone Metal compute tests on M2/M2 Pro 16 GB prove ~16 KiB/thread private shader scratch adds +2.4/+4.8/+7.4 GB per live MTLCommandQueue invisible to currentAllocatedSize; AnyPS5-ARM opens 7 perf(agc) PRs (still 0 macOS PPSA38500 boot).
+Delta (2026-12-09): ZverDVD_M1_Max promoted 62.9% · 36 projects (28 active) · 86 Mac Tests
+* Promoted: `Animacustoms/ZverDVD_M1_Max` (`62.9%` Self-reported, Fast Track, Issue #17): Independent M1 Max 32 GB fork of `ForjaVI` (`eddccd8`, `RR_FRAG_WAIT=3`, `BG_REFRESH=1`) logs 14.73 native FPS median (720p) and 11.3-11.6 median heavy city / 15.72 p90 (1080p High Textures) across 1h+ zero-error sessions (`0` PageFaults, `gpu_errors=0`, benchmark `#86`).
+* `srt54558/macbox-gdk` `beta` wave (`f94e236`, `★ 230`, holds `69.7%`): Merges 25 upstream + 22 fork PRs onto `beta`, including `#41` SW BVH4/HW RT indoor GI (confirmed by `cmyk3` on M4 Pro 48 GB in `0xjohnnydev #115`), `#46` `MACBOX_UNIX_WATCH=0` fixing dark windowless rooms, `#47` dropping the 64-VGPR `paired_exact()` cap that striped light edges, and `fa67d6d` 16 GB memory optimizations; open `0xjohnnydev #120` tracks 10-25m null-object crashes on Series S.
+* `baghdady92usa/larp-macos` (`daf897f`, `★ 7`, holds `62.5%`): Restores per-stage Metal loop limit over `2^14` (`3ffaceb`), guards against overlapping Wine exits (`7873ab5`), isolates dark foliage squares to 6 tiled shadow programs (`f7e0c69`), and probes D3DMetal depth-format buffer views (`8c64c87`).
+* PC Ceiling & Watchlist: `larpcity/larp` merges `v1.3.0` into `main` (`★ 13.19k`, `#1` PortWatch Lab `89.2%`); `ForjaVI` PR `#20` diagnoses `mimalloc v3` startup aborts on Wine 9 M2 Max 32 GB; `Stefan2142/macbox-gdk-neonframes` and `Davdadev/macbox-gdk` added to watchlist (`AnyPS5` Windows hits 2.4-2.6 s/frame, still `0` macOS `PPSA38500` boot).
 
 Earlier updates:
+- [2026-12-08] srt54558/macbox-gdk takes #1 Mac spot (69.7% · 19-24 FPS downtown night); larp-macos adds MetalFX & signed-loader RT; BareMetalVI isolates hidden p...
 - [2026-12-08] larp-macos joins Fast Track (62.5% · 22–25 FPS M4 Max); ForjaVI M1 Max fork hits 15.26 FPS; 16 GB M1 Pro runs 23m at ~10 FPS
 - [2026-12-07] BetterXen hits 3D gameplay on Mullion v0.5 (40.0%); srt54558/macbox-gdk promoted (67.7% Verified); MacBox #98 fixes 24 GB stutter
-- [2026-12-07] Playbook v3.1 Hub-and-Spoke (5 Deep Blueprints) & MacBox GDK srt54558 fork 19.9 FPS on M4 Pro 24 GB (#79)
 
 JSON API: https://metalwatch-vi.github.io/api/v1/latest.json
 Submit Mac test or private fork: https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new/choose

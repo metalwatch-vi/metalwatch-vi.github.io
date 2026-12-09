@@ -1,5 +1,19 @@
 [
   {
+    "date": "2026-12-09",
+    "timestamp": "2026-12-09T12:18:43Z",
+    "tag": "M1 Max 1080p Fork & MacBox Beta Wave",
+    "delta": "ZverDVD_M1_Max promoted 62.9% · 36 projects (28 active) · 86 Mac Tests",
+    "title": "ZverDVD M1 Max fork promoted to Fast Track (62.9% · 1h+ 1080p M1 Max); srt54558 beta lands #41/#46/#47 indoor GI & 16 GB fixes; LarpCity merges v1.3.0",
+    "text": "Promoted Animacustoms/ZverDVD_M1_Max (independent Apple Silicon fork of ForjaVI, MetalWatch #17) at 62.9% Self-reported after 1h+ zero-error M1 Max 32 GB sessions (14.73 native FPS median at 720p, 11.3-11.6 median in heavy daytime 1080p / 15.72 p90, commit eddccd8, benchmark #86); logged srt54558/macbox-gdk beta wave (f94e236, ★ 230, holds 69.7% pending main merge) landing #41 indoor GI (confirmed by cmyk3 on M4 Pro 48 GB), #46 MACBOX_UNIX_WATCH=0, #47 paired_waves VGPR cap removal, and 16 GB optimizations alongside open #120 10-25m crash diagnostics; refreshed larp-macos D3DMetal probes (daf897f, ★ 7, holds 62.5%) and LarpCity v1.3.0 main merge (★ 13.19k, 89.2% PortWatch Lab).",
+    "highlights": [
+      "**Promoted: `Animacustoms/ZverDVD_M1_Max` (`62.9%` Self-reported, Fast Track, Issue #17):** Independent M1 Max 32 GB fork of `ForjaVI` (`eddccd8`, `RR_FRAG_WAIT=3`, `BG_REFRESH=1`) logs **14.73 native FPS median (720p)** and **11.3-11.6 median heavy city / 15.72 p90 (1080p High Textures)** across **1h+ zero-error sessions** (`0` PageFaults, `gpu_errors=0`, benchmark `#86`).",
+      "**`srt54558/macbox-gdk` `beta` wave (`f94e236`, `★ 230`, holds `69.7%`):** Merges 25 upstream + 22 fork PRs onto `beta`, including `#41` SW BVH4/HW RT indoor GI (confirmed by `cmyk3` on M4 Pro 48 GB in `0xjohnnydev #115`), `#46` `MACBOX_UNIX_WATCH=0` fixing dark windowless rooms, `#47` dropping the 64-VGPR `paired_exact()` cap that striped light edges, and `fa67d6d` 16 GB memory optimizations; open `0xjohnnydev #120` tracks 10-25m null-object crashes on Series S.",
+      "**`baghdady92usa/larp-macos` (`daf897f`, `★ 7`, holds `62.5%`):** Restores per-stage Metal loop limit over `2^14` (`3ffaceb`), guards against overlapping Wine exits (`7873ab5`), isolates dark foliage squares to 6 tiled shadow programs (`f7e0c69`), and probes D3DMetal depth-format buffer views (`8c64c87`).",
+      "**PC Ceiling & Watchlist:** `larpcity/larp` merges `v1.3.0` into `main` (`★ 13.19k`, `#1` PortWatch Lab `89.2%`); `ForjaVI` PR `#20` diagnoses `mimalloc v3` startup aborts on Wine 9 M2 Max 32 GB; `Stefan2142/macbox-gdk-neonframes` and `Davdadev/macbox-gdk` added to watchlist (`AnyPS5` Windows hits 2.4-2.6 s/frame, still `0` macOS `PPSA38500` boot)."
+    ]
+  },
+  {
     "date": "2026-12-08",
     "timestamp": "2026-12-08T23:15:00Z",
     "tag": "New #1 Mac Port & Metal Diagnostics",

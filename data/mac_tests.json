@@ -1273,5 +1273,20 @@
     "source_label": "#58 / #68",
     "source_url": "https://github.com/0xjohnnydev/macbox-gdk/issues/68",
     "date": "2026-12-06"
+  },
+  {
+    "family": "m1",
+    "mac": "M1 Max",
+    "ram_gb": 32,
+    "project": "ZverDVD M1 Max (Animacustoms)",
+    "track": "hybrid",
+    "profile": "Series X",
+    "fps_sort": 14.73,
+    "fps_label": "14.73 med 720p · 11.3-11.6 heavy 1080p (15.72 p90)",
+    "status": "Self-reported",
+    "notes": "MacBookPro18,2 (32c GPU, macOS 27.3 26C5056a, development eddccd8, warm cache, zero FG): 14.73 native FPS median at 720p (17.49 p90 / 19.92 max; 17.7-18.1 settled T0) and at 1080p output (1280x720 internal render, High Textures MIP_DROP=1) 15.72 p90 / 16.36 max open world, 11.3-11.6 median in heavy daytime city stress test; 1h+ continuous runs crash-free with 0 PageFaults, gpu_errors=0, ~10.8-16.4 GiB allocated (RR_FRAG_WAIT=3, BG_REFRESH=1, FAST_IR=0, INDIRECT_NO_CLAMP=0)",
+    "source_label": "Issue #17",
+    "source_url": "https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/17",
+    "date": "2026-12-09"
   }
 ]

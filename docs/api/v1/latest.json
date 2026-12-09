@@ -2,16 +2,16 @@
   "schema_version": "1.0",
   "project": "MetalWatch-VI",
   "site_url": "https://metalwatch-vi.github.io/",
-  "last_updated_utc": "2026-12-08T23:15:00Z",
-  "portwatch_synced_utc": "2026-12-08T23:24:21Z",
+  "last_updated_utc": "2026-12-09T12:18:43Z",
+  "portwatch_synced_utc": "2026-12-09T10:58:40Z",
   "policy": "Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.",
   "counts": {
-    "projects_total": 35,
-    "projects_public": 30,
+    "projects_total": 36,
+    "projects_public": 31,
     "projects_private": 5,
     "native_track": 16,
-    "fast_track": 19,
-    "mac_tests": 85
+    "fast_track": 20,
+    "mac_tests": 86
   },
   "leaders": {
     "native": {
@@ -37,8 +37,8 @@
       "milestone": "Playable · #1 Open-Source PC",
       "gpu": "NVIDIA / AMD (Windows & Linux)",
       "fps": "27.4 FPS Lab [26.7-28.1] · 30-50 (4K RT 5090)",
-      "status": "GitHub Live (★ 11.95k) · #1 PortWatch Lab (88.8%)",
-      "summary": "Leading open-source PC build (larpcity/larp, ★ 11.95k, v1.2.4 / v1.2.6-rc; e33e369 #3986 incremental descriptor sweep outside submit lock) and #1 on PortWatch Lab at 88.8% across 1,083 testers / 498 reports (27.4 native FPS median, 0.76 crashes/h, 10 GB VRAM / 18 GB RAM, 76% render; native KBM + DualSense adaptive triggers, 30-50 FPS 4K RT on RTX 5090). Also serves as the upstream base for macOS branch baghdady92usa/larp-macos; major memory and PSO wins are documented in our Apple Silicon Playbook.",
+      "status": "GitHub Live (★ 13.19k) · #1 PortWatch Lab (89.2%)",
+      "summary": "Leading open-source PC build (larpcity/larp, ★ 13.19k, v1.3.0 merged on main 437167f/3d2e3cf) and #1 on PortWatch Lab at 89.2% across 1,083 testers / 498 reports (27.4 native FPS median, 0.76 crashes/h, 10 GB VRAM / 18 GB RAM, 76% render; native KBM + DualSense adaptive triggers, 30-50 FPS 4K RT on RTX 5090). Also serves as the upstream base for macOS branch baghdady92usa/larp-macos; major memory and PSO wins are documented in our Apple Silicon Playbook.",
       "submetrics": {
         "story": "70%",
         "rendering": "76% Lab (RT on)",
@@ -74,7 +74,7 @@
       "score": 69.7,
       "playable": true,
       "milestone": "Playable (19-22 drive / 21-24 foot M4 Pro 24G downtown night · 19.9 intro Verified · Hybrid Direct Metal)",
-      "reviewed_date": "2026-12-08",
+      "reviewed_date": "2026-12-09",
       "permalink": "https://metalwatch-vi.github.io/#proj-srt54558-macbox-gdk",
       "badge_url": "https://metalwatch-vi.github.io/badges/srt54558-macbox-gdk.svg"
     },
@@ -94,7 +94,7 @@
       "score": 69.4,
       "playable": true,
       "milestone": "Playable (20–30 FPS M4 Max · ~22 FPS M5 24G · 50m Retina M5 Max Verified · Hybrid Direct Metal)",
-      "reviewed_date": "2026-12-08",
+      "reviewed_date": "2026-12-09",
       "permalink": "https://metalwatch-vi.github.io/#proj-0xjohnny-halfwave-metal",
       "badge_url": "https://metalwatch-vi.github.io/badges/0xjohnny-halfwave-metal.svg"
     },
@@ -179,6 +179,26 @@
       "badge_url": "https://metalwatch-vi.github.io/badges/applepickervi.svg"
     },
     {
+      "id": "zverdvd-m1-max",
+      "name": "ZverDVD M1 Max (Animacustoms)",
+      "repo": "Animacustoms/ZverDVD_M1_Max",
+      "url": "https://github.com/Animacustoms/ZverDVD_M1_Max",
+      "mirror_url": "",
+      "track": "hybrid",
+      "arch_pill": "pill_hybrid",
+      "archived": false,
+      "dump": "Xbox Series",
+      "upstream": "Independent Apple Silicon fork of devkingsos/ForjaVI (CrossOver Wine + Rosetta 2 + direct Metal bridge, No D3DMetal)",
+      "is_private": false,
+      "verification": "Self-reported",
+      "score": 62.9,
+      "playable": true,
+      "milestone": "Playable (14.73 med 720p · 11.3-11.6 heavy 1080p · 1h+ 0-error M1 Max 32G · Self-reported)",
+      "reviewed_date": "2026-12-09",
+      "permalink": "https://metalwatch-vi.github.io/#proj-zverdvd-m1-max",
+      "badge_url": "https://metalwatch-vi.github.io/badges/zverdvd-m1-max.svg"
+    },
+    {
       "id": "victory-macos",
       "name": "VIctory-macOS",
       "repo": "pragyaangaur/VIctory-macOS",
@@ -214,7 +234,7 @@
       "score": 62.5,
       "playable": true,
       "milestone": "Playable (22–25 FPS 1080p Series X · RT off · M4 Max 128G self-reported · larp lineage)",
-      "reviewed_date": "2026-12-08",
+      "reviewed_date": "2026-12-09",
       "permalink": "https://metalwatch-vi.github.io/#proj-larp-macos",
       "badge_url": "https://metalwatch-vi.github.io/badges/larp-macos.svg"
     },
@@ -254,7 +274,7 @@
       "score": 61.3,
       "playable": true,
       "milestone": "Playable (9.9 FPS M2 Pro · 8.7 FPS M1 Max Verified · Hybrid Direct Metal)",
-      "reviewed_date": "2026-12-08",
+      "reviewed_date": "2026-12-09",
       "permalink": "https://metalwatch-vi.github.io/#proj-forjavi",
       "badge_url": "https://metalwatch-vi.github.io/badges/forjavi.svg"
     },
@@ -654,7 +674,7 @@
       "score": 27.0,
       "playable": false,
       "milestone": "Menus / Loading",
-      "reviewed_date": "2026-12-04",
+      "reviewed_date": "2026-12-09",
       "permalink": "https://metalwatch-vi.github.io/#proj-xcl-mac",
       "badge_url": "https://metalwatch-vi.github.io/badges/xcl-mac.svg"
     },
@@ -754,7 +774,7 @@
       "score": 9.8,
       "playable": false,
       "milestone": "Groundwork (threaded Metal fixture)",
-      "reviewed_date": "2026-12-07",
+      "reviewed_date": "2026-12-09",
       "permalink": "https://metalwatch-vi.github.io/#proj-xenora",
       "badge_url": "https://metalwatch-vi.github.io/badges/xenora.svg"
     }
@@ -2034,6 +2054,21 @@
       "source_label": "#58 / #68",
       "source_url": "https://github.com/0xjohnnydev/macbox-gdk/issues/68",
       "date": "2026-12-06"
+    },
+    {
+      "family": "m1",
+      "mac": "M1 Max",
+      "ram_gb": 32,
+      "project": "ZverDVD M1 Max (Animacustoms)",
+      "track": "hybrid",
+      "profile": "Series X",
+      "fps_sort": 14.73,
+      "fps_label": "14.73 med 720p · 11.3-11.6 heavy 1080p (15.72 p90)",
+      "status": "Self-reported",
+      "notes": "MacBookPro18,2 (32c GPU, macOS 27.3 26C5056a, development eddccd8, warm cache, zero FG): 14.73 native FPS median at 720p (17.49 p90 / 19.92 max; 17.7-18.1 settled T0) and at 1080p output (1280x720 internal render, High Textures MIP_DROP=1) 15.72 p90 / 16.36 max open world, 11.3-11.6 median in heavy daytime city stress test; 1h+ continuous runs crash-free with 0 PageFaults, gpu_errors=0, ~10.8-16.4 GiB allocated (RR_FRAG_WAIT=3, BG_REFRESH=1, FAST_IR=0, INDIRECT_NO_CLAMP=0)",
+      "source_label": "Issue #17",
+      "source_url": "https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/17",
+      "date": "2026-12-09"
     }
   ],
   "pc_refs": [
@@ -2046,8 +2081,8 @@
       "milestone": "Playable · #1 Open-Source PC",
       "gpu": "NVIDIA / AMD (Windows & Linux)",
       "fps": "27.4 FPS Lab [26.7-28.1] · 30-50 (4K RT 5090)",
-      "status": "GitHub Live (★ 11.95k) · #1 PortWatch Lab (88.8%)",
-      "summary": "Leading open-source PC build (larpcity/larp, ★ 11.95k, v1.2.4 / v1.2.6-rc; e33e369 #3986 incremental descriptor sweep outside submit lock) and #1 on PortWatch Lab at 88.8% across 1,083 testers / 498 reports (27.4 native FPS median, 0.76 crashes/h, 10 GB VRAM / 18 GB RAM, 76% render; native KBM + DualSense adaptive triggers, 30-50 FPS 4K RT on RTX 5090). Also serves as the upstream base for macOS branch baghdady92usa/larp-macos; major memory and PSO wins are documented in our Apple Silicon Playbook.",
+      "status": "GitHub Live (★ 13.19k) · #1 PortWatch Lab (89.2%)",
+      "summary": "Leading open-source PC build (larpcity/larp, ★ 13.19k, v1.3.0 merged on main 437167f/3d2e3cf) and #1 on PortWatch Lab at 89.2% across 1,083 testers / 498 reports (27.4 native FPS median, 0.76 crashes/h, 10 GB VRAM / 18 GB RAM, 76% render; native KBM + DualSense adaptive triggers, 30-50 FPS 4K RT on RTX 5090). Also serves as the upstream base for macOS branch baghdady92usa/larp-macos; major memory and PSO wins are documented in our Apple Silicon Playbook.",
       "submetrics": {
         "story": "70%",
         "rendering": "76% Lab (RT on)",
@@ -2064,8 +2099,8 @@
       "milestone": "Playable · AMD & Intel Fork",
       "gpu": "AMD RDNA / Intel Arc (Windows)",
       "fps": "28.5 FPS Lab [27.5-29.4] · 30-38+ (RDNA 3/4)",
-      "status": "GitHub Live (★ 2.73k) · #2 PortWatch Lab (88.5%)",
-      "summary": "High-speed AMD RDNA and Intel Arc fork of LarpCity (iceboerg00/larp-amd, ★ 2.73k) ranking #2 on PortWatch Lab at 88.5% across 567 testers / 273 reports (28.5 native FPS median, 0.97 crashes/h, 12 GB VRAM / 13 GB RAM, 76% render) with major copy-queue, card-memory heap, and RDNA perf bundles.",
+      "status": "GitHub Live (★ 2.83k) · #2 PortWatch Lab (88.5%)",
+      "summary": "High-speed AMD RDNA and Intel Arc fork of LarpCity (iceboerg00/larp-amd, ★ 2.83k) ranking #2 on PortWatch Lab at 88.5% across 567 testers / 273 reports (28.5 native FPS median, 0.97 crashes/h, 12 GB VRAM / 13 GB RAM, 76% render) with major copy-queue, card-memory heap, and RDNA perf bundles.",
       "submetrics": {
         "story": "70%",
         "rendering": "76% Lab (RT on)",
@@ -2137,6 +2172,20 @@
     }
   ],
   "recent_changelog": [
+    {
+      "date": "2026-12-09",
+      "timestamp": "2026-12-09T12:18:43Z",
+      "tag": "M1 Max 1080p Fork & MacBox Beta Wave",
+      "delta": "ZverDVD_M1_Max promoted 62.9% · 36 projects (28 active) · 86 Mac Tests",
+      "title": "ZverDVD M1 Max fork promoted to Fast Track (62.9% · 1h+ 1080p M1 Max); srt54558 beta lands #41/#46/#47 indoor GI & 16 GB fixes; LarpCity merges v1.3.0",
+      "text": "Promoted Animacustoms/ZverDVD_M1_Max (independent Apple Silicon fork of ForjaVI, MetalWatch #17) at 62.9% Self-reported after 1h+ zero-error M1 Max 32 GB sessions (14.73 native FPS median at 720p, 11.3-11.6 median in heavy daytime 1080p / 15.72 p90, commit eddccd8, benchmark #86); logged srt54558/macbox-gdk beta wave (f94e236, ★ 230, holds 69.7% pending main merge) landing #41 indoor GI (confirmed by cmyk3 on M4 Pro 48 GB), #46 MACBOX_UNIX_WATCH=0, #47 paired_waves VGPR cap removal, and 16 GB optimizations alongside open #120 10-25m crash diagnostics; refreshed larp-macos D3DMetal probes (daf897f, ★ 7, holds 62.5%) and LarpCity v1.3.0 main merge (★ 13.19k, 89.2% PortWatch Lab).",
+      "highlights": [
+        "**Promoted: `Animacustoms/ZverDVD_M1_Max` (`62.9%` Self-reported, Fast Track, Issue #17):** Independent M1 Max 32 GB fork of `ForjaVI` (`eddccd8`, `RR_FRAG_WAIT=3`, `BG_REFRESH=1`) logs **14.73 native FPS median (720p)** and **11.3-11.6 median heavy city / 15.72 p90 (1080p High Textures)** across **1h+ zero-error sessions** (`0` PageFaults, `gpu_errors=0`, benchmark `#86`).",
+        "**`srt54558/macbox-gdk` `beta` wave (`f94e236`, `★ 230`, holds `69.7%`):** Merges 25 upstream + 22 fork PRs onto `beta`, including `#41` SW BVH4/HW RT indoor GI (confirmed by `cmyk3` on M4 Pro 48 GB in `0xjohnnydev #115`), `#46` `MACBOX_UNIX_WATCH=0` fixing dark windowless rooms, `#47` dropping the 64-VGPR `paired_exact()` cap that striped light edges, and `fa67d6d` 16 GB memory optimizations; open `0xjohnnydev #120` tracks 10-25m null-object crashes on Series S.",
+        "**`baghdady92usa/larp-macos` (`daf897f`, `★ 7`, holds `62.5%`):** Restores per-stage Metal loop limit over `2^14` (`3ffaceb`), guards against overlapping Wine exits (`7873ab5`), isolates dark foliage squares to 6 tiled shadow programs (`f7e0c69`), and probes D3DMetal depth-format buffer views (`8c64c87`).",
+        "**PC Ceiling & Watchlist:** `larpcity/larp` merges `v1.3.0` into `main` (`★ 13.19k`, `#1` PortWatch Lab `89.2%`); `ForjaVI` PR `#20` diagnoses `mimalloc v3` startup aborts on Wine 9 M2 Max 32 GB; `Stefan2142/macbox-gdk-neonframes` and `Davdadev/macbox-gdk` added to watchlist (`AnyPS5` Windows hits 2.4-2.6 s/frame, still `0` macOS `PPSA38500` boot)."
+      ]
+    },
     {
       "date": "2026-12-08",
       "timestamp": "2026-12-08T23:15:00Z",
@@ -2234,21 +2283,6 @@
         "**MacBox GDK holds #1 at 69.4% (★ 249):** merges live audio (`#56`), GPU idle-gap logging (`#49`), and FG HUD counter (`#61`), while tracking M1 Max regressions (`#73–#75`) and sand clamp fix (`#66`).",
         "**3r1-MetalBridge (64.1%)** logs **8.77 FPS** on M1 Max (`Wave 15.1.7`, short sample) but notes **fresh builds blocked** by pinned upstream HTTP 451 (`#51/#52`); **AnyPS5-ARM** merges 2x native `f16` on MoltenVK (`#234`, still `0` Mac `PPSA38500` boot).",
         "**PC Ceiling & Playbook v1.2:** open-sourced **CNF (`larp`)** enters PC #1 at **90.5%** (`87.1%` Lab), **Darner** moves to live `git.gtahub.st/TrustNo1/Darner`, **foxhound** hits GitHub 404 (mirror live), and `/playbook/` + `/playbook.md` reach `v1.2`."
-      ]
-    },
-    {
-      "date": "4 Dec 08:40",
-      "timestamp": "2026-12-04T08:40:00Z",
-      "tag": "Fast Track",
-      "title": "Dec 3 DMCA wave archives VIctory-macOS & PigBun (451) + gdkrt-macos (404); MacBox GDK climbs to 69.4% (50m M5 Max / ~22 FPS M5 24G); VIne joins at 59.0%; ForjaVI hits 61.3%",
-      "text": "Morning 4 Dec update (33 Mac projects — 25 active / 8 archived — and 69 audited M1–M6 benchmarks): (1) The second GitHub DMCA HTTP 451 wave on 3 Dec took down pragyaangaur/VIctory-macOS (62.6%, no mirror), PigBun-AI/PigBun-Victory-Macos (40.0%, no mirror), PC Ceiling #4 ProjectLeonida/mandy (80.5%, read-only mirror live on git.gtahub.st), and xcl-dev/xcl (mirror live), while 64bitMango/gdkrt-macos (61.4%) returned HTTP 404 (cause unknown, no mirror) — all three offline Mac repos are now flagged archived; (2) MacBox GDK (0xjohnnydev/macbox-gdk, ★ 219, main a06ef56, now Quick Play default in AmericasLauncher-MacOS v2.0.11, community Radicle mirror attached via Issue #10 / #52) climbs to 69.4% (Verified) after Ahmet-Dedeler verified a 50-minute crash-free Retina 2976x1674 Series X session (36,626 frames, 0 GPU errors, 11.68 FPS median) on M5 Max 64 GB (#40), tathatvama confirmed ~1h runs with MACBOX_TEXTURE_BACK=1 restoring boat buoyancy on M5 Max 48 GB (#46), and ritr1t logged ~22 native FPS on a base M5 24 GB (#46; opt-in MACBOX_METALFX_FG excluded from Native FPS; Retina OOM/black-screen regressions #44/#47 remain open); (3) Clean-room fork EleshVaishnav/VIne (main 686ca62, Issue #6) joins Fast Track Hybrid at 59.0% (Self-reported), continuing the VICTORY_HOST=metal route with reproducible base M5 16 GB A/B runs (3.50–3.88 FPS, ~974 MB less peak VRAM than D3DMetal, 2,655 MTLBinaryArchive hits); (4) ForjaVI (devkingsos/ForjaVI, a7c80fc) climbs to 61.3% (Self-reported) as Recommended v2 lifts M2 Pro 32 GB averages from 8.5 to 9.9 native FPS (104 ms, 0% <5 FPS across ~11m); (5) fabriziodee/3r1-Graphics-macOS renames to 3r1-MetalBridge (64.1%, Waves 13–14.1 merged, 7–8 FPS M1 Max 1080p), BareMetalVI (58.8%) updates main to stable base 3cf230d52 (36930a8) and logs Verified 6.5 FPS headless on M3 Pro 36 GB (#996), and BetterXen (30.0%) pivots from D3DMetal 3.0 to Mullion unified memory (5.6 vs 8.2 GB; 3D still black).",
-      "delta": "Fast Track 69.4% (+0.5) · Native Metal 58.8% · 33 projects (25 active) · 69 benchmarks",
-      "highlights": [
-        "**Dec 3 DMCA wave archives 3 Mac repos:** `VIctory-macOS` (62.6%) and `PigBun` (40.0%) hit **HTTP 451** (plus PC Ceiling `mandy` with mirror live); `gdkrt-macos` (61.4%) returns **HTTP 404** (cause unknown).",
-        "**MacBox GDK climbs to 69.4% (#1 overall):** Verified **50-min / 36,626-frame 0-crash Retina 3K run** on M5 Max 64 GB (#40), **~1h runs** with `MACBOX_TEXTURE_BACK=1` fixing boats (#46), **~22 FPS** on base M5 24 GB, and community **Radicle mirror** attached (#10).",
-        "**VIne joins Fast Track Hybrid at 59.0% (Issue #6):** clean-room `VICTORY_HOST=metal` continuation (`686ca62`) logs **3.5–3.9 FPS** on base M5 16 GB with **~974 MB lower VRAM** than D3DMetal.",
-        "**ForjaVI climbs to 61.3%:** Recommended v2 (`a7c80fc`) boosts M2 Pro 32 GB averages from 8.5 to **9.9 native FPS** (`104 ms`, `0% <5 FPS` over ~11 min).",
-        "**3r1-MetalBridge** (renamed from `3r1-Graphics-macOS`, 64.1%) merges Waves 13–14.1 (`7–8 FPS` M1 Max 1080p); **BareMetalVI** (58.8%) logs **6.5 FPS** headless on M3 Pro 36 GB (#996); **BetterXen** (30.0%) pivots to **Mullion** unified memory (`5.6 GB`)."
       ]
     }
   ]
