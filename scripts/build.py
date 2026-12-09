@@ -181,6 +181,23 @@ def validate_project_scores(projects):
                 raise ValueError(
                     f"Score mismatch for {p.get('id')}: data has {score}, formula expects {expected}"
                 )
+            if not p.get("archived") and p.get("verification") == "Self-reported":
+                pid = p.get("id")
+                story = float(scoring.get("story", 0.0))
+                rendering = float(scoring.get("rendering", 0.0))
+                stability = float(scoring.get("stability", 0.0))
+                if story > 0.10 + 1e-6:
+                    raise ValueError(
+                        f"Self-reported ceiling violated for {pid}: story={story} > 0.10"
+                    )
+                if rendering > 0.45 + 1e-6:
+                    raise ValueError(
+                        f"Self-reported ceiling violated for {pid}: rendering={rendering} > 0.45"
+                    )
+                if stability > 0.15 + 1e-6:
+                    raise ValueError(
+                        f"Self-reported ceiling violated for {pid}: stability={stability} > 0.15"
+                    )
         else:
             if not (0.0 <= score < 50.0):
                 raise ValueError(
@@ -866,8 +883,8 @@ a.pinned-chip:hover {
   color: var(--pink);
   font-variant-numeric: tabular-nums;
 }
-.bar-stage { position: relative; padding-top: 62px; margin-bottom: 10px; }
-.bar-pins { position: absolute; left: 0; right: 0; top: 0; height: 66px; pointer-events: none; }
+.bar-stage { position: relative; padding-top: 68px; margin-bottom: 10px; }
+.bar-pins { position: absolute; left: 0; right: 0; top: 0; height: 72px; pointer-events: none; }
 .pin-connectors {
   position: absolute;
   left: 0;
@@ -889,7 +906,97 @@ a.pinned-chip:hover {
   z-index: 2;
 }
 .bar-pin.pin-leader { z-index: 8; }
+.bar-pin.pin-leader .pin-av-wrap,
+.bar-pin.pin-leader .pin-avatar { width: 34px; height: 34px; }
 .bar-pin:hover { z-index: 35; }
+.bar-pin.pin-cluster {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.pin-cluster-badge {
+  height: 30px;
+  min-width: 32px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  background: var(--card-2);
+  border: 2px solid var(--pin-color, var(--pink));
+  color: var(--text);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--pin-color, var(--pink)) 40%, transparent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform .15s, box-shadow .15s;
+}
+.bar-pin.pin-cluster:hover .pin-cluster-badge { transform: scale(1.12); }
+.bar-pin.pin-pc-flag {
+  top: 8px;
+  z-index: 6;
+  text-decoration: none;
+}
+.pc-flag-pill {
+  background: rgba(251, 146, 60, 0.16);
+  border: 1px solid rgba(251, 146, 60, 0.55);
+  color: #fb923c;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 800;
+  white-space: nowrap;
+  line-height: 1.35;
+}
+.bar-pin.pin-pc-flag:hover .pc-flag-pill { background: rgba(251, 146, 60, 0.26); }
+[data-theme="light"] .pc-flag-pill {
+  background: rgba(251, 146, 60, 0.14);
+  border-color: rgba(194, 65, 12, 0.45);
+  color: #c2410c;
+}
+.pc-flag-stem {
+  width: 0;
+  height: 36px;
+  border-left: 1.5px dashed rgba(251, 146, 60, 0.72);
+  margin-top: 2px;
+  pointer-events: none;
+}
+.bar-mode-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin: 12px 0 6px;
+}
+.bar-mode-toggle {
+  display: inline-flex;
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 3px;
+}
+.bar-mode-btn {
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-2);
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.bar-mode-btn.is-active {
+  background: var(--pink);
+  color: #ffffff;
+}
+.bar-views-wrap[data-active-view="full"] .bar-view-zoom { display: none; }
+.bar-views-wrap[data-active-view="zoom"] .bar-view-full { display: none; }
 .pin-av-wrap {
   position: relative;
   width: 30px;
@@ -986,6 +1093,7 @@ a.pinned-chip:hover {
   z-index: 10;
 }
 .bar-pin:hover .pin-tip, .bar-pin.pin-leader .pin-tip { opacity: 1; }
+.bar-pin.pin-tip-right .pin-tip { right: -6px; left: auto; transform: none; }
 /* Hide default leader pill while another pin is hovered so pills never collide */
 .bar-pins.has-hover .bar-pin.pin-leader:not(:hover) .pin-tip { opacity: 0; }
 .pin-popover {
@@ -994,6 +1102,7 @@ a.pinned-chip:hover {
   z-index: 120;
   background: #f8f8fc;
   color: #111118;
+  border: 1px solid rgba(15, 15, 25, 0.12);
   border-radius: 12px;
   padding: 11px 15px;
   min-width: 220px;
@@ -1004,6 +1113,50 @@ a.pinned-chip:hover {
   transition: opacity .12s ease, transform .12s ease;
 }
 .pin-popover.is-open { opacity: 1; transform: translateY(0); }
+.pin-popover.is-interactive { pointer-events: auto; padding: 10px 10px 8px; max-width: 330px; }
+.pop-cluster-head {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #6b7280;
+  padding: 0 6px 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.pop-cluster-list { display: flex; flex-direction: column; gap: 3px; max-height: 260px; overflow-y: auto; }
+.pop-cluster-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  text-decoration: none;
+  color: #111118;
+  font-size: 0.78rem;
+  font-weight: 600;
+  transition: background .12s;
+}
+.pop-cluster-row:hover { background: rgba(236, 72, 153, 0.12); }
+.pop-cluster-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pop-cluster-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.pop-cluster-dot.is-ver { background: #10b981; }
+.pop-cluster-dot.is-self { background: #f59e0b; }
+.pop-cluster-score {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #db2777;
+  flex-shrink: 0;
+}
 .pin-pop-title { font-weight: 800; font-size: 0.86rem; line-height: 1.25; color: #111118; }
 .pin-pop-sub { margin-top: 3px; font-size: 0.76rem; line-height: 1.38; color: #4a4a60; }
 .master-track {
@@ -1050,6 +1203,9 @@ a.pinned-chip:hover {
   margin-top: 10px;
   font-size: 0.72rem;
   color: var(--text-3);
+}
+.milestone-row.ms-zoom {
+  grid-template-columns: 20% 20% 20% 20% 12% 8%;
 }
 .ms-item { display: flex; flex-direction: column; gap: 2px; }
 .ms-pct { font-family: var(--font-mono); font-size: 0.7rem; color: var(--pink); font-weight: 700; }
@@ -1834,7 +1990,7 @@ tr.mt-extra.is-collapsed { display: none; }
 /* METHODOLOGY / SCORING SECTION */
 .scoring-grid {
   display: grid;
-  grid-template-columns: 1.25fr 1fr;
+  grid-template-columns: 1fr 1.18fr;
   gap: 20px;
 }
 .scoring-card {
@@ -1842,14 +1998,22 @@ tr.mt-extra.is-collapsed { display: none; }
   border: 1px solid var(--border);
   border-radius: 16px;
   padding: 24px 26px;
+  display: flex;
+  flex-direction: column;
 }
-.sc-list { display: flex; flex-direction: column; gap: 12px; }
+.sc-head-title {
+  font-size: 1.08rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 14px;
+}
+.sc-list { display: flex; flex-direction: column; gap: 11px; }
 .sc-row {
   display: grid;
-  grid-template-columns: 56px minmax(0, 1fr);
-  gap: 14px;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 12px;
   align-items: baseline;
-  padding-bottom: 10px;
+  padding-bottom: 9px;
   border-bottom: 1px solid var(--border);
 }
 .sc-row:last-child { border-bottom: none; padding-bottom: 0; }
@@ -1859,42 +2023,87 @@ tr.mt-extra.is-collapsed { display: none; }
   font-weight: 800;
   color: var(--pink);
 }
-.sc-title { font-weight: 700; font-size: 0.92rem; color: var(--text); }
-.sc-desc { font-size: 0.82rem; color: var(--text-2); margin-top: 2px; line-height: 1.48; }
-.sc-subtracks {
-  margin-top: 10px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-.sc-track-pill {
-  background: var(--card-2);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 8px 11px;
-  font-size: 0.78rem;
-  color: var(--text-2);
-}
-.sc-track-pill strong { color: var(--text); font-family: var(--font-mono); font-size: 0.74rem; display: block; margin-bottom: 2px; }
-.sc-weights { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
-.sc-weight-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 9px 12px;
-  border-radius: 10px;
-  background: var(--card-2);
-  border: 1px solid var(--border);
-  font-size: 0.84rem;
-}
-.sc-weight-pts { font-family: var(--font-mono); font-size: 0.78rem; font-weight: 800; color: var(--orange); }
-.sc-policy {
-  margin-top: 18px;
+.sc-title { font-weight: 700; font-size: 0.9rem; color: var(--text); }
+.sc-desc { font-size: 0.81rem; color: var(--text-2); margin-top: 2px; line-height: 1.46; }
+.sc-gw-strip {
+  margin-top: auto;
   padding-top: 14px;
   border-top: 1px solid var(--border);
-  font-size: 0.82rem;
+}
+.sc-gw-strip-lbl {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 8px;
+}
+.sc-gw-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sc-gw-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  font-size: 0.74rem;
   color: var(--text-2);
-  line-height: 1.55;
+}
+.sc-gw-pill strong {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--orange);
+}
+.sc-formula {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 13px;
+  line-height: 1.45;
+  overflow-x: auto;
+}
+.sc-track-grid {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.sc-track-card {
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.78rem;
+  color: var(--text-2);
+  line-height: 1.45;
+}
+.sc-track-card strong {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  display: block;
+  margin-bottom: 4px;
+}
+.sc-policy {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-size: 0.8rem;
+  color: var(--text-2);
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 .sc-policy a { color: var(--pink); text-decoration: underline; text-underline-offset: 3px; }
 
@@ -1962,7 +2171,7 @@ tr.mt-extra.is-collapsed { display: none; }
 }
 @media (max-width: 920px) {
   .hero-grid, .wb-grid, .mini-grid, .scoring-grid, .overall-top, .brief-list { grid-template-columns: minmax(0, 1fr); }
-  .stat-tiles, .submetrics, .hw-thresholds, .sc-subtracks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat-tiles, .submetrics, .hw-thresholds, .sc-subtracks, .sc-track-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rc-body-indent { padding-left: 0; }
   .nav-links { display: none; }
   .milestone-row { display: none; }
@@ -1984,7 +2193,7 @@ tr.mt-extra.is-collapsed { display: none; }
   .cd-sep { font-size: 1.3rem; }
   .overall-card { padding: 20px 14px; margin-top: -22px; overflow: hidden; }
   .stat-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .bar-stage { padding: 52px 8px 0; }
+  .bar-stage { padding: 58px 8px 0; }
   .ticker-bar { padding: 14px; gap: 10px; }
   .brief-prev { flex-direction: column; align-items: stretch; gap: 6px; }
   .ticker-item { max-width: 82vw; }
@@ -3247,16 +3456,75 @@ APP_JS = r"""
 
   // Cursor-following white popover card & leader-pill suppression on overall progress bar pins
   const pinPopover = document.getElementById('pin-popover');
-  function placePopover(e) {
+  let popCloseTimer = null;
+  function clearPopTimer() {
+    if (popCloseTimer) { clearTimeout(popCloseTimer); popCloseTimer = null; }
+  }
+  function hidePopoverNow() {
+    clearPopTimer();
+    document.querySelectorAll('.bar-pins.has-hover').forEach(w => w.classList.remove('has-hover'));
+    if (!pinPopover) return;
+    pinPopover.classList.remove('is-open', 'is-interactive');
+    pinPopover.setAttribute('aria-hidden', 'true');
+  }
+  function scheduleHidePopover(delayMs) {
+    clearPopTimer();
+    popCloseTimer = setTimeout(hidePopoverNow, delayMs);
+  }
+  function placePopover(e, anchorEl) {
     if (!pinPopover) return;
     const rect = pinPopover.getBoundingClientRect();
     const w = rect.width || 240;
     const h = rect.height || 58;
-    const x = Math.max(8, Math.min(e.clientX + 16, window.innerWidth - w - 8));
-    const y = Math.max(8, Math.min(e.clientY + 18, window.innerHeight - h - 8));
+    let cx = e && typeof e.clientX === 'number' ? e.clientX + 16 : 0;
+    let cy = e && typeof e.clientY === 'number' ? e.clientY + 18 : 0;
+    if (!e && anchorEl) {
+      const r = anchorEl.getBoundingClientRect();
+      cx = r.left + r.width / 2 - w / 2;
+      cy = r.bottom + 8;
+    }
+    const x = Math.max(8, Math.min(cx, window.innerWidth - w - 8));
+    const y = Math.max(8, Math.min(cy, window.innerHeight - h - 8));
     pinPopover.style.left = `${x}px`;
     pinPopover.style.top = `${y}px`;
   }
+  if (pinPopover) {
+    pinPopover.addEventListener('mouseenter', clearPopTimer);
+    pinPopover.addEventListener('mouseleave', () => {
+      if (pinPopover.classList.contains('is-interactive')) scheduleHidePopover(180);
+    });
+    pinPopover.addEventListener('click', (e) => {
+      const row = e.target.closest('.pop-cluster-row');
+      if (!row) return;
+      const pid = row.dataset.pid;
+      if (pid) {
+        const proj = (DATA.projects || []).find(item => item.id === pid);
+        if (proj && proj.archived && activeVis !== 'all' && activeVis !== 'archived') {
+          setVisFilter('all');
+        }
+      }
+      hidePopoverNow();
+    });
+  }
+  document.addEventListener('click', (e) => {
+    if (!pinPopover || !pinPopover.classList.contains('is-open')) return;
+    if (pinPopover.contains(e.target) || e.target.closest('.pin-cluster')) return;
+    hidePopoverNow();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') hidePopoverNow();
+  });
+
+  const barViewsWrap = document.querySelector('.bar-views-wrap');
+  document.querySelectorAll('.bar-mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.barMode || 'full';
+      if (barViewsWrap) barViewsWrap.setAttribute('data-active-view', mode);
+      document.querySelectorAll('.bar-mode-btn').forEach(b => b.classList.toggle('is-active', b === btn));
+      hidePopoverNow();
+    });
+  });
+
   function resolvePinCopy(pin) {
     const kind = pin.dataset.pinKind;
     if (kind === 'pc') {
@@ -3285,8 +3553,29 @@ APP_JS = r"""
     }
     return { title: pin.dataset.popTitle || '', sub: pin.dataset.popSub || '' };
   }
+  function openClusterPopover(pin) {
+    if (!pinPopover) return;
+    clearPopTimer();
+    let items = [];
+    try { items = JSON.parse(pin.dataset.clusterItems || '[]'); } catch (_) { items = []; }
+    if (!items.length) return;
+    const rowsHtml = items.map(it => {
+      const dotCls = it.ver === 'Verified' ? 'is-ver' : 'is-self';
+      return `<a class="pop-cluster-row" href="#proj-${esc(it.id)}" data-pid="${esc(it.id)}"><span class="pop-cluster-name"><span class="pop-cluster-dot ${dotCls}"></span><span>${esc(it.name)}</span></span><span class="pop-cluster-score">${Number(it.score).toFixed(1)}%</span></a>`;
+    }).join('');
+    pinPopover.innerHTML = `<div class="pop-cluster-head">${items.length} ${esc(t('bar_cluster_projects') || 'projects')}</div><div class="pop-cluster-list">${rowsHtml}</div>`;
+    pinPopover.classList.add('is-open', 'is-interactive');
+    pinPopover.setAttribute('aria-hidden', 'false');
+    placePopover(null, pin);
+  }
   document.querySelectorAll('.bar-pin').forEach(pin => {
-    pin.addEventListener('click', () => {
+    const isCluster = pin.dataset.pinKind === 'cluster';
+    pin.addEventListener('click', (e) => {
+      if (isCluster) {
+        e.preventDefault();
+        openClusterPopover(pin);
+        return;
+      }
       const pid = pin.dataset.pinId;
       if (!pid) return;
       const proj = (DATA.projects || []).find(item => item.id === pid);
@@ -3297,25 +3586,32 @@ APP_JS = r"""
     const isTouchOnly = () => Boolean(window.matchMedia && window.matchMedia('(hover: none)').matches);
     const showPop = (e) => {
       const wrap = pin.closest('.bar-pins'); if (wrap) wrap.classList.add('has-hover');
+      if (isCluster) {
+        openClusterPopover(pin);
+        return;
+      }
+      clearPopTimer();
       if (!pinPopover) return;
+      pinPopover.classList.remove('is-interactive');
       const copy = resolvePinCopy(pin);
       pinPopover.innerHTML = `<div class="pin-pop-title">${esc(copy.title)}</div><div class="pin-pop-sub">${esc(copy.sub)}</div>`;
       pinPopover.classList.add('is-open');
       pinPopover.setAttribute('aria-hidden', 'false');
-      if (e && typeof e.clientX === 'number') placePopover(e);
-      else { const r = pin.getBoundingClientRect(); placePopover({ clientX: r.left, clientY: r.bottom }); }
+      if (e && typeof e.clientX === 'number') placePopover(e, pin);
+      else placePopover(null, pin);
     };
     const hidePop = () => {
-      const wrap = pin.closest('.bar-pins'); if (wrap) wrap.classList.remove('has-hover');
-      if (!pinPopover) return;
-      pinPopover.classList.remove('is-open');
-      pinPopover.setAttribute('aria-hidden', 'true');
+      if (isCluster) {
+        scheduleHidePopover(180);
+        return;
+      }
+      hidePopoverNow();
     };
     pin.addEventListener('mouseenter', (e) => { if (!isTouchOnly()) showPop(e); });
-    pin.addEventListener('mousemove', (e) => { if (!isTouchOnly()) placePopover(e); });
+    pin.addEventListener('mousemove', (e) => { if (!isTouchOnly() && !isCluster) placePopover(e, pin); });
     pin.addEventListener('mouseleave', hidePop);
     pin.addEventListener('focus', () => { if (!isTouchOnly()) showPop(null); });
-    pin.addEventListener('blur', hidePop);
+    pin.addEventListener('blur', () => { if (!isCluster) hidePopoverNow(); });
   });
 
   // Language switcher menu (pre-rendered real <a> links for 5 static localized routes;
@@ -3396,12 +3692,27 @@ def build_sparkline_svg(history):
         f'stroke="rgba(165,165,188,0.12)" stroke-width="1" stroke-dasharray="3 4"/>'
         for lvl in (25, 50, 75)
     )
+    if len(history) > 12:
+        label_indices = [0]
+        last_x = fp[0][0]
+        end_x = fp[-1][0]
+        for i in range(1, n - 1):
+            day_str = str(history[i]["day"])
+            if "AM" in day_str or "16h" in day_str:
+                continue
+            x = fp[i][0]
+            if x - last_x >= 46.0 and end_x - x >= 46.0:
+                label_indices.append(i)
+                last_x = x
+        label_indices.append(n - 1)
+    else:
+        label_indices = list(range(n))
     labels_svg = "".join(
         f'<text x="{fp[i][0]:.1f}" y="{h - 4}" '
         f'text-anchor="{"start" if i == 0 else ("end" if i == n - 1 else "middle")}" '
         f'fill="rgba(165,165,188,0.65)" font-family="JetBrains Mono, monospace" font-size="10">'
-        f'{html.escape(str(item["day"]))}</text>'
-        for i, item in enumerate(history)
+        f'{html.escape(str(history[i]["day"]))}</text>'
+        for i in label_indices
     )
     fx_end, fy_end = fp[-1]
     nx_end, ny_end = np[-1]
@@ -3427,6 +3738,61 @@ def build_sparkline_svg(history):
       <circle cx="{nx_end:.1f}" cy="{ny_end:.1f}" r="3.2" fill="#ec4899"/>
       {labels_svg}
     </svg>"""
+
+
+def cluster_track_pins(raw_pins, leader_id, max_span=6.5):
+    """Group tightly packed non-leader Mac pins into clickable +N cluster pills at their true centroid."""
+    pc_pins = [p for p in raw_pins if p.get("pin_kind") == "pc"]
+    leader_pins = [p for p in raw_pins if p.get("pin_kind") != "pc" and p.get("pin_id") == leader_id]
+    others = sorted(
+        [p for p in raw_pins if p.get("pin_kind") != "pc" and p.get("pin_id") != leader_id],
+        key=lambda p: p["true_pct"],
+    )
+    grouped = []
+    bucket = []
+    for p in others:
+        if not bucket or (p["true_pct"] - bucket[0]["true_pct"]) <= max_span:
+            bucket.append(p)
+        else:
+            grouped.append(bucket)
+            bucket = [p]
+    if bucket:
+        grouped.append(bucket)
+
+    mac_pins = list(leader_pins)
+    for b in grouped:
+        if len(b) == 1:
+            mac_pins.append(b[0])
+        else:
+            items_sorted = sorted(b, key=lambda x: x["score"], reverse=True)
+            avg_true = sum(x["true_pct"] for x in b) / len(b)
+            mac_pins.append(
+                {
+                    "true_pct": avg_true,
+                    "href": "#",
+                    "cls": "bar-pin pin-cluster",
+                    "accent": b[-1]["accent"],
+                    "tip": "",
+                    "sub": "",
+                    "initials": "",
+                    "owner": "",
+                    "use_github_avatar": False,
+                    "is_private": False,
+                    "pin_kind": "cluster",
+                    "pin_id": "",
+                    "count": len(b),
+                    "items": items_sorted,
+                }
+            )
+    return mac_pins, pc_pins
+
+
+def short_pin_tip(name, score):
+    """Format a concise leader pill label (<= 26 chars) while full title stays in popover."""
+    clean = str(name or "").split(" (", 1)[0].strip()
+    if len(clean) > 18:
+        clean = clean[:17].rstrip() + "…"
+    return f"{clean} · {score:.1f}%"
 
 
 def separate_pin_positions(pins, min_gap=3.1, min_x=2.0, max_x=98.0):
@@ -4048,7 +4414,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         if lc != lang
     )
 
-    def render_track_pins(track_projects, leader_id, include_pc=False, min_score=0.0, max_score=100.0):
+    def render_track_pins(track_projects, leader_id, include_pc=False, min_score=0.0, max_score=100.0, use_clusters=True):
         raw_pins = []
         span = max(1.0, max_score - min_score)
         for p in track_projects:
@@ -4063,13 +4429,19 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
             if perf_lbl:
                 sub_parts.append(perf_lbl)
             use_gh_av = p.get("use_github_avatar", True) is not False
+            is_leader = p["id"] == leader_id
             raw_pins.append(
                 {
                     "true_pct": true_pct,
                     "href": f'#proj-{p["id"]}',
-                    "cls": "bar-pin pin-leader" if p["id"] == leader_id else "bar-pin",
+                    "cls": "bar-pin pin-leader" if is_leader else "bar-pin",
                     "accent": p["accent"],
-                    "tip": f'{p["name"]} · {p["score"]:.1f}%',
+                    "name": p["name"],
+                    "score": sc,
+                    "verification": p.get("verification", ""),
+                    "archived": bool(p.get("archived")),
+                    "tip": short_pin_tip(p["name"], sc) if is_leader else f'{p["name"]} · {sc:.1f}%',
+                    "pop_title": f'{p["name"]} · {sc:.1f}%',
                     "sub": " · ".join(sub_parts),
                     "initials": p["initials"],
                     "owner": github_owner(p.get("repo"), p.get("is_private"), use_gh_av),
@@ -4079,37 +4451,70 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
                     "pin_id": p["id"],
                 }
             )
+        pc_pins = []
         if include_pc:
             pc_sc = float(pc_top["score"])
             if min_score <= pc_sc <= max_score:
-                raw_pins.append(
+                pc_pct = max(0.0, min(100.0, ((pc_sc - min_score) / span) * 100.0))
+                pc_pins.append(
                     {
-                        "true_pct": max(0.0, min(100.0, ((pc_sc - min_score) / span) * 100.0)),
+                        "true_pct": pc_pct,
+                        "display_pct": pc_pct,
                         "href": "#pc-ceiling",
-                        "cls": "bar-pin",
+                        "cls": "bar-pin pin-pc-flag",
                         "accent": "#fb923c",
-                        "tip": f'PC #1: {pc_top["name"]} · {pc_top["score"]:.1f}%',
+                        "score": pc_sc,
+                        "tip": f'PC #1 · {pc_sc:.1f}%',
+                        "pop_title": f'PC #1: {pc_top["name"]} · {pc_sc:.1f}%',
                         "sub": f'{t_py("pop_pc_ceiling")} · {pc_top["name"]} · {pc_top["fps"]} {pc_top["gpu"]}',
-                        "initials": pc_top.get("initials", "PC"),
-                        "owner": github_owner(pc_top.get("repo"), False, True),
-                        "use_github_avatar": True,
-                        "is_private": False,
                         "pin_kind": "pc",
                         "pin_id": "",
                     }
                 )
-        placed = separate_pin_positions(raw_pins, min_gap=4.2 if min_score > 0 else 3.1)
+        if use_clusters:
+            mac_pins, _ = cluster_track_pins(raw_pins, leader_id, max_span=6.5)
+            placed = separate_pin_positions(mac_pins, min_gap=3.6, min_x=2.0, max_x=96.0)
+            for pin in placed:
+                lo = max(2.0, pin["true_pct"] - 4.5)
+                hi = min(96.0, pin["true_pct"] + 4.5)
+                pin["display_pct"] = max(lo, min(hi, pin["display_pct"]))
+        else:
+            placed = separate_pin_positions(raw_pins, min_gap=3.0, min_x=2.0, max_x=97.0)
+
         p_html, d_html, paths = [], [], []
         for pin in placed:
-            lock_html = LOCK_BADGE_SVG if pin["is_private"] else ""
-            p_html.append(
-                f'<a href="{html.escape(pin["href"])}" class="{pin["cls"]}" '
-                f'data-pin-kind="{pin["pin_kind"]}" data-pin-id="{html.escape(pin["pin_id"])}" '
-                f'data-pop-title="{html.escape(pin["tip"])}" data-pop-sub="{html.escape(pin["sub"])}" '
-                f'style="left:{pin["display_pct"]:.2f}%;--pin-color:{html.escape(pin["accent"])}">'
-                f'<span class="pin-tip">{html.escape(pin["tip"])}</span>'
-                f'<span class="pin-av-wrap"><span class="pin-avatar">{avatar_img_html(pin["initials"], pin["owner"], pin["use_github_avatar"])}</span>{lock_html}</span></a>'
-            )
+            if pin["pin_kind"] == "cluster":
+                items_payload = [
+                    {
+                        "id": it["pin_id"],
+                        "name": it["name"],
+                        "score": round(it["score"], 1),
+                        "ver": it["verification"],
+                        "arch": it["archived"],
+                    }
+                    for it in pin["items"]
+                ]
+                items_attr = html.escape(json.dumps(items_payload, ensure_ascii=False))
+                p_html.append(
+                    f'<button type="button" class="bar-pin pin-cluster" '
+                    f'data-pin-kind="cluster" data-cluster-items="{items_attr}" '
+                    f'style="left:{pin["display_pct"]:.2f}%;--pin-color:{html.escape(pin["accent"])}" '
+                    f'aria-label="{pin["count"]} projects">'
+                    f'<span class="pin-cluster-badge">+{pin["count"]}</span></button>'
+                )
+            else:
+                lock_html = LOCK_BADGE_SVG if pin["is_private"] else ""
+                cls = pin["cls"]
+                if pin["display_pct"] > 60.0:
+                    cls = f"{cls} pin-tip-right"
+                p_html.append(
+                    f'<a href="{html.escape(pin["href"])}" class="{cls}" '
+                    f'data-pin-kind="{pin["pin_kind"]}" data-pin-id="{html.escape(pin["pin_id"])}" '
+                    f'data-pop-title="{html.escape(pin["pop_title"])}" data-pop-sub="{html.escape(pin["sub"])}" '
+                    f'style="left:{pin["display_pct"]:.2f}%;--pin-color:{html.escape(pin["accent"])}">'
+                    f'<span class="pin-tip">{html.escape(pin["tip"])}</span>'
+                    f'<span class="pin-av-wrap"><span class="pin-avatar">{avatar_img_html(pin["initials"], pin["owner"], pin["use_github_avatar"])}</span>{lock_html}</span></a>'
+                )
             d_html.append(
                 f'<span class="pin-dot" style="left:{pin["true_pct"]:.2f}%;--pin-color:{html.escape(pin["accent"])}"></span>'
             )
@@ -4120,10 +4525,31 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
                 f'fill="none" stroke="{html.escape(pin["accent"])}" stroke-opacity="0.74" '
                 f'stroke-width="1.4" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>'
             )
+        for pc in pc_pins:
+            p_html.append(
+                f'<a href="{html.escape(pc["href"])}" class="{pc["cls"]}" '
+                f'data-pin-kind="pc" data-pin-id="" '
+                f'data-pop-title="{html.escape(pc["pop_title"])}" data-pop-sub="{html.escape(pc["sub"])}" '
+                f'style="left:{pc["true_pct"]:.2f}%">'
+                f'<span class="pc-flag-pill">{html.escape(pc["tip"])}</span>'
+                f'<span class="pc-flag-stem"></span></a>'
+            )
         return "".join(p_html), "".join(d_html), "".join(paths)
 
-    fast_pins_html, fast_dots_str, fast_lines_svg = render_track_pins(fast_bar_projs, fast_best["id"], include_pc=True)
-    nat_pins_html, nat_dots_str, nat_lines_svg = render_track_pins(native_bar_projs, native_best["id"], include_pc=False)
+    fast_pins_html, fast_dots_str, fast_lines_svg = render_track_pins(
+        fast_bar_projs, fast_best["id"], include_pc=True, min_score=0.0, max_score=100.0, use_clusters=True
+    )
+    nat_pins_html, nat_dots_str, nat_lines_svg = render_track_pins(
+        native_bar_projs, native_best["id"], include_pc=False, min_score=0.0, max_score=100.0, use_clusters=True
+    )
+    fast_pins_zoom, fast_dots_zoom, fast_lines_zoom = render_track_pins(
+        fast_bar_projs, fast_best["id"], include_pc=True, min_score=50.0, max_score=100.0, use_clusters=False
+    )
+    nat_pins_zoom, nat_dots_zoom, nat_lines_zoom = render_track_pins(
+        native_bar_projs, native_best["id"], include_pc=False, min_score=50.0, max_score=100.0, use_clusters=False
+    )
+    fast_zoom_fill = max(0.0, min(100.0, (float(fast_best["score"]) - 50.0) * 2.0))
+    nat_zoom_fill = max(0.0, min(100.0, (float(native_best["score"]) - 50.0) * 2.0))
 
     latest_cl = changelog[0] if changelog else {}
     latest_hl = latest_cl.get("highlights") or []
@@ -4471,60 +4897,127 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         </div>
       </div>
 
-      <div class="bar-track-block">
-        <div class="bar-track-head">
-          <span class="bar-track-title" data-i18n="bar_fast_title">{html.escape(t_py("bar_fast_title"))}</span>
-          <span class="bar-track-pct" style="color:var(--orange)">{fast_best['score']:.1f}%</span>
-        </div>
-        <div class="bar-stage">
-          <div class="bar-pins">
-            <svg class="pin-connectors" viewBox="0 0 1000 30" preserveAspectRatio="none">{fast_lines_svg}</svg>
-            {fast_dots_str}
-            {fast_pins_html}
-          </div>
-          <div class="master-track">
-            <div class="master-fill" style="width:{fast_best['score']:.1f}%;background:var(--grad-warm)" data-width="{fast_best['score']:.1f}%"></div>
-            <div class="master-ticks">
-              <span class="master-tick" style="left:10%"></span>
-              <span class="master-tick" style="left:20%"></span>
-              <span class="master-tick" style="left:30%"></span>
-              <span class="master-tick" style="left:40%"></span>
-              <span class="master-tick" style="left:50%"></span>
-            </div>
-          </div>
+      <div class="bar-mode-bar">
+        <div class="bar-mode-toggle" role="group" aria-label="Progress bar scale">
+          <button type="button" class="bar-mode-btn is-active" data-bar-mode="full" data-i18n="bar_mode_full">{html.escape(t_py("bar_mode_full"))}</button>
+          <button type="button" class="bar-mode-btn" data-bar-mode="zoom" data-i18n="bar_mode_zoom">{html.escape(t_py("bar_mode_zoom"))}</button>
         </div>
       </div>
 
-      <div class="bar-track-block">
-        <div class="bar-track-head">
-          <span class="bar-track-title" data-i18n="bar_native_title">{html.escape(t_py("bar_native_title"))}</span>
-          <span class="bar-track-pct">{native_best['score']:.1f}%</span>
-        </div>
-        <div class="bar-stage">
-          <div class="bar-pins">
-            <svg class="pin-connectors" viewBox="0 0 1000 30" preserveAspectRatio="none">{nat_lines_svg}</svg>
-            {nat_dots_str}
-            {nat_pins_html}
-          </div>
-          <div class="master-track">
-            <div class="master-fill" style="width:{native_best['score']:.1f}%" data-width="{native_best['score']:.1f}%"></div>
-            <div class="master-ticks">
-              <span class="master-tick" style="left:10%"></span>
-              <span class="master-tick" style="left:20%"></span>
-              <span class="master-tick" style="left:30%"></span>
-              <span class="master-tick" style="left:40%"></span>
-              <span class="master-tick" style="left:50%"></span>
+      <div class="bar-views-wrap" data-active-view="full">
+        <div class="bar-view bar-view-full">
+          <div class="bar-track-block">
+            <div class="bar-track-head">
+              <span class="bar-track-title" data-i18n="bar_fast_title">{html.escape(t_py("bar_fast_title"))}</span>
+              <span class="bar-track-pct" style="color:var(--orange)">{fast_best['score']:.1f}%</span>
+            </div>
+            <div class="bar-stage">
+              <div class="bar-pins">
+                <svg class="pin-connectors" viewBox="0 0 1000 30" preserveAspectRatio="none">{fast_lines_svg}</svg>
+                {fast_dots_str}
+                {fast_pins_html}
+              </div>
+              <div class="master-track">
+                <div class="master-fill" style="width:{fast_best['score']:.1f}%;background:var(--grad-warm)" data-width="{fast_best['score']:.1f}%"></div>
+                <div class="master-ticks">
+                  <span class="master-tick" style="left:10%"></span>
+                  <span class="master-tick" style="left:20%"></span>
+                  <span class="master-tick" style="left:30%"></span>
+                  <span class="master-tick" style="left:40%"></span>
+                  <span class="master-tick" style="left:50%"></span>
+                </div>
+              </div>
             </div>
           </div>
-        <div class="milestone-row">
-          <div class="ms-item"><span class="ms-pct">0%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_groundwork">{html.escape(t_py("ms_groundwork"))}</span></span></div>
-          <div class="ms-item"><span class="ms-pct">10%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_exe">{html.escape(t_py("ms_exe"))}</span></span></div>
-          <div class="ms-item"><span class="ms-pct">20%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_first_frame">{html.escape(t_py("ms_first_frame"))}</span></span></div>
-          <div class="ms-item"><span class="ms-pct">30%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_main_menu">{html.escape(t_py("ms_main_menu"))}</span></span></div>
-          <div class="ms-item"><span class="ms-pct">40%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_in_world">{html.escape(t_py("ms_in_world"))}</span></span></div>
-          <div class="ms-item"><span class="ms-pct">50%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_playable_full">{html.escape(t_py("ms_playable_full"))}</span></span></div>
-          <div class="ms-item ms-end"><span class="ms-pct">100%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_complete">{html.escape(t_py("ms_complete"))}</span></span></div>
+
+          <div class="bar-track-block">
+            <div class="bar-track-head">
+              <span class="bar-track-title" data-i18n="bar_native_title">{html.escape(t_py("bar_native_title"))}</span>
+              <span class="bar-track-pct">{native_best['score']:.1f}%</span>
+            </div>
+            <div class="bar-stage">
+              <div class="bar-pins">
+                <svg class="pin-connectors" viewBox="0 0 1000 30" preserveAspectRatio="none">{nat_lines_svg}</svg>
+                {nat_dots_str}
+                {nat_pins_html}
+              </div>
+              <div class="master-track">
+                <div class="master-fill" style="width:{native_best['score']:.1f}%" data-width="{native_best['score']:.1f}%"></div>
+                <div class="master-ticks">
+                  <span class="master-tick" style="left:10%"></span>
+                  <span class="master-tick" style="left:20%"></span>
+                  <span class="master-tick" style="left:30%"></span>
+                  <span class="master-tick" style="left:40%"></span>
+                  <span class="master-tick" style="left:50%"></span>
+                </div>
+              </div>
+              <div class="milestone-row">
+                <div class="ms-item"><span class="ms-pct">0%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_groundwork">{html.escape(t_py("ms_groundwork"))}</span></span></div>
+                <div class="ms-item"><span class="ms-pct">10%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_exe">{html.escape(t_py("ms_exe"))}</span></span></div>
+                <div class="ms-item"><span class="ms-pct">20%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_first_frame">{html.escape(t_py("ms_first_frame"))}</span></span></div>
+                <div class="ms-item"><span class="ms-pct">30%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_main_menu">{html.escape(t_py("ms_main_menu"))}</span></span></div>
+                <div class="ms-item"><span class="ms-pct">40%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_in_world">{html.escape(t_py("ms_in_world"))}</span></span></div>
+                <div class="ms-item"><span class="ms-pct">50%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_playable_full">{html.escape(t_py("ms_playable_full"))}</span></span></div>
+                <div class="ms-item ms-end"><span class="ms-pct">100%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_complete">{html.escape(t_py("ms_complete"))}</span></span></div>
+              </div>
+            </div>
+          </div>
         </div>
+
+        <div class="bar-view bar-view-zoom">
+          <div class="bar-track-block">
+            <div class="bar-track-head">
+              <span class="bar-track-title" data-i18n="bar_fast_title">{html.escape(t_py("bar_fast_title"))}</span>
+              <span class="bar-track-pct" style="color:var(--orange)">{fast_best['score']:.1f}%</span>
+            </div>
+            <div class="bar-stage">
+              <div class="bar-pins">
+                <svg class="pin-connectors" viewBox="0 0 1000 30" preserveAspectRatio="none">{fast_lines_zoom}</svg>
+                {fast_dots_zoom}
+                {fast_pins_zoom}
+              </div>
+              <div class="master-track">
+                <div class="master-fill" style="width:{fast_zoom_fill:.1f}%;background:var(--grad-warm)" data-width="{fast_zoom_fill:.1f}%"></div>
+                <div class="master-ticks">
+                  <span class="master-tick" style="left:20%"></span>
+                  <span class="master-tick" style="left:40%"></span>
+                  <span class="master-tick" style="left:60%"></span>
+                  <span class="master-tick" style="left:80%"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bar-track-block">
+            <div class="bar-track-head">
+              <span class="bar-track-title" data-i18n="bar_native_title">{html.escape(t_py("bar_native_title"))}</span>
+              <span class="bar-track-pct">{native_best['score']:.1f}%</span>
+            </div>
+            <div class="bar-stage">
+              <div class="bar-pins">
+                <svg class="pin-connectors" viewBox="0 0 1000 30" preserveAspectRatio="none">{nat_lines_zoom}</svg>
+                {nat_dots_zoom}
+                {nat_pins_zoom}
+              </div>
+              <div class="master-track">
+                <div class="master-fill" style="width:{nat_zoom_fill:.1f}%" data-width="{nat_zoom_fill:.1f}%"></div>
+                <div class="master-ticks">
+                  <span class="master-tick" style="left:20%"></span>
+                  <span class="master-tick" style="left:40%"></span>
+                  <span class="master-tick" style="left:60%"></span>
+                  <span class="master-tick" style="left:80%"></span>
+                </div>
+              </div>
+              <div class="milestone-row ms-zoom">
+                <div class="ms-item"><span class="ms-pct">50%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_playable">{html.escape(t_py("ms_playable"))}</span></span></div>
+                <div class="ms-item"><span class="ms-pct">60%</span></div>
+                <div class="ms-item"><span class="ms-pct">70%</span></div>
+                <div class="ms-item"><span class="ms-pct">80%</span></div>
+                <div class="ms-item"><span class="ms-pct">90%</span><span class="ms-name"><i class="ms-dot"></i><span>PC #1</span></span></div>
+                <div class="ms-item ms-end"><span class="ms-pct">100%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_complete">{html.escape(t_py("ms_complete"))}</span></span></div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -4742,6 +5235,8 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
       </div>
       <div class="scoring-grid">
         <div class="scoring-card">
+          <div class="micro-kicker" data-i18n="sc_pre_kicker">{html.escape(t_py("sc_pre_kicker"))}</div>
+          <h3 class="sc-head-title" data-i18n="sc_pre_title">{html.escape(t_py("sc_pre_title"))}</h3>
           <div class="sc-list">
             <div class="sc-row"><div class="sc-pct">0–10</div><div><div class="sc-title" data-i18n="sc_0_title">{html.escape(t_py("sc_0_title"))}</div><div class="sc-desc" data-i18n="sc_0_desc">{html.escape(t_py("sc_0_desc"))}</div></div></div>
             <div class="sc-row"><div class="sc-pct">10</div><div><div class="sc-title" data-i18n="sc_10_title">{html.escape(t_py("sc_10_title"))}</div><div class="sc-desc" data-i18n="sc_10_desc">{html.escape(t_py("sc_10_desc"))}</div></div></div>
@@ -4749,35 +5244,32 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
             <div class="sc-row"><div class="sc-pct">30</div><div><div class="sc-title" data-i18n="sc_30_title">{html.escape(t_py("sc_30_title"))}</div><div class="sc-desc" data-i18n="sc_30_desc">{html.escape(t_py("sc_30_desc"))}</div></div></div>
             <div class="sc-row"><div class="sc-pct">40</div><div><div class="sc-title" data-i18n="sc_40_title">{html.escape(t_py("sc_40_title"))}</div><div class="sc-desc" data-i18n="sc_40_desc">{html.escape(t_py("sc_40_desc"))}</div></div></div>
             <div class="sc-row"><div class="sc-pct">50</div><div><div class="sc-title" data-i18n="sc_50_title">{html.escape(t_py("sc_50_title"))}</div><div class="sc-desc" data-i18n="sc_50_desc">{html.escape(t_py("sc_50_desc"))}</div></div></div>
-            <div class="sc-row">
-              <div class="sc-pct">50–100</div>
-              <div>
-                <div class="sc-title" data-i18n="sc_50_100_title">{html.escape(t_py("sc_50_100_title"))}</div>
-                <div class="sc-desc" data-i18n="sc_50_100_desc">{html.escape(t_py("sc_50_100_desc"))}</div>
-                <div class="sc-subtracks">
-                  <div class="sc-track-pill"><strong data-i18n="sc_t_story_t">{html.escape(t_py("sc_t_story_t"))}</strong><span data-i18n="sc_t_story_d">{html.escape(t_py("sc_t_story_d"))}</span></div>
-                  <div class="sc-track-pill"><strong data-i18n="sc_t_render_t">{html.escape(t_py("sc_t_render_t"))}</strong><span data-i18n="sc_t_render_d">{html.escape(t_py("sc_t_render_d"))}</span></div>
-                  <div class="sc-track-pill"><strong data-i18n="sc_t_perf_t">{html.escape(t_py("sc_t_perf_t"))}</strong><span data-i18n="sc_t_perf_d">{html.escape(t_py("sc_t_perf_d"))}</span></div>
-                  <div class="sc-track-pill"><strong data-i18n="sc_t_stab_t">{html.escape(t_py("sc_t_stab_t"))}</strong><span data-i18n="sc_t_stab_d">{html.escape(t_py("sc_t_stab_d"))}</span></div>
-                </div>
-              </div>
+          </div>
+          <div class="sc-gw-strip">
+            <div class="sc-gw-strip-lbl" data-i18n="sc_gw_strip_title">{html.escape(t_py("sc_gw_strip_title"))}</div>
+            <div class="sc-gw-pills">
+              <span class="sc-gw-pill"><span data-i18n="sc_gw_p_loader">{html.escape(t_py("sc_gw_p_loader"))}</span><strong>2.0</strong></span>
+              <span class="sc-gw-pill"><span data-i18n="sc_gw_p_shader">{html.escape(t_py("sc_gw_p_shader"))}</span><strong>2.8</strong></span>
+              <span class="sc-gw-pill"><span data-i18n="sc_gw_p_gfx">{html.escape(t_py("sc_gw_p_gfx"))}</span><strong>3.2</strong></span>
+              <span class="sc-gw-pill"><span data-i18n="sc_gw_p_proven">{html.escape(t_py("sc_gw_p_proven"))}</span><strong>2.0</strong></span>
             </div>
           </div>
         </div>
 
         <div class="scoring-card">
-          <div class="micro-kicker" data-i18n="sc_gw_kicker">{html.escape(t_py("sc_gw_kicker"))}</div>
-          <h3 style="font-size:1.08rem;font-weight:800;letter-spacing:-0.02em" data-i18n="sc_gw_title">{html.escape(t_py("sc_gw_title"))}</h3>
-          <p class="sc-desc" style="margin-top:4px" data-i18n="sc_gw_sub">{html.escape(t_py("sc_gw_sub"))}</p>
-          <div class="sc-weights">
-            <div class="sc-weight-row"><span data-i18n="sc_w_loader">{html.escape(t_py("sc_w_loader"))}</span><span class="sc-weight-pts" data-i18n="sc_pts_2">{html.escape(t_py("sc_pts_2"))}</span></div>
-            <div class="sc-weight-row"><span data-i18n="sc_w_shader">{html.escape(t_py("sc_w_shader"))}</span><span class="sc-weight-pts" data-i18n="sc_pts_2_8">{html.escape(t_py("sc_pts_2_8"))}</span></div>
-            <div class="sc-weight-row"><span data-i18n="sc_w_graphics">{html.escape(t_py("sc_w_graphics"))}</span><span class="sc-weight-pts" data-i18n="sc_pts_3_2">{html.escape(t_py("sc_pts_3_2"))}</span></div>
-            <div class="sc-weight-row"><span data-i18n="sc_w_proven">{html.escape(t_py("sc_w_proven"))}</span><span class="sc-weight-pts" data-i18n="sc_pts_2">{html.escape(t_py("sc_pts_2"))}</span></div>
+          <div class="micro-kicker" data-i18n="sc_post_kicker">{html.escape(t_py("sc_post_kicker"))}</div>
+          <h3 class="sc-head-title" data-i18n="sc_post_title">{html.escape(t_py("sc_post_title"))}</h3>
+          <div class="sc-formula">50 + 17.5·Story + 12.5·Render + 10·(Native FPS / 30) + 10·Stability</div>
+          <div class="sc-track-grid">
+            <div class="sc-track-card"><strong data-i18n="sc_t_story_t">{html.escape(t_py("sc_t_story_t"))}</strong><span data-i18n="sc_t_story_d">{html.escape(t_py("sc_t_story_d"))}</span></div>
+            <div class="sc-track-card"><strong data-i18n="sc_t_render_t">{html.escape(t_py("sc_t_render_t"))}</strong><span data-i18n="sc_t_render_d">{html.escape(t_py("sc_t_render_d"))}</span></div>
+            <div class="sc-track-card"><strong data-i18n="sc_t_perf_t">{html.escape(t_py("sc_t_perf_t"))}</strong><span data-i18n="sc_t_perf_d">{html.escape(t_py("sc_t_perf_d"))}</span></div>
+            <div class="sc-track-card"><strong data-i18n="sc_t_stab_t">{html.escape(t_py("sc_t_stab_t"))}</strong><span data-i18n="sc_t_stab_d">{html.escape(t_py("sc_t_stab_d"))}</span></div>
           </div>
-          <p class="sc-policy">
-            <span data-i18n="sc_policy_pre">{html.escape(t_py("sc_policy_pre"))}</span> <a href="{bench_issue}" target="_blank" rel="noopener noreferrer" data-i18n="sc_policy_link">{html.escape(t_py("sc_policy_link"))}</a> <span data-i18n="sc_policy_post">{html.escape(t_py("sc_policy_post"))}</span>
-          </p>
+          <div class="sc-policy">
+            <p data-i18n="sc_policy_ceiling">{html.escape(t_py("sc_policy_ceiling"))}</p>
+            <p><span data-i18n="sc_policy_verify_pre">{html.escape(t_py("sc_policy_verify_pre"))}</span> <a href="{bench_issue}" target="_blank" rel="noopener noreferrer" data-i18n="sc_policy_link">{html.escape(t_py("sc_policy_link"))}</a> <span data-i18n="sc_policy_verify_post">{html.escape(t_py("sc_policy_verify_post"))}</span></p>
+          </div>
         </div>
       </div>
     </section>

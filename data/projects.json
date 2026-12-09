@@ -924,7 +924,7 @@
         "name": "Stefan2142/macbox-gdk-neonframes (★ 5)",
         "type": "Public fork · main 7dfef3d",
         "milestone": "Playable (25.5-28.3 med M5 Pro 48G · 3.7x fewer hitches · Self-reported)",
-        "score": 67.7
+        "score": 66.5
       }
     ],
     "use_github_avatar": true,
@@ -1076,12 +1076,12 @@
       "playable": true,
       "story": 0.1,
       "rendering": 0.45,
-      "fps_avg": 26.5,
+      "fps_avg": 23.0,
       "stability": 0.15
     },
-    "score": 67.7,
+    "score": 66.5,
     "milestone": "Playable (25.5-28.3 med M5 Pro 48G · 3.7x fewer hitches · 164-166 ms worst · Hybrid Direct Metal Self-reported)",
-    "summary": "Clean-room GPL-3.0 stutter-elimination fork of 0xjohnnydev/macbox-gdk (Stefan2142/macbox-gdk-neonframes, ★ 5, tip 7dfef3d, docs/provenance.md) targeting frame-time consistency on high-RAM Apple Silicon Macs. Built on upstream 5558f45 plus three upstream PRs and opt-in switches activated via play.sh: deferred and lazy residency updates, per-frame caps on Metal releases and evictions, skipping never-uploaded unnamed textures, view-level texture write watches, an in-memory decoded DirectStorage cache, and fine-grained CPU/memory diagnostics (stopwatch timers, gap tracker, heartbeat probe, memory account). Across four controlled open-world driving and combat runs (17.9 min total) on MacBook Pro M5 Pro 20c / 48 GB (macOS 27.2.1, Series S 720p -> 1080p MetalFX temporal, metal frame summary native title FPS while MACBOX_METALFX_FG=1 ran for display), it matched GPU-bound FPS (25.5-28.3 median, 33.9-34.5 ms GPU) while cutting time in >=100 ms hitches by 3.7x (0.3-0.5% vs 1.2% upstream and 1.8% srt54558 main), >=150 ms frames/min by 3.3-3.8x (0.4-0.5), and typical worst frame by 47-55% (164-166 ms vs 311-368 ms), at a +2-3 GiB RAM cost (25.5-29.7 GiB peak footprint for the decode cache). Scored conservatively at 67.7% Self-reported (single 48 GB Mac personal experiment, awaiting independent 2nd-Mac verification and explicit FG=0 runs).",
+    "summary": "Clean-room GPL-3.0 stutter-elimination fork of 0xjohnnydev/macbox-gdk (Stefan2142/macbox-gdk-neonframes, ★ 5, tip 7dfef3d, docs/provenance.md) targeting frame-time consistency on high-RAM Apple Silicon Macs. Built on upstream 5558f45 plus three upstream PRs and opt-in switches activated via play.sh: deferred and lazy residency updates, per-frame caps on Metal releases and evictions, skipping never-uploaded unnamed textures, view-level texture write watches, an in-memory decoded DirectStorage cache, and fine-grained CPU/memory diagnostics (stopwatch timers, gap tracker, heartbeat probe, memory account). Across four controlled open-world driving and combat runs (17.9 min total) on MacBook Pro M5 Pro 20c / 48 GB (macOS 27.2.1, Series S 720p -> 1080p MetalFX temporal, metal frame summary native title FPS while MACBOX_METALFX_FG=1 ran for display), it matched GPU-bound FPS (25.5-28.3 median, 33.9-34.5 ms GPU) while cutting time in >=100 ms hitches by 3.7x (0.3-0.5% vs 1.2% upstream and 1.8% srt54558 main), >=150 ms frames/min by 3.3-3.8x (0.4-0.5), and typical worst frame by 47-55% (164-166 ms vs 311-368 ms), at a +2-3 GiB RAM cost (25.5-29.7 GiB peak footprint for the decode cache). Scored at 66.5% Self-reported: per our anti-hardware-bias rule it inherits upstream's 23.0 representative FPS tier because its own A/B runs confirmed identical GPU-bound FPS to upstream on the same M5 Pro 48 GB while cutting hitch time 3.7x (single 48 GB Mac personal experiment, awaiting independent 2nd-Mac verification and explicit FG=0 runs).",
     "submetrics": {
       "story": {
         "label": "17.9m open-world drive + combat (1 Mac)",
@@ -1093,7 +1093,7 @@
       },
       "performance": {
         "label": "25.5-28.3 med · 3.7x less stutter (M5 Pro 48G)",
-        "pct": 88
+        "pct": 77
       },
       "stability": {
         "label": "164-166 ms worst · 48G RAM req · 1 Mac",
@@ -1805,13 +1805,13 @@
     "scoring": {
       "playable": true,
       "story": 0.0,
-      "rendering": 0.5,
+      "rendering": 0.45,
       "fps_avg": 4.1,
       "stability": 0.15
     },
-    "score": 59.1,
+    "score": 58.5,
     "milestone": "Playable (4.10 FPS median on base M5 16 GB · -47% host CPU prep · Hybrid Direct Metal)",
-    "summary": "Clean-room GPL-3.0 Apple Silicon runtime (EleshVaishnav/VIne, ★ 4, main 3f07583 / 665f4ea, updated via Issue #11) continuing the VICTORY_HOST=metal direct D3D12-on-Metal path (victory-d3d12 + victory-dxgi + victorymsc + winemetal, with D3DMetal fallback) after upstream VIctory-macOS went HTTP 451. Commit 665f4ea replaced the linear WRAPS mutex scan in memheap.rs with a bounded O(log N) WrapTable span index, moved residency cleanup outside the WRAPS lock, cut compute-wait polling from 50 ms to 2 ms, removed per-node BTreeSet allocations in watch.rs, and enabled merged copy encoders. On the author's base Apple M5 16 GB (Mac17,3, 8c GPU, macOS 26.4, Series S 1280x720, stand-still.json, no FG), host preparation CPU dropped -47.3% (103.2 -> 54.4 ms), lifting median performance from 3.50 to 4.10 native FPS (243.72 ms median, 3.76 avg, 6,606 MB peak VRAM vs 7,045 MB D3DMetal, 0 black frames / 0 OOM). Rises to 59.1% (Self-reported, single-Mac n=1; 2nd-Mac verification requested in VIne#41).",
+    "summary": "Clean-room GPL-3.0 Apple Silicon runtime (EleshVaishnav/VIne, ★ 4, main 3f07583 / 665f4ea, updated via Issue #11) continuing the VICTORY_HOST=metal direct D3D12-on-Metal path (victory-d3d12 + victory-dxgi + victorymsc + winemetal, with D3DMetal fallback) after upstream VIctory-macOS went HTTP 451. Commit 665f4ea replaced the linear WRAPS mutex scan in memheap.rs with a bounded O(log N) WrapTable span index, moved residency cleanup outside the WRAPS lock, cut compute-wait polling from 50 ms to 2 ms, removed per-node BTreeSet allocations in watch.rs, and enabled merged copy encoders. On the author's base Apple M5 16 GB (Mac17,3, 8c GPU, macOS 26.4, Series S 1280x720, stand-still.json, no FG), host preparation CPU dropped -47.3% (103.2 -> 54.4 ms), lifting median performance from 3.50 to 4.10 native FPS (243.72 ms median, 3.76 avg, 6,606 MB peak VRAM vs 7,045 MB D3DMetal, 0 black frames / 0 OOM). Holds 58.5% (Self-reported, single-Mac n=1; 2nd-Mac verification requested in VIne#41).",
     "submetrics": {
       "story": {
         "label": "In-world stand-still bench (M5 16 GB)",
@@ -1819,7 +1819,7 @@
       },
       "rendering": {
         "label": "victory-d3d12 · 69/69 Metal checks · 0 black",
-        "pct": 50
+        "pct": 45
       },
       "performance": {
         "label": "4.10 FPS median (244 ms · base M5 16G)",

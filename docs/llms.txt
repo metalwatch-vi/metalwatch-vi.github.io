@@ -18,8 +18,8 @@
 ## Top Fast Track & Hybrid Track (Rosetta 2 + Wine + D3DMetal / Direct Metal)
 - MacBox GDK · srt54558 Fork (@1kristijan) — 70.5% (Verified): Playable (25.34 avg opening mission & 19-24 downtown night M4 Pro 24G · Verified · Hybrid Direct Metal) | https://metalwatch-vi.github.io/#proj-srt54558-macbox-gdk
 - MacBox GDK (0xjohnny Direct Metal) — 69.4% (Verified): Playable (20–30 FPS M4 Max · ~22 FPS M5 24G · 50m Retina M5 Max Verified · Hybrid Direct Metal) | https://metalwatch-vi.github.io/#proj-0xjohnny-halfwave-metal
-- MacBox GDK · NeonFrames (Stefan2142) — 67.7% (Self-reported): Playable (25.5-28.3 med M5 Pro 48G · 3.7x fewer hitches · 164-166 ms worst · Hybrid Direct Metal Self-reported) | https://metalwatch-vi.github.io/#proj-neonframes-macbox-gdk
 - WinMac (sahib453) — 66.5% (Self-reported): Playable (24.6-26.6 mean / 24.8-27.1 med M5 Pro 24G 11x 5m · Hybrid Direct Metal Self-reported) | https://metalwatch-vi.github.io/#proj-winmac-sahib453
+- MacBox GDK · NeonFrames (Stefan2142) — 66.5% (Self-reported): Playable (25.5-28.3 med M5 Pro 48G · 3.7x fewer hitches · 164-166 ms worst · Hybrid Direct Metal Self-reported) | https://metalwatch-vi.github.io/#proj-neonframes-macbox-gdk
 - 3r1 MetalBridge (ex 3r1 Graphics) — 64.1% (Verified): Playable (35.9–41.3 FPS M5 Pro 64G opt-in · M6 32G 36m · M1 Max ~8 FPS) | https://metalwatch-vi.github.io/#proj-3r1-graphics-macos
 - ZverDVD M1 Max (Animacustoms) — 62.9% (Self-reported): Playable (14.73 med 720p · 11.3-11.6 heavy 1080p · 1h+ 0-error M1 Max 32G · Self-reported) | https://metalwatch-vi.github.io/#proj-zverdvd-m1-max
 

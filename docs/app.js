@@ -807,16 +807,75 @@
 
   // Cursor-following white popover card & leader-pill suppression on overall progress bar pins
   const pinPopover = document.getElementById('pin-popover');
-  function placePopover(e) {
+  let popCloseTimer = null;
+  function clearPopTimer() {
+    if (popCloseTimer) { clearTimeout(popCloseTimer); popCloseTimer = null; }
+  }
+  function hidePopoverNow() {
+    clearPopTimer();
+    document.querySelectorAll('.bar-pins.has-hover').forEach(w => w.classList.remove('has-hover'));
+    if (!pinPopover) return;
+    pinPopover.classList.remove('is-open', 'is-interactive');
+    pinPopover.setAttribute('aria-hidden', 'true');
+  }
+  function scheduleHidePopover(delayMs) {
+    clearPopTimer();
+    popCloseTimer = setTimeout(hidePopoverNow, delayMs);
+  }
+  function placePopover(e, anchorEl) {
     if (!pinPopover) return;
     const rect = pinPopover.getBoundingClientRect();
     const w = rect.width || 240;
     const h = rect.height || 58;
-    const x = Math.max(8, Math.min(e.clientX + 16, window.innerWidth - w - 8));
-    const y = Math.max(8, Math.min(e.clientY + 18, window.innerHeight - h - 8));
+    let cx = e && typeof e.clientX === 'number' ? e.clientX + 16 : 0;
+    let cy = e && typeof e.clientY === 'number' ? e.clientY + 18 : 0;
+    if (!e && anchorEl) {
+      const r = anchorEl.getBoundingClientRect();
+      cx = r.left + r.width / 2 - w / 2;
+      cy = r.bottom + 8;
+    }
+    const x = Math.max(8, Math.min(cx, window.innerWidth - w - 8));
+    const y = Math.max(8, Math.min(cy, window.innerHeight - h - 8));
     pinPopover.style.left = `${x}px`;
     pinPopover.style.top = `${y}px`;
   }
+  if (pinPopover) {
+    pinPopover.addEventListener('mouseenter', clearPopTimer);
+    pinPopover.addEventListener('mouseleave', () => {
+      if (pinPopover.classList.contains('is-interactive')) scheduleHidePopover(180);
+    });
+    pinPopover.addEventListener('click', (e) => {
+      const row = e.target.closest('.pop-cluster-row');
+      if (!row) return;
+      const pid = row.dataset.pid;
+      if (pid) {
+        const proj = (DATA.projects || []).find(item => item.id === pid);
+        if (proj && proj.archived && activeVis !== 'all' && activeVis !== 'archived') {
+          setVisFilter('all');
+        }
+      }
+      hidePopoverNow();
+    });
+  }
+  document.addEventListener('click', (e) => {
+    if (!pinPopover || !pinPopover.classList.contains('is-open')) return;
+    if (pinPopover.contains(e.target) || e.target.closest('.pin-cluster')) return;
+    hidePopoverNow();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') hidePopoverNow();
+  });
+
+  const barViewsWrap = document.querySelector('.bar-views-wrap');
+  document.querySelectorAll('.bar-mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.barMode || 'full';
+      if (barViewsWrap) barViewsWrap.setAttribute('data-active-view', mode);
+      document.querySelectorAll('.bar-mode-btn').forEach(b => b.classList.toggle('is-active', b === btn));
+      hidePopoverNow();
+    });
+  });
+
   function resolvePinCopy(pin) {
     const kind = pin.dataset.pinKind;
     if (kind === 'pc') {
@@ -845,8 +904,29 @@
     }
     return { title: pin.dataset.popTitle || '', sub: pin.dataset.popSub || '' };
   }
+  function openClusterPopover(pin) {
+    if (!pinPopover) return;
+    clearPopTimer();
+    let items = [];
+    try { items = JSON.parse(pin.dataset.clusterItems || '[]'); } catch (_) { items = []; }
+    if (!items.length) return;
+    const rowsHtml = items.map(it => {
+      const dotCls = it.ver === 'Verified' ? 'is-ver' : 'is-self';
+      return `<a class="pop-cluster-row" href="#proj-${esc(it.id)}" data-pid="${esc(it.id)}"><span class="pop-cluster-name"><span class="pop-cluster-dot ${dotCls}"></span><span>${esc(it.name)}</span></span><span class="pop-cluster-score">${Number(it.score).toFixed(1)}%</span></a>`;
+    }).join('');
+    pinPopover.innerHTML = `<div class="pop-cluster-head">${items.length} ${esc(t('bar_cluster_projects') || 'projects')}</div><div class="pop-cluster-list">${rowsHtml}</div>`;
+    pinPopover.classList.add('is-open', 'is-interactive');
+    pinPopover.setAttribute('aria-hidden', 'false');
+    placePopover(null, pin);
+  }
   document.querySelectorAll('.bar-pin').forEach(pin => {
-    pin.addEventListener('click', () => {
+    const isCluster = pin.dataset.pinKind === 'cluster';
+    pin.addEventListener('click', (e) => {
+      if (isCluster) {
+        e.preventDefault();
+        openClusterPopover(pin);
+        return;
+      }
       const pid = pin.dataset.pinId;
       if (!pid) return;
       const proj = (DATA.projects || []).find(item => item.id === pid);
@@ -857,25 +937,32 @@
     const isTouchOnly = () => Boolean(window.matchMedia && window.matchMedia('(hover: none)').matches);
     const showPop = (e) => {
       const wrap = pin.closest('.bar-pins'); if (wrap) wrap.classList.add('has-hover');
+      if (isCluster) {
+        openClusterPopover(pin);
+        return;
+      }
+      clearPopTimer();
       if (!pinPopover) return;
+      pinPopover.classList.remove('is-interactive');
       const copy = resolvePinCopy(pin);
       pinPopover.innerHTML = `<div class="pin-pop-title">${esc(copy.title)}</div><div class="pin-pop-sub">${esc(copy.sub)}</div>`;
       pinPopover.classList.add('is-open');
       pinPopover.setAttribute('aria-hidden', 'false');
-      if (e && typeof e.clientX === 'number') placePopover(e);
-      else { const r = pin.getBoundingClientRect(); placePopover({ clientX: r.left, clientY: r.bottom }); }
+      if (e && typeof e.clientX === 'number') placePopover(e, pin);
+      else placePopover(null, pin);
     };
     const hidePop = () => {
-      const wrap = pin.closest('.bar-pins'); if (wrap) wrap.classList.remove('has-hover');
-      if (!pinPopover) return;
-      pinPopover.classList.remove('is-open');
-      pinPopover.setAttribute('aria-hidden', 'true');
+      if (isCluster) {
+        scheduleHidePopover(180);
+        return;
+      }
+      hidePopoverNow();
     };
     pin.addEventListener('mouseenter', (e) => { if (!isTouchOnly()) showPop(e); });
-    pin.addEventListener('mousemove', (e) => { if (!isTouchOnly()) placePopover(e); });
+    pin.addEventListener('mousemove', (e) => { if (!isTouchOnly() && !isCluster) placePopover(e, pin); });
     pin.addEventListener('mouseleave', hidePop);
     pin.addEventListener('focus', () => { if (!isTouchOnly()) showPop(null); });
-    pin.addEventListener('blur', hidePop);
+    pin.addEventListener('blur', () => { if (!isCluster) hidePopoverNow(); });
   });
 
   // Language switcher menu (pre-rendered real <a> links for 5 static localized routes;
