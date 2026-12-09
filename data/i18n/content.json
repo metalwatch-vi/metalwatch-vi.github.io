@@ -10763,5 +10763,180 @@
     "fr": "Affiche les FPS en direct, l'avancement de compilation des shaders, les alertes de RAM libre et de swap, des benchmarks 120 images en 1 clic et l'état en temps réel de MetalWatch-VI dans l'app.",
     "de": "Zeigt Live-FPS, Shader-Kompilierungsfortschritt, Warnungen zu freiem RAM und Swap, 1-Klick-Benchmarks mit 120 Frames sowie den Live-Port-Status von MetalWatch-VI direkt in der App.",
     "pt": "Exibe FPS ao vivo, progresso da compilação de shaders, alertas de RAM livre e swap, benchmarks de 120 quadros em 1 clique e o status em tempo real do MetalWatch-VI dentro do app."
+  },
+  "e09a37e14e8f": {
+    "en": "16 GB Apple Silicon Macs (M1 Pro, M2 Pro, M4, M5, M6) still hit black screens, freezes, severe slowdowns, or system reboots under memory pressure despite beta 16 GB optimizations (fa67d6d); closing all other apps is recommended on 24 GB Macs",
+    "es": "Los Mac Apple Silicon de 16 GB (M1 Pro, M2 Pro, M4, M5, M6) siguen sufriendo pantallas negras, bloqueos, caídas severas de rendimiento o reinicios por presión de memoria pese a las optimizaciones de 16 GB en beta (fa67d6d); se recomienda cerrar el resto de apps en Macs de 24 GB",
+    "fr": "Les Mac Apple Silicon 16 Go (M1 Pro, M2 Pro, M4, M5, M6) subissent encore écrans noirs, blocages, ralentissements sévères ou redémarrages sous pression mémoire malgré les optimisations 16 Go en beta (fa67d6d) ; il est conseillé de fermer les autres apps sur Mac 24 Go",
+    "de": "16-GB-Apple-Silicon-Macs (M1 Pro, M2 Pro, M4, M5, M6) erleiden trotz Beta-16-GB-Optimierungen (fa67d6d) weiterhin Black Screens, Freezes, starke Einbrüche oder Systemneustarts unter Speicherdruck; auf 24-GB-Macs wird das Schließen aller anderen Apps empfohlen",
+    "pt": "Macs Apple Silicon de 16 GB (M1 Pro, M2 Pro, M4, M5, M6) ainda sofrem telas pretas, travamentos, lentidão severa ou reinícios sob pressão de memória apesar das otimizações de 16 GB no beta (fa67d6d); recomenda-se fechar outros apps em Macs de 24 GB"
+  },
+  "8eda954e9fde": {
+    "en": "Beta branch (f94e236) testers (@0xmindyield on M5 Pro 24 GB and author @1kristijan on Dec 9) confirm indoor lighting and textures now render cleanly, but beta currently exhibits a temporary ~30-40% FPS regression vs main (root cause isolated by author, fix WIP); opt-in Metal Hardware RT stays neutral-to-slower than SW BVH4 (#39)",
+    "es": "Los testers de la rama beta (f94e236, @0xmindyield en M5 Pro 24 GB y el autor @1kristijan el 9 dic) confirman que interiores y texturas ya renderizan bien, pero beta presenta actualmente una regresión temporal de ~30-40% FPS frente a main (causa aislada por el autor, corrección en curso); el RT por hardware opcional sigue neutro o más lento que SW BVH4 (#39)",
+    "fr": "Les testeurs de la branche beta (f94e236, @0xmindyield sur M5 Pro 24 Go et l'auteur @1kristijan le 9 déc.) confirment un rendu propre des intérieurs et textures, mais beta subit temporairement une baisse d'environ 30-40% de FPS face à main (cause isolée, correctif en cours) ; le RT matériel Metal optionnel reste neutre à plus lent que SW BVH4 (#39)",
+    "de": "Tester des Beta-Branches (f94e236, @0xmindyield auf M5 Pro 24 GB und Autor @1kristijan am 9. Dez.) bestätigen saubere Innenräume und Texturen, jedoch zeigt Beta derzeit eine vorübergehende ~30-40% FPS-Regression gegenüber main (Ursache isoliert, Fix in Arbeit); optionales Metal-Hardware-RT bleibt neutral bis langsamer als SW BVH4 (#39)",
+    "pt": "Testadores da branch beta (f94e236, @0xmindyield no M5 Pro 24 GB e o autor @1kristijan em 9 dez) confirmam iluminação interna e texturas limpas, mas o beta apresenta atualmente regressão temporária de ~30-40% de FPS frente a main (causa isolada, correção em andamento); RT por hardware opcional segue neutro ou mais lento que SW BVH4 (#39)"
+  },
+  "ca2c5dae3bbc": {
+    "en": "Playable (18.0 mean / 18.9 p50 Series S · 13.5-14.1 mean 1440p Native RT · M3 Max Self-reported)",
+    "es": "Jugable (18.0 media / 18.9 p50 Series S · 13.5-14.1 media 1440p RT nativo · M3 Max Auto-reportado)",
+    "fr": "Jouable (18,0 moy. / 18,9 p50 Series S · 13,5-14,1 moy. 1440p RT natif · M3 Max Auto-rapporté)",
+    "de": "Spielbar (18,0 Mittel / 18,9 p50 Series S · 13,5-14,1 Mittel 1440p Natives RT · M3 Max Selbstbericht)",
+    "pt": "Jogável (18,0 média / 18,9 p50 Series S · 13,5-14,1 média 1440p RT nativo · M3 Max Autorreportado)"
+  },
+  "13928893e2b8": {
+    "en": "New public GPL-3.0 VIctory-lineage Hybrid Direct Metal runtime (saltignefer/MetalX, author @Jolymmiels, 27.8 MB Rust + Obj-C/Obj-C++ + Metal codebase, tip 8d83d80, uploaded Dec 9) pairing Rosetta 2 and Wine (macdrv_functions) with a zero-copy direct Metal unixlib (libmetalirconverter.dylib, bypassing D3DMetal), MetalFX Temporal/Spatial upscaling, opt-in Frame Generation (excluded from native FPS), async compute queue overlap (up to 46%), binary PSO archives, a macOS CoreAudio 44.1 kHz Wine patch, and a bundled macOS GUI launcher script. Author benchmarks on Apple M3 Max (FG off) report 18.9 p50 / 18.0 mean native FPS on Series S (720p -> 1080p MetalFX Temporal, RT off, 47.6 ms GPU busy; 17.2-17.5 heavy / 32.3 light) and 14.9-15.9 p50 / 13.5-14.1 mean native FPS on Series X 1440p with native Metal BLAS/TLAS hardware ray tracing enabled (VICTORY_RT=native, 59.6 ms GPU busy, 25.8 peak 2s). Scored conservatively at 62.6% Self-reported (story 0.0, stability 0.10) because RAM tier, GPU core count, session duration, and independent second-Mac verification are not yet published.",
+    "es": "Nuevo runtime público GPL-3.0 de linaje VIctory Hybrid Direct Metal (saltignefer/MetalX, autor @Jolymmiels, base de código de 27,8 MB en Rust + Obj-C/Obj-C++ + Metal, commit 8d83d80, subido el 9 dic) que combina Rosetta 2 y Wine (macdrv_functions) con una unixlib directa a Metal zero-copy (libmetalirconverter.dylib, sin D3DMetal), reescalado MetalFX Temporal/Spatial, Frame Generation opcional (excluida de los FPS nativos), solapamiento de colas async compute (hasta 46%), archivos binarios PSO, parche Wine CoreAudio 44,1 kHz para macOS y launcher GUI incluido. Los benchmarks del autor en Apple M3 Max (sin FG) reportan 18,9 p50 / 18,0 FPS nativos de media en Series S (720p -> 1080p MetalFX Temporal, sin RT, 47,6 ms GPU busy; 17,2-17,5 carga alta / 32,3 ligera) y 14,9-15,9 p50 / 13,5-14,1 FPS nativos de media en Series X 1440p con ray tracing por hardware Metal BLAS/TLAS nativo activado (VICTORY_RT=native, 59,6 ms GPU busy, pico 2s de 25,8). Puntuado de forma conservadora en 62,6% Auto-reportado (historia 0,0, estabilidad 0,10) al faltar aún RAM exacta, núcleos GPU, duración de sesión y verificación en un segundo Mac.",
+    "fr": "Nouveau runtime public GPL-3.0 de lignée VIctory Hybrid Direct Metal (saltignefer/MetalX, auteur @Jolymmiels, base de code 27,8 Mo Rust + Obj-C/Obj-C++ + Metal, tip 8d83d80, publié le 9 déc.) associant Rosetta 2 et Wine (macdrv_functions) à une unixlib Metal directe zero-copy (libmetalirconverter.dylib, sans D3DMetal), mise à l'échelle MetalFX Temporal/Spatial, Frame Generation optionnelle (exclue des FPS natifs), chevauchement async compute (jusqu'à 46%), archives PSO binaires, correctif Wine CoreAudio 44,1 kHz macOS et script launcher GUI intégré. Les benchmarks de l'auteur sur Apple M3 Max (FG désactivée) indiquent 18,9 p50 / 18,0 FPS natifs moyens sur Series S (720p -> 1080p MetalFX Temporal, sans RT, 47,6 ms GPU busy ; 17,2-17,5 lourd / 32,3 léger) et 14,9-15,9 p50 / 13,5-14,1 FPS natifs moyens sur Series X 1440p avec ray tracing matériel Metal BLAS/TLAS natif (VICTORY_RT=native, 59,6 ms GPU busy, pic 2s à 25,8). Noté prudemment à 62,6% Auto-rapporté (histoire 0,0, stabilité 0,10) faute de RAM exacte, nombre de cœurs GPU, durée de session et vérification sur un second Mac.",
+    "de": "Neue öffentliche GPL-3.0 Hybrid-Direct-Metal-Runtime der VIctory-Linie (saltignefer/MetalX, Autor @Jolymmiels, 27,8 MB Rust + Obj-C/Obj-C++ + Metal Codebasis, Stand 8d83d80, hochgeladen am 9. Dez.), die Rosetta 2 und Wine (macdrv_functions) mit einer Zero-Copy-Direct-Metal-unixlib (libmetalirconverter.dylib, ohne D3DMetal), MetalFX Temporal/Spatial Upscaling, optionaler Frame Generation (aus nativen FPS ausgeschlossen), Async-Compute-Overlap (bis 46%), binären PSO-Archiven, einem macOS-CoreAudio-44,1-kHz-Wine-Patch und einem mitgelieferten macOS-GUI-Launcher kombiniert. Benchmarks des Autors auf Apple M3 Max (FG aus) melden 18,9 p50 / 18,0 mittlere native FPS auf Series S (720p -> 1080p MetalFX Temporal, RT aus, 47,6 ms GPU busy; 17,2-17,5 schwer / 32,3 leicht) sowie 14,9-15,9 p50 / 13,5-14,1 mittlere native FPS auf Series X 1440p mit nativem Metal-BLAS/TLAS-Hardware-Raytracing (VICTORY_RT=native, 59,6 ms GPU busy, 25,8 2s-Peak). Konservativ mit 62,6% Selbstbericht bewertet (Story 0,0, Stabilität 0,10), da RAM-Größe, GPU-Kernzahl, Sitzungsdauer und Zweit-Mac-Verifikation noch ausstehen.",
+    "pt": "Novo runtime público GPL-3.0 de linhagem VIctory Hybrid Direct Metal (saltignefer/MetalX, autor @Jolymmiels, base de 27,8 MB em Rust + Obj-C/Obj-C++ + Metal, commit 8d83d80, publicado em 9 dez) combinando Rosetta 2 e Wine (macdrv_functions) com uma unixlib direta Metal zero-copy (libmetalirconverter.dylib, sem D3DMetal), upscaling MetalFX Temporal/Spatial, Frame Generation opcional (excluída dos FPS nativos), sobreposição de fila async compute (até 46%), arquivos binários PSO, patch Wine CoreAudio 44,1 kHz para macOS e script launcher GUI integrado. Benchmarks do autor no Apple M3 Max (FG off) reportam 18,9 p50 / 18,0 FPS nativos médios no Series S (720p -> 1080p MetalFX Temporal, RT off, 47,6 ms GPU busy; 17,2-17,5 pesado / 32,3 leve) e 14,9-15,9 p50 / 13,5-14,1 FPS nativos médios no Series X 1440p com ray tracing por hardware Metal BLAS/TLAS nativo (VICTORY_RT=native, 59,6 ms GPU busy, pico 2s de 25,8). Pontuado conservadoramente em 62,6% Autorreportado (história 0,0, estabilidade 0,10) porque RAM exata, núcleos GPU, duração da sessão e verificação independente em segundo Mac ainda não foram publicados."
+  },
+  "e63468971d49": {
+    "en": "Hybrid · Wine + Direct Metal runtime (27.8 MB Rust + Obj-C/Metal, GPL-3.0, tip 8d83d80) with zero-copy unified memory, binary PSO archive + compile splash gate (~254 ms warm hold), async compute overlap (VICTORY_METAL_ASYNC_COMPUTE_QUEUE=1, up to 46%), and bundled macOS launcher packaging",
+    "es": "Runtime Híbrido · Wine + Direct Metal (27,8 MB Rust + Obj-C/Metal, GPL-3.0, commit 8d83d80) con memoria unificada zero-copy, archivo binario PSO + splash de compilación (~254 ms en caliente), solapamiento async compute (VICTORY_METAL_ASYNC_COMPUTE_QUEUE=1, hasta 46%) y launcher macOS integrado",
+    "fr": "Runtime Hybride · Wine + Direct Metal (27,8 Mo Rust + Obj-C/Metal, GPL-3.0, tip 8d83d80) avec mémoire unifiée zero-copy, archive PSO binaire + écran d'attente de compilation (~254 ms à chaud), chevauchement async compute (VICTORY_METAL_ASYNC_COMPUTE_QUEUE=1, jusqu'à 46%) et package launcher macOS intégré",
+    "de": "Hybrid · Wine + Direct-Metal-Runtime (27,8 MB Rust + Obj-C/Metal, GPL-3.0, Stand 8d83d80) mit Zero-Copy-Unified-Memory, binärem PSO-Archiv + Compile-Splash-Gate (~254 ms warm), Async-Compute-Overlap (VICTORY_METAL_ASYNC_COMPUTE_QUEUE=1, bis 46%) und integriertem macOS-Launcher-Paket",
+    "pt": "Runtime Híbrido · Wine + Direct Metal (27,8 MB Rust + Obj-C/Metal, GPL-3.0, commit 8d83d80) com memória unificada zero-copy, arquivo binário PSO + splash de compilação (~254 ms a quente), sobreposição async compute (VICTORY_METAL_ASYNC_COMPUTE_QUEUE=1, até 46%) e pacote launcher macOS integrado"
+  },
+  "15b4cec8a46a": {
+    "en": "Self-reported Apple M3 Max (Series S 720p -> 1080p MetalFX Temporal, RT off, FG off, run r4k-ss-clean): 18.9 p50 / 18.0 mean native FPS (53 / 55.6 ms frame time, 47.6 ms GPU busy; heavy 17.2-17.5, mid 21.3-25.0, light 32.3 FPS)",
+    "es": "Auto-reportado en Apple M3 Max (Series S 720p -> 1080p MetalFX Temporal, RT off, FG off, sesión r4k-ss-clean): 18,9 p50 / 18,0 FPS nativos de media (53 / 55,6 ms por cuadro, 47,6 ms GPU busy; carga alta 17,2-17,5, media 21,3-25,0, ligera 32,3 FPS)",
+    "fr": "Auto-rapporté sur Apple M3 Max (Series S 720p -> 1080p MetalFX Temporal, RT off, FG off, run r4k-ss-clean) : 18,9 p50 / 18,0 FPS natifs moyens (53 / 55,6 ms par image, 47,6 ms GPU busy ; lourd 17,2-17,5, moyen 21,3-25,0, léger 32,3 FPS)",
+    "de": "Selbstbericht Apple M3 Max (Series S 720p -> 1080p MetalFX Temporal, RT aus, FG aus, Run r4k-ss-clean): 18,9 p50 / 18,0 mittlere native FPS (53 / 55,6 ms Framezeit, 47,6 ms GPU busy; schwer 17,2-17,5, mittel 21,3-25,0, leicht 32,3 FPS)",
+    "pt": "Autorreportado no Apple M3 Max (Series S 720p -> 1080p MetalFX Temporal, RT off, FG off, execução r4k-ss-clean): 18,9 p50 / 18,0 FPS nativos médios (53 / 55,6 ms por quadro, 47,6 ms GPU busy; pesado 17,2-17,5, médio 21,3-25,0, leve 32,3 FPS)"
+  },
+  "5bda1fe179fb": {
+    "en": "Self-reported Apple M3 Max (Series X 1440p, Native Metal BLAS/TLAS Hardware RT via VICTORY_RT=native + VICTORY_METAL_NATIVE_RT=1 + VICTORY_RT_LIFT=1, FG off): 14.9-15.9 p50 / 13.5-14.1 mean native FPS (59.6 ms GPU busy; heavy 14.1, mid 16.9, light 24.4, peak 2s 25.8 FPS)",
+    "es": "Auto-reportado en Apple M3 Max (Series X 1440p, RT por hardware Metal BLAS/TLAS nativo vía VICTORY_RT=native + VICTORY_METAL_NATIVE_RT=1 + VICTORY_RT_LIFT=1, FG off): 14,9-15,9 p50 / 13,5-14,1 FPS nativos de media (59,6 ms GPU busy; carga alta 14,1, media 16,9, ligera 24,4, pico 2s 25,8 FPS)",
+    "fr": "Auto-rapporté sur Apple M3 Max (Series X 1440p, RT matériel Metal BLAS/TLAS natif via VICTORY_RT=native + VICTORY_METAL_NATIVE_RT=1 + VICTORY_RT_LIFT=1, FG off) : 14,9-15,9 p50 / 13,5-14,1 FPS natifs moyens (59,6 ms GPU busy ; lourd 14,1, moyen 16,9, léger 24,4, pic 2s 25,8 FPS)",
+    "de": "Selbstbericht Apple M3 Max (Series X 1440p, natives Metal-BLAS/TLAS-Hardware-RT über VICTORY_RT=native + VICTORY_METAL_NATIVE_RT=1 + VICTORY_RT_LIFT=1, FG aus): 14,9-15,9 p50 / 13,5-14,1 mittlere native FPS (59,6 ms GPU busy; schwer 14,1, mittel 16,9, leicht 24,4, 2s-Peak 25,8 FPS)",
+    "pt": "Autorreportado no Apple M3 Max (Series X 1440p, RT por hardware Metal BLAS/TLAS nativo via VICTORY_RT=native + VICTORY_METAL_NATIVE_RT=1 + VICTORY_RT_LIFT=1, FG off): 14,9-15,9 p50 / 13,5-14,1 FPS nativos médios (59,6 ms GPU busy; pesado 14,1, médio 16,9, leve 24,4, pico 2s 25,8 FPS)"
+  },
+  "5fbca94b04d1": {
+    "en": "Includes macOS CoreAudio 44.1 kHz Wine patch (AUDCLNT_E_BUFFER_TOO_LARGE fix), opt-in MetalFX Frame Interpolation (excluded from native FPS), and configurable keyboard controls",
+    "es": "Incluye parche Wine CoreAudio 44,1 kHz para macOS (corrección AUDCLNT_E_BUFFER_TOO_LARGE), MetalFX Frame Interpolation opcional (excluida de FPS nativos) y controles de teclado configurables",
+    "fr": "Inclut un correctif Wine CoreAudio 44,1 kHz macOS (fix AUDCLNT_E_BUFFER_TOO_LARGE), MetalFX Frame Interpolation optionnelle (exclue des FPS natifs) et contrôles clavier configurables",
+    "de": "Enthält macOS-CoreAudio-44,1-kHz-Wine-Patch (AUDCLNT_E_BUFFER_TOO_LARGE-Fix), optionale MetalFX Frame Interpolation (aus nativen FPS ausgeschlossen) und konfigurierbare Tastatursteuerung",
+    "pt": "Inclui patch Wine CoreAudio 44,1 kHz para macOS (correção AUDCLNT_E_BUFFER_TOO_LARGE), MetalFX Frame Interpolation opcional (excluída dos FPS nativos) e controles de teclado configuráveis"
+  },
+  "7f14141866ea": {
+    "en": "Day-0 Self-reported upload (★ 0, zero issues/PRs): awaiting independent second-Mac verification, exact M3 Max RAM/core count disclosure, and long-session stability logs",
+    "es": "Subida de día 0 auto-reportada (★ 0, sin issues ni PRs): pendiente de verificación independiente en un segundo Mac, desglose exacto de RAM/núcleos del M3 Max y registros de estabilidad en sesiones largas",
+    "fr": "Publication jour 0 auto-rapportée (★ 0, zéro issue/PR) : en attente de vérification indépendante sur un second Mac, détail exact RAM/cœurs du M3 Max et journaux de stabilité sur longue session",
+    "de": "Day-0-Selbstbericht-Upload (★ 0, keine Issues/PRs): wartet auf unabhängige Zweit-Mac-Verifikation, exakte M3-Max-RAM-/Kernangaben und Langzeit-Stabilitätslogs",
+    "pt": "Publicação de dia 0 autorreportada (★ 0, zero issues/PRs): aguardando verificação independente em segundo Mac, divulgação exata de RAM/núcleos do M3 Max e logs de estabilidade em sessões longas"
+  },
+  "d6355ebdfd0e": {
+    "en": "Still relies on Rosetta 2 + CrossOver/GameHub Wine (macdrv_functions) rather than a zero-Wine Pure ARM64 runtime; requires manual llvm@22/zigbuild compile until standalone .dmg releases ship",
+    "es": "Aún depende de Rosetta 2 + Wine CrossOver/GameHub (macdrv_functions) en lugar de un runtime Pure ARM64 sin Wine; requiere compilación manual con llvm@22/zigbuild hasta que se publiquen .dmg autónomos",
+    "fr": "Repose encore sur Rosetta 2 + Wine CrossOver/GameHub (macdrv_functions) plutôt que sur un runtime Pure ARM64 sans Wine ; nécessite une compilation manuelle llvm@22/zigbuild en attendant des .dmg autonomes",
+    "de": "Basiert weiterhin auf Rosetta 2 + CrossOver/GameHub Wine (macdrv_functions) statt einer Pure-ARM64-Runtime ohne Wine; erfordert manuelles Kompilieren mit llvm@22/zigbuild bis eigenständige .dmg-Releases erscheinen",
+    "pt": "Ainda depende de Rosetta 2 + Wine CrossOver/GameHub (macdrv_functions) em vez de um runtime Pure ARM64 sem Wine; exige compilação manual com llvm@22/zigbuild até o envio de .dmg independentes"
+  },
+  "86f5b0c6af30": {
+    "en": "README mentions restricted title terms directly, creating elevated GitHub HTTP 451 takedown risk",
+    "es": "El README menciona directamente términos restringidos del título, lo que eleva el riesgo de retirada HTTP 451 en GitHub",
+    "fr": "Le README mentionne directement des termes restreints du titre, créant un risque élevé de retrait HTTP 451 sur GitHub",
+    "de": "Das README nennt geschützte Titelbegriffe direkt, was ein erhöhtes GitHub-HTTP-451-Takedown-Risiko birgt",
+    "pt": "O README menciona termos restritos do título diretamente, criando risco elevado de remoção HTTP 451 no GitHub"
+  },
+  "a2c9e506a342": {
+    "en": "3D light/mid/heavy scenes (duration TBD)",
+    "es": "Escenas 3D ligeras/medias/pesadas (duración por definir)",
+    "fr": "Scènes 3D légères/moyennes/lourdes (durée à confirmer)",
+    "de": "3D-Szenen leicht/mittel/schwer (Dauer offen)",
+    "pt": "Cenas 3D leves/médias/pesadas (duração a confirmar)"
+  },
+  "4e176c39d03b": {
+    "en": "Direct Metal + MetalFX + 1440p HW RT",
+    "es": "Direct Metal + MetalFX + RT HW 1440p",
+    "fr": "Direct Metal + MetalFX + RT HW 1440p",
+    "de": "Direct Metal + MetalFX + 1440p HW-RT",
+    "pt": "Direct Metal + MetalFX + RT HW 1440p"
+  },
+  "e55542407240": {
+    "en": "18.0 mean SS · 13.5-14.1 mean SX RT (M3 Max)",
+    "es": "18.0 media SS · 13.5-14.1 media SX RT (M3 Max)",
+    "fr": "18,0 moy. SS · 13,5-14,1 moy. SX RT (M3 Max)",
+    "de": "18,0 Mittel SS · 13,5-14,1 Mittel SX RT (M3 Max)",
+    "pt": "18,0 média SS · 13,5-14,1 média SX RT (M3 Max)"
+  },
+  "bc0a2327bfe3": {
+    "en": "Day-0 upload · 1 Mac · RAM/duration TBD",
+    "es": "Subida día 0 · 1 Mac · RAM/duración por definir",
+    "fr": "Publication jour 0 · 1 Mac · RAM/durée à confirmer",
+    "de": "Day-0-Upload · 1 Mac · RAM/Dauer offen",
+    "pt": "Upload dia 0 · 1 Mac · RAM/duração a confirmar"
+  },
+  "1e3edff966a4": {
+    "en": "saltignefer/MetalX joins Fast Track (62.6% · 18.0 mean Series S & 1440p Native Metal RT on M3 Max); srt54558 beta fixes indoor visuals with WIP FPS regression",
+    "es": "saltignefer/MetalX entra en Fast Track (62,6% · 18,0 media Series S y RT Metal nativo 1440p en M3 Max); srt54558 beta corrige interiores con regresión temporal de FPS",
+    "fr": "saltignefer/MetalX rejoint Fast Track (62,6% · 18,0 moy. Series S & RT Metal natif 1440p sur M3 Max) ; srt54558 beta corrige les intérieurs avec une régression FPS en cours de résolution",
+    "de": "saltignefer/MetalX steigt in Fast Track ein (62,6% · 18,0 Mittel Series S & 1440p natives Metal-RT auf M3 Max); srt54558 Beta behebt Innenräume mit vorläufiger FPS-Regression",
+    "pt": "saltignefer/MetalX entra no Fast Track (62,6% · 18,0 média Series S e RT Metal nativo 1440p no M3 Max); srt54558 beta corrige interiores com regressão temporária de FPS"
+  },
+  "48fe7cc6abd3": {
+    "en": "Promoted saltignefer/MetalX (@Jolymmiels, 27.8 MB Rust + Obj-C/Metal GPL-3.0 Hybrid Direct Metal runtime, tip 8d83d80) at 62.6% Self-reported after logging 18.0 mean / 18.9 p50 native FPS on Series S (720p -> 1080p MetalFX Temporal, FG off, benchmark #87) and 13.5-14.1 mean / 14.9-15.9 p50 at 1440p with native Metal BLAS/TLAS hardware ray tracing (VICTORY_RT=native, benchmark #88) on Apple M3 Max; logged srt54558/macbox-gdk beta field reports confirming indoor texture fixes alongside a temporary 30-40% FPS drop under active investigation (holds 69.7%).",
+    "es": "Promovido saltignefer/MetalX (@Jolymmiels, runtime Hybrid Direct Metal GPL-3.0 de 27,8 MB en Rust + Obj-C/Metal, commit 8d83d80) al 62,6% Auto-reportado tras registrar 18,0 media / 18,9 p50 FPS nativos en Series S (720p -> 1080p MetalFX Temporal, sin FG, benchmark #87) y 13,5-14,1 media / 14,9-15,9 p50 a 1440p con ray tracing por hardware Metal BLAS/TLAS nativo (VICTORY_RT=native, benchmark #88) en Apple M3 Max; registrados reportes de campo de srt54558/macbox-gdk beta confirmando mejoras en texturas interiores junto a una caída temporal del 30-40% de FPS en investigación activa (mantiene 69,7%).",
+    "fr": "Promotion de saltignefer/MetalX (@Jolymmiels, runtime Hybrid Direct Metal GPL-3.0 de 27,8 Mo Rust + Obj-C/Metal, tip 8d83d80) à 62,6% Auto-rapporté après 18,0 moy. / 18,9 p50 FPS natifs sur Series S (720p -> 1080p MetalFX Temporal, FG off, benchmark #87) et 13,5-14,1 moy. / 14,9-15,9 p50 en 1440p avec ray tracing matériel Metal BLAS/TLAS natif (VICTORY_RT=native, benchmark #88) sur Apple M3 Max ; ajout des retours terrain srt54558/macbox-gdk beta confirmant les correctifs de textures intérieures avec une baisse temporaire de 30-40% de FPS en cours d'analyse (maintient 69,7%).",
+    "de": "saltignefer/MetalX (@Jolymmiels, 27,8 MB Rust + Obj-C/Metal GPL-3.0 Hybrid-Direct-Metal-Runtime, Stand 8d83d80) mit 62,6% Selbstbericht aufgenommen nach 18,0 Mittel / 18,9 p50 nativen FPS auf Series S (720p -> 1080p MetalFX Temporal, FG aus, Benchmark #87) und 13,5-14,1 Mittel / 14,9-15,9 p50 in 1440p mit nativem Metal-BLAS/TLAS-Hardware-Raytracing (VICTORY_RT=native, Benchmark #88) auf Apple M3 Max; Feldberichte zu srt54558/macbox-gdk Beta dokumentieren behobene Innentexturen bei einem vorübergehenden FPS-Rückgang von 30-40% in aktiver Untersuchung (hält 69,7%).",
+    "pt": "Promovido saltignefer/MetalX (@Jolymmiels, runtime Hybrid Direct Metal GPL-3.0 de 27,8 MB Rust + Obj-C/Metal, commit 8d83d80) a 62,6% Autorreportado após registrar 18,0 média / 18,9 p50 FPS nativos no Series S (720p -> 1080p MetalFX Temporal, FG off, benchmark #87) e 13,5-14,1 média / 14,9-15,9 p50 em 1440p com ray tracing por hardware Metal BLAS/TLAS nativo (VICTORY_RT=native, benchmark #88) no Apple M3 Max; registrados relatos de campo do srt54558/macbox-gdk beta confirmando correções de texturas internas junto a uma queda temporária de 30-40% de FPS sob investigação ativa (mantém 69,7%)."
+  },
+  "2277d8d14991": {
+    "en": "MetalX Debut & M3 Max HW RT",
+    "es": "Debut de MetalX y RT HW en M3 Max",
+    "fr": "Débuts de MetalX & RT matériel M3 Max",
+    "de": "MetalX-Debüt & M3-Max-HW-RT",
+    "pt": "Estreia do MetalX e RT HW no M3 Max"
+  },
+  "20fece31f4f8": {
+    "en": "**Promoted: `saltignefer/MetalX` (`62.6%` Self-reported, Fast Track · Hybrid Direct Metal):** Brand-new 27.8 MB Rust/Obj-C/Metal runtime (`8d83d80`, `@Jolymmiels`) more than doubles our audited M3 benchmark ceiling at **18.0 mean / 18.9 p50 native FPS** (Series S 720p -> 1080p MetalFX Temporal, FG off, `#87`) and **13.5-14.1 mean / 14.9-15.9 p50** at **1440p with native Metal Hardware RT** (`VICTORY_RT=native`, `#88`), with async compute overlap (up to 46%) and bundled macOS launcher scripts.",
+    "es": "**Promovido: `saltignefer/MetalX` (`62.6%` Auto-reportado, Fast Track · Hybrid Direct Metal):** Nuevo runtime de 27,8 MB en Rust/Obj-C/Metal (`8d83d80`, `@Jolymmiels`) que más que duplica nuestro techo auditado en M3 con **18,0 media / 18,9 p50 FPS nativos** (Series S 720p -> 1080p MetalFX Temporal, sin FG, `#87`) y **13,5-14,1 media / 14,9-15,9 p50** a **1440p con RT Hardware Metal nativo** (`VICTORY_RT=native`, `#88`), con solapamiento async compute (hasta 46%) y scripts de lanzamiento macOS incluidos.",
+    "fr": "**Promu : `saltignefer/MetalX` (`62.6%` Auto-rapporté, Fast Track · Hybrid Direct Metal) :** Tout nouveau runtime de 27,8 Mo Rust/Obj-C/Metal (`8d83d80`, `@Jolymmiels`) qui fait plus que doubler notre plafond audité sur M3 à **18,0 moy. / 18,9 p50 FPS natifs** (Series S 720p -> 1080p MetalFX Temporal, FG off, `#87`) et **13,5-14,1 moy. / 14,9-15,9 p50** en **1440p avec RT matériel Metal natif** (`VICTORY_RT=native`, `#88`), avec chevauchement async compute (jusqu'à 46%) et scripts de lancement macOS intégrés.",
+    "de": "**Aufgenommen: `saltignefer/MetalX` (`62.6%` Selbstbericht, Fast Track · Hybrid Direct Metal):** Brandneue 27,8-MB-Rust/Obj-C/Metal-Runtime (`8d83d80`, `@Jolymmiels`) verdoppelt unsere auditierte M3-Benchmark-Spitze mehr als deutlich auf **18,0 Mittel / 18,9 p50 native FPS** (Series S 720p -> 1080p MetalFX Temporal, FG aus, `#87`) und **13,5-14,1 Mittel / 14,9-15,9 p50** in **1440p mit nativem Metal-Hardware-RT** (`VICTORY_RT=native`, `#88`), samt Async-Compute-Overlap (bis 46%) und mitgelieferten macOS-Launcher-Skripten.",
+    "pt": "**Promovido: `saltignefer/MetalX` (`62.6%` Autorreportado, Fast Track · Hybrid Direct Metal):** Novo runtime de 27,8 MB em Rust/Obj-C/Metal (`8d83d80`, `@Jolymmiels`) que mais que dobra nosso teto auditado em M3 com **18,0 média / 18,9 p50 FPS nativos** (Series S 720p -> 1080p MetalFX Temporal, FG off, `#87`) e **13,5-14,1 média / 14,9-15,9 p50** em **1440p com RT Hardware Metal nativo** (`VICTORY_RT=native`, `#88`), com sobreposição async compute (até 46%) e scripts de launcher macOS incluídos."
+  },
+  "afe2f4d91592": {
+    "en": "**`srt54558/macbox-gdk` `beta` field check (holds `69.7%`):** `@1kristijan` and M5 Pro 24 GB tester `@0xmindyield` confirm `beta` resolves indoor visuals/textures but currently drops FPS ~30-40% vs `main` (root cause isolated, fix WIP); 16 GB Macs (`M1 Pro`, `M5`, `M6`) remain blocked under memory pressure.",
+    "es": "**Chequeo en campo de `srt54558/macbox-gdk` `beta` (mantiene `69.7%`):** `@1kristijan` y el tester en M5 Pro 24 GB `@0xmindyield` confirman que `beta` resuelve interiores/texturas, pero cae ~30-40% en FPS frente a `main` (causa raíz aislada, corrección en curso); los Mac de 16 GB (`M1 Pro`, `M5`, `M6`) siguen bloqueados por presión de memoria.",
+    "fr": "**Retour terrain `srt54558/macbox-gdk` `beta` (maintient `69.7%`) :** `@1kristijan` et le testeur M5 Pro 24 Go `@0xmindyield` confirment que `beta` corrige les visuels/textures intérieurs mais perd ~30-40% de FPS face à `main` (cause isolée, correctif en cours) ; les Mac 16 Go (`M1 Pro`, `M5`, `M6`) restent bloqués sous pression mémoire.",
+    "de": "**Feldcheck `srt54558/macbox-gdk` `beta` (hält `69.7%`):** `@1kristijan` und M5-Pro-24-GB-Tester `@0xmindyield` bestätigen, dass `beta` Innenräume/Texturen behebt, aber aktuell ~30-40% FPS gegenüber `main` verliert (Ursache isoliert, Fix in Arbeit); 16-GB-Macs (`M1 Pro`, `M5`, `M6`) bleiben unter Speicherdruck blockiert.",
+    "pt": "**Checagem de campo `srt54558/macbox-gdk` `beta` (mantém `69.7%`):** `@1kristijan` e o testador de M5 Pro 24 GB `@0xmindyield` confirmam que `beta` resolve visuais/texturas internas, mas perde ~30-40% de FPS frente a `main` (causa isolada, correção em andamento); Macs de 16 GB (`M1 Pro`, `M5`, `M6`) seguem bloqueados sob pressão de memória."
+  },
+  "ea0137fcef5f": {
+    "en": "**Editorial filter:** Discarded viral unverified X claims (`@RayanSMX` 60 FPS M4 Max / PS4 Claude AI clickbait; zero repo or build ID).",
+    "es": "**Filtro editorial:** Descartados reclamos virales sin verificar en X (`@RayanSMX` clickbait 60 FPS M4 Max / PS4 Claude AI; sin repositorio ni build ID).",
+    "fr": "**Filtre éditorial :** Rejet des annonces virales non vérifiées sur X (`@RayanSMX` clickbait 60 FPS M4 Max / PS4 Claude AI ; aucun dépôt ni build ID).",
+    "de": "**Redaktionsfilter:** Unverifizierte virale X-Behauptungen verworfen (`@RayanSMX` 60 FPS M4 Max / PS4 Claude AI Clickbait; weder Repo noch Build-ID).",
+    "pt": "**Filtro editorial:** Descartadas alegações virais sem verificação no X (`@RayanSMX` clickbait 60 FPS M4 Max / PS4 Claude AI; sem repositório ou build ID)."
+  },
+  "5dccdb677c3b": {
+    "en": "Tip 8d83d80 (run r4k-ss-clean, 720p -> 1080p MetalFX Temporal, RT off, FG off, macOS 15+, exact M3 Max RAM/cores and session length unstated so 36 GB floor listed): 18.9 p50 / 18.0 mean native FPS (53 / 55.6 ms, 47.6 ms GPU busy; light 32.3, mid 21.3-25.0, heavy 17.2-17.5 FPS; @Jolymmiels)",
+    "es": "Commit 8d83d80 (sesión r4k-ss-clean, 720p -> 1080p MetalFX Temporal, RT off, FG off, macOS 15+, sin especificar RAM/núcleos exactos ni duración de sesión así que se lista mínimo de 36 GB): 18,9 p50 / 18,0 FPS nativos de media (53 / 55,6 ms, 47,6 ms GPU busy; ligero 32,3, medio 21,3-25,0, pesado 17,2-17,5 FPS; @Jolymmiels)",
+    "fr": "Tip 8d83d80 (run r4k-ss-clean, 720p -> 1080p MetalFX Temporal, RT off, FG off, macOS 15+, RAM/cœurs exacts du M3 Max et durée non précisés donc plancher 36 Go indiqué) : 18,9 p50 / 18,0 FPS natifs moyens (53 / 55,6 ms, 47,6 ms GPU busy ; léger 32,3, moyen 21,3-25,0, lourd 17,2-17,5 FPS ; @Jolymmiels)",
+    "de": "Stand 8d83d80 (Run r4k-ss-clean, 720p -> 1080p MetalFX Temporal, RT aus, FG aus, macOS 15+, exakter M3-Max-RAM/Kerne und Sitzungslänge ungenannt, daher 36-GB-Minimum gelistet): 18,9 p50 / 18,0 mittlere native FPS (53 / 55,6 ms, 47,6 ms GPU busy; leicht 32,3, mittel 21,3-25,0, schwer 17,2-17,5 FPS; @Jolymmiels)",
+    "pt": "Commit 8d83d80 (execução r4k-ss-clean, 720p -> 1080p MetalFX Temporal, RT off, FG off, macOS 15+, RAM/núcleos exatos do M3 Max e duração não informados, listado piso de 36 GB): 18,9 p50 / 18,0 FPS nativos médios (53 / 55,6 ms, 47,6 ms GPU busy; leve 32,3, médio 21,3-25,0, pesado 17,2-17,5 FPS; @Jolymmiels)"
+  },
+  "e690d1a7d79d": {
+    "en": "18.0 mean / 18.9 p50 (17.2-17.5 heavy)",
+    "es": "18,0 media / 18,9 p50 (17,2-17,5 carga alta)",
+    "fr": "18,0 moy. / 18,9 p50 (17,2-17,5 lourd)",
+    "de": "18,0 Mittel / 18,9 p50 (17,2-17,5 schwer)",
+    "pt": "18,0 média / 18,9 p50 (17,2-17,5 pesado)"
+  },
+  "b8e082c7d062": {
+    "en": "Tip 8d83d80 (runs r4k-b0-qos-ab / r4k-sh1a-remat-ab, 1440p Series X, Native Metal BLAS/TLAS Hardware RT on via VICTORY_RT=native, FG off, exact M3 Max RAM/cores and session length unstated so 36 GB floor listed): 14.9-15.9 p50 / 13.5-14.1 mean native FPS (63-67 / 70.8-74.2 ms, 59.6 ms GPU busy; heavy 14.1, mid 16.9, light 24.4, peak 2s 25.8 FPS; @Jolymmiels)",
+    "es": "Commit 8d83d80 (sesiones r4k-b0-qos-ab / r4k-sh1a-remat-ab, 1440p Series X, RT por hardware Metal BLAS/TLAS nativo activado vía VICTORY_RT=native, FG off, sin especificar RAM/núcleos exactos ni duración de sesión así que se lista mínimo de 36 GB): 14,9-15,9 p50 / 13,5-14,1 FPS nativos de media (63-67 / 70,8-74,2 ms, 59,6 ms GPU busy; pesado 14,1, medio 16,9, ligero 24,4, pico 2s 25,8 FPS; @Jolymmiels)",
+    "fr": "Tip 8d83d80 (runs r4k-b0-qos-ab / r4k-sh1a-remat-ab, 1440p Series X, RT matériel Metal BLAS/TLAS natif activé via VICTORY_RT=native, FG off, RAM/cœurs exacts du M3 Max et durée non précisés donc plancher 36 Go indiqué) : 14,9-15,9 p50 / 13,5-14,1 FPS natifs moyens (63-67 / 70,8-74,2 ms, 59,6 ms GPU busy ; lourd 14,1, moyen 16,9, léger 24,4, pic 2s 25,8 FPS ; @Jolymmiels)",
+    "de": "Stand 8d83d80 (Runs r4k-b0-qos-ab / r4k-sh1a-remat-ab, 1440p Series X, natives Metal-BLAS/TLAS-Hardware-RT über VICTORY_RT=native aktiv, FG aus, exakter M3-Max-RAM/Kerne und Sitzungslänge ungenannt, daher 36-GB-Minimum gelistet): 14,9-15,9 p50 / 13,5-14,1 mittlere native FPS (63-67 / 70,8-74,2 ms, 59,6 ms GPU busy; schwer 14,1, mittel 16,9, leicht 24,4, 2s-Peak 25,8 FPS; @Jolymmiels)",
+    "pt": "Commit 8d83d80 (execuções r4k-b0-qos-ab / r4k-sh1a-remat-ab, 1440p Series X, RT por hardware Metal BLAS/TLAS nativo ativado via VICTORY_RT=native, FG off, RAM/núcleos exatos do M3 Max e duração não informados, listado piso de 36 GB): 14,9-15,9 p50 / 13,5-14,1 FPS nativos médios (63-67 / 70,8-74,2 ms, 59,6 ms GPU busy; pesado 14,1, médio 16,9, leve 24,4, pico 2s 25,8 FPS; @Jolymmiels)"
+  },
+  "401d8c264a6e": {
+    "en": "13.5-14.1 mean / 14.9-15.9 p50 (1440p HW RT)",
+    "es": "13,5-14,1 media / 14,9-15,9 p50 (1440p RT HW)",
+    "fr": "13,5-14,1 moy. / 14,9-15,9 p50 (1440p RT HW)",
+    "de": "13,5-14,1 Mittel / 14,9-15,9 p50 (1440p HW-RT)",
+    "pt": "13,5-14,1 média / 14,9-15,9 p50 (1440p RT HW)"
   }
 }

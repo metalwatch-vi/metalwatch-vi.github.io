@@ -2,16 +2,16 @@
   "schema_version": "1.0",
   "project": "MetalWatch-VI",
   "site_url": "https://metalwatch-vi.github.io/",
-  "last_updated_utc": "2026-12-09T12:18:43Z",
+  "last_updated_utc": "2026-12-09T16:54:00Z",
   "portwatch_synced_utc": "2026-12-09T10:58:40Z",
   "policy": "Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.",
   "counts": {
-    "projects_total": 36,
-    "projects_public": 31,
+    "projects_total": 37,
+    "projects_public": 32,
     "projects_private": 5,
     "native_track": 16,
-    "fast_track": 20,
-    "mac_tests": 86
+    "fast_track": 21,
+    "mac_tests": 88
   },
   "leaders": {
     "native": {
@@ -217,6 +217,26 @@
       "reviewed_date": "2026-12-04",
       "permalink": "https://metalwatch-vi.github.io/#proj-victory-macos",
       "badge_url": "https://metalwatch-vi.github.io/badges/victory-macos.svg"
+    },
+    {
+      "id": "metalx-saltignefer",
+      "name": "MetalX (saltignefer / @Jolymmiels)",
+      "repo": "saltignefer/MetalX",
+      "url": "https://github.com/saltignefer/MetalX",
+      "mirror_url": "",
+      "track": "hybrid",
+      "arch_pill": "pill_hybrid",
+      "archived": false,
+      "dump": "Xbox Series",
+      "upstream": "VIctory-lineage GPL-3.0 runtime (Rosetta 2 + Wine macdrv_functions + direct Metal unixlib via Metal Shader Converter, No D3DMetal)",
+      "is_private": false,
+      "verification": "Self-reported",
+      "score": 62.6,
+      "playable": true,
+      "milestone": "Playable (18.0 mean / 18.9 p50 Series S · 13.5-14.1 mean 1440p Native RT · M3 Max Self-reported)",
+      "reviewed_date": "2026-12-09",
+      "permalink": "https://metalwatch-vi.github.io/#proj-metalx-saltignefer",
+      "badge_url": "https://metalwatch-vi.github.io/badges/metalx-saltignefer.svg"
     },
     {
       "id": "larp-macos",
@@ -2069,6 +2089,36 @@
       "source_label": "Issue #17",
       "source_url": "https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/17",
       "date": "2026-12-09"
+    },
+    {
+      "family": "m3",
+      "mac": "M3 Max",
+      "ram_gb": 36,
+      "project": "MetalX (saltignefer)",
+      "track": "hybrid",
+      "profile": "Series S",
+      "fps_sort": 18.0,
+      "fps_label": "18.0 mean / 18.9 p50 (17.2-17.5 heavy)",
+      "status": "Self-reported",
+      "notes": "Tip 8d83d80 (run r4k-ss-clean, 720p -> 1080p MetalFX Temporal, RT off, FG off, macOS 15+, exact M3 Max RAM/cores and session length unstated so 36 GB floor listed): 18.9 p50 / 18.0 mean native FPS (53 / 55.6 ms, 47.6 ms GPU busy; light 32.3, mid 21.3-25.0, heavy 17.2-17.5 FPS; @Jolymmiels)",
+      "source_label": "README (8d83d80)",
+      "source_url": "https://github.com/saltignefer/MetalX",
+      "date": "2026-12-09"
+    },
+    {
+      "family": "m3",
+      "mac": "M3 Max",
+      "ram_gb": 36,
+      "project": "MetalX (saltignefer)",
+      "track": "hybrid",
+      "profile": "Series X",
+      "fps_sort": 13.8,
+      "fps_label": "13.5-14.1 mean / 14.9-15.9 p50 (1440p HW RT)",
+      "status": "Self-reported",
+      "notes": "Tip 8d83d80 (runs r4k-b0-qos-ab / r4k-sh1a-remat-ab, 1440p Series X, Native Metal BLAS/TLAS Hardware RT on via VICTORY_RT=native, FG off, exact M3 Max RAM/cores and session length unstated so 36 GB floor listed): 14.9-15.9 p50 / 13.5-14.1 mean native FPS (63-67 / 70.8-74.2 ms, 59.6 ms GPU busy; heavy 14.1, mid 16.9, light 24.4, peak 2s 25.8 FPS; @Jolymmiels)",
+      "source_label": "README RT (8d83d80)",
+      "source_url": "https://github.com/saltignefer/MetalX",
+      "date": "2026-12-09"
     }
   ],
   "pc_refs": [
@@ -2174,6 +2224,19 @@
   "recent_changelog": [
     {
       "date": "2026-12-09",
+      "timestamp": "2026-12-09T16:54:00Z",
+      "tag": "MetalX Debut & M3 Max HW RT",
+      "delta": "MetalX promoted 62.6% · 37 projects (29 active) · 88 Mac Tests",
+      "title": "saltignefer/MetalX joins Fast Track (62.6% · 18.0 mean Series S & 1440p Native Metal RT on M3 Max); srt54558 beta fixes indoor visuals with WIP FPS regression",
+      "text": "Promoted saltignefer/MetalX (@Jolymmiels, 27.8 MB Rust + Obj-C/Metal GPL-3.0 Hybrid Direct Metal runtime, tip 8d83d80) at 62.6% Self-reported after logging 18.0 mean / 18.9 p50 native FPS on Series S (720p -> 1080p MetalFX Temporal, FG off, benchmark #87) and 13.5-14.1 mean / 14.9-15.9 p50 at 1440p with native Metal BLAS/TLAS hardware ray tracing (VICTORY_RT=native, benchmark #88) on Apple M3 Max; logged srt54558/macbox-gdk beta field reports confirming indoor texture fixes alongside a temporary 30-40% FPS drop under active investigation (holds 69.7%).",
+      "highlights": [
+        "**Promoted: `saltignefer/MetalX` (`62.6%` Self-reported, Fast Track · Hybrid Direct Metal):** Brand-new 27.8 MB Rust/Obj-C/Metal runtime (`8d83d80`, `@Jolymmiels`) more than doubles our audited M3 benchmark ceiling at **18.0 mean / 18.9 p50 native FPS** (Series S 720p -> 1080p MetalFX Temporal, FG off, `#87`) and **13.5-14.1 mean / 14.9-15.9 p50** at **1440p with native Metal Hardware RT** (`VICTORY_RT=native`, `#88`), with async compute overlap (up to 46%) and bundled macOS launcher scripts.",
+        "**`srt54558/macbox-gdk` `beta` field check (holds `69.7%`):** `@1kristijan` and M5 Pro 24 GB tester `@0xmindyield` confirm `beta` resolves indoor visuals/textures but currently drops FPS ~30-40% vs `main` (root cause isolated, fix WIP); 16 GB Macs (`M1 Pro`, `M5`, `M6`) remain blocked under memory pressure.",
+        "**Editorial filter:** Discarded viral unverified X claims (`@RayanSMX` 60 FPS M4 Max / PS4 Claude AI clickbait; zero repo or build ID)."
+      ]
+    },
+    {
+      "date": "2026-12-09",
       "timestamp": "2026-12-09T12:18:43Z",
       "tag": "M1 Max 1080p Fork & MacBox Beta Wave",
       "delta": "ZverDVD_M1_Max promoted 62.9% · 36 projects (28 active) · 86 Mac Tests",
@@ -2268,21 +2331,6 @@
         "**MacBox GDK (69.4%, ★ 265, `5558f45`) PR wave `#76–#86`:** `#83` direct-compute (`22.8–23.8` vs `18.9–21.0 FPS`), `#80` halves-order, `#81` FMin/FMax, `#85` Mach audio, `#86` read-only archive, `#68` HWRT M4 Max prototype (`13` shaders), `#71` clearing `#67` night RT tint (`M5 24 GB`), and `#84` eviction quota (`~1 GB` cold `spans_root`).",
         "**Mandy-MacOS (`★ 71`, `32a71a6` / `0e483d5`):** defaults allocator `malloc-trim` and `fmix32` descriptor tables; **Xenora (`841c665`)** merges `#2952` (D3D11 DXBC->Metal) & `#2954` (X3DAudio) and opens `#2957` (DXIL->Metal, synthetic fixtures only); **BareMetalVI** reaches **★ 118**.",
         "**Hardware & PC Ceiling:** M5 (10c) verdict updated to **VIne 4.10 FPS**, M5 Pro (20c) to **BareMetalVI 10–18 FPS ARM64 (24 GB)**; **CNF (`larp`)** adds **★ 3.5k / v1.1.6** (85 hand-patched shaders), **VIctory-xmem** notes merged `#363`, **ReVIctory** notes merged `#178` & `985d218`."
-      ]
-    },
-    {
-      "date": "6 Dec 01:55",
-      "timestamp": "2026-12-06T01:55:00Z",
-      "tag": "Native Metal",
-      "title": "BareMetalVI surges to 59.7% (10m rooftop M5 Max, 10–18 FPS M5 Pro, 25m M1 16G); VIne hits 59.1% (4.10 FPS M5 16G, #11); CNF enters PC Ceiling #1 (90.5%)",
-      "text": "6 Dec update (33 Mac projects — 25 active / 8 archived — and 76 audited M1–M6 benchmarks): (1) BareMetalVI/BareMetalVI (#1 Native Metal, ★ 117) climbs from 58.8% to 59.7% (Verified) after five independent multi-Mac reports on refreshed stable tree 36930a809 (+18–19% faster): M5 Pro 24 GB hit 10–18 FPS windowed with 0 swap (#993), M4 Pro 48 GB logged 11.4–11.9 FPS warm medians across 3/3 340 s runs (#998), M5 Max 64 GB completed a 10-min crash-free windowed run through cafe/cell/corridor/rooftop at 8.5–13 FPS (#999), M1 Max 32 GB drove 5 min on the highway at ~5.3 FPS (~1.7x speedup, #1001) with 50/50 clean headless runs (#1000), and a base 16 GB M1 ran 25 min freeze-free at ~3.3 FPS (9.4 GB wired, #1004); (2) EleshVaishnav/VIne climbs to 59.1% (Self-reported, Issue #11) on 3f07583/665f4ea after WrapTable O(log N) indexing cut host CPU prep -47.3% (103.2 -> 54.4 ms), lifting base M5 16 GB median to 4.10 native FPS (243.7 ms, 0 OOM); (3) MacBox GDK holds #1 overall at 69.4% (★ 249, 5558f45, merged #56 audio, #49 GPU gap stats, #61 FG HUD indicator; open M1 Max black-world/OOM tickets #73–#75 & sand clamp #66); (4) 3r1-MetalBridge holds 64.1% (Wave 15.1.7 8.77 FPS M1 Max short sample #48; fresh builds currently blocked by pinned upstream 451 in #51/#52); (5) PC Ceiling refreshed: newly open-sourced CNF (gamingwithhomie/larp, #1 PortWatch Lab 87.1%) takes #1 at 90.5%, Darner (85.4%) updates to its live git.gtahub.st/TrustNo1/Darner home, VIctory-xmem (86.8%) and ReVIctory (84.0%) refresh, while foxhound returned GitHub HTTP 404 (mirror live). Also launched MetalWatch-VI Porting Playbook v1.2 (/playbook/ & /playbook.md) extracting UMA-safe breakthroughs for developers and AI coding agents.",
-      "delta": "Fast Track 69.4% · Native Metal 59.7% (+0.9) · 33 projects (25 active) · 76 benchmarks",
-      "highlights": [
-        "**BareMetalVI surges to 59.7% (+0.9, #1 Native):** stable tree `36930a809` delivers **10–18 FPS** windowed on M5 Pro 24 GB (`#993`), **11.4–11.9 FPS** M4 Pro (`#998`), **10-min rooftop** M5 Max (`#999`), **~5.3 FPS** M1 Max highway (`#1001`) & **25 min freeze-free** on 16 GB M1 (`#1004`).",
-        "**VIne rises to 59.1% (Issue #11):** `WrapTable` O(log N) indexing (`665f4ea`) slashes CPU prep **-47.3%** (`103.2 -> 54.4 ms`), lifting base M5 16 GB to **4.10 native FPS** (`243.7 ms`, `0` OOM).",
-        "**MacBox GDK holds #1 at 69.4% (★ 249):** merges live audio (`#56`), GPU idle-gap logging (`#49`), and FG HUD counter (`#61`), while tracking M1 Max regressions (`#73–#75`) and sand clamp fix (`#66`).",
-        "**3r1-MetalBridge (64.1%)** logs **8.77 FPS** on M1 Max (`Wave 15.1.7`, short sample) but notes **fresh builds blocked** by pinned upstream HTTP 451 (`#51/#52`); **AnyPS5-ARM** merges 2x native `f16` on MoltenVK (`#234`, still `0` Mac `PPSA38500` boot).",
-        "**PC Ceiling & Playbook v1.2:** open-sourced **CNF (`larp`)** enters PC #1 at **90.5%** (`87.1%` Lab), **Darner** moves to live `git.gtahub.st/TrustNo1/Darner`, **foxhound** hits GitHub 404 (mirror live), and `/playbook/` + `/playbook.md` reach `v1.2`."
       ]
     }
   ]

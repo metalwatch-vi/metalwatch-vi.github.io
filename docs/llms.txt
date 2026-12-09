@@ -5,8 +5,8 @@
 - Canonical URL: https://metalwatch-vi.github.io/
 - Localized editions: https://metalwatch-vi.github.io/ (EN), https://metalwatch-vi.github.io/es/ (ES), https://metalwatch-vi.github.io/fr/ (FR), https://metalwatch-vi.github.io/de/ (DE), https://metalwatch-vi.github.io/pt/ (PT)
 - Dedicated chip guides: https://metalwatch-vi.github.io/m1/, https://metalwatch-vi.github.io/m2/, https://metalwatch-vi.github.io/m3/, https://metalwatch-vi.github.io/m4/, https://metalwatch-vi.github.io/m5/, https://metalwatch-vi.github.io/m6/
-- Last updated (UTC): 2026-12-09T12:18:43Z
-- Tracked Apple Silicon projects: 36 (28 active, 8 archived) | Audited M1–M6 Mac benchmarks: 86
+- Last updated (UTC): 2026-12-09T16:54:00Z
+- Tracked Apple Silicon projects: 37 (29 active, 8 archived) | Audited M1–M6 Mac benchmarks: 88
 - Policy: Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.
 
 ## Key Hardware & RAM Thresholds (Apple Silicon)
@@ -20,8 +20,8 @@
 - MacBox GDK (0xjohnny Direct Metal) — 69.4% (Verified): Playable (20–30 FPS M4 Max · ~22 FPS M5 24G · 50m Retina M5 Max Verified · Hybrid Direct Metal) | https://metalwatch-vi.github.io/#proj-0xjohnny-halfwave-metal
 - 3r1 MetalBridge (ex 3r1 Graphics) — 64.1% (Verified): Playable (35.9–41.3 FPS M5 Pro 64G opt-in · M6 32G 36m · M1 Max ~8 FPS) | https://metalwatch-vi.github.io/#proj-3r1-graphics-macos
 - ZverDVD M1 Max (Animacustoms) — 62.9% (Self-reported): Playable (14.73 med 720p · 11.3-11.6 heavy 1080p · 1h+ 0-error M1 Max 32G · Self-reported) | https://metalwatch-vi.github.io/#proj-zverdvd-m1-max
+- MetalX (saltignefer / @Jolymmiels) — 62.6% (Self-reported): Playable (18.0 mean / 18.9 p50 Series S · 13.5-14.1 mean 1440p Native RT · M3 Max Self-reported) | https://metalwatch-vi.github.io/#proj-metalx-saltignefer
 - larp-macos (baghdady92usa) — 62.5% (Self-reported): Playable (22–25 FPS 1080p Series X · RT off · M4 Max 128G self-reported · larp lineage) | https://metalwatch-vi.github.io/#proj-larp-macos
-- ForjaVI (devkingsos) — 61.3% (Verified): Playable (9.9 FPS M2 Pro · 8.7 FPS M1 Max Verified · Hybrid Direct Metal) | https://metalwatch-vi.github.io/#proj-forjavi
 
 ## Top Native Metal Track (Zero Wine · Direct to Metal / ARM64)
 - BareMetalVI — 59.7% (Verified): Playable (10–18 FPS M5 Pro · 11.4–11.9 M4 Pro · 10m rooftop M5 Max · Pure ARM64) | https://metalwatch-vi.github.io/#proj-baremetalvi

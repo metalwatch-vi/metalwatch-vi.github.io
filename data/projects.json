@@ -977,8 +977,8 @@
       "Beta wave (f94e236) lands 25 upstream + 22 community PRs: #41 SW BVH4/HW RT indoor GI + barriers::in_step fix (independently confirmed by cmyk3 on M4 Pro 48 GB), #46 MACBOX_UNIX_WATCH=0 default, #47 paired_exact() 64-VGPR cap removal, fa67d6d 16 GB optimizations, and 76fe144 compute/BVH/CPU optimizations"
     ],
     "blocking": [
-      "16 GB Apple Silicon Macs (M1 Pro, M2 Pro, M4, M6) still hit black screens, severe slowdowns, or system reboots under memory pressure (16 GB optimizations fa67d6d currently on beta); closing all other apps is recommended on 24 GB Macs",
-      "Indoor lighting fixes (#41/#46/#47) and texture flicker PRs have landed on beta (f94e236) and await promotion to main and multi-Mac validation; opt-in Metal Hardware RT stays neutral-to-slower than SW BVH4 (#39)",
+      "16 GB Apple Silicon Macs (M1 Pro, M2 Pro, M4, M5, M6) still hit black screens, freezes, severe slowdowns, or system reboots under memory pressure despite beta 16 GB optimizations (fa67d6d); closing all other apps is recommended on 24 GB Macs",
+      "Beta branch (f94e236) testers (@0xmindyield on M5 Pro 24 GB and author @1kristijan on Dec 9) confirm indoor lighting and textures now render cleanly, but beta currently exhibits a temporary ~30-40% FPS regression vs main (root cause isolated by author, fix WIP); opt-in Metal Hardware RT stays neutral-to-slower than SW BVH4 (#39)",
       "Open upstream report 0xjohnnydev/macbox-gdk #120 tracks random 10-25m null-object-pointer crashes on Series S on M4 Pro 48 GB running the srt54558 fork; first launch after shader-compiler updates needs one restart once binary-archive precompilation finishes (dafa8c2)"
     ]
   },
@@ -1284,6 +1284,66 @@
     ],
     "archived": true,
     "use_github_avatar": false
+  },
+  {
+    "id": "metalx-saltignefer",
+    "name": "MetalX (saltignefer / @Jolymmiels)",
+    "initials": "MX",
+    "accent": "#22c55e",
+    "repo": "saltignefer/MetalX",
+    "url": "https://github.com/saltignefer/MetalX",
+    "mirror_url": "",
+    "track": "fast_track",
+    "pill_override": "pill_hybrid",
+    "visibility": "public",
+    "archived": false,
+    "is_private": false,
+    "dump": "Xbox Series",
+    "source_profile": "Xbox Series S & X (1.0.2.1)",
+    "upstream": "VIctory-lineage GPL-3.0 runtime (Rosetta 2 + Wine macdrv_functions + direct Metal unixlib via Metal Shader Converter, No D3DMetal)",
+    "verification": "Self-reported",
+    "repo_status": "GitHub Live",
+    "reviewed_date": "2026-12-09",
+    "stats_line": "★ 0 · main (8d83d80) · M3 Max Series S 18.0 mean / 18.9 p50 · Series X 1440p Native Metal RT 13.5-14.1 mean (FG off, Self-reported)",
+    "scoring": {
+      "playable": true,
+      "story": 0.0,
+      "rendering": 0.45,
+      "fps_avg": 18.0,
+      "stability": 0.1
+    },
+    "score": 62.6,
+    "milestone": "Playable (18.0 mean / 18.9 p50 Series S · 13.5-14.1 mean 1440p Native RT · M3 Max Self-reported)",
+    "summary": "New public GPL-3.0 VIctory-lineage Hybrid Direct Metal runtime (saltignefer/MetalX, author @Jolymmiels, 27.8 MB Rust + Obj-C/Obj-C++ + Metal codebase, tip 8d83d80, uploaded Dec 9) pairing Rosetta 2 and Wine (macdrv_functions) with a zero-copy direct Metal unixlib (libmetalirconverter.dylib, bypassing D3DMetal), MetalFX Temporal/Spatial upscaling, opt-in Frame Generation (excluded from native FPS), async compute queue overlap (up to 46%), binary PSO archives, a macOS CoreAudio 44.1 kHz Wine patch, and a bundled macOS GUI launcher script. Author benchmarks on Apple M3 Max (FG off) report 18.9 p50 / 18.0 mean native FPS on Series S (720p -> 1080p MetalFX Temporal, RT off, 47.6 ms GPU busy; 17.2-17.5 heavy / 32.3 light) and 14.9-15.9 p50 / 13.5-14.1 mean native FPS on Series X 1440p with native Metal BLAS/TLAS hardware ray tracing enabled (VICTORY_RT=native, 59.6 ms GPU busy, 25.8 peak 2s). Scored conservatively at 62.6% Self-reported (story 0.0, stability 0.10) because RAM tier, GPU core count, session duration, and independent second-Mac verification are not yet published.",
+    "submetrics": {
+      "story": {
+        "label": "3D light/mid/heavy scenes (duration TBD)",
+        "pct": 10
+      },
+      "rendering": {
+        "label": "Direct Metal + MetalFX + 1440p HW RT",
+        "pct": 45
+      },
+      "performance": {
+        "label": "18.0 mean SS · 13.5-14.1 mean SX RT (M3 Max)",
+        "pct": 60
+      },
+      "stability": {
+        "label": "Day-0 upload · 1 Mac · RAM/duration TBD",
+        "pct": 10
+      }
+    },
+    "works": [
+      "Hybrid · Wine + Direct Metal runtime (27.8 MB Rust + Obj-C/Metal, GPL-3.0, tip 8d83d80) with zero-copy unified memory, binary PSO archive + compile splash gate (~254 ms warm hold), async compute overlap (VICTORY_METAL_ASYNC_COMPUTE_QUEUE=1, up to 46%), and bundled macOS launcher packaging",
+      "Self-reported Apple M3 Max (Series S 720p -> 1080p MetalFX Temporal, RT off, FG off, run r4k-ss-clean): 18.9 p50 / 18.0 mean native FPS (53 / 55.6 ms frame time, 47.6 ms GPU busy; heavy 17.2-17.5, mid 21.3-25.0, light 32.3 FPS)",
+      "Self-reported Apple M3 Max (Series X 1440p, Native Metal BLAS/TLAS Hardware RT via VICTORY_RT=native + VICTORY_METAL_NATIVE_RT=1 + VICTORY_RT_LIFT=1, FG off): 14.9-15.9 p50 / 13.5-14.1 mean native FPS (59.6 ms GPU busy; heavy 14.1, mid 16.9, light 24.4, peak 2s 25.8 FPS)",
+      "Includes macOS CoreAudio 44.1 kHz Wine patch (AUDCLNT_E_BUFFER_TOO_LARGE fix), opt-in MetalFX Frame Interpolation (excluded from native FPS), and configurable keyboard controls"
+    ],
+    "blocking": [
+      "Day-0 Self-reported upload (★ 0, zero issues/PRs): awaiting independent second-Mac verification, exact M3 Max RAM/core count disclosure, and long-session stability logs",
+      "Still relies on Rosetta 2 + CrossOver/GameHub Wine (macdrv_functions) rather than a zero-Wine Pure ARM64 runtime; requires manual llvm@22/zigbuild compile until standalone .dmg releases ship",
+      "README mentions restricted title terms directly, creating elevated GitHub HTTP 451 takedown risk"
+    ]
   },
   {
     "id": "larp-macos",

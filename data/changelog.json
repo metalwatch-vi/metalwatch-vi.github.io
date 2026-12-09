@@ -1,6 +1,19 @@
 [
   {
     "date": "2026-12-09",
+    "timestamp": "2026-12-09T16:54:00Z",
+    "tag": "MetalX Debut & M3 Max HW RT",
+    "delta": "MetalX promoted 62.6% · 37 projects (29 active) · 88 Mac Tests",
+    "title": "saltignefer/MetalX joins Fast Track (62.6% · 18.0 mean Series S & 1440p Native Metal RT on M3 Max); srt54558 beta fixes indoor visuals with WIP FPS regression",
+    "text": "Promoted saltignefer/MetalX (@Jolymmiels, 27.8 MB Rust + Obj-C/Metal GPL-3.0 Hybrid Direct Metal runtime, tip 8d83d80) at 62.6% Self-reported after logging 18.0 mean / 18.9 p50 native FPS on Series S (720p -> 1080p MetalFX Temporal, FG off, benchmark #87) and 13.5-14.1 mean / 14.9-15.9 p50 at 1440p with native Metal BLAS/TLAS hardware ray tracing (VICTORY_RT=native, benchmark #88) on Apple M3 Max; logged srt54558/macbox-gdk beta field reports confirming indoor texture fixes alongside a temporary 30-40% FPS drop under active investigation (holds 69.7%).",
+    "highlights": [
+      "**Promoted: `saltignefer/MetalX` (`62.6%` Self-reported, Fast Track · Hybrid Direct Metal):** Brand-new 27.8 MB Rust/Obj-C/Metal runtime (`8d83d80`, `@Jolymmiels`) more than doubles our audited M3 benchmark ceiling at **18.0 mean / 18.9 p50 native FPS** (Series S 720p -> 1080p MetalFX Temporal, FG off, `#87`) and **13.5-14.1 mean / 14.9-15.9 p50** at **1440p with native Metal Hardware RT** (`VICTORY_RT=native`, `#88`), with async compute overlap (up to 46%) and bundled macOS launcher scripts.",
+      "**`srt54558/macbox-gdk` `beta` field check (holds `69.7%`):** `@1kristijan` and M5 Pro 24 GB tester `@0xmindyield` confirm `beta` resolves indoor visuals/textures but currently drops FPS ~30-40% vs `main` (root cause isolated, fix WIP); 16 GB Macs (`M1 Pro`, `M5`, `M6`) remain blocked under memory pressure.",
+      "**Editorial filter:** Discarded viral unverified X claims (`@RayanSMX` 60 FPS M4 Max / PS4 Claude AI clickbait; zero repo or build ID)."
+    ]
+  },
+  {
+    "date": "2026-12-09",
     "timestamp": "2026-12-09T12:18:43Z",
     "tag": "M1 Max 1080p Fork & MacBox Beta Wave",
     "delta": "ZverDVD_M1_Max promoted 62.9% · 36 projects (28 active) · 86 Mac Tests",

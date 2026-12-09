@@ -1,21 +1,20 @@
-METALWATCH-VI WIRE — 2026-12-09T12:18:43Z
+METALWATCH-VI WIRE — 2026-12-09T16:54:00Z
 Dashboard: https://metalwatch-vi.github.io/ (EN · ES · FR · DE · PT)
 Fast Track #1:   MacBox GDK · srt54558 Fork (@1kristijan) (69.7% · Verified) — Playable (19-22 drive / 21-24 foot M4 Pro 24G downtown night · 19.9 intro Verified · Hybrid Direct Metal)
 Native Metal #1: BareMetalVI (59.7% · Verified) — Playable (10–18 FPS M5 Pro · 11.4–11.9 M4 Pro · 10m rooftop M5 Max · Pure ARM64)
 PC #1 Ceiling:   LarpCity (90.5% · 27.4 FPS Lab [26.7-28.1] · 30-50 (4K RT 5090) · NVIDIA / AMD (Windows & Linux))
-Coverage: 36 Apple Silicon projects (31 open-source, 5 private) · 86 audited M1-M6 Mac benchmarks
+Coverage: 37 Apple Silicon projects (32 open-source, 5 private) · 88 audited M1-M6 Mac benchmarks
 
 Latest updates:
-Delta (2026-12-09): ZverDVD_M1_Max promoted 62.9% · 36 projects (28 active) · 86 Mac Tests
-* Promoted: `Animacustoms/ZverDVD_M1_Max` (`62.9%` Self-reported, Fast Track, Issue #17): Independent M1 Max 32 GB fork of `ForjaVI` (`eddccd8`, `RR_FRAG_WAIT=3`, `BG_REFRESH=1`) logs 14.73 native FPS median (720p) and 11.3-11.6 median heavy city / 15.72 p90 (1080p High Textures) across 1h+ zero-error sessions (`0` PageFaults, `gpu_errors=0`, benchmark `#86`).
-* `srt54558/macbox-gdk` `beta` wave (`f94e236`, `★ 230`, holds `69.7%`): Merges 25 upstream + 22 fork PRs onto `beta`, including `#41` SW BVH4/HW RT indoor GI (confirmed by `cmyk3` on M4 Pro 48 GB in `0xjohnnydev #115`), `#46` `MACBOX_UNIX_WATCH=0` fixing dark windowless rooms, `#47` dropping the 64-VGPR `paired_exact()` cap that striped light edges, and `fa67d6d` 16 GB memory optimizations; open `0xjohnnydev #120` tracks 10-25m null-object crashes on Series S.
-* `baghdady92usa/larp-macos` (`daf897f`, `★ 7`, holds `62.5%`): Restores per-stage Metal loop limit over `2^14` (`3ffaceb`), guards against overlapping Wine exits (`7873ab5`), isolates dark foliage squares to 6 tiled shadow programs (`f7e0c69`), and probes D3DMetal depth-format buffer views (`8c64c87`).
-* PC Ceiling & Watchlist: `larpcity/larp` merges `v1.3.0` into `main` (`★ 13.19k`, `#1` PortWatch Lab `89.2%`); `ForjaVI` PR `#20` diagnoses `mimalloc v3` startup aborts on Wine 9 M2 Max 32 GB; `Stefan2142/macbox-gdk-neonframes` and `Davdadev/macbox-gdk` added to watchlist (`AnyPS5` Windows hits 2.4-2.6 s/frame, still `0` macOS `PPSA38500` boot).
+Delta (2026-12-09): MetalX promoted 62.6% · 37 projects (29 active) · 88 Mac Tests
+* Promoted: `saltignefer/MetalX` (`62.6%` Self-reported, Fast Track · Hybrid Direct Metal): Brand-new 27.8 MB Rust/Obj-C/Metal runtime (`8d83d80`, `@Jolymmiels`) more than doubles our audited M3 benchmark ceiling at 18.0 mean / 18.9 p50 native FPS (Series S 720p -> 1080p MetalFX Temporal, FG off, `#87`) and 13.5-14.1 mean / 14.9-15.9 p50 at 1440p with native Metal Hardware RT (`VICTORY_RT=native`, `#88`), with async compute overlap (up to 46%) and bundled macOS launcher scripts.
+* `srt54558/macbox-gdk` `beta` field check (holds `69.7%`): `@1kristijan` and M5 Pro 24 GB tester `@0xmindyield` confirm `beta` resolves indoor visuals/textures but currently drops FPS ~30-40% vs `main` (root cause isolated, fix WIP); 16 GB Macs (`M1 Pro`, `M5`, `M6`) remain blocked under memory pressure.
+* Editorial filter: Discarded viral unverified X claims (`@RayanSMX` 60 FPS M4 Max / PS4 Claude AI clickbait; zero repo or build ID).
 
 Earlier updates:
+- [2026-12-09] ZverDVD M1 Max fork promoted to Fast Track (62.9% · 1h+ 1080p M1 Max); srt54558 beta lands #41/#46/#47 indoor GI & 16 GB fixes; LarpCity merges v1.3.0
 - [2026-12-08] srt54558/macbox-gdk takes #1 Mac spot (69.7% · 19-24 FPS downtown night); larp-macos adds MetalFX & signed-loader RT; BareMetalVI isolates hidden p...
 - [2026-12-08] larp-macos joins Fast Track (62.5% · 22–25 FPS M4 Max); ForjaVI M1 Max fork hits 15.26 FPS; 16 GB M1 Pro runs 23m at ~10 FPS
-- [2026-12-07] BetterXen hits 3D gameplay on Mullion v0.5 (40.0%); srt54558/macbox-gdk promoted (67.7% Verified); MacBox #98 fixes 24 GB stutter
 
 JSON API: https://metalwatch-vi.github.io/api/v1/latest.json
 Submit Mac test or private fork: https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new/choose

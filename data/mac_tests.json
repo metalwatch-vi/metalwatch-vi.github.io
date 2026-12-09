@@ -1288,5 +1288,35 @@
     "source_label": "Issue #17",
     "source_url": "https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/17",
     "date": "2026-12-09"
+  },
+  {
+    "family": "m3",
+    "mac": "M3 Max",
+    "ram_gb": 36,
+    "project": "MetalX (saltignefer)",
+    "track": "hybrid",
+    "profile": "Series S",
+    "fps_sort": 18.0,
+    "fps_label": "18.0 mean / 18.9 p50 (17.2-17.5 heavy)",
+    "status": "Self-reported",
+    "notes": "Tip 8d83d80 (run r4k-ss-clean, 720p -> 1080p MetalFX Temporal, RT off, FG off, macOS 15+, exact M3 Max RAM/cores and session length unstated so 36 GB floor listed): 18.9 p50 / 18.0 mean native FPS (53 / 55.6 ms, 47.6 ms GPU busy; light 32.3, mid 21.3-25.0, heavy 17.2-17.5 FPS; @Jolymmiels)",
+    "source_label": "README (8d83d80)",
+    "source_url": "https://github.com/saltignefer/MetalX",
+    "date": "2026-12-09"
+  },
+  {
+    "family": "m3",
+    "mac": "M3 Max",
+    "ram_gb": 36,
+    "project": "MetalX (saltignefer)",
+    "track": "hybrid",
+    "profile": "Series X",
+    "fps_sort": 13.8,
+    "fps_label": "13.5-14.1 mean / 14.9-15.9 p50 (1440p HW RT)",
+    "status": "Self-reported",
+    "notes": "Tip 8d83d80 (runs r4k-b0-qos-ab / r4k-sh1a-remat-ab, 1440p Series X, Native Metal BLAS/TLAS Hardware RT on via VICTORY_RT=native, FG off, exact M3 Max RAM/cores and session length unstated so 36 GB floor listed): 14.9-15.9 p50 / 13.5-14.1 mean native FPS (63-67 / 70.8-74.2 ms, 59.6 ms GPU busy; heavy 14.1, mid 16.9, light 24.4, peak 2s 25.8 FPS; @Jolymmiels)",
+    "source_label": "README RT (8d83d80)",
+    "source_url": "https://github.com/saltignefer/MetalX",
+    "date": "2026-12-09"
   }
 ]
