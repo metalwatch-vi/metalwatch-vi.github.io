@@ -1348,5 +1348,50 @@
     "source_label": "REPRODUCE.md (d217a8a)",
     "source_url": "https://github.com/sahib453/WinMac/blob/main/docs/REPRODUCE.md",
     "date": "2026-12-09"
+  },
+  {
+    "family": "m5",
+    "mac": "MacBook Pro M5 Pro (20c)",
+    "ram_gb": 48,
+    "project": "MacBox GDK · NeonFrames (Stefan2142)",
+    "track": "hybrid",
+    "profile": "Series S · 720p->1080p Open World",
+    "fps_sort": 26.9,
+    "fps_label": "25.5-28.3 med (3.7x less stutter)",
+    "status": "Self-reported",
+    "notes": "Mac17,9 (18c CPU / 20c GPU, macOS 27.2.1 26B131, Series S 1280x720 -> 1920x1080 MetalFX temporal, 4 controlled open-world driving + combat runs totaling 17.9 min): metal frame summary logs 25.5-28.3 median native title FPS (33.9-34.5 ms GPU; MACBOX_METALFX_FG=1 on for display interpolation), cutting >=100 ms hitch time 3.7x to 0.3-0.5%, >=150 ms frames/min 3.3-3.8x to 0.4-0.5, and worst frame to 164-166 ms; peak 25.5-29.7 GiB process / 26.3-27.8 GiB wired (+2-3 GiB for DirectStorage decode cache; Stefan2142).",
+    "source_label": "README A/B (7dfef3d)",
+    "source_url": "https://github.com/Stefan2142/macbox-gdk-neonframes",
+    "date": "2026-12-09"
+  },
+  {
+    "family": "m5",
+    "mac": "MacBook Pro M5 Pro (20c)",
+    "ram_gb": 48,
+    "project": "MacBox GDK (0xjohnny)",
+    "track": "hybrid",
+    "profile": "Series S · 720p->1080p Open World",
+    "fps_sort": 26.0,
+    "fps_label": "25.7-26.4 med (368 ms worst)",
+    "status": "Verified",
+    "notes": "Independent Verified baseline on unmodified 0xjohnnydev/macbox-gdk 5558f45 (Mac17,9, 18c CPU / 20c GPU, 48 GB, macOS 27.2.1, Series S 720p -> 1080p MetalFX temporal, 3 open-world driving + combat runs totaling 10.5 min): 25.7-26.4 median native title FPS (34.6-35.3 ms GPU; FG=1 display), 4.6 long frames/min (1.2% hitch time, 368 ms typical worst), 26.5-27.8 GiB process / 27.1-28.4 GiB wired (Stefan2142).",
+    "source_label": "NeonFrames A/B (5558f45)",
+    "source_url": "https://github.com/Stefan2142/macbox-gdk-neonframes#2-comparison-with-upstream-and-with-another-fork",
+    "date": "2026-12-09"
+  },
+  {
+    "family": "m5",
+    "mac": "MacBook Pro M5 Pro (20c)",
+    "ram_gb": 48,
+    "project": "MacBox GDK (srt54558)",
+    "track": "hybrid",
+    "profile": "Series S · 720p->1080p Open World",
+    "fps_sort": 25.1,
+    "fps_label": "25.1 med (311 ms worst)",
+    "status": "Verified",
+    "notes": "Independent Verified baseline on srt54558/macbox-gdk main 332cf60 (Mac17,9, 18c CPU / 20c GPU, 48 GB, macOS 27.2.1, Series S 720p -> 1080p MetalFX temporal, 1 open-world driving + combat run, 3.8 min): 25.1 median native title FPS (33.7 ms GPU; FG=1 display), 7.6 long frames/min (1.8% hitch time, 311 ms worst), 26.3 GiB process / 26.8 GiB wired (Stefan2142).",
+    "source_label": "NeonFrames A/B (332cf60)",
+    "source_url": "https://github.com/Stefan2142/macbox-gdk-neonframes#2-comparison-with-upstream-and-with-another-fork",
+    "date": "2026-12-09"
   }
 ]

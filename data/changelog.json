@@ -1,6 +1,19 @@
 [
   {
     "date": "2026-12-09",
+    "timestamp": "2026-12-09T19:25:00Z",
+    "tag": "NeonFrames Stutter Fork & Beta Wave",
+    "delta": "NeonFrames promoted 67.7% · 39 projects (31 active) · 93 Mac Tests",
+    "title": "Stefan2142/macbox-gdk-neonframes joins Fast Track (67.7% · 3.7x fewer hitches on M5 Pro 48G); srt54558 merges PR #50 & #51-#59 into beta; AnyPS5-ARM merges #246/#254",
+    "text": "Promoted Stefan2142/macbox-gdk-neonframes (★ 5, tip 7dfef3d, clean-room GPL-3.0 stutter-elimination fork of 0xjohnnydev/macbox-gdk) at 67.7% Self-reported after 4 controlled open-world driving and combat runs (17.9 min total) on MacBook Pro M5 Pro 20c / 48 GB logged 25.5-28.3 median native title FPS (#91) while cutting >=100 ms hitch time 3.7x (0.3-0.5% vs 1.2-1.8%) and worst frame 47-55% (164-166 ms vs 311-368 ms) at a +2-3 GiB RAM cost; logged independent Verified M5 Pro 20c / 48 GB baselines for 0xjohnnydev/macbox-gdk (#92: 25.7-26.4 med) and srt54558/macbox-gdk (#93: 25.1 med); updated srt54558 (PR #50 + #51-#59 into beta, #121 GPU page fault), WinMac (PR #1 Apple 9 M3 black 3D world WIP), BareMetalVI (#1017/#1018/#500 16 GB diagnostics), Xenora (#3094), and AnyPS5-ARM (#246/#254 merged).",
+    "highlights": [
+      "**Promoted: `Stefan2142/macbox-gdk-neonframes` (`67.7%` Self-reported, Fast Track · Hybrid Direct Metal):** Clean-room GPL-3.0 fork (`7dfef3d`, `docs/provenance.md`) of `0xjohnnydev/macbox-gdk` adds opt-in lazy residency removals, per-frame release/eviction caps, unnamed-texture upload skips, view-level write watches, and an in-memory DirectStorage decoded cache (`+2-3 GiB` RAM): **25.5-28.3 median native title FPS** on M5 Pro 20c / 48 GB (`#91`), cutting `>=100 ms` hitch time **3.7x** (`0.3-0.5%` vs `1.2%` upstream `#92` / `1.8%` srt54558 `#93`) and worst frame to **164-166 ms** (vs `311-368 ms`).",
+      "**`srt54558/macbox-gdk` (`70.5%` Verified, `★ 241`) & `0xjohnnydev/macbox-gdk` (`69.4%` Verified, `★ 353`):** `srt54558` merges PR `#50` (SW BVH4 MemCache, coalesced read-miss, batched Metal runtime, symmetric 2x FG pacing, `10676ac` MSL size cap verified on base M5 / 32 GB) and PRs `#51-#59` into `beta` (incl. `#59` 16 GB writable depth copy skip); open `#121` investigates a cross-RAM (`18 GB` & `48 GB`) Metal GPU page fault + macOS hang on `beta`.",
+      "**Ecosystem & Diagnostics:** `sahib453/WinMac` (`03ecaba`, `★ 10`, holds `66.5%`) reviews PR `#1` isolating Apple 9 (M3 Max) black 3D world defaults; `BareMetalVI` (`★ 129`, holds `59.7%`) logs `#1017` (`-13.5 ms/f` M1 CPU), `#1018` (`-1.65 GiB` host texture copies), and `#500` (`19,722` watched textures); `Xenora` (`★ 198`, holds `9.8%`) merges `#3094`; `AnyPS5-ARM` (`★ 102`, holds `10.0%`) merges `#246/#254` (still `0` macOS `PPSA38500` boot)."
+    ]
+  },
+  {
+    "date": "2026-12-09",
     "timestamp": "2026-12-09T19:15:00Z",
     "tag": "WinMac Debut & 70.5% Fast Track",
     "delta": "WinMac promoted 66.5% · srt54558 70.5% · 38 projects (30 active) · 90 Mac Tests",
