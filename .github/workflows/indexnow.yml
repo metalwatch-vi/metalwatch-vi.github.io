@@ -18,7 +18,7 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-      - name: Verify live IndexNow key and submit 5 localized URLs
+      - name: Verify live IndexNow key and submit sitemap URLs
         run: |
           KEY=$(python3 -c 'import json; print(json.load(open("data/meta.json"))["indexnow_key"])')
           for attempt in 1 2 3 4; do
