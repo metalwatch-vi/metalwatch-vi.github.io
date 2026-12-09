@@ -200,6 +200,22 @@ def validate_playbook(playbook, playbook_md=None):
     if playbook.get("schema_version") not in {"2.0", "2.1"}:
         raise ValueError(f"Playbook schema_version must be '2.0' or '2.1', got {playbook.get('schema_version')!r}")
 
+    pb_meta = playbook.get("meta") or {}
+    pb_ver = str(pb_meta.get("version") or "").strip()
+    wn = pb_meta.get("whats_new") or []
+    if pb_ver and (not wn or not str(wn[0]).strip().startswith(pb_ver)):
+        raise ValueError(f"Playbook meta.whats_new[0] must start with meta.version ({pb_ver!r})")
+
+    sv = str(playbook.get("schema_version") or "")
+    for fld in ("cadence", "agent_headline", "agent_pitch"):
+        txt = str(pb_meta.get(fld) or "")
+        m_sv = re.search(r"Schema\s+v(\d+\.\d+)", txt, re.I)
+        if m_sv and m_sv.group(1) != sv:
+            raise ValueError(f"Playbook meta.{fld} cites Schema v{m_sv.group(1)} != schema_version {sv}")
+
+    if "gamingwithhomie/larp" in json.dumps(playbook, ensure_ascii=False).lower():
+        raise ValueError("Stale repo slug 'gamingwithhomie/larp' in data/playbook.json; use 'larpcity/larp'")
+
     sections = (
         "patterns",
         "hypotheses",
@@ -283,9 +299,14 @@ def validate_playbook(playbook, playbook_md=None):
             if not os.path.isfile(guide_path):
                 raise ValueError(f"Guide {slug!r} missing source file data/guides/{slug}.md")
             with open(guide_path, "r", encoding="utf-8") as gf:
-                guide_bytes = len(gf.read().encode("utf-8"))
+                g_txt = gf.read()
+            guide_bytes = len(g_txt.encode("utf-8"))
             if guide_bytes > 38000:
                 raise ValueError(f"Guide {slug!r} exceeds 38000-byte guard ({guide_bytes} bytes)")
+            if re.search(r"\$[^$\n]*\^[^$\n]*\$", g_txt):
+                raise ValueError(f"Guide {slug!r} contains raw LaTeX math ($...^...$); use plain text")
+            if "\u2014" in g_txt:
+                raise ValueError(f"Guide {slug!r} contains em-dash (U+2014); replace with ':', ';', or '-'")
             guide_slugs.add(slug)
 
     def check_guide_ref(source_label, item):
@@ -297,6 +318,10 @@ def validate_playbook(playbook, playbook_md=None):
 
     for row in (playbook.get("meta") or {}).get("routing_table") or []:
         check_guide_ref(f"routing_table:{row.get('symptom', '')[:40]}", row)
+    routed_slugs = {row.get("guide") for row in (pb_meta.get("routing_table") or []) if row.get("guide")}
+    orphans = guide_slugs - routed_slugs
+    if orphans:
+        raise ValueError(f"Unrouted playbook guides missing from meta.routing_table: {sorted(orphans)}")
     for p in playbook["patterns"]:
         check_guide_ref(p["id"], p)
     for h in playbook["hypotheses"]:
@@ -311,6 +336,39 @@ def validate_playbook(playbook, playbook_md=None):
         md_bytes = len(playbook_md.encode("utf-8"))
         if md_bytes > 120000:
             raise ValueError(f"playbook.md exceeds 120000-byte anti-snowball guard ({md_bytes} bytes)")
+
+
+def validate_site_coherence(projects, pc_refs, history, i18n_payload, playbook):
+    """Verify cross-file coherence across history.json, ui.json, pc_refs.json, and playbook.json."""
+    active_fast = [p for p in projects if p.get("track") == "fast_track" and not p.get("archived")]
+    active_nat = [p for p in projects if p.get("track") == "native" and not p.get("archived")]
+    if history and active_fast and active_nat:
+        live_fast = max(float(p["score"]) for p in active_fast)
+        live_nat = max(float(p["score"]) for p in active_nat)
+        last_h = history[-1]
+        if abs(float(last_h.get("fast", 0)) - live_fast) > 0.05 or abs(float(last_h.get("native", 0)) - live_nat) > 0.05:
+            raise ValueError(
+                f"data/history.json[-1] ({last_h}) lags live leaders (fast={live_fast:.1f}, native={live_nat:.1f}); append latest point"
+            )
+
+    ui_en = (i18n_payload.get("ui") or {}).get("en") or {}
+    if playbook:
+        pb_ver = str((playbook.get("meta") or {}).get("version") or "")
+        guides_n = len(playbook.get("guides") or [])
+        for uk in ("pinned_title", "pinned_body"):
+            uval = str(ui_en.get(uk) or "")
+            for m in re.finditer(r"Playbook\s+(v\d+\.\d+)", uval):
+                if pb_ver and m.group(1) != pb_ver:
+                    raise ValueError(f"ui.json en.{uk} cites Playbook {m.group(1)} != {pb_ver}")
+            for m in re.finditer(r"\b(\d+)\s+(?:Audited\s+|ranked\s+)?Deep\s+Blueprints\b", uval, re.I):
+                if guides_n and int(m.group(1)) != guides_n:
+                    raise ValueError(f"ui.json en.{uk} cites {m.group(1)} Deep Blueprints != {guides_n}")
+
+    m_top = re.search(r"Top\s+(\d+)", str(ui_en.get("pc_title") or ""))
+    if m_top and int(m_top.group(1)) != len(pc_refs):
+        raise ValueError(f"ui.json en.pc_title says Top {m_top.group(1)} != len(pc_refs) ({len(pc_refs)})")
+    if "gamingwithhomie/larp" in json.dumps(pc_refs, ensure_ascii=False).lower():
+        raise ValueError("Stale repo slug 'gamingwithhomie/larp' in data/pc_refs.json; use 'larpcity/larp'")
 
 
 STYLE_CSS = r"""
@@ -2000,6 +2058,17 @@ tr.mt-extra.is-collapsed { display: none; }
 .pb-qs summary { cursor: pointer; font-size: 0.82rem; font-weight: 700; color: var(--text); list-style: none; display: flex; align-items: center; justify-content: space-between; }
 .pb-qs summary::-webkit-details-marker { display: none; }
 .pb-qs ol { margin: 10px 0 0 18px; display: flex; flex-direction: column; gap: 6px; font-size: 0.82rem; color: var(--text-2); line-height: 1.5; }
+ul.guide-toc-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+ul.guide-toc-list li { min-width: 0; }
+ul.guide-toc-list a { display: block; white-space: normal; overflow-wrap: anywhere; line-height: 1.4; text-decoration: none; }
+ul.guide-toc-list li.toc-h2 { margin-top: 5px; }
+ul.guide-toc-list li.toc-h2:first-child { margin-top: 0; }
+ul.guide-toc-list li.toc-h2 a { font-weight: 700; color: var(--text); font-size: 0.86rem; }
+ul.guide-toc-list li.toc-h3 { padding-left: 14px; border-left: 1px solid var(--border); margin-left: 6px; }
+ul.guide-toc-list li.toc-h3 a { color: var(--text-2); font-size: 0.8rem; }
+ul.guide-toc-list a:hover { color: var(--pink); }
+ul.guide-toc-list code { font-family: var(--font-mono); font-size: 0.88em; background: rgba(255,255,255,0.06); padding: 1px 4px; border-radius: 4px; }
+[data-theme="light"] ul.guide-toc-list code { background: rgba(15,23,42,0.07); }
 .pb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .pb-card {
   background: var(--card);
@@ -5202,16 +5271,24 @@ def build_guide_html(guide, md_text, all_guides, playbook, meta, site_root, css_
     page_title = f"{guide['title']} — Deep Blueprint — MetalWatch VI"
     page_desc = guide["summary"]
 
+    def _fmt_toc_inline(raw_txt):
+        return re.sub(r"`([^`]+)`", r"<code>\1</code>", html.escape(raw_txt))
+
     toc_html = ""
     if toc_entries:
+        h2_count = sum(1 for lvl, _, _ in toc_entries if lvl == 2)
+        h3_count = len(toc_entries) - h2_count
+        sec_label = f"{h2_count} Sections" if h2_count else f"{len(toc_entries)} Sections"
+        if h3_count and h2_count:
+            sec_label += f" · {h3_count} Subsections"
         toc_items = "".join(
-            f'<li style="margin-left:{16 if lvl == 3 else 0}px"><a href="#{html.escape(aid)}">{html.escape(htxt)}</a></li>'
+            f'<li class="{"toc-h3" if lvl == 3 else "toc-h2"}"><a href="#{html.escape(aid)}">{_fmt_toc_inline(htxt)}</a></li>'
             for lvl, aid, htxt in toc_entries
         )
         toc_html = (
             '<details class="pb-qs" open id="guide-toc">'
-            f'<summary><span>Blueprint Contents ({len(toc_entries)} Sections)</span><span style="font-family:var(--font-mono);color:var(--pink)">+</span></summary>'
-            f'<ol>{toc_items}</ol></details>'
+            f'<summary><span>Blueprint Contents ({sec_label})</span><span style="font-family:var(--font-mono);color:var(--pink)">+</span></summary>'
+            f'<ul class="guide-toc-list">{toc_items}</ul></details>'
         )
 
     chip_pills = "".join(f'<span class="pill arm64">{html.escape(c)}</span>' for c in guide.get("chips", []))
@@ -7009,6 +7086,7 @@ def main():
     playbook = load_json("playbook.json")
     validate_playbook(playbook)
     i18n_payload, needed_dyn, missing_dyn = build_i18n_payload(projects, pc_refs, ps5_tools, changelog, hardware, mac_tests)
+    validate_site_coherence(projects, pc_refs, history, i18n_payload, playbook)
 
     ui_en = (i18n_payload.get("ui") or {}).get("en") or {}
     missing_ui = []
