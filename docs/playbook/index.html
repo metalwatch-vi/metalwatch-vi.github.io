@@ -3,36 +3,39 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Apple Silicon Porting Playbook &amp; Bottlenecks — MetalWatch VI</title>
-  <meta name="description" content="Schema v2.1 Apple Silicon (M1-M6) Metal 3/4 porting playbook, /playbook.md &amp; /playbook.json: 24 Mac-verified patterns, 3 Apple Docs/guest fixes, 21 PC-&gt;Mac hypotheses, 14 bottlenecks, 32 Darwin traps, 25 errata &amp; 35 dead ends.">
+  <title>Apple Silicon Metal Porting Playbook (v3.2) | MetalWatch VI</title>
+  <meta name="description" content="How to hit 30 FPS on Apple Silicon (M1-M6): 32 verified Metal 3/4 patterns, 32 Darwin traps, 35 dead ends &amp; 7 deep engineering blueprints (+ raw .md/JSON).">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <link rel="canonical" href="https://metalwatch-vi.github.io/playbook/">
   <link rel="alternate" type="text/markdown" title="MetalWatch-VI AI Agent Playbook (Markdown)" href="https://metalwatch-vi.github.io/playbook.md">
   <link rel="alternate" type="application/json" title="MetalWatch-VI Playbook Schema v2.1 (JSON)" href="https://metalwatch-vi.github.io/playbook.json">
   <meta name="theme-color" content="#0a0a10">
   <meta name="application-name" content="MetalWatch VI">
-  <link rel="icon" href="../favicon.ico" sizes="48x48">
-  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
-  <link rel="icon" type="image/png" sizes="48x48" href="../assets/favicon-48.png">
-  <link rel="icon" type="image/png" sizes="192x192" href="../assets/favicon-192.png">
-  <link rel="apple-touch-icon" sizes="192x192" href="../assets/favicon-192.png">
+  <link rel="icon" href="../favicon.ico?v=2" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2">
+  <link rel="icon" type="image/png" sizes="48x48" href="../assets/favicon-48.png?v=2">
+  <link rel="icon" type="image/png" sizes="96x96" href="../assets/favicon-96.png?v=2">
+  <link rel="icon" type="image/png" sizes="192x192" href="../assets/favicon-192.png?v=2">
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png?v=2">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="MetalWatch VI">
-  <meta property="og:title" content="Apple Silicon Porting Playbook &amp; Bottlenecks — MetalWatch VI">
-  <meta property="og:description" content="Schema v2.1 Apple Silicon (M1-M6) Metal 3/4 porting playbook, /playbook.md &amp; /playbook.json: 24 Mac-verified patterns, 3 Apple Docs/guest fixes, 21 PC-&gt;Mac hypotheses, 14 bottlenecks, 32 Darwin traps, 25 errata &amp; 35 dead ends.">
+  <meta property="og:title" content="Apple Silicon Metal Porting Playbook (v3.2) | MetalWatch VI">
+  <meta property="og:description" content="How to hit 30 FPS on Apple Silicon (M1-M6): 32 verified Metal 3/4 patterns, 32 Darwin traps, 35 dead ends &amp; 7 deep engineering blueprints (+ raw .md/JSON).">
   <meta property="og:url" content="https://metalwatch-vi.github.io/playbook/">
   <meta property="og:image" content="https://metalwatch-vi.github.io/assets/miami-night.jpg">
   <meta property="og:image:width" content="2400">
   <meta property="og:image:height" content="1491">
+  <meta property="og:image:alt" content="Apple Silicon Metal Porting Playbook (v3.2) | MetalWatch VI">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Apple Silicon Porting Playbook &amp; Bottlenecks — MetalWatch VI">
-  <meta name="twitter:description" content="Schema v2.1 Apple Silicon (M1-M6) Metal 3/4 porting playbook, /playbook.md &amp; /playbook.json: 24 Mac-verified patterns, 3 Apple Docs/guest fixes, 21 PC-&gt;Mac hypotheses, 14 bottlenecks, 32 Darwin traps, 25 errata &amp; 35 dead ends.">
+  <meta name="twitter:title" content="Apple Silicon Metal Porting Playbook (v3.2) | MetalWatch VI">
+  <meta name="twitter:description" content="How to hit 30 FPS on Apple Silicon (M1-M6): 32 verified Metal 3/4 patterns, 32 Darwin traps, 35 dead ends &amp; 7 deep engineering blueprints (+ raw .md/JSON).">
   <meta name="twitter:image" content="https://metalwatch-vi.github.io/assets/miami-night.jpg">
+  <meta name="twitter:image:alt" content="Apple Silicon Metal Porting Playbook (v3.2) | MetalWatch VI">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css?v=dcea3442">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://metalwatch-vi.github.io/#website", "url": "https://metalwatch-vi.github.io/", "name": "MetalWatch VI", "alternateName": ["MetalWatch-VI", "MetalWatch"]}, {"@type": "TechArticle", "@id": "https://metalwatch-vi.github.io/playbook/#article", "url": "https://metalwatch-vi.github.io/playbook/", "headline": "Apple Silicon Porting Playbook & Bottlenecks — MetalWatch VI", "description": "Schema v2.1 Apple Silicon (M1-M6) Metal 3/4 porting playbook, /playbook.md & /playbook.json: 24 Mac-verified patterns, 3 Apple Docs/guest fixes, 21 PC->Mac hypotheses, 14 bottlenecks, 32 Darwin traps, 25 errata & 35 dead ends.", "inLanguage": "en", "datePublished": "2026-12-04T14:30:00Z", "dateModified": "2026-12-09T04:15:00Z", "isPartOf": {"@id": "https://metalwatch-vi.github.io/#website"}, "author": {"@type": "Organization", "name": "MetalWatch-VI", "url": "https://metalwatch-vi.github.io/"}, "keywords": ["Apple Silicon", "Metal 4", "Direct Metal", "MTLResidencySet", "Wave32", "Wave64", "Unified Memory", "KosmicKrisp", "MetalFX", "macOS"]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MetalWatch VI", "item": "https://metalwatch-vi.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Porting Playbook", "item": "https://metalwatch-vi.github.io/playbook/"}]}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://metalwatch-vi.github.io/#website", "url": "https://metalwatch-vi.github.io/", "name": "MetalWatch VI", "alternateName": ["MetalWatch-VI", "MetalWatch"]}, {"@type": "TechArticle", "@id": "https://metalwatch-vi.github.io/playbook/#article", "url": "https://metalwatch-vi.github.io/playbook/", "headline": "Apple Silicon Metal Porting Playbook (v3.2) | MetalWatch VI", "description": "How to hit 30 FPS on Apple Silicon (M1-M6): 32 verified Metal 3/4 patterns, 32 Darwin traps, 35 dead ends & 7 deep engineering blueprints (+ raw .md/JSON).", "image": "https://metalwatch-vi.github.io/assets/miami-night.jpg", "inLanguage": "en", "datePublished": "2026-12-04T14:30:00Z", "dateModified": "2026-12-09T04:15:00Z", "proficiencyLevel": "Expert", "isPartOf": {"@id": "https://metalwatch-vi.github.io/#website"}, "author": {"@type": "Organization", "@id": "https://metalwatch-vi.github.io/#organization", "name": "MetalWatch VI", "alternateName": "MetalWatch-VI", "url": "https://metalwatch-vi.github.io/", "logo": {"@type": "ImageObject", "url": "https://metalwatch-vi.github.io/assets/favicon-192.png", "width": 192, "height": 192}}, "publisher": {"@type": "Organization", "@id": "https://metalwatch-vi.github.io/#organization", "name": "MetalWatch VI", "alternateName": "MetalWatch-VI", "url": "https://metalwatch-vi.github.io/", "logo": {"@type": "ImageObject", "url": "https://metalwatch-vi.github.io/assets/favicon-192.png", "width": 192, "height": 192}}, "keywords": ["Apple Silicon", "Metal 4", "Direct Metal", "MTLResidencySet", "Wave32", "Wave64", "Unified Memory", "KosmicKrisp", "MetalFX", "macOS"]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "MetalWatch VI", "item": "https://metalwatch-vi.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Porting Playbook", "item": "https://metalwatch-vi.github.io/playbook/"}]}]}</script>
   <script>try{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(_){}</script>
   <script data-goatcounter="https://metalwatch.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -85,7 +88,7 @@
       <div class="micro-kicker">ENGINEERING DOSSIER (v3.2) · UPDATED <time datetime="2026-12-09T04:15:00Z">2026-12-09T04:15:00Z</time></div>
       <h1 class="hub-h1">Apple Silicon Porting Playbook &amp; Bottlenecks</h1>
       <p class="rc-summary">Cross-project Metal 3 / Metal 4, Apple7-Apple11 (M1-M6), Darwin Mach VM &amp; UMA engineering dossier for Xbox Series X|S (1.0.2.1) and PS5 (PPSA38500) compatibility runtimes on macOS.</p>
-      <div class="pill-row" style="margin-top:12px">
+      <div class="pill-row" style="margin-top:12px" data-nosnippet>
         <span class="pill verified">24 Mac-Verified Patterns</span>
         <span class="pill hybrid">5 Mac-Verified Adjacent</span>
         <span class="pill xbox">3 Apple Docs / Guest Fixes</span>
@@ -96,7 +99,7 @@
         <span class="pill warn">35 Dead Ends</span>
       </div>
 
-      <div class="pb-agent-box" id="agent-box">
+      <div class="pb-agent-box" id="agent-box" data-nosnippet>
         <div class="pb-agent-head">
           <span class="pb-agent-kicker">SCHEMA v2.1 HUB-AND-SPOKE · /playbook.md, /playbook.json &amp; 7 DEEP BLUEPRINTS</span>
           <span class="pill verified">Zero Game Files · Clean-Room Only</span>

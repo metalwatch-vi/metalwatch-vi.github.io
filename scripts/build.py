@@ -3860,7 +3860,24 @@ def render_faq_html(t_py):
     )
 
 
+def _org_entity(site_root):
+    return {
+        "@type": "Organization",
+        "@id": f"{site_root}/#organization",
+        "name": "MetalWatch VI",
+        "alternateName": "MetalWatch-VI",
+        "url": f"{site_root}/",
+        "logo": {
+            "@type": "ImageObject",
+            "url": f"{site_root}/assets/favicon-192.png",
+            "width": 192,
+            "height": 192,
+        },
+    }
+
+
 def build_jsonld(meta, projects, mac_tests, lang, site_root, canonical_url, page_title, page_desc, t_py, tr_py):
+    org_entity = _org_entity(site_root)
     ranked = sorted(projects, key=lambda x: -float(x["score"]))
     item_list_elements = []
     for pos, p in enumerate(ranked, start=1):
@@ -3894,7 +3911,7 @@ def build_jsonld(meta, projects, mac_tests, lang, site_root, canonical_url, page
                 "alternateName": ["MetalWatch-VI", "MetalWatch"],
                 "inLanguage": list(SUPPORTED_LANGS),
                 "description": page_desc,
-                "publisher": {"@type": "Organization", "name": "MetalWatch-VI", "url": f"{site_root}/"},
+                "publisher": org_entity,
             },
             {
                 "@type": "WebPage",
@@ -3908,7 +3925,7 @@ def build_jsonld(meta, projects, mac_tests, lang, site_root, canonical_url, page
                 "dateModified": meta["last_updated_utc"],
                 "isAccessibleForFree": True,
                 "about": [
-                    {"@type": "Thing", "name": "Apple Silicon (M1, M2, M3, M4, M5)"},
+                    {"@type": "Thing", "name": "Apple Silicon (M1, M2, M3, M4, M5, M6)"},
                     {"@type": "Thing", "name": "Apple Metal graphics API"},
                     {"@type": "Thing", "name": "macOS CrossOver Wine and D3DMetal"},
                     {"@type": "Thing", "name": "Xbox Series X|S 1.0.2.1 compatibility layers"},
@@ -3918,7 +3935,7 @@ def build_jsonld(meta, projects, mac_tests, lang, site_root, canonical_url, page
             {
                 "@type": "ItemList",
                 "@id": f"{canonical_url}#projects",
-                "name": f"MetalWatch VI — {t_py('native_title')} & {t_py('fast_title')}",
+                "name": f"MetalWatch VI: {t_py('fast_title')} & {t_py('native_title')}",
                 "numberOfItems": len(item_list_elements),
                 "itemListElement": item_list_elements,
             },
@@ -3956,7 +3973,7 @@ def build_jsonld(meta, projects, mac_tests, lang, site_root, canonical_url, page
                     "Native FPS / Frame Time",
                     "Verification Status",
                 ],
-                "creator": {"@type": "Organization", "name": "MetalWatch-VI", "url": f"{site_root}/"},
+                "creator": org_entity,
             },
             {
                 "@type": "FAQPage",
@@ -4008,14 +4025,15 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         "Shared Bottlenecks, Verified Patterns, Traps &amp; /playbook.json"
     )
 
-    page_title = t_py("seo_title_tpl")
-    page_desc = t_py("seo_desc_tpl").format(
+    seo_fmt = dict(
         total=len(projects),
         native_count=len(native_projs),
         fast_count=len(fast_projs),
         top_score=f"{overall['score']:.1f}",
         tests_count=len(mac_tests),
     )
+    page_title = t_py("seo_title_tpl").format(**seo_fmt)
+    page_desc = t_py("seo_desc_tpl").format(**seo_fmt)
 
     hreflang_tags = "\n  ".join(
         [
@@ -4305,11 +4323,12 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
   <link rel="alternate" type="application/atom+xml" title="MetalWatch-VI Changelog" href="{html.escape(site_root)}/feed.xml">
   <meta name="theme-color" content="#0a0a10">
   <meta name="application-name" content="MetalWatch VI">
-  <link rel="icon" href="{asset_prefix}favicon.ico" sizes="48x48">
-  <link rel="icon" type="image/svg+xml" href="{asset_prefix}assets/favicon.svg">
-  <link rel="icon" type="image/png" sizes="48x48" href="{asset_prefix}assets/favicon-48.png">
-  <link rel="icon" type="image/png" sizes="192x192" href="{asset_prefix}assets/favicon-192.png">
-  <link rel="apple-touch-icon" sizes="192x192" href="{asset_prefix}assets/favicon-192.png">
+  <link rel="icon" href="{asset_prefix}favicon.ico?v=2" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="{asset_prefix}assets/favicon.svg?v=2">
+  <link rel="icon" type="image/png" sizes="48x48" href="{asset_prefix}assets/favicon-48.png?v=2">
+  <link rel="icon" type="image/png" sizes="96x96" href="{asset_prefix}assets/favicon-96.png?v=2">
+  <link rel="icon" type="image/png" sizes="192x192" href="{asset_prefix}assets/favicon-192.png?v=2">
+  <link rel="apple-touch-icon" sizes="180x180" href="{asset_prefix}assets/apple-touch-icon.png?v=2">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="MetalWatch VI">
   <meta property="og:locale" content="{OG_LOCALES[lang]}">
@@ -4334,7 +4353,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
   <script type="application/ld+json">{jsonld_str}</script>{gc_script}
 </head>
 <body>
-  <a class="skip-link" href="#native-race">Skip to tracker</a>
+  <a class="skip-link" href="#fast-race">Skip to tracker</a>
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand-group">
@@ -4403,7 +4422,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         </div>
 
         <div class="hero-right">
-          <div class="timer-card">
+          <div class="timer-card" data-nosnippet>
             <div class="kicker-row"><span class="kicker-dot"></span><span data-i18n="timer_kicker">{html.escape(t_py("timer_kicker"))}</span></div>
             <div class="countdown">
               <div class="cd-unit"><span class="cd-num" id="cd-d">03</span><span class="cd-lbl" data-i18n="cd_days">{html.escape(t_py("cd_days"))}</span></div>
@@ -4894,6 +4913,7 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
     chip_tests = [r for r in mac_tests if str(r.get("family", "")).lower() == chip_key]
     best_fps = max((float(r.get("fps_sort") or 0.0) for r in chip_tests), default=0.0)
     best_fps_txt = f"up to {best_fps:g} native FPS" if best_fps > 0 else "early benchmarks tracked"
+    best_fps_short = f"{round(best_fps)}" if best_fps >= 10 else (f"{best_fps:.1f}".rstrip("0").rstrip(".") if best_fps > 0 else "")
 
     pat = re.compile(rf"\b{up}\b", re.I)
     chip_hw = [h for h in hardware if pat.search(str(h.get("name", ""))) or h.get("group") == "console"]
@@ -4901,11 +4921,16 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
     native_top = sorted((p for p in projects if p["track"] == "native" and not p.get("archived")), key=lambda x: -float(x["score"]))[:4]
     fast_top = sorted((p for p in projects if p["track"] == "fast_track" and not p.get("archived")), key=lambda x: -float(x["score"]))[:4]
 
-    page_title = f"Apple {up} Compatibility & Mac Benchmarks (VI / Leonida) — MetalWatch VI"
-    page_desc = (
-        f"Audited {prof['title']} compatibility for VI / Leonida: {len(chip_tests)} Mac benchmarks ({best_fps_txt}, no Frame Gen), "
-        f"unified RAM limits, HW RT/Mesh status, and top Native Metal vs CrossOver/D3DMetal builds."
+    page_title = (
+        f"VI on Apple {up}: Up to {best_fps_short} FPS ({len(chip_tests)} Tests) | MetalWatch VI"
+        if best_fps > 0 else
+        f"VI on Apple {up} Macs: RAM & Port Guide | MetalWatch VI"
     )
+    page_desc = (
+        f"Can your {prof['title']} run VI? Check {len(chip_tests)} real Mac benchmarks ({best_fps_txt}, no Frame Gen), "
+        f"16 GB vs 24 GB+ RAM limits & best ports today."
+    )
+    org_entity = _org_entity(site_root)
 
     if chip_tests:
         mt_rows = "".join(
@@ -4994,7 +5019,7 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
                     "dateModified": meta["last_updated_utc"],
                     "isAccessibleForFree": True,
                     "keywords": [f"Apple {up}", f"{up} Pro", f"{up} Max", "Apple Silicon", "macOS", "Native Metal", "Direct Metal", "MacBox GDK", "BareMetalVI", "MetalFX", "D3DMetal", "Native FPS"],
-                    "creator": {"@type": "Organization", "name": "MetalWatch-VI", "url": f"{site_root}/"},
+                    "creator": org_entity,
                 },
                 {
                     "@type": "FAQPage",
@@ -5020,11 +5045,12 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
   <link rel="alternate" type="application/atom+xml" title="MetalWatch-VI Changelog" href="{html.escape(site_root)}/feed.xml">
   <meta name="theme-color" content="#0a0a10">
   <meta name="application-name" content="MetalWatch VI">
-  <link rel="icon" href="../favicon.ico" sizes="48x48">
-  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
-  <link rel="icon" type="image/png" sizes="48x48" href="../assets/favicon-48.png">
-  <link rel="icon" type="image/png" sizes="192x192" href="../assets/favicon-192.png">
-  <link rel="apple-touch-icon" sizes="192x192" href="../assets/favicon-192.png">
+  <link rel="icon" href="../favicon.ico?v=2" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2">
+  <link rel="icon" type="image/png" sizes="48x48" href="../assets/favicon-48.png?v=2">
+  <link rel="icon" type="image/png" sizes="96x96" href="../assets/favicon-96.png?v=2">
+  <link rel="icon" type="image/png" sizes="192x192" href="../assets/favicon-192.png?v=2">
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png?v=2">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="MetalWatch VI">
   <meta property="og:title" content="{html.escape(page_title)}">
@@ -5033,10 +5059,12 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
   <meta property="og:image" content="{html.escape(site_root)}/assets/miami-night.jpg">
   <meta property="og:image:width" content="{img_w}">
   <meta property="og:image:height" content="{img_h}">
+  <meta property="og:image:alt" content="{html.escape(page_title)}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{html.escape(page_title)}">
   <meta name="twitter:description" content="{html.escape(page_desc)}">
   <meta name="twitter:image" content="{html.escape(site_root)}/assets/miami-night.jpg">
+  <meta name="twitter:image:alt" content="{html.escape(page_title)}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
@@ -5175,11 +5203,12 @@ def build_404_html(meta, css_ver):
   <meta name="robots" content="noindex, follow">
   <meta name="theme-color" content="#0a0a10">
   <meta name="application-name" content="MetalWatch VI">
-  <link rel="icon" href="/favicon.ico" sizes="48x48">
-  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
-  <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
-  <link rel="apple-touch-icon" sizes="192x192" href="/assets/favicon-192.png">
+  <link rel="icon" href="/favicon.ico?v=2" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=2">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png?v=2">
+  <link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png?v=2">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=2">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=2">
   <link rel="stylesheet" href="/style.css?v={css_ver}">
   <script>try{{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}}catch(_){{}}</script>
 </head>
@@ -5448,8 +5477,9 @@ def build_guide_html(guide, md_text, all_guides, playbook, meta, site_root, css_
     )
 
     body_html, toc_entries = render_guide_markdown(md_text)
-    page_title = f"{guide['title']} — Deep Blueprint — MetalWatch VI"
-    page_desc = guide["summary"]
+    page_title = guide.get("seo_title") or f"{guide['title']} | MetalWatch VI"
+    page_desc = guide.get("seo_description") or guide["summary"]
+    org_entity = _org_entity(site_root)
 
     def _fmt_toc_inline(raw_txt):
         return re.sub(r"`([^`]+)`", r"<code>\1</code>", html.escape(raw_txt))
@@ -5466,7 +5496,7 @@ def build_guide_html(guide, md_text, all_guides, playbook, meta, site_root, css_
             for lvl, aid, htxt in toc_entries
         )
         toc_html = (
-            '<details class="pb-qs" open id="guide-toc">'
+            '<details class="pb-qs" open id="guide-toc" data-nosnippet>'
             f'<summary><span>Blueprint Contents ({sec_label})</span><span style="font-family:var(--font-mono);color:var(--pink)">+</span></summary>'
             f'<ul class="guide-toc-list">{toc_items}</ul></details>'
         )
@@ -5514,10 +5544,15 @@ def build_guide_html(guide, md_text, all_guides, playbook, meta, site_root, css_
                     "url": canonical,
                     "headline": page_title,
                     "description": page_desc,
+                    "image": f"{site_root}/assets/miami-night.jpg",
                     "inLanguage": "en",
+                    "datePublished": guide.get("published_utc") or guide["updated_utc"],
                     "dateModified": guide["updated_utc"],
+                    "keywords": guide.get("seo_keywords") or (guide.get("chips", []) + guide.get("stacks", [])),
+                    "proficiencyLevel": "Expert",
                     "isPartOf": {"@id": f"{site_root}/#website"},
-                    "author": {"@type": "Organization", "name": "MetalWatch-VI", "url": f"{site_root}/"},
+                    "author": org_entity,
+                    "publisher": org_entity,
                 },
                 {
                     "@type": "BreadcrumbList",
@@ -5545,11 +5580,12 @@ def build_guide_html(guide, md_text, all_guides, playbook, meta, site_root, css_
   <link rel="alternate" type="text/markdown" title="{html.escape(guide['title'])} (Markdown)" href="{html.escape(raw_md_url)}">
   <meta name="theme-color" content="#0a0a10">
   <meta name="application-name" content="MetalWatch VI">
-  <link rel="icon" href="../../../favicon.ico" sizes="48x48">
-  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
-  <link rel="icon" type="image/png" sizes="48x48" href="../../../assets/favicon-48.png">
-  <link rel="icon" type="image/png" sizes="192x192" href="../../../assets/favicon-192.png">
-  <link rel="apple-touch-icon" sizes="192x192" href="../../../assets/favicon-192.png">
+  <link rel="icon" href="../../../favicon.ico?v=2" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg?v=2">
+  <link rel="icon" type="image/png" sizes="48x48" href="../../../assets/favicon-48.png?v=2">
+  <link rel="icon" type="image/png" sizes="96x96" href="../../../assets/favicon-96.png?v=2">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../../assets/favicon-192.png?v=2">
+  <link rel="apple-touch-icon" sizes="180x180" href="../../../assets/apple-touch-icon.png?v=2">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="MetalWatch VI">
   <meta property="og:title" content="{html.escape(page_title)}">
@@ -5558,10 +5594,12 @@ def build_guide_html(guide, md_text, all_guides, playbook, meta, site_root, css_
   <meta property="og:image" content="{html.escape(site_root)}/assets/miami-night.jpg">
   <meta property="og:image:width" content="{img_w}">
   <meta property="og:image:height" content="{img_h}">
+  <meta property="og:image:alt" content="{html.escape(page_title)}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{html.escape(page_title)}">
   <meta name="twitter:description" content="{html.escape(page_desc)}">
   <meta name="twitter:image" content="{html.escape(site_root)}/assets/miami-night.jpg">
+  <meta name="twitter:image:alt" content="{html.escape(page_title)}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
@@ -5608,9 +5646,9 @@ def build_guide_html(guide, md_text, all_guides, playbook, meta, site_root, css_
       <div class="micro-kicker">{html.escape(guide["priority"])} · UPDATED <time datetime="{html.escape(guide["updated_utc"])}">{html.escape(guide["updated_utc"])}</time></div>
       <h1 class="hub-h1">{html.escape(guide["title"])}</h1>
       <p class="rc-summary">{html.escape(guide["summary"])}</p>
-      <div class="pill-row" style="margin-top:12px">{chip_pills}{stack_pills}</div>
+      <div class="pill-row" style="margin-top:12px" data-nosnippet>{chip_pills}{stack_pills}</div>
       {rel_block}
-      <div class="pb-agent-box" style="margin-top:16px">
+      <div class="pb-agent-box" style="margin-top:16px" data-nosnippet>
         <div class="pb-agent-actions">
           <button type="button" id="pb-copy-md" class="hero-cta glow" style="cursor:pointer">Copy Blueprint (.md)</button>
           <a class="hero-cta" href="../{html.escape(slug)}.md" target="_blank" rel="noopener noreferrer">Open Raw .md ↗</a>
@@ -5973,12 +6011,12 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
     err_n = len(errata)
     dead_n = len(dead_ends)
 
-    page_title = f"{pm['title']} — MetalWatch VI"
+    page_title = f"Apple Silicon Metal Porting Playbook ({pm['version']}) | MetalWatch VI"
     page_desc = (
-        f"Schema v{pb_schema} Apple Silicon (M1-M6) Metal 3/4 porting playbook, /playbook.md & /playbook.json: "
-        f"{mac_n} Mac-verified patterns, {docs_guest_n} Apple Docs/guest fixes, {hyp_n} PC->Mac hypotheses, "
-        f"{bn_n} bottlenecks, {trap_n} Darwin traps, {err_n} errata & {dead_n} dead ends."
+        f"How to hit 30 FPS on Apple Silicon (M1-M6): {len(patterns)} verified Metal 3/4 patterns, "
+        f"{len(traps)} Darwin traps, {len(dead_ends)} dead ends & {len(guides)} deep engineering blueprints (+ raw .md/JSON)."
     )
+    org_entity = _org_entity(site_root)
 
     def evidence_pill(ev):
         mapping = {
@@ -6321,11 +6359,14 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
                     "url": canonical,
                     "headline": page_title,
                     "description": page_desc,
+                    "image": f"{site_root}/assets/miami-night.jpg",
                     "inLanguage": "en",
                     "datePublished": "2026-12-04T14:30:00Z",
                     "dateModified": pm["updated_utc"],
+                    "proficiencyLevel": "Expert",
                     "isPartOf": {"@id": f"{site_root}/#website"},
-                    "author": {"@type": "Organization", "name": "MetalWatch-VI", "url": f"{site_root}/"},
+                    "author": org_entity,
+                    "publisher": org_entity,
                     "keywords": ["Apple Silicon", "Metal 4", "Direct Metal", "MTLResidencySet", "Wave32", "Wave64", "Unified Memory", "KosmicKrisp", "MetalFX", "macOS"],
                 },
                 {
@@ -6353,11 +6394,12 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
   <link rel="alternate" type="application/json" title="MetalWatch-VI Playbook Schema v{html.escape(pb_schema)} (JSON)" href="{html.escape(raw_json_url)}">
   <meta name="theme-color" content="#0a0a10">
   <meta name="application-name" content="MetalWatch VI">
-  <link rel="icon" href="../favicon.ico" sizes="48x48">
-  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
-  <link rel="icon" type="image/png" sizes="48x48" href="../assets/favicon-48.png">
-  <link rel="icon" type="image/png" sizes="192x192" href="../assets/favicon-192.png">
-  <link rel="apple-touch-icon" sizes="192x192" href="../assets/favicon-192.png">
+  <link rel="icon" href="../favicon.ico?v=2" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2">
+  <link rel="icon" type="image/png" sizes="48x48" href="../assets/favicon-48.png?v=2">
+  <link rel="icon" type="image/png" sizes="96x96" href="../assets/favicon-96.png?v=2">
+  <link rel="icon" type="image/png" sizes="192x192" href="../assets/favicon-192.png?v=2">
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png?v=2">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="MetalWatch VI">
   <meta property="og:title" content="{html.escape(page_title)}">
@@ -6366,10 +6408,12 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
   <meta property="og:image" content="{html.escape(site_root)}/assets/miami-night.jpg">
   <meta property="og:image:width" content="{img_w}">
   <meta property="og:image:height" content="{img_h}">
+  <meta property="og:image:alt" content="{html.escape(page_title)}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{html.escape(page_title)}">
   <meta name="twitter:description" content="{html.escape(page_desc)}">
   <meta name="twitter:image" content="{html.escape(site_root)}/assets/miami-night.jpg">
+  <meta name="twitter:image:alt" content="{html.escape(page_title)}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
@@ -6426,7 +6470,7 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
       <div class="micro-kicker">ENGINEERING DOSSIER ({html.escape(pm["version"])}) · UPDATED <time datetime="{html.escape(pm["updated_utc"])}">{html.escape(pm["updated_utc"])}</time></div>
       <h1 class="hub-h1">{html.escape(pm["title"])}</h1>
       <p class="rc-summary">{html.escape(pm["subtitle"])}</p>
-      <div class="pill-row" style="margin-top:12px">
+      <div class="pill-row" style="margin-top:12px" data-nosnippet>
         <span class="pill verified">{mac_n} Mac-Verified Patterns</span>
         {(f'<span class="pill hybrid">{adj_n} Mac-Verified Adjacent</span>' if adj_n > 0 else '')}
         <span class="pill xbox">{docs_guest_n} Apple Docs / Guest Fixes</span>
@@ -6437,7 +6481,7 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
         <span class="pill warn">{dead_n} Dead Ends</span>
       </div>
 
-      <div class="pb-agent-box" id="agent-box">
+      <div class="pb-agent-box" id="agent-box" data-nosnippet>
         <div class="pb-agent-head">
           <span class="pb-agent-kicker">{f"SCHEMA v{html.escape(pb_schema)} HUB-AND-SPOKE · /playbook.md, /playbook.json &amp; {guides_n} DEEP BLUEPRINTS" if guides_n > 0 else f"SCHEMA v{html.escape(pb_schema)} HUB-AND-SPOKE · /playbook.md &amp; /playbook.json"}</span>
           <span class="pill verified">Zero Game Files · Clean-Room Only</span>
