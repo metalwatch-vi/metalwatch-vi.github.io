@@ -3,8 +3,8 @@
 > **Every serious attempt to run, translate or recompile the leaked Xbox Series and PS5 builds on Apple Silicon, separating Native Metal / ARM64 from Fast-Track Wine.**
 
 > [!IMPORTANT]
-> **Apple Silicon Porting Playbook (v3.1) — For Mac Graphics Devs & AI Coding Agents**
-> 30 Mac-verified & clean-room patterns (Tier 0–3) · 21 quarantined PC->Mac hypotheses (with 1h validation tests) · 29 Darwin/Metal traps · 24 compiler errata · 9 clean-room guest quirks · 35 verified dead ends · 5 deep blueprints.
+> **Apple Silicon Porting Playbook (v3.2) — For Mac Graphics Devs & AI Coding Agents**
+> 32 Mac-verified & clean-room patterns (Tier 0–3) · 21 quarantined PC->Mac hypotheses (with 1h validation tests) · 32 Darwin/Metal traps · 25 compiler errata · 9 clean-room guest quirks · 35 verified dead ends · 5 deep blueprints.
 > **Read HTML:** [metalwatch-vi.github.io/playbook/](https://metalwatch-vi.github.io/playbook/) · **Raw AI Agent `.md`:** [playbook.md](https://metalwatch-vi.github.io/playbook.md) · **Structured JSON:** [playbook.json](https://metalwatch-vi.github.io/playbook.json)
 > Quick agent pull: `curl -sL https://metalwatch-vi.github.io/playbook.md`
 

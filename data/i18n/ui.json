@@ -33,8 +33,8 @@
     "timer_foot": "Xbox dump: 23 Nov 2026 · PS5 dump watch: 26 Nov 2026",
     "pinned_tag": "PINNED · APPLE SILICON BREAKTHROUGHS",
     "pinned_badge": "APPLE SILICON",
-    "pinned_title": "New #1 on Mac: srt54558/macbox-gdk hits 69.7% (19-24 native FPS downtown night on 24 GB M4 Pro) + Playbook v3.1",
-    "pinned_body": "srt54558/macbox-gdk (69.7% Verified, endorsed by 0xjohnny) takes #1 overall at 19-22 native FPS driving and 21-24 on foot (27 peak, 0 crashes, FG excluded) on a 24 GB M4 Pro; larp-macos joins Fast Track at 62.5% (22-25 FPS M4 Max), ForjaVI M1 Max fork hits 15.26 FPS, and BareMetalVI holds 59.7% Pure ARM64; all engineering findings feed our Playbook v3.1 (5 Deep Blueprints).",
+    "pinned_title": "New #1 on Mac: srt54558/macbox-gdk hits 69.7% (19-24 native FPS downtown night on 24 GB M4 Pro) + Playbook v3.2",
+    "pinned_body": "srt54558/macbox-gdk (69.7% Verified, endorsed by 0xjohnny) takes #1 overall at 19-22 native FPS driving and 21-24 on foot (27 peak, 0 crashes, FG excluded) on a 24 GB M4 Pro; larp-macos joins Fast Track at 62.5% (22-25 FPS M4 Max), ForjaVI M1 Max fork hits 15.26 FPS, and BareMetalVI holds 59.7% Pure ARM64; all engineering findings feed our Playbook v3.2 (5 Deep Blueprints).",
     "pinned_chip_1": "New #1: srt54558 69.7% · 19-24 FPS ↓",
     "pinned_chip_2": "Pure ARM64: BareMetalVI 59.7% · 10-18 FPS ↓",
     "pinned_chip_3": "{n} M1-M6 Mac Benchmarks ↓",
@@ -490,7 +490,7 @@
     "pc_title": "Referencia Techo PC · Top 2 Builds PC Activas",
     "pc_sub_prefix": "Líderes PC activos seleccionados",
     "pc_sub_suffix": "puntuados con nuestra rúbrica compartida de 50 %-Jugable para comparar Mac con honestidad (PortWatch Lab puntúa las mismas Top 2 builds en 88,8 % y 88,5 % con más de 1.650 testers en su escala aparte 1440p->4K).",
-    "pinned_title": "Nuevo #1 en Mac: srt54558/macbox-gdk alcanza 69,7% (19-24 FPS nativos de noche en el centro con M4 Pro 24 GB) + Playbook v3.1",
+    "pinned_title": "Nuevo #1 en Mac: srt54558/macbox-gdk alcanza 69,7% (19-24 FPS nativos de noche en el centro con M4 Pro 24 GB) + Playbook v3.2",
     "pinned_chip_2": "ARM64 Puro: BareMetalVI 59.7% · 10-18 FPS ↓",
     "fast_sub": "Ejecuta el binario de Windows bajo Rosetta 2 + CrossOver Wine para lograr el máximo de FPS hoy: ya sea Hybrid Direct Metal evitando D3DMetal (MacBox GDK, ForjaVI, VIne) o entornos D3DMetal 4 / Mullion (3r1-MetalBridge, BetterXen).",
     "mc_v_16": "16 GB de RAM = límite extremo de ruptura (Wine ~17–18 GB fuerza swap intenso; las mejores vías son Native Metal VIvid ~12.3 GB o Hybrid VIne ~6.0 GB de VRAM en Series S 720p).",
@@ -504,7 +504,7 @@
     "mc_top_bench": "Mejor prueba auditada:",
     "faq_q7": "¿Por qué algunos repositorios de GitHub están marcados como Archived (HTTP 451/404) y dónde están sus sucesores activos y mirrors?",
     "faq_a7": "Las oleadas de retirada de GitHub del 1 al 3 de diciembre dejaron fuera de línea varios repositorios iniciales (HTTP 451: VIctory-macOS, Halfwave, Ahmet-Dedeler/VIctory, PigBun, AeroUp/victory-mac, ProjectLeonida/mandy, xcl; HTTP 404: Native-Victory-macOS, ApplePickerVI, gdkrt-macos). MetalWatch-VI oculta los repositorios fuera de línea bajo el filtro predeterminado Active, mientras conserva su historial auditado en Archived y All. Los sucesores activos de sala limpia y los mirrors de código de solo lectura incluyen MacBox GDK (0xjohnnydev/macbox-gdk + mirror comunitario P2P en Radicle), VIne (EleshVaishnav/VIne continuando VICTORY_HOST=metal), 3r1-MetalBridge (antes 3r1-Graphics-macOS + mirror en Radicle), ForjaVI (devkingsos/ForjaVI), BareMetalVI / shitisix / VIvid (linaje Native Metal) y mirrors en git.gtahub.st para mandy, Native-Victory-macOS y Darner.",
-    "pinned_body": "srt54558/macbox-gdk (69,7% Verificado, avalado por 0xjohnny) toma el #1 general con 19-22 FPS nativos conduciendo y 21-24 a pie (27 pico, 0 cierres, sin FG) en un M4 Pro de 24 GB; larp-macos se suma a Fast Track con 62,5% (22-25 FPS M4 Max), el fork ForjaVI M1 Max alcanza 15,26 FPS y BareMetalVI mantiene 59,7% en Pure ARM64; todos los hallazgos técnicos alimentan nuestro Playbook v3.1 (5 Deep Blueprints).",
+    "pinned_body": "srt54558/macbox-gdk (69,7% Verificado, avalado por 0xjohnny) toma el #1 general con 19-22 FPS nativos conduciendo y 21-24 a pie (27 pico, 0 cierres, sin FG) en un M4 Pro de 24 GB; larp-macos se suma a Fast Track con 62,5% (22-25 FPS M4 Max), el fork ForjaVI M1 Max alcanza 15,26 FPS y BareMetalVI mantiene 59,7% en Pure ARM64; todos los hallazgos técnicos alimentan nuestro Playbook v3.2 (5 Deep Blueprints).",
     "hw_filter_m1": "M1"
   },
   "fr": {
@@ -744,7 +744,7 @@
     "pc_title": "Référence Plafond PC · Top 2 Builds PC Actives",
     "pc_sub_prefix": "Leaders PC actifs sélectionnés",
     "pc_sub_suffix": "notés sur notre barème partagé 50 %-Jouable pour comparer honnêtement avec Mac (PortWatch Lab note ces mêmes Top 2 builds à 88,8 % et 88,5 % sur plus de 1 650 testeurs selon son échelle distincte 1440p->4K).",
-    "pinned_title": "Nouveau #1 sur Mac : srt54558/macbox-gdk atteint 69,7% (19-24 FPS natifs de nuit en centre-ville sur M4 Pro 24 Go) + Playbook v3.1",
+    "pinned_title": "Nouveau #1 sur Mac : srt54558/macbox-gdk atteint 69,7% (19-24 FPS natifs de nuit en centre-ville sur M4 Pro 24 Go) + Playbook v3.2",
     "pinned_chip_2": "ARM64 Pur : BareMetalVI 59.7% · 10-18 FPS ↓",
     "fast_sub": "Exécute le binaire Windows sous Rosetta 2 + CrossOver Wine pour un maximum de FPS aujourd'hui : soit Hybrid Direct Metal contournant D3DMetal (MacBox GDK, ForjaVI, VIne), soit les moteurs D3DMetal 4 / Mullion (3r1-MetalBridge, BetterXen).",
     "mc_v_16": "16 Go de RAM = limite critique extrême (Wine ~17–18 Go force un swap massif ; les meilleures options sont Native Metal VIvid ~12.3 Go ou Hybrid VIne ~6.0 Go de VRAM en Series S 720p).",
@@ -758,7 +758,7 @@
     "mc_top_bench": "Meilleur test audité :",
     "faq_q7": "Pourquoi certains dépôts GitHub sont-ils marqués Archived (HTTP 451/404), et où trouver leurs successeurs actifs et miroirs ?",
     "faq_a7": "Les vagues de retrait sur GitHub du 1er au 3 décembre ont mis hors ligne plusieurs dépôts initiaux (HTTP 451 : VIctory-macOS, Halfwave, Ahmet-Dedeler/VIctory, PigBun, AeroUp/victory-mac, ProjectLeonida/mandy, xcl ; HTTP 404 : Native-Victory-macOS, ApplePickerVI, gdkrt-macos). MetalWatch-VI masque les dépôts hors ligne sous le filtre Active par défaut tout en conservant leur historique audité sous Archived et All. Les successeurs actifs en salle blanche et les miroirs de code source en lecture seule incluent MacBox GDK (0xjohnnydev/macbox-gdk + miroir P2P communautaire Radicle), VIne (EleshVaishnav/VIne poursuivant VICTORY_HOST=metal), 3r1-MetalBridge (anciennement 3r1-Graphics-macOS + miroir Radicle), ForjaVI (devkingsos/ForjaVI), BareMetalVI / shitisix / VIvid (lignée Native Metal) et les miroirs git.gtahub.st pour mandy, Native-Victory-macOS et Darner.",
-    "pinned_body": "srt54558/macbox-gdk (69,7% Vérifié, validé par 0xjohnny) prend la 1re place globale à 19-22 FPS natifs en conduite et 21-24 à pied (27 en pointe, 0 crash, hors FG) sur M4 Pro 24 Go ; larp-macos rejoint Fast Track à 62,5% (22-25 FPS M4 Max), le fork ForjaVI M1 Max atteint 15,26 FPS et BareMetalVI maintient 59,7% en Pure ARM64 ; toutes ces avancées alimentent notre Playbook v3.1 (5 Deep Blueprints).",
+    "pinned_body": "srt54558/macbox-gdk (69,7% Vérifié, validé par 0xjohnny) prend la 1re place globale à 19-22 FPS natifs en conduite et 21-24 à pied (27 en pointe, 0 crash, hors FG) sur M4 Pro 24 Go ; larp-macos rejoint Fast Track à 62,5% (22-25 FPS M4 Max), le fork ForjaVI M1 Max atteint 15,26 FPS et BareMetalVI maintient 59,7% en Pure ARM64 ; toutes ces avancées alimentent notre Playbook v3.2 (5 Deep Blueprints).",
     "hw_filter_m1": "M1"
   },
   "de": {
@@ -998,7 +998,7 @@
     "pc_title": "PC-Obergrenze · Top 2 Aktive PC-Builds",
     "pc_sub_prefix": "Kuratierte aktive PC-Spitzenreiter",
     "pc_sub_suffix": "auf unserer gemeinsamen 50-%-Spielbar-Skala für faire Mac-Vergleiche bewertet (PortWatch Lab bewertet dieselben Top-2-Builds mit 88,8 % und 88,5 % bei über 1.650 Testern auf seiner separaten 1440p->4K-Skala).",
-    "pinned_title": "Neue #1 auf dem Mac: srt54558/macbox-gdk erreicht 69,7% (19-24 native FPS nachts in Downtown auf M4 Pro 24 GB) + Playbook v3.1",
+    "pinned_title": "Neue #1 auf dem Mac: srt54558/macbox-gdk erreicht 69,7% (19-24 native FPS nachts in Downtown auf M4 Pro 24 GB) + Playbook v3.2",
     "pinned_chip_2": "Reines ARM64: BareMetalVI 59.7% · 10-18 FPS ↓",
     "fast_sub": "Führt die Windows-Datei unter Rosetta 2 + CrossOver Wine für maximale FPS heute aus: entweder Hybrid Direct Metal unter Umgehung von D3DMetal (MacBox GDK, ForjaVI, VIne) oder D3DMetal 4 / Mullion-Runtimes (3r1-MetalBridge, BetterXen).",
     "mc_v_16": "16 GB RAM = extremes Belastungslimit (Wine ~17–18 GB erzwingt starkes Swapping; beste Pfade sind Native Metal VIvid ~12.3 GB oder Hybrid VIne ~6.0 GB VRAM auf Series S 720p).",
@@ -1012,7 +1012,7 @@
     "mc_top_bench": "Bester geprüfter Lauf:",
     "faq_q7": "Warum sind einige GitHub-Repositories als Archived (HTTP 451/404) markiert und wo befinden sich ihre aktiven Nachfolger und Mirrors?",
     "faq_a7": "GitHub-Löschwellen vom 1. bis 3. Dezember haben mehrere frühe Repositories offline genommen (HTTP 451: VIctory-macOS, Halfwave, Ahmet-Dedeler/VIctory, PigBun, AeroUp/victory-mac, ProjectLeonida/mandy, xcl; HTTP 404: Native-Victory-macOS, ApplePickerVI, gdkrt-macos). MetalWatch-VI blendet Offline-Repositories unter dem Standardfilter Active aus, behält jedoch ihre geprüfte Historie unter Archived und All bei. Aktive Clean-Room-Nachfolger und schreibgeschützte Quellcode-Mirrors umfassen MacBox GDK (0xjohnnydev/macbox-gdk + Community-Radicle-P2P-Mirror), VIne (EleshVaishnav/VIne als Fortführung von VICTORY_HOST=metal), 3r1-MetalBridge (ehemals 3r1-Graphics-macOS + Radicle-Mirror), ForjaVI (devkingsos/ForjaVI), BareMetalVI / shitisix / VIvid (Native-Metal-Linie) sowie git.gtahub.st-Mirrors für mandy, Native-Victory-macOS und Darner.",
-    "pinned_body": "srt54558/macbox-gdk (69,7% Verifiziert, von 0xjohnny unterstützt) übernimmt Platz #1 gesamt mit 19-22 nativen FPS beim Fahren und 21-24 zu Fuß (27 Spitze, 0 Abstürze, ohne FG) auf einem 24 GB M4 Pro; larp-macos steigt mit 62,5% in den Fast Track ein (22-25 FPS M4 Max), der ForjaVI M1 Max Fork erreicht 15,26 FPS und BareMetalVI hält 59,7% Pure ARM64; alle Erkenntnisse fließen in unser Playbook v3.1 (5 Deep Blueprints).",
+    "pinned_body": "srt54558/macbox-gdk (69,7% Verifiziert, von 0xjohnny unterstützt) übernimmt Platz #1 gesamt mit 19-22 nativen FPS beim Fahren und 21-24 zu Fuß (27 Spitze, 0 Abstürze, ohne FG) auf einem 24 GB M4 Pro; larp-macos steigt mit 62,5% in den Fast Track ein (22-25 FPS M4 Max), der ForjaVI M1 Max Fork erreicht 15,26 FPS und BareMetalVI hält 59,7% Pure ARM64; alle Erkenntnisse fließen in unser Playbook v3.2 (5 Deep Blueprints).",
     "hw_filter_m1": "M1"
   },
   "pt": {
@@ -1252,7 +1252,7 @@
     "pc_title": "Referência Teto PC · Top 2 Builds PC Ativas",
     "pc_sub_prefix": "Líderes PC ativos selecionados",
     "pc_sub_suffix": "pontuados na nossa rubrica compartilhada de 50%-Jogável para comparação justa com Mac (PortWatch Lab pontua as mesmas Top 2 builds em 88,8% e 88,5% entre mais de 1.650 testadores na sua escala separada 1440p->4K).",
-    "pinned_title": "Novo #1 no Mac: srt54558/macbox-gdk atinge 69,7% (19-24 FPS nativos à noite no centro no M4 Pro 24 GB) + Playbook v3.1",
+    "pinned_title": "Novo #1 no Mac: srt54558/macbox-gdk atinge 69,7% (19-24 FPS nativos à noite no centro no M4 Pro 24 GB) + Playbook v3.2",
     "pinned_chip_2": "ARM64 Puro: BareMetalVI 59.7% · 10-18 FPS ↓",
     "fast_sub": "Executa o binário do Windows sob Rosetta 2 + CrossOver Wine para o máximo de FPS hoje: seja Hybrid Direct Metal contornando D3DMetal (MacBox GDK, ForjaVI, VIne) ou runtimes D3DMetal 4 / Mullion (3r1-MetalBridge, BetterXen).",
     "mc_v_16": "16 GB de RAM = limite extremo de ruptura (Wine ~17–18 GB força swap intenso; os melhores caminhos são Native Metal VIvid ~12.3 GB ou Hybrid VIne ~6.0 GB de VRAM em Series S 720p).",
@@ -1266,7 +1266,7 @@
     "mc_top_bench": "Melhor teste auditado:",
     "faq_q7": "Por que alguns repositórios do GitHub estão marcados como Archived (HTTP 451/404) e onde estão seus sucessores ativos e mirrors?",
     "faq_a7": "As ondas de remoção no GitHub entre 1 e 3 de dezembro tiraram do ar vários repositórios iniciais (HTTP 451: VIctory-macOS, Halfwave, Ahmet-Dedeler/VIctory, PigBun, AeroUp/victory-mac, ProjectLeonida/mandy, xcl; HTTP 404: Native-Victory-macOS, ApplePickerVI, gdkrt-macos). O MetalWatch-VI oculta repositórios offline no filtro padrão Active, mantendo seu histórico auditado em Archived e All. Sucessores ativos em sala limpa e mirrors de código-fonte somente leitura incluem MacBox GDK (0xjohnnydev/macbox-gdk + mirror P2P comunitário no Radicle), VIne (EleshVaishnav/VIne continuando VICTORY_HOST=metal), 3r1-MetalBridge (antes 3r1-Graphics-macOS + mirror no Radicle), ForjaVI (devkingsos/ForjaVI), BareMetalVI / shitisix / VIvid (linhagem Native Metal) e mirrors em git.gtahub.st para mandy, Native-Victory-macOS e Darner.",
-    "pinned_body": "srt54558/macbox-gdk (69,7% Verificado, endossado por 0xjohnny) assume o #1 geral com 19-22 FPS nativos dirigindo e 21-24 a pé (27 pico, 0 crashes, sem FG) em um M4 Pro de 24 GB; larp-macos entra no Fast Track com 62,5% (22-25 FPS M4 Max), o fork ForjaVI M1 Max atinge 15,26 FPS e BareMetalVI mantém 59,7% em Pure ARM64; todas as descobertas alimentam nosso Playbook v3.1 (5 Deep Blueprints).",
+    "pinned_body": "srt54558/macbox-gdk (69,7% Verificado, endossado por 0xjohnny) assume o #1 geral com 19-22 FPS nativos dirigindo e 21-24 a pé (27 pico, 0 crashes, sem FG) em um M4 Pro de 24 GB; larp-macos entra no Fast Track com 62,5% (22-25 FPS M4 Max), o fork ForjaVI M1 Max atinge 15,26 FPS e BareMetalVI mantém 59,7% em Pure ARM64; todas as descobertas alimentam nosso Playbook v3.2 (5 Deep Blueprints).",
     "hw_filter_m1": "M1"
   }
 }
