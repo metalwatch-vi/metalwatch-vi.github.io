@@ -82,6 +82,7 @@ def check_anti_dmca():
         ROOT / "data" / "pc_refs.json",
         ROOT / "data" / "hardware.json",
         ROOT / "data" / "ps5_tools.json",
+        ROOT / "data" / "ecosystem.json",
         ROOT / "data" / "meta.json",
         ROOT / "data" / "i18n" / "ui.json",
         ROOT / "data" / "playbook.json",

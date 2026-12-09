@@ -1,0 +1,45 @@
+{
+  "launchers": [
+    {
+      "id": "americas-launcher-macos",
+      "name": "Americas Launcher MacOS",
+      "logo": "assets/americas-launcher-logo.png",
+      "author": "JzM1ckey",
+      "repo": "JzM1ckey/AmericasLauncher-MacOS",
+      "url": "https://github.com/JzM1ckey/AmericasLauncher-MacOS",
+      "releases_url": "https://github.com/JzM1ckey/AmericasLauncher-MacOS/releases",
+      "version": "v2.0.16",
+      "release_tag": "mac-2.0.16",
+      "release_date": "2026-12-08",
+      "license": "GPL-3.0",
+      "stars": 31,
+      "platforms": "Apple Silicon (M1-M6) · macOS 15+",
+      "ui_stack": "Native macOS .app (Avalonia)",
+      "tagline": "A regular Mac app for non-developers: checks your Mac, installs and updates MacBox GDK or native BareMetalVI, applies RAM-aware presets, and launches without Terminal commands.",
+      "steps": [
+        {
+          "num": "01",
+          "title": "Checks Your Mac Automatically",
+          "desc": "Scans for Apple Silicon, macOS 15+, Rosetta 2, Xcode tools, Homebrew, Apple GPTK .dmg, and 15 GB free space, telling you exactly what is missing."
+        },
+        {
+          "num": "02",
+          "title": "1-Click Setup & Quick Play",
+          "desc": "Downloads, builds, and updates MacBox GDK (recommended default) or native BareMetalVI (no Wine) with resumable setup, live logs, and built-in app auto-updates."
+        },
+        {
+          "num": "03",
+          "title": "16 GB Presets & Controllers",
+          "desc": "Auto-tunes settings for your RAM tier (its v2.0.16 16 GB patch ran ~23 min at ~10 FPS on a 16 GB M1 Pro vs 3.5 min OOM before) and wires Xbox, DualSense, and DS4 pads."
+        },
+        {
+          "num": "04",
+          "title": "Live Telemetry & Benchmarks",
+          "desc": "Displays live FPS, shader-compile progress, free RAM and swap warnings, 1-click 120-frame benchmarks, and real-time MetalWatch-VI port status inside the app."
+        }
+      ],
+      "latest_release_note": "Expanded MacBox GDK 16 GB memory patch (2,500 MB stream pool, 1280x720 render, aliased depth/RTs, on-disk shader containers, 32 MB idle GPU memory release for macOS compression) plus native ARM64 BareMetalVI detection (v2.0.15).",
+      "disclaimer": "Setup utility only: contains zero game files, keys, or console SDK downloads (bring your own legally unpacked files). First Wine build takes ~1 hour; experimental builds."
+    }
+  ]
+}

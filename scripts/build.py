@@ -32,7 +32,7 @@ def text_hash(text):
     return hashlib.sha256(str(text).strip().encode("utf-8")).hexdigest()[:12]
 
 
-def collect_dynamic_strings(projects, pc_refs, ps5_tools, changelog, hardware, mac_tests=None):
+def collect_dynamic_strings(projects, pc_refs, ps5_tools, changelog, hardware, mac_tests=None, ecosystem=None):
     """
     Collect every unique English dynamic string that appears in data/*.json.
     Why: Keeps all source data files clean English-only and enables incremental
@@ -86,10 +86,20 @@ def collect_dynamic_strings(projects, pc_refs, ps5_tools, changelog, hardware, m
         add(mt.get("notes"))
         add(mt.get("fps_label"))
 
+    for lch in ((ecosystem or {}).get("launchers") or []):
+        add(lch.get("tagline"))
+        add(lch.get("platforms"))
+        add(lch.get("ui_stack"))
+        add(lch.get("latest_release_note"))
+        add(lch.get("disclaimer"))
+        for st in (lch.get("steps") or []):
+            add(st.get("title"))
+            add(st.get("desc"))
+
     return out
 
 
-def build_i18n_payload(projects, pc_refs, ps5_tools, changelog, hardware, mac_tests=None):
+def build_i18n_payload(projects, pc_refs, ps5_tools, changelog, hardware, mac_tests=None, ecosystem=None):
     """
     Build the embedded 2-layer i18n bundle (ui + active content hashes) and check coverage.
     Why: Only active strings are serialized into docs/index.html (stale historical hashes
@@ -105,7 +115,7 @@ def build_i18n_payload(projects, pc_refs, ps5_tools, changelog, hardware, mac_te
         with open(content_path, "r", encoding="utf-8") as f:
             content_cache = json.load(f)
 
-    needed = collect_dynamic_strings(projects, pc_refs, ps5_tools, changelog, hardware, mac_tests)
+    needed = collect_dynamic_strings(projects, pc_refs, ps5_tools, changelog, hardware, mac_tests, ecosystem)
     active_content = {}
     missing = []
     target_langs = ("es", "fr", "de", "pt")
@@ -1674,7 +1684,7 @@ td.mt-notes { line-height: 1.4; font-size: 0.8rem; }
 tr.mt-extra.is-collapsed { display: none; }
 
 /* STICKY TOPBAR ANCHOR OFFSET + TARGET HIGHLIGHT (fixes #changelog & deep links) */
-.section-block, .dashed-box, .ticker-bar, .race-card { scroll-margin-top: 80px; }
+.section-block, .dashed-box, .launcher-box, .ticker-bar, .race-card { scroll-margin-top: 80px; }
 .ticker-bar:target, .race-card:target {
   border-color: rgba(236, 72, 153, 0.72);
   box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.22);
@@ -1942,10 +1952,13 @@ tr.mt-extra.is-collapsed { display: none; }
   [data-theme="light"] .mobile-nav a { background: rgba(15, 15, 25, 0.04); }
   .mobile-nav .nav-pb { font-size: 0.84rem; font-weight: 800; border-color: rgba(236, 72, 153, 0.45); background: rgba(236, 72, 153, 0.12); }
   [data-theme="light"] .mobile-nav .nav-pb { color: #db2777 !important; border-color: rgba(219, 39, 119, 0.35); background: rgba(219, 39, 119, 0.09); }
-  .section-block, .dashed-box, .ticker-bar, .race-card { scroll-margin-top: 110px; }
+  .section-block, .dashed-box, .launcher-box, .ticker-bar, .race-card { scroll-margin-top: 110px; }
 }
 @media (max-width: 1020px) {
   .overall-top { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+}
+@media (max-width: 980px) {
+  .lch-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 920px) {
   .hero-grid, .wb-grid, .mini-grid, .scoring-grid, .overall-top, .brief-list { grid-template-columns: minmax(0, 1fr); }
@@ -1992,6 +2005,10 @@ tr.mt-extra.is-collapsed { display: none; }
   .rc-footer { flex-direction: column; align-items: flex-start; gap: 10px; }
   .builds-row { display: flex; flex-wrap: wrap; gap: 6px; }
   .dashed-box { padding: 18px 14px; }
+  .launcher-box { padding: 18px 14px; }
+  .lch-brand { flex: 1 1 100%; width: 100%; }
+  .lch-actions { width: 100%; }
+  .lch-steps { grid-template-columns: minmax(0, 1fr); }
   .mini-card { padding: 16px 14px; }
   .mini-id { min-width: 0; flex: 1; }
   .hw-thresholds { grid-template-columns: minmax(0, 1fr); gap: 8px; }
@@ -2023,6 +2040,115 @@ tr.mt-extra.is-collapsed { display: none; }
 .pb-teaser-title { font-size: 0.96rem; font-weight: 800; color: var(--text); margin-top: 3px; }
 .pb-teaser-desc { font-size: 0.82rem; color: var(--text-2); margin-top: 3px; line-height: 1.48; }
 .pb-teaser-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0; }
+
+/* NON-SCORED MACOS LAUNCHER UTILITY (#mac-launcher) */
+.launcher-box {
+  margin-top: 40px;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid rgba(6, 182, 212, 0.34);
+  border-radius: 18px;
+  padding: 24px 26px;
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.08), rgba(16, 185, 129, 0.05) 55%, rgba(255, 255, 255, 0.015));
+}
+[data-theme="light"] .launcher-box {
+  border-color: rgba(8, 145, 178, 0.32);
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.07), rgba(16, 185, 129, 0.04) 60%, rgba(255, 255, 255, 0.88));
+}
+.lch-head { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+.lch-brand {
+  flex: 0 0 176px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 14px 14px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: linear-gradient(160deg, rgba(20, 29, 52, 0.72), rgba(10, 10, 16, 0.68));
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
+}
+[data-theme="light"] .lch-brand {
+  background: linear-gradient(160deg, #162038, #0b1020);
+  border-color: rgba(15, 23, 42, 0.22);
+}
+[data-theme="light"] .lch-brand .lch-title { color: #f8fafc; }
+.lch-logo {
+  width: 112px;
+  height: 112px;
+  object-fit: contain;
+  display: block;
+  margin: -4px auto 2px;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.50)) drop-shadow(0 0 14px rgba(6, 182, 212, 0.22));
+}
+.lch-title { margin: 4px 0 0; font-size: 0.98rem; font-weight: 800; line-height: 1.22; letter-spacing: -0.015em; color: var(--text); }
+.lch-head-main { flex: 1 1 420px; min-width: 0; }
+.lch-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  color: var(--cyan);
+  text-transform: uppercase;
+}
+[data-theme="light"] .lch-kicker { color: #0e7490; }
+.lch-meta-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-top: 8px; }
+.lch-pill {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+[data-theme="light"] .lch-pill { border-color: rgba(15, 15, 25, 0.14); background: rgba(15, 15, 25, 0.04); }
+.lch-pill.ver { color: #34d399; border-color: rgba(52, 211, 153, 0.40); background: rgba(16, 185, 129, 0.12); }
+[data-theme="light"] .lch-pill.ver { color: #047857; border-color: rgba(4, 120, 87, 0.30); background: rgba(16, 185, 129, 0.10); }
+.lch-sub { margin-top: 8px; font-size: 0.90rem; color: var(--text-2); line-height: 1.52; max-width: 74ch; }
+.lch-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0; }
+.lch-cta-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 15px;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  text-decoration: none;
+  color: #051318;
+  background: linear-gradient(135deg, #22d3ee, #34d399);
+  border: 1px solid rgba(52, 211, 153, 0.55);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+.lch-cta-primary:hover { transform: translateY(-1px); filter: brightness(1.06); }
+.lch-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+.lch-step {
+  min-width: 0;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(10, 10, 16, 0.42);
+}
+[data-theme="light"] .lch-step { background: rgba(255, 255, 255, 0.82); border-color: rgba(15, 15, 25, 0.10); }
+.lch-step-num { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 800; color: var(--cyan); }
+[data-theme="light"] .lch-step-num { color: #0e7490; }
+.lch-step-title { font-size: 0.86rem; font-weight: 800; color: var(--text); margin-top: 4px; line-height: 1.3; }
+.lch-step-desc { font-size: 0.79rem; color: var(--text-2); margin-top: 5px; line-height: 1.46; }
+.lch-foot {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+[data-theme="light"] .lch-foot { border-top-color: rgba(15, 15, 25, 0.09); }
+.lch-release { font-size: 0.81rem; color: var(--text-2); line-height: 1.48; }
+.lch-release strong { color: var(--text); }
+.lch-note { font-size: 0.75rem; color: var(--text-2); opacity: 0.86; line-height: 1.45; }
 .nav-pb { color: var(--pink) !important; font-weight: 800; }
 .nav-links .nav-pb { font-size: 0.96rem; letter-spacing: -0.01em; padding: 3px 9px; border-radius: 999px; background: rgba(236, 72, 153, 0.12); border: 1px solid rgba(236, 72, 153, 0.36); }
 .nav-links .nav-pb:hover { background: rgba(236, 72, 153, 0.22); border-color: rgba(236, 72, 153, 0.65); }
@@ -3843,7 +3969,7 @@ def build_jsonld(meta, projects, mac_tests, lang, site_root, canonical_url, page
     return json.dumps(graph, ensure_ascii=False).replace("</", "<\\/")
 
 
-def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware, mac_tests, i18n_payload, lang="en", img_size=(2400, 1491), hero_bg_file="assets/miami-night.jpg", css_ver="", playbook=None):
+def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware, mac_tests, i18n_payload, lang="en", img_size=(2400, 1491), hero_bg_file="assets/miami-night.jpg", css_ver="", playbook=None, ecosystem=None):
     t_py, tr_py, ver_key_py, tr_hw_py = make_translators(i18n_payload, lang)
     site_root = meta["site_url"].rstrip("/")
     canonical_url = lang_canonical_url(site_root, lang)
@@ -4001,6 +4127,60 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
     mt_rows_html, mt_needs_more, mt_more_txt = render_mac_tests_html(mac_tests, t_py, tr_py, preview_limit=8)
     hw_rows_html = render_hardware_html(hardware, tr_py, tr_hw_py)
     faq_html = render_faq_html(t_py)
+
+    launchers_list = (ecosystem or {}).get("launchers") or []
+    launcher_items_html = ""
+    for lch in launchers_list:
+        steps_html = "".join(
+            f'<div class="lch-step">'
+            f'<div class="lch-step-num">{html.escape(str(st.get("num") or ""))}</div>'
+            f'<div class="lch-step-title">{html.escape(tr_py(st.get("title") or ""))}</div>'
+            f'<div class="lch-step-desc">{html.escape(tr_py(st.get("desc") or ""))}</div>'
+            f'</div>'
+            for st in (lch.get("steps") or [])
+        )
+        stars_val = lch.get("stars")
+        stars_pill = f'<span class="lch-pill">★ {html.escape(str(stars_val))}</span>' if stars_val is not None else ""
+        lch_name = html.escape(lch.get("name") or "")
+        logo_rel = lch.get("logo")
+        logo_html = (
+            f'<img class="lch-logo" src="{asset_prefix}{html.escape(logo_rel)}" '
+            f'alt="{lch_name} logo" width="112" height="112" loading="lazy" decoding="async">'
+            if logo_rel
+            else ""
+        )
+        launcher_items_html += f"""
+      <div class="lch-head">
+        <div class="lch-brand">
+          {logo_html}
+          <h2 class="lch-title">{lch_name}</h2>
+        </div>
+        <div class="lch-head-main">
+          <div class="lch-kicker" data-i18n="launcher_kicker">{html.escape(t_py("launcher_kicker"))}</div>
+          <div class="lch-meta-row">
+            <span class="lch-pill ver">{html.escape(lch.get("version") or "")}</span>
+            <span class="lch-pill">{html.escape(tr_py(lch.get("platforms") or ""))}</span>
+            <span class="lch-pill">{html.escape(lch.get("license") or "")}</span>
+            {stars_pill}
+          </div>
+          <p class="lch-sub">{html.escape(tr_py(lch.get("tagline") or ""))}</p>
+        </div>
+        <div class="lch-actions">
+          <a class="lch-cta-primary" href="{html.escape(lch.get("releases_url") or "")}" target="_blank" rel="noopener noreferrer" data-i18n="launcher_btn_download">{html.escape(t_py("launcher_btn_download"))}</a>
+          <a class="hero-cta" href="{html.escape(lch.get("url") or "")}" target="_blank" rel="noopener noreferrer" data-i18n="launcher_btn_repo">{html.escape(t_py("launcher_btn_repo"))}</a>
+        </div>
+      </div>
+      <div class="lch-steps">{steps_html}</div>
+      <div class="lch-foot">
+        <div class="lch-release"><strong><span data-i18n="launcher_latest_lbl">{html.escape(t_py("launcher_latest_lbl"))}</span> ({html.escape(lch.get("version") or "")} · {html.escape(lch.get("release_date") or "")}):</strong> {html.escape(tr_py(lch.get("latest_release_note") or ""))}</div>
+        <div class="lch-note">{html.escape(tr_py(lch.get("disclaimer") or ""))}</div>
+      </div>"""
+
+    launcher_section_html = (
+        f'\n    <section class="launcher-box" id="mac-launcher">{launcher_items_html}\n    </section>\n'
+        if launcher_items_html
+        else ""
+    )
 
     pc_cards_html = "".join(
         f"""<article class="mini-card">
@@ -4391,7 +4571,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
       </div>
       <div id="native-list" class="race-list">{native_cards_html}</div>
     </section>
-
+{launcher_section_html}
     <section class="section-block" id="mac-tests">
       <div class="sec-head">
         <div>
@@ -7083,9 +7263,10 @@ def main():
     history = load_json("history.json")
     hardware = load_json("hardware.json")
     mac_tests = load_json("mac_tests.json")
+    ecosystem = load_json("ecosystem.json") if os.path.exists(os.path.join(DATA_DIR, "ecosystem.json")) else {"launchers": []}
     playbook = load_json("playbook.json")
     validate_playbook(playbook)
-    i18n_payload, needed_dyn, missing_dyn = build_i18n_payload(projects, pc_refs, ps5_tools, changelog, hardware, mac_tests)
+    i18n_payload, needed_dyn, missing_dyn = build_i18n_payload(projects, pc_refs, ps5_tools, changelog, hardware, mac_tests, ecosystem=ecosystem)
     validate_site_coherence(projects, pc_refs, history, i18n_payload, playbook)
 
     ui_en = (i18n_payload.get("ui") or {}).get("en") or {}
@@ -7158,7 +7339,7 @@ def main():
         os.makedirs(out_dir, exist_ok=True)
         out_file = os.path.join(out_dir, "index.html")
         with open(out_file, "w", encoding="utf-8") as f:
-            f.write(build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware, mac_tests, i18n_payload, lang=lc, img_size=img_size, hero_bg_file=hero_bg_file, css_ver=css_ver, playbook=playbook))
+            f.write(build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware, mac_tests, i18n_payload, lang=lc, img_size=img_size, hero_bg_file=hero_bg_file, css_ver=css_ver, playbook=playbook, ecosystem=ecosystem))
         built_pages.append(os.path.relpath(out_file, ROOT))
 
     for ck in CHIP_HUBS:

@@ -10672,5 +10672,96 @@
     "fr": "14,73 méd. 720p · 11,3-11,6 dense 1080p (15,72 p90)",
     "de": "14,73 Med. 720p · 11,3-11,6 dichte 1080p (15,72 p90)",
     "pt": "14,73 med 720p · 11,3-11,6 densa 1080p (15,72 p90)"
+  },
+  "f25d8dc6b73e": {
+    "en": "A regular Mac app for non-developers: checks your Mac, installs and updates MacBox GDK or native BareMetalVI, applies RAM-aware presets, and launches without Terminal commands.",
+    "es": "Una app normal de Mac para usuarios no desarrolladores: revisa tu Mac, instala y actualiza MacBox GDK o el nativo BareMetalVI, aplica ajustes según tu RAM y arranca sin usar comandos de Terminal.",
+    "fr": "Une app Mac classique pour les utilisateurs non développeurs : elle vérifie votre Mac, installe et met à jour MacBox GDK ou le natif BareMetalVI, applique des réglages adaptés à votre RAM et se lance sans commandes Terminal.",
+    "de": "Eine normale Mac-App für Nicht-Entwickler: prüft deinen Mac, installiert und aktualisiert MacBox GDK oder das native BareMetalVI, wendet RAM-angepasste Presets an und startet ganz ohne Terminal-Befehle.",
+    "pt": "Um app normal de Mac para quem não é desenvolvedor: verifica o seu Mac, instala e atualiza o MacBox GDK ou o nativo BareMetalVI, aplica ajustes conforme a sua RAM e inicia sem comandos de Terminal."
+  },
+  "22520862fb89": {
+    "en": "Apple Silicon (M1-M6) · macOS 15+",
+    "es": "Apple Silicon (M1-M6) · macOS 15+",
+    "fr": "Apple Silicon (M1-M6) · macOS 15+",
+    "de": "Apple Silicon (M1-M6) · macOS 15+",
+    "pt": "Apple Silicon (M1-M6) · macOS 15+"
+  },
+  "47b1206dc28e": {
+    "en": "Native macOS .app (Avalonia)",
+    "es": "App nativa macOS .app (Avalonia)",
+    "fr": "App macOS native .app (Avalonia)",
+    "de": "Native macOS-.app (Avalonia)",
+    "pt": "App nativo macOS .app (Avalonia)"
+  },
+  "ecd65824750a": {
+    "en": "Expanded MacBox GDK 16 GB memory patch (2,500 MB stream pool, 1280x720 render, aliased depth/RTs, on-disk shader containers, 32 MB idle GPU memory release for macOS compression) plus native ARM64 BareMetalVI detection (v2.0.15).",
+    "es": "Parche de memoria de 16 GB ampliado para MacBox GDK (pool de streaming de 2.500 MB, render 1280x720, profundidad/RT con aliasing, contenedores de shaders en disco y liberación de 32 MB de GPU inactiva para compresión de macOS) más detección nativa ARM64 de BareMetalVI (v2.0.15).",
+    "fr": "Patch mémoire 16 Go étendu pour MacBox GDK (pool de streaming 2 500 Mo, rendu 1280x720, profondeur/RT aliasés, conteneurs de shaders sur disque, libération de 32 Mo de mémoire GPU inactive pour la compression macOS) plus détection native ARM64 de BareMetalVI (v2.0.15).",
+    "de": "Erweiterter 16-GB-Speicher-Patch für MacBox GDK (2.500 MB Stream-Pool, 1280x720-Rendering, aliased Depth/RTs, Shader-Container auf Datenträger, 32 MB Freigabe von ungenutztem GPU-Speicher für macOS-Kompression) plus native ARM64-Erkennung von BareMetalVI (v2.0.15).",
+    "pt": "Patch de memória de 16 GB expandido para MacBox GDK (pool de streaming de 2.500 MB, renderização 1280x720, depth/RTs com aliasing, contêineres de shaders em disco, liberação de 32 MB de GPU ociosa para compressão do macOS) mais detecção nativa ARM64 do BareMetalVI (v2.0.15)."
+  },
+  "f5b92ea08a2e": {
+    "en": "Setup utility only: contains zero game files, keys, or console SDK downloads (bring your own legally unpacked files). First Wine build takes ~1 hour; experimental builds.",
+    "es": "Solo utilidad de configuración: no incluye archivos del juego, claves ni descargas de SDK de consola (aporta tus propios archivos extraídos legalmente). La primera compilación de Wine tarda ~1 hora; compilaciones experimentales.",
+    "fr": "Utilitaire d'installation uniquement : ne contient aucun fichier de jeu, clé ni SDK de console (utilisez vos propres fichiers extraits légalement). La première compilation Wine prend ~1 heure ; builds expérimentaux.",
+    "de": "Nur ein Einrichtungs-Tool: enthält keinerlei Spieldateien, Keys oder Konsolen-SDK-Downloads (eigene legal entpackte Dateien erforderlich). Der erste Wine-Build dauert ca. 1 Stunde; experimentelle Builds.",
+    "pt": "Apenas utilitário de configuração: não contém arquivos do jogo, chaves nem downloads de SDK de console (use seus próprios arquivos extraídos legalmente). A primeira compilação do Wine leva ~1 hora; builds experimentais."
+  },
+  "799751a6eb78": {
+    "en": "Checks Your Mac Automatically",
+    "es": "Revisa tu Mac automáticamente",
+    "fr": "Vérifie votre Mac automatiquement",
+    "de": "Prüft deinen Mac automatisch",
+    "pt": "Verifica o seu Mac automaticamente"
+  },
+  "f7f0dc3557a0": {
+    "en": "Scans for Apple Silicon, macOS 15+, Rosetta 2, Xcode tools, Homebrew, Apple GPTK .dmg, and 15 GB free space, telling you exactly what is missing.",
+    "es": "Comprueba si tienes Apple Silicon, macOS 15+, Rosetta 2, herramientas de Xcode, Homebrew, Apple GPTK .dmg y 15 GB libres, indicándote exactamente qué falta.",
+    "fr": "Vérifie la présence d'Apple Silicon, macOS 15+, Rosetta 2, outils Xcode, Homebrew, Apple GPTK .dmg et 15 Go d'espace libre, en vous indiquant exactement ce qu'il manque.",
+    "de": "Prüft auf Apple Silicon, macOS 15+, Rosetta 2, Xcode-Tools, Homebrew, Apple GPTK .dmg sowie 15 GB freien Speicher und zeigt genau an, was noch fehlt.",
+    "pt": "Verifica Apple Silicon, macOS 15+, Rosetta 2, ferramentas Xcode, Homebrew, Apple GPTK .dmg e 15 GB livres, mostrando exatamente o que falta."
+  },
+  "edc96ab69767": {
+    "en": "1-Click Setup & Quick Play",
+    "es": "Instalación en 1 clic y juego rápido",
+    "fr": "Installation en 1 clic et lancement rapide",
+    "de": "1-Klick-Setup & Schnellstart",
+    "pt": "Instalação em 1 clique e início rápido"
+  },
+  "76cec6535f9b": {
+    "en": "Downloads, builds, and updates MacBox GDK (recommended default) or native BareMetalVI (no Wine) with resumable setup, live logs, and built-in app auto-updates.",
+    "es": "Descarga, compila y actualiza MacBox GDK (opción recomendada) o el nativo BareMetalVI (sin Wine) con instalación reanudable, registros en vivo y autoactualizaciones integradas.",
+    "fr": "Télécharge, compile et met à jour MacBox GDK (option recommandée) ou le natif BareMetalVI (sans Wine) avec reprise d'installation, journaux en direct et mises à jour automatiques.",
+    "de": "Lädt, baut und aktualisiert MacBox GDK (empfohlen) oder das native BareMetalVI (ohne Wine) mit fortsetzbarem Setup, Live-Logs und integrierten App-Auto-Updates.",
+    "pt": "Baixa, compila e atualiza o MacBox GDK (padrão recomendado) ou o nativo BareMetalVI (sem Wine) com instalação retomável, logs ao vivo e atualizações automáticas integradas."
+  },
+  "145f3b07ab0a": {
+    "en": "16 GB Presets & Controllers",
+    "es": "Ajustes para 16 GB y mandos",
+    "fr": "Préréglages 16 Go et manettes",
+    "de": "16-GB-Presets & Controller",
+    "pt": "Ajustes para 16 GB e controles"
+  },
+  "577f7aa44b36": {
+    "en": "Auto-tunes settings for your RAM tier (its v2.0.16 16 GB patch ran ~23 min at ~10 FPS on a 16 GB M1 Pro vs 3.5 min OOM before) and wires Xbox, DualSense, and DS4 pads.",
+    "es": "Ajusta automáticamente la configuración a tu nivel de RAM (su parche de 16 GB v2.0.16 aguantó ~23 min a ~10 FPS en un M1 Pro de 16 GB frente a 3,5 min antes por OOM) y configura mandos Xbox, DualSense y DS4.",
+    "fr": "Adapte automatiquement les réglages à votre capacité de RAM (son patch 16 Go v2.0.16 a tenu ~23 min à ~10 FPS sur un M1 Pro 16 Go contre 3,5 min OOM avant) et configure les manettes Xbox, DualSense et DS4.",
+    "de": "Passt Einstellungen automatisch an deinen RAM an (der 16-GB-Patch v2.0.16 lief ~23 Min. bei ~10 FPS auf einem 16 GB M1 Pro statt 3,5 Min. OOM zuvor) und bindet Xbox-, DualSense- und DS4-Controller ein.",
+    "pt": "Ajusta automaticamente as configurações para o seu nível de RAM (seu patch de 16 GB v2.0.16 rodou ~23 min a ~10 FPS em um M1 Pro de 16 GB contra 3,5 min OOM antes) e configura controles Xbox, DualSense e DS4."
+  },
+  "07b00450366f": {
+    "en": "Live Telemetry & Benchmarks",
+    "es": "Telemetría en vivo y benchmarks",
+    "fr": "Télémétrie en direct et benchmarks",
+    "de": "Live-Telemetrie & Benchmarks",
+    "pt": "Telemetria ao vivo e benchmarks"
+  },
+  "0e3e537432cb": {
+    "en": "Displays live FPS, shader-compile progress, free RAM and swap warnings, 1-click 120-frame benchmarks, and real-time MetalWatch-VI port status inside the app.",
+    "es": "Muestra FPS en vivo, progreso de compilación de shaders, avisos de RAM libre y swap, benchmarks de 120 cuadros en 1 clic y el estado de ports de MetalWatch-VI en tiempo real dentro de la app.",
+    "fr": "Affiche les FPS en direct, l'avancement de compilation des shaders, les alertes de RAM libre et de swap, des benchmarks 120 images en 1 clic et l'état en temps réel de MetalWatch-VI dans l'app.",
+    "de": "Zeigt Live-FPS, Shader-Kompilierungsfortschritt, Warnungen zu freiem RAM und Swap, 1-Klick-Benchmarks mit 120 Frames sowie den Live-Port-Status von MetalWatch-VI direkt in der App.",
+    "pt": "Exibe FPS ao vivo, progresso da compilação de shaders, alertas de RAM livre e swap, benchmarks de 120 quadros em 1 clique e o status em tempo real do MetalWatch-VI dentro do app."
   }
 }

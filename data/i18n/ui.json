@@ -251,7 +251,12 @@
     "mc_top_bench": "Top audited run:",
     "faq_q7": "Why are some GitHub repositories marked Archived (HTTP 451/404), and where are their active successors and mirrors?",
     "faq_a7": "GitHub takedown waves on Dec 1-3 took offline several early repositories (HTTP 451: VIctory-macOS, Halfwave, Ahmet-Dedeler/VIctory, PigBun, AeroUp/victory-mac, ProjectLeonida/mandy, xcl; HTTP 404: Native-Victory-macOS, ApplePickerVI, gdkrt-macos). MetalWatch-VI hides offline repos under the default Active filter while keeping their audited history under Archived and All. Active clean-room successors and read-only source mirrors include MacBox GDK (srt54558/macbox-gdk & 0xjohnnydev/macbox-gdk + Radicle P2P mirror), larp-macos (baghdady92usa), VIne (EleshVaishnav/VIne continuing VICTORY_HOST=metal), 3r1-MetalBridge (formerly 3r1-Graphics-macOS + Radicle mirror), ForjaVI (devkingsos/ForjaVI), BareMetalVI / shitisix / VIvid (Native Metal lineage), and git.gtahub.st mirrors for mandy, Native-Victory-macOS, and Darner.",
-    "hw_filter_m1": "M1"
+    "hw_filter_m1": "M1",
+    "launcher_kicker": "MACOS APP · NO TERMINAL NEEDED · NON-SCORED UTILITY",
+    "launcher_badge_nonscored": "Non-Scored Utility",
+    "launcher_btn_download": "Download .app (Releases) ↗",
+    "launcher_btn_repo": "GitHub Repo ↗",
+    "launcher_latest_lbl": "Latest major release"
   },
   "es": {
     "page_title": "MetalWatch VI — Rastreador de compatibilidad Native Metal y Fast-Track en Apple Silicon",
@@ -505,7 +510,12 @@
     "faq_q7": "¿Por qué algunos repositorios de GitHub están marcados como Archived (HTTP 451/404) y dónde están sus sucesores activos y mirrors?",
     "faq_a7": "Las oleadas de retirada de GitHub del 1 al 3 de diciembre dejaron fuera de línea varios repositorios iniciales (HTTP 451: VIctory-macOS, Halfwave, Ahmet-Dedeler/VIctory, PigBun, AeroUp/victory-mac, ProjectLeonida/mandy, xcl; HTTP 404: Native-Victory-macOS, ApplePickerVI, gdkrt-macos). MetalWatch-VI oculta los repositorios fuera de línea bajo el filtro predeterminado Active, mientras conserva su historial auditado en Archived y All. Los sucesores activos de sala limpia y los mirrors de código de solo lectura incluyen MacBox GDK (srt54558/macbox-gdk y 0xjohnnydev/macbox-gdk + mirror P2P en Radicle), larp-macos (baghdady92usa), VIne (EleshVaishnav/VIne continuando VICTORY_HOST=metal), 3r1-MetalBridge (antes 3r1-Graphics-macOS + mirror en Radicle), ForjaVI (devkingsos/ForjaVI), BareMetalVI / shitisix / VIvid (linaje Native Metal) y mirrors en git.gtahub.st para mandy, Native-Victory-macOS y Darner.",
     "pinned_body": "srt54558/macbox-gdk (69,7% Verificado, avalado por 0xjohnny) alcanza 19-22 FPS nativos conduciendo y 21-24 a pie (27 pico, 0 cierres, sin FG) en un M4 Pro de 24 GB; larp-macos se suma con 62,5% y BareMetalVI mantiene 59,7% en Pure ARM64. Nuestro Playbook v3.2 ahora incluye 7 Deep Blueprints ordenados por impacto (5 auditados v1.1 + 2 NUEVAS guías v1.0 sobre BVH persistente/MetalFX Denoised RT y CPU/Bindless/HLE sin bloqueos).",
-    "hw_filter_m1": "M1"
+    "hw_filter_m1": "M1",
+    "launcher_kicker": "APP MACOS · SIN TERMINAL · UTILIDAD NO PUNTUADA",
+    "launcher_badge_nonscored": "Utilidad no puntuada",
+    "launcher_btn_download": "Descargar .app (Releases) ↗",
+    "launcher_btn_repo": "Repo en GitHub ↗",
+    "launcher_latest_lbl": "Última versión importante"
   },
   "fr": {
     "page_title": "MetalWatch VI — Suivi de compatibilité Apple Silicon Native Metal & Fast-Track",
@@ -759,7 +769,12 @@
     "faq_q7": "Pourquoi certains dépôts GitHub sont-ils marqués Archived (HTTP 451/404), et où trouver leurs successeurs actifs et miroirs ?",
     "faq_a7": "Les vagues de retrait sur GitHub du 1er au 3 décembre ont mis hors ligne plusieurs dépôts initiaux (HTTP 451 : VIctory-macOS, Halfwave, Ahmet-Dedeler/VIctory, PigBun, AeroUp/victory-mac, ProjectLeonida/mandy, xcl ; HTTP 404 : Native-Victory-macOS, ApplePickerVI, gdkrt-macos). MetalWatch-VI masque les dépôts hors ligne sous le filtre Active par défaut tout en conservant leur historique audité sous Archived et All. Les successeurs actifs en salle blanche et les miroirs de code source en lecture seule incluent MacBox GDK (srt54558/macbox-gdk et 0xjohnnydev/macbox-gdk + miroir P2P Radicle), larp-macos (baghdady92usa), VIne (EleshVaishnav/VIne poursuivant VICTORY_HOST=metal), 3r1-MetalBridge (anciennement 3r1-Graphics-macOS + miroir Radicle), ForjaVI (devkingsos/ForjaVI), BareMetalVI / shitisix / VIvid (lignée Native Metal) et les miroirs git.gtahub.st pour mandy, Native-Victory-macOS et Darner.",
     "pinned_body": "srt54558/macbox-gdk (69,7% Vérifié, validé par 0xjohnny) atteint 19-22 FPS natifs en conduite et 21-24 à pied (27 en pointe, 0 crash, hors FG) sur M4 Pro 24 Go ; larp-macos rejoint à 62,5% et BareMetalVI maintient 59,7% en Pure ARM64. Notre Playbook v3.2 propose désormais 7 Deep Blueprints classés par impact (5 audités v1.1 + 2 NOUVEAUX guides v1.0 sur BVH persistant/MetalFX Denoised RT et CPU/Bindless/HLE sans verrou).",
-    "hw_filter_m1": "M1"
+    "hw_filter_m1": "M1",
+    "launcher_kicker": "APP MACOS · SANS TERMINAL · UTILITAIRE NON NOTÉ",
+    "launcher_badge_nonscored": "Utilitaire non noté",
+    "launcher_btn_download": "Télécharger .app (Releases) ↗",
+    "launcher_btn_repo": "Dépôt GitHub ↗",
+    "launcher_latest_lbl": "Dernière version majeure"
   },
   "de": {
     "page_title": "MetalWatch VI — Apple Silicon Native Metal & Fast-Track Kompatibilitätstracker",
@@ -1013,7 +1028,12 @@
     "faq_q7": "Warum sind einige GitHub-Repositories als Archived (HTTP 451/404) markiert und wo befinden sich ihre aktiven Nachfolger und Mirrors?",
     "faq_a7": "GitHub-Löschwellen vom 1. bis 3. Dezember haben mehrere frühe Repositories offline genommen (HTTP 451: VIctory-macOS, Halfwave, Ahmet-Dedeler/VIctory, PigBun, AeroUp/victory-mac, ProjectLeonida/mandy, xcl; HTTP 404: Native-Victory-macOS, ApplePickerVI, gdkrt-macos). MetalWatch-VI blendet Offline-Repositories unter dem Standardfilter Active aus, behält jedoch ihre geprüfte Historie unter Archived und All bei. Aktive Clean-Room-Nachfolger und schreibgeschützte Quellcode-Mirrors umfassen MacBox GDK (srt54558/macbox-gdk & 0xjohnnydev/macbox-gdk + Radicle-P2P-Mirror), larp-macos (baghdady92usa), VIne (EleshVaishnav/VIne als Fortführung von VICTORY_HOST=metal), 3r1-MetalBridge (ehemals 3r1-Graphics-macOS + Radicle-Mirror), ForjaVI (devkingsos/ForjaVI), BareMetalVI / shitisix / VIvid (Native-Metal-Linie) sowie git.gtahub.st-Mirrors für mandy, Native-Victory-macOS und Darner.",
     "pinned_body": "srt54558/macbox-gdk (69,7% Verifiziert, von 0xjohnny unterstützt) erreicht 19-22 native FPS beim Fahren und 21-24 zu Fuß (27 Spitze, 0 Abstürze, ohne FG) auf einem 24 GB M4 Pro; larp-macos steigt mit 62,5% ein und BareMetalVI hält 59,7% Pure ARM64. Unser Playbook v3.2 liefert jetzt 7 nach Impact gereihte Deep Blueprints (5 auditierte v1.1 + 2 NEUE v1.0 Guides zu Persistent BVH/MetalFX Denoised RT und Lock-Free CPU/Bindless/HLE).",
-    "hw_filter_m1": "M1"
+    "hw_filter_m1": "M1",
+    "launcher_kicker": "MACOS-APP · OHNE TERMINAL · NICHT BEWERTETES TOOL",
+    "launcher_badge_nonscored": "Nicht bewertetes Tool",
+    "launcher_btn_download": ".app laden (Releases) ↗",
+    "launcher_btn_repo": "GitHub-Repo ↗",
+    "launcher_latest_lbl": "Neuestes großes Release"
   },
   "pt": {
     "page_title": "MetalWatch VI — Rastreador de compatibilidade Apple Silicon Native Metal & Fast-Track",
@@ -1267,6 +1287,11 @@
     "faq_q7": "Por que alguns repositórios do GitHub estão marcados como Archived (HTTP 451/404) e onde estão seus sucessores ativos e mirrors?",
     "faq_a7": "As ondas de remoção no GitHub entre 1 e 3 de dezembro tiraram do ar vários repositórios iniciais (HTTP 451: VIctory-macOS, Halfwave, Ahmet-Dedeler/VIctory, PigBun, AeroUp/victory-mac, ProjectLeonida/mandy, xcl; HTTP 404: Native-Victory-macOS, ApplePickerVI, gdkrt-macos). O MetalWatch-VI oculta repositórios offline no filtro padrão Active, mantendo seu histórico auditado em Archived e All. Sucessores ativos em sala limpa e mirrors de código-fonte somente leitura incluem MacBox GDK (srt54558/macbox-gdk e 0xjohnnydev/macbox-gdk + mirror P2P no Radicle), larp-macos (baghdady92usa), VIne (EleshVaishnav/VIne continuando VICTORY_HOST=metal), 3r1-MetalBridge (antes 3r1-Graphics-macOS + mirror no Radicle), ForjaVI (devkingsos/ForjaVI), BareMetalVI / shitisix / VIvid (linhagem Native Metal) e mirrors em git.gtahub.st para mandy, Native-Victory-macOS e Darner.",
     "pinned_body": "srt54558/macbox-gdk (69,7% Verificado, endossado por 0xjohnny) atinge 19-22 FPS nativos dirigindo e 21-24 a pé (27 pico, 0 crashes, sem FG) em um M4 Pro de 24 GB; larp-macos entra com 62,5% e BareMetalVI mantém 59,7% em Pure ARM64. Nosso Playbook v3.2 agora traz 7 Deep Blueprints ranqueados por impacto (5 auditados v1.1 + 2 NOVOS guias v1.0 sobre BVH Persistente/MetalFX Denoised RT e CPU/Bindless/HLE sem travas).",
-    "hw_filter_m1": "M1"
+    "hw_filter_m1": "M1",
+    "launcher_kicker": "APP MACOS · SEM TERMINAL · UTILITÁRIO NÃO PONTUADO",
+    "launcher_badge_nonscored": "Utilitário não pontuado",
+    "launcher_btn_download": "Baixar .app (Releases) ↗",
+    "launcher_btn_repo": "Repo no GitHub ↗",
+    "launcher_latest_lbl": "Último lançamento principal"
   }
 }
