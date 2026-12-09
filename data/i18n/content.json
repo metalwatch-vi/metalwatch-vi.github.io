@@ -11610,5 +11610,82 @@
     "fr": "25.1 méd (311 ms pire)",
     "de": "25.1 Med (311 ms Worst)",
     "pt": "25.1 med (311 ms pior)"
+  },
+  "ec68d6e6393a": {
+    "en": "The easiest way to try VI on a Mac without Terminal: download the app, follow its checklist, install MacBox GDK or BareMetalVI in one click, and launch with safe settings for your RAM.",
+    "es": "La forma más fácil de probar VI en un Mac sin usar Terminal: descarga la app, sigue su lista de verificación, instala MacBox GDK o BareMetalVI con un clic y ábrelo con ajustes seguros para tu RAM.",
+    "fr": "Le moyen le plus simple d'essayer VI sur Mac sans Terminal : téléchargez l'app, suivez sa liste de contrôle, installez MacBox GDK ou BareMetalVI en un clic et lancez avec des réglages adaptés à votre RAM.",
+    "de": "Der einfachste Weg, VI auf dem Mac ohne Terminal auszuprobieren: App herunterladen, Checkliste folgen, MacBox GDK oder BareMetalVI mit einem Klick installieren und mit sicheren RAM-Einstellungen starten.",
+    "pt": "A forma mais fácil de experimentar VI no Mac sem usar o Terminal: baixe o app, siga a lista de verificação, instale MacBox GDK ou BareMetalVI com um clique e inicie com ajustes seguros para sua RAM."
+  },
+  "ba0587ceb747": {
+    "en": "Redesigned sidebar interface, new Folders page (move builds to another disk or attach existing ones), built-in srt54558/macbox-gdk beta runner (fixes dark interiors on 16 GB M1 Pro), updated 16 GB MacBox patch, and responsive Settings layout.",
+    "es": "Barra lateral rediseñada, nueva página Carpetas (mueve compilaciones a otro disco o vincula las que ya tienes), runner beta srt54558/macbox-gdk integrado (corrige interiores oscuros en M1 Pro de 16 GB), parche MacBox de 16 GB actualizado y diseño adaptable en Ajustes.",
+    "fr": "Interface à barre latérale repensée, nouvelle page Dossiers (déplacez vos builds vers un autre disque ou rattachez des builds existants), runner bêta srt54558/macbox-gdk intégré (corrige les intérieurs sombres sur M1 Pro 16 Go), patch MacBox 16 Go mis à jour et mise en page Réglages adaptative.",
+    "de": "Überarbeitete Seitenleiste, neue Seite Ordner (Builds auf ein anderes Laufwerk verschieben oder vorhandene einbinden), integrierter srt54558/macbox-gdk-Beta-Runner (behebt dunkle Innenräume auf 16 GB M1 Pro), aktualisierter 16-GB-MacBox-Patch und responsives Einstellungs-Layout.",
+    "pt": "Barra lateral redesenhada, nova página Pastas (mova compilações para outro disco ou vincule as existentes), runner beta srt54558/macbox-gdk integrado (corrige interiores escuros no M1 Pro de 16 GB), patch MacBox de 16 GB atualizado e layout responsivo em Configurações."
+  },
+  "0142e0db36b3": {
+    "en": "Setup helper only: includes zero game files, keys, or console SDKs (bring your own legally dumped files). Experimental community builds; updates itself automatically inside Settings.",
+    "es": "Solo asistente de configuración: no incluye archivos del juego, claves ni SDKs de consola (aporta tus propios archivos extraídos legalmente). Compilaciones experimentales de la comunidad; se actualiza automáticamente desde Ajustes.",
+    "fr": "Assistant d'installation uniquement : ne contient aucun fichier du jeu, aucune clé ni aucun SDK console (utilisez vos propres fichiers extraits légalement). Builds communautaires expérimentaux ; mise à jour automatique dans Réglages.",
+    "de": "Nur Einrichtungshelfer: enthält keinerlei Spieldateien, Schlüssel oder Konsolen-SDKs (eigene legal gesicherte Dateien erforderlich). Experimentelle Community-Builds; aktualisiert sich automatisch in den Einstellungen.",
+    "pt": "Apenas assistente de configuração: não inclui arquivos do jogo, chaves nem SDKs de console (use seus próprios arquivos extraídos legalmente). Compilações experimentais da comunidade; atualiza-se automaticamente em Configurações."
+  },
+  "01b7379258f7": {
+    "en": "Download & Check Your Mac",
+    "es": "Descarga y revisa tu Mac",
+    "fr": "Téléchargez et vérifiez votre Mac",
+    "de": "Laden & Mac prüfen",
+    "pt": "Baixe e verifique seu Mac"
+  },
+  "525fee302d41": {
+    "en": "Unzip, drag the app to Applications, and let it scan your Mac (Apple Silicon, macOS 15+, 15 GB free). You only supply your own game files and Apple's free Game Porting Toolkit .dmg in Downloads; the app guides everything else.",
+    "es": "Descomprime, arrastra la app a Aplicaciones y deja que analice tu Mac (Apple Silicon, macOS 15+, 15 GB libres). Solo tienes que aportar tus propios archivos del juego y el .dmg gratuito de Apple Game Porting Toolkit en Descargas; la app guía todo lo demás.",
+    "fr": "Décompressez, glissez l'app dans Applications et laissez-la analyser votre Mac (Apple Silicon, macOS 15+, 15 Go libres). Il vous suffit de fournir vos propres fichiers du jeu et le .dmg gratuit Apple Game Porting Toolkit dans Téléchargements ; l'app s'occupe de vous guider pour le reste.",
+    "de": "Entpacken, die App in Programme ziehen und Ihren Mac prüfen lassen (Apple Silicon, macOS 15+, 15 GB frei). Sie stellen nur Ihre eigenen Spieldateien und Apples kostenloses Game Porting Toolkit .dmg im Ordner Downloads bereit; durch alles andere führt die App.",
+    "pt": "Descompacte, arraste o app para Aplicativos e deixe-o analisar seu Mac (Apple Silicon, macOS 15+, 15 GB livres). Você só precisa fornecer seus próprios arquivos do jogo e o .dmg gratuito do Apple Game Porting Toolkit em Downloads; o app orienta todo o resto."
+  },
+  "080b80780329": {
+    "en": "Pick a Port & 1-Click Install",
+    "es": "Elige un port e instala en 1 clic",
+    "fr": "Choisissez un port et installez en 1 clic",
+    "de": "Port wählen & 1-Klick-Installation",
+    "pt": "Escolha um port e instale em 1 clique"
+  },
+  "b2a98b458206": {
+    "en": "Install and update MacBox GDK (recommended default), the faster srt54558 fork, or experimental BareMetalVI (no Wine) with resumable downloads and a Folders page to move builds to another disk (avoid spaces in folder paths).",
+    "es": "Instala y actualiza MacBox GDK (opción recomendada), el fork más rápido srt54558 o BareMetalVI experimental (sin Wine) con descargas reanudables y una página Carpetas para mover compilaciones a otro disco (evita espacios en las rutas).",
+    "fr": "Installez et mettez à jour MacBox GDK (option recommandée), le fork plus rapide srt54558 ou BareMetalVI expérimental (sans Wine) avec téléchargements reprenables et une page Dossiers pour déplacer vos builds vers un autre disque (évitez les espaces dans les chemins).",
+    "de": "Installieren und aktualisieren Sie MacBox GDK (empfohlener Standard), den schnelleren srt54558-Fork oder experimentelles BareMetalVI (ohne Wine) mit fortsetzbaren Downloads und einer Seite Ordner, um Builds auf ein anderes Laufwerk zu verschieben (Leerzeichen in Ordnerpfaden vermeiden).",
+    "pt": "Instale e atualize MacBox GDK (padrão recomendado), o fork mais rápido srt54558 ou BareMetalVI experimental (sem Wine) com downloads retomáveis e uma página Pastas para mover compilações para outro disco (evite espaços nos caminhos das pastas)."
+  },
+  "301ee130effe": {
+    "en": "Auto RAM Presets & Controllers",
+    "es": "Ajustes automáticos de RAM y mandos",
+    "fr": "Préréglages RAM auto et manettes",
+    "de": "Automatische RAM-Profile & Controller",
+    "pt": "Predefinições de RAM e controles"
+  },
+  "0379ec464ef0": {
+    "en": "Automatically picks safe settings for 16 GB Macs (~10 FPS on a 16 GB M1 Pro without memory crashes) or 24 GB+ Macs, and connects Xbox, DualSense, and DualShock 4 controllers ready to play.",
+    "es": "Elige automáticamente ajustes seguros para Macs de 16 GB (~10 FPS en un M1 Pro de 16 GB sin cierres por falta de memoria) o de 24 GB+, y deja listos para jugar tus mandos Xbox, DualSense y DualShock 4.",
+    "fr": "Choisit automatiquement des réglages sûrs pour les Mac 16 Go (~10 FPS sur M1 Pro 16 Go sans plantage mémoire) ou 24 Go+, et configure les manettes Xbox, DualSense et DualShock 4 prêtes à jouer.",
+    "de": "Wählt automatisch sichere Einstellungen für Macs mit 16 GB (~10 FPS auf einem 16 GB M1 Pro ohne Speicherabstürze) oder 24 GB+ und verbindet Xbox-, DualSense- und DualShock-4-Controller spielbereit.",
+    "pt": "Escolhe automaticamente ajustes seguros para Macs de 16 GB (~10 FPS em um M1 Pro de 16 GB sem travamentos por falta de memória) ou 24 GB+, e conecta controles Xbox, DualSense e DualShock 4 prontos para jogar."
+  },
+  "b95d5c9c54e2": {
+    "en": "First-Run Wait, FPS & Live Status",
+    "es": "Primera espera, FPS y estado en vivo",
+    "fr": "Premier lancement, FPS et statut en direct",
+    "de": "Erster Start, FPS & Live-Status",
+    "pt": "Primeira espera, FPS e status ao vivo"
+  },
+  "2ad050fd764f": {
+    "en": "The first build takes ~1 hour once, and the first launch is slow while shaders compile (watch the on-screen counter, then restart once for full speed). Also shows live FPS, RAM alerts, and real-time MetalWatch-VI port status.",
+    "es": "La primera compilación tarda ~1 hora una sola vez y el primer arranque es lento mientras se preparan los shaders (mira el contador en pantalla y luego reinicia una vez para ir a máxima velocidad). También muestra FPS en vivo, alertas de RAM y el estado en tiempo real de MetalWatch-VI.",
+    "fr": "La première compilation prend ~1 heure une seule fois, et le premier lancement est lent le temps que les shaders se préparent (suivez le compteur à l'écran, puis redémarrez une fois pour atteindre la vitesse normale). Affiche aussi les FPS en direct, les alertes de RAM et le statut MetalWatch-VI en temps réel.",
+    "de": "Der erste Build dauert einmalig ~1 Stunde, und der erste Start ist langsam, während Shader vorbereitet werden (achten Sie auf den Zähler auf dem Bildschirm und starten Sie danach einmal neu für volle Geschwindigkeit). Zeigt außerdem Live-FPS, RAM-Warnungen und den Echtzeit-Port-Status von MetalWatch-VI.",
+    "pt": "A primeira compilação leva ~1 hora uma única vez, e a primeira abertura é lenta enquanto os shaders são preparados (acompanhe o contador na tela e depois reinicie uma vez para ter velocidade total). Também mostra FPS ao vivo, alertas de RAM e o status em tempo real no MetalWatch-VI."
   }
 }
