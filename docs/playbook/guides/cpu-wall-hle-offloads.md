@@ -1,0 +1,176 @@
+# Breaking the CPU Wall: Lock-Free Recording, GPU Bindless Descriptors & HLE Offloads
+
+> **Blueprint `v1.0` · `Playbook v3.2` · `Schema 2.1` (Audited 2026-12-09):** Metal 3/4 (`MTLParallelRenderCommandEncoder`, `MTL4CommandAllocator`, `MTL4ArgumentTable`, `MTLResidencySet`), Apple Metal Shader Converter (`IRDescriptorTableEntry`), `VideoToolbox`/`CoreVideo`/`IOSurface`, `os_sync_wait_on_address`, AMD PAL `addrlib` GFX10, and Microsoft D3D12/IOCP/Fiber contracts are `apple_docs`/`guest_exact` (verified against Apple SDK headers, Metal Feature Set Tables Oct 23, 2026, and official specs). Console-port behavior comes from `mac_verified` traces (`BareMetalVI #8/#1001/#1008`, `ForjaVI #14`, `MacBox GDK #55/#114`). Adjacent Apple Silicon evidence (`mac_verified_adjacent`) names its workload and chip (`AnyPS5 #3475`, `dttdrv/mullion #513/#518`, `DXMT`, `KosmicKrisp`, `MoltenVK`). Unmeasured scaling curves, GPU-side `BCPack` rANS kernels, and exact crossover thresholds remain `hypothesis` paired with 15-min validation tests in Section 8.
+
+## 1. Breaking the Global Lock (`hold_sync` / `TITLE`): Wait-Free VA Registry & Parallel Recording
+
+### Fix Global Re-Scan Triggers Before Parallelizing (`mac_verified`)
+D3D12 engines record `ID3D12GraphicsCommandList` objects concurrently across 4-8 threads, yet Mac translation layers often serialize onto one global mutex (`hold_sync` / `TITLE`: **`57 ms`** `hold_sync` + `32 ms` `hold_submit` in `BareMetalVI #1001`, M1 Max macOS 27.3; **`217.5 -> 82.8 ms`** after fixing sticky `any_evicted()` global scans in `BareMetalVI #1008`, M1 16 GB; see `tbdr-pass-fusion.md`). Before adding multi-threaded encoding, eliminate four serialization roots:
+1. **Shared `std::mutex` / `shared_mutex` VA & handle maps:** Even read-heavy `shared_mutex` (`dttdrv/mullion #518`) ping-pongs atomic reader-count cache lines across ARM64 P-cores across `4,500-5,100` draws/frame (`ForjaVI #14`).
+2. **Global descriptor-heap & residency mutation during recording.**
+3. **Eager barrier/state tracking directly on shared resource structs** (D3D12 executes command lists strictly in `ExecuteCommandLists` order).
+4. **Encoding directly into one shared Metal command buffer.**
+
+### Wait-Free 2-Level 64 KiB Radix VA Registry + Thread-Local Recording State (`hypothesis`, Test 8.1)
+- **Immutable Copy-on-Write `VaSnapshot`:** Split active 64 KiB guest GPUVA pages into a 2-level radix directory (or 3-level `12/10/10` for sparse 48-bit apertures) storing naturally aligned 16-byte slots (`LSE2` 128-bit single-copy atomic reads on `M1-M6`):
+```cpp
+struct alignas(16) VaSlot {
+    uint64_t metal_gpu_base; // Pre-biased: MTLBuffer.gpuAddress - guest_va_base!
+    uint32_t backing_id;     // Index into flat resource table
+    uint32_t extent_and_gen; // [23:0] size_in_64k_pages, [31:24] generation
+};
+```
+  Pre-biasing `metal_gpu_base` reduces hot VA resolution to **zero locks, zero atomic RMWs, and one addition** (`slot.metal_gpu_base + guest_va`, ~4-6 ns) plus overflow-safe extent checking (`guest_va - guest_begin + access_len <= extent`). Maintain an exact sub-page interval fallback when multiple placed resources share one 64 KiB page.
+- **Publication & Safe Reclamation (EBR/QSBR + GPU Fence):** A single mutation coordinator publishes updated radix leaves via `store(memory_order_release)`. Recording workers enter a quiescent-state guard (`load(memory_order_acquire)`; sleeping workers MUST never hold an EBR guard!). Enqueue destroyed `(backing_id, MTLBuffer*, leaf*)` into a retire ring stamped with the submission `MTLSharedEvent` value `F_retire`; free only after CPU readers exit AND no parked command lists remain AND `sharedEvent.signaledValue >= F_retire`.
+- **Thread-Local Command-List Arenas:** Each `ID3D12GraphicsCommandList` records into private arenas: dirty descriptor indices, ordered transition/aliasing/UAV logs, and initial state expectations. Merge barriers and resolve state transitions linearly in one pass on the submission owner inside `ExecuteCommandLists`.
+
+### Metal 3 vs Metal 4 Parallel Recording Ownership (`apple_docs`)
+- **Metal 3 (`macOS 15` / `M1-M2` fallback):** `MTLParallelRenderCommandEncoder` subordinates share one parent `MTLCommandBuffer` (risking internal object-retention lock contention) and cannot span compute/blit boundaries. Prefer pre-creating `N` `MTLCommandBuffer`s on the submission thread, calling **`[cb enqueue]`** in strict execution order, encoding concurrently on workers, and committing while strictly respecting Metal's default **64 simultaneous uncommitted CBs per queue** ceiling!
+- **Metal 4 (`macOS 26/27`, gate on `Apple 9+` where RT parity requires Metal 3 on M1/M2 per `Mullion #513`):**
+  - Pre-allocate `W x F` private worker pools (`W` workers, `F` frames in flight = 3): `(MTL4CommandAllocator, MTL4CommandBuffer, MTL4ArgumentTable, RootArena)`. Never share an `MTL4CommandAllocator` concurrently across threads.
+  - Workers call `[cb beginCommandBufferWithAllocator:alloc]` (note: clears prior `useResidencySet:` bindings on `cb`; attach per-CB `MTLResidencySet`s on each CB, and **never** attach large/mutable world sets to `MTL4CommandQueue`, per `mach-vm-uma.md`).
+  - Stitch parallel render passes with `MTL4RenderEncoderOptionSuspending` / `Resuming` (invariants in `tbdr-pass-fusion.md`) and submit ONE ordered batch `[mtl4Queue commit:cbs count:n options:opts]`.
+  - **Lifetime rule:** `MTL4CommandBuffer` holds **unretained** references; retain all referenced buffers/textures/PSOs until GPU completion, and call `[allocator reset]` ONLY after every CB encoded into that allocator completes on GPU (not on `endEncoding` or `commit`!).
+
+---
+
+## 2. Incremental & GPU-Side Bindless Descriptor Heap Translation
+
+### Verified 24-Byte MSC `IRDescriptorTableEntry` & Metal 4 `MTL4ArgumentTable` (`apple_docs`)
+
+| Byte Offset | Field (`sizeof == 24 B`) | Verified MSC Encoding (`metal_irconverter_runtime.h` & Binding Model Docs) |
+| :---: | :--- | :--- |
+| `0..7` | `gpuVA` | Host `MTLBuffer.gpuAddress + offset` (or AS `gpuResourceID._impl`); use runtime helper for append/consume counters. |
+| `8..15` | `textureViewID` | Metal `MTLResourceID._impl` for texture views, typed `Buffer<T>` texture-buffer views, or samplers. |
+| `16..23` | `metadata` (Buffer) | Bits `[31:0]` = byte length (`uint32_t`); `[47:32]` = 16-bit texture-buffer alignment pad; `[63]` = typed-buffer bit. |
+| `16..23` | `metadata` (Texture) | Bits `[31:0]` = `minLODClamp` (`float32` bits); `[63:32]` = `0`. |
+| `16..23` | `metadata` (Sampler) | Bits `[31:0]` = `lodBias` (`float32` bits); requires `MTLSamplerDescriptor.supportArgumentBuffers = YES`. |
+
+- **Three Mandatory ABI Checks:**
+  1. **Verify Word 0 vs Word 1 against your installed `metal_irconverter_runtime.h`:** Apple's MSC v1.1 header comments vs prose differ on whether texture `gpuResourceID` sits in Word 0 or Word 1. Lock a startup unit test comparing your GPU kernel output bit-for-bit against `IRDescriptorTableSetBuffer`, `IRDescriptorTableSetBufferView`, `IRDescriptorTableSetTexture`, and `IRDescriptorTableSetSampler` from the exact installed MSC version!
+  2. **MSC 3.0+ native non-array default:** Do **not** force `MTLTextureType2DArray` unconditionally on MSC 3.0+ unless `IRCompatibilityFlagForceTextureArray` (`0x100`) is enabled (`shaders-air-agx.md`).
+  3. **Tier 2 Sampler Cap (`Metal Feature Set Tables Oct 23, 2026`):** Deduplicate samplers into a Tier 2 Argument Buffer: hard cap **`996` unique samplers** on `Apple 7/8` (M1/M2), expanding to **`500,000`** on `Apple 9-11` (M3-M6). MSC fixed bind points: `kIRArgumentBufferBindPoint = 2`, draw args `= 4`, vertex buffers `= 6`, stage-in `= 11`.
+- **Metal 4 `MTL4ArgumentTable` ObjC Selectors (`MTL4ArgumentTable.h`):** `setAddress:atIndex:`, `setAddress:attributeStride:atIndex:`, `setResource:atBufferIndex:`, `setTexture:atIndex:`, `setSamplerState:atIndex:` (Swift drops `at` -> `index:`/`bufferIndex:`). Bind once per encoder via `setArgumentTable:stages:`; Metal **snapshots table bindings at each draw/dispatch**, so mutating only the top-level AB `gpuAddress` between draws avoids allocating new table objects.
+
+### Dirty-Slot CPU Incremental -> GPU Compute Rewriting (`apple_docs` + `hypothesis`, Test 8.2)
+Instead of scanning 10,000+ D3D12 `ResourceDescriptorHeap` slots on CPU or clamping `translate_root_view` to `16/32 MiB` (`MacBox #114`):
+1. **Capture Mutations at HLE:** Hook `Create*View`, `CreateSampler`, and `CopyDescriptors[Simple]` to maintain a shadow heap + versioned dirty-slot journal per heap (collapsing duplicate writes to the same slot before consumption, respecting Root Signature 1.1 `DATA_STATIC` vs `DATA_VOLATILE` publication points).
+2. **CPU Incremental vs GPU Compute Crossover:** Patch tiny dirty batches (`< ~256` slots) directly on CPU; for large dirty bursts, dispatch a compute kernel (`ceil(N_dirty / 64)` TGs) reading dirty tuples + a resident `StorageModeShared` 2-level `va_page_table_buf` (`guest_va >> 16 -> {host_base, guest_base, extent, gen}`) to write validated 24-byte `IRDescriptorTableEntry` records directly into the shader-visible descriptor `MTLBuffer` (legal on `MTLArgumentBuffersTier2`).
+3. **Mandatory CPU Slow Path (Cannot Synthesize on GPU):** Format-cast texture views (`R32_TYPELESS -> R32_FLOAT`), subresource mip/slice views, and typed `Buffer<T>` texture views MUST be minted lazily on CPU once per `(resource_id, format, subresource_range)` in a lock-free view cache, added to the per-CB `MTLResidencySet`, and cached as pre-minted 24-byte entries so GPU `CopyDescriptors` can bitwise-copy their `MTLResourceID` afterward.
+4. **Residency & `WA18` Barrier Contract:** Every indirectly reachable heap/slab MUST live in the CB's `MTLResidencySet` (`<= 32` sets/CB, `useResidencySet:`; never queue-attached!). Emit explicit producer/consumer queue barriers between the rewrite compute pass and consuming stages (`barrierAfterQueueStages:MTLStageDispatch beforeStages:MTLStageVertex|MTLStageFragment|MTLStageDispatch|MTLStageObject|MTLStageMesh visibilityOptions:MTL4VisibilityOptionDevice` on Metal 4, mandatory on **both macOS 26 AND 27** given `KK_WORKAROUND_18` / `mach9 #116`; `MTLFence` on Metal 3). Add `MTL4VisibilityOptionResourceAlias` only when aliased VAs share physical pages.
+
+---
+
+## 3. Slashing Per-Draw CPU Encoding Tax Across `4,500-5,100` Draws/Frame
+
+*(Always separate CPU encoding tax from GPU per-draw kick overhead: `ForjaVI #14` measured `19.65 ms` GPU for `4,600` zero-group indirect mesh draws on M1 Max; see `tbdr-pass-fusion.md`.)*
+
+| Dispatch Layer | CPU Cost Mechanism | Recommendation for 5,000 Draws/Frame |
+| :--- | :--- | :--- |
+| **ObjC ARC** | `objc_msgSend` + atomic `objc_retain`/`objc_release` + autorelease pool traffic | **Avoid in hot draw loops.** |
+| **ObjC MRC + `IMP` Cache** | Resolves `methodForSelector:` once per concrete encoder class (`object_getClass(enc)`; validation layers swap subclasses!) | Fastest Metal 3 ObjC path (zero ARC overhead). |
+| **Apple `metal-cpp`** | Thin non-ARC C++ wrapper caching `SEL`, directly supports `#define IR_RUNTIME_METALCPP` | Cleanest production C++ baseline. |
+| **Metal 4 `MTL4ArgumentTable` + Unretained CB** | Replaces 8-15 per-draw `setVertexBuffer:`/`setFragmentBuffer:` retention/hazard calls with **2-3 calls** (`setAddress:atIndex:` + draw) | **Largest structural CPU encoding win** on macOS 26+. |
+
+**Four Proven Draw-Loop CPU Multipliers (`DXMT`, `KosmicKrisp kk_cmd_draw.c`, `MoltenVK MVKCommandEncoderState.mm`):**
+1. **Per-Worker `StorageModeShared` Bump-Allocator Ring (Kill `setVertexBytes:`):** Apple's MSC docs warn `setVertexBytes:`/`setFragmentBytes:` (4 KiB cap) performs immediate CPU `memcpy` and temporary driver buffer allocation. Allocate a `4-8 MiB` per-worker, per-frame-in-flight `StorageModeShared` ring (`dxmt_ring_bump_allocator` pattern), align entries to 8/16 B, write top-level AB + root constants sequentially, and bind via ONE `setAddress:atIndex:` (Metal 4) or `setVertexBufferOffset:atIndex:` (Metal 3).
+2. **Skip Per-Draw `IRRuntimeDrawPrimitives` Allocations:** Pack `SV_VertexID`/`SV_InstanceID` draw-argument structs (`kIRArgumentBufferDrawArgumentsBindPoint = 4`) into the same bump ring ONLY when shader reflection reports `needs_draw_params == true`.
+3. **Bitmask `StateShadow` Dirty Deduplication:** Track `uint64_t dirty_mask` per encoder (PSO, depth-stencil, stencil ref, cull/winding/bias, viewport/scissor, blend color, index/vertex buffers, root args); emit Metal setters ONLY for dirty bits at draw flush, resetting on encoder switch.
+4. **64-Bit Root-State Hash Deduplication:** Hash `(root_constants, root_views, descriptor_table_ptrs)` before bumping; consecutive draws sharing material/camera root state skip both bump allocation and `setAddress:atIndex:`.
+
+---
+
+## 4. Console RDNA2 GPU Compute Detiling & `BCPack` / Oodle Decompression
+
+### AMD GFX10 / RDNA2 Micro-Tile Addressing (`apple_docs` / `addrlib` + `AnyPS5 #3475`)
+AMD GFX10+ 64 KiB console swizzle modes (`SW_64KB_S_X` `25`, `SW_64KB_D_X`, `SW_64KB_R_X` `27`) interleave coordinates hierarchically: a **256-byte micro-tile** (bits `[7:0]`: `16x16` for 1 B `R8`, `16x8` for 2 B `R16`/`RG8`, `8x8` for 4 B `RGBA8`, `8x4` for 8 B `BC1`/`BC4`/`RGBA16`, `4x4` for 16 B `BC2/3/5/6H/7`/`RGBA32`, with BC coordinates expressed in 4x4 blocks) inside a **64 KiB macro-tile** (bits `[15:8]`) XORed with `pipe_bank_xor` and hardware pipe-interleave bits, plus packed mip tails (`mipTailCoordX/Y/Z`). Use unmodified AMD PAL `addrlib` (`Addr2ComputeSurfaceInfo` + `Addr2ComputeSurfaceAddrFromCoord`) as the bit-exact oracle against authorized synthetic test data.
+
+- **CRITICAL VERIFIED TRAP (`mac_verified_adjacent`, `AnyPS5 #3475`):** On `SW_64KB_R_X` for 8 B (64 bpp) and 16 B (128 bpp) elements, `addrlib` XORs **higher coordinate bits outside the 64 KiB block dimensions** (e.g., address bit 11 depends on `y` bit 6) **even when `pipeBankXor == 0`**! Evaluating XOR modulo block dimensions silently corrupts every odd 64-row block -> always feed full `(x, y)` coordinates into the equation evaluator.
+- **Skip Pure Render Targets:** Never detile `SW_64KB_R_X` surfaces created purely as uninitialized GPU render targets/depth buffers; back them natively with `MTLStorageModePrivate` textures.
+
+### Unified `MTL4ComputeCommandEncoder` Detile + Blit Pipeline (`hypothesis`, Test 8.3)
+1. Land swizzled asset bytes via `F_NOCACHE pread` (`darwin-io-tdp-runtime.md`) into a reusable `8-32 MiB` `StorageModeShared` input buffer.
+2. Dispatch `detile_gfx10_2d` (`16x16` threadgroups, 1 thread per element or 4x4 BC block), reading `uint2` (8 B) or `uint4` (16 B) from swizzled shared memory and writing coalesced linear rows into a reusable `StorageModePrivate` linear scratch buffer (checking `device.supportsBCTextureCompression` and preserving compressed BC blocks).
+3. Inside the **same `MTL4ComputeCommandEncoder`**: emit `[enc barrierAfterEncoderStages:MTLStageDispatch beforeEncoderStages:MTLStageBlit visibilityOptions:MTL4VisibilityOptionDevice]` followed by `copyFromBuffer:sourceOffset:sourceBytesPerRow:sourceBytesPerImage:sourceSize:toTexture:...` (in Metal 3, use compute + `MTLBlitCommandEncoder` with fence). Eliminates CPU detile staging completely.
+
+### `BCPack` vs `Oodle Kraken` Decompression Strategy (`mac_verified` + `hypothesis`)
+- **`BCPack` (Xbox BC1-BC7, 16-lane interleaved rANS, optionally preceded by `zlib`):**
+  - *Phase 1 (Immediate, `mac_verified` `MacBox PR #55`):* Cache-aligned CPU decode overlapping rANS and block reconstruction across 2 `QOS_CLASS_UTILITY` threads lifted M5 Max synthetic 32 MiB BC7 decode **`48.5 -> 77.8 -> 119.0 MB/s`** (keeping P-cores clear for render; skip detile if codec emits linear BC).
+  - *Phase 2 (`hypothesis`):* Porting 16-lane rANS + TG bit-repack into an MSL compute kernel (using 16-lane `simd_shuffle`) fuses `BCPack -> Detile -> Blit` inside ONE `MTL4ComputeCommandEncoder`.
+- **`Oodle Kraken` / `Mermaid` / `Selkie` (`apple_docs`):** Architected around serial LZ77 match-copies within independent 256 KiB chunks. **Do NOT port Kraken to GPU compute** (severe Wave32 divergence); dispatch independent 256 KiB chunks across `QOS_CLASS_UTILITY` ARM64 CPU workers directly into the `StorageModeShared` detile input ring (verify licensing and ARM64 compliance of any decoder such as `ooz`).
+
+---
+
+## 5. `VideoToolbox` Zero-Copy Hardware Media Decode HLE (`M1-M6`)
+
+Intercepting console Media Foundation / FFmpeg / platform video decode calls eliminates 1-3 CPU cores of software x86 decode AND eliminates Rosetta `CLZERO`/AVX video-DLL crashes (`aot-hw-tso-post-rosetta.md`). Always probe hardware support at runtime via `VTIsHardwareDecodeSupported(codecType)`, pass `kVTVideoDecoderSpecification_RequireHardwareAcceleratedVideoDecoder`, and verify `kVTDecompressionPropertyKey_UsingHardwareAcceleratedVideoDecoder` on the active session:
+
+| Apple Silicon SKU | H.264 / HEVC (8 & 10-bit) | Dedicated ProRes | AV1 | VP9 / Bink |
+| :--- | :---: | :---: | :---: | :--- |
+| **M1 Base** | HW Decode | Software | Software | VP9: call `VTRegisterSupplementalVideoDecoderIfAvailable` then probe `VTIsHardwareDecodeSupported`. Bink/Bink 2: proprietary -> native ARM64 NEON HLE (or licensed decoder) avoiding Rosetta DLL traps, uploading Y/Cb/Cr to GPU shader. |
+| **M1 Pro/Max & M2 Family** | HW Decode | **HW Decode** | Software | Same |
+| **M3 / M4 / M5 / M6** | HW Decode | **HW Decode** | **HW Decode** | Same |
+
+### Zero-Copy Media Engine -> Metal 4 Pipeline & Residency Traps (`apple_docs`)
+1. **Configure `VTDecompressionSessionCreate`:** Request `kCVPixelBufferIOSurfacePropertiesKey: @{}` and `kCVPixelBufferMetalCompatibilityKey: @YES`, choosing `kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange` (`NV12` 8-bit SDR) or `kCVPixelFormatType_420YpCbCr10BiPlanarVideoRange` (`P010` 10-bit HDR).
+2. **Zero-Copy Wrapping (Zero CPU Copy, Zero `IOSurfaceLock`):** Wrap via `CVMetalTextureCacheCreateTextureFromImage` OR directly via `[device newTextureWithDescriptor:desc iosurface:CVPixelBufferGetIOSurface(pb) plane:0/1]` (`MTLPixelFormatR8Unorm`/`RG8Unorm` for NV12; `R16Unorm`/`RG16Unorm` for P010 verifying bit placement/range). **Storage mode trap:** set **`MTLStorageModeShared`** (NOT `Private`, which fails Metal validation on `IOSurface`!) and `MTLTextureUsageShaderRead`. Convert Y/UV -> RGB in one compute/fragment pass applying stream attachments (BT.709 SDR vs BT.2020 PQ HDR + chroma siting).
+3. **Three Mandatory Lifetime & Metal 4 Residency Rules:**
+   - **Prevent premature pool recycling:** `MTL4CommandBuffer` does NOT retain resources. `CFRetain(pixelBuffer)` (plus any `CVMetalTextureRef` / `MTLTexture` wrappers) inside a bounded PTS-ordered retirement ring; `CFRelease` ONLY after `MTLSharedEvent` / `MTL4CommitFeedback` (or Metal 3 `addCompletedHandler:`) confirms GPU completion (handling CB errors too!).
+   - **Flush CoreVideo cache:** Call `CVMetalTextureCacheFlush(cache, 0)` regularly (and on seek/format change) to prevent `IOSurface` handle leaks.
+   - **Dedicated tiny per-CB Video `MTLResidencySet`:** **NEVER** mutate the main 10,000-resource residency set per video frame! Because `VTDecompressionSession` recycles ~6-12 `IOSurface`s, cache `IOSurfaceID -> (yTex, uvTex)` in a 16-entry ring, insert newly seen pairs ONCE into a dedicated **16-32 slot Video `MTLResidencySet`**, commit ONLY on cache miss, and bind **per-CB (`[cb useResidencySet:videoSet]`)** on video-converting CBs.
+
+---
+
+## 6. Multiplexing 3 D3D12 Queues onto 1 Metal Queue, Darwin Fibers & IOCP
+
+### Deferred-Submission Dependency DAG Scheduler (`apple_docs` + `BareMetalVI #8`)
+Keeping **strictly 1 `MTLCommandQueue` / `MTL4CommandQueue`** avoids `+950 MiB to +2.4 GB` invisible per-queue AGX scratch (`mach-vm-uma.md`). In D3D12, `DirectQueue->Wait(F, 5)` can legally arrive BEFORE `CopyQueue->ExecuteCommandLists` + `Signal(F, 5)`, AND D3D12 permits **fence rewinds (`7 -> 3`)** (while `MTLSharedEvent` is strictly monotonic!). Naively committing `Wait(F, 5)` to 1 Metal queue deadlocks forever.
+
+- **Exact Architecture (Zero Deadlock, Rewind-Safe):**
+  1. Maintain three software FIFO virtual queues (`Direct`, `Compute`, `Copy`) holding `Execute(packet)`, `Wait(fence, val)`, `Signal(fence, val)`, and `Present` nodes; keep a separate monotonic host `MTLSharedEvent` timeline decoupled from D3D12 fence values.
+  2. **Phase 1 (Correctness Baseline):** Consume a head `Wait(F, v)` once `F.completed_val >= v`; otherwise **park ONLY that virtual queue** and drain ready producers from the other queues (`Copy -> Compute -> Direct` priority). GPU `Signal(F, v)` updates `F.completed_val` on completion (preserving lower rewound values!). CPU `ID3D12Fence::Signal` wakes the scheduler immediately.
+  3. **Phase 2 (Overlapped Monotonic Fast Path):** When a fence is provably monotonic and its producer `Signal` has already been physically committed ahead on the single Metal queue, advance the waiting queue immediately using host `MTLEvent`/`MTLSharedEvent` ordering (`encodeSignalEvent:`/`encodeWaitForEvent:` Metal 3; `signalEvent:`/`waitForEvent:` Metal 4) + explicit stage barriers (`MTL4VisibilityOptionDevice`). Never call `enqueue` or reserve Metal queue slots ahead of an uncommitted producer; fall back to Phase 1 on rewinds or ambiguous producers.
+  4. **Watchdog:** Log parked queue heads, ages, completed values, and pending producers after `500 ms` (distinguish true DAG cycles from pending CPU signals).
+
+### Zero-Syscall Darwin ARM64 Cooperative Fibers & Lock-Free IOCP (`apple_docs` + `hypothesis`)
+- **Darwin ARM64 Fibers (Avoid `getcontext`/`swapcontext`):** `swapcontext` saves POSIX signal masks via syscalls (~600-1,200 ns). Implement a ~24-instruction AAPCS64 callee-saved swap (`x19-x29`, `x30`/LR, 16 B-aligned `sp` with guard page, `d8-d15`, plus guest TEB `FiberData` & FLS in host TLS):
+  - **NEVER touch `x18`** (reserved by Darwin)!
+  - **Guard `msr fpcr` with `cmp new_fpcr, old_fpcr; b.eq`:** Writing `FPCR` stalls Apple Silicon pipelines ~15-20 cycles; skip when unchanged!
+  - On **`arm64e`**, sign/authenticate `x30` with PAC (`pacibsp`/`autibsp`) and maintain valid `x29` frame records.
+- **Win32 IOCP (`CreateIoCompletionPort` / `GetQueuedCompletionStatus`):** Preserve exact Windows semantics (FIFO packet queue, LIFO waiter wakeup, concurrency limit, `OVERLAPPED*` + error propagation):
+  - **Pure user-space / async file I/O fast path (macOS 14.4+):** Bounded lock-free MPSC/MPMC packet ring + separate `atomic<uint32_t>` wait-epoch counter + `os_sync_wait_on_address` / `_with_timeout` (`OS_SYNC_WAIT_ON_ADDRESS_NONE`, checking `waiting_threads > 0` before `os_sync_wake_by_address_any` -> zero syscalls uncontended!).
+  - **Mixed socket/pipe IOCP:** Use `kqueue`/`kevent64`, coalescing `EVFILT_USER` `NOTE_TRIGGER` notifications behind a user-space atomic flag while keeping completion packets in the FIFO user queue.
+
+---
+
+## 7. Stack-Specific Triage Decision Tree (Fast-Track vs Native HLE)
+
+Measure BEFORE optimizing; apply each change strictly to the layer confirmed in two matching traces:
+
+| Active Runtime Stack | Measure First | Highest-ROI First Intervention |
+| :--- | :--- | :--- |
+| **Rosetta Wine + Closed `D3DMetal`** | Separate `wineserver` IPC, `RtlAllocateHeap` lock, x86 video DLLs, and host I/O from opaque driver time. | Enable `msync`, offload H.264/HEVC/AV1 Media Foundation to `VideoToolbox` (kills x86 video DLL traps), per-thread Wine heaps (`darwin-io-tdp-runtime.md`). Migrate to open backend if opaque driver time dominates. |
+| **MacBox GDK / ForjaVI (Bridge + Metal)** | `translate_root_view` misses/clamps (`#114`), dirty descriptor slots, indirect mesh draw count (`#14`). | Fix real-extent VA radix lookup + dirty-slot descriptor updates (Vector 2); keep `ForjaVI #14` GPU indirect merging separate from CPU setter reduction. |
+| **ARM64/ARM64EC Wine + `Mullion` / `DXMT`** | Recording vs encoding thread balance, redundant setters, `shared_mutex` contention (`Mullion #518`). | Replace `setBytes` with per-thread `StorageModeShared` bump ring + `MTL4ArgumentTable` + dirty-bit `StateShadow` (Vector 3); enable `VideoToolbox`. |
+| **`vkd3d-proton` + `KosmicKrisp` / `MoltenVK`** | Nested D3D12 -> Vulkan -> Metal boundary time, redundant rebinds & barriers. | Reduce descriptor churn in D3D12 layer or refine dirty-state shadowing in ICD; consider single-hop direct D3D12->Metal (`Mullion`) where feature parity holds. |
+| **Pure Native ARM64 HLE (`BareMetalVI`, `StrongMetal`)** | Lock ownership (`hold_sync` / `TITLE`), global descriptor scans, CPU detile/video work. | (1) Fix sticky eviction scans (`#1008`); (2) Wait-free 2-level VA radix + Metal 4 `W x F` parallel recording; (3) Single-queue DAG scheduler; (4) GPU bindless rewrite + GPU detile + `VideoToolbox`. |
+
+---
+
+## 8. CPU Forensics (`xctrace` / `os_signpost`) & 1-Hour 4-Test Validation Suite
+
+### Zero-Distortion CPU Profiling Protocol (`apple_docs`)
+Always profile Release builds (`-O2`/`-O3`, external `.dSYM`, **`MTL_DEBUG_LAYER=0`**, GPU capture OFF). Emit low-overhead `os_signpost` intervals (`Record`, `LockWait`, `LockHold`, `DescRewrite`, `MetalEncode`, `Submit`, `Detile`, `VideoDecode`) with frame/list IDs, and capture **System Trace** and **Time Profiler** in separate passes (never sum overlapping cross-thread intervals as frame wall time):
+
+```sh
+xcrun xctrace record --template 'System Trace' --attach "$PID" --time-limit 15s --output system.trace
+xcrun xctrace record --template 'Time Profiler' --attach "$PID" --time-limit 15s --output cpu.trace
+sample "$PID" 5 1 -mayDie -file /tmp/stacks.txt # 5s live lock-pileup triage
+```
+In **System Trace -> Thread States**: `Blocked` (`psynch_mutexwait` / `os_unfair_lock_lock_slow`) isolates lock contention (inspect the unblocking thread!); `Runnable` isolates P/E-core QoS oversubscription; `Running` routes to Time Profiler. Verify local headers (`MTL4ArgumentTable.h`, `metal_irconverter_runtime.h`) before enabling Metal 4 or GPU descriptor paths.
+
+### Four Falsifiable 15-Minute A/B Tests (1-Hour Suite, Warm Release, 500 Frames p50/p95)
+1. **Wait-Free Radix Registry & Parallel Recording (15 min):** 5,000 indexed draws/frame across `1/2/4/6` workers (4 VA lookups/draw), factorial: `mutex` vs wait-free radix x serial vs parallel (`MTL4CommandAllocator` + `Suspending`/`Resuming` + `MTL4ArgumentTable` + per-thread bump ring), forcing handle destruction/reuse with in-flight packets. Pass: identical image/zero errors, `>= 20%` p95 CPU wall reduction (target `>= 3x` scaling at 4 threads), zero `psynch_mutexwait` on critical path, no bottleneck shift to submit/GPU.
+2. **10k Dirty-Slot `IRDescriptorTableEntry` Rewrite (15 min):** 65,536-slot bindless heap with `1% / 10% / 100%` dirty buffer/texture/typed/null/LOD slots comparing CPU scan (A1), CPU incremental (A2), and GPU compute rewrite + `MTLStageDispatch` consumer barrier (B). Pass: 100% bit-exact match vs `IRDescriptorTableSet*` oracle and shader checksums across macOS 26 & 27; enable GPU path above the exact dirty-slot crossover where B beats A2 (`< 0.25 ms` GPU target).
+3. **GFX10 RDNA2 Compute Detile vs CPU Detile (15 min):** 8/32 MiB fixtures across 1/2/4/8/16 B elements, BC1/4/7, non-zero `pipeBankXor`, odd 64-row blocks in `SW_64KB_R_X` (`AnyPS5 #3475`), non-square edges, and mip tails under concurrent GPU render load. Pass: bit-exact SHA-256 match against unmodified AMD PAL `addrlib`, faster total CPU + p95 texture-ready latency without degrading live render p95.
+4. **`VideoToolbox` Zero-Copy `IOSurface` vs CPU Decode (15 min):** 600 frames 4K60 8-bit H.264, 10-bit HEVC (`P010`), and AV1 (M3-M6) with seeks + 3-frame forced GPU backlog alongside a 4,000-draw Metal loop. Pass: verified `UsingHardwareAcceleratedVideoDecoder == true`, bit/color parity (BT.709/BT.2020 PQ), zero `IOSurface`/RSS leak over 600 frames, zero tearing, and separated bitstream->callback vs callback->present latency.

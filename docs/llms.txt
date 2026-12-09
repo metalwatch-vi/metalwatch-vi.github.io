@@ -50,8 +50,10 @@
 - Technical FAQ: https://metalwatch-vi.github.io/#faq
 
 ## Deep Architectural Blueprints (On-Demand Raw Markdown)
-- Zero-Copy Guest Physical Memory & Residency on Darwin Mach VM + Metal 4: https://metalwatch-vi.github.io/playbook/guides/mach-vm-uma.md
-- Darwin DirectStorage, Shared-TDP Scheduling & Runtime Traps: https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime.md
-- TBDR Pass Fusion, Imageblock Math & Lossless Compression (M1-M6): https://metalwatch-vi.github.io/playbook/guides/tbdr-pass-fusion.md
-- Apple GPU Codegen, Cold Compile & Direct AIR / MTLB Blueprint: https://metalwatch-vi.github.io/playbook/guides/shaders-air-agx.md
-- Post-Rosetta (macOS 28) Static AOT, Hardware TSO & Darwin ABI: https://metalwatch-vi.github.io/playbook/guides/aot-hw-tso-post-rosetta.md
+- Zero-Copy Guest Physical Memory, Residency & UMA Budgets (v1.1): https://metalwatch-vi.github.io/playbook/guides/mach-vm-uma.md
+- Wave64->Wave32, MSC/AIR Codegen, RT/BVH & AGX Errata (v1.1): https://metalwatch-vi.github.io/playbook/guides/shaders-air-agx.md
+- Persistent Console BVH Mirroring, HW RT & MetalFX Reconstruction (v1.0): https://metalwatch-vi.github.io/playbook/guides/rt-bvh-metalfx-denoised.md
+- Breaking the CPU Wall: Lock-Free Recording, GPU Descriptors & HLE (v1.0): https://metalwatch-vi.github.io/playbook/guides/cpu-wall-hle-offloads.md
+- TBDR Pass Fusion, Indirect Splits, Tile Limits & Compression (v1.1): https://metalwatch-vi.github.io/playbook/guides/tbdr-pass-fusion.md
+- Darwin DirectStorage, Presentation, Fault Recovery & Shared-TDP (v1.1): https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime.md
+- Post-Rosetta (macOS 28) Static AOT, HW TSO, Patching & ABI (v1.1): https://metalwatch-vi.github.io/playbook/guides/aot-hw-tso-post-rosetta.md

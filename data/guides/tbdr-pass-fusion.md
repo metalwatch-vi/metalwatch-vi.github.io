@@ -1,122 +1,240 @@
-# TBDR Pass Fusion, Imageblock Math & Lossless Compression (M1-M6)
+# TBDR Pass Fusion, Indirect Splits, Tile Limits & Lossless Compression (M1-M6)
 
-> **Epistemic Boundary:** Hardware tile limits come directly from Apple Metal Feature Set Tables (Oct 23, 2026) and Apple TBDR documentation. Lossless compression and pass-hoisting gains come from verified Apple Silicon measurements (`Bloodborne Mac PR #33`, `dttdrv/mullion #514` commit `08e08be`, `seedds/nxnative` `fb_tile_plan`/`cs_hoist_try`, `gpuweb #744/#5460/#6876`, `MoltenVK #490/#1879/#2281`, `elforeign/nfs-most-wanted-mac`). Automating full D3D12 G-Buffer-to-lighting pass fusion inside a console translation layer remains a **Tier 2/3 Hypothesis** requiring per-title A/B validation.
+> **Blueprint `v1.1` · `Playbook v3.2` · `Schema 2.1` (Audited 2026-12-09):** Hardware tile, mesh, MSAA, ICB, and barrier limits are `apple_docs`/`guest_exact` (verified against Apple Metal Feature Set Tables Oct 23, 2026, Apple Metal 3/4 SDK headers & Tech Talk `111431`, MSL Spec, W3C `gpuweb #5351` Jan 2026 minutes, `wgpu` format-size tables, and Microsoft D3D12 `DiscardResource` / Enhanced Barriers specs). Console-port behavior comes from `mac_verified` Apple Silicon traces (`srt54558/macbox-gdk 1166ea8/600936f`, `ForjaVI #13/#14/#16`, `BareMetalVI #1008` / `dbbd7637`). Adjacent Apple Silicon measurements (`mac_verified_adjacent`) name their workload and chip (`Bloodborne Mac PR #33`, `dttdrv/mullion #514` / `08e08be`, `nxnative #106/#213/#1281/#2306`, `MacNativeGames` / `MacBox #43`, `peanuts-native`, `KosmicKrisp`, `MoltenVK #490/#1879/#2281`, `gpuweb #744/#5460/#6876`, Asahi/Honeykrisp `hk_cmd_draw.c`). Unproven Metal driver behaviors (`Memoryless` spill backing under Partial Render, GPU-side MSL mesh ICB encoding, tile shaders across `Suspending`/`Resuming` boundaries) remain `hypothesis` paired with 15-min tests.
 
-## 1. TBDR Reality Check: Two Myths to Kill Before Coding
+## 1. TBDR Realities, Hardware Limits & Tile Format Expansion (`Apple 7-11`)
 
-Apple Silicon GPUs (Apple7-Apple11, M1-M6) bin geometry into screen tiles and rasterize each tile inside fast on-chip tile memory. Every immediate-mode (IMR) render-pass break that writes intermediate Render Targets (RTs) out to unified DRAM and reads them back on the next pass wastes both memory bandwidth and wired RAM.
+Apple Silicon GPUs (`Apple 7` M1, `Apple 8` M2, `Apple 9` M3/M4, `Apple 10` M5, `Apple 11` M6) execute each render pass in two phases: a **Tiling Phase** (vertex/object/mesh shaders bin primitives into screen tiles inside the Tiled Vertex Buffer) followed by a **Fragment Phase** (rasterizing and shading each tile inside fast on-chip tile memory). Every unnecessary render-pass split flushes Render Targets (RTs) to unified DRAM and reloads them on the next pass.
 
-Before building translator rules, clear up two widespread misconceptions:
+### Two Myths to Kill Before Coding
+1. **`MTLStorageModeMemoryless` load/store legality (`apple_docs`):** `Memoryless` attachments DO support **`MTLLoadActionClear`** (zero-DRAM on-chip clear) alongside `MTLLoadActionDontCare`, and DO support **`MTLStoreActionMultisampleResolve`** (on-chip MSAA resolve to a `Private` target) alongside `MTLStoreActionDontCare`. Only `Load`, `Store`, and `StoreAndMultisampleResolve` require DRAM backing.
+2. **Where multi-GiB RT memory savings actually come from:** A single-frame 1x MSAA 4-MRT G-Buffer (`24 B/px`) plus `D32Float_Stencil8` (`8 B/px`) is **`63.3 MiB` at 1080p**, **`112.5 MiB` at 1440p**, and **`253.1 MiB` at 4K** (mixing 1x G-Buffer with 4x HDR + 4x Depth = `88 B/px` = `696.1 MiB` at 4K across separate passes, since Metal requires uniform `sampleCount` per pass). Reaching `1.5-3.0 GiB` wired reduction requires pairing `Memoryless` with **`MTLHeapTypePlacement` transient aliasing** (eliminating unaliased 3x-in-flight `128 B/px` pools = `2.97 GiB` at 4K; see `mach-vm-uma.md`), decoupling Retina 2x backing via MetalFX, and eliminating duplicate guest/host texture residency (`nxnative #1281`).
 
-1. **`MTLStorageModeMemoryless` load/store legality:** `Memoryless` attachments DO allow **`MTLLoadActionClear`** (zero-DRAM on-chip clear) alongside `MTLLoadActionDontCare`, and DO allow **`MTLStoreActionMultisampleResolve`** (on-chip MSAA resolve to a `Private` target) alongside `MTLStoreActionDontCare`. Only `Load`, `Store`, and `StoreAndMultisampleResolve` require DRAM backing.
-2. **Where `1.5-3.0 GiB` of wired RT reduction actually comes from:** A single-frame 1x MSAA 4-MRT G-Buffer (`24 B/px`) plus `D32Float_Stencil8` (`8 B/px`) is **63.3 MiB at 1080p**, **112.5 MiB at 1440p**, and **253.1 MiB at 4K** (`696.1 MiB` at 4K with 4x MSAA HDR + Depth). Reaching `1.5-3.0 GiB` of wired savings requires pairing `Memoryless` promotion with **eliminating non-aliased triple-buffered transient RT pools** (`128 B/px` x 3 frames-in-flight = **2.97 GiB at 4K**), decoupling Retina 2x backing scale via MetalFX (`WWDC26-356`), and eliminating duplicate guest/host texture residency (`nxnative #1281`).
+### Exact `Apple 7-11` Hardware Limits (`apple_docs`, Metal Feature Set Tables Oct 23, 2026)
 
----
-
-## 2. TBDR Pass-Fusion Decision Matrix
-
-A D3D12/Vulkan-to-Metal layer must run a command-list lifetime pass **before** allocating `MTLTexture` descriptors or emitting `MTLRenderCommandEncoder` splits. Two hard Metal rules apply across all M1-M6 families:
-- **Zero texture views on `Memoryless` (`gpuweb #6876`):** `newTextureViewWithPixelFormat:` (including `X32_Stencil8` stencil-only views, slice views, or mip views) returns `nil` or aborts validation on any `Memoryless` texture.
-- **No direct hardware-depth fetch in `[[color(n)]]` (`MoltenVK #490`):** Programmable blending reads color attachments only. To fuse depth-reading lighting inside the same encoder, keep hardware `Depth32Float` for Z-testing and export linear/clip depth into a dedicated `R32Float` `Memoryless` color RT (matching Apple's `SinglePassDeferred` sample).
-
-| Guest Render Pass / Target Pattern | Safe for `Memoryless`? | Safe for `[[color(n)]]` / Tile Fusion? | Mandatory Translator Preconditions & Blockers |
-| :--- | :--- | :--- | :--- |
-| **Intra-pass Depth/Stencil** (Z-test only, never read later) | **Yes** (`Clear`/`DontCare` -> `DontCare`) | N/A (stays on-chip) | Both aspects die at encoder end (packed D32S8 cannot drop backing if stencil survives); zero `SRV` / `X32_Stencil8` view / `CopyTextureRegion`. |
-| **2x / 4x / 8x MSAA Color Target** (resolved at pass end) | **Yes** (`Clear` -> `MultisampleResolve`) | **Yes** (same encoder) | Resolve destination is `MTLStorageModePrivate`; unresolved MSAA source is discarded (`PreserveResolveSource` off); fits tile cap. |
-| **Deferred G-Buffer -> 1:1 Lighting** (fullscreen or light volumes) | **Yes** (ephemeral MRTs) | **Yes** (`[[color(0..k)]]`) | Pass B only reads exact current pixel `(x, y)` (`Texture2D.Load(int3(px, 0))` verified in DXIL/descriptors); Pass A & B merge into **one `MTLRenderCommandEncoder`**; input slot `i` matches `color(i)` (`MoltenVK #2281`); depth exported via `R32Float` color RT; MRTs needed later (e.g. Normal/Roughness for SSR) stay `Private` + `.store` while Albedo/Material stay `Memoryless`. |
-| **Tiled Light Culling + Deferred Lighting** | **Yes** (G-Buffer + explicit `imageblock`) | **Yes** (`dispatchThreadsPerTile:`) | Run culling as a **Tile Shader** inside the open render encoder (never open a separate `MTLComputeCommandEncoder`); `imageblockMemoryLength + threadgroupMemoryLength <= tile cap` (32 KiB max TG). |
-| **Same-Attachment Blending / OIT** | Only if final result stored elsewhere | **Yes** (`[[color(i)]]` + `[[raster_order_group(0)]]`) | Input attachment `i` strictly aliases color attachment `i`; skips the split barrier of `MoltenVK #1879`. |
-| **Screen-Space Neighbor Passes** (SSAO, SSR, Bloom, TAA, Hi-Z) | **No** (for sampled inputs) | **No** (cross-tile taps impossible) | Fragment `[[color(n)]]` is 1x1 pixel; Tile Shaders cannot cross tile borders. Hybrid strategy: fuse G-Buffer + direct lighting first, drop Albedo/Material as `Memoryless`, and `.store` only compressed `Lit HDR`, packed `Normal+Roughness`, and `Depth`. |
-| **Mid-Pass Blit / Upload / Independent Compute** | Breaks Fusion | Breaks Fusion | Opening an `MTLBlitCommandEncoder` or `MTLComputeCommandEncoder` forces a DRAM store + reload. Fix via **Prelude Hoisting (`HoistedCopy`)** below. |
-
-### 32-Bit Compact G-Buffer & Zero-VRAM Fragment Dispatch (`nfs-most-wanted-mac`)
-
-- **`GB_COMPACT` (32-bit packed attachment):** Pack octahedral/encoded normal (`2x8b`) + roughness (`2b`) + signed motion vector (`2x7b`) into one `uint` (`[[color(4)]]`), halving TBDR tile footprint compared to `uint2`:
-  `enc.x | (enc.y << 8) | (roughness << 16) | ((mx & 127) << 18) | ((my & 127) << 25)`
-- **Zero-VRAM `Memoryless` fragment dispatch:** For full-screen passes that read G-buffer/depth and write results into a `Shared` `MTLBuffer`, bind a dummy `R8Unorm` `MTLStorageModeMemoryless` color attachment with `MTLColorWriteMaskNone` and `DontCare` / `DontCare`: zero bytes of backing RAM allocated.
-
----
-
-## 3. Exact M1-M6 Imageblock Limits & Bandwidth Math
-
-### Apple7-Apple11 Hardware Tile Budgets (Metal Feature Set Tables, Oct 23, 2026)
-
-Two hardware ceilings apply simultaneously (`gpuweb #5460`):
-1. **Per-pixel, per-sample cap:** **`128 B`** implicit color attachments / **`64 B`** explicit imageblock across all Apple7-Apple11 GPUs (note tile-format expansion quirks such as `RGBA8Snorm` taking 8 B in tile memory).
-2. **Total tile cap:** **`128 KiB`** implicit on Apple7-Apple8 (M1/M2) vs **`256 KiB`** implicit on Apple9-Apple11 (M3-M6); explicit imageblock and threadgroup memory are each capped at **`32 KiB`** (and share the applicable tile budget).
-
-| GPU Family (Chips) | Implicit Tile Cap | Tile Size | MSAA | Samples / Tile | Effective Color Cap / Sample (incl. 128 B rule) | Max Color Bytes / Pixel | Remaining Headroom (for Tile Shaders / Explicit IB) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **Apple7-8** (M1, M2) | `128 KiB` | `32 x 32` | 1x | 1,024 | `128 B` | `128 B/px` | `0 KiB` at max (shrink MRT bytes to run tile shaders) |
-| **Apple7-8** (M1, M2) | `128 KiB` | `32 x 32` | 2x | 2,048 | `64 B` | `128 B/px` | `0 KiB` |
-| **Apple7-8** (M1, M2) | `128 KiB` | `32 x 16` | 4x | 2,048 | `64 B` | `256 B/px` | `0 KiB` (tight for heavy 4-MRT + HDR) |
-| **Apple7-8** (M1, M2) | `128 KiB` | `16 x 16` | 4x | 1,024 | `128 B` | `512 B/px` | `0 KiB` (2x tile overhead vs `32x16`) |
-| **Apple9** (M3, M4) | `256 KiB` | `32 x 32` | 1x | 1,024 | `128 B` | `128 B/px` | **`128 KiB`** (full 32 KiB TG + explicit IB headroom) |
-| **Apple9** (M3, M4) | `256 KiB` | `32 x 32` | 2x | 2,048 | `128 B` | `256 B/px` | `0 KiB` |
-| **Apple9** (M3, M4) | `256 KiB` | `32 x 16` | 4x | 2,048 | `128 B` | `512 B/px` | `0 KiB` (2x M1/M2 4x MSAA budget at same tile size) |
-| **Apple10-11** (M5, M6) | `256 KiB` | `16 x 16` | 8x | 2,048 | `128 B` | `1,024 B/px` | `0 KiB` (8x MSAA is Apple10+ only) |
-
-**Deferred layout sanity check:** `Albedo RGBA8 (4 B)` + `Normal RGBA16F (8 B)` + `Material RGBA8 (4 B)` + `Velocity/Emissive RGBA16F (8 B)` + `EyeDepth R32F (4 B)` + `Lit HDR RGBA16F (8 B)` = **`36 B/sample`**.
-- At 1x MSAA (`32x32`): `36 KiB` -> fits comfortably on **both** M1/M2 (`92 KiB` free) and M3-M6 (`220 KiB` free).
-- At 4x MSAA (`32x16`): `72 KiB` -> fits on M1/M2 (`56 KiB` free) and M3-M6 (`184 KiB` free).
-- Always query `imageblockSampleLength` and `imageblockMemoryLength(forDimensions:)` on compiled PSOs when using explicit imageblocks.
-
-### Unified RAM & Uncompressed DRAM Traffic Eliminated (1080p / 1440p / 4K @ 60 FPS)
-
-Assuming a **24 B/px 4-MRT G-Buffer** + **8 B/px `D32Float_Stencil8`** (write + read = `2x` surface bytes/frame before cache/compression; internal resolution):
-
-| Internal Resolution | 1-Frame `Memoryless` (G-Buf 24 B + D32S8 8 B) | 1-Frame w/ 4x MSAA (G-Buf + HDR4x + D4x) | Unaliased 3x-in-Flight Transient Pool (128 B/px x 3) | Eliminated DRAM BW @ 60 FPS (G-Buf Only / G-Buf+Depth) | % of Base M1 (`68.25 GB/s`) / M4 (`120 GB/s`) |
+| Official Table Row (Oct 23, 2026) | `Apple 7` (M1) | `Apple 8` (M2) | `Apple 9` (M3/M4) | `Apple 10` (M5) | `Apple 11` (M6) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **1080p** (`1920x1080`) | `63.3 MiB` | `174.0 MiB` | `759.4 MiB` (`0.74 GiB`) | `5.97` / `7.96 GB/s` | `11.7%` / `6.6%` |
-| **1440p** (`2560x1440`) | `112.5 MiB` | `309.4 MiB` | `1,350.0 MiB` (`1.32 GiB`) | `10.62` / `14.16 GB/s` | `20.7%` / `11.8%` |
-| **4K** (`3840x2160`) | `253.1 MiB` | `696.1 MiB` | `3,037.5 MiB` (`2.97 GiB`) | `23.89` / `31.85 GB/s` | `46.7%` / `26.5%` |
+| Max color render targets / pass | `8` | `8` | `8` | `8` | `8` |
+| **Max implicit imageblock allocation (fn. 6)** | **`128 KiB`** | **`128 KiB`** | **`256 KiB`** | **`256 KiB`** | **`256 KiB`** |
+| **Max explicit imageblock allocation (fn. 6)** | **`32 KiB`** | **`32 KiB`** | **`32 KiB`** | **`32 KiB`** | **`32 KiB`** |
+| Max total threadgroup memory allocation | `32 KiB` | `32 KiB` | `32 KiB` | `32 KiB` | `32 KiB` |
+| Max implicit / explicit bytes per px per sample | `128 B / 64 B` | `128 B / 64 B` | `128 B / 64 B` | `128 B / 64 B` | `128 B / 64 B` |
+| Max MSAA sample count / 2D texture dim | `4x / 16,384` | `4x / 16,384` | `4x / 16,384` | **`8x / 32,768`** | **`8x / 32,768`** |
+| Max tile size: `1x, 2x` / `4x` / `8x` MSAA | `32x32 / 32x16 / -` | `32x32 / 32x16 / -` | `32x32 / 32x16 / -` | `32x32 / 32x16 / 16x16` | `32x32 / 32x16 / 16x16` |
+| **Indirect mesh args & ICB mesh draws (p. 4)** | **No** | **No** | **Yes (HW)** | **Yes (HW)** | **Yes (HW)** |
+| **Max threadgroups per mesh grid (p. 9, fn. 10)** | **`1,024`** | **`1,024`** | **`1,048,575`** (2^20 - 1) | **`4,194,303`** (2^22 - 1) | **`4,194,303`** (2^22 - 1) |
+| ICB raster + depth/stencil state (p. 5) | No | No | No | **Yes** | **Yes** |
 
-*(If downstream SSAO/Hi-Z/MetalFX still need persistent depth, subtract the Depth column from Memoryless backing savings and count only the avoided intermediate read.)*
+- **Footnote 6 Shared-Pool Trap:** `imageblock_bytes + threadgroup_bytes <= chosen_layout_cap`. Under **implicit** `[[color(n)]]` layout, combined budget is `128 KiB` (`Apple 7-8`) or `256 KiB` (`Apple 9-11`) with TG capped individually at `32 KiB`. Under **explicit** `[[imageblock_data]]` layout, **`explicit_imageblock + threadgroup <= 32 KiB` across ALL M1-M6** (never add `32 KiB + 32 KiB` as independent pools!).
+- **4x MSAA M1/M2 Cliff:** At `32x16` (`2,048` samples/tile), `Apple 7-8` (`128 KiB`) fits only **`64 B/sample`** before dropping tile size to `16x16`; `Apple 9-11` (`256 KiB`) fits the full `128 B/sample` at `32x16` (and `128 B/sample` at `16x16` 8x MSAA on `Apple 10+`).
+- **Tile Size Rule:** Leave `tileWidth = tileHeight = 0` by default so Metal chooses the largest legal tile (`32x32` / `32x16`). Forcing `16x16` quadruples tile count (more primitive-list pressure and 50% SIMD waste on 4x4-block tile shaders); only override when a tile shader requires fixed geometry or explicit imageblocks need `> 32 B/px`.
+
+### Implicit Tile-Memory Format Expansion & Padding (`apple_docs` + `wgpu` / `gpuweb #5460`)
+
+Implicit color attachments **do NOT match DRAM byte widths** (`total = roundUp(total, align) + tileBytes <= 128`, enforced without debug layer on macOS 26+ SDK):
+
+| Pixel Format | DRAM Size | **Implicit Tile Cost / Sample** | **Tile Align** | Engineering Consequence |
+| :--- | :---: | :---: | :---: | :--- |
+| **`RGBA8Unorm`/`sRGB`, `BGRA8Unorm`/`sRGB`, `RGBA8Snorm`** | `4 B` | **`8 B` (2x expanded!)** | `1 B` | **Major trap:** 4x `RGBA8Unorm` = `32 B/sample` (same tile cost as 4x `RGBA16Float`). |
+| **`RG11B10Float`, `RGB10A2Unorm`** | `4 B` | **`8 B` (2x expanded!)** | `4 B` | Note: MSL *explicit* imageblock packed wrappers (`rgba8snorm<T>`, `rgb10a2<T>`, `rg11b10f<T>`) pack to `4 B`. |
+| **`RGBA8Uint`, `RGBA8Sint`, `RG16Float`, `R32Float/Uint`** | `4 B` | **`4 B` (no expansion)** | `1 / 2 / 4 B` | Packing `Memoryless` G-Buffers into `RGBA8Uint` or `R32Uint` halves implicit tile SRAM vs `RGBA8Unorm`! |
+| **`RGBA16Float/Unorm/Uint`** | `8 B` | **`8 B`** | `2 B` | **Free FP16 precision on `Memoryless` RTs:** identical tile cost and zero DRAM vs `RGBA8Unorm`. |
+| `R8*` / `RG8*` / `R16*` / `RG32*` / `RGBA32*` | `1/2/2/8/16 B` | `1/2/2/8/16 B` | `1/1/2/4/4 B` | Order custom MRTs **`4 B -> 2 B -> 1 B`** alignment to avoid silent sequential padding (e.g., `R8` before `R32F` wastes `3 B/sample`). |
+| `Depth32Float`, `Depth32Float_Stencil8`, `Depth16Unorm` | `4-8 B` / `2 B` | **Separate from color 128 B cap** | Dedicated Z/S | Does not count against the 128 B color-attachment limit, but still consumes backing/spill resources if stored or partial-rendered. |
+
+### Nominal Backing & Uncompressed Traffic Scale (1x Write + 1x Read @ 60 FPS)
+
+| Internal Resolution | 1x `Memoryless` (`24 B` G-Buf + `8 B` Z/S) | Unaliased 3x Transient Pool (`128 B/px x 3`) | Uncompressed 2x DRAM Scale (`24 B` G-Buf / `32 B` + Z/S) |
+| :--- | :---: | :---: | :---: |
+| **1080p** (`1920x1080`) | `63.3 MiB` | `759.4 MiB` (`0.74 GiB`) | `5.97 / 7.96 GB/s` |
+| **1440p** (`2560x1440`) | `112.5 MiB` | `1,350.0 MiB` (`1.32 GiB`) | `10.62 / 14.16 GB/s` |
+| **4K** (`3840x2160`) | `253.1 MiB` | `3,037.5 MiB` (`2.97 GiB`) | `23.89 / 31.85 GB/s` |
+
+*(Scale reference only: subtract persistent Depth if consumed by downstream Hi-Z/SSAO/RT, and expect lower real DRAM bytes due to lossless compression and SLC hits.)*
 
 ---
 
-## 4. Preserving Lossless Compression & Prelude Hoisting (`HoistedCopy`)
+## 2. AAA Pass-Fusion Matrix, `setColorAttachmentMap:` & Metal 4 Parallel Passes
 
-For persistent textures that must touch DRAM (final lit HDR, shadow maps, history targets, SSR/SSAO inputs), Apple lossless delta/color compression cuts GPU memory bandwidth **23.7%-50%** (`gpuweb #744`) and lifted `Bloodborne Mac PR #33` (`4fcca1d`) by **+18% to +41% FPS** on M3 Pro 18 GB (`28.5 -> 40.2 FPS` at 1440p) and `~102 -> 120 FPS` on M4 Max.
+### Two Hard Metal Constraints (`Apple 7-11`)
+- **Zero texture views on `Memoryless` (`gpuweb #6876`):** `newTextureViewWithPixelFormat:` (including `X32_Stencil8`, slice, or mip views) fails or aborts validation on `Memoryless` textures.
+- **No hardware-depth fetch in `[[color(n)]]` (`MoltenVK #490`):** Programmable blending reads color attachments only. Keep hardware `Depth32Float` for Z-test and export linear/eye depth to an `R32Float` `Memoryless` color RT (4 B/sample) when fusing depth-reading passes.
+- **Compact G-Buffer & Dummy Dispatch Patterns:** Pack octahedral normal (`2x8b`) + roughness (`2b`) + signed motion (`2x7b`) into one `R32Uint` (`GB_COMPACT`, 4 B/sample in tile SRAM). For fragment-only passes writing to `Shared`/`Private` buffers with no color output, bind a dummy `R8Unorm` `Memoryless` attachment with `MTLColorWriteMaskNone` + `DontCare`/`DontCare` (0 B attachment backing; compare against attachmentless render pass or compute).
 
-### Family-Gated Usage Rules (Apple7-9 vs Apple10-11)
+### Modern AAA Deferred + Ray-Traced Fusion Reality Matrix
 
-1. **Apple7-Apple9 (M1-M4):**
-   - **Never set catch-all usage flags** (`ShaderRead | ShaderWrite | RenderTarget | PixelFormatView`). Setting `ShaderWrite` or `PixelFormatView` disables lossless compression on M1-M4 (`Tech Talk 111431`, `Bloodborne #33`, `Chromium #388872587`).
-   - **Free views without `PixelFormatView` (`gpuweb #744`):** Linear <-> sRGB views of the same component layout (`RGBA8Unorm` <-> `RGBA8Unorm_sRGB`, `BGRA8Unorm` <-> `BGRA8Unorm_sRGB`) and channel swizzles (`MTLTextureSwizzleChannels`) work **without** `PixelFormatView` and keep compression active.
-   - **Mandatory validation exception (`nxnative PR #106`):** `X32_Stencil8` stencil-only views of `Depth32Float_Stencil8` require `MTLTextureUsagePixelFormatView`; set it only on depth targets that actually bind stencil SRVs.
-   - **Pre-bind upgrade rule (`Bloodborne #33` + `ForjaVI #13`):** Create private non-BC textures with `ShaderRead | RenderTarget` only; if a later pass genuinely needs `ShaderWrite` or an incompatible format cast, migrate/blit to an upgraded backing **before binding or opening the render encoder** (mid-frame RT remakes faulted at ~1 FPS in `ForjaVI #13`) and retire the old generation post-GPU.
-2. **Apple10-Apple11 (M5/M6) — Critical Cross-Family Caveat:**
-   - Gate universal compression via `[device supportsFamily:MTLGPUFamilyApple10]`: Apple10+ retains lossless compression even on `MTLTextureUsageShaderWrite` compute/RT writes (`Tech Talk 111431`).
-   - **Verified M5 Pro trap (`dttdrv/mullion` commit `08e08be`, `d3d12_texture.cpp`):** Omitting `PixelFormatView` works for validated same-family format casts (`typeless_targets` microbench dropped `0.29 -> 0.19 ms/frame`), **but reinterpreting compressed `RGBA8` as `R32` or `RG16` without `PixelFormatView` returned corrupted data on M5 Pro**. Always keep `PixelFormatView` on cross-family bit-layout casts, integer clears, and depth/stencil plane views even on M5/M6.
-   - **Exact Mullion `08e08be` symbols:** D3D11 uses `deferFormatView` (migrate on first incompatible cast) and `HoistedCopy`; D3D12 uses `MTLD3D12Texture::MakeTwins` specifically for BC-format texture reinterpretation (there is no `cast_twin` symbol in `08e08be`).
+Tile memory is strictly local to one tile and invisible to compute passes or neighboring tiles. **Stop trying to fuse across Compute RTGI / RT-Reflections / Hi-Z / SSR**; use **Split-Lighting Fusion** instead:
 
-### Porting `HoistedCopy` & Compute Hoisting Safely to D3D12
+| AAA Frame-Graph Segment | Fuse on TBDR? | Optimal TBDR Strategy & Mandatory Preconditions |
+| :--- | :---: | :--- |
+| **Opaque G-Buffer -> Deferred Decals** | **Yes (High ROI)** | Strictly 1:1 `(x, y)` RMW via `[[color(n)]]` + **`setColorAttachmentMap:`** (`macOS 26.0+`, `Apple 7-11`) so switching `OMSetRenderTargets` subsets (e.g., Decals writing only `RT0+RT2`) stays inside ONE render pass with zero DRAM flush! |
+| **G-Buffer + Decals -> Direct Analytical Lighting + Skybox (Split-Lighting)** | **Yes (High ROI even w/ RT!)** | Fuse Direct Sun + Local Lights (**Tile Shader** `dispatchThreadsPerTile:` light binning in `<= 32 KiB` TG) + Emissive + Skybox right after Decals (`Texture2D.Load(px, 0)` exact-pixel verified; slot `i` matches `color(i)` `MoltenVK #2281`). Keep Albedo/Specular/Material **`Memoryless`**; `.store` ONLY `DirectLit HDR + Depth + compact Normal/Roughness` for downstream Compute RT (`-50% to -70%` G-Buffer DRAM writes!). |
+| **G-Buffer -> Compute RTGI / RT-Refl / Hi-Z / SSAO / SSR / TAA** | **No (Impossible)** | Cross-tile neighbor taps and compute ray traversal require materialized DRAM inputs. Materialize the minimal compact package above. |
+| **Transparent / Water + MSAA Resolve + Bloom Downsample** | **Yes** | Keep MSAA color + depth **`Memoryless`** (`MTLStoreActionMultisampleResolve`). Optionally run a Tile Shader pre-EOT to emit Bloom Mip 1 directly from hot tile SRAM. (Refraction reading neighbors requires a pass split + snapshot.) |
+| **1:1 Post-FX Chain (Tonemap + LUT + Vignette + UI)** | **Yes** | Fuse consecutive per-pixel post-FX after MetalFX/TAA into one pass via `[[color(n)]]` or an uber-shader (wide separable blurs still split). |
+| **Mid-Pass Blit / Independent Compute** | **Breaks Fusion** | Hoist ahead of the render pass via Physical-Interval `HoistedCopy` (Section 6.3). |
 
-`Mullion #514` (`HoistedCopy`, D3D11) cut `streaming_copies` `0.785 -> 0.116 ms` (`6.8x`) and whole-buffer rename `draws_copies` `22.09 -> 0.150 ms` (`147x`); `nxnative`'s `cs_hoist_try` cut Breath of the Wild 900p on M2 Max from **`149 -> 129` render passes**, **`28 -> 8` compute encoders**, and **`10.2 -> 8.8 ms p50`**.
+### Metal 4 TBDR Pack (`macOS 26/27`, `apple_docs` + `mac_verified_adjacent`)
 
-To legally hoist a copy/clear/compute operation `O` ahead of an open render pass's recorded draws `P` into a pre-pass prelude encoder in D3D12, enforce strict commutativity over **canonical backing versions and physical aliases**:
+1. **`setColorAttachmentMap:` (`macOS 26.0+`, `Apple 7-11`):** Enable `supportColorAttachmentMapping = YES` on the render pass descriptor and bind `MTLLogicalToPhysicalColorAttachmentMap` via `[encoder setColorAttachmentMap:]` to remap shader `[[color(0..k)]]` outputs dynamically across physical attachment subsets without splitting the TBDR pass (available on both `MTLRenderCommandEncoder` and `MTL4RenderCommandEncoder` on macOS 26+).
+2. **Parallel Multi-Threaded Pass Stitching (`MTL4RenderEncoderOptions`):** Replaces `MTLParallelRenderCommandEncoder` using per-thread `MTL4CommandAllocator` + `MTL4CommandBuffer`. Follow all 6 SDK invariants strictly:
+   - Submit ALL stitched CBs together in **one ordered `[queue commit:cbs count:n]`** (separate commits break stitching and force DRAM store+reload).
+   - First CB uses `MTL4RenderEncoderOptionSuspending`; intermediate CBs use `Resuming | Suspending`; final CB uses `MTL4RenderEncoderOptionResuming`.
+   - Zero intermixed compute/blit/AS/ML encoders anywhere between stitched CBs.
+   - A single CB cannot contain both a `Resuming` pass and a subsequent `Suspending` pass.
+   - All stitched CBs must share identical canonical attachment descriptors (apply `loadAction` on the logical start and `storeAction` on the logical end; re-bind per-encoder draw state).
+   - *Tile shaders across stitched CBs (`hypothesis`, Test 7.2):* Verify `dispatchThreadsPerTile:` across `Suspending`/`Resuming` boundaries on target macOS 26/27 before relying on it in production.
+3. **Unified `MTL4ComputeCommandEncoder` + Explicit Metal 4 Barriers:**
+   - `MTL4ComputeCommandEncoder` merges Metal 3's Compute, Blit, and Acceleration-Structure encoders, removing Blit <-> Compute transitions in hoisted preludes. **Concurrency trap:** blits and dispatches inside `MTL4ComputeCommandEncoder` run **concurrently by default**; emit `[enc barrierAfterEncoderStages:MTLStageBlit beforeEncoderStages:MTLStageDispatch visibilityOptions:MTL4VisibilityOptionDevice]` whenever a hoisted copy feeds a compute kernel.
+   - **Mandatory inter-pass `Load` barriers:** Because Metal 4 removes implicit hazard tracking, sequential render passes sharing an attachment via `MTLLoadActionLoad` MUST emit explicit `Fragment -> Fragment` queue barriers (`barrierAfterStages:beforeQueueStages:` / `barrierAfterQueueStages:beforeStages:`), adding **`MTL4VisibilityOptionResourceAlias`** whenever multiple virtual addresses alias the same physical pages (`MacNativeGames` / `MacBox #43`: `Device` alone failed 100% of cross-VA `mach_vm_remap` reads on M4).
+
+---
+
+## 3. Indirect Draws, Mesh Caps, Intra-Pass Barrier Splits & ICB Compaction
+
+### Mandatory Render-Pass Close Before Graphics `ExecuteIndirect` (`apple_docs` + `mac_verified`)
+
+- **TBDR Hardware Barrier Law (Feature Set Tables p. 6, fn. 3):** Across **ALL `Apple 3-11` GPUs**, neither Metal 3 `memoryBarrierWithScope:afterStages:beforeStages:` nor Metal 4 `barrierAfterEncoderStages:beforeEncoderStages:` allows **`MTLStageFragment` or `MTLStageTile` in `after`**, nor `MTLBarrierScopeRenderTargets` in `scope`. Because the Tiling Phase fetches indirect arguments (`Vertex`/`Object`/`Mesh`) before the Fragment Phase completes, an open render encoder **cannot** satisfy `Fragment/UAV -> IndirectArgument` in place!
+- **`srt54558/macbox-gdk 1166ea8` (`mac_verified`, missing water across all angles):** When an intra-pass barrier lacks `Stream::BARRIER_NO_INDIRECT_BIT` (signaling a potential transition into `D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT`), lookahead stops and an open render pass leaves graphics `ExecuteIndirect` arguments stale or unclamped.
+  - **Required Rule:** Distinguish `in_pass_barrier` from `indirect_args_dirty`. If indirect arguments/counters come from a prior fragment/tile write or an un-scoped barrier lacking `BARRIER_NO_INDIRECT_BIT`, **close the open render pass (`endEncoding`)**, run indirect clamp/validation + inter-pass producer/consumer sync (`Fragment -> Vertex | Object | Mesh | Dispatch`), and open a new render pass preserving live attachments.
+
+### 1D Indirect Mesh Clamping & `Apple 7-8` vs `Apple 9-11` Hardware Mesh Split
+
+- **SDK Struct Name (`apple_docs`):** Both Metal 3 and Metal 4 `drawMeshThreadgroupsWithIndirectBuffer:...` expect **`MTLDispatchThreadgroupsIndirectArguments`** (`struct { uint32_t threadgroupsPerGrid[3]; }`, 4-byte aligned; there is NO `MTLDrawMeshThreadgroupsIndirectArguments` struct in Metal SDK headers).
+- **1D Zero-Dimension Trap (`mac_verified`, `srt54558 1166ea8`, black beach sand `#66`):** Metal dispatches `grid.x * grid.y * grid.z` threadgroups, so console 1D indirect mesh records `(x, 0, 0)` dispatch **zero** work (`x * 0 * 0 == 0`). When the input ABI is identified as 1D with zero-padded Y/Z, normalize records in the indirect clamp pre-pass to **`(min(g.x, cap), 1u, 1u)`** (preserving `g.x == 0` as a safe 0-group draw; never alter legitimate 3D zero-dimension orders). Note `65535` is the fork clamp, NOT an AGX per-axis limit: enforce actual family grid-product limits (`MTLRenderPipelineState.maxTotalThreadgroupsPerMeshGrid` + MSL `[[max_total_threadgroups_per_mesh_grid(N)]]`):
+  - **`Apple 7-8` (M1/M2):** Strictly **`1,024`** total threadgroups/mesh grid (4 GB payload+geometry/draw cap, fn. 10), and **NO native hardware indirect mesh draws or mesh ICBs**. Partition large grids with a base group offset + ID reconstruction (or lower via compute -> indexed draw) rather than silently truncating geometry.
+  - **`Apple 9` (M3/M4):** **`1,048,575`** (2^20 - 1, NOT `1,048,576`!) with native HW indirect mesh and mesh ICBs.
+  - **`Apple 10-11` (M5/M6):** **`4,194,303`** (2^22 - 1) with native HW indirect mesh, mesh ICBs, and ICB raster/depth-stencil state.
+  - *(Mesh payload cap across Apple 7-11 is `16,384 B`, minus `16 B` if declaring `[[threadgroups_per_grid]]`/`[[threads_per_grid]]` and minus `16 B` under Xcode debugger, fn. 11.)*
+
+### `ForjaVI #14/#16` M1 Max (`Apple 7`) Indirect Findings & ICB Compaction
+
+- **Strictly M1 Max `Apple 7` Measurements (`mac_verified`, NOT guaranteed on M2-M5):**
+  - `ForjaVI #14` (M1 Max 32 GB, macOS 27.3): `4,600` zero-group indirect mesh draws took `19.65 ms` (**`~4.27 us/draw`**), 1-group indirect took **`~4.55 us`**, and 1-group **direct** mesh draw took **`~4.39 us`**.
+  - **`VICTORY_MERGE_DRAWS=1` (`+11% to +13%` FPS):** Merges up to 128 state-compatible indirect mesh draws into one call via GPU parallel prefix sums + binary search (`~3.5-4x` fewer draws, amortizing the `~4.3-4.5 us` kick cost).
+  - **`VICTORY_METAL_CLAMP_NO_SPLIT=1` (`~-3 to -6 ms` est. / `-8.2 ms` obs. with scene shift):** Coalesces indirect-argument clamp compute dispatches instead of splitting compute encoders between draw batches.
+  - **Dead end (`MESH_OBJECT=1`):** Replacing the compute clamp pre-pass with an Object-shader wrapper cut compute ~75% **but inflated render->render idle `~95 -> ~430 ms / 5 s`**, regressing FPS (`12.5 -> 11.9-12.1`).
+  - **Attribution correction (`VICTORY_HALVES_GROUP_SKIP=1`, `-4.5 ms` T0 M1 Max):** Despite the workload containing `103/128` empty indirect bins, `VICTORY_HALVES_GROUP_SKIP=1` is a **Wave64->Wave32 shader-compiler optimization** preserving threadgroup-uniform `execz` skip branches inside active kernels (see `shaders-air-agx.md`), NOT empty indirect-bin compaction!
+- **`MTLIndirectCommandBuffer` (ICB) Compaction Split (`apple_docs` + `hypothesis`):**
+  - `MTLIndirectCommandTypeDrawMeshThreadgroups` (`1 << 7`) and `DrawMeshThreads` (`1 << 8`) ship from macOS 14+ on **`Apple 9-11` only**; indexed/vertex/compute ICBs work across **`Apple 7-11`**.
+  - **Compaction pattern:** Use a GPU prefix-sum compute kernel to filter out `0`-group/culled commands into dense `[0 .. N_active)` slots, write `MTLIndirectCommandBufferExecutionRange { 0, N_active }`, and run one `executeCommandsInBuffer:indirectBuffer:` (4-byte aligned `MTLGPUAddress` on Metal 4). *Caveat (`hypothesis`, Test 7.3):* Apple documents CPU host encoding of mesh ICBs (`MTLIndirectRenderCommand.drawMeshThreadgroups:...`) and GPU encoding of indexed ICBs; verify MSL GPU encoding of mesh ICB commands against the local SDK before assuming GPU-encoded mesh ICBs (fallback: CPU-recorded ICB + GPU range, or `VICTORY_MERGE_DRAWS` / native indirect mesh).
+  - **5 ICB Traps:** (1) All ICB-referenced resources + ICB + range buffer must live in per-CB `MTLResidencySet`s (`useResidencySet:` <= 32/CB; never queue-attached `mach-vm-uma.md`); (2) set `supportIndirectCommandBuffers = YES` on PSOs; (3) only **`Apple 10+`** supports ICB raster/depth-stencil state changes (split ICBs on state changes on `Apple 7-9`); (4) keep buffer bind counts to `1-2` root argument-table pointers to avoid per-command ICB bloat; (5) Metal 4 `executeCommands` has no `.indirect` stage: emit explicit `Dispatch -> Vertex | Object | Mesh` queue barriers before executing the ICB.
+
+---
+
+## 4. `DiscardResource`, Load/Store Legality & `BareMetalVI #1008` Isolation
+
+### Exact DX12 -> Metal Discard & Render-Pass Access Translation (`apple_docs` + `mac_verified`)
+
+Omitting `DiscardResource` defaults discarded private RTs/depth to `MTLLoadActionLoad`, wasting massive DRAM read traffic (`mac_verified_adjacent`, `peanuts-native` M4 Pro burned `~900 MB/frame` across redundant `Load`/`Store` passes). Track `undefined_mask` **per `(mip, array_slice, plane_slice)`**:
+
+| D3D12 API / Access | Legal Metal Action | Mandatory Legality Guards |
+| :--- | :--- | :--- |
+| `DiscardResource` (prior to pass) or `BEGINNING_ACCESS_TYPE_DISCARD` | `MTLLoadActionDontCare` | **Guard 1 (`pRects`):** Illegal if `NumRects > 0` unless rect union covers full `[0, mipW) x [0, mipH)` (Metal has no per-rect load action). **Guard 2 (`D32S8`):** Discarding Depth plane 0 NEVER authorizes `stencilAttachment.loadAction = DontCare`! |
+| `BEGINNING_ACCESS_TYPE_CLEAR` or full-slice clear | `MTLLoadActionClear` | **Guard 3 (Partial clear):** `ClearRenderTargetView`/`ClearDepthStencilView` with `NumRects > 0` or mismatched slice area MUST use `Load` + scissored clear quad. |
+| `ENDING_ACCESS_TYPE_DISCARD` (or immediate post-pass discard before flush) | `MTLStoreActionDontCare` | Only if entire subresource domain is dead (mid-pass translator splits must still store & reload live state). |
+| `PRESERVE` / `RESOLVE` | `Load`/`Store` / `MultisampleResolve` | Use `StoreAndMultisampleResolve` if `PreserveResolveSource == TRUE`; verify resolve format/rect/sample compatibility. |
+
+- **Guard 4 (Covered-Quad `Load -> DontCare` Heuristic):** Valid ONLY when the first draw covers the full slice viewport + scissor with no blending, full channel writeMask, no `discard_fragment()`, and unconditional depth pass.
+- **Guard 5 (Verified Apple Silicon Clear Errata, `mac_verified_adjacent`):**
+  - **M3 Pro (macOS 27.3) `>= 4096x4096` `Depth32Float` clear-only pass** throws `kIOGPUCommandBufferCallbackErrorOutOfMemory` (`nxnative #2306`): zero huge depth targets via row-band blits from a 4 MiB zero buffer.
+  - **M1-M5 `Depth16Unorm` load-clear rounding (`KosmicKrisp`):** `clearDepth = 0.5` stores `32767` vs shader `32768`, breaking `EQUAL` depth tests; snap D16 clear values with quarter-unit tolerance.
+
+### `BareMetalVI #1008` (`COVERED_CLEAR=0` -> `+134.7 ms` CPU `hold_sync`) & State Orthogonality
+
+- **Verified Root Cause (`mac_verified`, M1 16 GB, `BareMetalVI #1008` / `dbbd7637`):** With `BAREMETAL_COVERED_CLEAR=0` and `budget.limit == 0`, `give_up_covered()` evicted an unused covered copy via `host.evict_texture(key)`, flipping sticky `host.any_evicted() = true`. That forced `names_wanted()` global reconciliation on every submit and bypassed `list_local::keep_heap_draw_sources_for_lists`, spiking CPU `hold_sync` from **`82.8 ms -> 217.5 ms`** (`+7,358` extra reads/frame). Fix (`dbbd7637`): track `evicted_placed_again` on re-placement, gate `any_evicted()` strictly on `budget.limit > 0 || evicted_placed_again`, and reset in `realize_names()`.
+- **Mandatory 3-State Orthogonality Invariant:** Never conflate three separate translator state machines:
+  1. **`ContentState`** (`Undefined`, `PendingClear(val)`, `ValidGPU`, `ValidHost`): mutated ONLY by `DiscardResource`, `Clear*`, `BeginRenderPass`, and writes.
+  2. **`PlacementLifecycle`** (active `(key, generation)` identity in heaps/slabs): mutated ONLY by placement creation/destruction/aliasing.
+  3. **`ResidencyState`** (`Resident`, `EvictedByBudget`): mutated ONLY by VRAM budget eviction (`budget.limit > 0`) or explicit `Evict()`.
+  Bailing out of a clear optimization (`give_up_covered`) MUST touch `ContentState` ONLY, never `ResidencyState` or `any_evicted()`.
+
+---
+
+## 5. Hidden TBDR Killers: Partial Renders (TVB), HSR vs Z-Prepass & Raster Order Groups
+
+### Tiled Vertex Buffer (TVB) Overflow & Implicit Partial Renders
+
+- **Mechanism (`apple_docs` WWDC20 10602 + `mac_verified_adjacent` Asahi/Honeykrisp `hk_cmd_draw.c`):** AGX bins post-transform vertex/mesh outputs + per-tile primitive lists into the **Tiled Vertex Buffer (TVB)**. Overflowing TVB mid-pass forces firmware to trigger a **Partial Render**: halting tiling, executing partial fragment shading + **`partial_eot` store** of active tile state to DRAM, reclaiming TVB, resuming tiling, and running **`partial_bg` load** from DRAM!
+- **`Memoryless` Under Partial Render (`hypothesis`, Test 7.4):** Because AGX must preserve active tile state across a partial render, a TVB overflow on a pass with `MTLStorageModeMemoryless` attachments risks forcing hidden transient DRAM spill backing (defeating zero-RAM and zero-BW benefits) or instability; verify empirically via Test 7.4. Note that a TVB Partial Render is distinct from a tile-layout attachment spill.
+- **Mitigations:** Pack vertex/mesh varyings (`half`, `[[flat]]`), GPU frustum/cluster-cull before binning, avoid unnecessary layered shadow cascades in one massive pass, and if a pathological geometry pass still triggers Partial Renders, **an intentional pass split on compact intermediates beats a firmware Partial Render spilling all MRTs + Depth!**
+
+### Hardware HSR Preservation & Console Z-Prepass Decision Rule
+
+- **Exact HSR / Early-Z Disruptors (`apple_docs` WWDC20 + W3C `gpuweb #5351` Jan 2026):**
+  1. **`[[depth(any)]]`, `[[depth(less)]]`, AND `[[depth(greater)]]`:** Verified directly by Apple's Metal engineer in `gpuweb #5351` (Jan 2026): **"Metal always disables early Z if you write depth"**; `less`/`greater` offer zero early-Z/HSR benefit over `any` on Apple Silicon Metal today!
+  2. **`discard_fragment()` (alpha-test):** Forces fragment execution before visibility commit.
+  3. **Fragment `device` UAV writes / atomics without `[[early_fragment_tests]]`:** Conservatively forces late depth testing to avoid side effects on occluded pixels. Add `[[early_fragment_tests]]` ONLY when guest semantics guarantee no `discard` or depth write (note: verify on M5 `AGXG17C` when combining `[[early_fragment_tests]]` with 3D texture writes).
+  4. **`[[sample_mask]]` output & `alphaToCoverageEnabled`** (and watch KosmicKrisp's zero-color-attachment MSAA `sample_mask` erratum).
+  5. **Alpha blending / changing color write masks mid-pass:** Flushes HSR for all queued opaque surfaces behind translucent primitives in that tile.
+- **Mandatory Intra-Pass Draw Order:** (1) **All Opaque** (no CPU front-to-back sort needed; keep color write masks uniform) -> (2) **Alpha-Test / Depth-Feedback** -> (3) **Translucent / Blended** (back-to-front).
+- **Console Z-Prepass Keep-vs-Kill Rule:**
+  - **KILL / SKIP:** Standard opaque G-Buffer or forward passes where depth is not read by pre-shading compute. Redundant Z-prepasses double vertex/tiler cost, double TVB Partial-Render risk, and force a Depth store+reload while HSR already eliminates opaque overdraw for free.
+  - **KEEP / ADAPT:** (a) Dense alpha-tested foliage/fences (run cheap discard-only depth pre-pass, then shade heavy PBR with `MTLCompareFunctionEqual` and NO `discard_fragment()`), OR (b) when downstream compute (Hi-Z, SSAO/GTAO, compute light clustering) consumes depth prior to shading.
+
+### `[[raster_order_group(n)]]` Contention (`apple_docs`, `Apple 4-11`)
+
+Up to **8** raster order groups (`0..7`) enforce primitive-order pixel interlock (`wait_pix`/`signal_pix`) at the exact same `(x, y)` location. Overlapping fragments stall at `wait_pix`, cutting SIMD occupancy under high overdraw.
+- Use plain **`[[color(n)]]` programmable blending** (or fixed-function blend) for same-pixel color RMW whenever possible.
+- Reserve `[[raster_order_group(n)]]` for ordered same-pixel `device` buffer/OIT RMW, deferring the first ROG access as late as possible in the shader and putting disjoint resources in distinct group indices. ROGs cannot synchronize neighboring pixels (must split pass).
+
+---
+
+## 6. Lossless Compression (`Apple 7-9` vs `Apple 10+`), Upload Optimization & Physical-Interval Hoisting
+
+### Family-Gated Compression Matrix (`apple_docs`, Tech Talk `111431` + `mac_verified_adjacent`)
+
+Lossless compression cuts DRAM read/write bandwidth `23-50%` (`gpuweb #744`; `Bloodborne Mac PR #33` lifted M3 Pro 18 GB 1440p **`28.5 -> 40.2 FPS`**) while slightly increasing metadata allocation size (`mach-vm-uma.md`):
+
+| Texture Property / Usage Flag | `Apple 7-9` (M1-M4) | `Apple 10-11` (M5/M6, Universal Texture Compression) |
+| :--- | :---: | :---: |
+| `Private` `ShaderRead \| RenderTarget` (uncompressed) | **Compressed** | **Compressed** |
+| **`MTLTextureUsageShaderWrite`** | **Decompressed** | **Compressed (`Tech Talk 111431`); DO NOT strip on Apple 10+!** |
+| **`MTLTextureUsageShaderAtomic`** | **Decompressed** | **Decompressed (`apple_docs`: explicitly disables lossless)** |
+| **`MTLTextureUsagePixelFormatView`** (cross-class cast) | **Decompressed** | **MUST declare for cross-class casts (`RGBA8 <-> R32/RG16`, `apple_docs` & `mullion 08e08be` M5 Pro corruption caveat!)** |
+| Linear <-> sRGB view / `MTLTextureSwizzleChannels` | **Compressed (free!)** | **Compressed (free!)**; no `PixelFormatView` needed (`gpuweb #744`) |
+| `X32_Stencil8` view of `Depth32Float_Stencil8` | Requires `PixelFormatView` | Requires `PixelFormatView` (`nxnative #106`, `gpuweb #6876`) |
+| `MTLTextureUsageUnknown` / Buffer-backed linear texture | **Decompressed** | **Decompressed** |
+
+- **`optimizeContentsForGPUAccess:` ROI (`apple_docs`):** `Private` textures filled via render passes or `copyFromBuffer:toTexture:` (preferred upload path, especially on M5 per `Tech Talk 111431`) are compressed automatically. Call `optimizeContentsForGPUAccess:` (Metal 3 Blit / Metal 4 Compute) ONLY once after CPU `replaceRegion:` uploads on static/multi-frame uncompressed `Shared` textures read repeatedly; never on `Private` RTs post-pass, BC/ASTC textures, per-frame dynamic uploads, or CPU-readback targets (`allowGPUOptimizedContents = NO`).
+- **Safe Pre-Bind Migration Protocol (`Bloodborne Mac PR #33` + `ForjaVI #13`):** Mid-frame RT recreation/flag stripping while bindless heaps or in-flight CBs hold the old `gpuResourceID` caused GPU faults and `~1 FPS` on M1 Max (`ForjaVI #13`). Only strip `ShaderWrite` on `![device supportsFamily:MTLGPUFamilyApple10]` and `PixelFormatView` where creation-site feedback predicts no cross-class cast. On unexpected bind: (1) allocate upgraded texture (or `MTLD3D12Texture::MakeTwins` for BC casts) **before binding and outside any open render pass**; (2) GPU-copy live subresources; (3) update all live descriptor slots + per-CB `MTLResidencySet`; (4) defer old backing release until GPU completion; (5) persist the promoted flag at the creation site so frame `N+1` allocates cleanly.
+
+### Safe D3D12 Prelude Hoisting (`HoistedCopy` / `cs_hoist_try`) Under Physical Aliasing
+
+`Mullion #514` (`HoistedCopy`) cut copy benches `6.8x-147x` and `nxnative` `cs_hoist_try` cut render/compute encoders (`149 -> 129` / `28 -> 8`). **Handle-equality checks fail silently under DX12 `CreatePlacedResource` heap aliasing and Mach `mach_vm_remap` slabs.** Resolve every access of candidate prelude operation `O` and open-pass prefix `P` to canonical semi-open physical intervals:
+`PhysInterval = (storage_domain, backing_id, byte_start, byte_end)` + `alias_epoch` (using full allocation range for opaque tiled textures across distinct aliases; refining by `(mip, slice, plane)` only within one non-aliased allocation outside the sparse mip tail).
 
 ```text
-Hoist condition (O before P):
-  1. R(O) intersect W(P) == empty   (O does not read anything written by P)
-  2. W(O) intersect (R(P) union W(P)) == empty   (O does not overwrite anything read or written by P)
-  3. No intervening D3D12 barrier, fence, query, predication, indirect-arg write, or CPU observer makes order visible.
-  4. Preserve original FIFO order among all hoisted operations in the prelude encoder.
+Hoist O ahead of open-pass prefix P ONLY IF ALL 6 hold:
+  1. No RAW: W_phys(P) intersect R_phys(O) == empty   (a.start < b.end && b.start < a.end on same backing_id)
+  2. No WAR: R_phys(P) intersect W_phys(O) == empty   (prevents O overwriting inputs still read by P!)
+  3. No WAW: W_phys(P) intersect W_phys(O) == empty
+  4. Bindless / indirect escape hatch: if O or P has unconstrained bindless UAV/raw-pointer writes or unknown
+     indirect ranges, over-approximate to writable pool and FORBID hoisting (nxnative #213).
+  5. Barrier fence: any D3D12_RESOURCE_BARRIER_TYPE_ALIASING, global Enhanced Barrier (SYNC_ALL / LAYOUT_UNDEFINED),
+     fence, query, predication, or indirect-arg dependency acts as an impassable hoist stop.
+  6. Immutability & cross-VA visibility: dynamic upload-ring slices must stay immutable until P completes;
+     add MTL4VisibilityOptionResourceAlias on Metal 4 across mach_vm_remap dual-VA aliases.
 ```
 
-If any condition fails, keep the encoder split. For fully overwritten dynamic buffers, allocate/rename a fresh backing slice while keeping the previous slice alive until `P` completes.
+Keep FIFO order among hoisted ops in the prelude (`MTL4ComputeCommandEncoder` runs blit + compute in one encoder).
 
 ---
 
-## 5. One-Hour Validation Protocol (4-Arm A/B/B/A)
+## 7. Quantitative TBDR Diagnostics & 1-Hour Validation Protocol
 
-Implement in strict ROI order: (1) `Memoryless` transient Depth/MSAA -> (2) `HoistedCopy` prelude -> (3) fused single-encoder G-Buffer + direct lighting -> (4) explicit imageblocks / tile shaders only when inter-pixel tile cooperation is required.
+Execute profiling captures separately from clean timing runs (Xcode Performance Counters serialize passes for deterministic hardware readings; never sum serial counter times as live overlapped frame time; use Xcode **Visual Timeline** or Instruments **Metal System Trace** for real concurrency). Enumerate `device.counterSets` and check `supportsCounterSampling:` / `MTL4CounterHeap` availability on the target build (warning `mac_verified_adjacent`, `KosmicKrisp` / `Mach9 #115`: verify `> 4` compute timestamps inside one encoder do not drop on macOS 26/27).
 
-On a deterministic capture (fixed internal resolution, identical shaders on untouched passes, warm shader cache, no Frame Gen), compare four isolated arms:
-1. **`Private + DontCare` vs `Memoryless`** (isolates wired backing drop without double-counting store traffic already avoided by `DontCare`).
-2. **2 encoders vs 1 fused encoder (`[[color(0..k)]]` + `R32Float` eye-depth)** keeping identical `.store` actions on any MRT with downstream consumers.
-3. **Minimal usage flags vs catch-all flags** (isolates lossless compression delta, checking M5 Pro cross-family `RGBA8 -> R32/RG16` byte parity).
-4. **Prelude hoisting OFF vs ON** (counts render encoder splits by cause, verifying zero RAW/WAR artifacts under Metal Validation).
+| TBDR Failure Mode | Verified Xcode / `MTLCounterResultStatistic` Signal | Pass / Isolation Criterion |
+| :--- | :--- | :--- |
+| **(a) Redundant `MTLLoadActionLoad`** | Capture shows `Load` on discarded/overwritten target; `GPU Read Bandwidth` drops immediately when switched to `DontCare`/`Clear`. | Equal checksum on live pixels; measurable drop in pass `GPU Read Bandwidth`. |
+| **(b) Partial Render / TVB Spill** | Non-linear time + simultaneous `GPU Read` and `GPU Write Bandwidth` jump when scaling triangles/varyings at fixed fragment cost & MRT layout (correlate with tiler/renderer split in Metal System Trace). | Zero unexplained mid-pass tiler-to-renderer stalls across target geometry budgets. |
+| **(c) Broken HSR vs Useful Z-Prepass** | `MTLCounterResultStatistic.fragmentInvocations` / pixels shaded (`Overdraw >> 1.5x` on opaque pass) vs Z-prepass `vertexInvocations` + tiler time. | Unsorted opaque pass achieves `Overdraw ~ 1.0x`; keep Z-prepass ONLY if removing it raises total frame time or breaks Hi-Z/SSAO. |
+| **(d) Lost Lossless Compression** | High `Texture Write` Performance Limiter + `GPU Write/Read Bandwidth` near `1.0x` uncompressed `W*H*Bpp`; on M5 (`Tech Talk 111431`), texture-read compression ratio track `> 1.0` confirms savings. | Removing unused `ShaderWrite` (`Apple 7-9`) or `PixelFormatView` drops traffic `25-50%` with bit-exact output. |
+| **(e) Empty Indirect Kick Tax** | Linear GPU time slope vs count of `0`-group indirect records (low `Occupancy` paired with low ALU/Memory Limiters = front-end starvation). | Compare `0`-group vs `1`-group direct/indirect/ICB compacted runs using stage timestamps; verify `xcrun --find metalperftrace` / `gpucapture` on macOS 27 builds. |
 
-**Pass criteria:** Zero Metal validation errors, `imageblockMemoryLength` within family cap (`<= 128 KiB` M1/M2, `<= 256 KiB` M3-M6), measurable drop in Xcode Metal GPU Counters (`Tile Memory Store/Load Bytes` and DRAM read/write GB/s), `PSNR >= 50 dB` (or bit-exact where required), and repeatable native p95/p99 frame-time improvement above A/A variance on M1/M2, M3/M4, and M5/M6.
+### 1-Hour Validation Suite (4-Arm A/B/B/A + Targeted Edge Probes)
+1. **SDK & Indirect Kick Probe (10 min):** Verify active SDK headers (`MTLDispatchThreadgroupsIndirectArguments`, `MTLIndirectCommandTypeDrawMeshThreadgroups`, `setColorAttachmentMap:`, `MTL4RenderEncoderOptionSuspending/Resuming`). Measure GPU time slope for `0 / 512 / 4,096` zero-group and 1-group draws across direct mesh, indirect mesh, indirect compute, and compacted ICBs (testing both CPU-recorded and MSL GPU-encoded mesh ICB support on `Apple 9+`).
+2. **Tile Format, `Suspending`/`Resuming` & `Memoryless` TVB Probe (15 min):** Probe implicit tile validation limits for `RGBA8Unorm` (8 B) vs `RGBA8Uint`/`R32Uint` (4 B) vs `RGBA16Float` (8 B). Test `MTL4RenderEncoderOptionSuspending/Resuming` in one `commit:count:` with a tile shader across the CB boundary. Sweep triangle count + varying width on `Private` vs `Memoryless` passes to isolate TVB Partial-Render spill behavior.
+3. **Discard, Aliasing & Compression Integrity (15 min):** Seed sentinel patterns across slices/stencil to verify partial-rect `DiscardResource` and `D32S8` plane isolation; test `HoistedCopy` with 64 B overlapping `bytesNoCopy` aliases (must reject) vs disjoint intervals (must hoist); verify M5 `RGBA8 -> R32/RG16` bit parity with/without `PixelFormatView` and `ShaderWrite`.
+4. **4-Arm Production A/B/B/A (20 min):** On warm steady-state T0 windows (no FG, fixed internal resolution, `pipeline_wait == 0.00`, `gpu_errors == 0`), compare: (A) `Private + DontCare` vs `Memoryless`, (B) Split-Lighting fusion (`[[color(0..k)]]` + `setColorAttachmentMap:` + `R32Float` eye-depth) vs split encoders, (C) minimal vs catch-all usage flags (`Apple 7-9` vs `Apple 10+`), (D) Physical-Interval `HoistedCopy` + compacted ICB / merged mesh draws. Promote only arms beating A/A variance on native p95/p99 with zero Metal validation errors and `PSNR >= 50 dB` (bit-exact where required).

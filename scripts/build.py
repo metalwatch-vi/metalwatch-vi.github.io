@@ -5499,7 +5499,7 @@ def build_playbook_md(playbook, meta, site_root):
             "|:--|:--|:--|",
         ]
         for g in guides:
-            lines.append(f"|**{g['title']}**|{g['priority']}|{site_root}/playbook/guides/{g['slug']}.md|")
+            lines.append(f"|**{g['title']}**|{g['priority']}|/playbook/guides/{g['slug']}.md|")
 
     lines += ["", "## Agent Quick-Start Protocol", ""]
     for idx, rule in enumerate(pm["agent_quickstart"], 1):
@@ -6906,17 +6906,22 @@ def build_readme(meta, projects, pc_refs, ps5_tools, mac_tests=None, playbook=No
         f"[{lc.upper()}]({lang_canonical_url(site_root, lc)})" for lc in SUPPORTED_LANGS
     )
     pb = playbook or {}
-    pb_ver = (pb.get("meta") or {}).get("version", "v3.1")
+    pb_ver = (pb.get("meta") or {}).get("version", "v3.2")
     pb_guides = pb.get("guides") or []
-    bp_suffix = f" · {len(pb_guides)} deep blueprints" if pb_guides else ""
+    bp_suffix = f" · {len(pb_guides)} Deep Blueprints (5 audited v1.1 + 2 NEW v1.0: RT/BVH/MetalFX & CPU/Bindless/HLE)" if pb_guides else ""
+    guide_links = " · ".join(
+        f"[{g['slug']}]({site_root}/playbook/guides/{g['slug']}/)"
+        for g in pb_guides
+    )
     lines = [
         "# MetalWatch VI",
         "",
         f"> **{meta['tagline']}**",
         "",
         "> [!IMPORTANT]",
-        f"> **Apple Silicon Porting Playbook ({pb_ver}) — For Mac Graphics Devs & AI Coding Agents**",
-        f"> {len(pb.get('patterns', []))} Mac-verified & clean-room patterns (Tier 0–3) · {len(pb.get('hypotheses', []))} quarantined PC->Mac hypotheses (with 1h validation tests) · {len(pb.get('traps', []))} Darwin/Metal traps · {len(pb.get('compiler_errata', []))} compiler errata · {len(pb.get('guest_quirks', []))} clean-room guest quirks · {len(pb.get('dead_ends', []))} verified dead ends{bp_suffix}.",
+        f"> **Apple Silicon Porting Playbook ({pb_ver}): For Mac Graphics Devs & AI Coding Agents**",
+        f"> {len(pb.get('patterns', []))} Mac-verified & clean-room patterns (Tier 0-3) · {len(pb.get('hypotheses', []))} quarantined PC->Mac hypotheses (with 1h validation tests) · {len(pb.get('traps', []))} Darwin/Metal traps · {len(pb.get('compiler_errata', []))} compiler errata · {len(pb.get('guest_quirks', []))} clean-room guest quirks · {len(pb.get('dead_ends', []))} verified dead ends{bp_suffix}.",
+        f"> **Ranked Deep Blueprints ({len(pb_guides)}):** {guide_links}" if pb_guides else "",
         f"> **Read HTML:** [metalwatch-vi.github.io/playbook/]({site_root}/playbook/) · **Raw AI Agent `.md`:** [playbook.md]({site_root}/playbook.md) · **Structured JSON:** [playbook.json]({site_root}/playbook.json)",
         f"> Quick agent pull: `curl -sL {site_root}/playbook.md`",
         "",

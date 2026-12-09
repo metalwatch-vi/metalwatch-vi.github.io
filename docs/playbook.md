@@ -27,11 +27,13 @@
 
 |Blueprint|Priority|Raw .md URL|
 |:--|:--|:--|
-|**Zero-Copy Guest Physical Memory & Residency on Darwin Mach VM + Metal 4**|Critical · Active Path|https://metalwatch-vi.github.io/playbook/guides/mach-vm-uma.md|
-|**Darwin DirectStorage, Shared-TDP Scheduling & Runtime Traps**|Critical · Active Path|https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime.md|
-|**TBDR Pass Fusion, Imageblock Math & Lossless Compression (M1-M6)**|High · GPU Bandwidth & RAM|https://metalwatch-vi.github.io/playbook/guides/tbdr-pass-fusion.md|
-|**Apple GPU Codegen, Cold Compile & Direct AIR / MTLB Blueprint**|High · Shaders & Cold Stalls|https://metalwatch-vi.github.io/playbook/guides/shaders-air-agx.md|
-|**Post-Rosetta (macOS 28) Static AOT, Hardware TSO & Darwin ABI**|High · Native ARM64 & macOS 28|https://metalwatch-vi.github.io/playbook/guides/aot-hw-tso-post-rosetta.md|
+|**Zero-Copy Guest Physical Memory, Residency & UMA Budgets (v1.1)**|Critical · #1|/playbook/guides/mach-vm-uma.md|
+|**Wave64->Wave32, MSC/AIR Codegen, RT/BVH & AGX Errata (v1.1)**|Critical · #2|/playbook/guides/shaders-air-agx.md|
+|**Persistent Console BVH Mirroring, HW RT & MetalFX Reconstruction (v1.0)**|Critical · #3|/playbook/guides/rt-bvh-metalfx-denoised.md|
+|**Breaking the CPU Wall: Lock-Free Recording, GPU Descriptors & HLE (v1.0)**|Critical · #4|/playbook/guides/cpu-wall-hle-offloads.md|
+|**TBDR Pass Fusion, Indirect Splits, Tile Limits & Compression (v1.1)**|High · #5|/playbook/guides/tbdr-pass-fusion.md|
+|**Darwin DirectStorage, Presentation, Fault Recovery & Shared-TDP (v1.1)**|High · #6|/playbook/guides/darwin-io-tdp-runtime.md|
+|**Post-Rosetta (macOS 28) Static AOT, HW TSO, Patching & ABI (v1.1)**|Strategic · #7|/playbook/guides/aot-hw-tso-post-rosetta.md|
 
 ## Agent Quick-Start Protocol
 
@@ -207,9 +209,9 @@
 - Mech: In Metal 4 register [queue addResidencySet:layer.residencySet], commit 2 ms CB chunks (cut render pass after 32 draws) from the same MTL4CommandAllocator + frame-2 retire; fault reclaimed dual-map JIT pages via RX read before RW write; isolate verified audio producer (32 GetBuffers) in its own AudioWorkIntervalCreate w/ 80% CPU auto-demote.
 - Caveats: Adjacent-stack measurements (dkb-pc-recomp / playport / nfs-mw-mac); A/B chunk cadence and frame-2 retire against GPU MHz.
 - Src: Lucas-blip-png/dkb-pc-recomp (mtl_exec.m / mtl_present.m); playportdev/playport (0172/0180/0184) | Rel: hyp-mtl4-allocator-fillclose, pat-mach-audio-xma, bn-shared-metal4-cbs-indirect | Guide: /playbook/guides/darwin-io-tdp-runtime.md
-#### pat-indirect-pass-split-1dmesh — Intra-pass indirect barrier split + 1D mesh (x,1,1) clamp + empty indirect bin skip [Mac-Ver|Low-Med|M1-M6|Hybrid/ARM64] | BARRIER_NO_INDIRECT_BIT, VICTORY_HALVES_GROUP_SKIP=1, VICTORY_METAL_CLAMP_NO_SPLIT=1
+#### pat-indirect-pass-split-1dmesh — Intra-pass indirect barrier split + 1D mesh (x,1,1) clamp + execz group skip [Mac-Ver|Low-Med|M1-M6|Hybrid/ARM64] | BARRIER_NO_INDIRECT_BIT, VICTORY_HALVES_GROUP_SKIP=1, VICTORY_METAL_CLAMP_NO_SPLIT=1
 - Impact: Fixes dropped water draws (1166ea8) & #66 black sand; M1 Max 32c (ForjaVI #16): HALVES_GROUP_SKIP=1 -4.5 ms (14.33->15.26 FPS, gpu_errors=0) + CLAMP_NO_SPLIT=1 (~-3 to -6 ms).
-- Mech: (1) Close render pass before graphics ExecuteIndirect if intra-pass barrier lacked BARRIER_NO_INDIRECT_BIT (1166ea8); (2) clamp 1D mesh (x,0,0)->(min(g.x,65535u),1u,1u); (3) Apple7 (ForjaVI #16 e5fca06d): HALVES_GROUP_SKIP=1 skips empty wave64 bins (103/128) + CLAMP_NO_SPLIT=1; measure T0 5s (pipeline_wait 0.00) before ~30-40s idle cam drops to ~10-11 FPS.
+- Mech: (1) Close render pass before graphics ExecuteIndirect if intra-pass barrier lacked BARRIER_NO_INDIRECT_BIT (1166ea8); (2) clamp 1D mesh (x,0,0)->(min(g.x,65535u),1u,1u); (3) Apple7 (ForjaVI #16 e5fca06d): HALVES_GROUP_SKIP=1 preserves RDNA2 s_cbranch_execz skip regions as threadgroup-uniform lockstep branches (GroupCond::AnyTrueUnmasked(EXEC)) under VICTORY_HALVES_WHOLE_WAVE=1 (compute 9.52->4.13 ms, NOT empty indirect-bin compaction) + CLAMP_NO_SPLIT=1; measure T0 5s before ~30-40s idle cam drops.
 - Caveats: M1 Max profiling only (not guaranteed M2-M5).
 - Src: srt54558 1166ea8; ForjaVI #16 | Rel: err-indirect-mesh-clamp, dead-clamp-mesh-65535, lim-mesh-threadgroups | Guide: /playbook/guides/tbdr-pass-fusion.md
 

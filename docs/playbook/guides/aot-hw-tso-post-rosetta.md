@@ -1,120 +1,209 @@
-# Post-Rosetta (macOS 28) Static AOT, Hardware TSO & Darwin ABI
+# Post-Rosetta (macOS 28) Static AOT, Hardware TSO, Patching & Darwin ABI
 
-> **Epistemic Boundary:** XNU TSO/page/x18 interfaces are verified against public XNU source (`xnu-12377.101.15+`, `xnu-12377.121.6`), Wine 11.23 / `Broyojo/hadron`, `playport`, and Apple platform docs. Hardware microbenchmarks come from `CristianMG/oryon-tso` (M3 Pro), Wrenger et al. TOSTING (M1 Ultra), and FEX M1 benchmarks; live port A/B data comes from `BareMetalVI #912/#921/#938/#941` (M5 Max 64 GB). No public controlled A/B has yet measured the **same** lifted VI binary running software TSO vs hardware TSO in-world; combining static AOT with hardware TSO remains a **Tier 3 Hypothesis** until benchmarked per Section 5.
+> **Blueprint `v1.1` · `Playbook v3.2` · `Schema 2.1` (Audited 2026-12-09):** Darwin Cross-Arch, `x18`, `MAP_JIT`, and Hypervisor signatures are `apple_docs`/`guest_exact` (verified against Apple Command Line Tools SDKs `26.5`/`27.2`, XNU `xnu-12377.121.6`, Apple Rosetta lifecycle notices, ARMv8/v9 Architecture Reference Manual, LLVM `AArch64RegisterInfo.cpp`, and Intel SDM / AMD APM). Console-port behavior comes from `mac_verified` Apple Silicon traces (`BareMetalVI #509/#528/#541/#559/#912/#920/#921/#938/#941/#952`, `BetterXen #899`, `larp-macos §4.3`, `srt54558/macbox-gdk PR #34`). Adjacent Apple Silicon measurements (`mac_verified_adjacent`) name their workload, chip, and OS (`Wine 11.23 MR #12716`, `Broyojo/hadron`, `athei/mach9`, `0xLeathery/protium`, `metalsharp/MetalSharp`, `dttdrv/mullion e620f296e`, `momo5502/sogen`, `ruxnlabs/guesthouse 0013`, `nullmoth/daisy v1.2`, `CristianMG/oryon-tso`, `Sidler ETH 2025`, Wrenger TOSTING, `AnyPS5 #11271/#12284`, `playport 0154/0184`, `DustinHab/tso-arm`). Same-binary SW-TSO vs HW-TSO in-world parity, `FEAT_LRCPC3` on M5/M6, `FEAT_AFP` on M2 macOS, and macOS 28 release compatibility remain `hypothesis` until verified on target hardware via Section 7.
 
-## 1. Premise Check & Live-Port Reality (Kill the Myths First)
+## 1. Post-Rosetta Landscape (`macOS 26-28`) & Real TSO Economics
 
-Apple retires general-purpose Rosetta 2 after macOS 27 (limiting macOS 28 compatibility to select older unmaintained Intel games). Pure ARM64 static AOT recompilation (`BareMetalVI`, `StrongMetal`, `shitisix`, `VIvid`) is the only stack that survives macOS 28 without Rosetta or Wine.
+### Official Rosetta 2 Retirement Schedule (`apple_docs`)
+- **macOS 26 (Tahoe):** Final Intel-Mac OS; **macOS 26.4+** displays launch deprecation alerts on Intel-only apps.
+- **macOS 27 (Golden Gate):** Apple Silicon-only; Apple's **"Final release to support Rosetta"** for general-purpose apps (`RosettaLinux` inside Linux VMs is unaffected).
+- **macOS 28:** General-purpose Rosetta 2 ends; Rosetta survives *"only for certain older, unmaintained games that rely on Intel-based frameworks."* Actively developed ports MUST target either **Pure/Hybrid Static AOT ARM64** or **Native ARM64 DBT (`FEX` + `Wine ARM64EC`)**, verifying exact macOS 28 behavior once macOS 28 releases.
 
-Before writing a single line of TSO code, separate two facts and three common myths:
+### Kill the Sysctl Myths & Check Real Port Economics First
+1. **Nonexistent stock sysctls (`apple_docs`):** `kern.tso_enable` (third-party `TSOEnabler.kext`), `hw.optional.arm.FEAT_TSO`, and `PTHREAD_START_TSO` are **NOT** public stock Darwin user-space interfaces. Hardware `AIDR_EL1[9]` (detection) and `ACTLR_EL1[1]` (`EnTSO`) are EL1-only.
+2. **Microbenchmark vs live console port (`mac_verified` + `mac_verified_adjacent`):**
+   - **Microbenchmarks:** On M1 Pro / M3 Max P-cores (`Sidler ETH 2025`, `CristianMG/oryon-tso`), `LDAPR`/`STLR` issue at `1 op/cycle` vs `3 loads/cycle` / `2 stores/cycle` for plain `LDR`/`STR` (`0.088 -> 0.226 ns` `2.57x` `ldapr`, `0.123 -> 0.247 ns` `2.01x` `stlr`; `4 ldr + 4 str` block `0.507 -> 1.310 ns`). Hardware TSO averaged **`-8.94%`** vs weak ARM64 on SPEC CPU2017 FP OpenMP (Wrenger et al., M1 Ultra Asahi Linux 6.3).
+   - **Live AAA port (`BareMetalVI #912/#938/#941`, M5 Max 64 GB, `f45c0066`):** With the main thread **96.8% busy (`89.1-89.8%` inside lifted code)**, relaxing software TSO (`default -> BAREMETAL_LIFT_TSO=relaxed`, relaxing ~348k `rld128` loads / `3,021 -> 1,826` static barriers) moved median frame time only **`104.9 -> 102.5 ms` (`-2.4 ms`, `~+0.2 FPS`, overlapping ranges; `tso_relaxed.rs` can lose vector-to-vector order)**. By contrast, **bit-exact NEON helpers (`#941`) jumped `3.31 -> 3.91 presents/s (+18%)` (`186.4 -> 155.0 ms`)**! Meanwhile, enabling a concurrent BVH builder (`#920`) hit 4/8 load crashes queued against the `strict` SW-TSO oracle (`#921`).
+   - **Tactical order:** Fix loader patching, arithmetic/FP parity, and NEON helpers FIRST; keep a `strict` SW-TSO oracle; treat HW TSO as a controlled A/B optimization.
 
-1. **Non-existent stock sysctls:** `kern.tso_enable` is **not** a stock macOS sysctl (it belongs to Saagar Jha's third-party `TSOEnabler.kext`, requiring lowered boot security). Neither `hw.optional.arm.FEAT_TSO` nor `PTHREAD_START_TSO` is a public stock Darwin user-space interface. On Apple Silicon hardware, `AIDR_EL1[9]` advertises TSO and `ACTLR_EL1[1]` (`1 << 1`) enables it in EL1.
-2. **Microbenchmark vs real VI port reality:**
-   - **Microbenchmark (`CristianMG/oryon-tso`, M3 Pro P-core, macOS):** Apple never optimized `LDAPR`/`STLR` throughput because Rosetta uses hardware TSO. `ldr` (`0.088 ns`) vs `ldapr` (**`0.226 ns`, `2.57x` slower**, identical to `ldar` `0.227 ns`); `str` (`0.123 ns`) vs `stlr` (**`0.247 ns`, `2.01x`**); an x86-like `4 ldr + 4 str` block jumps `0.507 -> 1.310 ns` (**`2.58x`**). Litmus on M3 Pro: ARM64 relaxed produced `4,968` TSO violations / `20.48M` iterations vs `0` under Rosetta. Hardware TSO itself averages **`-8.94%`** vs native ARM64 Weak Ordering (Wrenger et al., SPEC CPU2017 FP OpenMP, M1 Ultra) and still does NOT make 16-byte-crossing unaligned atomics atomic (FEX M1 bench).
-   - **Real VI port (`BareMetalVI #912`, M5 Max 64 GB, commit `f45c0066`):** Relaxing software TSO (`default -> BAREMETAL_LIFT_TSO=relaxed`, cutting static barriers `3,021 -> 1,826` in `#938`) moved median frame time only **`104.9 -> 102.5 ms` (~`+0.2 FPS`, ~3 ms main thread)** with overlapping run ranges (and `tso_relaxed.rs` notes two vector accesses can lose ordering). By contrast, **bit-exact NEON helpers (`#941`) jumped `3.31 -> 3.91 presents/s (+18%)` (`186.4 -> 155.0 ms`)**, while adding **ABI + write-set spill (`4cf1caee`) regressed `-8.1%` (`3.58 -> 3.29`)**.
-   - **Tactical order:** Break the ~110-156 ms HLE TITLE lock and scalar math FIRST before chasing Hardware TSO, and benchmark one lift pass at a time.
+### Post-Rosetta Execution Architectures & 2026 Ecosystem Matrix
+
+| Architecture / Project (Dec 2026 Status) | Core Pattern & Strengths | Limits, macOS Floor & Entitlements |
+| :--- | :--- | :--- |
+| **Pure Static AOT** (`BareMetalVI`, `StrongMetal`, `VIvid`, `nullmoth/daisy v1.2`) | Direct x86-64 -> C/LLVM ARM64 lift; zero JIT/W^X churn; full Clang PGO + `-Wl,-order_file` L1i packing; `BareMetalVI` `#921` strict oracle & `#941` NEON (`+18%`); `daisy` (`886245e9`) `.pdata` discovery (`Disc64`) + `w64/seh.c` + `c->fsbase` TEB. | Breaks on packed/SMC code or undiscovered indirect targets; relift turnaround (~40 min `#952`). **macOS 15-28**, zero restricted entitlements (`disable-library-validation` if loading locally lifted `.dylib`s under Hardened Runtime). |
+| **Hybrid Static AOT + Dynamic Fallback** | AOT speed for 99% of code + `MAP_JIT` / interpreter fallback for late/un-discovered indirect targets & dynamic code. | Adds `MAP_JIT` (`allow-jit`) and AOT<->JIT state boundaries. **macOS 15-28**, unrestricted `com.apple.security.cs.allow-jit`. |
+| **Native ARM64 DBT + `Wine ARM64EC`** (`FEX` Darwin forks, `Wine 11.23 MR #12716`, `Broyojo/hadron`, `athei/mach9 v0.7.0`, `0xLeathery/protium`, `metalsharp/MetalSharp`, `CrossOver 27`) | 100% dynamic-code / DLL compatibility; **ARM64EC/ARM64X runs Wine + graphics bridges (`DXMT`/`mullion`/`vkd3d-proton`/`KosmicKrisp`) natively** without x86 thunking (`mach9` enables `FEX_HARDWARE_TSO` + `X87ReducedPrecision=1` + `disableafp`; `hadron` keeps HW TSO opt-in due to `findings #11`). | Upstream `FEX` is still Linux-only (macOS needs downstream patches); upstream `Wine 11.23` ships stub `xtajit64` without bundled FEX; JIT warm-up + ~50% single-thread gap vs native ARM64. **macOS 27.0+** (8 GiB `__PAGEZERO`; `mach9 v0.4.0` was final macOS 26 release) + **restricted** `cross-architecture-support` + paid Developer provisioning profile. |
+| **Console Recomp Donors** (`XenonRecomp`, `N64Recomp`) | Adjacent guest-offset indirect lookup tables (single load for `call rax`/vtables vs hashing), `switch` jump tables, local register dead-code elimination. | Non-x86 ISAs (PowerPC/MIPS); x86 ordering, EFLAGS, and SEH remain host lifter work. |
 
 ---
 
-## 2. Two-Track Hardware TSO Architecture (Signed vs Open-Source Ad-Hoc)
+## 2. Rosetta 2 -> Zen 2 Map-Time & VEH Instruction Patching (Main EXE + Guest DLLs)
 
-| Track | Distribution / Signing | Memory Ordering & Page Size | Pros & Hard Blockers |
+### Rosetta 2 ISA Ceiling vs AMD Zen 2 Console Instructions (`apple_docs` + `mac_verified`)
+- Rosetta 2 (macOS 15-27) translates SSE4.2 through AVX/AVX2 (and FMA/F16C/BMI1/2 on tested macOS 26/27 builds, `AnyPS5 #11271`; note macOS 15.3.1 M1 saw `SIGILL` on `ANDN`/`RDRAND`, and `CPUID`/`XCR0` advertised to PEs can diverge from executed opcodes -> probe both separately per OS build!).
+- Rosetta 2 does **NOT** execute AVX-512 or AMD Zen 2 cache/wait extensions: **`CLWB`**, **`MONITORX`**, **`MWAITX`**, **`CLZERO`**, and **`INSERTQ`** -> all raise `#UD` (`SIGILL` / VEH `0xC000001D`).
+  - **`BetterXen #899` (`e16f45c1b`, `mac_verified`):** First-trap VEH patching of `CLWB`/`MONITORX`/`MWAITX` in `MEM_IMAGE` code (converting `CLWB` to `NOP` on Apple UMA where Metal command boundaries enforce coherency, and `MONITORX`/`MWAITX` to `NOP`/`PAUSE` wait) cut traps **`2M+ -> 4`** and CPU **`205% -> 150%`** (preserve persistence/revalidation semantics when guest contract requires it).
+  - **`larp-macos §4.3` (`mac_verified`):** `CLZERO` (64-byte line zeroing in custom `memset`/pool clears) took `~20 us/trap` under exception emulation vs `~0.9 us` per 1,000-line rewritten loop; helper must honor 64 B alignment, write permissions, and write-watch dirtying (check line size/eligibility before using ARM64 `DC ZVA`).
+
+### Rosetta 2 `EmulateForward` `SIGABRT` Matrix on Watched Memory (`mac_verified`, `BareMetalVI #559`)
+
+Under Rosetta 2 with `mprotect` write-watch, **masked-off lanes do NOT spuriously fault**; instead, Rosetta crashes fatally with **`rosetta error: unexpectedly need to EmulateForward on a synchronous exception` -> `SIGABRT` BEFORE any signal handler or VEH executes** whenever a store/gather faults **after element 0 (or bytes `0..15`) already passed a writable page**, or unconditionally on `VCVTPS2PH` to memory (`BareMetalVI #559`, 284-case probe on M4 Max macOS 26.7.3 & M5 Pro macOS 26.4):
+
+| x86_64 Instruction Class | Restarts Cleanly After Fault | Aborts Rosetta (`EmulateForward` -> `SIGABRT`, Zero VEH!) |
+| :--- | :--- | :--- |
+| `VMASKMOVPS/PD`, `VPMASKMOVD/Q` stores (128/256b) | Fault on element 0 | Element 0 on writable page (even masked off!) & later active element faults |
+| Masked loads & gathers (`VPGATHER*`, `VGATHER*`) | Fault on element 0 | Element 0 succeeds & later active element faults (`PROT_NONE`) |
+| **32-byte unaligned `VMOVDQU`/`VMOVUPS`/`VMOVUPD` stores** | Fault in bytes `0..15` | Bytes `0..15` writable & page boundary falls inside bytes `16..31` |
+| **`VCVTPS2PH` to memory (`m64`/`m128`)** | **Never** | **Always** (even wholly on a read-only page!) |
+| 128-bit `VMOVDQU`/`MOVUPS`, 8B `MOV`, `VEXTRACTF128/I128`, `REP STOS/MOVS`, `MASKMOVDQU`, 32B `VMOVDQU` loads | **Always** | Never |
+
+- **Secondary Rosetta fault trap (`mac_verified_adjacent`, `AnyPS5 #12284`):** Intermittent `RFLAGS.PF` (`0x004`) corruption across `SIGSEGV -> sigreturn` even on pre-probed stubs.
+- **Native Thread-Level Mach Escape Hatch (`BareMetalVI #559`):** Because Rosetta registers a *task-level* Mach exception port, a native ARM64 companion thread attaching a **thread-level `EXC_BAD_ACCESS` Mach port** intercepts faults *before* Rosetta, flips page protection, and resumes, restarting **all 111 aborting cases** at `~9 us/fault` vs `~20 us` Unix signals (avoid `thread_get_state` mid-split-store unless registered).
+
+### Map-Time Loader Barrier (EXE + ALL Guest DLLs) vs Lazy VEH (`mac_verified`, `srt54558 PR #34`)
+- **Mandatory Multi-DLL Scope:** Patching only the main PE fails because guest-owned DLLs (video decoders, audio/physics middleware, and shipped CRT DLLs like `vcruntime140` 32-byte AVX `memcpy`/`memset`) execute directly on watched/GPU-shared memory (`srt54558 PR #34`, `larp-macos §4.3`).
+- **Loader-Owned Barrier:** Run preparation strictly inside the PE loader lifecycle: `discover -> map/relocate -> decode via PE .pdata (RUNTIME_FUNCTION) & patch -> publish RX` **BEFORE TLS callbacks, `DllMain`, imports, or cross-thread calls**, covering main EXE, early DLLs, late/delay-load DLLs, and reloaded generations (never blind byte-pattern scanning, which corrupts jump tables/literals; hook `VirtualProtect(RW->RX)` / `FlushInstructionCache` for packed code).
+- **Map-Time vs Lazy VEH Split:** Use **map-time patching** (mandatory for `VMASKMOV*`/`VPMASKMOV*`, `VCVTPS2PH`, 32 B split stores, and hot `CLZERO` loops; zero `EmulateForward` aborts and zero SMC/W^X churn). Reserve **lazy VEH patching** strictly for clean `#UD` traps (`CLWB`, `MONITORX`, `MWAITX`), enforcing quiescence/atomic naturally-aligned <= 8 B writes and W^X safety (note: ARM `sys_icache_invalidate` alone does not prove Rosetta translation-cache invalidation).
+
+---
+
+## 3. Track A (Cross-Arch HW TSO), Track B1 & Track B2 (Micro-HVF) + Entitlements
+
+| Track | Signing & OS Floor | Memory Ordering & Page Size | Pros & Hard Blockers |
 | :--- | :--- | :--- | :--- |
-| **Track A: Stock Cross-Arch User-Space API (macOS 26.5+ / 27)** | Signed Apple Developer ID + provisioning profile with `com.apple.developer.cross-architecture-support` | Per-thread HW TSO via `thread_set_x86_64_compat()` + 4 KiB process spawn (`posix_spawnattr_set_4k_page_size_np`) + soft `__PAGEZERO` (`-Wl,-x86_64_layout_emulation`) | Zero hypervisor complexity; works with SIP enabled; fixes 4 KiB `PAGE_GUARD` aliasing and `0x7ffe0000` low mapping. **Blocker:** ad-hoc / unsigned OSS builds get `KERN_FAILURE`. |
-| **Track B1: Unentitled Software-TSO AOT (macOS 15-28)** | Plain ad-hoc / local build (zero restricted entitlements) | Dual-backend lifter (`strict` oracle + default SW TSO) + NEON helpers + `FPCR.FIZ` + Clang PGO + `-Wl,-order_file` | Works on every Mac today with zero provisioning friction; must rebase low <4 GiB addresses and handle 16 KiB host guard granularity. |
-| **Track B2 (Tier-3 Moonshot): In-Process Micro-HVF (`momo5502/sogen`)** | Local ad-hoc build with stock `com.apple.security.hypervisor` | In-process HVF vCPUs with `ACTLR_EL1.EnTSO = 1` + private 4 KiB Stage-1 tables + zero-copy Metal 4 `bytesNoCopy` over `PROT_RW` host RAM | Unlocks HW TSO + 4 KiB pages on ad-hoc OSS builds once SW TSO becomes dominant. **Blocker:** macOS 27 SPTM panic if any host `VM_PROT_EXECUTE`/`MAP_JIT` page enters `hv_vm_map`; guest `ACTLR_EL1` writes bypass VMM on 27.2. |
-| **Dead End: `DustinHab/tso-arm` Dual-View on macOS** | N/A | Page-protection ownership switching | Incompatible with Darwin 16 KiB pages (4x false sharing), caps at 11-15 threads (AAA games spawn 32-128+), and hit `47,175` transitions in `0.09 s` on `zstd`. Cherry-pick ONLY `FEX_MAXINST = 150` compile-unit cap & instruction-boundary signal deferral. |
+| **Track A: Cross-Arch Framework** | Paid Developer ID + provisioning profile (`com.apple.developer.cross-architecture-support`; `...-unmanaged` for free accounts); **macOS 26.5 APIs, macOS 27.0+ production floor** | Per-thread HW TSO via `thread_set_x86_64_compat(1)` + 4 KiB spawn (`posix_spawnattr_set_4k_page_size_np`) + soft `__PAGEZERO` (`-Wl,-x86_64_layout_emulation`) | Zero hypervisor exits; SIP intact; full **8 GiB low `__PAGEZERO`** on macOS 27.0+ (macOS 26.5/26.6 dyld shared cache collides with 8 GiB low reserve, `Wine MR #12716`). **Blocker:** ad-hoc builds carrying restricted entitlement get **AMFI `SIGKILL` at `exec`**; unentitled launchable builds return `KERN_FAILURE` in setter. |
+| **Track B1: Unentitled SW-TSO AOT** | Plain ad-hoc / Developer ID (no restricted entitlements); **macOS 15-28** | Dual lifter (`strict` oracle + default SW TSO) + NEON helpers + PGO + `-Wl,-order_file` | Runs on every Mac today with zero provisioning friction; rebases low `< 4 GiB` addresses and handles 16 KiB host guard granularity. |
+| **Track B2 (Experiment): Micro-HVF** (`momo5502/sogen`, `guesthouse 0013`) | Unrestricted `com.apple.security.hypervisor`; **macOS 15.0+** | In-process HVF vCPUs with **`HV_SYS_REG_ACTLR_EL1` (`0xc081`)** `EnTSO[1]` + guest 4 KiB Stage-1 | Ad-hoc HW TSO experiment (`sogen` `7a7069c` runs ARM64 & FEX+HVF prototypes). **Blockers:** `~1-3 us` `HVC` VM-exit on every HLE/Metal call; guest EL1 writes clear `ACTLR_EL1[1]` without exiting (`guesthouse 0013` macOS 27.2); SPTM panic on `MAP_JIT` backing (`sogen`); `hv_vm_map` ignores `PROT_NONE` (hangs instead of faulting); simultaneous Metal `bytesNoCopy` unverified. |
+| **Dead End: `DustinHab/tso-arm`** | Linux 4 KiB design (11/15 views for 39/48-bit VA) | Page-protection ownership switching | Incompatible with large AAA thread counts; cherry-pick ONLY experimental ideas (`FEX_MAXINST` compile-unit cap & instruction-boundary signal deferral). |
 
-### Track A Implementation Blueprint (macOS 26.5+ / 27 Entitled Builds)
-
-1. **Soft `__PAGEZERO` link flag (macOS 26.4+; Wine MR `#12716 v7` targets macOS 27 for 8 GiB low reserve without colliding with dyld shared cache at 6 GiB):**
-   `clang -arch arm64 -Wl,-x86_64_layout_emulation -o host_arm64 host.o lifted_units.a`
-2. **4 KiB Page Emulation spawn (when `sysconf(_SC_PAGESIZE) == 16384`):**
-   Use `posix_spawnattr_set_4k_page_size_np(&attr, 1)` so 4 KiB Windows `PAGE_GUARD` / `PAGE_NOACCESS` allocations do not alias sibling 12 KiB `PAGE_READWRITE` regions inside one 16 KiB host page.
-3. **Per-thread HW TSO activation (NEVER on Metal encode threads!):**
+### Corrected Track A Implementation (SDK `26.5` / `27.2` Verified Signatures!)
 
 ```c
 #include <stdbool.h>
-#include <mach/mach.h>
+#include <stdint.h>
+#include <dlfcn.h>
+#include <spawn.h>
+#include <mach/mach_traps.h> // SDK 26.5+: kern_return_t thread_set_x86_64_compat(uint32_t enable);
 
-// macOS 26.5+ Cross-architecture Compatibility Framework
-extern bool os_cross_arch_is_supported(int arch); // 1 = OS_CROSS_ARCH_X86_64
-extern kern_return_t thread_set_x86_64_compat(thread_t thread, boolean_t enable);
+// CRITICAL FIX vs older notes:
+// 1. thread_set_x86_64_compat takes ONE arg (uint32_t enable) for the calling thread (NOT a mach port!).
+// 2. posix_spawnattr_set_4k_page_size_np(&attr) takes ONE arg (const posix_spawnattr_t *, NOT ', 1'!).
+// 3. os_cross_arch_is_supported(OS_CROSS_ARCH_X86_64) (<os/arch/arm64.h>, val 1) landed in macOS 26.6+
+//    (absent in SDK 26.5 -> weak-link / dlsym before calling on 26.5!).
+
+typedef bool (*os_cross_arch_fn)(uint32_t);
+typedef kern_return_t (*set_x86_compat_fn)(uint32_t);
 
 bool arm_guest_thread_hw_tso(void) {
-    if (!os_cross_arch_is_supported(1)) return false;
-    // NOT inherited by pthread_create() children; call inside every guest thread trampoline.
-    // NEVER enable on Metal/AGX command-encoding threads (~9% driver TSO penalty).
-    return thread_set_x86_64_compat(mach_thread_self(), 1) == KERN_SUCCESS;
+    os_cross_arch_fn probe = (os_cross_arch_fn)dlsym(RTLD_DEFAULT, "os_cross_arch_is_supported");
+    if (probe && !probe(1 /* OS_CROSS_ARCH_X86_64 */)) return false;
+
+    set_x86_compat_fn setter = (set_x86_compat_fn)dlsym(RTLD_DEFAULT, "thread_set_x86_64_compat");
+    if (!setter) return false;
+    // NOT inherited across pthread_create(); call inside every lifted guest worker trampoline.
+    // NEVER leave active on Metal/driver threads (hadron #11: made 3D workloads unplayably slow;
+    // single toggle costs ~0.27 us). Isolate Metal encoding onto dedicated non-TSO threads!
+    return setter(1) == KERN_SUCCESS;
 }
 ```
 
-If `arm_guest_thread_hw_tso()` fails on any thread, do not mix HW-TSO and Weak-Ordering guest threads: fall back cleanly to the software-TSO backend for the session.
+If `arm_guest_thread_hw_tso()` fails on any guest worker, **do not mix HW-TSO and weak-ordered guest threads**: fall back to the software-TSO backend for the entire session. Track A still enforces W^X (no RWX pages).
 
-### Track B2 Safety Rules (`sogen` Micro-HVF + `guesthouse 0013` Guard)
+### Track B2 Micro-HVF Safety Rules (`apple_docs` + `sogen` + `guesthouse 0013`)
+- **Plain Host RW `mmap` ONLY:** Allocate vCPU backing strictly via anonymous `PROT_READ | PROT_WRITE` host RAM (**never** `MAP_JIT` or host `PROT_EXEC`; `sogen` documented macOS 27 SPTM `XNU_USER_JIT` panics when `MAP_JIT` entered `hv_vm_map`) and grant `HV_MEMORY_EXEC` solely in guest Stage-2. Always remap explicitly via `hv_vm_map` when changing host `PROT_NONE` ranges.
+- **`HV_SYS_REG_ACTLR_EL1` (`0xc081`, macOS 15.0+):** Call `hv_vcpu_set_sys_reg(vcpu, HV_SYS_REG_ACTLR_EL1, val | (1ULL << 1))` from the vCPU owner thread on create/load/reset/PSCI AND read back via `hv_vcpu_get_sys_reg` (`guesthouse 0013` macOS 27.2).
 
-- **Anti-SPTM panic guard (macOS 27):** Backing guest AOT code with any host page that has `VM_PROT_EXECUTE` or `MAP_JIT` triggers an immediate kernel panic (`SPTM VIOLATION_ILLEGAL_MAPPING_TYPE`) on `hv_vm_map`. Allocate guest code strictly in anonymous `PROT_READ | PROT_WRITE` host RAM, verify EVERY 16 KiB block recursively via `mach_vm_region_recurse` (descending submaps) before `hv_vm_map`, and grant execute ONLY in Stage-2 (`HV_MEMORY_EXEC`) / Stage-1.
-- **`ACTLR_EL1` read-back check (`guesthouse 0013`, macOS 27.2):** Guest writes to `ACTLR_EL1` hit Apple silicon directly without trapping to the VMM. Always set `hv_vcpu_set_sys_reg(vcpu, 0xc081, val | (1ULL << 1))` on init/reset/PSCI/snapshot AND read `ACTLR_EL1` back to verify bit 1 stays set.
+### Verified `macOS 15-28` Signing & Entitlements Matrix (`apple_docs` + `xnu-12377.121.6`)
 
----
-
-## 3. Darwin ABI Traps (`x18` TEB), Calling Conventions, PGO & Code Signing
-
-### The `x18` (`gs:` TEB) `UNTIL-SWITCH` Silent Wipe Trap (`playport`, `xnu-12377.121.6`)
-
-Apple's Darwin ARM64 ABI reserves `x18` for the OS and zeroes it on `exception_return` (`osfmk/arm64/locore.s`) unless `TPIDR_EL0` bit 48 (`MACHDEP_TPIDR_FLAG_PRESERVE_X18`) is enabled:
-- **Silent failure mode:** Without `com.apple.security.custom-x18-abi-toggle` (unrestricted on macOS, rejected on free-team iOS `0xe8008015`) or `cross-architecture-support`, setting bit 48 preserves `x18` across synchronous syscalls — fooling simple unit tests — **until the first preemptive context switch silently wipes both bit 48 and `x18` (`UNTIL-SWITCH`)**.
-- **Double-toggle crash:** Calling `os_set_custom_x18_abi_enabled()` with the state the thread already has executes **`__builtin_trap()`**! Always guard with `if (!os_custom_x18_abi_enabled()) os_set_custom_x18_abi_enabled(true);` and toggle off (note: toggling off zeroes `x18`) before calling Darwin/Cocoa/Metal frameworks.
-- **Safest AOT rule (`BareMetalVI`, `nullmoth/daisy`):** Store guest `gs:` TEB in the CPU context struct (`c->fsbase`), pthread TLS, or a reserved callee-saved GPR (`x28`) and never touch `x18`.
-
-### Calling Conventions (`preserve_none` vs `ghccc`) & `FPCR.FIZ`
-
-- **Never use `ghccc` on AArch64:** LLVM `canGuaranteeTCO` historically rejects `ghccc` for guaranteed tail-call optimization on AArch64.
-- **Test `[[clang::preserve_none]]` + `[[clang::musttail]]` on isolated hot subgraphs:** Keeps hot guest GPRs + context pointer live without callee-save prologues/epilogues (`4%` geomean, up to `16%` on tail-call loops). Note: `preserve_none` does NOT change FP/SIMD preservation (`v0-v7` / `d8-d15`) and has an unstable ABI — every HLE exit to Rust/C/Darwin MUST cross a standard `extern "C"` wrapper. Validate emitted LLVM IR first via `xcrun clang -target arm64-apple-macos15.0 -O2 -Werror=ignored-attributes -Werror=unknown-attributes -S -emit-llvm`.
-- **`FPCR.FIZ` without `FEAT_AFP` (`playport 0154`):** Driving `FPCR.FIZ` from `LDMXCSR` with `FPCR.AH = 0` avoids `MSR FPCR` on every x64 <-> ARM64 boundary while preserving IEEE behavior and working even on M1 (which lacks ARMv8.7 `FEAT_AFP` required by `BAREMETAL_LIFT_FPCR_AH=1`).
-
-### PGO + Apple `ld -Wl,-order_file` (Replacing Linux-Only `llvm-bolt`)
-
-Upstream `llvm-bolt` targets Linux ELF (`llvm-project #72205`) and is not production-ready on Mach-O. To pack hot lifted functions into Apple Silicon's **192 KiB P-core L1i cache** (Firestorm/Everest in `osfmk/arm64/proc_reg.h`), use 2-pass Clang PGO + Apple `ld` symbol ordering (and hash compiler version + all lift flags into the lift cache key per `BareMetalVI #816/#952`):
-
-```bash
-D="$PWD"
-A=arm64-apple-macos15.0
-# Pass 1: Instrumented lift (pin paths for deterministic content-addressed lift keys)
-xcrun clang -target "$A" -O3 -flto=thin -fprofile-instr-generate \
-  -fmacro-prefix-map="$D"= . lifted_units.c rt_host.c -o aot-train
-LLVM_PROFILE_FILE="$D/profiles/%m-%p.profraw" ./aot-train
-xcrun llvm-profdata merge "$D"/profiles/*.profraw -o "$D/lifted.profdata"
-
-# Pass 2: PGO + Mach-O L1i hot-symbol ordering (hot.order extracted from profile/nm)
-xcrun clang -target "$A" -O3 -flto=thin -fprofile-instr-use="$D/lifted.profdata" \
-  -Wl,-order_file,"$D/hot.order" lifted_units.c rt_host.c -o aot-pgo-ordered
-```
-
-### Dynamic Trampoline W^X & Hardened Runtime Signing
-
-- **W^X sequence for dynamic stubs (`MAP_JIT` + `com.apple.security.cs.allow-jit`):** `pthread_jit_write_protect_np(0)` -> `memcpy` -> `sys_icache_invalidate(ptr, len)` -> `pthread_jit_write_protect_np(1)`.
-- **Bundle sealing & Library Validation:** Mutating Mach-O binaries inside a signed `.app` invalidates its signature; loading locally generated external ARM64 `.dylib` units requires matching Team ID or `com.apple.security.cs.disable-library-validation`. Neither `allow-jit` nor `disable-library-validation` grants HW TSO or 4 KiB pages. Inspect signing locally with `codesign -d --entitlements :- App.app/Contents/MacOS/loader` and `security cms -D -i App.app/Contents/embedded.provisionprofile`.
+| Capability | Exact Entitlement Key | Restricted? | Ad-Hoc OK? | Hardened Runtime / Notes |
+| :--- | :--- | :---: | :---: | :--- |
+| **External Locally-Lifted `.dylib`** | `com.apple.security.cs.disable-library-validation` | No | Yes | **macOS 15-28.** Needed under Hardened Runtime to `dlopen` `.dylib`s not signed by Apple or same Team ID. |
+| **Dynamic Codegen (`MAP_JIT`)** | `com.apple.security.cs.allow-jit` | No | Yes | **macOS 15-28.** Enables `MAP_JIT` + `pthread_jit_write_protect_np` (avoid `allow-unsigned-executable-memory` on ARM64). |
+| **Custom `x18` TEB ABI** | `com.apple.security.custom-x18-abi-toggle` | **No (macOS)** | **Yes (macOS)** | **macOS 26.4+.** Only for native Windows ARM64/ARM64EC PE code; unnecessary for static AOT. (Rejected on free iOS.) |
+| **Track A HW TSO & 4 KiB Pages** | `com.apple.developer.cross-architecture-support` (`...-unmanaged` free) | **YES** (Self-serve paid Dev Portal) | **NO (AMFI `SIGKILL`)** | **macOS 26.5 APIs / 27.0+ production floor** (8 GiB `__PAGEZERO`). Preserve signature with `ditto`; re-signing strips profile. |
+| **Track B2 Micro-HVF** | `com.apple.security.hypervisor` | No | Yes | **macOS 15-28.** Verify exact stock acceptance per build (`codesign --verify --strict`). |
 
 ---
 
-## 4. Static AOT Donor Matrix
+## 4. Apple Silicon `M1-M6` ISA Matrix & Mandatory HW-TSO Sync
 
-| Donor Repo | Verified Transferable Patterns | Scope & Limits |
+Query `sysctlbyname("hw.optional.arm.FEAT_*")` at startup (distinguish "key absent" from `0`; note Darwin uses **`FEAT_LRCPC`**, NOT `FEAT_RCPC`, and never infer CPU features from GPU family!):
+
+| Sysctl / ARM64 Extension | `M1` | `M2` | `M3` | `M4` | `M5` / `M6` | Blueprint Usage |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| `FEAT_LSE` / `FEAT_LSE2` | `1 / 1` | `1 / 1` | `1 / 1` | `1 / 1` | Enabled in LLVM | `CASAL`/`LDADDAL`; single-copy atomicity within 16 B aligned blocks |
+| `FEAT_LRCPC` / `FEAT_LRCPC2` | `1 / 1` | `1 / 1` | `1 / 1` | `1 / 1` | Enabled in LLVM | `LDAPR`, `LDAPUR`/`STLUR` for SW-TSO acquire/release |
+| **`FEAT_LRCPC3`** (`LDIAPP`/`STILP`) | `0` | Unverified | `0` | `0` | **Not enabled / unverified** | Vector TSO loads/stores (`LDAP1`/`STL1`); **never assume present** |
+| `FEAT_FlagM` / `FEAT_FlagM2` | `1 / 1` | `1 / 1` | `1 / 1` | `1 / 1` | Enabled in LLVM | `AXFLAG`/`XAFLAG`, `CFINV`, `RMIF`, `SETF8/16` (x86 EFLAGS!) |
+| `FEAT_FRINTTS` / `FEAT_JSCVT` | `1 / 1` | `1 / 1` | `1 / 1` | `1 / 1` | Enabled in LLVM | 2-insn `CVTTSS2SI`/`CVTTSD2SI` `0x80000000` (`FRINT32Z`/`FRINT64Z`) |
+| **`FEAT_AFP`** (`FPCR.{FIZ,AH,NEP}`) | **`0`** | **`0` (Linux dump; probe macOS!)** | **`1`** | **`1`** | Probe directly (`sysctl`) | **Gate `FPCR.FIZ`/`AH` strictly on `FEAT_AFP == 1`!** |
+| `FEAT_BF16` / `FEAT_I8MM` / `FEAT_BTI` | `0` | `1` | `1` | `1` | `1` | Keep `-mcpu=apple-m1` baseline unless runtime-dispatched |
+| `FEAT_SME` / `FEAT_SME2` | `0` | `0` | `0` | `1` | `1` (M6 adds `CPA`/`CSSC`/`MTE`) | Bulk HLE kernels only (NOT for scattered lifted AVX2) |
+
+### 5 Synchronization Rules STILL Mandatory Under Hardware TSO (`apple_docs`)
+Hardware TSO enforces `Store->Store`, `Load->Load`, and `Load->Store` on eligible ordinary inner-shareable CPU accesses while allowing `Store->Load` store-buffer reordering (matching x86-TSO). **Even with `thread_set_x86_64_compat(1)` active, you MUST still emit:**
+1. **`LOCK` RMW & implicit-lock `XCHG m, r`:** `CASAL`/`LDADDAL`/`SWPAL`/`LDCLRAL`/`LDSETAL` (full `seq_cst` Store->Load ordering).
+2. **Explicit x86 Fences:** `MFENCE -> DMB ISH`; `SFENCE -> DMB ISHST` (or `OSHST` for external observers); `LFENCE -> DMB ISHLD; ISB` (or `CSDB` for speculation/RDTSC).
+3. **16-Byte (`CMPXCHG16B`) & Boundary-Crossing Atomics:** `CMPXCHG16B` requires 16 B alignment (preserve `#GP` fault if misaligned). `FEAT_LSE2` only guarantees atomicity inside one 16 B aligned block; unaligned accesses straddling a 16 B or cache-line boundary split even under HW-TSO and require split-lock coordination across ALL competing accesses (not just a private emulator mutex).
+4. **CPU <-> Metal GPU Handoffs:** CPU TSO governs CPU `ISH` coherency only; `MTLStorageModeShared` visibility to Apple GPU still requires Metal command commit/completion or `MTLSharedEvent`.
+5. **Non-Temporal Stores (`MOVNT*`):** Plain `STR`/`STP` is safe under HW-TSO; emitting `STNP` weakens store ordering and requires preserving guest `SFENCE -> DMB ISHST`.
+
+---
+
+## 5. AVX2/BMI2 -> NEON Lowering & The 4 Silent x86_64 -> ARM64 Semantic Traps
+
+### Critical Correction: `FPCR.FIZ` & `FPCR.AH` Require `FEAT_AFP == 1` (`apple_docs`)
+- In the ARM ARM, **`FPCR.FIZ` (bit 0), `FPCR.AH` (bit 1), and `FPCR.NEP` (bit 2)** all belong to **`FEAT_AFP` (ARMv8.7-A)** and are **silent `RES0` no-ops** when `FEAT_AFP == 0` (**confirmed `0` on M1** and absent in M2 Linux dumps; first confirmed `1` on **M3+**!). Furthermore, ARM ARM specifies `FPCR.FIZ` is `RES0` unless `FPCR.AH == 1` (verify `(AH=0, FIZ=1)` empirically on M3+ before relying on `playport 0154`'s iOS `A17+` `disableafp`+`fiz` behavior!).
+- **Safe Rule:** Gate `FPCR.{AH,FIZ}` strictly behind runtime `sysctlbyname("hw.optional.arm.FEAT_AFP") == 1`, rematerializing host/guest `FPCR` at ABI boundaries. On `FEAT_AFP == 0` (M1 / unverified M2), lower `MXCSR.DAZ` via `FPCR.FZ = 1` (when `DAZ && FTZ`) or explicit input-denormal clamping preserving signed zero.
+
+### High-ROI Zen 2 AVX2 / BMI2 -> NEON Lowering (`M1-M6` Baseline)
+- **Paired 128-bit `YMM` (`lo`/`hi`):** Maps cleanly onto Apple 4-wide NEON pipelines; model VEX zeroing of upper 128 bits and use `EXT`/`TBL` for cross-lane permutes (`BareMetalVI #941`: `+18%`).
+- **`VPMOVMSKB` (exact generic lowering):** Do not assume a 3-instruction generic 256-bit sequence. Exact 8-byte lane-sign extraction: `USHR #7` -> `USHL` by `{0..7}` (or mask `{1,2,4,8,16,32,64,128}`) -> `ADDV` -> extract byte and OR-combine 2 (XMM) or 4 (YMM) bytes (shortcut mask forms are valid ONLY when input is proven all-1/all-0 compare output).
+- **`F16C` (`VCVTPH2PS` / `VCVTPS2PH`):** `FCVTL`/`FCVTL2` and `FCVTN`/`FCVTN2` (`AdvSIMD_HPFPCvt = 1` on all M1-M6; honor rounding immediate/`MXCSR`, NaNs, subnormals, and `FZ16`).
+- **`BMI2` `PEXT`/`PDEP`:** Apple M1-M6 lack `FEAT_SVE_BITPERM`. Specialize constant masks into shift/AND/multiply-gather chains at lift time (huge win on Morton swizzles); use sparse `mask &= mask - 1` or branchless 6-stage butterfly swap for variable masks.
+- **EFLAGS + `FEAT_FlagM`/`FlagM2` (`1` on all M1-M6):** Backward dead-flag liveness elides 70-85% of flag computations; lower `UCOMISS`/`COMISS` with **`FCMP` + `AXFLAG`** (1-cycle x86 `CF/ZF` unordered semantics) and borrow inversion with `CFINV`.
+- **Why `SME`/`SME2` (M4-M6) is an anti-pattern for scattered AVX2:** `SMSTART`/`SMSTOP` invalidates `Z0-Z31`/`V0-V31`, incurs shared-cluster mode-switch latency, and forbids ordinary NEON ops in streaming mode. Reserve `SME2` strictly for coarse native HLE kernels (video IDCT, dense matrices, audio FIR).
+
+### The 4 Silent Zero-Exception x86_64 -> ARM64 Semantic Traps (`apple_docs`)
+1. **`IDIV` / `DIV` (`#DE` Divide-by-Zero, `INT_MIN / -1`, & Double-Width Quotient Overflow):** ARM64 `SDIV`/`UDIV` silently returns `0` (or `INT_MIN`), NEVER trapping! (Even in native ARM64EC HLE, `dttdrv/mullion e620f296e` hit a silent zero-SIMD-width bug caught on x86 `#DE` that ARM64 `SDIV` masked.) Emit `CBZ divisor, .Ltrap_de`, signed `(divisor == -1 && dividend == INT_MIN)`, and 64/32 or 128/64 quotient-overflow checks invoking guest `#DE` at the faulting `RIP`.
+2. **`CVTTSS2SI` / `CVTTSD2SI` NaN & Overflow Sentinel (`0x80000000`):** ARM64 `FCVTZS` turns `NaN -> 0` and saturates positive overflow to `INT_MAX`, whereas x86 returns `INT32_MIN` (`0x80000000`) / `INT64_MIN`. Use **`FEAT_FRINTTS` (`1` on ALL M1-M6)**: **`FRINT32Z Sd, Sn; FCVTZS Wd, Sd`** (32-bit; `FRINT32X` for `CVTSS2SI`) and **`FRINT64Z Dd, Dn; FCVTZS Xd, Dd`** (64-bit), plus representable-range check if masked invalid-exception flags are observed.
+3. **Variable Shift-by-Zero `EFLAGS` Invariance:** ARM64 shifts mask counts (`& 31` / `& 63`) and do not write `NZCV`, **but** if lifted code reconstructs `CF/OF/ZF/SF/PF` unconditionally, guard flag writes with `CBZ (count & mask), .Lskip_flags` (x86 leaves all flags unchanged on 0 shift).
+4. **`MINSS`/`MAXSS`/`MINSD`/`MAXSD` NaN & Signed-Zero Operand Order:** x86 returns the **second operand (`src`)** on any NaN or `(+0.0, -0.0)` tie, whereas default ARM64 `FMIN`/`FMAX` (`FPCR.AH = 0`) propagates NaN and orders `-0.0 < +0.0`. Use `FPCR.AH = 1` ONLY when `FEAT_AFP == 1` (M3+, verifying NaN/SNaN parity), or portable `FCMP Sn, Sm; FCSEL Sd, Sn, Sm, MI` / `FCMGT`+`BSL` on `FEAT_AFP == 0`.
+
+---
+
+## 6. Darwin ABI (`x18`), `preserve_none`, Dual-Stack SEH/VEH, PGO & `MAP_JIT`
+
+### `x18` (`UNTIL-SWITCH` Wipe, `xnu-12377.121.6`)
+- `osfmk/arm64/locore.s` zeroes `x18` on `exception_return`, reloading saved `x18` whenever `TPIDR_EL0[48]` (`MACHDEP_TPIDR_FLAG_PRESERVE_X18`) is set without checking entitlements; `pcb.c:machine_switch_cpu_data` clears bit 48 on the first preemptive context switch unless `task->preserve_x18_entitled` (`com.apple.security.custom-x18-abi-toggle`, **unrestricted on macOS 26.4+**, or `cross-architecture-support`).
+- **Traps (`libsyscall/os/x18.c`):** Toggle costs `~19 ns` (commpage `update_tpidr`); calling `os_set_custom_x18_abi_enabled(state)` redundantly executes **`__builtin_trap()`**; toggling off **destroys the custom value** and returns ownership to macOS.
+- **Safest Static AOT Rule (`BareMetalVI`, `daisy`):** Store guest `gs:` TEB in `ctx->teb` / pthread TLS / a callee-saved GPR and **never touch `x18`** (keeps macOS 15 compatibility!). Reserve `x18` toggling strictly for unmodified Windows ARM64/ARM64EC binaries.
+
+### `[[clang::preserve_none]]` + `[[clang::musttail]]` Compiler Hazards (`apple_docs` + LLVM)
+- **Never rely on `ghccc` for guaranteed TCO** on AArch64 (`canGuaranteeTCO` omits it).
+- **LLVM vs Clang-Doc `d8-d15` Discrepancy:** While generic Clang docs claim `preserve_none` leaves FP preservation unchanged, **LLVM `AArch64RegisterInfo.cpp` selects `CSR_AArch64_NoneRegs` (`LR`/`FP` only; `d8-d15` are NOT preserved!)**. Verify emitted IR/asm per Xcode version (`xcrun clang -target arm64-apple-macos15.0 -O2 -Werror=ignored-attributes -S -emit-llvm`) and never assume `d8-d15` survive calls!
+- **Two Verified Compiler Bugs:**
+  1. **ASan Miscompilation (`llvm-project #70577` / `#177519`, Jan 2026):** `-fsanitize=address` clobbers ASan's `x19` frame base across `preserve_none` calls -> **MUST gate with `#if !__has_feature(address_sanitizer)`!**
+  2. **Xcode 16.4 `musttail` Backend Crash (`php/php-src #20767`):** `musttail` chains MUST share an identical register-only signature (zero stack arguments) and keep `extern "C"` wrappers at every HLE/ObjC/Metal boundary (never throw C++ exceptions across `preserve_none` chains).
+
+### Dual-Stack Windows x64 SEH / VEH & `__chkstk` on Darwin ARM64 (`mac_verified`, `BareMetalVI`, `daisy`)
+- **Mandatory `sigaltstack` (`SA_ONSTACK`, `BareMetalVI #541`):** Every guest thread MUST install a 64-128 KiB `sigaltstack`; without it, a guest stack overflow double-faults inside the signal handler and dies silently with exit `139`.
+- **Guest Ownership & Dual-Stack Separation (`BareMetalVI #509/#528`):** Filter `SA_SIGINFO` (`SIGSEGV`/`SIGBUS`/`SIGILL`/`SIGTRAP`/`SIGFPE`) strictly by lifted PC or guest watch/guard address, forwarding host/Darwin/Metal faults untouched. Compare guest `rsp` ONLY against guest `rsp` (never host `sp`); never `longjmp` across host mutexes; map host PCs -> PE `.pdata`/`UNWIND_INFO` (`daisy w64/seh.c`) and synthesize x64 `CONTEXT` (keeping `int3` `RIP` at the `int3` byte, `#23`). Lower `__chkstk` to a lightweight guard/bounds check against pre-committed guest stacks bounded by a 16-64 KiB `PROT_NONE` guard.
+
+### Dynamic L1i PGO + `-Wl,-order_file` & `MAP_JIT` vs iOS `playport 0184`
+- **Query L1i Dynamically (Never Hardcode `192 KiB`!):** M1-M5 P/Super cores are `192 KiB`, **but M5 Pro Performance cores and E-cores are `128 KiB`** (SPEC CPU2026); query `sysctl hw.nperflevels` and `hw.perflevel{N}.l1icachesize`.
+- **2-Pass Mach-O PGO + Symbol Ordering (Replacing Linux-Only `llvm-bolt`):** Train natively with `-O3 -flto=thin -fprofile-instr-generate` -> `xcrun llvm-profdata merge` -> rebuild with `-fprofile-instr-use=lifted.profdata -Wl,-order_file,hot.order -Wl,-order_file_statistics` (hash compiler version, lift flags, profile, and order file into the lift cache key, `BareMetalVI #816/#952`).
+- **macOS `MAP_JIT` vs iOS `playport 0184` (`apple_docs` + `xnu-12377.1.9`):** For macOS dynamic trampolines/DBTs, allocate `mmap(..., PROT_READ|PROT_WRITE|PROT_EXEC, MAP_PRIVATE|MAP_ANON|MAP_JIT, -1, 0)` (`com.apple.security.cs.allow-jit`) and bracket emission with **`pthread_jit_write_protect_np(0)` -> write -> `pthread_jit_write_protect_np(1)` -> `sys_icache_invalidate(ptr, len)`** (`XNU_USER_JIT` frames; under `jit-write-allowlist`, use `pthread_jit_write_with_callback_np`). **Do NOT port `playport 0184`'s dual-mapped `RX`/`RW` `mach_vm_remap` + `PMAP_OPTIONS_XNU_USER_DEBUG` onto macOS**: that is an iOS debugger-JIT workaround for iPhone jetsam limits and risks SPTM assertion hazards if mixed with `MAP_JIT` on macOS.
+
+---
+
+## 7. Factorial Validation Protocol (Litmus + 7 Mandatory Gates + 1-Hour A/B)
+
+### Exact x86-TSO Litmus Truth & Factorial Matrix
+In normal WB memory, **x86-TSO ALLOWS Store-Buffering `SB (0, 0)`** (requires `MFENCE` to forbid `(0, 0)`) and **FORBIDS Load-Buffering `LB (1, 1)`, Message-Passing (`MP`) stale data, and `IRIW` inconsistent order** (`apple_docs` / Intel SDM). Run 20M iterations across workers including unbarriered weak negative control (`Arm B`), 16 B / 128 B boundary-straddling atomics, vector seqlocks, and `REP`/fence pairs:
+
+| Thread Memory Mode | Default SW-TSO Barriers Preserved | Translator SW Barriers Stripped (Guest `LOCK`/Fences Kept) |
 | :--- | :--- | :--- |
-| **`BareMetalVI`** (`#196/#816/#912/#921/#938/#941`) | Direct console x86-64 -> C/LLVM ARM64 lift; `#921` strict SW-TSO differential oracle; `#941` bit-exact NEON helpers (`+18%`); `#816` content-addressed lift cache hashing compiler + flags. | Main bottleneck is ~110-156 ms HLE TITLE lock, not TSO alone; `#938` `tso_relaxed` can drop vector-to-vector order. |
-| **`nullmoth/daisy` v1.2** (`886245e9`) | `pe2mac/lift_a64.py::Disc64` (`.pdata` + exports + relocations + RIP-relative tables + leaf descent); `w64/a64glue.c` ordered-module indirect dispatch + `c->fsbase` TEB (avoids `x18`); `w64/seh.c` `RtlVirtualUnwind` & VEH. | Desktop PE64/PE32 rewriter; does not enable HW TSO; `CreateStateObject` RT/tiled D3D12 paths incomplete. |
-| **`XenonRecomp`** | Adjacent guest-offset indirect lookup table next to guest VA base (single load for `call rax`/vtables vs hashing); local CR/GPR elimination (~20 MB smaller binary in Unleashed Recompiled). | PowerPC/XEX ISA; limited exception handling. |
-| **`N64Recomp`** | Direct `JAL` + `LOOKUP_FUNC` for indirects + `switch` for verified jump tables + overlay metadata. | MIPS/ELF ISA; x86 memory ordering & register policy remain host lifter work. |
+| **Weak ARM64** | **Arm A:** Production SW-TSO comparator | **Arm B:** Synthetic weak negative control (litmus only!) |
+| **Hardware TSO (`thread_set_x86_64_compat(1)`)** | **Arm C:** Identical binary to A (`C - A` = raw HW-TSO mode overhead) | **Arm D:** HW-TSO candidate (`D - C` = barrier removal gain; **`D - A` = true net win**) |
 
----
+*(Keep `strict` SW-TSO as a separate correctness oracle; evaluate Track B2 Micro-HVF separately to isolate `HVC` exit overhead.)*
 
-## 5. One-Hour Validation Protocol (Litmus + 4-Arm A/B)
-
-1. **Memory-Ordering Litmus Harness (15 min):** Run 20M iterations of SB, MP, LB, IRIW, vector seqlock, unaligned 16-byte line-crossing atomics, and REP/memcpy across workers on M3/M4/M5. Include an unbarriered WO negative control confirming failures are caught, and verify `thread_set_x86_64_compat` (or `ACTLR_EL1` readback) on every worker thread.
-2. **4-Arm Controlled A/B (30 min):** Freeze lift commit, ABI, no-PGO, camera/save, resolution, warm shader cache, and native FPS (zero Frame Gen):
-   - **Arm 1:** Software TSO `strict` oracle.
-   - **Arm 2:** Software TSO default.
-   - **Arm 3:** Hardware TSO + plain `ldr`/`str` (keeping LOCK/XCHG, line-crossing atomics, guest fences, and Metal/host handoffs intact).
-   - **Arm 4:** Hardware TSO + software barrier instructions (isolates raw HW TSO mode overhead from barrier removal).
-3. **Separate ABI / PGO / Order-File Arms (15 min):** Benchmark `preserve_none`, PGO, and `-Wl,-order_file` independently (never bundled). Adopt each arm only on repeatable p95/p99 improvement in both guest thread and native frame times above A/A variance, with visual parity and software-TSO fallback preserved.
+### Seven Mandatory Validation Gates (1-Hour Pilot: 15m Gates + 30m Interleaved A/B + 15m ABI/PGO)
+1. **Multi-DLL Watched-Memory Torture (5 min):** Execute `CLWB`/`MONITORX`/`MWAITX`/`CLZERO`, `VMASKMOV*`/`VPMASKMOV*`, `VCVTPS2PH` to memory, and 32 B split `VMOVDQU` stores across **both main EXE and late-loaded/reloaded DLLs** spanning RW->RO/guard boundaries; confirm zero `EmulateForward` `SIGABRT` and bit-exact x86 oracle match.
+2. **Cross-Chip FP & Arithmetic Parity (`M1` vs `M3+`, 5 min):** Probe `sysctl hw.optional.arm.FEAT_AFP`, `FPCR` readback, subnormal DAZ/FTZ, `MINSS`/`MAXSS` `(NaN, x)` / `(x, NaN)` / `(+-0.0)`, `CVTTSS2SI`/`CVTTSD2SI` `NaN`/`+-Inf`/overflow -> `0x80000000`, variable shift-by-0 EFLAGS invariance, and `IDIV` by `0` / `INT_MIN / -1` -> guest `#DE` trap (`0` tolerance).
+3. **Straddling-Atomic & Dual-Stack SEH Smoke (5 min):** Verify 16 B / 128 B straddling atomics, `SA_ONSTACK` recursive stack overflow -> Windows `STATUS_STACK_OVERFLOW` (never silent exit `139`), and Track A Metal-thread TSO isolation (`0` on Metal encode threads, `1` on every lifted guest thread).
+4. **Main-Thread Attribution Split (`BareMetalVI #912`):** Alongside native p50/p95/p99 frame time (zero Frame Gen), collect a 20 s main-thread stack sample splitting `lifted_code_ms`, `host_hle_lock_ms`, `mprotect_fault_ms`, `metal_encode_ms`, and `gpu_ms` (never sum overlapping intervals).
+5. **Anti-Bimodal Scheduling & Thermal Symmetry:** Pin guest threads via `QOS_CLASS_USER_INTERACTIVE` (avoiding P/E L1i migration), settle `10 s` warm, and run symmetric interleaved **`A D D A A D`** / **`A C D`** trials on frozen save/camera/resolution/shaders.
+6. **Binary Lift-Switch Assertion (`BareMetalVI #952`):** Inspect loaded lifted `.dylib` (`objdump`/counter) before timing to confirm expected `LDAPR`/`STLR`/`rld128`/`FRINT32Z` counts actually changed.
+7. **Independent ABI / PGO / Order-File Arms (15 min):** Benchmark `preserve_none`, PGO, and `-Wl,-order_file` independently on a held-out validation scene; promote each arm ONLY when beating A/A variance on p95/p99 with bit/visual parity and SW-TSO fallback intact.

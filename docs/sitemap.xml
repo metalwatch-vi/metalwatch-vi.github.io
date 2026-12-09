@@ -110,7 +110,19 @@
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime/</loc>
+    <loc>https://metalwatch-vi.github.io/playbook/guides/shaders-air-agx/</loc>
+    <lastmod>2026-12-08T23:15:00Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://metalwatch-vi.github.io/playbook/guides/rt-bvh-metalfx-denoised/</loc>
+    <lastmod>2026-12-08T23:15:00Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://metalwatch-vi.github.io/playbook/guides/cpu-wall-hle-offloads/</loc>
     <lastmod>2026-12-08T23:15:00Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
@@ -122,7 +134,7 @@
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://metalwatch-vi.github.io/playbook/guides/shaders-air-agx/</loc>
+    <loc>https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime/</loc>
     <lastmod>2026-12-08T23:15:00Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
