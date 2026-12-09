@@ -1,6 +1,6 @@
 # Darwin DirectStorage, Presentation, Fault Recovery, Shared-TDP & Runtime Traps
 
-> **Blueprint `v1.1` · `Playbook v3.2` · `Schema 2.1` (Audited 2026-12-09):** VFS `F_NOCACHE`, `os_sync_wait_on_address`, `pthread_set_qos_class_self_np`, `CAMetalLayer`, `MTLFXFrameInterpolator` (macOS 26.0+), `MTL4CommandQueue`, `MTLSharedEvent`, `MTLIOCommandQueue`, and `AudioWorkIntervalCreate` semantics are `apple_docs`/`guest_exact` (verified against Apple SDK headers, XNU `f6217f89` `bsd/vfs/vfs_cluster.c`, `bsd/pthread/pthread_workqueue.c`, `osfmk/kern/thread_policy.c`, `osfmk/vm/vm_map.c`, Wine `ntdll/heap.c` / `server/thread.c`, and LLVM `libc++` PR `#202519`). Console-port behavior comes from `mac_verified` Apple Silicon traces (`srt54558/macbox-gdk 8ed3a75/b58d4e1`, `BareMetalVI #953/#1011`, `larp-macos §4.14/§4.21/§4.23`, `ForjaVI #16` / `272b98b5d` / `715687658`, `mullion 54b0c9abc`, `MacBox #29/#44/#47/#49`, `larp #1000`). Adjacent Apple Silicon measurements (`mac_verified_adjacent`) always name their workload and OS (`deltafin appleHw/colibriMetal/ds4Metal` M1 Max/M5 Max, `playport 0157/0163/0172` iOS/Apple Silicon, `nxnative #1817/#2777`, `marzent/wine-msync`, `ripunzip #126`, `KosmicKrisp`, `"The Gap Is the Loop"` M4 macOS 15.7.4). Unproven internal driver mechanisms remain `hypothesis` paired with 15-min tests.
+> **Blueprint `v1.2` · `Playbook v3.3` · `Schema 2.1` (Updated 2026-12-09):** VFS `F_NOCACHE`, `os_sync_wait_on_address`, `pthread_set_qos_class_self_np`, `CAMetalLayer`, `MTLFXFrameInterpolator` (macOS 26.0+), `MTL4CommandQueue`, `MTLSharedEvent`, `MTLIOCommandQueue`, and `AudioWorkIntervalCreate` semantics are `apple_docs`/`guest_exact` (Apple SDK headers, XNU `f6217f89`, Wine `ntdll/heap.c` / `server/thread.c`, LLVM `libc++` PR `#202519`). Console behavior comes from `mac_verified` Apple Silicon traces (`srt54558 8ed3a75/b58d4e1`, `BareMetalVI #953/#1011`, `larp-macos §4.14/§4.21/§4.23/7873ab5/5e39f95`, `ForjaVI #16/272b98b5d/715687658`, `ZverDVD 71e49fc`, `mullion 54b0c9abc`, `MacBox #29/#44/#47/#49`, `larp #1000`). Adjacent Apple Silicon measurements (`mac_verified_adjacent`) name their workload and OS (`deltafin appleHw/colibriMetal/ds4Metal`, `playport 0157/0163/0172`, `nxnative #1817/#2777`, `marzent/wine-msync`, `ripunzip #126`, `KosmicKrisp`, `"The Gap Is the Loop"`). Unproven mechanisms remain `hypothesis` paired with 15-min tests.
 
 ## 1. DirectStorage & Darwin NVMe I/O: `F_NOCACHE pread`, VFS Alignment & `MTLIOCommandQueue`
 
@@ -40,8 +40,7 @@ int open_direct_archive(const char *path, off_t *out_size, int *out_nocache_ok) 
     return fd;
 }
 
-// dst_mtl_contents, off, and len SHOULD be multiples of getpagesize() (16 KiB) and >= 16 KiB
-// for IO_DIRECT. Tail/short retries remain functionally safe via cluster_read_direct fallback.
+// dst_mtl_contents, off, and len SHOULD be 16 KiB-aligned and >= 16 KiB for IO_DIRECT.
 ssize_t pread_into_metal_staging(int fd, off_t file_size, void *dst_mtl_contents,
                                  size_t len, off_t off) {
     if (off < 0 || off > file_size) { errno = EINVAL; return -1; }
@@ -51,11 +50,8 @@ ssize_t pread_into_metal_staging(int fd, off_t file_size, void *dst_mtl_contents
     size_t done = 0;
     while (done < len) {
         ssize_t n = pread(fd, p + done, len - done, off + (off_t)done);
-        if (n < 0) {
-            if (errno == EINTR) continue;
-            return -1;
-        }
-        if (n == 0) break; // Unexpected EOF
+        if (n < 0) { if (errno == EINTR) continue; return -1; }
+        if (n == 0) break;
         done += (size_t)n;
     }
     return (ssize_t)done;
@@ -115,11 +111,8 @@ Validate every root descriptor at bind time (expected class, VA alignment, range
 - **Metal 3 (`apple_docs`):** Enable `MTLCommandBufferDescriptor.errorOptions = MTLCommandBufferErrorOptionEncoderExecutionStatus` during diagnosis; inspect `cb.status == MTLCommandBufferStatusError`, `cb.error` (`MTLCommandBufferErrorDomain`: `Timeout=2`, `PageFault=3`, `AccessRevoked=4`, `OutOfMemory=8`), and `cb.error.userInfo[MTLCommandBufferEncoderInfoErrorKey]` (`MTLCommandEncoderErrorStateFaulted`).
 - **Metal 4 Enum Collision Trap (`apple_docs`, macOS 26+):** Attach `MTL4CommitFeedbackHandler` via `MTL4CommitOptions.addFeedbackHandler:` and inspect `feedback.error`, `gpuStartTime`, and `gpuEndTime`. **`MTL4CommandQueueError.Code` (`MTL4CommandQueueErrorDomain`) has NO `.pageFault` case!** Its enum is `None=0`, `Timeout=1`, `NotPermitted=2`, **`OutOfMemory=3`**, `DeviceRemoved=4`, `AccessRevoked=5`, `Internal=6`. A `BIF0` page fault surfaces under `.internal` (`6`); checking `code == 3` without checking `error.domain` misclassifies `OutOfMemory` as `PageFault`!
 - **`IOAccelerator` `recoveryCount` & Execution Canary (`larp-macos §4.21`):** Treat `recoveryCount` as a diagnostic corroborator only (latched hangs can keep `recoveryCount == 0`). In D3DMetal, a heartbeat fence can advance even when a poisoned queue skips GPU copies (`larp-macos §4.21`); verify true GPU progress via a lightweight GPU-written monotonic sequence marker / execution canary before counting frames as valid.
-- **Atomic Generation State Machine (`running -> faulted -> rebuilding -> running/failed`):**
-  1. On first fatal error (`PageFault`/`Timeout`/`Internal` with `SubmissionsIgnored`) or watchdog timeout: atomically transition generation to `faulted`, halt new submissions, and drop late callbacks carrying the old generation ID. (If `AccessRevoked`, escalate to process restart.)
-  2. **Cancel CPU waiters with explicit error:** **NEVER fake-advance a success `MTLSharedEvent.signaledValue`!** Advancing a success fence tricks downstream consumers into reading unrendered/corrupt data. Wake waiting I/O and worker threads with a generation-aborted error code.
-  3. **Rebuild inside `@autoreleasepool`:** Allocate fresh `MTLCommandQueue` / `MTL4CommandQueue`, timelines/events, and `MTL4CommandAllocator`s while **reusing the existing `CAMetalLayer`** (preserves Metal HUD metrics). Retain in-flight resources until Metal confirms completion (or terminate render worker if unconfirmable), detach old residency sets cleanly (`mach-vm-uma.md`), and rebuild transient RTs/FG history from valid CPU state.
-  4. **Circuit breaker:** Cap rebuilds (e.g., `<= 3` per `10 s`) before failing out cleanly so persistent shader bugs do not escalate into `AccessRevoked`.
+- **Atomic Generation State Machine (`running -> faulted -> rebuilding -> running/failed`):** (1) On first fatal error/watchdog timeout: transition to `faulted`, halt submits, drop stale callbacks (`AccessRevoked` -> process restart); (2) **Cancel CPU waiters with error** (NEVER fake-advance `MTLSharedEvent.signaledValue`); (3) **Rebuild inside `@autoreleasepool`:** fresh queues/events/allocators while **reusing existing `CAMetalLayer`**, retain in-flight resources until completion, detach old residency sets (`mach-vm-uma.md`); (4) **Circuit breaker:** cap rebuilds (`<= 3 / 10 s`).
+- **Apple7 1h+ Stability (`mac_verified`, `ZverDVD #17` / `71e49fc`):** Keep `FAST_IR=0` and `INDIRECT_NO_CLAMP=0` on M1 Max `Apple 7` to eliminate `SubmissionsIgnored` code `4` faults over `1h+` open-world sessions.
 
 ---
 
@@ -172,11 +165,11 @@ For titles that reset fences via `Signal(0)`, wrap `ID3D12Fence` with a monotoni
 ### Per-Thread Wine Heaps (`123 s -> 57 s`) & Hidden macOS Multi-Threading Lock Convoys
 
 - **Wine `RtlAllocateHeap` Serialization (`apple_docs` / Wine `ntdll/heap.c` + `mac_verified`, `larp-macos`):** Wine's fallback path acquires a per-heap `RTL_CRITICAL_SECTION` (`heap_lock`), serializing multi-threaded shader translation on `GetProcessHeap()`. Giving workers 32 TID-indexed private heaps (`HeapCreate(HEAP_NO_SERIALIZE, ...)`, tracking owning heap for frees) cut 12-thread translation of 244 compute shaders from **`123.0 s -> 57.3 s` (`-53.4%`)** and 16-thread translation from **`135.8 s -> 51.5 s`** on M4 Max (`1` thread unchanged at `19.3` vs `19.4 s`). (Measure separately from AIR/PSO compilation and frame time.)
-- **Four Other Multi-Threading Traps on macOS:**
-  1. **Single `MTL4Compiler` & `MSC` isolation (`KK_WORKAROUND_11`, `FB22683138`):** Concurrent `MTL4Compiler` instances or concurrent `IRCompilerAllocCompileAndLink` calls corrupt heap. Share strictly **1 `MTL4Compiler` per `MTLDevice`** and serialize or multi-process-isolate `MSC`.
-  2. **Mandatory `@autoreleasepool` on raw pthreads/Wine threads:** Missing pools leak `600+ MiB/min` during PSO compile or `MTLBuffer` work; prefer unretained `MTL4CommandBuffer` + explicit residency sets to avoid ARC `SideTable` contention.
-  3. **Rosetta 2 `MTLHeap` 16 KiB rounding (`KK_WORKAROUND_8`):** Align `MTLHeap` sizes to 16 KiB multiples under Rosetta 2 on macOS 26.4-26.5.
-  4. **Wine Sync Backend (`mac_verified_adjacent`):** On macOS Wine/CrossOver, use **`msync` (`WINEMSYNC=1`, `marzent/wine-msync`)** (shared-memory fast path + `__ulock_wait2` + Mach semaphores via `wineserver` `mach_msg` pump; watch priority inversion on `wineserver` under heavy multi-object `WaitForMultipleObjects`). Note: **`ppsync`** (`playport 0157`: `425 -> 9 IPCs/frame`, `-40 mW`) is Playport's **iOS single-process** userspace driver, NOT a macOS multi-process Wine backend. In native ARM64 runtimes, use `os_sync_wait_on_address` + `os_unfair_lock` directly.
+- **Four Other Multi-Threading & Wine Traps on macOS:**
+  1. **Single `MTL4Compiler` & `MSC` isolation (`KK_WORKAROUND_11`, `FB22683138`):** Strictly **1 `MTL4Compiler` per `MTLDevice`** and serialize or multi-process-isolate `MSC`.
+  2. **Mandatory `@autoreleasepool` on raw pthreads/Wine threads:** Prevents `600+ MiB/min` leaks; prefer unretained `MTL4CommandBuffer` + explicit residency sets.
+  3. **Relaunch Lock & `44.1 kHz` CoreAudio (`larp-macos 7873ab5` + `MetalX`):** Guard launcher scripts with a relaunch lock while a prior Wine process is still shutting down (`7873ab5`); patch Wine CoreAudio to `44.1 kHz` if hitting `AUDCLNT_E_BUFFER_TOO_LARGE` (`MetalX`, self-reported).
+  4. **Wine Sync (`mac_verified_adjacent`):** On macOS Wine, use **`msync` (`WINEMSYNC=1`)** (`ppsync` is iOS single-process only). In native ARM64 runtimes, use `os_sync_wait_on_address` + `os_unfair_lock`. (Align `MTLHeap` to 16 KiB on Rosetta 2 26.4-26.5, `KK_WORKAROUND_8`.)
 
 ### Ad-Hoc Signing the Wine Loader (`mac_verified`, `larp-macos §4.23` & `MacBox #29/#44/#47`)
 
@@ -197,7 +190,8 @@ On Apple Silicon, CPU and GPU share one SoC power and thermal budget:
 
 ### Hardened Darwin `os_sync_wait_on_address` (`macOS 14.4+`, `apple_docs`)
 
-- **Exact Contract (`<os/os_sync_wait_on_address.h>`, `<os/clock.h>`):** Strictly `4` or `8` bytes aligned; flags (`*_NONE` intra-process vs `*_SHARED` cross-process, never `*_SHARED` for intra-process `MTLBuffer`s) must match between wait and `os_sync_wake_by_address_any`/`_all`. **`OS_CLOCK_MACH_ABSOLUTE_TIME` (`32`) is the ONLY valid clock ID** (`OS_CLOCK_MACH_CONTINUOUS_TIME` does **not** exist in `os_clockid_t`!). Passing `timeout_ns == 0` or `deadline == 0` returns **`EINVAL`**. Returns `>= 0` on wake OR value mismatch (**never `EAGAIN`**). **Zero priority-inversion inheritance:** use `os_unfair_lock` or `pthread_mutex_t` for ownership locks (`CRITICAL_SECTION`, exclusive `SRWLOCK`).
+- **Exact Contract (`<os/os_sync_wait_on_address.h>`, `<os/clock.h>`):** Strictly `4` or `8` bytes aligned; flags (`*_NONE` vs `*_SHARED`) must match between wait and wake. **`OS_CLOCK_MACH_ABSOLUTE_TIME` (`32`)** is the only valid clock ID; `timeout_ns == 0` / `deadline == 0` returns `EINVAL`; returns `>= 0` on wake or mismatch (**never `EAGAIN`**). Use `os_unfair_lock` for ownership/PI.
+- **`1/2 B` Guest `WaitOnAddress` Emulation Wrapper:** Align guest `1`-byte and `2`-byte `WaitOnAddress` targets onto their enclosing `4`-byte aligned word (`addr & ~3`) with a `32`-bit atomic epoch/value wrapper (or keyed mutex/condvar table) so `os_sync_wait_on_address` never receives unaligned or sub-4B sizes.
 
 ```c
 #include <errno.h>
@@ -236,7 +230,10 @@ int darwin_wait_on_address_u32(_Atomic uint32_t *addr, uint32_t undesired, uint6
 
 ### GPU DVFS Idle-Bubble Pipelining & Thermal Governance
 
-- **1-Ahead Pipelining vs Synchronous Gaps (`mac_verified_adjacent`, `"The Gap Is the Loop"`, M4 macOS 15.7.4):** Synchronous `submit -> wait -> submit` loops suffered `~2.94 ms` GPU idle gaps (CPU DVFS falling while blocked + `3.5-7.7%` active GPU degradation on resume). Pipelining **1 frame ahead (2 native frames in flight on 24+ GB Macs; keep 1 native in flight on 16 GB until memory clears)** cut idle gaps by **`95%` (`2.94 -> 0.14 ms`)** at `0.30 W` CPU power (vs `1.65 W` spin); 2-ahead (`0.14 -> 0.12 ms`) added latency for no gain. Avoid submitting GPU work from `QOS_CLASS_BACKGROUND` (`+31-36%` wider gaps) or overloading E-cores with heavy DRAM bandwidth during active GPU passes. Use GPU-side `encodeWaitForEvent:` gates inside coarse CBs instead of splitting CBs for CPU waits.
+- **1-Ahead Pipelining, `BG_REFRESH=1` & Commit Cadence (`mac_verified` + `mac_verified_adjacent`):**
+  - Synchronous `submit -> wait -> submit` loops suffered `~2.94 ms` GPU idle gaps (`"The Gap Is the Loop"`). Pipelining **1 frame ahead** (2 native in-flight on `24+ GB`; 1 on `16 GB`) cut idle gaps `95%` (`2.94 -> 0.14 ms`). Avoid `QOS_CLASS_BACKGROUND` submits (`+31-36%` gaps).
+  - **`VICTORY_METAL_BG_REFRESH=1` (`mac_verified`, `ZverDVD 71e49fc`, M1 Max Apple7):** Background texture refresh shrank CPU-to-GPU gap from **`12.5 ms -> 3.5 ms`**.
+  - **Commit Cadence (`larp-macos 5e39f95`, M4 Max):** `LARP_LISTS_TOGETHER=1` (`256 -> 1` monolithic commit) **regressed `14.5 -> 14.0 FPS`** (starving GPU queue feed until all 256 lists finish recording). Use **`4-12` phase-aligned commits/frame** (`cpu-wall-hle-offloads.md`).
 - **`NSActivityLatencyCritical` Correction (`apple_docs` + `mac_verified_adjacent`):** `NSActivityUserInitiated | NSActivityIdleDisplaySleepDisabled` and `NSActivityLatencyCritical` disable App Nap, display sleep, and timer coalescing, **but do NOT prevent GPU DVFS downclocking**. Keep GPU fed via async pipelining.
 - **Thermal Governance (`apple_docs` + `FB7528845`):**
   - **DELETE `IOPMGetThermalWarningLevel`:** Non-functional since macOS 10.14/10.15 (`FB7528845`, `/IOKit/Power/ThermalWarning` unpopulated).
