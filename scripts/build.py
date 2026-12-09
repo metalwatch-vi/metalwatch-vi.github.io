@@ -969,15 +969,6 @@ a.pinned-chip:hover {
   inset: 0;
   pointer-events: none;
 }
-.zoom-scale-row {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 7px;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: var(--text-3);
-}
 .master-tick {
   position: absolute;
   top: 0;
@@ -1572,7 +1563,8 @@ table.hw-table tr:hover td { background: var(--card-hover); }
 table.mt-table { width: 100%; border-collapse: collapse; }
 table.mt-table th, table.mt-table td { padding: 9px 8px; vertical-align: top; }
 table.mt-table th:first-child, table.mt-table td:first-child { padding-left: 14px; }
-table.mt-table th:last-child, table.mt-table td:last-child { padding-right: 14px; text-align: right; white-space: nowrap; }
+table.mt-table th:last-child { padding-right: 14px; text-align: right; white-space: nowrap; }
+table.mt-table td:last-child { padding-right: 14px; text-align: right; white-space: normal; line-height: 1.25; }
 table.mt-table td.hw-chip-name { white-space: normal; line-height: 1.28; }
 table.mt-table td.mt-fps { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text); white-space: normal; line-height: 1.3; font-size: 0.8rem; }
 td.mt-proj { font-weight: 700; color: var(--text); white-space: normal; line-height: 1.25; }
@@ -1586,10 +1578,10 @@ td.mt-notes { line-height: 1.4; font-size: 0.8rem; }
   table.mt-table th:nth-child(2) { width: 6%; }
   table.mt-table th:nth-child(3) { width: 13%; }
   table.mt-table th:nth-child(4) { width: 12%; }
-  table.mt-table th:nth-child(5) { width: 15%; }
+  table.mt-table th:nth-child(5) { width: 14%; }
   table.mt-table th:nth-child(6) { width: 9%; }
-  table.mt-table th:nth-child(7) { width: 24%; }
-  table.mt-table th:nth-child(8) { width: 8%; }
+  table.mt-table th:nth-child(7) { width: 22%; }
+  table.mt-table th:nth-child(8) { width: 11%; }
 }
 @media (max-width: 959px) { table.mt-table { min-width: 780px; } }
 .mt-more-wrap {
@@ -1613,10 +1605,12 @@ td.mt-notes { line-height: 1.4; font-size: 0.8rem; }
 .mt-more-btn:hover { background: rgba(236, 72, 153, 0.14); color: var(--text); }
 .mt-src {
   font-family: var(--font-mono);
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 600;
   color: var(--pink);
-  white-space: nowrap;
+  white-space: normal;
+  display: inline-block;
+  line-height: 1.25;
 }
 .mt-src:hover { text-decoration: underline; text-underline-offset: 3px; }
 tr.mt-extra.is-collapsed { display: none; }
@@ -3915,10 +3909,8 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
             )
         return "".join(p_html), "".join(d_html), "".join(paths)
 
+    fast_pins_html, fast_dots_str, fast_lines_svg = render_track_pins(fast_bar_projs, fast_best["id"], include_pc=True)
     nat_pins_html, nat_dots_str, nat_lines_svg = render_track_pins(native_bar_projs, native_best["id"], include_pc=False)
-    fast_pins_html, fast_dots_str, fast_lines_svg = render_track_pins(fast_bar_projs, fast_best["id"], include_pc=False)
-    fast_zoom_pins_html, fast_zoom_dots_str, fast_zoom_lines_svg = render_track_pins(fast_bar_projs, fast_best["id"], include_pc=False, min_score=60.0, max_score=100.0)
-    fast_zoom_fill = max(0.0, min(100.0, ((float(fast_best["score"]) - 60.0) / 40.0) * 100.0))
 
     latest_cl = changelog[0] if changelog else {}
     latest_hl = latest_cl.get("highlights") or []
@@ -4112,8 +4104,8 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         </a>
         <nav class="nav-links" aria-label="Primary">
           <a href="{asset_prefix}playbook/" class="nav-pb">Playbook</a>
-          <a href="#native-race" data-i18n="nav_native">{html.escape(t_py("nav_native"))}</a>
           <a href="#fast-race" data-i18n="nav_fast">{html.escape(t_py("nav_fast"))}</a>
+          <a href="#native-race" data-i18n="nav_native">{html.escape(t_py("nav_native"))}</a>
           <a href="#mac-tests" data-i18n="nav_mac_tests">{html.escape(t_py("nav_mac_tests"))}</a>
           <a href="#pc-ceiling" data-i18n="nav_pc_ps5">{html.escape(t_py("nav_pc_ps5"))}</a>
           <a href="#hardware" data-i18n="nav_hardware">{html.escape(t_py("nav_hardware"))}</a>
@@ -4133,8 +4125,8 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
     </div>
     <nav class="mobile-nav" aria-label="Quick sections">
       <a href="{asset_prefix}playbook/" class="nav-pb">Playbook</a>
-      <a href="#native-race" data-i18n="nav_native">{html.escape(t_py("nav_native"))}</a>
       <a href="#fast-race" data-i18n="nav_fast">{html.escape(t_py("nav_fast"))}</a>
+      <a href="#native-race" data-i18n="nav_native">{html.escape(t_py("nav_native"))}</a>
       <a href="#mac-tests" data-i18n="nav_mac_tests">{html.escape(t_py("nav_mac_tests"))}</a>
       <a href="#pc-ceiling" data-i18n="nav_pc_ps5">{html.escape(t_py("nav_pc_ps5"))}</a>
       <a href="#hardware" data-i18n="nav_hardware">{html.escape(t_py("nav_hardware"))}</a>
@@ -4185,8 +4177,8 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
             <div class="pinned-title" data-i18n="pinned_title">{html.escape(t_py("pinned_title"))}</div>
             <p class="pinned-body" data-i18n="pinned_body">{html.escape(t_py("pinned_body"))}</p>
             <div class="pinned-metrics">
-              <a href="#native-race" class="pinned-chip" data-i18n="pinned_chip_1">{html.escape(t_py("pinned_chip_1"))}</a>
-              <a href="#fast-race" class="pinned-chip" data-i18n="pinned_chip_2">{html.escape(t_py("pinned_chip_2"))}</a>
+              <a href="#fast-race" class="pinned-chip" data-i18n="pinned_chip_1">{html.escape(t_py("pinned_chip_1"))}</a>
+              <a href="#native-race" class="pinned-chip" data-i18n="pinned_chip_2">{html.escape(t_py("pinned_chip_2"))}</a>
               <a href="#mac-tests" class="pinned-chip" data-i18n="pinned_chip_3">{html.escape(t_py("pinned_chip_3").replace("{n}", str(len(mac_tests))))}</a>
             </div>
           </div>
@@ -4213,30 +4205,6 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
 
       <div class="bar-track-block">
         <div class="bar-track-head">
-          <span class="bar-track-title" data-i18n="bar_native_title">{html.escape(t_py("bar_native_title"))}</span>
-          <span class="bar-track-pct">{native_best['score']:.1f}%</span>
-        </div>
-        <div class="bar-stage">
-          <div class="bar-pins">
-            <svg class="pin-connectors" viewBox="0 0 1000 30" preserveAspectRatio="none">{nat_lines_svg}</svg>
-            {nat_dots_str}
-            {nat_pins_html}
-          </div>
-          <div class="master-track">
-            <div class="master-fill" style="width:{native_best['score']:.1f}%" data-width="{native_best['score']:.1f}%"></div>
-            <div class="master-ticks">
-              <span class="master-tick" style="left:10%"></span>
-              <span class="master-tick" style="left:20%"></span>
-              <span class="master-tick" style="left:30%"></span>
-              <span class="master-tick" style="left:40%"></span>
-              <span class="master-tick" style="left:50%"></span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="bar-track-block">
-        <div class="bar-track-head">
           <span class="bar-track-title" data-i18n="bar_fast_title">{html.escape(t_py("bar_fast_title"))}</span>
           <span class="bar-track-pct" style="color:var(--orange)">{fast_best['score']:.1f}%</span>
         </div>
@@ -4256,6 +4224,30 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
               <span class="master-tick" style="left:50%"></span>
             </div>
           </div>
+        </div>
+      </div>
+
+      <div class="bar-track-block">
+        <div class="bar-track-head">
+          <span class="bar-track-title" data-i18n="bar_native_title">{html.escape(t_py("bar_native_title"))}</span>
+          <span class="bar-track-pct">{native_best['score']:.1f}%</span>
+        </div>
+        <div class="bar-stage">
+          <div class="bar-pins">
+            <svg class="pin-connectors" viewBox="0 0 1000 30" preserveAspectRatio="none">{nat_lines_svg}</svg>
+            {nat_dots_str}
+            {nat_pins_html}
+          </div>
+          <div class="master-track">
+            <div class="master-fill" style="width:{native_best['score']:.1f}%" data-width="{native_best['score']:.1f}%"></div>
+            <div class="master-ticks">
+              <span class="master-tick" style="left:10%"></span>
+              <span class="master-tick" style="left:20%"></span>
+              <span class="master-tick" style="left:30%"></span>
+              <span class="master-tick" style="left:40%"></span>
+              <span class="master-tick" style="left:50%"></span>
+            </div>
+          </div>
         <div class="milestone-row">
           <div class="ms-item"><span class="ms-pct">0%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_groundwork">{html.escape(t_py("ms_groundwork"))}</span></span></div>
           <div class="ms-item"><span class="ms-pct">10%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_exe">{html.escape(t_py("ms_exe"))}</span></span></div>
@@ -4265,35 +4257,6 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
           <div class="ms-item"><span class="ms-pct">50%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_playable_full">{html.escape(t_py("ms_playable_full"))}</span></span></div>
           <div class="ms-item ms-end"><span class="ms-pct">100%</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_complete">{html.escape(t_py("ms_complete"))}</span></span></div>
         </div>
-        </div>
-      </div>
-
-      <div class="bar-track-block">
-        <div class="bar-track-head">
-          <span class="bar-track-title" data-i18n="bar_fast_zoom_title">{html.escape(t_py("bar_fast_zoom_title"))}</span>
-          <span class="bar-track-pct" style="color:var(--orange)">{fast_best['score']:.1f}%</span>
-        </div>
-        <div class="bar-stage">
-          <div class="bar-pins">
-            <svg class="pin-connectors" viewBox="0 0 1000 30" preserveAspectRatio="none">{fast_zoom_lines_svg}</svg>
-            {fast_zoom_dots_str}
-            {fast_zoom_pins_html}
-          </div>
-          <div class="master-track">
-            <div class="master-fill" style="width:{fast_zoom_fill:.1f}%;background:var(--grad-warm)" data-width="{fast_zoom_fill:.1f}%"></div>
-            <div class="master-ticks">
-              <span class="master-tick" style="left:25%"></span>
-              <span class="master-tick" style="left:50%"></span>
-              <span class="master-tick" style="left:75%"></span>
-            </div>
-          </div>
-          <div class="zoom-scale-row">
-            <span style="color:var(--orange)">60%</span>
-            <span>70%</span>
-            <span>80%</span>
-            <span>90%</span>
-            <span style="color:var(--pink)">100%</span>
-          </div>
         </div>
       </div>
 
@@ -4325,6 +4288,17 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
       </div>
     </section>
 
+    <section class="section-block" id="fast-race">
+      <div class="sec-head">
+        <div>
+          <div class="micro-kicker" data-i18n="fast_kicker">{html.escape(t_py("fast_kicker"))}</div>
+          <h2 class="sec-title" data-i18n="fast_title">{html.escape(t_py("fast_title"))}</h2>
+          <p class="sec-sub" data-i18n="fast_sub">{html.escape(t_py("fast_sub"))}</p>
+        </div>
+      </div>
+      <div id="fast-list" class="race-list">{fast_cards_html}</div>
+    </section>
+
     <section class="section-block" id="native-race">
       <div class="sec-head">
         <div>
@@ -4347,17 +4321,6 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         </div>
       </div>
       <div id="native-list" class="race-list">{native_cards_html}</div>
-    </section>
-
-    <section class="section-block" id="fast-race">
-      <div class="sec-head">
-        <div>
-          <div class="micro-kicker" data-i18n="fast_kicker">{html.escape(t_py("fast_kicker"))}</div>
-          <h2 class="sec-title" data-i18n="fast_title">{html.escape(t_py("fast_title"))}</h2>
-          <p class="sec-sub" data-i18n="fast_sub">{html.escape(t_py("fast_sub"))}</p>
-        </div>
-      </div>
-      <div id="fast-list" class="race-list">{fast_cards_html}</div>
     </section>
 
     <section class="section-block" id="mac-tests">
@@ -4922,7 +4885,7 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
         <div class="micro-kicker">LEADING COMPATIBILITY LAYERS FOR APPLE {up}</div>
         <h2 class="sec-title">Top Native Metal &amp; Fast Track Builds</h2>
       </div></div>
-      <div class="mini-grid">{mini_proj_cards(native_top + fast_top)}</div>
+      <div class="mini-grid">{mini_proj_cards(fast_top + native_top)}</div>
     </section>
 
     <section class="section-block" id="faq">
