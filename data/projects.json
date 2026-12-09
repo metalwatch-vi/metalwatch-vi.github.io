@@ -2285,40 +2285,41 @@
     "verification": "Self-reported",
     "repo_status": "GitHub Live",
     "is_private": false,
-    "reviewed_date": "2026-12-07",
-    "stats_line": "★ 9 · main (ed40cd36, PRs #869–#904) · Mullion v0.5 6m 3D gameplay (~27 FPS, 0 PSO refusals #887) · VEH #899 (2M+ -> 4 traps)",
+    "reviewed_date": "2026-12-09",
+    "stats_line": "★ 9 · main (3d2505c, PRs #869-#904) · Stage: Picture (black 3D output, ~27 FPS loop on Mullion v0.5 #887/#901) · VEH #899",
     "scoring": {
       "playable": false
     },
-    "score": 40.0,
-    "milestone": "In the world (6m 3D gameplay ~27 FPS on Mullion v0.5 · 0 PSO refusals · #887/#901)",
-    "summary": "Independent non-VIctory Xbox Series compatibility layer for Apple Silicon (main ed40cd36, PRs #869–#904; native ARM64 Rust launcher + C++20 PE32+ shims) running CrossOver + Rosetta 2 + Mullion v0.5 (Direct3D 12-on-Metal with unified title memory). After fixing the #880 remap_lock deadlock (#879) and landing #899 VEH clwb/monitorx/mwaitx patching (cutting traps from 2M+ to 4 and CPU usage from 205% to 150%), Mullion v0.5 reached 6-minute 3D gameplay runs (~27 FPS sustained through frame 8,192 with FidelityFX + mesh/compute + ExecuteIndirect, 0 translated PSO refusals, and 0 unbound compute dispatches in #887). Rises to 40.0% (In the world, Self-reported) pending #901 22s synchronous DXC compile stall fix and multi-Mac verification.",
+    "score": 35.0,
+    "milestone": "World load (black 3D output · ~27 FPS loop on Mullion v0.5 · #887/#901)",
+    "summary": "Independent non-VIctory Xbox Series compatibility layer for Apple Silicon (main 3d2505c, native ARM64 Rust launcher + C++20 PE32+ shims) running CrossOver + Rosetta 2 + Mullion v0.5 (Direct3D 12-on-Metal with unified title memory, ~5.6 GB at intro). Menu artwork, intro video, and loading screens draw, and VEH clwb/monitorx/mwaitx patching (#899) cut traps from 2M+ to 4 (CPU 205% -> 150%), allowing the frame loop to reach ~27 FPS through frame 8,192 into the world transition. However, per the author's own README (Stage: Picture), #887, and #901, the 3D scene output remains black (8,192+ ExecuteIndirect and 4,096+ Dispatch skips from refused console shaders, 126 failed pipelines), audio is silent, and gameplay entry hit a 22 s synchronous DXC compile stall tripping the 30 s title watchdog (prewarm draft PR #904 mitigates the stall but remains unmerged; author notes sustained gameplay remains unverified). Calibrated to 35.0% (World load with black 3D output, matching baremetal-native and rustory-vi) pending visible 3D world rendering.",
     "submetrics": {
       "progress": {
-        "label": "6m 3D gameplay (Mullion v0.5 · frame 8,192)",
-        "pct": 80
+        "label": "Stage: Picture · world load (black 3D)",
+        "pct": 70
       },
       "rendering": {
-        "label": "FidelityFX + mesh/compute · 0 PSO refusals (#887)",
-        "pct": 55
+        "label": "Menus/intro draw · 3D output black (#887)",
+        "pct": 25
       },
       "performance": {
-        "label": "~27 FPS sustained · VEH #899 (2M+ -> 4 traps)",
-        "pct": 45
+        "label": "~27 FPS loop (black 3D) · VEH #899",
+        "pct": 35
       },
       "stability": {
-        "label": "6m run (#887) · #880 deadlock closed",
-        "pct": 40
+        "label": "22s DXC stall -> 30s watchdog (#901)",
+        "pct": 25
       }
     },
     "works": [
-      "Independent non-VIctory codebase: native ARM64 Rust launcher, C++20 Xbox OS shims, self-contained DXC (#761), and CrossOver + Rosetta 2 + Mullion v0.5 D3D12-on-Metal with unified title memory",
-      "Mullion v0.5 sustains 6-minute 3D gameplay runs (~27 FPS through frame 8,192, FidelityFX + mesh/compute + ExecuteIndirect, 0 translated PSO refusals, 0 unbound compute dispatches in #887) after #880 remap_lock deadlock fix (#879)",
-      "VEH clwb/monitorx/mwaitx patching (#899) cuts traps from 2M+ to 4 (CPU 205% -> 150%, ~27 FPS); shader/heap/mesh merges (#877/#878/#883/#890/#896) and Mullion sampler resubmission check (#869) landed"
+      "Independent non-VIctory codebase (main 3d2505c): native ARM64 Rust launcher, C++20 Xbox OS shims, self-contained DXC (#761), and CrossOver + Rosetta 2 + Mullion v0.5 D3D12-on-Metal with unified title memory (~5.6 GB intro footprint vs 8.2 GB copied)",
+      "Draws menu artwork, intro video, and loading screens; VEH clwb/monitorx/mwaitx patching (#899) cuts traps from 2M+ to 4 (CPU 205% -> 150%), sustaining a ~27 FPS frame loop through frame 8,192 on Mullion v0.5 (0 translated PSO refusals and 0 unbound dispatches after #895/#896/#877)",
+      "Draft PR #904 prewarming mitigates the #901 22 s synchronous DXC compile stall (4 recurring slow pipelines prepared 45.6-163.5 s ahead of first dispatch; unmerged)"
     ],
     "blocking": [
-      "#901 22s synchronous DXC compile stall on gameplay entry (draft #904 prewarm WIP) and #900 23,036 Mullion CreateShaderResourceView E_INVALIDARG warnings",
-      "#902 depth-stencil UAVs / VB-less RECTLIST draws and #903 placed-texture shadow churn (65k+); interactive controls & independent multi-Mac verification pending"
+      "3D world output remains black (#887, README Stage: Picture): remaining console shader translation refusals (direct heap loads, 16-bit interp, >8 typed buffers, destination m0, unsupported typed formats) cause 8,192+ ExecuteIndirect and 4,096+ Dispatch skips and 126 failed pipeline preparations",
+      "#901 22 s synchronous DXC compile stall on gameplay entry trips the 30 s title watchdog (draft #904 prewarm unmerged; DXC -O0 bloats DXIL 3x to ~1.5 MB and stretches Metal PSO compile to 13.1 s); sustained gameplay, audio, and multi-Mac verification remain unverified",
+      "#900 (23,036 Mullion CreateShaderResourceView E_INVALIDARG warnings), #902 (depth-stencil UAVs / VB-less RECTLIST draws), and #903 (65k+ placed-texture shadow churn)"
     ],
     "archived": false
   }

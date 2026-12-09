@@ -8,7 +8,7 @@ Coverage: 39 Apple Silicon projects (34 open-source, 5 private) · 93 audited M1
 Latest updates:
 Delta (2026-12-09): 50-100% rubric clarified · 0-100% cluster + 50-100% zoom bars · 39 projects · 93 Mac Tests
 * 50-100% Methodology & Fairness Guard: Published exact track ladders, Self-reported single-Mac ceilings (`story <= 0.10`, `render <= 0.45`, `stability <= 0.15`, max `68.9%`) enforced in `scripts/build.py`, and anti-hardware-bias FPS parity for A/B forks.
-* Rubric Alignments: `NeonFrames` calibrated `67.7% -> 66.5%` (matches upstream `23.0` FPS tier per its own A/B runs while retaining its `3.7x` hitch-reduction highlight) and `VIne` calibrated `59.1% -> 58.5%` (aligning Self-reported rendering to the `0.45` ceiling).
+* Rubric Alignments: `NeonFrames` calibrated `67.7% -> 66.5%` (matches upstream `23.0` FPS tier per its own A/B runs while retaining its `3.7x` hitch-reduction highlight), `VIne` calibrated `59.1% -> 58.5%` (aligning Self-reported rendering to the `0.45` ceiling), and `BetterXen` calibrated `40.0% -> 35.0%` (World load with black 3D output per author's `#887`/`#901` and README `Stage: Picture`, matching `baremetal-native` and `rustory-vi`).
 * Zoomable Clustered Progress Bars: Upgraded dual-track bars with true-X `+N` clickable cluster popovers, a distinct amber `PC #1` ceiling flag, and a 1-click `50-100% Zoom` toggle.
 
 Earlier updates:
