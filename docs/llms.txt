@@ -15,14 +15,6 @@
 - 32–48+ GB unified RAM: comfortable headroom for Series S and Series X.
 - M3/M4/M5/M6 cutoff: hardware Ray Tracing and hardware Mesh Shaders (absent on M1/M2); all Apple GPUs use Wave32 vs console RDNA2 Wave64.
 
-## Top Native Metal Track (Zero Wine · Direct to Metal / ARM64)
-- BareMetalVI — 59.7% (Verified): Playable (10–18 FPS M5 Pro · 11.4–11.9 M4 Pro · 10m rooftop M5 Max · Pure ARM64) | https://metalwatch-vi.github.io/#proj-baremetalvi
-- shitisix Native-Victory (ARM64) — 58.4% (Self-reported): Playable (13.4 FPS cell / 10.5 corridor · M5 Max 128 GB · Pure ARM64 AOT + Direct Metal) | https://metalwatch-vi.github.io/#proj-shitisix-native-victory
-- Maré (arnaldocarpi) — 55.8% (Self-reported): Playable (~6.5 FPS · 1 Mac self-reported · Native Metal) | https://metalwatch-vi.github.io/#proj-arnaldocarpi-native-port
-- Leonida Native (LakshanSivakumar) — 55.5% (Self-reported): Playable (~4 FPS prologue + saves · 1 Mac self-reported · Native Metal) | https://metalwatch-vi.github.io/#proj-leonida-native
-- VIvid (Deya012 Native Metal · 16 GB) — 54.8% (Verified): Playable (2–3 FPS on 16 GB M4 · 30m no-OOM · Native Metal) | https://metalwatch-vi.github.io/#proj-deya012-macos-metal
-- VIa (Mandy-MacOS) — 54.3% (Self-reported): Playable (~2 FPS · 1 Mac self-reported · Native Metal) | https://metalwatch-vi.github.io/#proj-via-mandy-macos
-
 ## Top Fast Track & Hybrid Track (Rosetta 2 + Wine + D3DMetal / Direct Metal)
 - MacBox GDK · srt54558 Fork (@1kristijan) — 69.7% (Verified): Playable (19-22 drive / 21-24 foot M4 Pro 24G downtown night · 19.9 intro Verified · Hybrid Direct Metal) | https://metalwatch-vi.github.io/#proj-srt54558-macbox-gdk
 - MacBox GDK (0xjohnny Direct Metal) — 69.4% (Verified): Playable (20–30 FPS M4 Max · ~22 FPS M5 24G · 50m Retina M5 Max Verified · Hybrid Direct Metal) | https://metalwatch-vi.github.io/#proj-0xjohnny-halfwave-metal
@@ -31,7 +23,15 @@
 - ForjaVI (devkingsos) — 61.3% (Verified): Playable (9.9 FPS M2 Pro · 8.7 FPS M1 Max Verified · Hybrid Direct Metal) | https://metalwatch-vi.github.io/#proj-forjavi
 - VIne (EleshVaishnav) — 59.1% (Self-reported): Playable (4.10 FPS median on base M5 16 GB · -47% host CPU prep · Hybrid Direct Metal) | https://metalwatch-vi.github.io/#proj-vine-macos
 
-## PC Ceiling Reference (PortWatch Live Top 4)
+## Top Native Metal Track (Zero Wine · Direct to Metal / ARM64)
+- BareMetalVI — 59.7% (Verified): Playable (10–18 FPS M5 Pro · 11.4–11.9 M4 Pro · 10m rooftop M5 Max · Pure ARM64) | https://metalwatch-vi.github.io/#proj-baremetalvi
+- shitisix Native-Victory (ARM64) — 58.4% (Self-reported): Playable (13.4 FPS cell / 10.5 corridor · M5 Max 128 GB · Pure ARM64 AOT + Direct Metal) | https://metalwatch-vi.github.io/#proj-shitisix-native-victory
+- Maré (arnaldocarpi) — 55.8% (Self-reported): Playable (~6.5 FPS · 1 Mac self-reported · Native Metal) | https://metalwatch-vi.github.io/#proj-arnaldocarpi-native-port
+- Leonida Native (LakshanSivakumar) — 55.5% (Self-reported): Playable (~4 FPS prologue + saves · 1 Mac self-reported · Native Metal) | https://metalwatch-vi.github.io/#proj-leonida-native
+- VIvid (Deya012 Native Metal · 16 GB) — 54.8% (Verified): Playable (2–3 FPS on 16 GB M4 · 30m no-OOM · Native Metal) | https://metalwatch-vi.github.io/#proj-deya012-macos-metal
+- VIa (Mandy-MacOS) — 54.3% (Self-reported): Playable (~2 FPS · 1 Mac self-reported · Native Metal) | https://metalwatch-vi.github.io/#proj-via-mandy-macos
+
+## PC Ceiling Reference (PortWatch Lab Live Top 2)
 - LarpCity — 90.5% (27.4 FPS Lab [26.7-28.1] · 30-50 (4K RT 5090) · NVIDIA / AMD (Windows & Linux) · GitHub Live (★ 11.95k) · #1 PortWatch Lab (88.8%))
 - larp-amd — 89.8% (28.5 FPS Lab [27.5-29.4] · 30-38+ (RDNA 3/4) · AMD RDNA / Intel Arc (Windows) · GitHub Live (★ 2.73k) · #2 PortWatch Lab (88.5%))
 

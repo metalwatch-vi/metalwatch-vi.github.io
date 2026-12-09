@@ -1,7 +1,7 @@
 METALWATCH-VI WIRE — 2026-12-08T23:15:00Z
 Dashboard: https://metalwatch-vi.github.io/ (EN · ES · FR · DE · PT)
-Native Metal #1: BareMetalVI (59.7% · Verified) — Playable (10–18 FPS M5 Pro · 11.4–11.9 M4 Pro · 10m rooftop M5 Max · Pure ARM64)
 Fast Track #1:   MacBox GDK · srt54558 Fork (@1kristijan) (69.7% · Verified) — Playable (19-22 drive / 21-24 foot M4 Pro 24G downtown night · 19.9 intro Verified · Hybrid Direct Metal)
+Native Metal #1: BareMetalVI (59.7% · Verified) — Playable (10–18 FPS M5 Pro · 11.4–11.9 M4 Pro · 10m rooftop M5 Max · Pure ARM64)
 PC #1 Ceiling:   LarpCity (90.5% · 27.4 FPS Lab [26.7-28.1] · 30-50 (4K RT 5090) · NVIDIA / AMD (Windows & Linux))
 Coverage: 35 Apple Silicon projects (30 open-source, 5 private) · 85 audited M1-M6 Mac benchmarks
 
