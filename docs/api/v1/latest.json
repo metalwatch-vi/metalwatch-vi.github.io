@@ -2,16 +2,16 @@
   "schema_version": "1.0",
   "project": "MetalWatch-VI",
   "site_url": "https://metalwatch-vi.github.io/",
-  "last_updated_utc": "2026-12-09T16:54:00Z",
+  "last_updated_utc": "2026-12-09T19:15:00Z",
   "portwatch_synced_utc": "2026-12-09T10:58:40Z",
   "policy": "Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.",
   "counts": {
-    "projects_total": 37,
-    "projects_public": 32,
+    "projects_total": 38,
+    "projects_public": 33,
     "projects_private": 5,
     "native_track": 16,
-    "fast_track": 21,
-    "mac_tests": 88
+    "fast_track": 22,
+    "mac_tests": 90
   },
   "leaders": {
     "native": {
@@ -24,9 +24,9 @@
     "fast_track": {
       "id": "srt54558-macbox-gdk",
       "name": "MacBox GDK · srt54558 Fork (@1kristijan)",
-      "score": 69.7,
+      "score": 70.5,
       "verification": "Verified",
-      "milestone": "Playable (19-22 drive / 21-24 foot M4 Pro 24G downtown night · 19.9 intro Verified · Hybrid Direct Metal)"
+      "milestone": "Playable (25.34 avg opening mission & 19-24 downtown night M4 Pro 24G · Verified · Hybrid Direct Metal)"
     },
     "pc_ceiling": {
       "name": "LarpCity",
@@ -71,9 +71,9 @@
       "upstream": "Active community fork of 0xjohnnydev/macbox-gdk (31+ commits ahead · Direct Metal, No D3DMetal)",
       "is_private": false,
       "verification": "Verified",
-      "score": 69.7,
+      "score": 70.5,
       "playable": true,
-      "milestone": "Playable (19-22 drive / 21-24 foot M4 Pro 24G downtown night · 19.9 intro Verified · Hybrid Direct Metal)",
+      "milestone": "Playable (25.34 avg opening mission & 19-24 downtown night M4 Pro 24G · Verified · Hybrid Direct Metal)",
       "reviewed_date": "2026-12-09",
       "permalink": "https://metalwatch-vi.github.io/#proj-srt54558-macbox-gdk",
       "badge_url": "https://metalwatch-vi.github.io/badges/srt54558-macbox-gdk.svg"
@@ -97,6 +97,26 @@
       "reviewed_date": "2026-12-09",
       "permalink": "https://metalwatch-vi.github.io/#proj-0xjohnny-halfwave-metal",
       "badge_url": "https://metalwatch-vi.github.io/badges/0xjohnny-halfwave-metal.svg"
+    },
+    {
+      "id": "winmac-sahib453",
+      "name": "WinMac (sahib453)",
+      "repo": "sahib453/WinMac",
+      "url": "https://github.com/sahib453/WinMac",
+      "mirror_url": "",
+      "track": "hybrid",
+      "arch_pill": "pill_hybrid",
+      "archived": false,
+      "dump": "Xbox Series",
+      "upstream": "Clean-room GPL-3.0 LarpCity/MacBox-lineage Hybrid Direct Metal runtime (CrossOver Wine + Rosetta 2 + custom Metal bridge, optional D3DMetal)",
+      "is_private": false,
+      "verification": "Self-reported",
+      "score": 66.5,
+      "playable": true,
+      "milestone": "Playable (24.6-26.6 mean / 24.8-27.1 med M5 Pro 24G 11x 5m · Hybrid Direct Metal Self-reported)",
+      "reviewed_date": "2026-12-09",
+      "permalink": "https://metalwatch-vi.github.io/#proj-winmac-sahib453",
+      "badge_url": "https://metalwatch-vi.github.io/badges/winmac-sahib453.svg"
     },
     {
       "id": "halfwave50-fork",
@@ -233,7 +253,7 @@
       "verification": "Self-reported",
       "score": 62.6,
       "playable": true,
-      "milestone": "Playable (18.0 mean / 18.9 p50 Series S · 13.5-14.1 mean 1440p Native RT · M3 Max Self-reported)",
+      "milestone": "Playable (19.4 mean / 21.7 p50 SS & 13.5/9.3 1440p HW RT Intro Cutscene · M3 Max 36G Self-reported)",
       "reviewed_date": "2026-12-09",
       "permalink": "https://metalwatch-vi.github.io/#proj-metalx-saltignefer",
       "badge_url": "https://metalwatch-vi.github.io/badges/metalx-saltignefer.svg"
@@ -2092,32 +2112,62 @@
     },
     {
       "family": "m3",
-      "mac": "M3 Max",
+      "mac": "MacBook Pro M3 Max (30c)",
       "ram_gb": 36,
       "project": "MetalX (saltignefer)",
       "track": "hybrid",
-      "profile": "Series S",
-      "fps_sort": 18.0,
-      "fps_label": "18.0 mean / 18.9 p50 (17.2-17.5 heavy)",
+      "profile": "Series S · 720p->1080p Intro",
+      "fps_sort": 19.4,
+      "fps_label": "19.4 mean / 21.7 p50 (18.0 ctrl)",
       "status": "Self-reported",
-      "notes": "Tip 8d83d80 (run r4k-ss-clean, 720p -> 1080p MetalFX Temporal, RT off, FG off, macOS 15+, exact M3 Max RAM/cores and session length unstated so 36 GB floor listed): 18.9 p50 / 18.0 mean native FPS (53 / 55.6 ms, 47.6 ms GPU busy; light 32.3, mid 21.3-25.0, heavy 17.2-17.5 FPS; @Jolymmiels)",
-      "source_label": "README (8d83d80)",
-      "source_url": "https://github.com/saltignefer/MetalX",
+      "notes": "Tip 8d83d80 (macOS 27.3 26C5047e, 720p -> 1080p MetalFX Temporal, RT off, FG off, intro cutscene warm-cache run r4k-ss-tbdr-ab-r2, 273 steady frames / 14.1 s): 19.4 mean / 21.7 p50 native FPS (51.6 / 46 ms, 42.98 ms/f GPU; 49% async compute overlap lowers GPU union to 41.37 ms/f, 19.3 mean / 20.8 p50). Longer 18.6 s control (r4k-ss-clean, 335 frames) hits 18.0 mean / 18.9 p50; 0 GPU faults, 0 >600 ms hitches, 0 MiB swapouts (saltignefer / @Jolymmiels).",
+      "source_label": "MetalWatch #18",
+      "source_url": "https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/18",
       "date": "2026-12-09"
     },
     {
       "family": "m3",
-      "mac": "M3 Max",
+      "mac": "MacBook Pro M3 Max (30c)",
       "ram_gb": 36,
       "project": "MetalX (saltignefer)",
       "track": "hybrid",
-      "profile": "Series X",
-      "fps_sort": 13.8,
-      "fps_label": "13.5-14.1 mean / 14.9-15.9 p50 (1440p HW RT)",
+      "profile": "Series X · 1440p Intro (HW RT)",
+      "fps_sort": 13.5,
+      "fps_label": "13.5 mean / 14.9 p50 (9.3 full BVH)",
       "status": "Self-reported",
-      "notes": "Tip 8d83d80 (runs r4k-b0-qos-ab / r4k-sh1a-remat-ab, 1440p Series X, Native Metal BLAS/TLAS Hardware RT on via VICTORY_RT=native, FG off, exact M3 Max RAM/cores and session length unstated so 36 GB floor listed): 14.9-15.9 p50 / 13.5-14.1 mean native FPS (63-67 / 70.8-74.2 ms, 59.6 ms GPU busy; heavy 14.1, mid 16.9, light 24.4, peak 2s 25.8 FPS; @Jolymmiels)",
-      "source_label": "README RT (8d83d80)",
-      "source_url": "https://github.com/saltignefer/MetalX",
+      "notes": "Tip 8d83d80 (macOS 27.3 26C5047e, Series X 1440p, FG off, intro cutscene warm-cache 278 steady frames / 20.6 s): 13.5 mean / 14.9 p50 native FPS (74.2 / 67 ms, 59.59 ms/f GPU, 6144 MiB Metal RT heap) with VICTORY_RT_XBOX_DECODE=0 (HW RT pipeline active without full Xbox BVH geometry decode). Author dev branch with full Xbox BVH decode (VICTORY_RT_XBOX_DECODE=1) currently measures 9.3 mean / 11.1 p50 (94.69 ms/f GPU), still 0 GPU faults and 0 MiB swapouts; user-interactive thread QoS cut mean frame time -11% (saltignefer).",
+      "source_label": "MetalWatch #19",
+      "source_url": "https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/19",
+      "date": "2026-12-09"
+    },
+    {
+      "family": "m4",
+      "mac": "MacBook Pro M4 Pro (16c)",
+      "ram_gb": 24,
+      "project": "MacBox GDK (srt54558)",
+      "track": "hybrid",
+      "profile": "Series S · 720p · Opening Mission",
+      "fps_sort": 25.34,
+      "fps_label": "25.34 avg · 28.6 peak (13.6-28.6)",
+      "status": "Verified",
+      "notes": "Independent Verified gameplay on srt54558/macbox-gdk beta db8079ed (macOS 27.2.1 26B131, patched CW Wine 26.3.0, prewarmed DXIL 1.0 GB + Metal archive 1.4 GB, 1280x720 Series S balanced, FG off, MACBOX_MLOCK_XMEM=0): 25.34 native FPS avg over clean 2-min open-water mission window (gpu_ms 26.7; hottest minute 28.60 FPS, gpu_ms 14.7), 24.6-25.96 in interior gameplay segment, 13.6-28.6 full-mission range (~8 s warm start; 15.4-16.0 GB process, ~14.6 GB wired, 1.1-1.4 GB swap, 0 OOM, 0 CB errors, 0 exceptions; ~250-350 descriptor-heap write faults/frame on CPU; hhh1680).",
+      "source_label": "MetalWatch #13 (Dec 9)",
+      "source_url": "https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/13",
+      "date": "2026-12-09"
+    },
+    {
+      "family": "m5",
+      "mac": "MacBook Pro M5 Pro (16c)",
+      "ram_gb": 24,
+      "project": "WinMac (sahib453)",
+      "track": "hybrid",
+      "profile": "Series S · 720p (11x 5m)",
+      "fps_sort": 25.5,
+      "fps_label": "24.6-26.6 mean / 24.8-27.1 med",
+      "status": "Self-reported",
+      "notes": "Mac17,16 (15c CPU / 16c GPU, macOS 27.2.1 26B131, Series S 1280x720, RAYS=0, 11 x 300 s warm-cache timed runs via bench-native.sh): score-bench.sh logs 24.6-26.6 mean / 24.8-27.1 median native title FPS (~37 ms GPU busy, 30 FPS title cap, 88-95% of 5 s windows >=20 FPS, 50-81% >=25 FPS; note play-main-mac.sh defaults WINMAC_METALFX_FG=1 for display interpolation while summary logs native title frames). Uses 32 MiB pager arena + GPU-only mips + detached residency (~11.1 GiB wired) + App Nap disable; notes recurring 6-20 FPS dip at 150-190 s and sporadic load page faults; separate night check ~23.5 FPS with user-supplied HW RT shaders vs ~25 without (sahib453).",
+      "source_label": "REPRODUCE.md (d217a8a)",
+      "source_url": "https://github.com/sahib453/WinMac/blob/main/docs/REPRODUCE.md",
       "date": "2026-12-09"
     }
   ],
@@ -2224,6 +2274,19 @@
   "recent_changelog": [
     {
       "date": "2026-12-09",
+      "timestamp": "2026-12-09T19:15:00Z",
+      "tag": "WinMac Debut & 70.5% Fast Track",
+      "delta": "WinMac promoted 66.5% · srt54558 70.5% · 38 projects (30 active) · 90 Mac Tests",
+      "title": "sahib453/WinMac debuts at 66.5% with deep UMA/residency engineering; srt54558 hits 70.5% Verified on 25.34 FPS opening-mission M4 Pro run; MetalX clarifies #18/#19 benchmarks",
+      "text": "Promoted sahib453/WinMac (4.38 MB GPL-3.0 Hybrid Direct Metal runtime, tip d217a8a) at 66.5% Self-reported after 11 x 300 s warm-cache runs on M5 Pro 24 GB logged 24.6-26.6 mean / 24.8-27.1 median native title FPS (benchmark #90) with a 32 MiB pager arena, detached residency sets, alias RT sharing, and App Nap prevention; upgraded srt54558/macbox-gdk to 70.5% Verified after hhh1680's Dec 9 MetalWatch #13 update logged 25.34 native FPS avg over a clean 2-min open-water opening-mission window on M4 Pro 24 GB (beta db8079ed, 0 OOM, benchmark #89) while beta tip 06fd5e5 lands regression fixes; updated saltignefer/MetalX (#87/#88) with #18/#19 intro-cutscene disclosures on M3 Max 30c / 36 GB (19.4 mean SS, 49% async compute overlap, 13.5 HW RT with VICTORY_RT_XBOX_DECODE=0 vs 9.3 full decode).",
+      "highlights": [
+        "**Promoted: `sahib453/WinMac` (`66.5%` Self-reported, Fast Track · Hybrid Direct Metal):** Clean-room GPL-3.0 workspace (`d217a8a`, `cargo xtask` policy CI) logs **24.6-26.6 mean / 24.8-27.1 median native title FPS** across 11 x 300 s runs on M5 Pro 24 GB (`#90`), backed by a 32 MiB pager arena (`13.2 -> 11.1 GiB` wired), detached residency sets (`>100 ms` frames `140 -> 18`), 4 MiB striped watch locks, alias RT sharing (`-1.0 GiB`), and process-scoped App Nap disable; awaiting 2nd-Mac `WINMAC_METALFX_FG=0` verification.",
+        "**`srt54558/macbox-gdk` crosses `70.5%` Verified (`#13` Dec 9):** `hhh1680` on M4 Pro 16c / 24 GB (`beta db8079ed`, `720p` Series S, `FG off`) logs **25.34 native FPS avg** over a 2-min open-water opening-mission window (`28.60` peak min, `14.7 ms` GPU, `24.6-25.96` interior mission gameplay, `0` OOM/CB errors/exceptions, `#89`); `beta` tip `06fd5e5` actively lands watch heap-tail sync regression and FG hold cap fixes.",
+        "**`saltignefer/MetalX` `#18/#19` precision updates (`62.6%`, `#87/#88`):** Author `@Jolymmiels` clarifies M3 Max 30c / 36 GB (`macOS 27.3`, `FG off`) intro-cutscene scope (`14-20 s`, `0` faults, `0` swapouts): **19.4 mean / 21.7 p50** SS (`49%` async compute overlap, `18.0` ctrl) and **13.5 mean / 14.9 p50** 1440p HW RT with `VICTORY_RT_XBOX_DECODE=0` vs **9.3 mean / 11.1 p50** (`94.69 ms/f` GPU) with full Xbox BVH decode (`VICTORY_RT_XBOX_DECODE=1`)."
+      ]
+    },
+    {
+      "date": "2026-12-09",
       "timestamp": "2026-12-09T16:54:00Z",
       "tag": "MetalX Debut & M3 Max HW RT",
       "delta": "MetalX promoted 62.6% · 37 projects (29 active) · 88 Mac Tests",
@@ -2317,20 +2380,6 @@
         "**3r1-Native-Metal V48.0 full GPL-3.0 source (45.0%):** PRs `#6/#7/#8` (`94455e2`) publish the native engine (`674` shader / `1,696` synthetic tests, `99.21%` catalog, `195/195` geometry conversions, single local `3.49` HUD FPS / `269.4 ms` / `16.38 GB` sample; public gameplay still unverified).",
         "**VIa, BareMetalVI & Xenora:** VIa (`★ 77`, `7e7f9dd`) ships `half` pixel/mesh (`144fa84`), HW-route skins (`cbc63fc`) & buffer-copy fix; BareMetalVI (`★ 120`) logs `AnastasisKon` patches on `36930a8` (`#914` `199->47` shaders, `#951`, `#968`, `#953/#949/#528`); Xenora (`1fce920`) merges `#2896`/`#2970`/`#2987`/`#2992`/`#2957` (synthetic only).",
         "**Mullion v0.5, PC v1.2.0/HWRT & Playbook v2.0:** `dttdrv/mullion v0.5` brings D3D12 FL 12_2 / SM 6.8 on Metal 4; **CNF** hits `★ 5.5k` `v1.2.0` (`36.8/49` RX 9070 XT, `22.8` RTX 3070 Ti), **VIctory-xmem** merges `#240–#399`, **ReVIctory** merges `#80` HWRT & `#146`, **AnyPS5-ARM** merges `#237`, PS5 Private logs `~9.9/12.8` RTX 5090, and **Playbook v2.0** launches."
-      ]
-    },
-    {
-      "date": "6 Dec 10:15",
-      "timestamp": "2026-12-06T10:15:00Z",
-      "tag": "Fast Track",
-      "title": "ForjaVI Verified on 2nd Mac (8.7/9.7/16.7 FPS M1 Max #12); MacBox GDK PR wave #76–#86 & #68 HWRT; Mandy-MacOS 32a71a6; Xenora DXIL #2957",
-      "text": "Morning 6 Dec update (33 Mac projects — 25 active / 8 archived — and 77 audited M1–M6 benchmarks; all project scores unchanged): (1) devkingsos/ForjaVI upgrades to Verified (61.3%) after Animacustoms posted an independent 2nd-Mac benchmark on Issue #12 (MacBookPro18,2 M1 Max 32 GB, macOS 27.3, 505815a3, Series S 720p, no FG): 8.7 native FPS avg active, 9.7 warm, and 16.7 peak (GPU-bound), with #13 measuring +12% via SERIAL_COMPUTE=0 while translucent skin and keyboard drive-mode bugs remain open; (2) 0xjohnnydev/macbox-gdk (69.4%, ★ 265, main 5558f45, Quick Play default in AmericasLauncher-MacOS v2.0.13) opens PR wave #76–#86 (#83 direct-compute overlap 22.8–23.8 vs 18.9–21.0 FPS, #80 wave64 halves-order, #81 Apple-denormal FMin/FMax, #85 Mach audio offload, #86 read-only warm archive) alongside #68 layered native MTLAccelerationStructure HWRT prototype on M4 Max (maaalrey, 13 shaders across 5m runs), #71 clearing #67 night RT green tint (ritr1t M5 24 GB), and #84 tracking subsumed spans exhausting eviction quota (~1 GB cold spans_root); (3) ProjectLeonida/Mandy-MacOS (54.3%, ★ 71) lands main 32a71a6 (default allocator malloc-trim) & 0e483d5 (fmix32 descriptor tables), BareMetalVI reaches ★ 118 (59.7%), and ranveersoni98/Xenora (9.8%, 841c665) merges #2952 (D3D11 DXBC->Metal) & #2954 (X3DAudio) and opens #2957 (clean-room DXIL->Metal, synthetic fixtures only); (4) Synced archived builds_on_this scores, updated Apple M5 / M5 Pro hardware verdicts, and refreshed PC Ceiling notes (CNF ★ 3.5k v1.1.6 with 85 hand-patched shaders, VIctory-xmem merged #363, ReVIctory merged #178 & 985d218).",
-      "delta": "Fast Track 69.4% · Native Metal 59.7% · 33 projects (25 active) · 77 benchmarks",
-      "highlights": [
-        "**ForjaVI Verified on 2nd Mac (#12/#13, holds 61.3%):** M1 Max 32 GB (`505815a3`, Series S 720p, no FG) logs **8.7 native FPS avg** (**9.7 warm · 16.7 peak**, GPU-bound) and **+12%** with `SERIAL_COMPUTE=0`; translucent skin & keyboard drive-mode bugs open.",
-        "**MacBox GDK (69.4%, ★ 265, `5558f45`) PR wave `#76–#86`:** `#83` direct-compute (`22.8–23.8` vs `18.9–21.0 FPS`), `#80` halves-order, `#81` FMin/FMax, `#85` Mach audio, `#86` read-only archive, `#68` HWRT M4 Max prototype (`13` shaders), `#71` clearing `#67` night RT tint (`M5 24 GB`), and `#84` eviction quota (`~1 GB` cold `spans_root`).",
-        "**Mandy-MacOS (`★ 71`, `32a71a6` / `0e483d5`):** defaults allocator `malloc-trim` and `fmix32` descriptor tables; **Xenora (`841c665`)** merges `#2952` (D3D11 DXBC->Metal) & `#2954` (X3DAudio) and opens `#2957` (DXIL->Metal, synthetic fixtures only); **BareMetalVI** reaches **★ 118**.",
-        "**Hardware & PC Ceiling:** M5 (10c) verdict updated to **VIne 4.10 FPS**, M5 Pro (20c) to **BareMetalVI 10–18 FPS ARM64 (24 GB)**; **CNF (`larp`)** adds **★ 3.5k / v1.1.6** (85 hand-patched shaders), **VIctory-xmem** notes merged `#363`, **ReVIctory** notes merged `#178` & `985d218`."
       ]
     }
   ]

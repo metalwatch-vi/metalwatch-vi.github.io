@@ -1,20 +1,20 @@
-METALWATCH-VI WIRE — 2026-12-09T16:54:00Z
+METALWATCH-VI WIRE — 2026-12-09T19:15:00Z
 Dashboard: https://metalwatch-vi.github.io/ (EN · ES · FR · DE · PT)
-Fast Track #1:   MacBox GDK · srt54558 Fork (@1kristijan) (69.7% · Verified) — Playable (19-22 drive / 21-24 foot M4 Pro 24G downtown night · 19.9 intro Verified · Hybrid Direct Metal)
+Fast Track #1:   MacBox GDK · srt54558 Fork (@1kristijan) (70.5% · Verified) — Playable (25.34 avg opening mission & 19-24 downtown night M4 Pro 24G · Verified · Hybrid Direct Metal)
 Native Metal #1: BareMetalVI (59.7% · Verified) — Playable (10–18 FPS M5 Pro · 11.4–11.9 M4 Pro · 10m rooftop M5 Max · Pure ARM64)
 PC #1 Ceiling:   LarpCity (90.5% · 27.4 FPS Lab [26.7-28.1] · 30-50 (4K RT 5090) · NVIDIA / AMD (Windows & Linux))
-Coverage: 37 Apple Silicon projects (32 open-source, 5 private) · 88 audited M1-M6 Mac benchmarks
+Coverage: 38 Apple Silicon projects (33 open-source, 5 private) · 90 audited M1-M6 Mac benchmarks
 
 Latest updates:
-Delta (2026-12-09): MetalX promoted 62.6% · 37 projects (29 active) · 88 Mac Tests
-* Promoted: `saltignefer/MetalX` (`62.6%` Self-reported, Fast Track · Hybrid Direct Metal): Brand-new 27.8 MB Rust/Obj-C/Metal runtime (`8d83d80`, `@Jolymmiels`) more than doubles our audited M3 benchmark ceiling at 18.0 mean / 18.9 p50 native FPS (Series S 720p -> 1080p MetalFX Temporal, FG off, `#87`) and 13.5-14.1 mean / 14.9-15.9 p50 at 1440p with native Metal Hardware RT (`VICTORY_RT=native`, `#88`), with async compute overlap (up to 46%) and bundled macOS launcher scripts.
-* `srt54558/macbox-gdk` `beta` field check (holds `69.7%`): `@1kristijan` and M5 Pro 24 GB tester `@0xmindyield` confirm `beta` resolves indoor visuals/textures but currently drops FPS ~30-40% vs `main` (root cause isolated, fix WIP); 16 GB Macs (`M1 Pro`, `M5`, `M6`) remain blocked under memory pressure.
-* Editorial filter: Discarded viral unverified X claims (`@RayanSMX` 60 FPS M4 Max / PS4 Claude AI clickbait; zero repo or build ID).
+Delta (2026-12-09): WinMac promoted 66.5% · srt54558 70.5% · 38 projects (30 active) · 90 Mac Tests
+* Promoted: `sahib453/WinMac` (`66.5%` Self-reported, Fast Track · Hybrid Direct Metal): Clean-room GPL-3.0 workspace (`d217a8a`, `cargo xtask` policy CI) logs 24.6-26.6 mean / 24.8-27.1 median native title FPS across 11 x 300 s runs on M5 Pro 24 GB (`#90`), backed by a 32 MiB pager arena (`13.2 -> 11.1 GiB` wired), detached residency sets (`>100 ms` frames `140 -> 18`), 4 MiB striped watch locks, alias RT sharing (`-1.0 GiB`), and process-scoped App Nap disable; awaiting 2nd-Mac `WINMAC_METALFX_FG=0` verification.
+* `srt54558/macbox-gdk` crosses `70.5%` Verified (`#13` Dec 9): `hhh1680` on M4 Pro 16c / 24 GB (`beta db8079ed`, `720p` Series S, `FG off`) logs 25.34 native FPS avg over a 2-min open-water opening-mission window (`28.60` peak min, `14.7 ms` GPU, `24.6-25.96` interior mission gameplay, `0` OOM/CB errors/exceptions, `#89`); `beta` tip `06fd5e5` actively lands watch heap-tail sync regression and FG hold cap fixes.
+* `saltignefer/MetalX` `#18/#19` precision updates (`62.6%`, `#87/#88`): Author `@Jolymmiels` clarifies M3 Max 30c / 36 GB (`macOS 27.3`, `FG off`) intro-cutscene scope (`14-20 s`, `0` faults, `0` swapouts): 19.4 mean / 21.7 p50 SS (`49%` async compute overlap, `18.0` ctrl) and 13.5 mean / 14.9 p50 1440p HW RT with `VICTORY_RT_XBOX_DECODE=0` vs 9.3 mean / 11.1 p50 (`94.69 ms/f` GPU) with full Xbox BVH decode (`VICTORY_RT_XBOX_DECODE=1`).
 
 Earlier updates:
+- [2026-12-09] saltignefer/MetalX joins Fast Track (62.6% · 18.0 mean Series S & 1440p Native Metal RT on M3 Max); srt54558 beta fixes indoor visuals with WIP FPS...
 - [2026-12-09] ZverDVD M1 Max fork promoted to Fast Track (62.9% · 1h+ 1080p M1 Max); srt54558 beta lands #41/#46/#47 indoor GI & 16 GB fixes; LarpCity merges v1.3.0
 - [2026-12-08] srt54558/macbox-gdk takes #1 Mac spot (69.7% · 19-24 FPS downtown night); larp-macos adds MetalFX & signed-loader RT; BareMetalVI isolates hidden p...
-- [2026-12-08] larp-macos joins Fast Track (62.5% · 22–25 FPS M4 Max); ForjaVI M1 Max fork hits 15.26 FPS; 16 GB M1 Pro runs 23m at ~10 FPS
 
 JSON API: https://metalwatch-vi.github.io/api/v1/latest.json
 Submit Mac test or private fork: https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new/choose
