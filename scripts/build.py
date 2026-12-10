@@ -2713,6 +2713,15 @@ APP_JS = r"""
     return s;
   }
 
+  function mwTrack(name, props) {
+    try {
+      if (window.umami && typeof window.umami.track === 'function') {
+        if (props) window.umami.track(name, props);
+        else window.umami.track(name);
+      }
+    } catch (_) {}
+  }
+
   // Theme toggle (Dark default like PortWatch live)
   const root = document.documentElement;
   const savedTheme = localStorage.getItem('mw-theme') || 'dark';
@@ -2974,8 +2983,8 @@ APP_JS = r"""
             <div class="rc-footer-actions">
               <span class="rc-reviewed">${esc(t('reviewed'))} ${esc(p.reviewed_date || '2026-11-27')}</span>
               <button class="rc-btn rc-toggle-btn" type="button" aria-expanded="${!startCollapsed}">${esc(startCollapsed ? t('btn_details') : t('btn_hide_details'))}</button>
-              <button class="rc-btn rc-badge-btn" type="button" data-badge-id="${esc(p.id)}">${esc(t('btn_badge'))}</button>
-              <a class="rc-btn" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(extLabel)}</a>
+              <button class="rc-btn rc-badge-btn" type="button" data-badge-id="${esc(p.id)}" data-umami-event="badge-copy" data-umami-event-project="${esc(p.id)}">${esc(t('btn_badge'))}</button>
+              <a class="rc-btn" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" data-umami-event="project-outbound" data-umami-event-project="${esc(p.id)}">${esc(extLabel)}</a>
             </div>
           </div>
         </div>
@@ -3340,6 +3349,7 @@ APP_JS = r"""
       mtRamTier = mcRamEl.value;
       updateMacChecker(true);
       renderMacTests();
+      if (mtRamTier !== 'all') mwTrack('mac-checker-ram', { ram: mtRamTier });
     });
   }
   if (mcCopyEl) {
@@ -4139,8 +4149,8 @@ def render_cards_html(projects, track, t_py, tr_py, ver_key_py):
             f'<div class="rc-footer-actions">'
             f'<span class="rc-reviewed">{html.escape(t_py("reviewed"))} {html.escape(p.get("reviewed_date") or "2026-11-27")}</span>'
             f'<button class="rc-btn rc-toggle-btn" type="button" aria-expanded="{"false" if start_collapsed else "true"}">{html.escape(t_py("btn_details") if start_collapsed else t_py("btn_hide_details"))}</button>'
-            f'<button class="rc-btn rc-badge-btn" type="button" data-badge-id="{html.escape(p["id"])}">{html.escape(t_py("btn_badge"))}</button>'
-            f'<a class="rc-btn" href="{html.escape(p["url"])}" target="_blank" rel="noopener noreferrer">{html.escape(ext_label)}</a>'
+            f'<button class="rc-btn rc-badge-btn" type="button" data-badge-id="{html.escape(p["id"])}" data-umami-event="badge-copy" data-umami-event-project="{html.escape(p["id"])}">{html.escape(t_py("btn_badge"))}</button>'
+            f'<a class="rc-btn" href="{html.escape(p["url"])}" target="_blank" rel="noopener noreferrer" data-umami-event="project-outbound" data-umami-event-project="{html.escape(p["id"])}">{html.escape(ext_label)}</a>'
             f'</div></div></div></article>'
         )
     return "".join(out)
@@ -4352,6 +4362,16 @@ def build_jsonld(meta, projects, mac_tests, lang, site_root, canonical_url, page
     return json.dumps(graph, ensure_ascii=False).replace("</", "<\\/")
 
 
+def build_analytics_tag(meta):
+    wid = str((meta or {}).get("umami_website_id") or "").strip()
+    if not wid:
+        return ""
+    src = str((meta or {}).get("umami_script_url") or "https://cloud.umami.is/script.js").strip()
+    domains = str((meta or {}).get("umami_domains") or "").strip()
+    dom_attr = f' data-domains="{html.escape(domains)}"' if domains else ""
+    return f'\n  <script defer src="{html.escape(src)}" data-website-id="{html.escape(wid)}"{dom_attr}></script>'
+
+
 def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware, mac_tests, i18n_payload, lang="en", img_size=(2400, 1491), hero_bg_file="assets/miami-night.jpg", css_ver="", playbook=None, ecosystem=None):
     t_py, tr_py, ver_key_py, tr_hw_py = make_translators(i18n_payload, lang)
     site_root = meta["site_url"].rstrip("/")
@@ -4360,18 +4380,8 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
     img_w, img_h = img_size
     css_v = css_ver or text_hash(STYLE_CSS.replace("__HERO_BG_FILE__", hero_bg_file))[:8]
     gsc = str(meta.get("google_site_verification") or "").strip()
-    gc = str(meta.get("goatcounter_code") or "").strip()
     gsc_tag = f'\n  <meta name="google-site-verification" content="{html.escape(gsc)}">' if gsc else ""
-    # Why: explicit https:// keeps local file:// previews clean without protocol-relative errors
-    gc_script = (
-        f'\n  <script data-goatcounter="https://{html.escape(gc)}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>'
-        if gc else ""
-    )
-    gc_path = "/" if lang == "en" else f"/{lang}/"
-    gc_noscript = (
-        f'\n  <noscript><img src="https://{html.escape(gc)}.goatcounter.com/count?p={gc_path}" alt="" width="1" height="1" style="position:absolute;left:-9999px"></noscript>'
-        if gc else ""
-    )
+    analytics_tag = build_analytics_tag(meta)
 
     native_projs = [p for p in projects if p["track"] == "native"]
     fast_projs = [p for p in projects if p["track"] == "fast_track"]
@@ -4498,6 +4508,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
                 p_html.append(
                     f'<button type="button" class="bar-pin pin-cluster" '
                     f'data-pin-kind="cluster" data-cluster-items="{items_attr}" '
+                    f'data-umami-event="cluster-open" '
                     f'style="left:{pin["display_pct"]:.2f}%;--pin-color:{html.escape(pin["accent"])}" '
                     f'aria-label="{pin["count"]} projects">'
                     f'<span class="pin-cluster-badge">+{pin["count"]}</span></button>'
@@ -4610,8 +4621,8 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
           <p class="lch-sub">{html.escape(tr_py(lch.get("tagline") or ""))}</p>
         </div>
         <div class="lch-actions">
-          <a class="lch-cta-primary" href="{html.escape(lch.get("releases_url") or "")}" target="_blank" rel="noopener noreferrer" data-i18n="launcher_btn_download">{html.escape(t_py("launcher_btn_download"))}</a>
-          <a class="hero-cta" href="{html.escape(lch.get("url") or "")}" target="_blank" rel="noopener noreferrer" data-i18n="launcher_btn_repo">{html.escape(t_py("launcher_btn_repo"))}</a>
+          <a class="lch-cta-primary" href="{html.escape(lch.get("releases_url") or "")}" target="_blank" rel="noopener noreferrer" data-i18n="launcher_btn_download" data-umami-event="launcher-download">{html.escape(t_py("launcher_btn_download"))}</a>
+          <a class="hero-cta" href="{html.escape(lch.get("url") or "")}" target="_blank" rel="noopener noreferrer" data-i18n="launcher_btn_repo" data-umami-event="launcher-repo">{html.escape(t_py("launcher_btn_repo"))}</a>
         </div>
       </div>
       <div class="lch-steps">{steps_html}</div>
@@ -4677,7 +4688,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
 
     lang_menu_html = "".join(
         f'<a class="lang-opt {"active" if lc == lang else ""}" role="menuitem" '
-        f'href="{html.escape(lang_relative_href(lang, lc))}" hreflang="{lc}" lang="{lc}" data-lang="{lc}">'
+        f'href="{html.escape(lang_relative_href(lang, lc))}" hreflang="{lc}" lang="{lc}" data-lang="{lc}" data-umami-event="lang-switch" data-umami-event-lang="{lc}">'
         f'<span>{html.escape(LANG_LABELS[lc])}</span><span class="lang-opt-code">{lc.upper()}</span></a>'
         for lc in SUPPORTED_LANGS
     )
@@ -4776,7 +4787,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{asset_prefix}style.css?v={css_v}">
-  <script type="application/ld+json">{jsonld_str}</script>{gc_script}
+  <script type="application/ld+json">{jsonld_str}</script>{analytics_tag}
 </head>
 <body>
   <a class="skip-link" href="#fast-race">Skip to tracker</a>
@@ -4838,7 +4849,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         <div>
           <div class="hero-pills">
             <a class="hero-cta glow" href="#mac-tests" data-i18n="cta_mac_tests">{html.escape(t_py("cta_mac_tests"))}</a>
-            <a class="hero-cta" href="{bench_issue}" target="_blank" rel="noopener noreferrer" data-i18n="cta_benchmark">{html.escape(t_py("cta_benchmark"))}</a>
+            <a class="hero-cta" href="{bench_issue}" target="_blank" rel="noopener noreferrer" data-i18n="cta_benchmark" data-umami-event="submit-benchmark">{html.escape(t_py("cta_benchmark"))}</a>
             <a class="hero-cta" href="{gh_url}" target="_blank" rel="noopener noreferrer" data-i18n="cta_star">{html.escape(t_py("cta_star"))}</a>
           </div>
           <h1 class="hero-title">
@@ -4899,8 +4910,8 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
 
       <div class="bar-mode-bar">
         <div class="bar-mode-toggle" role="group" aria-label="Progress bar scale">
-          <button type="button" class="bar-mode-btn is-active" data-bar-mode="full" data-i18n="bar_mode_full">{html.escape(t_py("bar_mode_full"))}</button>
-          <button type="button" class="bar-mode-btn" data-bar-mode="zoom" data-i18n="bar_mode_zoom">{html.escape(t_py("bar_mode_zoom"))}</button>
+          <button type="button" class="bar-mode-btn is-active" data-bar-mode="full" data-i18n="bar_mode_full" data-umami-event="bar-mode-full">{html.escape(t_py("bar_mode_full"))}</button>
+          <button type="button" class="bar-mode-btn" data-bar-mode="zoom" data-i18n="bar_mode_zoom" data-umami-event="bar-mode-zoom">{html.escape(t_py("bar_mode_zoom"))}</button>
         </div>
       </div>
 
@@ -5070,10 +5081,10 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         <div class="controls">
           <div class="seg-pills">
             <button class="seg-btn active" data-vis-filter="active" data-i18n="filter_active">{html.escape(t_py("filter_active"))}</button>
-            <button class="seg-btn" data-vis-filter="public" data-i18n="filter_public">{html.escape(t_py("filter_public"))}</button>
-            <button class="seg-btn" data-vis-filter="private" data-i18n="filter_private">{html.escape(t_py("filter_private"))}</button>
-            <button class="seg-btn" data-vis-filter="archived" data-i18n="filter_archived">{html.escape(t_py("filter_archived"))}</button>
-            <button class="seg-btn" data-vis-filter="all" data-i18n="filter_all">{html.escape(t_py("filter_all"))}</button>
+            <button class="seg-btn" data-vis-filter="public" data-i18n="filter_public" data-umami-event="filter-public">{html.escape(t_py("filter_public"))}</button>
+            <button class="seg-btn" data-vis-filter="private" data-i18n="filter_private" data-umami-event="filter-private">{html.escape(t_py("filter_private"))}</button>
+            <button class="seg-btn" data-vis-filter="archived" data-i18n="filter_archived" data-umami-event="filter-archived">{html.escape(t_py("filter_archived"))}</button>
+            <button class="seg-btn" data-vis-filter="all" data-i18n="filter_all" data-umami-event="filter-all">{html.escape(t_py("filter_all"))}</button>
           </div>
           <select id="sort-select" class="sort-select" aria-label="Sort projects">
             <option value="score" data-i18n="sort_progress">{html.escape(t_py("sort_progress"))}</option>
@@ -5094,12 +5105,12 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         <div class="controls">
           <div class="seg-pills">
             <button class="seg-btn active" data-mt-family="all" data-i18n="filter_all">{html.escape(t_py("filter_all"))}</button>
-            <button class="seg-btn" data-mt-family="m1">M1</button>
-            <button class="seg-btn" data-mt-family="m2">M2</button>
-            <button class="seg-btn" data-mt-family="m3">M3</button>
-            <button class="seg-btn" data-mt-family="m4">M4</button>
-            <button class="seg-btn" data-mt-family="m5">M5</button>
-            <button class="seg-btn" data-mt-family="m6">M6</button>
+            <button class="seg-btn" data-mt-family="m1" data-umami-event="chip-filter" data-umami-event-chip="M1">M1</button>
+            <button class="seg-btn" data-mt-family="m2" data-umami-event="chip-filter" data-umami-event-chip="M2">M2</button>
+            <button class="seg-btn" data-mt-family="m3" data-umami-event="chip-filter" data-umami-event-chip="M3">M3</button>
+            <button class="seg-btn" data-mt-family="m4" data-umami-event="chip-filter" data-umami-event-chip="M4">M4</button>
+            <button class="seg-btn" data-mt-family="m5" data-umami-event="chip-filter" data-umami-event-chip="M5">M5</button>
+            <button class="seg-btn" data-mt-family="m6" data-umami-event="chip-filter" data-umami-event-chip="M6">M6</button>
           </div>
           <div class="seg-pills">
             <button class="seg-btn active" data-mt-track="all" data-i18n="mt_track_all">{html.escape(t_py("mt_track_all"))}</button>
@@ -5123,7 +5134,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
           <span class="mc-hint" id="mc-hint" data-i18n="mc_default">{html.escape(t_py("mc_default"))}</span>
           <div class="mc-actions">
             <a id="mc-hub-link" class="rc-btn" href="{asset_prefix}m4/" style="display:none">Open guide →</a>
-            <button id="mc-copy" class="rc-btn" type="button" data-i18n="mc_copy">{html.escape(t_py("mc_copy"))}</button>
+            <button id="mc-copy" class="rc-btn" type="button" data-i18n="mc_copy" data-umami-event="mac-checker-copy">{html.escape(t_py("mc_copy"))}</button>
           </div>
         </div>
         <div class="mc-verdict-row" id="mc-verdict-row" style="display:none">
@@ -5219,8 +5230,8 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         </div>
         <div class="pb-teaser-actions">
           <a class="hero-cta glow pb-teaser-link" href="{asset_prefix}playbook/">Open Playbook →</a>
-          <a class="hero-cta" href="{asset_prefix}playbook.md" target="_blank" rel="noopener noreferrer">Raw .md ↗</a>
-          <a class="hero-cta" href="{asset_prefix}playbook.json" target="_blank" rel="noopener noreferrer">JSON ↗</a>
+          <a class="hero-cta" href="{asset_prefix}playbook.md" target="_blank" rel="noopener noreferrer" data-umami-event="playbook-raw-md">Raw .md ↗</a>
+          <a class="hero-cta" href="{asset_prefix}playbook.json" target="_blank" rel="noopener noreferrer" data-umami-event="playbook-raw-json">JSON ↗</a>
         </div>
       </div>
     </section>
@@ -5268,7 +5279,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
           </div>
           <div class="sc-policy">
             <p data-i18n="sc_policy_ceiling">{html.escape(t_py("sc_policy_ceiling"))}</p>
-            <p><span data-i18n="sc_policy_verify_pre">{html.escape(t_py("sc_policy_verify_pre"))}</span> <a href="{bench_issue}" target="_blank" rel="noopener noreferrer" data-i18n="sc_policy_link">{html.escape(t_py("sc_policy_link"))}</a> <span data-i18n="sc_policy_verify_post">{html.escape(t_py("sc_policy_verify_post"))}</span></p>
+            <p><span data-i18n="sc_policy_verify_pre">{html.escape(t_py("sc_policy_verify_pre"))}</span> <a href="{bench_issue}" target="_blank" rel="noopener noreferrer" data-i18n="sc_policy_link" data-umami-event="submit-benchmark">{html.escape(t_py("sc_policy_link"))}</a> <span data-i18n="sc_policy_verify_post">{html.escape(t_py("sc_policy_verify_post"))}</span></p>
           </div>
         </div>
       </div>
@@ -5285,7 +5296,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
       </div>
       <div class="footer-links">
         <a href="{gh_url}/blob/main/{meta['latest_audit']}" target="_blank" rel="noopener noreferrer" data-i18n="footer_audit">{html.escape(t_py("footer_audit"))}</a>
-        <a href="{bench_issue}" target="_blank" rel="noopener noreferrer" data-i18n="footer_submit">{html.escape(t_py("footer_submit"))}</a>
+        <a href="{bench_issue}" target="_blank" rel="noopener noreferrer" data-i18n="footer_submit" data-umami-event="submit-benchmark">{html.escape(t_py("footer_submit"))}</a>
         <a href="{suggest_issue}" target="_blank" rel="noopener noreferrer" data-i18n="footer_suggest">{html.escape(t_py("footer_suggest"))}</a>
         <a href="{asset_prefix}feed.xml" data-i18n="footer_feed">{html.escape(t_py("footer_feed"))}</a>
         <a href="{asset_prefix}api/v1/latest.json">API</a>
@@ -5297,7 +5308,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
 
   <div id="pin-popover" class="pin-popover" aria-hidden="true"></div>
   <script>window.METALWATCH_DATA = {payload};</script>
-  <script src="{asset_prefix}app.js?v={text_hash(APP_JS)[:8]}" defer></script>{gc_noscript}
+  <script src="{asset_prefix}app.js?v={text_hash(APP_JS)[:8]}" defer></script>
 </body>
 </html>
 """
@@ -5392,15 +5403,7 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
     gh_url = f'https://github.com/{meta["repo_slug"]}'
     bench_issue = f'{gh_url}/issues/new?template=benchmark_report.yml'
     img_w, img_h = img_size
-    gc = str(meta.get("goatcounter_code") or "").strip()
-    gc_script = (
-        f'\n  <script data-goatcounter="https://{html.escape(gc)}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>'
-        if gc else ""
-    )
-    gc_noscript = (
-        f'\n  <noscript><img src="https://{html.escape(gc)}.goatcounter.com/count?p=/{chip_key}/" alt="" width="1" height="1" style="position:absolute;left:-9999px"></noscript>'
-        if gc else ""
-    )
+    analytics_tag = build_analytics_tag(meta)
 
     chip_tests = [r for r in mac_tests if str(r.get("family", "")).lower() == chip_key]
     best_fps = max((float(r.get("fps_sort") or 0.0) for r in chip_tests), default=0.0)
@@ -5562,7 +5565,7 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css?v={css_ver}">
   <script type="application/ld+json">{jsonld}</script>
-  <script>try{{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}}catch(_){{}}</script>{gc_script}
+  <script>try{{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}}catch(_){{}}</script>{analytics_tag}
 </head>
 <body>
   <a class="skip-link" href="#benchmarks">Skip to benchmarks</a>
@@ -5613,7 +5616,7 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
       </div>
       <div class="hero-pills" style="margin-bottom:0">
         <a class="hero-cta glow" href="../?chip={chip_key}#mac-tests">Filter Full Dashboard for {up} →</a>
-        <a class="hero-cta" href="{bench_issue}" target="_blank" rel="noopener noreferrer">Submit {up} Benchmark</a>
+        <a class="hero-cta" href="{bench_issue}" target="_blank" rel="noopener noreferrer" data-umami-event="submit-benchmark" data-umami-event-chip="{up}">Submit {up} Benchmark</a>
       </div>
     </section>
 
@@ -5677,7 +5680,7 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
         <a href="{gh_url}" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
     </div>
-  </footer>{gc_noscript}
+  </footer>
   <script>document.addEventListener('click',function(e){{var n=e.target.closest('.mt-note-txt');if(n)n.classList.toggle('is-expanded');}});</script>
 </body>
 </html>
@@ -5702,7 +5705,7 @@ def build_404_html(meta, css_ver):
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=2">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=2">
   <link rel="stylesheet" href="/style.css?v={css_ver}">
-  <script>try{{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}}catch(_){{}}</script>
+  <script>try{{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}}catch(_){{}}</script>{build_analytics_tag(meta)}
 </head>
 <body>
   <main class="container" style="min-height:86vh;display:flex;align-items:center;justify-content:center;padding:48px 24px">
@@ -5958,15 +5961,7 @@ def build_guide_html(guide, md_text, all_guides, playbook, meta, site_root, css_
     curl_cmd = f"curl -sL {raw_md_url}"
     gh_url = f'https://github.com/{meta["repo_slug"]}'
     img_w, img_h = img_size
-    gc = str(meta.get("goatcounter_code") or "").strip()
-    gc_script = (
-        f'\n  <script data-goatcounter="https://{html.escape(gc)}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>'
-        if gc else ""
-    )
-    gc_noscript = (
-        f'\n  <noscript><img src="https://{html.escape(gc)}.goatcounter.com/count?p=/playbook/guides/{html.escape(slug)}/" alt="" width="1" height="1" style="position:absolute;left:-9999px"></noscript>'
-        if gc else ""
-    )
+    analytics_tag = build_analytics_tag(meta)
 
     body_html, toc_entries = render_guide_markdown(md_text)
     page_title = guide.get("seo_title") or f"{guide['title']} | MetalWatch VI"
@@ -6012,7 +6007,7 @@ def build_guide_html(guide, md_text, all_guides, playbook, meta, site_root, css_
             f'<p class="pb-card-body">{html.escape(sg["summary"])}</p>'
             f'<div class="pb-agent-actions" style="margin-top:10px">'
             f'<a class="hero-cta glow" href="../{html.escape(sg["slug"])}/">Read Blueprint →</a>'
-            f'<a class="hero-cta" href="../{html.escape(sg["slug"])}.md" target="_blank" rel="noopener noreferrer">Raw .md ↗</a>'
+            f'<a class="hero-cta" href="../{html.escape(sg["slug"])}.md" target="_blank" rel="noopener noreferrer" data-umami-event="blueprint-raw-md" data-umami-event-slug="{html.escape(sg["slug"])}">Raw .md ↗</a>'
             f'</div></article>'
             for sg in siblings
         )
@@ -6097,7 +6092,7 @@ def build_guide_html(guide, md_text, all_guides, playbook, meta, site_root, css_
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../../style.css?v={css_ver}">
   <script type="application/ld+json">{jsonld}</script>
-  <script>try{{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}}catch(_){{}}</script>{gc_script}
+  <script>try{{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}}catch(_){{}}</script>{analytics_tag}
 </head>
 <body>
   <a class="skip-link" href="#guide-body">Skip to Blueprint</a>
@@ -6120,7 +6115,7 @@ def build_guide_html(guide, md_text, all_guides, playbook, meta, site_root, css_
         </nav>
       </div>
       <div class="topbar-right">
-        <a class="icon-btn" href="../{html.escape(slug)}.md" target="_blank" rel="noopener noreferrer">{html.escape(slug)}.md ↗</a>
+        <a class="icon-btn" href="../{html.escape(slug)}.md" target="_blank" rel="noopener noreferrer" data-umami-event="blueprint-raw-md" data-umami-event-slug="{html.escape(slug)}">{html.escape(slug)}.md ↗</a>
         <button id="pb-theme-toggle" class="icon-btn circle" type="button" aria-label="Toggle theme">☾</button>
       </div>
     </div>
@@ -6142,8 +6137,8 @@ def build_guide_html(guide, md_text, all_guides, playbook, meta, site_root, css_
       {rel_block}
       <div class="pb-agent-box" style="margin-top:16px" data-nosnippet>
         <div class="pb-agent-actions">
-          <button type="button" id="pb-copy-md" class="hero-cta glow" style="cursor:pointer">Copy Blueprint (.md)</button>
-          <a class="hero-cta" href="../{html.escape(slug)}.md" target="_blank" rel="noopener noreferrer">Open Raw .md ↗</a>
+          <button type="button" id="pb-copy-md" class="hero-cta glow" style="cursor:pointer" data-umami-event="blueprint-copy-md" data-umami-event-slug="{html.escape(slug)}">Copy Blueprint (.md)</button>
+          <a class="hero-cta" href="../{html.escape(slug)}.md" target="_blank" rel="noopener noreferrer" data-umami-event="blueprint-raw-md" data-umami-event-slug="{html.escape(slug)}">Open Raw .md ↗</a>
           <a class="hero-cta" href="../../">Back to Playbook</a>
         </div>
         <div class="pb-cmd-strip" aria-label="curl command">{html.escape(curl_cmd)}</div>
@@ -6174,6 +6169,14 @@ def build_guide_html(guide, md_text, all_guides, playbook, meta, site_root, css_
   </footer>
   <script>
   (function(){{
+    function mwTrack(name, props) {{
+      try {{
+        if (window.umami && typeof window.umami.track === 'function') {{
+          if (props) window.umami.track(name, props);
+          else window.umami.track(name);
+        }}
+      }} catch (_) {{}}
+    }}
     function copyTxt(txt, btn, orig) {{
       const done = () => {{ btn.textContent = 'Copied ✓'; setTimeout(() => {{ btn.textContent = orig; }}, 1500); }};
       if (navigator.clipboard && navigator.clipboard.writeText) {{
@@ -6228,7 +6231,7 @@ def build_guide_html(guide, md_text, all_guides, playbook, meta, site_root, css_
       }});
     }}
   }})();
-  </script>{gc_noscript}
+  </script>
 </body>
 </html>
 """
@@ -6473,15 +6476,7 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
     gh_url = f'https://github.com/{meta["repo_slug"]}'
     tip_issue = f'{gh_url}/issues/new?template=playbook_tip.yml'
     img_w, img_h = img_size
-    gc = str(meta.get("goatcounter_code") or "").strip()
-    gc_script = (
-        f'\n  <script data-goatcounter="https://{html.escape(gc)}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>'
-        if gc else ""
-    )
-    gc_noscript = (
-        f'\n  <noscript><img src="https://{html.escape(gc)}.goatcounter.com/count?p=/playbook/" alt="" width="1" height="1" style="position:absolute;left:-9999px"></noscript>'
-        if gc else ""
-    )
+    analytics_tag = build_analytics_tag(meta)
 
     patterns = playbook["patterns"]
     hypotheses = playbook["hypotheses"]
@@ -6794,7 +6789,7 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
     for dg in playbook["diagnostics"]:
         is_copyable = dg.get("kind") in ("cli_command", "env_var")
         action_el = (
-            f'<button type="button" class="rc-btn pb-copy-cmd" data-cmd="{html.escape(dg["cmd_or_pattern"])}">Copy cmd</button>'
+            f'<button type="button" class="rc-btn pb-copy-cmd" data-cmd="{html.escape(dg["cmd_or_pattern"])}" data-umami-event="playbook-copy-cmd">Copy cmd</button>'
             if is_copyable
             else '<span class="pill hybrid">Recipe</span>'
         )
@@ -6821,7 +6816,7 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
             f'<p class="pb-card-body">{html.escape(g["summary"])}</p>'
             f'<div class="pb-agent-actions" style="margin-top:10px">'
             f'<a class="hero-cta glow" href="guides/{html.escape(g["slug"])}/">Read Blueprint →</a>'
-            f'<a class="hero-cta" href="guides/{html.escape(g["slug"])}.md" target="_blank" rel="noopener noreferrer">Raw .md ↗</a>'
+            f'<a class="hero-cta" href="guides/{html.escape(g["slug"])}.md" target="_blank" rel="noopener noreferrer" data-umami-event="blueprint-raw-md" data-umami-event-slug="{html.escape(g["slug"])}">Raw .md ↗</a>'
             f'</div></article>'
             for g in guides
         )
@@ -6911,7 +6906,7 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css?v={css_ver}">
   <script type="application/ld+json">{jsonld}</script>
-  <script>try{{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}}catch(_){{}}</script>{gc_script}
+  <script>try{{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}}catch(_){{}}</script>{analytics_tag}
 </head>
 <body>
   <a class="skip-link" href="#agent-box">Skip to Playbook</a>
@@ -6938,7 +6933,7 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
         </nav>
       </div>
       <div class="topbar-right">
-        <a class="icon-btn" href="../playbook.md" target="_blank" rel="noopener noreferrer">playbook.md ↗</a>
+        <a class="icon-btn" href="../playbook.md" target="_blank" rel="noopener noreferrer" data-umami-event="playbook-raw-md">playbook.md ↗</a>
         <button id="pb-theme-toggle" class="icon-btn circle" type="button" aria-label="Toggle theme">☾</button>
       </div>
     </div>
@@ -6981,11 +6976,11 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
         <h2 class="pb-agent-title">{html.escape(pm["agent_headline"])}</h2>
         <p class="pb-agent-pitch">{html.escape(pm["agent_pitch"])}</p>
         <div class="pb-agent-actions">
-          <button type="button" id="pb-copy-md" class="hero-cta glow" style="cursor:pointer">Copy Full Playbook for AI Agent (.md)</button>
-          <button type="button" id="pb-copy-curl" class="hero-cta" style="cursor:pointer">Copy curl command</button>
-          <a class="hero-cta" href="../playbook.md" target="_blank" rel="noopener noreferrer">Open /playbook.md ↗</a>
-          <a class="hero-cta" href="../playbook.json" target="_blank" rel="noopener noreferrer">Open /playbook.json ↗</a>
-          <a class="hero-cta" href="{html.escape(tip_issue)}" target="_blank" rel="noopener noreferrer">Submit Trick / Feedback ↗</a>
+          <button type="button" id="pb-copy-md" class="hero-cta glow" style="cursor:pointer" data-umami-event="playbook-copy-md">Copy Full Playbook for AI Agent (.md)</button>
+          <button type="button" id="pb-copy-curl" class="hero-cta" style="cursor:pointer" data-umami-event="playbook-copy-curl">Copy curl command</button>
+          <a class="hero-cta" href="../playbook.md" target="_blank" rel="noopener noreferrer" data-umami-event="playbook-raw-md">Open /playbook.md ↗</a>
+          <a class="hero-cta" href="../playbook.json" target="_blank" rel="noopener noreferrer" data-umami-event="playbook-raw-json">Open /playbook.json ↗</a>
+          <a class="hero-cta" href="{html.escape(tip_issue)}" target="_blank" rel="noopener noreferrer" data-umami-event="playbook-submit-tip">Submit Trick / Feedback ↗</a>
         </div>
         <div class="pb-cmd-strip" aria-label="curl command">{html.escape(curl_cmd)}</div>
         <details class="pb-qs" open>
@@ -7160,8 +7155,8 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
       <div>{html.escape(meta["disclaimer"])} · {html.escape(pm["cadence"])}</div>
       <div class="footer-links">
         <a href="../">Full Tracker (EN)</a>
-        <a href="../playbook.md">playbook.md</a>
-        <a href="../playbook.json">playbook.json</a>
+        <a href="../playbook.md" data-umami-event="playbook-raw-md">playbook.md</a>
+        <a href="../playbook.json" data-umami-event="playbook-raw-json">playbook.json</a>
         <a href="../m1/">M1</a><a href="../m4/">M4</a><a href="../m5/">M5</a><a href="../m6/">M6</a>
         <a href="../llms.txt">llms.txt</a>
         <a href="{gh_url}" target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -7170,6 +7165,14 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
   </footer>
   <script>
   (function(){{
+    function mwTrack(name, props) {{
+      try {{
+        if (window.umami && typeof window.umami.track === 'function') {{
+          if (props) window.umami.track(name, props);
+          else window.umami.track(name);
+        }}
+      }} catch (_) {{}}
+    }}
     function copyTxt(txt, btn, orig) {{
       const done = () => {{ btn.textContent = 'Copied ✓'; setTimeout(() => {{ btn.textContent = orig; }}, 1500); }};
       if (navigator.clipboard && navigator.clipboard.writeText) {{
@@ -7255,6 +7258,7 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
           btn.classList.add('active');
           filterState[key] = btn.getAttribute(attr) || 'all';
           applyFilters();
+          if (filterState[key] !== 'all') mwTrack('playbook-filter', {{ filter: key + ':' + filterState[key] }});
         }});
       }});
     }}
@@ -7340,7 +7344,7 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
       }});
     }}
   }})();
-  </script>{gc_noscript}
+  </script>
 </body>
 </html>
 """

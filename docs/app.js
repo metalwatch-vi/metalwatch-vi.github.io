@@ -64,6 +64,15 @@
     return s;
   }
 
+  function mwTrack(name, props) {
+    try {
+      if (window.umami && typeof window.umami.track === 'function') {
+        if (props) window.umami.track(name, props);
+        else window.umami.track(name);
+      }
+    } catch (_) {}
+  }
+
   // Theme toggle (Dark default like PortWatch live)
   const root = document.documentElement;
   const savedTheme = localStorage.getItem('mw-theme') || 'dark';
@@ -325,8 +334,8 @@
             <div class="rc-footer-actions">
               <span class="rc-reviewed">${esc(t('reviewed'))} ${esc(p.reviewed_date || '2026-11-27')}</span>
               <button class="rc-btn rc-toggle-btn" type="button" aria-expanded="${!startCollapsed}">${esc(startCollapsed ? t('btn_details') : t('btn_hide_details'))}</button>
-              <button class="rc-btn rc-badge-btn" type="button" data-badge-id="${esc(p.id)}">${esc(t('btn_badge'))}</button>
-              <a class="rc-btn" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(extLabel)}</a>
+              <button class="rc-btn rc-badge-btn" type="button" data-badge-id="${esc(p.id)}" data-umami-event="badge-copy" data-umami-event-project="${esc(p.id)}">${esc(t('btn_badge'))}</button>
+              <a class="rc-btn" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" data-umami-event="project-outbound" data-umami-event-project="${esc(p.id)}">${esc(extLabel)}</a>
             </div>
           </div>
         </div>
@@ -691,6 +700,7 @@
       mtRamTier = mcRamEl.value;
       updateMacChecker(true);
       renderMacTests();
+      if (mtRamTier !== 'all') mwTrack('mac-checker-ram', { ram: mtRamTier });
     });
   }
   if (mcCopyEl) {
