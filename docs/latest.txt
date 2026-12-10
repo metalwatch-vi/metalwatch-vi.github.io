@@ -1,20 +1,20 @@
-METALWATCH-VI WIRE — 2026-12-09T19:25:00Z
+METALWATCH-VI WIRE — 2026-12-10T11:45:00Z
 Dashboard: https://metalwatch-vi.github.io/ (EN · ES · FR · DE · PT)
 Fast Track #1:   MacBox GDK · srt54558 Fork (@1kristijan) (70.5% · Verified) — Playable (25.34 avg opening mission & 19-24 downtown night M4 Pro 24G · Verified · Hybrid Direct Metal)
 Native Metal #1: BareMetalVI (59.7% · Verified) — Playable (10–18 FPS M5 Pro · 11.4–11.9 M4 Pro · 10m rooftop M5 Max · Pure ARM64)
 PC #1 Ceiling:   LarpCity (90.5% · 27.4 FPS Lab [26.7-28.1] · 30-50 (4K RT 5090) · NVIDIA / AMD (Windows & Linux))
-Coverage: 39 Apple Silicon projects (34 open-source, 5 private) · 93 audited M1-M6 Mac benchmarks
+Coverage: 39 Apple Silicon projects (34 open-source, 5 private) · 96 audited M1-M6 Mac benchmarks
 
 Latest updates:
-Delta (2026-12-09): 50-100% rubric clarified · 0-100% cluster + 50-100% zoom bars · 39 projects · 93 Mac Tests
-* 50-100% Methodology & Fairness Guard: Published exact track ladders, Self-reported single-Mac ceilings (`story <= 0.10`, `render <= 0.45`, `stability <= 0.15`, max `68.9%`) enforced in `scripts/build.py`, and anti-hardware-bias FPS parity for A/B forks.
-* Rubric Alignments: `NeonFrames` calibrated `67.7% -> 66.5%` (matches upstream `23.0` FPS tier per its own A/B runs while retaining its `3.7x` hitch-reduction highlight), `VIne` calibrated `59.1% -> 58.5%` (aligning Self-reported rendering to the `0.45` ceiling), and `BetterXen` calibrated `40.0% -> 35.0%` (World load with black 3D output per author's `#887`/`#901` and README `Stage: Picture`, matching `baremetal-native` and `rustory-vi`).
-* Zoomable Clustered Progress Bars: Upgraded dual-track bars with true-X `+N` clickable cluster popovers, a distinct amber `PC #1` ceiling flag, and a 1-click `50-100% Zoom` toggle.
+Delta (2026-12-10): larp-macos 65.5% · Rustory VI 45.0% · 96 Mac Tests · Americas Launcher v2.2.1
+* `larp-macos` (`62.5% -> 65.5%` Self-reported): Ad-hoc signed Wine loader unlocks 4K MetalFX + HW Metal RT DXR 1.1 for 93m + 26m open-world play at `15.5` / `15.2` med native FPS (`0` GPU errors, `0` `>32 KiB` mesh refusals, `1,433` tests; `#94`).
+* `Rustory VI` (`35.0% -> 45.0%` In the world) & `BareMetalVI` (`59.7%`): Pure ARM64 `6dc5e48` logs `8.1-10.8 FPS` over `420 s` headless (`9.12` med save, `0` GPU errors; `#95`), while `BareMetalVI #1019` breaks `6.0 FPS` on M1 Max (`6.2-8.1` in-game, `8.7` overall; `#96`).
+* Fast Track & Ecosystem: `srt54558/macbox-gdk` unifies `main` and `beta` at `98dbcb7` (`ad5a9a3` P0/P1 merge + open PR `#89` ARM64 Wine 12 + FEX), `WinMac` merges Apple 9 M3 fix (`#1`) and `-160 MiB/min` heap leak fix (`e405bf2`), `AnyPS5-ARM` merges `#247/#248/#250`, and `Americas Launcher MacOS` ships `v2.2.1`.
 
 Earlier updates:
+- [2026-12-09] Clarified 50-100% scoring rubric, enforced Self-reported ceilings in build.py, and shipped 0-100% cluster + 50-100% zoomable race bars
 - [2026-12-09] Stefan2142/macbox-gdk-neonframes joins Fast Track (67.7% · 3.7x fewer hitches on M5 Pro 48G); srt54558 merges PR #50 & #51-#59 into beta; AnyPS5-AR...
 - [2026-12-09] sahib453/WinMac debuts at 66.5% with deep UMA/residency engineering; srt54558 hits 70.5% Verified on 25.34 FPS opening-mission M4 Pro run; MetalX c...
-- [2026-12-09] saltignefer/MetalX joins Fast Track (62.6% · 18.0 mean Series S & 1440p Native Metal RT on M3 Max); srt54558 beta fixes indoor visuals with WIP FPS...
 
 JSON API: https://metalwatch-vi.github.io/api/v1/latest.json
 Submit Mac test or private fork: https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new/choose

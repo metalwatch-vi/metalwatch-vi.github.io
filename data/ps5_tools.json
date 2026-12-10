@@ -31,9 +31,9 @@
     "mirror_url": "",
     "badge": "PS5 Mac Relinker Watch",
     "score": 10.0,
-    "milestone": "M4 Pro PPSA38500 relinker dry-run (#27523) · #246/#254 merged · #229 VA overlap",
+    "milestone": "M4 Pro PPSA38500 relinker dry-run (#27523) · #247/#248/#250 merged · #229 VA overlap",
     "stack": "C++ · ELF-to-Mach-O Relinker + Rosetta 2 / exp. native-arm64 + MoltenVK",
-    "summary": "Apple Silicon macOS fork of boykopovar/AnyPS5 (★ 102, v0.2.42) that relinks PS5 ELFs into native Mach-O .app bundles with compute-emulated mesh shaders on MoltenVK and develops a Rosetta-free native-arm64 AOT branch. Merged #246 (free deferred MoltenVK buffers when queues are idle, avoiding vkQueueWaitIdle stalls) and #254 (skip clean macOS write-watch chunks, avoiding ~90% of Rosetta scans) alongside #238, #242, #244, #241, #240, and #237; open PR #247 (2.6x faster upscaler confirmed via computeFullSubgroups) remains in review. On upstream Windows AnyPS5 #27523, a tester reached 1.9 s/frame with player control, while M4 Pro completed a PPSA38500 relinker dry-run and other PS5 titles run on M3/M4/M5, but open #229 (PPSA38500 fixed-mapping VA overlap crash on macOS) blocks boot; still 0 macOS PPSA38500 boot."
+    "summary": "Apple Silicon macOS fork of boykopovar/AnyPS5 (★ 102, v0.2.42) that relinks PS5 ELFs into native Mach-O .app bundles with compute-emulated mesh shaders on MoltenVK and develops a Rosetta-free native-arm64 AOT branch. Dec 10 merges (#247 computeFullSubgroups spanned wave64 compute for 2.6x faster MoltenVK upscaler, #248 draw relocations learned on finisher without drain, #250 GPU single-key DCC detile, and #251/#252) join #246 (free deferred MoltenVK buffers when queues are idle) and #254 (skip clean macOS write-watch chunks). On upstream Windows AnyPS5 #27523, a tester reached 1.9 s/frame with player control, while M4 Pro completed a PPSA38500 relinker dry-run and other PS5 titles run on M3/M4/M5, but open #229 (PPSA38500 fixed-mapping VA overlap crash on macOS) blocks boot; still 0 macOS PPSA38500 boot."
   },
   {
     "name": "Metaspero",

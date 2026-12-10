@@ -8,14 +8,14 @@
       "repo": "JzM1ckey/AmericasLauncher-MacOS",
       "url": "https://github.com/JzM1ckey/AmericasLauncher-MacOS",
       "releases_url": "https://github.com/JzM1ckey/AmericasLauncher-MacOS/releases",
-      "version": "v2.1.2",
-      "release_tag": "mac-2.1.2",
-      "release_date": "2026-12-09",
+      "version": "v2.2.1",
+      "release_tag": "mac-2.2.1",
+      "release_date": "2026-12-10",
       "license": "GPL-3.0",
-      "stars": 37,
+      "stars": 40,
       "platforms": "Apple Silicon (M1-M6) · macOS 15+",
       "ui_stack": "Native macOS .app (Avalonia)",
-      "tagline": "The easiest way to try VI on a Mac without Terminal: download the app, follow its checklist, install MacBox GDK or BareMetalVI in one click, and launch with safe settings for your RAM.",
+      "tagline": "The easiest way to try VI on a Mac without Terminal: download the app, follow its checklist, install Mriya (tuned for 16-24 GB), MacBox GDK, WinMac, or BareMetalVI in one click, and tweak all settings before launch.",
       "steps": [
         {
           "num": "01",
@@ -24,13 +24,13 @@
         },
         {
           "num": "02",
-          "title": "Pick a Port & 1-Click Install",
-          "desc": "Install and update MacBox GDK (recommended default), the faster srt54558 fork, or experimental BareMetalVI (no Wine) with resumable downloads and a Folders page to move builds to another disk (avoid spaces in folder paths)."
+          "title": "Pick a Runner & 1-Click Install",
+          "desc": "Choose from Mriya (tuned for 16-24 GB Macs with built-in 16/18/24 GB memory profiles), MacBox GDK, srt54558's fork, WinMac, or experimental BareMetalVI (no Wine), plus a Folders page and runners.local.json for custom builds."
         },
         {
           "num": "03",
-          "title": "Auto RAM Presets & Controllers",
-          "desc": "Automatically picks safe settings for 16 GB Macs (~10 FPS on a 16 GB M1 Pro without memory crashes) or 24 GB+ Macs, and connects Xbox, DualSense, and DualShock 4 controllers ready to play."
+          "title": "Full F10 Game Settings & Controllers",
+          "desc": "Configure ~90 graphics, ray tracing, texture, and memory options in a tabbed Game Settings menu before launching (saved straight to settings.ini), with plug-and-play Xbox, DualSense, and DualShock 4 controller support."
         },
         {
           "num": "04",
@@ -38,7 +38,7 @@
           "desc": "The first build takes ~1 hour once, and the first launch is slow while shaders compile (watch the on-screen counter, then restart once for full speed). Also shows live FPS, RAM alerts, and real-time MetalWatch-VI port status."
         }
       ],
-      "latest_release_note": "Redesigned sidebar interface, new Folders page (move builds to another disk or attach existing ones), built-in srt54558/macbox-gdk beta runner (fixes dark interiors on 16 GB M1 Pro), updated 16 GB MacBox patch, and responsive Settings layout.",
+      "latest_release_note": "Adds the new Mriya runner (srt54558 beta + 16/18/24 GB memory profiles replacing Experimental Patches), built-in WinMac runner, full tabbed Game Settings (F10 menu, ~90 options saved to settings.ini), and runners.local.json support.",
       "disclaimer": "Setup helper only: includes zero game files, keys, or console SDKs (bring your own legally dumped files). Experimental community builds; updates itself automatically inside Settings."
     }
   ]

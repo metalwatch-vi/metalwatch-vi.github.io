@@ -1,5 +1,18 @@
 [
   {
+    "date": "2026-12-10",
+    "timestamp": "2026-12-10T11:45:00Z",
+    "tag": "4K Metal RT & Pure ARM64 Jumps",
+    "delta": "larp-macos 65.5% · Rustory VI 45.0% · 96 Mac Tests · Americas Launcher v2.2.1",
+    "title": "larp-macos runs 93m 4K MetalFX + HW RT (65.5%); Rustory VI hits 9.12-10.8 FPS headless (45.0%); srt54558 unifies main/beta (98dbcb7); BareMetalVI #1019 breaks 6.0 FPS on M1 Max",
+    "text": "Lifted larp-macos to 65.5% Self-reported (#20/#21: 93m + 26m open-world 4K MetalFX + HW Metal RT DXR 1.1 at 15.5/15.2 med native FPS, 0 >32 KiB mesh refusals, 1,433 tests) and Rustory VI to 45.0% In the world (6dc5e48 Pure ARM64 420s headless world run at 8.1-10.8 FPS, 9.12 med save); srt54558/macbox-gdk unified main and beta at 98dbcb7 (ad5a9a3 P0/P1 merge + open PR #89 ARM64 Wine 12 + FEX); WinMac reached e405bf2 (-160 MiB/min heap leak fix) and merged Apple 9 M3 fix (#1); BareMetalVI #1019 broke the 6.0 FPS M1 Max ceiling (6.2-8.1 in-game); AnyPS5-ARM merged #247/#248/#250; and Americas Launcher MacOS shipped v2.2.1 (Mriya + WinMac + tabbed F10 Game Settings).",
+    "highlights": [
+      "**`larp-macos` (`62.5% -> 65.5%` Self-reported):** Ad-hoc signed Wine loader unlocks 4K MetalFX + HW Metal RT DXR 1.1 for 93m + 26m open-world play at `15.5` / `15.2` med native FPS (`0` GPU errors, `0` `>32 KiB` mesh refusals, `1,433` tests; `#94`).",
+      "**`Rustory VI` (`35.0% -> 45.0%` In the world) & `BareMetalVI` (`59.7%`):** Pure ARM64 `6dc5e48` logs `8.1-10.8 FPS` over `420 s` headless (`9.12` med save, `0` GPU errors; `#95`), while `BareMetalVI #1019` breaks `6.0 FPS` on M1 Max (`6.2-8.1` in-game, `8.7` overall; `#96`).",
+      "**Fast Track & Ecosystem:** `srt54558/macbox-gdk` unifies `main` and `beta` at `98dbcb7` (`ad5a9a3` P0/P1 merge + open PR `#89` ARM64 Wine 12 + FEX), `WinMac` merges Apple 9 M3 fix (`#1`) and `-160 MiB/min` heap leak fix (`e405bf2`), `AnyPS5-ARM` merges `#247/#248/#250`, and `Americas Launcher MacOS` ships `v2.2.1`."
+    ]
+  },
+  {
     "date": "2026-12-09",
     "timestamp": "2026-12-09T20:30:00Z",
     "tag": "Scoring Clarity & Zoomable Race Bars",

@@ -5,8 +5,8 @@
 - Canonical URL: https://metalwatch-vi.github.io/
 - Localized editions: https://metalwatch-vi.github.io/ (EN), https://metalwatch-vi.github.io/es/ (ES), https://metalwatch-vi.github.io/fr/ (FR), https://metalwatch-vi.github.io/de/ (DE), https://metalwatch-vi.github.io/pt/ (PT)
 - Dedicated chip guides: https://metalwatch-vi.github.io/m1/, https://metalwatch-vi.github.io/m2/, https://metalwatch-vi.github.io/m3/, https://metalwatch-vi.github.io/m4/, https://metalwatch-vi.github.io/m5/, https://metalwatch-vi.github.io/m6/
-- Last updated (UTC): 2026-12-09T19:25:00Z
-- Tracked Apple Silicon projects: 39 (31 active, 8 archived) | Audited M1–M6 Mac benchmarks: 93
+- Last updated (UTC): 2026-12-10T11:45:00Z
+- Tracked Apple Silicon projects: 39 (31 active, 8 archived) | Audited M1–M6 Mac benchmarks: 96
 - Policy: Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.
 
 ## Key Hardware & RAM Thresholds (Apple Silicon)
@@ -20,8 +20,8 @@
 - MacBox GDK (0xjohnny Direct Metal) — 69.4% (Verified): Playable (20–30 FPS M4 Max · ~22 FPS M5 24G · 50m Retina M5 Max Verified · Hybrid Direct Metal) | https://metalwatch-vi.github.io/#proj-0xjohnny-halfwave-metal
 - WinMac (sahib453) — 66.5% (Self-reported): Playable (24.6-26.6 mean / 24.8-27.1 med M5 Pro 24G 11x 5m · Hybrid Direct Metal Self-reported) | https://metalwatch-vi.github.io/#proj-winmac-sahib453
 - MacBox GDK · NeonFrames (Stefan2142) — 66.5% (Self-reported): Playable (25.5-28.3 med M5 Pro 48G · 3.7x fewer hitches · 164-166 ms worst · Hybrid Direct Metal Self-reported) | https://metalwatch-vi.github.io/#proj-neonframes-macbox-gdk
+- larp-macos (baghdady92usa) — 65.5% (Self-reported): Playable (15.5 med 4K HW RT 93m & 18.5 4K / 22-25 1080p RT off · M4 Max 128G Self-reported · larp lineage) | https://metalwatch-vi.github.io/#proj-larp-macos
 - 3r1 MetalBridge (ex 3r1 Graphics) — 64.1% (Verified): Playable (35.9–41.3 FPS M5 Pro 64G opt-in · M6 32G 36m · M1 Max ~8 FPS) | https://metalwatch-vi.github.io/#proj-3r1-graphics-macos
-- ZverDVD M1 Max (Animacustoms) — 62.9% (Self-reported): Playable (14.73 med 720p · 11.3-11.6 heavy 1080p · 1h+ 0-error M1 Max 32G · Self-reported) | https://metalwatch-vi.github.io/#proj-zverdvd-m1-max
 
 ## Top Native Metal Track (Zero Wine · Direct to Metal / ARM64)
 - BareMetalVI — 59.7% (Verified): Playable (10–18 FPS M5 Pro · 11.4–11.9 M4 Pro · 10m rooftop M5 Max · Pure ARM64) | https://metalwatch-vi.github.io/#proj-baremetalvi
@@ -32,8 +32,8 @@
 - VIa (Mandy-MacOS) — 54.3% (Self-reported): Playable (~2 FPS · 1 Mac self-reported · Native Metal) | https://metalwatch-vi.github.io/#proj-via-mandy-macos
 
 ## PC Ceiling Reference (PortWatch Lab Live Top 2)
-- LarpCity — 90.5% (27.4 FPS Lab [26.7-28.1] · 30-50 (4K RT 5090) · NVIDIA / AMD (Windows & Linux) · GitHub Live (★ 13.81k) · #1 PortWatch Lab (89.7%))
-- larp-amd — 89.8% (28.5 FPS Lab [27.5-29.4] · 30-38+ (RDNA 3/4) · AMD RDNA / Intel Arc (Windows) · GitHub Live (★ 2.91k) · #2 PortWatch Lab (88.5%))
+- LarpCity — 90.5% (27.4 FPS Lab [26.7-28.1] · 30-50 (4K RT 5090) · NVIDIA / AMD (Windows & Linux) · GitHub Live (★ 14.91k) · #1 PortWatch Lab (90.2%))
+- larp-amd — 89.8% (28.5 FPS Lab [27.5-29.4] · 30-38+ (RDNA 3/4) · AMD RDNA / Intel Arc (Windows) · GitHub Live (★ 2.98k) · #3 PortWatch Lab (88.7%))
 
 ## Structured Endpoints
 - Sitemap: https://metalwatch-vi.github.io/sitemap.xml

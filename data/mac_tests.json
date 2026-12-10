@@ -1393,5 +1393,50 @@
     "source_label": "NeonFrames A/B (332cf60)",
     "source_url": "https://github.com/Stefan2142/macbox-gdk-neonframes#2-comparison-with-upstream-and-with-another-fork",
     "date": "2026-12-09"
+  },
+  {
+    "family": "m4",
+    "mac": "MacBook Pro M4 Max (40c)",
+    "ram_gb": 128,
+    "project": "larp-macos (baghdady92usa)",
+    "track": "fast_track",
+    "profile": "Series X · 4K MetalFX (HW RT)",
+    "fps_sort": 15.5,
+    "fps_label": "15.5 med (93m HW RT) · 18.5 RT off",
+    "status": "Self-reported",
+    "notes": "Mac16,5 (macOS 27.2.1 26B131, branch macos 2094c4dc / 6eb9f291, CrossOver Wine 26.3 + Rosetta 2 + D3DMetal 4.0b3, ad-hoc signed Wine loader): Series X 3840x2160 output from 1920x1088 render (MetalFX temporal upscaling, ultra detail, Hardware Metal RT DXR 1.1 on, MetalFX FG excluded from native figures) logs 15.5 native FPS median (65 ms, p5-p95 13.1-19.2) over 83 in-world min of a 93-min free-roam/driving session (0 GPU errors, 0 crashes, ~12.3 GB GPU mem, ~28 GB process, 0 swap), repeated at 15.2 median (66 ms, 0 GPU errors) over 18/26 min the next day; RT off at 4K logs 18.5 median (baghdady92usa).",
+    "source_label": "MetalWatch #21",
+    "source_url": "https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/21",
+    "date": "2026-12-10"
+  },
+  {
+    "family": "m5",
+    "mac": "Apple Silicon Mac (5P-core · Pure ARM64)",
+    "ram_gb": 24,
+    "project": "Rustory VI (starsix55)",
+    "track": "native",
+    "profile": "Series S · 420s World (Headless)",
+    "fps_sort": 9.6,
+    "fps_label": "8.1-10.8 world · 9.12 med save",
+    "status": "Self-reported",
+    "notes": "starsix55/rustory-vi main 6dc5e48 (--lifted lifted-opt-pgo, Pure ARM64 AOT + Direct Metal, zero Wine/Rosetta, Series S --max-fps --low-memory, warm archives 1130/1130): 420 s guarded from-boot headless bench hits first frame at +7.3 s, 30 FPS menus, and sustained world blocks at 8.1-9.6 FPS rising to 10.4-10.8 FPS (last-300 medians: wall 93.7 ms, cpu_union 73.4 ms, gpu_union 31.6 ms, peak 12,173 MiB, 0 GPU errors); separate 150 s headless save median reached 9.12 FPS across 562 world frames (Molly / starsix55).",
+    "source_label": "rustory-vi 6dc5e48",
+    "source_url": "https://github.com/starsix55/rustory-vi/commit/6dc5e48",
+    "date": "2026-12-10"
+  },
+  {
+    "family": "m1",
+    "mac": "MacBook Pro M1 Max (32c)",
+    "ram_gb": 32,
+    "project": "BareMetalVI (work-froziiik + 6 fixes)",
+    "track": "native",
+    "profile": "Series S · 720p (0.5 scale) Windowed",
+    "fps_sort": 6.5,
+    "fps_label": "6.2-8.1 in-game (8.7 overall)",
+    "status": "Verified",
+    "notes": "Independent tester run on BareMetalVI work-froziiik tree + 6 community fixes (record-lock-path -88% lock hold, monotonic IR cursor, serialized shader dupes, mesh/BVH fixes, ulimit -n 10240; 1280x720 0.5 scale, TEXTURE_DROP_TOP_MIP=1, 3072 MB budget, High Power Mode, windowed): breaks the old 6.0 FPS M1 Max ceiling with 6.1-6.5 FPS sustained (6.2-8.1 FPS per 192-frame block up to frame 8000, 8.7 FPS overall incl. menus, 0 GPU errors, flat typed_views_live 150k -> 145k, ~14.9 GB in-world; CPU-bound 152-163 ms vs 76-106 ms GPU; Benjamin-Wegener).",
+    "source_label": "BareMetalVI #1019",
+    "source_url": "https://github.com/BareMetalVI/BareMetalVI/issues/1019",
+    "date": "2026-12-10"
   }
 ]

@@ -1,3 +1,2 @@
 # MetalWatch-VI Manual Radar Capture
-- **Capturado (UTC):** `` · **Items:** 0
-- **Política:** solo texto técnico; enlaces de descargas/repacks censurados automáticamente.
+<!-- Paste new manual radar items below (text-only; zero game files, binaries, shaders, screenshots, videos, or download links). -->
