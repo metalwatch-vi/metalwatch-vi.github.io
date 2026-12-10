@@ -640,12 +640,14 @@
       }
       const activeProjs = (DATA.projects || []).filter(p => !p.archived);
       const byId = Object.fromEntries(activeProjs.map(p => [p.id, p]));
+      const topFast = activeProjs.filter(p => p.track === 'fast_track').sort((a, b) => b.score - a.score);
+      const topNative = activeProjs.filter(p => p.track === 'native').sort((a, b) => b.score - a.score);
       let recIds = [];
-      if (ram === '16') recIds = ['deya012-macos-metal', 'vine-macos', 'betterxen'];
-      else if (chip === 'm2') recIds = ['forjavi', 'baremetalvi'];
-      else if (chip === 'm1') recIds = ['3r1-graphics-macos', '0xjohnny-halfwave-metal', '3r1-native-metal'];
-      else if (chip === 'm3') recIds = ['0xjohnny-halfwave-metal', 'baremetalvi', 'scarlettmac'];
-      else recIds = ['0xjohnny-halfwave-metal', 'baremetalvi', 'shitisix-native-victory'];
+      if (ram === '16') recIds = ['winmac-sahib453', 'baremetalvi', 'deya012-macos-metal'];
+      else if (chip === 'm1') recIds = ['zverdvd-m1-max', 'forjavi', 'baremetalvi'];
+      else if (chip === 'm2') recIds = ['forjavi', 'winmac-sahib453', 'baremetalvi'];
+      else if (chip === 'm3') recIds = ['srt54558-macbox-gdk', 'winmac-sahib453', 'scarlettmac'];
+      else recIds = [topFast[0] && topFast[0].id, topNative[0] && topNative[0].id, topFast[1] && topFast[1].id].filter(Boolean);
       const recs = recIds.map(id => byId[id]).filter(Boolean).slice(0, 2);
       const matchTests = (DATA.mac_tests || []).filter(r => {
         if (chip !== 'all' && String(r.family || '').toLowerCase() !== chip) return false;
