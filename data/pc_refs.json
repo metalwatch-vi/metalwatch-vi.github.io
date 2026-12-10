@@ -8,8 +8,8 @@
     "milestone": "Playable · #1 Open-Source PC",
     "gpu": "NVIDIA / AMD (Windows & Linux)",
     "fps": "27.4 FPS Lab [26.7-28.1] · 30-50 (4K RT 5090)",
-    "status": "GitHub Live (★ 14.91k) · #1 PortWatch Lab (90.2%)",
-    "summary": "Leading open-source PC build (larpcity/larp, ★ 14.91k, v1.3.0 merged on main 437167f/3d2e3cf) and #1 on PortWatch Lab at 90.2% across 1,083 testers / 498 reports (27.4 native FPS median, 0.76 crashes/h, 10 GB VRAM / 18 GB RAM, 76% render; native KBM + DualSense adaptive triggers, 30-50 FPS 4K RT on RTX 5090). Also serves as the upstream base for macOS branch baghdady92usa/larp-macos; major memory and PSO wins are documented in our Apple Silicon Playbook.",
+    "status": "GitHub Live (★ 15.54k) · #1 PortWatch Lab (90.2%)",
+    "summary": "Leading open-source PC build (larpcity/larp, ★ 15.54k, v1.3.0 merged on main 437167f/3d2e3cf) and #1 on PortWatch Lab at 90.2% across 1,083 testers / 498 reports (27.4 native FPS median, 0.76 crashes/h, 10 GB VRAM / 18 GB RAM, 76% render; native KBM + DualSense adaptive triggers, 30-50 FPS 4K RT on RTX 5090). Also serves as the upstream base for macOS branch baghdady92usa/larp-macos; major memory and PSO wins are documented in our Apple Silicon Playbook.",
     "submetrics": {
       "story": "70%",
       "rendering": "76% Lab (RT on)",
@@ -26,8 +26,8 @@
     "milestone": "Playable · AMD & Intel Fork",
     "gpu": "AMD RDNA / Intel Arc (Windows)",
     "fps": "28.5 FPS Lab [27.5-29.4] · 30-38+ (RDNA 3/4)",
-    "status": "GitHub Live (★ 2.98k) · #3 PortWatch Lab (88.7%)",
-    "summary": "High-speed AMD RDNA and Intel Arc fork of LarpCity (iceboerg00/larp-amd, ★ 2.98k) ranking #3 on PortWatch Lab at 88.7% across 567 testers / 273 reports (28.5 native FPS median, 0.97 crashes/h, 12 GB VRAM / 13 GB RAM, 76% render) with major copy-queue, card-memory heap, and RDNA perf bundles.",
+    "status": "GitHub Live (★ 3.02k) · #3 PortWatch Lab (88.7%)",
+    "summary": "High-speed AMD RDNA and Intel Arc fork of LarpCity (iceboerg00/larp-amd, ★ 3.02k) ranking #3 on PortWatch Lab at 88.7% across 567 testers / 273 reports (28.5 native FPS median, 0.97 crashes/h, 12 GB VRAM / 13 GB RAM, 76% render) with major copy-queue, card-memory heap, and RDNA perf bundles.",
     "submetrics": {
       "story": "70%",
       "rendering": "76% Lab (RT on)",

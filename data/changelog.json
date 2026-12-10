@@ -1,6 +1,19 @@
 [
   {
     "date": "2026-12-10",
+    "timestamp": "2026-12-10T21:55:00Z",
+    "tag": "WinMac Verified & 100 Mac Tests",
+    "delta": "WinMac 69.1% Verified · ScarlettMac 63.8% · BareMetalVI Reopened · 100 Mac Tests · Americas Launcher v2.2.4",
+    "title": "WinMac promoted to 69.1% Verified across 16-48 GB Macs; ScarlettMac Direct Metal Preview hits 27.8 med FG off (63.8%); BareMetalVI reopens (79.7 ms); catalog reaches 100 benchmarks",
+    "text": "Promoted sahib453/WinMac to 69.1% Verified after multi-Mac reports (#7 base M5 16 GB 45m at 20-24 real FPS, #4 M5 Pro 48 GB 23.5-23.6 avg Series S/X with 0 errors, and #3 wine-preloader MetalFX Temporal signing); lifted ScarlettMac to 63.8% Self-reported with its Direct Metal Preview integrating pinned WinMac (27.8 med FG off Prologue & 18m 19s session on M3 Max 48 GB); reopened BareMetalVI (main 7ba2198 + beta 31a771d, 40-PR batch cutting house frame time 94.1 -> 79.7 ms, #1073 body-flicker fix, holding 59.7%); updated Americas Launcher MacOS to v2.2.4 (Mriya removed, WinMac recommended for 16-18 GB); logged larp-macos 2nd-Mac M6 32 GB repro (#1/#2 MetalFX auto-exposure fix); recorded srt54558 #113-#115 50.4m 0-error full-RT M5 Max test and #100 M1 Max 64 GB 8.16 real FPS baseline; and reached 100 audited Apple Silicon benchmarks.",
+    "highlights": [
+      "**`WinMac` (`66.5% -> 69.1%` Verified) & `ScarlettMac` (`56.7% -> 63.8%` Self-reported):** `sahib453/WinMac` (`3dda229`, `★ 117`) earns Verified status on `#7` base M5 16 GB (`20-24` real FPS for `~45 min`, `0` errors), `#4` M5 Pro 48 GB (`23.5` / `23.6` avg Series S/X, `0` errors), and `#3` `wine-preloader` MetalFX Temporal signing; `ScarlettMac` (`cb7f6fa`) debuts Direct Metal Preview at `27.8` med FG off Prologue (`M3 Max 48 GB`).",
+      "**`BareMetalVI` Reopened (`59.7%` Verified) & `srt54558` (`70.5%` Verified):** `BareMetalVI` reopens with `main` (`7ba2198`) + `beta` (`31a771d`) PR flow (`40-PR` batch `94.1 -> 79.7 ms` house frame time, `#1073` body-flicker fix); `srt54558` (`101846b`, `★ 271`) logs `50.4 min` / `432,178 CBs` `0`-error full-RT on M5 Max 64 GB (`#113-#115`) and `8.16` real FPS on M1 Max 64 GB (`#100`).",
+      "**Ecosystem & Milestone (`100` Mac Tests):** `Americas Launcher MacOS` ships `v2.2.4` (removes Mriya, recommends WinMac for `16-18 GB`), `larp-macos` (`35291db`) gets 2nd-Mac M6 32 GB repro (`#1/#2` MetalFX auto-exposure fix), and `data/mac_tests.json` reaches `100` audited Apple Silicon benchmarks."
+    ]
+  },
+  {
+    "date": "2026-12-10",
     "timestamp": "2026-12-10T11:45:00Z",
     "tag": "4K Metal RT & Pure ARM64 Jumps",
     "delta": "larp-macos 65.5% · Rustory VI 45.0% · 96 Mac Tests · Americas Launcher v2.2.1",

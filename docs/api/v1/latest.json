@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "project": "MetalWatch-VI",
   "site_url": "https://metalwatch-vi.github.io/",
-  "last_updated_utc": "2026-12-10T11:45:00Z",
+  "last_updated_utc": "2026-12-10T21:55:00Z",
   "portwatch_synced_utc": "2026-12-09T19:20:41Z",
   "policy": "Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.",
   "counts": {
@@ -11,7 +11,7 @@
     "projects_private": 5,
     "native_track": 16,
     "fast_track": 23,
-    "mac_tests": 96
+    "mac_tests": 100
   },
   "leaders": {
     "native": {
@@ -37,8 +37,8 @@
       "milestone": "Playable · #1 Open-Source PC",
       "gpu": "NVIDIA / AMD (Windows & Linux)",
       "fps": "27.4 FPS Lab [26.7-28.1] · 30-50 (4K RT 5090)",
-      "status": "GitHub Live (★ 14.91k) · #1 PortWatch Lab (90.2%)",
-      "summary": "Leading open-source PC build (larpcity/larp, ★ 14.91k, v1.3.0 merged on main 437167f/3d2e3cf) and #1 on PortWatch Lab at 90.2% across 1,083 testers / 498 reports (27.4 native FPS median, 0.76 crashes/h, 10 GB VRAM / 18 GB RAM, 76% render; native KBM + DualSense adaptive triggers, 30-50 FPS 4K RT on RTX 5090). Also serves as the upstream base for macOS branch baghdady92usa/larp-macos; major memory and PSO wins are documented in our Apple Silicon Playbook.",
+      "status": "GitHub Live (★ 15.54k) · #1 PortWatch Lab (90.2%)",
+      "summary": "Leading open-source PC build (larpcity/larp, ★ 15.54k, v1.3.0 merged on main 437167f/3d2e3cf) and #1 on PortWatch Lab at 90.2% across 1,083 testers / 498 reports (27.4 native FPS median, 0.76 crashes/h, 10 GB VRAM / 18 GB RAM, 76% render; native KBM + DualSense adaptive triggers, 30-50 FPS 4K RT on RTX 5090). Also serves as the upstream base for macOS branch baghdady92usa/larp-macos; major memory and PSO wins are documented in our Apple Silicon Playbook.",
       "submetrics": {
         "story": "70%",
         "rendering": "76% Lab (RT on)",
@@ -110,10 +110,10 @@
       "dump": "Xbox Series",
       "upstream": "Clean-room GPL-3.0 LarpCity/MacBox-lineage Hybrid Direct Metal runtime (CrossOver Wine + Rosetta 2 + custom Metal bridge, optional D3DMetal)",
       "is_private": false,
-      "verification": "Self-reported",
-      "score": 66.5,
+      "verification": "Verified",
+      "score": 69.1,
       "playable": true,
-      "milestone": "Playable (24.6-26.6 mean / 24.8-27.1 med M5 Pro 24G 11x 5m · Hybrid Direct Metal Self-reported)",
+      "milestone": "Playable (20-24 real 45m M5 16G · 23.5-23.6 M5 Pro 48G · 24.8-27.1 M5 Pro 24G · Verified · Hybrid Direct Metal)",
       "reviewed_date": "2026-12-10",
       "permalink": "https://metalwatch-vi.github.io/#proj-winmac-sahib453",
       "badge_url": "https://metalwatch-vi.github.io/badges/winmac-sahib453.svg"
@@ -217,6 +217,26 @@
       "reviewed_date": "2026-12-02",
       "permalink": "https://metalwatch-vi.github.io/#proj-ahmet-mac-newbase",
       "badge_url": "https://metalwatch-vi.github.io/badges/ahmet-mac-newbase.svg"
+    },
+    {
+      "id": "scarlettmac",
+      "name": "ScarlettMac",
+      "repo": "paveledits/ScarlettMac",
+      "url": "https://github.com/paveledits/ScarlettMac",
+      "mirror_url": "https://git.gtahub.st/github/paveledits--ScarlettMac",
+      "track": "hybrid",
+      "arch_pill": "pill_hybrid",
+      "archived": false,
+      "dump": "Xbox Series",
+      "upstream": "Direct Metal Preview integrates pinned sahib453/WinMac renderer (Wine + Rosetta 2 + Direct Metal); legacy recipe based on xcl-dev/xcl & VIctory over D3DMetal",
+      "is_private": false,
+      "verification": "Self-reported",
+      "score": 63.8,
+      "playable": true,
+      "milestone": "Playable (Direct Metal Preview · 27.8 med FG off Prologue & 18m 19s M3 Max 48G · Hybrid Direct Metal Self-reported)",
+      "reviewed_date": "2026-12-10",
+      "permalink": "https://metalwatch-vi.github.io/#proj-scarlettmac",
+      "badge_url": "https://metalwatch-vi.github.io/badges/scarlettmac.svg"
     },
     {
       "id": "applepickervi",
@@ -397,26 +417,6 @@
       "reviewed_date": "2026-12-03",
       "permalink": "https://metalwatch-vi.github.io/#proj-shitisix-native-victory",
       "badge_url": "https://metalwatch-vi.github.io/badges/shitisix-native-victory.svg"
-    },
-    {
-      "id": "scarlettmac",
-      "name": "ScarlettMac",
-      "repo": "paveledits/ScarlettMac",
-      "url": "https://github.com/paveledits/ScarlettMac",
-      "mirror_url": "https://git.gtahub.st/github/paveledits--ScarlettMac",
-      "track": "fast_track",
-      "arch_pill": "",
-      "archived": false,
-      "dump": "Xbox Series",
-      "upstream": "Based on xcl-dev/xcl & VIctory",
-      "is_private": false,
-      "verification": "Verified",
-      "score": 56.7,
-      "playable": true,
-      "milestone": "Playable (Prologue controls + BVH · ~3–4 FPS)",
-      "reviewed_date": "2026-11-28",
-      "permalink": "https://metalwatch-vi.github.io/#proj-scarlettmac",
-      "badge_url": "https://metalwatch-vi.github.io/badges/scarlettmac.svg"
     },
     {
       "id": "arnaldocarpi-native-port",
@@ -2279,6 +2279,66 @@
       "source_label": "BareMetalVI #1019",
       "source_url": "https://github.com/BareMetalVI/BareMetalVI/issues/1019",
       "date": "2026-12-10"
+    },
+    {
+      "family": "m5",
+      "mac": "MacBook Pro M5 Pro (20c)",
+      "ram_gb": 48,
+      "project": "WinMac (sahib453)",
+      "track": "hybrid",
+      "profile": "Series S & X · 14m-19m Open World",
+      "fps_sort": 23.5,
+      "fps_label": "23.5 avg SS / 23.6 avg SX (0 err)",
+      "status": "Verified",
+      "notes": "Independent Verified report on sahib453/WinMac (Mac17,8, 18c CPU / 20c GPU, 48 GB, macOS 27.2.1, GPTK 4.0b3, play-logged.sh native metal frame summaries): warm Series S ~14 min (173 5-s windows) logs 23.5 avg real FPS (heavy windows 22.9 FPS, 45 ms frame / 40 ms GPU, 119 hitches, 0 errors, 12.1 GiB Metal); Series X ~19.4 min (233 windows) logs 23.6 avg real FPS (heavy 13.7 FPS / 74 ms, 89 hitches, 0 errors, 15.4 GiB Metal, 0 streaming refusals; POENIXMAN).",
+      "source_label": "WinMac #4",
+      "source_url": "https://github.com/sahib453/WinMac/issues/4",
+      "date": "2026-12-10"
+    },
+    {
+      "family": "m5",
+      "mac": "Apple M5 (Base 10c)",
+      "ram_gb": 16,
+      "project": "WinMac (sahib453)",
+      "track": "hybrid",
+      "profile": "Series S · 1664x936 (45m 16 GB Run)",
+      "fps_sort": 22.0,
+      "fps_label": "20-24 real (45m) · 16.3 full med",
+      "status": "Verified",
+      "notes": "Independent Verified 16 GB run on sahib453/WinMac 3dda229 (base M5 16 GB, working_set 11.84 GiB, macOS 27.0.1, WINMAC_SET=16gb, 1664x936 MetalFX temporal, governor 11.0 GiB, FG excluded from native rate): holds 20-24 real native FPS (~40-46 ms GPU, 10.8-11.6 GiB device, 0 hitches, 0 GPU errors) for ~45 min (~40,000 frames) of open-world and early-mission play before a mission transition pushes Metal to 12.1 GiB and drops to 3-8 FPS (full 48m27s score-bench.sh n=572: 16.3 median / 14.0 mean; AmanTechWiz).",
+      "source_label": "WinMac #7",
+      "source_url": "https://github.com/sahib453/WinMac/issues/7",
+      "date": "2026-12-10"
+    },
+    {
+      "family": "m3",
+      "mac": "MacBook Pro M3 Max",
+      "ram_gb": 48,
+      "project": "ScarlettMac (Direct Metal Preview)",
+      "track": "hybrid",
+      "profile": "Series S · 720p Prologue (FG Off)",
+      "fps_sort": 27.8,
+      "fps_label": "27.8 med (23.6-30.0) · 26.1 @ 18m",
+      "status": "Self-reported",
+      "notes": "Author benchmark on ScarlettMac Direct Metal Preview cb7f6fa (integrating pinned WinMac renderer, M3 Max 48 GiB, Series S 720p configured output, frame generation OFF): 27.8 native FPS median (23.6-30.0 across 10 gameplay samples) during a 6m 03s scripted Prologue movement and camera replay through the lit prison room and hallway; longer 18m 19s session logged 26.1 FPS at 1728x969 drawable; separate memory-pressure trial stopped at 8m 49s (paveledits).",
+      "source_label": "ScarlettMac cb7f6fa",
+      "source_url": "https://github.com/paveledits/ScarlettMac/commit/cb7f6fa",
+      "date": "2026-12-10"
+    },
+    {
+      "family": "m1",
+      "mac": "MacBook Pro M1 Max (32c)",
+      "ram_gb": 64,
+      "project": "MacBox GDK (srt54558)",
+      "track": "hybrid",
+      "profile": "Series S · 720p->1080p Stationary Room",
+      "fps_sort": 8.2,
+      "fps_label": "8.16 real (16.33 FG2x)",
+      "status": "Verified",
+      "notes": "Independent Verified baseline on srt54558/macbox-gdk 98dbcb7 (14-inch M1 Max 32c / 64 GB, macOS 27.3, stock Balanced preset, 1280x720 -> 1920x1080 MetalFX, warm cache, 70 s stationary room, 99% GPU util, 0 GPU faults): 8.16 real native FPS (16.33 displayed with 2x FG; Ceyvion).",
+      "source_label": "srt54558 #100",
+      "source_url": "https://github.com/srt54558/macbox-gdk/pull/100",
+      "date": "2026-12-10"
     }
   ],
   "pc_refs": [
@@ -2291,8 +2351,8 @@
       "milestone": "Playable · #1 Open-Source PC",
       "gpu": "NVIDIA / AMD (Windows & Linux)",
       "fps": "27.4 FPS Lab [26.7-28.1] · 30-50 (4K RT 5090)",
-      "status": "GitHub Live (★ 14.91k) · #1 PortWatch Lab (90.2%)",
-      "summary": "Leading open-source PC build (larpcity/larp, ★ 14.91k, v1.3.0 merged on main 437167f/3d2e3cf) and #1 on PortWatch Lab at 90.2% across 1,083 testers / 498 reports (27.4 native FPS median, 0.76 crashes/h, 10 GB VRAM / 18 GB RAM, 76% render; native KBM + DualSense adaptive triggers, 30-50 FPS 4K RT on RTX 5090). Also serves as the upstream base for macOS branch baghdady92usa/larp-macos; major memory and PSO wins are documented in our Apple Silicon Playbook.",
+      "status": "GitHub Live (★ 15.54k) · #1 PortWatch Lab (90.2%)",
+      "summary": "Leading open-source PC build (larpcity/larp, ★ 15.54k, v1.3.0 merged on main 437167f/3d2e3cf) and #1 on PortWatch Lab at 90.2% across 1,083 testers / 498 reports (27.4 native FPS median, 0.76 crashes/h, 10 GB VRAM / 18 GB RAM, 76% render; native KBM + DualSense adaptive triggers, 30-50 FPS 4K RT on RTX 5090). Also serves as the upstream base for macOS branch baghdady92usa/larp-macos; major memory and PSO wins are documented in our Apple Silicon Playbook.",
       "submetrics": {
         "story": "70%",
         "rendering": "76% Lab (RT on)",
@@ -2309,8 +2369,8 @@
       "milestone": "Playable · AMD & Intel Fork",
       "gpu": "AMD RDNA / Intel Arc (Windows)",
       "fps": "28.5 FPS Lab [27.5-29.4] · 30-38+ (RDNA 3/4)",
-      "status": "GitHub Live (★ 2.98k) · #3 PortWatch Lab (88.7%)",
-      "summary": "High-speed AMD RDNA and Intel Arc fork of LarpCity (iceboerg00/larp-amd, ★ 2.98k) ranking #3 on PortWatch Lab at 88.7% across 567 testers / 273 reports (28.5 native FPS median, 0.97 crashes/h, 12 GB VRAM / 13 GB RAM, 76% render) with major copy-queue, card-memory heap, and RDNA perf bundles.",
+      "status": "GitHub Live (★ 3.02k) · #3 PortWatch Lab (88.7%)",
+      "summary": "High-speed AMD RDNA and Intel Arc fork of LarpCity (iceboerg00/larp-amd, ★ 3.02k) ranking #3 on PortWatch Lab at 88.7% across 567 testers / 273 reports (28.5 native FPS median, 0.97 crashes/h, 12 GB VRAM / 13 GB RAM, 76% render) with major copy-queue, card-memory heap, and RDNA perf bundles.",
       "submetrics": {
         "story": "70%",
         "rendering": "76% Lab (RT on)",
@@ -2354,7 +2414,7 @@
       "score": 10.0,
       "milestone": "M4 Pro PPSA38500 relinker dry-run (#27523) · #247/#248/#250 merged · #229 VA overlap",
       "stack": "C++ · ELF-to-Mach-O Relinker + Rosetta 2 / exp. native-arm64 + MoltenVK",
-      "summary": "Apple Silicon macOS fork of boykopovar/AnyPS5 (★ 102, v0.2.42) that relinks PS5 ELFs into native Mach-O .app bundles with compute-emulated mesh shaders on MoltenVK and develops a Rosetta-free native-arm64 AOT branch. Dec 10 merges (#247 computeFullSubgroups spanned wave64 compute for 2.6x faster MoltenVK upscaler, #248 draw relocations learned on finisher without drain, #250 GPU single-key DCC detile, and #251/#252) join #246 (free deferred MoltenVK buffers when queues are idle) and #254 (skip clean macOS write-watch chunks). On upstream Windows AnyPS5 #27523, a tester reached 1.9 s/frame with player control, while M4 Pro completed a PPSA38500 relinker dry-run and other PS5 titles run on M3/M4/M5, but open #229 (PPSA38500 fixed-mapping VA overlap crash on macOS) blocks boot; still 0 macOS PPSA38500 boot."
+      "summary": "Apple Silicon macOS fork of boykopovar/AnyPS5 (★ 102, v0.2.42) that relinks PS5 ELFs into native Mach-O .app bundles with compute-emulated mesh shaders on MoltenVK and develops a Rosetta-free native-arm64 AOT branch. Dec 10 merges (#247 computeFullSubgroups spanned wave64 compute for 2.6x faster MoltenVK upscaler, #248 draw relocations learned on finisher without drain, #250 GPU single-key DCC detile, and #251/#252) join #246 (free deferred MoltenVK buffers when queues are idle) and #254 (skip clean macOS write-watch chunks). On upstream Windows AnyPS5 #27523, a tester reached 1.9 s/frame with player control, while M4 Pro completed a PPSA38500 relinker dry-run and other PS5 titles run on M3/M4/M5, but open #229 (PPSA38500 fixed-mapping VA overlap crash on macOS) blocks boot; still 0 macOS PPSA38500 boot. Open PRs #257 (pauses MoltenVK segment occlusion counting between paired begin/end dumps, cutting Astro Bot M5 Max p50 frame time by 21-28%), #259 (starts unhinted macOS guest allocations at 512 GiB / 0x8000000000 above Apple Silicon's GPU reservation so Rosetta and native ARM64 share identical 40-bit guest addresses), and #260 (macOS frame capture/replay) remain in progress; still 0 macOS PPSA38500 boot."
     },
     {
       "name": "Metaspero",
@@ -2382,6 +2442,19 @@
     }
   ],
   "recent_changelog": [
+    {
+      "date": "2026-12-10",
+      "timestamp": "2026-12-10T21:55:00Z",
+      "tag": "WinMac Verified & 100 Mac Tests",
+      "delta": "WinMac 69.1% Verified · ScarlettMac 63.8% · BareMetalVI Reopened · 100 Mac Tests · Americas Launcher v2.2.4",
+      "title": "WinMac promoted to 69.1% Verified across 16-48 GB Macs; ScarlettMac Direct Metal Preview hits 27.8 med FG off (63.8%); BareMetalVI reopens (79.7 ms); catalog reaches 100 benchmarks",
+      "text": "Promoted sahib453/WinMac to 69.1% Verified after multi-Mac reports (#7 base M5 16 GB 45m at 20-24 real FPS, #4 M5 Pro 48 GB 23.5-23.6 avg Series S/X with 0 errors, and #3 wine-preloader MetalFX Temporal signing); lifted ScarlettMac to 63.8% Self-reported with its Direct Metal Preview integrating pinned WinMac (27.8 med FG off Prologue & 18m 19s session on M3 Max 48 GB); reopened BareMetalVI (main 7ba2198 + beta 31a771d, 40-PR batch cutting house frame time 94.1 -> 79.7 ms, #1073 body-flicker fix, holding 59.7%); updated Americas Launcher MacOS to v2.2.4 (Mriya removed, WinMac recommended for 16-18 GB); logged larp-macos 2nd-Mac M6 32 GB repro (#1/#2 MetalFX auto-exposure fix); recorded srt54558 #113-#115 50.4m 0-error full-RT M5 Max test and #100 M1 Max 64 GB 8.16 real FPS baseline; and reached 100 audited Apple Silicon benchmarks.",
+      "highlights": [
+        "**`WinMac` (`66.5% -> 69.1%` Verified) & `ScarlettMac` (`56.7% -> 63.8%` Self-reported):** `sahib453/WinMac` (`3dda229`, `★ 117`) earns Verified status on `#7` base M5 16 GB (`20-24` real FPS for `~45 min`, `0` errors), `#4` M5 Pro 48 GB (`23.5` / `23.6` avg Series S/X, `0` errors), and `#3` `wine-preloader` MetalFX Temporal signing; `ScarlettMac` (`cb7f6fa`) debuts Direct Metal Preview at `27.8` med FG off Prologue (`M3 Max 48 GB`).",
+        "**`BareMetalVI` Reopened (`59.7%` Verified) & `srt54558` (`70.5%` Verified):** `BareMetalVI` reopens with `main` (`7ba2198`) + `beta` (`31a771d`) PR flow (`40-PR` batch `94.1 -> 79.7 ms` house frame time, `#1073` body-flicker fix); `srt54558` (`101846b`, `★ 271`) logs `50.4 min` / `432,178 CBs` `0`-error full-RT on M5 Max 64 GB (`#113-#115`) and `8.16` real FPS on M1 Max 64 GB (`#100`).",
+        "**Ecosystem & Milestone (`100` Mac Tests):** `Americas Launcher MacOS` ships `v2.2.4` (removes Mriya, recommends WinMac for `16-18 GB`), `larp-macos` (`35291db`) gets 2nd-Mac M6 32 GB repro (`#1/#2` MetalFX auto-exposure fix), and `data/mac_tests.json` reaches `100` audited Apple Silicon benchmarks."
+      ]
+    },
     {
       "date": "2026-12-10",
       "timestamp": "2026-12-10T11:45:00Z",
@@ -2473,20 +2546,6 @@
         "**baghdady92usa/larp-macos (holds 62.5%, ★ 4, tip 7ff7ed1):** 50 new commits wire MetalFX upscaling (b2680f5), secondary sampler LOD bias (0546a2b), and a signed Wine loader unlocking all ray families (1a13073/c119616); MetalFX FG (dfcf460) excluded from native FPS.",
         "**0xjohnnydev/macbox-gdk (holds 69.4%, ★ 333):** #114 identifies the 16/32 MiB translate_root_view window behind over-lit/black interiors; PRs #108-#113 target Apple 10 bit 32 NaN-to-zero, fragment format packing variants, and scoped Enhanced Barriers.",
         "**BareMetalVI #8 & AnyPS5-ARM #246:** Standalone Metal compute tests on M2/M2 Pro 16 GB prove ~16 KiB/thread private shader scratch adds +2.4/+4.8/+7.4 GB per live MTLCommandQueue invisible to currentAllocatedSize; AnyPS5-ARM opens 7 perf(agc) PRs (still 0 macOS PPSA38500 boot)."
-      ]
-    },
-    {
-      "date": "2026-12-08",
-      "timestamp": "2026-12-08T11:10:00Z",
-      "tag": "larp-macos & M1 Breakthroughs",
-      "delta": "larp-macos promoted 62.5% · 35 projects (27 active) · 84 Mac Tests",
-      "title": "larp-macos joins Fast Track (62.5% · 22–25 FPS M4 Max); ForjaVI M1 Max fork hits 15.26 FPS; 16 GB M1 Pro runs 23m at ~10 FPS",
-      "text": "Promoted baghdady92usa/larp-macos (first public Apple Silicon port of larpcity/larp) at 62.5% Self-reported (22–25 native FPS Series X 1080p RT-off on M4 Max 128 GB, MetalWatch #15); logged srt54558/macbox-gdk open-city M4 Pro 24 GB run (~18.3 driving / 22–26 on foot, MetalWatch #14, holds 67.7%), Animacustoms M1 Max ForjaVI fork hitting 15.26 FPS (1.93x, #16), and AmericasLauncher v2.0.16 16 GB patch sustaining ~10 FPS for 23 minutes on a 16 GB M1 Pro; MacBox GDK #106 fixes #67 night green RT flood.",
-      "highlights": [
-        "**Promoted: `baghdady92usa/larp-macos` (`62.5%` Self-reported, Fast Track, Issue #15):** First public macOS branch of `larpcity/larp` (`83a825ad`, Wine 26.3 + D3DMetal 4.0b3) reaches **22–25 native FPS** over 9–10 min at 1080p Series X (RT off default) on M4 Max 128 GB and passes 1,117/1,117 tests.",
-        "**`srt54558/macbox-gdk` open-city test `#82` (holds `67.7%`, ★ 119):** `b7739ae` logs **~18.3 native FPS driving / ~22–26 on foot** (`~12.1 GiB` resident) on M4 Pro 24 GB with water & buoyancy fixed (`1166ea8`), FG stall fixes (`b58d4e1`), and empirical M4 Pro A/B showing Metal HW RT still neutral-to-slower than software BVH4.",
-        "**M1 breakthroughs (`#83` & `#84`):** `Animacustoms/ForjaVI_Aleksey_M1Max` (`ForjaVI #16`) jumps **~7.9 -> 15.26 FPS (1.93x)** on M1 Max 32 GB; `AmericasLauncher-MacOS v2.0.16` 16 GB patch runs MacBox GDK **~23 min at ~10 FPS** (bank to boat, `0` GPU errors) on a **16 GB M1 Pro**.",
-        "**MacBox GDK `#106` & BareMetalVI community fixes:** `MACBOX_METAL_BOUNDS_SHADERS` (`#106`) fixes `#67` night green RT flood on M4 Max; `froziiik/main` ports 5 BareMetalVI community fixes (`#866/#1005/#1007/#1008/#1009`); `AnyPS5-ARM` merges `#244` (still `0` macOS `PPSA38500` boot)."
       ]
     }
   ]
