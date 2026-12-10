@@ -3,17 +3,17 @@
   "meta": {
     "title": "Apple Silicon Porting Playbook & Bottlenecks",
     "subtitle": "Cross-project Metal 3 / Metal 4, Apple7-Apple11 (M1-M6), Darwin Mach VM & UMA engineering dossier for Xbox Series X|S (1.0.2.1) and PS5 (PPSA38500) compatibility runtimes on macOS.",
-    "version": "v3.3",
-    "updated_utc": "2026-12-09T18:30:00Z",
+    "version": "v3.4",
+    "updated_utc": "2026-12-10T12:15:00Z",
     "cadence": "Versioned Schema v2.1 micro-updates on verified breakthroughs/corrections + weekly Deep Research delta across Apple Metal docs, KosmicKrisp, nxnative, Mullion, MoltenVK, DXMT, and tracked Mac & clean-room donor repos.",
     "agent_headline": "Living AI Agent Dossier: Schema v2.1 Hub-and-Spoke (/playbook.md, /playbook.json & 7 /playbook/guides/)",
     "agent_pitch": "Every Mac-verified pattern, quarantined PC-to-Mac hypothesis, Darwin memory bomb, Apple Metal compiler erratum, guest ISA quirk, Apple7-Apple11 hardware limit, and negative result is structured in Schema v2.1 at /playbook.json and rendered for humans and agents at /playbook/, /playbook.md, and 7 ranked /playbook/guides/ blueprints.",
     "whats_new": [
-      "v3.3 Hitch/16 GB, CFG UAV Fences, UMA Bifurcation & M4 Max Blacklist (2026-12-09): 3.7x hitch cut & 16 GB chunked residency (neonframes deferred residency + srt54558 fa67d6d 32 MiB chunks, TIGHT_HEAPS <=512 KiB, ir_cache<=64, <=4 workers).",
-      "Zero-loss CFG UAV fences (mem_threadgroup 1|8), bvh_box is16 4-phi zero-spill split, immutable root SRV CSE/LICM & fragment-only TBDR overlap (srt54558 76fe144 + ZverDVD 71e49fc, -5.5 ms Apple7).",
-      "UMA zero-copy vs GPU-scatter bifurcation & 128 B published-span CPU wall (versioned heap_buffers, root-view dirty bitmask, VB/IB dedup, MTL4ArgumentTable encode-time snapshot semantics).",
-      "Empirical M4 Max negative-result blacklist (larp-macos 5e39f95: SM 6.2 f16, Wave32 barrier stripping, wide-load folding, 256-commit merge, 1:1 DXIL->HLSL all 0% or slower).",
-      "Tier A/B/C RT integrity boundary (no silent FORCE_OPAQUE/TMax cuts) + single-queue vs async-compute scratch law (+950 MiB to +2.4 GB/queue) + Unix watch (#46), 64-VGPR cap (#47) & Wine 9 mimalloc v3 (#20) traps."
+      "v3.4 XNU QoS DVFS Fix, MSC 0x100/Apple 9-11 Matrix, 16 GB NoCopy & Post-Rosetta PR #89 (2026-12-10): Self-targeted task_policy_set(TASK_OVERRIDE_QOS_POLICY) + App Nap off cuts enc_cpu -72% (21->5.85 ms) and restores 3587-4117 MHz without root.",
+      "MSC 3.0/4.0: omit 0x100 (ForceTextureArray) across Apple 7-11 for non-array views; 0x01 BoundsCheck skips root SRV/UAV GPUVAs; Apple 9=M3/M4, 10=M5, 11=M6 (FP32 denormals + vertex INF/NaN); MTLMathModeSafe for textual MSL; IRCompiler mutex (DTS 901525022).",
+      "16 GB NoCopy & staging: WinMac d217a8a 32 MiB pager + detached residency + 4 MiB striped watch locks + >=48 GB 64 GiB wire limit; srt#66/#91 64 MiB BUF_HEAP_BYTES + 16 MiB staging (~6x burst detile); AmericasLauncher #2 24,377 clean frames on 18 GB.",
+      "MVK REQUIRE_FULL_SUBGROUPS (AnyPS5-ARM #247 2.6x upscaler), MTLSharedEvent indirect ordering (srt#31), 49% async compute (MetalX), sharded read-only MTLBinaryArchive (gran-turismo-mac#144, MacBox #44, WinMac PR #2).",
+      "Added trap-shape-padding-audio-fd (SHAPE_TABLE leak, D3DMetal WriteBufferImmediate no-op, CoreAudio 44.1 kHz, ulimit -n 10240, MVK#2876 BDA) & dead-dxc-o0-and-f16-overlap."
     ],
     "agent_quickstart": [
       "Apply Tier 0/1 wins first (pat-residency-cliff, pat-bvh-lanes, pat-minimal-tex-usage, pat-native-f16-mvk, pat-icb-indirect, pat-watch-compaction, pat-bcpack-bc7-shift, pat-console-insn-prepatch).",
@@ -214,7 +214,7 @@
   "guides": [
     {
       "slug": "mach-vm-uma",
-      "title": "Zero-Copy Guest Physical Memory, Residency & UMA Budgets (v1.2)",
+      "title": "Zero-Copy Guest Physical Memory, Residency & UMA Budgets (v1.3)",
       "seo_title": "Apple Silicon Mach VM, MTLResidencySet & UMA | MetalWatch VI",
       "seo_description": "Stop 16-24 GB macOS OOM crashes: zero-copy Mach VM slabs, dual MTLResidencySet fix, hidden +2.4 GB per-queue GPU scratch, mimalloc & Metal 4 residency.",
       "seo_keywords": [
@@ -243,7 +243,7 @@
         "Wine + D3DMetal / Mullion"
       ],
       "published_utc": "2026-12-07T18:00:00Z",
-      "updated_utc": "2026-12-09T18:45:00Z",
+      "updated_utc": "2026-12-10T12:15:00Z",
       "related_ids": [
         "pat-residency-cliff",
         "pat-neonframes-stutter-16gb",
@@ -258,7 +258,7 @@
     },
     {
       "slug": "shaders-air-agx",
-      "title": "Wave64->Wave32, MSC/AIR Codegen, RT/BVH & AGX Errata (v1.2)",
+      "title": "Wave64->Wave32, MSC/AIR Codegen, RT/BVH & AGX Errata (v1.3)",
       "seo_title": "DXIL to Apple Metal AIR & AGX Wave32 Guide | MetalWatch VI",
       "seo_description": "Fix Wave64-to-Wave32 shader stalls on Apple M1-M6: Metal Shader Converter flags, AGX register pressure, NaN traps, half-float wins & compiler errata.",
       "seo_keywords": [
@@ -288,7 +288,7 @@
         "MoltenVK / KosmicKrisp"
       ],
       "published_utc": "2026-12-07T18:00:00Z",
-      "updated_utc": "2026-12-09T18:45:00Z",
+      "updated_utc": "2026-12-10T12:15:00Z",
       "related_ids": [
         "pat-chip-msc-flags",
         "pat-cfg-uav-bvhbox-zero-loss",
@@ -306,7 +306,7 @@
     },
     {
       "slug": "rt-bvh-metalfx-denoised",
-      "title": "Persistent Console BVH Mirroring, HW RT & MetalFX Reconstruction (v1.1)",
+      "title": "Persistent Console BVH Mirroring, HW RT & MetalFX Reconstruction (v1.2)",
       "seo_title": "Metal Ray Tracing, BVH & MetalFX on M3-M6 | MetalWatch VI",
       "seo_description": "Why Metal HW RT lags SW BVH4 on M3-M5 today, 32 MiB root-view lighting cliffs, MTLFXTemporalDenoisedScaler gains & real macOS ray tracing benchmarks.",
       "seo_keywords": [
@@ -335,7 +335,7 @@
         "Wine + D3DMetal / Mullion"
       ],
       "published_utc": "2026-12-09T03:45:00Z",
-      "updated_utc": "2026-12-09T18:45:00Z",
+      "updated_utc": "2026-12-10T12:15:00Z",
       "related_ids": [
         "pat-bvh-lanes",
         "pat-retina-metalfx",
@@ -350,7 +350,7 @@
     },
     {
       "slug": "cpu-wall-hle-offloads",
-      "title": "Breaking the CPU Wall: Lock-Free Recording, GPU Descriptors & HLE (v1.1)",
+      "title": "Breaking the CPU Wall: Lock-Free Recording, GPU Descriptors & HLE (v1.2)",
       "seo_title": "Breaking the macOS Wine & Metal CPU Wall | MetalWatch VI",
       "seo_description": "Eliminate 100 ms CPU bottlenecks on Apple Silicon: wait-free radix locks, Metal 4 recording, GPU descriptor rewrites, DirectStorage & HLE offloads.",
       "seo_keywords": [
@@ -379,7 +379,7 @@
         "Wine + D3DMetal / Mullion"
       ],
       "published_utc": "2026-12-09T03:45:00Z",
-      "updated_utc": "2026-12-09T18:45:00Z",
+      "updated_utc": "2026-12-10T12:15:00Z",
       "related_ids": [
         "pat-neonframes-stutter-16gb",
         "pat-watch-compaction",
@@ -395,7 +395,7 @@
     },
     {
       "slug": "tbdr-pass-fusion",
-      "title": "TBDR Pass Fusion, Indirect Splits, Tile Limits & Compression (v1.2)",
+      "title": "TBDR Pass Fusion, Indirect Splits, Tile Limits & Compression (v1.3)",
       "seo_title": "Apple GPU TBDR Pass Fusion & Memoryless RTs | MetalWatch VI",
       "seo_description": "Cut Apple Silicon GPU bandwidth stalls: TBDR tile memory limits, render-pass fusion, memoryless render targets, format aliasing & fragment overlap.",
       "seo_keywords": [
@@ -423,7 +423,7 @@
         "MoltenVK / KosmicKrisp"
       ],
       "published_utc": "2026-12-07T18:00:00Z",
-      "updated_utc": "2026-12-09T18:45:00Z",
+      "updated_utc": "2026-12-10T12:15:00Z",
       "related_ids": [
         "pat-minimal-tex-usage",
         "pat-mullion-tbdr-passes",
@@ -438,7 +438,7 @@
     },
     {
       "slug": "darwin-io-tdp-runtime",
-      "title": "Darwin DirectStorage, Presentation, Fault Recovery & Shared-TDP (v1.2)",
+      "title": "Darwin DirectStorage, Presentation, Fault Recovery & Shared-TDP (v1.3)",
       "seo_title": "macOS Darwin I/O, GPU Throttling & Runtime | MetalWatch VI",
       "seo_description": "Fix macOS stutter, GPU clock drops (1388->444 MHz), 3-drawable FG stalls, F_NOCACHE pread (6.6 GB/s), QoS thread scheduling & thermal TDP cliffs.",
       "seo_keywords": [
@@ -466,7 +466,7 @@
         "Wine + D3DMetal / Mullion"
       ],
       "published_utc": "2026-12-07T18:00:00Z",
-      "updated_utc": "2026-12-09T18:45:00Z",
+      "updated_utc": "2026-12-10T12:15:00Z",
       "related_ids": [
         "pat-directstorage-pread",
         "pat-neonframes-stutter-16gb",
@@ -480,7 +480,7 @@
     },
     {
       "slug": "aot-hw-tso-post-rosetta",
-      "title": "Post-Rosetta (macOS 28) Static AOT, HW TSO, Patching & ABI (v1.1)",
+      "title": "Post-Rosetta (macOS 28) Static AOT, HW TSO, Patching & ABI (v1.2)",
       "seo_title": "Post-Rosetta 2 ARM64 AOT & Apple HW TSO | MetalWatch VI",
       "seo_description": "What happens when macOS 28 drops Rosetta 2? Native ARM64 AOT recompilation, Apple Silicon hardware TSO mode, self-modifying code & ABI benchmarks.",
       "seo_keywords": [
@@ -506,7 +506,7 @@
         "Hybrid Wine + Direct Metal"
       ],
       "published_utc": "2026-12-07T18:00:00Z",
-      "updated_utc": "2026-12-09T18:45:00Z",
+      "updated_utc": "2026-12-10T12:15:00Z",
       "related_ids": [
         "pat-arm64-neon-helpers",
         "pat-console-insn-prepatch",
@@ -560,27 +560,26 @@
       ],
       "donors": [
         {
-          "label": "MacBox GDK #58",
-          "url": "https://github.com/0xjohnnydev/macbox-gdk/issues/58"
+          "label": "WinMac d217a8a & AmericasLauncher #2",
+          "url": "https://github.com/sahib453/WinMac/commit/d217a8a"
         },
         {
-          "label": "MoltenVK #2890 / #2916",
+          "label": "srt54558 #66 / #91",
+          "url": "https://github.com/srt54558/macbox-gdk/issues/66"
+        },
+        {
+          "label": "BareMetalVI #811 / #1018 / #500",
+          "url": "https://github.com/BareMetalVI/BareMetalVI/issues/1018"
+        },
+        {
+          "label": "MoltenVK #2890 / nxnative #2715",
           "url": "https://github.com/KhronosGroup/MoltenVK/pull/2890"
-        },
-        {
-          "label": "nxnative #2715",
-          "url": "https://github.com/seedds/nxnative/issues/2715"
-        },
-        {
-          "label": "BareMetalVI #811",
-          "url": "https://github.com/BareMetalVI/BareMetalVI/issues/811"
         }
       ],
-      "impact_measured": "3.4x fewer Wire/Unwire (521k), +6.3% FPS, 0/40 M1 Max slow starts (#811); cuts 5.6 GB live textures on 24 GB Series S (7.6 GB seen); M4 Pro 24 GB idle scales w/ IOAccelerator (~13 GiB->35-47 ms vs ~17.1 GiB->100+ ms); AmericasLauncher v2.0.16 saves ~1.5 GB wired (M1 Pro 16 GB ~3.5m OOM -> ~23m @ ~10 FPS).",
-      "mechanism": "Clamp VRAM <=80-85% recommendedMaxWorkingSetSize on 16 GB; use per-CB useResidencySet: (<=32/CB, nxnative #2715) & BAREMETAL_METAL_RESIDENCY_SETS=1 (details in mach-vm-uma).",
+      "impact_measured": "3.4x fewer Wire/Unwire, +6.3% FPS (#811); WinMac d217a8a: M4 16 GB unwired 100-140 vs 5.3 ms MTLResidencySet, 32 MiB pager+keepalive 13.2->11.1 GiB (+1.5 FPS), detached set >100 ms frames 140->18 (21.3->25.2 FPS), 4 MiB locks 43.4->10.7 ms, alias RT -1.0 GiB, >=48 GB 64 GiB wire 0/7 slow; AmericasLauncher #2 24,377 clean frames (18 GB).",
+      "mechanism": "Clamp <=80-85% recommendedMaxWorkingSetSize; per-CB useResidencySet: (<=32/CB) or detached set; 32 MiB pager arena + GPU-only mips + 250 ms keepalive; >=48 GB vm.global_user_wire_limit=64 GiB; 18 GB MACBOX_TARGETS_IN_TITLE=0 (+1-1.5 GiB); MAX_TEX_DIM cap -1.65 GiB (#1018).",
       "caveats": [
-        "Above ~13.7-17 GiB resident on 24 GB, per-CB residency & wired_limit_mb fail; =heap on M1 Max is bimodal (5/10 slow vs 0/40 =1).",
-        "Keep 32 MiB heaps & cut total live texture+RT bytes (dead-dedicated-tex-vs-heap); cap bytesNoCopy <= 4 GiB - 16 KiB."
+        "Above ~13.7-17 GiB on 24 GB, residency fails; single-mip linear textures (BareMetalVI #500: 19,722 grew 9.0->14.7 GB OOM); bytesNoCopy <= 4 GiB-16 KiB."
       ],
       "requires": [],
       "do_not_combine_with": [
@@ -601,7 +600,7 @@
         "diag-ioreg-ioaccelerator"
       ],
       "guide": "mach-vm-uma",
-      "last_verified_utc": "2026-12-06T22:45:00Z"
+      "last_verified_utc": "2026-12-10T12:15:00Z"
     },
     {
       "id": "pat-bvh-lanes",
@@ -704,7 +703,7 @@
         }
       ],
       "impact_measured": "+18-41% FPS M3 Pro 18 GB (28.5->40.2 FPS 1440p); ~102->120 FPS M4 Max (3-9 upgrades, 14-35 MB).",
-      "mechanism": "Create private non-BC textures w/ ShaderRead/RenderTarget only (omit ShaderWrite/PixelFormatView); upgrade via pre-bind blit & retire old gen post-GPU.",
+      "mechanism": "Strip unused MTLTextureUsageShaderWrite/RenderTarget flags to unlock Apple TBDR lossless framebuffer & texture compression; never set RenderTarget on read-only sampled textures.",
       "caveats": [
         "Post-bind upgrade corrupts mips; budget transient blit RAM on 16 GB; M1-M4 lose RT compression w/ ShaderWrite; ForjaVI #13: mid-frame RT remakes fault at ~1 FPS -> resolve pre-bind."
       ],
@@ -831,7 +830,7 @@
         }
       ],
       "impact_measured": "BeamNG M5 Max 10.97->23.4 (#2897)->30-34 FPS (#2898); Enshrouded M5 Pro ~17->60.7 FPS (1% low 53).",
-      "mechanism": "Batch counter converts (#2897), sub-alloc 16,384-cmd ICB pool (avoids 2.0-2.6 ms alloc), emit compact realCount draws; gate <=25-42% active.",
+      "mechanism": "Pool MTLIndirectCommandBuffer with range-bounded executeCommandsInBuffer: instead of CPU-stalling draw loops; reset ICBs on GPU via compute.",
       "caveats": [
         "Slower >25-42% active; check index OOB; handle non-indirect PSOs; M1/M2 lack Mesh ICB."
       ],
@@ -885,20 +884,20 @@
       ],
       "donors": [
         {
-          "label": "MacBox GDK #58",
+          "label": "MacBox GDK #58 / #19",
           "url": "https://github.com/0xjohnnydev/macbox-gdk/issues/58"
         },
         {
-          "label": "MacBox GDK #19 / #26",
-          "url": "https://github.com/0xjohnnydev/macbox-gdk/issues/19"
+          "label": "AnyPS5-ARM #254",
+          "url": "https://github.com/AnyTogether/AnyPS5-ARM/pull/254"
         },
         {
-          "label": "nxnative #2507",
-          "url": "https://github.com/seedds/nxnative/issues/2507"
+          "label": "BareMetalVI #1017 / #1019",
+          "url": "https://github.com/BareMetalVI/BareMetalVI/issues/1017"
         }
       ],
-      "impact_measured": "Fixes 1-3 FPS driving freezes (20-30 FPS M4 Max); stops 5->309 ms lock growth & 96% false-dirty churn.",
-      "mechanism": "MACBOX_NMT_PAGES=1 + Tracked::drop*/title_memory_remapped (~50k alias fix); per-pool guard tables + write-seq coalesce (nxnative #2507); ResourceAlias on aliased spans; larp #1587 zero-alloc missing_runs() scan, O(log K) ahead_covers, 1-block zero-alloc fault & #1576 O(1) slotfree cursor.",
+      "impact_measured": "Fixes 1-3 FPS freezes & 5->309 ms lock growth; AnyPS5-ARM #254 skips ~90% of ~4 ns/page scans (726k calls/10s); BareMetalVI #1017 -13.5 ms/f M1 CPU; #1019 -88% title-lock hold.",
+      "mechanism": "MACBOX_NMT_PAGES=1 + Tracked::drop* fix; per-pool guards + write-seq coalesce (nxnative #2507); AnyPS5-ARM #254 skips clean write-watch chunks; BareMetalVI #1017 fast chunk-run memory_table + scratch reuse skips ~180k 64 KiB walks; #1019 skips identical descriptor records.",
       "caveats": [
         "Separate watch.rs CPU leaks from residency GPU start gaps (#58 Dec 5); verify #43 races; Device barriers faster (45 vs 70 us) unaliased."
       ],
@@ -915,7 +914,7 @@
         "dead-upload-budget-24"
       ],
       "guide": "mach-vm-uma",
-      "last_verified_utc": "2026-12-06T23:45:00Z"
+      "last_verified_utc": "2026-12-10T12:15:00Z"
     },
     {
       "id": "pat-bcpack-bc7-shift",
@@ -1147,7 +1146,7 @@
         }
       ],
       "impact_measured": "HDR compositor p99 22->6-8 ms (MVK_HDR_LINEAR=1); per-size MV pool lifts DRS 20-47->57.9 FPS (#160).",
-      "mechanism": "Select base plane via HDR10 PQ colour_space == 12 (not index 0; larp #1146), composite PQ + UI -> linear FP16 BT.2020 EDR (planes.rs/hdr.rs + MVK_HDR_LINEAR=1); pool <=8 DRS MVs (#160); BareMetalVI #951/#968: BAREMETAL_REPORT_HDR + BAREMETAL_SDR_LAYER_SRGB=1.",
+      "mechanism": "Set CAMetalLayer EDR + linear 16f/PQ swapchain matching display headroom; avoid 22 ms software PQ tone-map blits in compositor.",
       "caveats": [
         "Disable HDR on SDR displays (#951/#993); tag SDR layer kCGColorSpaceSRGB."
       ],
@@ -1199,22 +1198,23 @@
       ],
       "donors": [
         {
-          "label": "MacBox GDK #29",
-          "url": "https://github.com/0xjohnnydev/macbox-gdk/pull/29"
+          "label": "MacBox #29 / #44 & WinMac 3dda229",
+          "url": "https://github.com/sahib453/WinMac/commit/3dda229"
         },
         {
-          "label": "MacBox GDK #44 / #47",
-          "url": "https://github.com/0xjohnnydev/macbox-gdk/issues/44"
+          "label": "larp-macos #20 / #21 & srt#74/#96",
+          "url": "https://github.com/baghdady92usa/larp-macos/issues/20"
         },
         {
-          "label": "WWDC26-356 (MetalFX & ProMotion)",
+          "label": "Apple MetalFX Docs & WWDC26-356",
           "url": "https://developer.apple.com/videos/play/wwdc2026/356/"
         }
       ],
-      "impact_measured": "Fixes MetalFX Temporal timeouts (#29), saves 3-6 GB RAM, stops 24-36 GB Retina OOM & 40 FPS lock.",
-      "mechanism": "Ad-hoc sign Wine loaders (codesign --force --sign -; larp-macos s4.23: 18 clean starts + 30m full-RT 0 faults M4 Max; per-thread Wine heaps 123->57s); decouple 3D from 2x Retina (<48 GB off; 2336x1460 cap); leave title TAA default (#1691); cap Series S 1080p; 120 Hz ProMotion; Mullion warms MTLFXTemporalScaler 1 dummy frame + 4x viewport cap.",
+      "impact_measured": "Loader+preloader ad-hoc sign fixes MTLFXTemporalScaler spatial fallback (WinMac 3dda229) & unlocked 93m+26m 4K DXR 1.1 w/ 0 GPU errors on M4 Max 128 GB (larp-macos #20/#21); decoupled Retina saves 3-6 GB.",
+      "mechanism": "Ad-hoc sign Wine loader+preloader (codesign --force --sign -; empirical DXR 1.1 observation in larp-macos #20/#21, root cause undocumented). Set scaler.fence on untracked/makeAliasable targets per Apple docs. Decouple 3D from 2x Retina (<48 GB off; 2336x1460 cap); 120 Hz CADisplayLink; 1-frame warm-up.",
       "caveats": [
-        "ProMotion fullscreen requires 120 Hz display link to avoid 40 FPS cadence."
+        "120 Hz display link avoids 40 FPS lock.",
+        "Quarantined srt#74: open MTLFXTemporalScaler BIF0 fault w/ 8+ GiB free (bilinear 27.79 FPS clean); isolate non-aliased + MACBOX_METAL_ERROR_INFO (#96)."
       ],
       "requires": [],
       "do_not_combine_with": [],
@@ -1225,7 +1225,7 @@
         "trap-metalfx-first-frame",
         "dead-auto-taa-bypass-upscaler"
       ],
-      "last_verified_utc": "2026-12-07T13:00:00Z"
+      "last_verified_utc": "2026-12-10T12:15:00Z"
     },
     {
       "id": "pat-bcpack-tables",
@@ -1341,10 +1341,9 @@
         }
       ],
       "impact_measured": "Caps wired ~25-27 GB (vs >40 GB OOM); cold PSO lock 2.9 s->23 ms; 2h15m leak-free.",
-      "mechanism": "60s placed eviction + off-lock PSOs + 64 MiB UTILITY @autoreleasepool reaper (>=32-view burst, 5s idle sweep, larp 5b29228e) & Store::trim clamp(target/24, 128..512 MiB); MacBox #87 filters live/pinned spans.",
+      "mechanism": "60s placed eviction + off-lock PSOs + 64 MiB UTILITY @autoreleasepool reaper (>=32-view burst, 5s idle sweep) & Store::trim clamp(target/24, 128..512 MiB); MacBox #87 skips live/pinned spans.",
       "caveats": [
-        "Never evict live bindless textures (#8), count RTs/subsumed spans (#84), or skip compute PSOs (#47); only archive fragment PSOs (#44).",
-        "HOLD_RELEASE=1 must hold ONLY non-heap wraps ([res heap]==nil) on a serial GCD queue; use VICTORY_PIPELINE_WAITED_FAST=1."
+        "Never evict live bindless (#8), count RTs/subsumed spans (#84), or skip compute PSOs (#47); only archive fragment-bearing PSOs serially (#44). HOLD_RELEASE=1 only on [res heap]==nil."
       ],
       "requires": [],
       "do_not_combine_with": [
@@ -1373,7 +1372,7 @@
       "title": "Apple Silicon P/E-core auto-budgeting & SetThreadGroupAffinity -> Darwin QoS mapping",
       "tier": 1,
       "domain": "Scheduling & Locking",
-      "evidence": "apple_docs",
+      "evidence": "mac_verified",
       "lifecycle": "active",
       "effort": "Low",
       "applies_to_chips": [
@@ -1400,27 +1399,32 @@
         "macOS 27"
       ],
       "symbols_or_flags": [
-        "hw.perflevel0.physicalcpu",
-        "hw.perflevel1.physicalcpu",
-        "QOS_CLASS_USER_INITIATED",
-        "QOS_CLASS_UTILITY",
-        "pthread_set_qos_class_self_np"
+        "TASK_OVERRIDE_QOS_POLICY",
+        "LATENCY_QOS_TIER_0",
+        "THROUGHPUT_QOS_TIER_0",
+        "NSActivityUserInitiated",
+        "QOS_CLASS_USER_INTERACTIVE",
+        "QOS_CLASS_UTILITY"
       ],
       "donors": [
         {
-          "label": "larpcity/larp (cpus.rs & placement.rs)",
-          "url": "https://github.com/larpcity/larp"
+          "label": "0xjohnny #123 & XNU osfmk/kern/task_policy.c",
+          "url": "https://github.com/0xjohnnydev/macbox-gdk/issues/123"
         },
         {
-          "label": "Apple Silicon CPU Optimization Guide",
-          "url": "https://developer.apple.com/documentation/apple-silicon/tuning-your-code-s-performance-for-apple-silicon"
+          "label": "WinMac d217a8a & MetalX 8d83d80",
+          "url": "https://github.com/sahib453/WinMac/commit/d217a8a"
+        },
+        {
+          "label": "larpcity/larp (cpus.rs & placement.rs)",
+          "url": "https://github.com/larpcity/larp"
         }
       ],
-      "impact_measured": "Stops 6 P-core spikes (M2 Pro 0%->11% <5 FPS) & isolates decode/compile.",
-      "mechanism": "Read hw.perflevel0/1.physicalcpu (cpus.rs); map SetThreadGroupAffinity (placement.rs) to QOS_CLASS_USER_INITIATED (<= P-cores) vs QOS_CLASS_UTILITY.",
+      "impact_measured": "P-cluster 1800->3587-4117 MHz (M4 Max 36 GB): enc_cpu 21->5.85 ms (-72%), detile 5.95->1-2 ms, ranges 1.11->0.32 us (0xjohnny#123); App Nap off: WinMac 25.7 vs 18.2-23.5 FPS, MetalX -11% cutscene (83.6->74.1 ms, 0 swapouts).",
+      "mechanism": "GPU waits pin P-clusters at ~1800 MHz. Self-targeting task_policy_set(mach_task_self(), TASK_OVERRIDE_QOS_POLICY, &qosinfo, TASK_QOS_POLICY_COUNT) with LATENCY_QOS_TIER_0 / THROUGHPUT_QOS_TIER_0 needs NO root (unlike external -p <pid>). Pair NSActivityUserInitiated | NSActivityLatencyCritical; keep USER_INTERACTIVE <= P-cores, detile/BCPack/audio on UTILITY.",
       "caveats": [
-        "Keep high-prio <= P-cores; use os_sync_wait_on_address.",
-        "Wine EPERM (trap-wine-qos-eperm-spin): pthread_set_qos_class_self_np fails in Wine; use SetThreadPriority(THREAD_PRIORITY_HIGHEST) <= P-cores in Wine, native QoS on ARM64."
+        "IOPMAssertion does NOT boost CLPC; >P-cores spikes <5 FPS 0%->11%.",
+        "Wine EPERM: pthread_setschedparam() opts out permanently; use TASK_OVERRIDE_QOS_POLICY."
       ],
       "requires": [],
       "do_not_combine_with": [
@@ -1436,7 +1440,7 @@
         "trap-wine-qos-eperm-spin"
       ],
       "guide": "darwin-io-tdp-runtime",
-      "last_verified_utc": "2026-12-06T21:30:00Z"
+      "last_verified_utc": "2026-12-10T12:15:00Z"
     },
     {
       "id": "pat-depth-blit-readback",
@@ -1489,7 +1493,7 @@
         }
       ],
       "impact_measured": "7,566->0 dropped depth copies (#42); writer-ticket skips Finish() on 93% readbacks, long frames 119->78 (#59).",
-      "mechanism": "Blit Depth32Float_Stencil8<->Depth32Float via temp buffer (#42); skip UNDEFINED (barriers.rs); WaitForWriter for MACBOX_TEXTURE_BACK=1 (#59).",
+      "mechanism": "Use blit depth->R32F copy or sample-only depth views instead of CPU readbacks or forcing writable depth copies.",
       "caveats": [
         "@autoreleasepool readbacks; +inf UINT32 clears -> 0xffffffff (fix/MB-035, 85/85)."
       ],
@@ -1541,18 +1545,22 @@
       ],
       "donors": [
         {
-          "label": "MacBox GDK #80",
+          "label": "MacBox GDK #80 / #81",
           "url": "https://github.com/0xjohnnydev/macbox-gdk/pull/80"
         },
         {
-          "label": "MacBox GDK #81",
-          "url": "https://github.com/0xjohnnydev/macbox-gdk/pull/81"
+          "label": "AnyPS5-ARM #247 (MoltenVK 1.4.2)",
+          "url": "https://github.com/AnyTogether/AnyPS5-ARM/pull/247"
+        },
+        {
+          "label": "ZverDVD 267589a & srt#69",
+          "url": "https://github.com/srt54558/macbox-gdk/issues/69"
         }
       ],
-      "impact_measured": "Cuts horizon popping 12->1 / 16-23->4 (#80); restores Apple-denormal FMin/FMax parity (#81); fixes 8x4 half-wave squares & water tile collisions.",
-      "mechanism": "MACBOX_HALVES_ORDER=1 (#80) + 4-op Apple-denormal FMin/FMax (#81); larpcity #1691 (3782be1c2) exact Wave64->Wave32 rules for 9 deferred/probe/shadow/voxel compute passes (+ tiled compute in IDLE_LDS_READS) fixing 8x4 half-wave squares; Gimzzy per-lane atomic_add(1) in tiled water compute preventing cross-half tile slot collisions.",
+      "impact_measured": "Horizon popping 12->1 (#80); AnyPS5-ARM #247 (M5 Pro MVK 1.4.2) 2.6x upscaler (12.0-12.7->4.66-4.71 ms, 183k->94k words); ZverDVD 267589a & srt#69 DAZ legacy_mul -3.0 ms M1 Max.",
+      "mechanism": "MACBOX_HALVES_ORDER=1 (#80) + 4-op FMin/FMax (#81); larpcity #1691 Wave64->Wave32; AnyPS5-ARM #247 REQUIRE_FULL_SUBGROUPS | ALLOW_VARYING_SUBGROUP_SIZE (no requiredSubgroupSize=32) sets threadGroupSizeIsMultipleOfThreadExecutionWidth=YES on fixed SIMD32, avoiding 2-lanes/invoc 96% L1 spill (250 GB/s, 17% occ); DAZ legacy_mul.",
       "caveats": [
-        "Scope barriers to cross-half Wave64 UAV hazards only."
+        "Apple GPUs have fixed 32-lane SIMD hardware (no native Wave64); scope barriers to cross-half UAV hazards."
       ],
       "requires": [],
       "do_not_combine_with": [],
@@ -1560,7 +1568,7 @@
         "bn-shared-wave64-hwrt-ir",
         "pat-serial-compute-direct"
       ],
-      "last_verified_utc": "2026-12-07T13:00:00Z"
+      "last_verified_utc": "2026-12-10T12:15:00Z"
     },
     {
       "id": "pat-rt-descriptor-remirror",
@@ -1650,10 +1658,14 @@
         {
           "label": "MacBox GDK #41",
           "url": "https://github.com/0xjohnnydev/macbox-gdk/issues/41"
+        },
+        {
+          "label": "larp-macos 195ec66e (#20)",
+          "url": "https://github.com/baghdady92usa/larp-macos/commit/195ec66e"
         }
       ],
-      "impact_measured": "Drops Apple 9 (M4 Max) mesh XPC regalloc crashes 2->0 w/ zero compute rewrite.",
-      "mechanism": "MACBOX_LINK_MESH_OVER=32768 (Metal 32 KiB limit) splits 24-32 KiB mesh+pixel pairs; Mandy-MacOS (144fa84/cbc63fc) uses half4 mesh->half pixel <32 KiB; Gimzzy 3.0.0 default-on LARP_MESH_EXACT=1 (defaults.rs, meshexact.rs/meshcounts.rs) emits actual dynamic vertex/primitive counts from s_sendmsg 9 at dominating block exit instead of worst-case maxima.",
+      "impact_measured": "Drops Apple 9 mesh XPC crashes 2->0; larp-macos 195ec66e (#20) eliminates all remaining >32 KiB mesh+pixel refusals (clearing black street/lot ground).",
+      "mechanism": "MACBOX_LINK_MESH_OVER=32768 (Metal 32 KiB limit) splits 24-32 KiB pairs; larp-macos 195ec66e prunes idle clip distances and unread pixel-shader columns at link time; Mandy-MacOS uses half4 mesh->half pixel <32 KiB; LARP_MESH_EXACT=1 emits dynamic s_sendmsg 9 counts.",
       "caveats": [
         "Re-verify M4 Pro 20c (#41); keep attr compaction (MetalVI 24/24) & dynamic outputs (3r1 #38) >32 KiB."
       ],
@@ -1662,11 +1674,11 @@
       "related_ids": [
         "bn-shared-samplers-mesh"
       ],
-      "last_verified_utc": "2026-12-07T13:00:00Z"
+      "last_verified_utc": "2026-12-10T12:15:00Z"
     },
     {
       "id": "pat-chip-msc-flags",
-      "title": "Chip-gated MSC & exposure flags (Apple7/9 clear 0x100; Apple7/8 APPLE10_FLAGS=1 + EXPOSURE_REALTIME=0)",
+      "title": "Exact MSC 3.0/4.0 IRCompatibilityFlags (omit 0x100 across Apple 7-11) & Apple 9-11 matrix",
       "tier": 1,
       "domain": "Shaders & MSL",
       "evidence": "mac_verified",
@@ -1676,7 +1688,9 @@
         "M1",
         "M2",
         "M3",
-        "M4"
+        "M4",
+        "M5",
+        "M6"
       ],
       "applies_to_stacks": [
         "Hybrid Wine + Direct Metal",
@@ -1691,31 +1705,37 @@
         "macOS 27"
       ],
       "symbols_or_flags": [
-        "VICTORY_METAL_MSC_APPLE10_FLAGS=1",
-        "VICTORY_EXPOSURE_REALTIME=0",
-        "MTLGPUFamily"
+        "IRCompatibilityFlagBoundsCheck (0x01)",
+        "IRCompatibilityFlagForceTextureArray (0x100)",
+        "DisableNanInfOptimization",
+        "MTLMathModeSafe",
+        "IRCompilerAllocCompileAndLink"
       ],
       "donors": [
         {
-          "label": "MacBox GDK #16 (Apple9 clear 0x100)",
-          "url": "https://github.com/0xjohnnydev/macbox-gdk/pull/16"
+          "label": "srt54558 #78 (--fast-ir nan)",
+          "url": "https://github.com/srt54558/macbox-gdk/issues/78"
         },
         {
-          "label": "ForjaVI (docs/BENCHMARKS-M2PRO.md)",
-          "url": "https://github.com/devkingsos/ForjaVI"
+          "label": "WinMac PR #1 (bad2a2f)",
+          "url": "https://github.com/sahib453/WinMac/pull/1"
+        },
+        {
+          "label": "MacBox #16/#75 & Apple DTS 901525022",
+          "url": "https://github.com/0xjohnnydev/macbox-gdk/pull/16"
         }
       ],
-      "impact_measured": "Fixes black/flat-colour 3D worlds over M1/M2 (Apple7/8) & M3/M4 (Apple9).",
-      "mechanism": "Gate by MTLGPUFamily: clear/omit IR compat bit 0x100 on Apple7 (M1 Max/Ultra, 0xjohnny #75 & srt54558 PR #5) & Apple9 to prevent black 3D rendering; set VICTORY_METAL_MSC_APPLE10_FLAGS=1 & EXPOSURE_REALTIME=0 on Apple7/8.",
+      "impact_measured": "Fixes black/flat 3D on Apple 7 (MacBox #75) & Apple 9 (M3/M4, srt#78 fixes 760k dropped indirects); WinMac PR #1 fixes KK_WORKAROUND_14 NaN.",
+      "mechanism": "MSC 3.0/4.0: omit 0x100 (ForceTextureArray) across Apple 7-11 for non-array views; 0x01 (BoundsCheck) skips root SRV/UAV GPUVAs; MSC 4.0 DisableNanInfOptimization (--fast-ir nan). Map: Apple 7=M1, 8=M2, 9=M3/M4, 10=M5, 11=M6 (FP32 denormals+vertex INF/NaN). MTLMathModeSafe on textual MSL ambient_mean; mutex/multi-process around IRCompilerAllocCompileAndLink (DTS 901525022).",
       "caveats": [
-        "Keep Apple10/11 (M5/M6) unaffected."
+        "Do not confuse MSC IRCompatibilityFlags with textual MSL newLibraryWithSource: MTLMathModeSafe."
       ],
       "requires": [],
       "do_not_combine_with": [],
       "related_ids": [
         "bn-shared-wave64-hwrt-ir"
       ],
-      "last_verified_utc": "2026-12-06T21:30:00Z"
+      "last_verified_utc": "2026-12-10T12:15:00Z"
     },
     {
       "id": "pat-mach-audio-xma",
@@ -1814,7 +1834,7 @@
         }
       ],
       "impact_measured": "Cuts indirect mesh draws 3.5-4x (~4,450->1,270/frame) & lifts M1 Max +11-13% FPS (10.57->11.90 day; ~14.6->16.2 light); standalone bench: 4,600 empty draws 19.65 ms vs 1 merged draw 0.66 ms.",
-      "mechanism": "Merge runs of <=128 same-pipeline indirect mesh draws (varying only user data) via a 128-lane prefix-sum compute kernel (merge_runs), 7-step binary search in mesh shader over root SRV t254, and per-primitive VICTORYDRAW index to fragment. Retry render_pipeline up to 3x (250*tries ms backoff) on transient XPC_ERROR_CONNECTION_INTERRUPTED; fall back per-draw if variant fails.",
+      "mechanism": "MERGE_INDIRECT_DRAWS=1 merges adjacent same-PSO indirects (up to 64/draw) using indirect arg buffers + baseInstance/index; batch sparse multi-draw ICBs & clamp mesh threadgroups <=65,535.",
       "caveats": [
         "Biggest win on Apple7/8 (M1/M2 ~4.3-4.55 us emulated indirect mesh cost); re-verify ROI on Apple9+ (M3-M6) with native HW indirect mesh.",
         "2 of ~250 merged variants reliably crash Apple's XPC compiler — must fall back cleanly to single draws; keeping mesh/pixel containers in RAM raises memory slightly."
@@ -1930,7 +1950,7 @@
         }
       ],
       "impact_measured": "Wineserver CPU ~88%->~1% (30 FPS M5 Pro 64 GB); VIEW_INLINE=all 10.9->21.8 FPS; CONCURRENT_RUN=256 10th-pct 15.5->22.2 FPS; RESIDENCY_BATCH=1 idle ~1 s->0.25 s/5 s.",
-      "mechanism": "Remap 64 KiB physical pools via mach_vm_remap + XNU SYS_mmap(MAP_PRIVATE|MAP_FIXED|MAP_ANON) skipping 60k-75k wineserver calls; inline views (VIEW_INLINE=all); pool 64 KiB MetalBack buffers; CONCURRENT_RUN=256 for >=256-dispatch compute; batch residency removals <=2x/s.",
+      "mechanism": "Inline Mach/Darwin mmap & write-watch checks in unixlib instead of Wine ntdll RPC roundtrips; batch guard-page updates.",
       "caveats": [
         "SYS_mmap bypass is Hybrid Wine only; never replace CONCURRENT_RUN=256 with blanket SERIAL_COMPUTE=0."
       ],
@@ -2104,7 +2124,7 @@
         }
       ],
       "impact_measured": "M1 Max 8 TB SSD (adjacent LLM/SSD study): 6.60-6.66 GB/s (random==seq QD>=4) vs 0.66 GB/s cold mmap & 2.0 GB/s cold GPU bytesNoCopy fault; M5 Max DIRECT=1 ~2x cached reads.",
-      "mechanism": "Bypass UBC/mmap/aio via 4-8 QOS_CLASS_UTILITY pthreads running fcntl(F_NOCACHE) preads (1-8 MiB chunks) directly into 16 KiB-aligned Shared|Untracked MTLBuffer contents before GPU dispatch; keep RAM <=80-85% free to prevent same-SSD VM swap.",
+      "mechanism": "Use F_NOCACHE pread() (up to 6.6 GB/s) on NVMe + bounded Rayon/GCD BCPack workers on QOS_CLASS_UTILITY; avoid mmap page-fault storms.",
       "caveats": [
         "Measured on adjacent SSD/LLM workloads (A/B worker count on 4-6 P-core Macs).",
         "Do NOT copy colibriMetal queue-attached MTLResidencySet to 16-24 GB console worlds (use per-CB pat-residency-cliff)."
@@ -2229,7 +2249,7 @@
         }
       ],
       "impact_measured": "playport (OS 27): MSL 4.0 2.0-2.6x faster than 4.1; __metal_* 116->34 ms; no zero-init 748->474 ms; 4096 cap shrinks 6.7 MB OOM MSL; M1 Max unroll_count(16) FMA 4.0->9.07 TF; Mach9 #62 vec4 check 0.44->0.10 ms GPU in MSL.",
-      "mechanism": "Target MTLLanguageVersion4_0 (4.1 opt-in only); emit __metal_texture_* builtins instead of metal_stdlib C++ templates; omit T tN=T(0) zero-init; bipolar unroll (strip branched loops >4096, inject unroll_count(8..16) on branchless FMA); emit 1 vec4 bounds check per 16B load; skip D3D11 draw <=30 ms if RTs drew in last 5 frames.",
+      "mechanism": "Emit direct MSL 4.0 builtins (metal_matrix/tensor/simdg_reduce) & avoid compiler-bloat patterns; keep cold PSOs off render thread via background compilation + archive prewarming.",
       "caveats": [
         "MSL frontend gains apply ONLY to SPIR-V/NIR->MSL stacks (MoltenVK/KosmicKrisp/PS5), NOT ports lowering DXIL->AIR via libmetalirconverter (MacBox/ForjaVI/BareMetalVI/MetalVI)."
       ],
@@ -2353,7 +2373,7 @@
         }
       ],
       "impact_measured": "Avoids TBDR breaks from 2 ms mid-pass cuts; MAP_JIT avoids SPTM hazards; AudioWorkInterval protects RT audio; GB_COMPACT halves G-buffer tile.",
-      "mechanism": "Metal 4: [queue addResidencySet:layer.residencySet], batch 4-12 coarse pass CBs or stitch Suspending/Resuming encoders; MAP_JIT + pthread_jit_write_protect_np on macOS; AudioWorkIntervalCreate + THREAD_TIME_CONSTRAINT_POLICY (see darwin-io-tdp-runtime).",
+      "mechanism": "Use MAP_JIT + pthread_jit_write_protect_np(0/1) on ARM64 JIT; pair Metal 4 ArgumentTable/Allocation with AUDIO_WI offload.",
       "caveats": [
         "Adjacent-stack measurements; A/B chunk cadence & frame-2 retire vs GPU MHz."
       ],
@@ -2462,16 +2482,20 @@
       ],
       "donors": [
         {
-          "label": "srt54558 1166ea8",
-          "url": "https://github.com/srt54558/macbox-gdk/commit/1166ea8"
+          "label": "srt54558 1166ea8 / #31 / #59",
+          "url": "https://github.com/srt54558/macbox-gdk/issues/31"
         },
         {
-          "label": "ForjaVI #16",
-          "url": "https://github.com/devkingsos/ForjaVI/issues/16"
+          "label": "MetalX 8d83d80 & WinMac d217a8a",
+          "url": "https://github.com/sahib453/WinMac/commit/d217a8a"
+        },
+        {
+          "label": "ForjaVI #16 & AnyPS5-ARM #248/#250",
+          "url": "https://github.com/AnyTogether/AnyPS5-ARM/pull/248"
         }
       ],
-      "impact_measured": "Fixes dropped water draws (1166ea8) & #66 black sand; M1 Max 32c (ForjaVI #16): HALVES_GROUP_SKIP=1 -4.5 ms (14.33->15.26 FPS, gpu_errors=0) + CLAMP_NO_SPLIT=1 (~-3 to -6 ms).",
-      "mechanism": "(1) Close render pass before graphics ExecuteIndirect if intra-pass barrier lacked BARRIER_NO_INDIRECT_BIT (1166ea8); (2) clamp 1D mesh (x,0,0)->(min(g.x,65535u),1u,1u); (3) Apple7 (ForjaVI #16 e5fca06d): HALVES_GROUP_SKIP=1 preserves RDNA2 s_cbranch_execz skip regions as threadgroup-uniform lockstep branches (GroupCond::AnyTrueUnmasked(EXEC)) under VICTORY_HALVES_WHOLE_WAVE=1 (compute 9.52->4.13 ms, NOT empty indirect-bin compaction) + CLAMP_NO_SPLIT=1; measure T0 5s before ~30-40s idle cam drops.",
+      "impact_measured": "Fixes water draws (1166ea8); ForjaVI #16 M1 Max -4.5 ms; MetalX 8d83d80 49% async compute (43.31->41.37 ms/f); WinMac >=128 compute dispatches low 5s ~10->~16 FPS.",
+      "mechanism": "(1) Split render pass before indirect lacking BARRIER_NO_INDIRECT_BIT; (2) srt#31 GPU MTLSharedEvent ordering before indirects (no CPU drain); (3) >=128 compute dispatches on concurrent encoder + async overlap; (4) srt#59 skip writable depth copies (16 GB); (5) AnyPS5-ARM #248/#250 finisher relocs + GPU DCC detile; (6) 1D mesh clamp + HALVES_GROUP_SKIP=1.",
       "caveats": [
         "M1 Max profiling only (not guaranteed M2-M5)."
       ],
@@ -2483,7 +2507,7 @@
         "lim-mesh-threadgroups"
       ],
       "guide": "tbdr-pass-fusion",
-      "last_verified_utc": "2026-12-09T00:50:00Z"
+      "last_verified_utc": "2026-12-10T12:15:00Z"
     },
     {
       "id": "pat-neonframes-stutter-16gb",
@@ -2521,18 +2545,18 @@
       ],
       "donors": [
         {
-          "label": "macbox-gdk-neonframes",
-          "url": "https://github.com/srt54558/macbox-gdk"
+          "label": "neonframes 7dfef3d",
+          "url": "https://github.com/Stefan2142/macbox-gdk-neonframes/commit/7dfef3d"
         },
         {
-          "label": "srt54558 fa67d6d",
-          "url": "https://github.com/srt54558/macbox-gdk/commit/fa67d6d"
+          "label": "srt54558 fa67d6d & #66 / #91",
+          "url": "https://github.com/srt54558/macbox-gdk/issues/91"
         }
       ],
-      "impact_measured": "neonframes cuts hitch time 3.7x (3.3-3.8x fewer >=150 ms frames, worst 368/311->164 ms at equal FPS); fa67d6d + AmericasLauncher v2.0.16 hold ~23 min @ ~10 FPS on M1 Pro 16 GB.",
-      "mechanism": "Defer residency updates, cap per-frame frees/evictions, skip never-uploaded textures with no live descriptor, scope uploads/watches to view mip level, optional DirectStorage cache (+2-3 GiB on >=24 GB Macs). For 16 GB: lazy 32 MiB chunk promotion, TIGHT_HEAPS (<=512 KiB in 2 MiB heaps, larger standalone), texture aging, depth-twin drain, ir_cache<=64, <=4 pipeline workers, and freeing idle 32 MiB GPU blocks.",
+      "impact_measured": "neonframes 3.7x fewer hitches (worst 368->164 ms); srt#66 (BUF_HEAP_BYTES 8->64 MiB >18 GB + 12 detile workers) res_commit -67%, detile -41%, upload -36%; srt#91 (16 MiB staging + >=24 GiB pool) ~6x burst detile (-38.5% >150 ms).",
+      "mechanism": "Defer residency, cap per-frame frees, skip never-uploaded textures, mip-level watches, DirectStorage cache (+2-3 GiB >=24 GB). On 16-18 GB: BUF_HEAP_BYTES=8 MiB, 32 MiB chunks, TIGHT_HEAPS (<=512 KiB in 2 MiB heaps), ir_cache<=64, <=4 workers.",
       "caveats": [
-        "DirectStorage +2-3 GiB cache is >=24 GB only; keep <=4 workers on 16 GB."
+        "Keep BUF_HEAP_BYTES=8 MiB and <=4 workers on <=18 GB; >=24 GB uses 64 MiB + 16 MiB staging."
       ],
       "requires": [],
       "do_not_combine_with": [
@@ -2549,7 +2573,7 @@
         "trap-perqueue-private-scratch"
       ],
       "guide": "mach-vm-uma",
-      "last_verified_utc": "2026-12-09T18:30:00Z"
+      "last_verified_utc": "2026-12-10T12:15:00Z"
     },
     {
       "id": "pat-cfg-uav-bvhbox-zero-loss",
@@ -2600,8 +2624,8 @@
           "url": "https://github.com/baghdady92usa/larp-macos"
         }
       ],
-      "impact_measured": "srt54558 76fe144 passes 119/119 Metal + 386 shader tests with 0 VGPR spill; ZverDVD 71e49fc cuts -5.5 ms on M1 Max Apple7 (BG_REFRESH=1 shrinks CPU-GPU gap 12.5->3.5 ms); larp-macos rescues 119/173 mesh-pixel pairs <32 KiB (+43 via tail-channel trim).",
-      "mechanism": "CFG-reachability uav_fence_sites emits mem_threadgroup (1|8) on pure LDS barriers without flushing UAV caches; split bvh_box by is16 returning only 4 sorted i32 pointers (4 phis, 0 VGPR spill, skipping 24 f16_to_f32 + shifts + selects on box32); mark root SRV handles immutable for CSE/LICM; narrow clear-UAV barriers to memoryBarrierWithResources. Overlap TBDR via RR_FRAG_WAIT=3 + BG_REFRESH=1; trim unused tail channels in link_mesh_read.",
+      "impact_measured": "srt54558 76fe144 passes 119/119 Metal + 386 shader tests (0 VGPR spill); ZverDVD 71e49fc -5.5 ms on M1 Max (BG_REFRESH=1 gap 12.5->3.5 ms); larp-macos rescues 119/173 mesh-pixel pairs <32 KiB.",
+      "mechanism": "CFG uav_fence_sites emits mem_threadgroup (1|8) on pure LDS barriers without UAV flush; split bvh_box by is16 (4 i32 ptrs, 0 spill); immutable root SRVs for CSE/LICM; narrow clear-UAV barriers. Overlap TBDR via RR_FRAG_WAIT=3 + BG_REFRESH=1; trim unused tail channels in link_mesh_read.",
       "caveats": [
         "Never promote title SRVs immutable in buffer-writing shaders; Apple7 needs FAST_IR=0/INDIRECT_NO_CLAMP=0 for 1h+ stability."
       ],
@@ -3272,9 +3296,9 @@
       ],
       "pc_or_engine_anchor": "-11.7 GB RAM (~95k idle PSOs), -43-47 s boot, quad dedup 6,924->~451 on PC.",
       "expected_mac_impact": "-3 to -11 GB PSO RAM on 16-24 GB & faster warm boot/culling.",
-      "metal_mechanism": "Cull-first + deferred compile, 1-by-1 catalog (visit_list #1240), per-key Flight mutex coalescing concurrent shader cache misses w/o serializing distinct keys (larpcity #687 631c53958 — stops duplicate XPC/MSC compiles), skip frame-blocking waits on non-lasting quad-mask variants up to 2.7 s while keeping wait on lasting bake-targets (#1640 d241fd198), & drawn-pipelines.txt gated on DISPATCH_SOURCE_TYPE_MEMORYPRESSURE + task_vm_info.phys_footprint.",
+      "metal_mechanism": "Cull-first + deferred compile, 1-by-1 catalog (#1240), per-key Flight mutex (#687, stops duplicate XPC/MSC compiles), skip blocking waits on non-lasting quad variants (#1640), drawn-pipelines.txt on MEMORYPRESSURE.",
       "mac_caveats": [
-        "Filter vertex-only PSOs; NSDataReadingMappedAlways; NEVER use os_proc_available_memory on macOS (API_UNAVAILABLE/0); currentAllocatedSize over-counts bytesNoCopy (nxnative)."
+        "Filter vertex-only PSOs; NSDataReadingMappedAlways; NEVER use os_proc_available_memory on macOS; currentAllocatedSize over-counts bytesNoCopy."
       ],
       "validation_test_1h": "1h cold/warm boot & world A/B 16 GB M4/M5: resident RAM, boot s, 0 DoF/foliage loss.",
       "related_ids": [
@@ -3324,9 +3348,9 @@
       ],
       "pc_or_engine_anchor": "Shatters descriptor lock & 12.5k-draw CPU wall in larp host.rs & stage.rs.",
       "expected_mac_impact": "Cuts 32+ ms/frame descriptor & CPU draw-wall cost inside BareMetalVI's ~110-156 ms TITLE lock.",
-      "metal_mechanism": "Prioritize published-span caching (versioned heap_buffers avoiding full-heap fallback), root-view dirty bitmask, VB/IB dedup, skipping empty command lists, and MTL4ArgumentTable encode-time snapshot semantics; use 2048-spin backoff + per-class #[repr(align(128))] seqlocks on Apple Silicon 128 B cache lines.",
+      "metal_mechanism": "Published-span caching (versioned heap_buffers), root-view dirty bitmask, VB/IB dedup, skip empty CLs, MTL4ArgumentTable encode-time snapshots; 2048-spin backoff + per-class align(128) seqlocks.",
       "mac_caveats": [
-        "16,384 x 128 B = 2 MiB of locks can hurt cache footprint under low contention; profile contention before sharding 16k locks. MTL4CommandBuffer requires MTLResidencySet (trap-mtl4-unretained)."
+        "16k x 128 B = 2 MiB locks can hurt cache under low contention; profile first. MTL4CommandBuffer requires MTLResidencySet."
       ],
       "validation_test_1h": "1h A/B BareMetalVI/VIne: descriptor ms, 0 GPU faults, clean epoch reclaim.",
       "related_ids": [
@@ -3435,9 +3459,9 @@
       ],
       "pc_or_engine_anchor": "-63.9% alias-pool RAM (1,072->387 MiB on 530; -1.17 GiB on 644) keeping tiled layout.",
       "expected_mac_impact": "-0.5 to -1.2 GiB transient pool RAM on 16-24 GB keeping TBDR.",
-      "metal_mechanism": "Pack tiled textures in MTLHeapTypePlacement (+ makeAliasable()) largest-first via 64 KiB overlap shares[i][j]; keep 1-2 spare empty texture MTLHeaps vs late-read GPU faults; Gimzzy 3.0.0 opt-in LARP_KEPT_ORDER (mips/keptorder.rs: evict kept textures by title mip-residency tier table REQUESTED/NEAR/UNKNOWN/FAR vs blind LRU, 1 GB cap LARP_KEPT_MIPS_MB=1024 in mips.rs) + LARP_CAP_GUARD (descriptor/bound.rs: bound placed-view entries past shape cap) + LARP_TEX_BEFORE_LOCK (viewhold.rs: pre-create registry textures outside view lock).",
+      "metal_mechanism": "Match tile pool bytes to 4 MiB/2 MiB heaps; poolheap.rs::lay_out + makeAliasable/ResourceAlias; 64 KiB Rosetta align (#8); LARP_HEAP_GUARD + LARP_TEX_BEFORE_LOCK (pre-create outside view lock).",
       "mac_caveats": [
-        "Exclude persistent Depth/Stencil (trap-depth-mtlheap); scope ResourceAlias; 16 KiB Rosetta align; NEVER copy PC 64 spare heaps (4 GiB) to 16-24 GB UMA."
+        "Exclude persistent Depth/Stencil; 16 KiB Rosetta align; NEVER copy PC 64 spare heaps (4 GiB) to 16-24 GB UMA."
       ],
       "validation_test_1h": "1h 16-24 GB driving A/B: pool wired MB, TBDR FPS & 0 alias glitches.",
       "related_ids": [
@@ -3582,7 +3606,7 @@
       ],
       "pc_or_engine_anchor": "Zeroes draws >=1<<23 & mesh >65535 on PC.",
       "expected_mac_impact": "Stops corrupt indirect counts tripping 2s GPU watchdog w/o black sand & cuts 3rd-hottest Instruments compute pass.",
-      "metal_mechanism": "Pre-consumer indirect.rs::guard() clamp + barriers.rs::Read::widen, keeping (n,0,0)->(n,1,1) (#66); larpcity #1477 (81f6c0ec4) group-shared pre-sum + changed_count aggregation eliminates per-thread global atomics & CAS retry loops (targets 3rd hottest shader in ForjaVI #13 Instruments).",
+      "metal_mechanism": "Compute pass pre-clamping indirect counts <=MAX_PER_CMD / <=65535; split oversized multi-draw ICBs; keep CPU fallback.",
       "mac_caveats": [
         "Keep valid (n,0,0) mesh (err-indirect-mesh-clamp); M1/M2 max 1,024 groups (dead-clamp-mesh-65535)."
       ],
@@ -3788,9 +3812,9 @@
       ],
       "pc_or_engine_anchor": "MacBox #68 (M4 Max) + xmem #468 / ReVIctory #80 DXR 1.1 HWRT.",
       "expected_mac_impact": "Major RTGI/reflection speedup over SW BVH on M3-M6 (see rt-bvh-metalfx-denoised).",
-      "metal_mechanism": "MTLAccelerationStructure BLAS/TLAS, SHIFT_STRUCTURE (0x80) AS guard, assume_geometry_type(triangle), hoisted 3x4 transforms, cached VAs, LARP_RT_STRUCT_CACHE & LARP_RT_BUILD_QUEUE=compute.",
+      "metal_mechanism": "MTLAccelerationStructure BLAS/TLAS, SHIFT_STRUCTURE (0x80) guard, assume_geometry_type(triangle), hoisted 3x4 transforms, cached VAs, LARP_RT_STRUCT_CACHE & LARP_RT_BUILD_QUEUE=compute.",
       "mac_caveats": [
-        "M3-M6 only; NO Metal 4 Sparse Buffers on MTLAccelerationStructure (#35); opt-in only (srt54558 #39: slower on M3 Max/M4 Pro w/o rehydrated BVH4)."
+        "M3-M6 only; NO Metal 4 Sparse Buffers on MTLAccelerationStructure (#35); opt-in only (srt#39/MetalX: full BVH decode costs 94.7 vs 59.6 ms/f GPU on M3 Max)."
       ],
       "validation_test_1h": "1h RT A/B M4 Max/M5 Pro vs pat-bvh-lanes FPS, BLAS MB, 0 night tint.",
       "related_ids": [
@@ -3940,7 +3964,7 @@
       ],
       "pc_or_engine_anchor": "BareMetalVI 36930a809: targets 32 ms CPU remirror & ~17 ms compute-barrier idle.",
       "expected_mac_impact": "-20 to -32 ms CPU submit time + safe barrier elision (see cpu-wall-hle-offloads).",
-      "metal_mechanism": "Compute kernels resolve 16B V# via 2-level 64 KiB page table into Argument Buffer + Feedback ring & BufferPool; canonical PoolRanges RAW/WAW/WAR elision; subresource.rs #14 & draw merge #909.",
+      "metal_mechanism": "Batch GPU upload into 128 B align(16) ring + MTLBuffer GPU writes; track 2D/3D dirty ranges + clear unused slots.",
       "mac_caveats": [
         "Live-world A/B pending; keep aliases & raw bindless conservative in PoolRanges; drain GPU marks before BufferPool reuse."
       ],
@@ -4033,7 +4057,11 @@
       ],
       "donors": [
         {
-          "label": "Broyojo/hadron & Wine 11.23 (macOS 26.5+)",
+          "label": "srt54558 PR #89 (OPEN)",
+          "url": "https://github.com/srt54558/macbox-gdk/pull/89"
+        },
+        {
+          "label": "Broyojo/hadron #11 & Wine 12",
           "url": "https://gitlab.winehq.org/wine/wine/-/wikis/MacOS-Building/ARM64-Provisioning-Profiles"
         },
         {
@@ -4041,11 +4069,11 @@
           "url": "https://github.com/momo5502/sogen"
         }
       ],
-      "pc_or_engine_anchor": "oryon-tso M3 Pro: ldapr/stlr 2.58x/block; BareMetalVI #912 TSO=relaxed +0.2 FPS while TITLE lock dominates.",
+      "pc_or_engine_anchor": "oryon-tso M3 Pro ldapr/stlr 2.58x; srt54558 PR #89 (OPEN, quarantined) pairs ARM64 Wine 12 + FEX + ARM64EC gdk-run.exe (ARMv8 AES, 64B NEON, ABI 30 Unix calls).",
       "expected_mac_impact": "Drops ~2x SW TSO tax + enables 4 KiB pages post-Rosetta (see aot-hw-tso-post-rosetta).",
-      "metal_mechanism": "Signed track: thread_set_x86_64_compat(1) on guest threads ONLY (keep Metal encode non-TSO) + 4k spawn + -Wl,-x86_64_layout_emulation. OSS track: SW TSO + PGO + -Wl,-order_file + [[clang::preserve_none]]/musttail, or quarantined sogen Micro-HVF.",
+      "metal_mechanism": "Signed: thread_set_x86_64_compat(1) on guest threads ONLY (NEVER Metal encode: Broyojo/hadron #11) + 4k spawn + -Wl,-x86_64_layout_emulation. OSS: SW TSO + PGO + preserve_none, or sogen Micro-HVF.",
       "mac_caveats": [
-        "Break ~110-156 ms HLE TITLE lock first; verify ACTLR_EL1 readback on macOS 27.2; keep x18 untouched."
+        "com.apple.developer.cross-architecture-support needs PAID Apple Dev + UDID profile (free Personal Teams fail; ad-hoc gets AMFI SIGKILL w/ SIP on); D3DMetal is x86-64 only."
       ],
       "validation_test_1h": "Run 20M-iter SB/MP/LB/IRIW litmus (0 fails) + warm A/B/B/A comparing SW strict vs SW default vs HW TSO on identical lift/ABI/no-PGO, logging guest ms, Metal encode ms & p95/p99.",
       "related_ids": [
@@ -4054,7 +4082,7 @@
         "hyp-arm64-fpcr-ah-aot"
       ],
       "guide": "aot-hw-tso-post-rosetta",
-      "last_verified_utc": "2026-12-07T20:20:00Z"
+      "last_verified_utc": "2026-12-10T12:15:00Z"
     },
     {
       "id": "hyp-direct-air-and-nax-frontier",
@@ -4101,9 +4129,9 @@
       ],
       "pc_or_engine_anchor": "DXMT & spirv2air (141.2 KiB) emit unsigned MTLB; M5 Max NAX matmul2d 22.5 us; M4 Max ANE 512 KiB 0.943 ms; M6 dual ANE 39.5 TFLOP/s.",
       "expected_mac_impact": "Drops MSL frontend XPC on NIR/SPIR-V; public MTLFXTemporalDenoisedScaler + inline NAX beat private ANE (see shaders-air-agx).",
-      "metal_mechanism": "Emit 88-byte MTLB + pre-backend LLVM passes; for ML measure MTLFXTemporalDenoisedScaler / MTL4MachineLearningCommandEncoder & M5/M6 tensor_inline+matmul2d first; limit private ANE to static audio.",
+      "metal_mechanism": "Emit 88-byte unsigned MTLB + pre-backend LLVM passes; for ML, benchmark MTLFXTemporalDenoisedScaler / MTL4MachineLearningCommandEncoder & M5/M6 tensor_inline+matmul2d first; limit private ANE to static audio.",
       "mac_caveats": [
-        "Direct AIR still hits MTLCompilerService backend on cold PSOs; private ANE broke a signal type on macOS 27.2.1 & hits 32 MB SRAM / ~119 compile cap."
+        "Direct AIR still hits MTLCompilerService on cold PSOs; private ANE broke a signal type on macOS 27.2.1 & hits 32 MB SRAM / ~119 compile cap."
       ],
       "validation_test_1h": "4-arm shader bench (MSL vs MSC vs direct AIR vs binary archive) logging translate/load/PSO/GPU ms; for ML compare MTLFXTemporalDenoisedScaler vs inline GPU vs ANE p99 (<2 ms under live render).",
       "related_ids": [
@@ -4241,7 +4269,7 @@
     {
       "id": "trap-vertex-archive",
       "category": "metal_runtime",
-      "title": "Vertex-only pipelines poison MTLBinaryArchive shards permanently",
+      "title": "Concurrent serializeToURL: & fragment-less PSOs poison MTLBinaryArchive",
       "severity": "High",
       "applies_to_chips": [
         "M1",
@@ -4256,10 +4284,13 @@
         "macOS 26",
         "macOS 27"
       ],
-      "symptom": "Adding a fragment-less render/mesh PSO succeeds, then serializeToURL: fails forever for that shard (MacBox #44).",
-      "fix": "Filter fragment-less PSOs before archive insert; keep last-good shard & rotate new entries.",
+      "symptom": "Mach-O packing fails with \"expecting 'fragment' stage\" or loses ~91% of entries (WinMac PR #2: 26->2.4 MB, 10/1,400 mesh PSOs) from (1) calling serializeToURL: concurrently with in-flight pipeline compilation (gran-turismo-mac#144) or (2) inserting fragment-less render/mesh PSOs (MacBox #44).",
+      "fix": "Per MTLBinaryArchive.h, never mutate archives in-place: load existing archives read-only for lock-free lookups, filter fragment-less PSOs, write misses into fresh <=32 MiB delta shards on a serial queue after draining builds via atomic temp-write+rename (srt#64 rescue / WinMac PR #2 40 s vs >270 s cold).",
       "refs": [
-        "MacBox #44"
+        "MacBox #44",
+        "gran-turismo-mac #144",
+        "srt54558 #64",
+        "WinMac PR #2"
       ],
       "related_ids": [
         "pat-evict-offlock-reaper",
@@ -4595,8 +4626,8 @@
         "macOS 26",
         "macOS 27"
       ],
-      "symptom": "Metal's internal archiveUsage.db uses a fixed 1 MB LMDB map that Metal never trims; once full, Metal logs MDB_MAP_FULL on every write across all future runs.",
-      "fix": "Delete archiveUsage.db on startup when >768 KB and no other process holds the cache folder.",
+      "symptom": "Metal's internal archiveUsage.db uses a fixed 1 MB LMDB map that Metal never trims; once full, MDB_MAP_FULL breaks writes across all future runs. Mixing concurrent serializeToURL: or mutating monolithic archives in-place compounds corruption.",
+      "fix": "Delete archiveUsage.db on startup when >768 KB (and no other process holds the cache folder); pair with immutable read-only base shards + serial delta shard writes.",
       "refs": [
         "dttdrv/mullion d5d6a34c3/765192306"
       ],
@@ -4703,12 +4734,13 @@
         "macOS 26",
         "macOS 27"
       ],
-      "symptom": "(a) pthread_set_qos_class_self_np returns EPERM inside Wine threads; (b) MTLSharedEvent wakes before completedHandler sets completion word, spinning 7M calls/5 s (34/35 ms/frame on 1 core); (c) ARM64 integer div-by-zero silently returns 0 instead of x86 #DE, masking uninitialized SIMD width.",
-      "fix": "(a) Core class follows Mach priority (SetThreadPriority(THREAD_PRIORITY_HIGHEST), strictly <= P-cores); (b) add 30 us backoff on completion spin; (c) assert non-zero divisors.",
+      "symptom": "(a) Per libpthread/include/pthread/qos.h, any pthread_setschedparam() call permanently opts a thread out of Darwin QoS (subsequent pthread_set_qos_class_self_np returns EPERM); (b) MTLSharedEvent wakes before completedHandler sets completion word (34-35 ms spin); (c) ARM64 int div-by-zero returns 0.",
+      "fix": "(a) Distinguish thread QoS vs task-level TASK_OVERRIDE_QOS_POLICY (no root needed for mach_task_self()) and use SetThreadPriority(THREAD_PRIORITY_HIGHEST) <= P-cores in Wine; (b) 30 us backoff; (c) assert non-zero divisors.",
       "refs": [
         "ForjaVI 272b98b5d",
-        "ForjaVI 715687658",
-        "dttdrv/mullion e620f296e"
+        "dttdrv/mullion e620f296e",
+        "XNU osfmk/kern/task_policy.c",
+        "libpthread qos.h"
       ],
       "related_ids": [
         "pat-pe-core-qos-affinity",
@@ -5070,6 +5102,39 @@
         "pat-cfg-uav-bvhbox-zero-loss"
       ],
       "guide": "shaders-air-agx"
+    },
+    {
+      "id": "trap-shape-padding-audio-fd",
+      "category": "metal_runtime",
+      "title": "SHAPE_TABLE padding leak, D3DMetal WriteBufferImmediate no-op, CoreAudio 44.1 kHz, ulimit -n & MVK BDA",
+      "severity": "Critical",
+      "applies_to_chips": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6"
+      ],
+      "applies_to_os": [
+        "macOS 15",
+        "macOS 26",
+        "macOS 27"
+      ],
+      "symptom": "(1) Uninitialized stack padding in SHAPE_TABLE keys leaks ~160 MiB/min (2.36M shapes/10m); (2) D3DMetal (GPTK 4.0b3) silently ignores WriteBufferImmediate; (3) Wine CoreAudio 44.1 kHz/full-buffer wakeups trigger AUDCLNT_E_BUFFER_TOO_LARGE (488 timer leaks/6m); (4) ulimit -n 256 crashes ~frame 3050; (5) destroying unused BDA buffers mid-flight causes VK_ERROR_DEVICE_LOST (MoltenVK#2876).",
+      "fix": "(1) Zero 4 padding words (WinMac e405bf2: 2.36M->96.9k); (2) probe & copy-zero via upload buffer (larp-macos 8b8de943); (3) query GetCurrentPadding() or use 48 kHz output; (4) ulimit -n 10240 (BareMetalVI #1019); (5) defer BDA buffer free until CB/queue idle (AnyPS5-ARM #246).",
+      "refs": [
+        "WinMac e405bf2",
+        "larp-macos 8b8de943",
+        "BareMetalVI #1019",
+        "AnyPS5-ARM #246",
+        "MoltenVK #2876"
+      ],
+      "related_ids": [
+        "pat-residency-cliff",
+        "guest-placed-view-padding",
+        "pat-evict-offlock-reaper"
+      ]
     }
   ],
   "compiler_errata": [
@@ -6336,6 +6401,19 @@
       "instead_see": [
         "pat-bvh-lanes",
         "hyp-xbox-bvh-hwrt"
+      ]
+    },
+    {
+      "id": "dead-dxc-o0-and-f16-overlap",
+      "title": "DXC -O0 large compute compile & ARM64 FG_OVERLAP / MERGE_TARGETS / NATIVE_F16",
+      "domain": "Shaders & MSL",
+      "evidence": "mac_verified",
+      "source": "BetterXen #901/#904 (Mullion v0.5) & rustory-vi 6dc5e48 (Pure ARM64)",
+      "outcome": "(1) DXC -O0 on >=32 KB compute avoids >22 s Rosetta DXC stalls but bloats DXIL 3x (~550 KB->~1.5 MB), exploding Metal PSO compile 1.6-2.0 s->13.1 s and still tripping the 30 s watchdog; (2) FRAME_GENERATION_OVERLAP, MERGE_SAME_TARGETS, and NATIVE_F16 measured 0 net wall-time gain in Pure ARM64 world benches.",
+      "lesson": "Use background -O3 prewarming 45-163 s ahead of first dispatch (#904); keep FG overlap/merge/f16 opt-in.",
+      "instead_see": [
+        "pat-mullion-spec-bg",
+        "pat-native-f16-mvk"
       ]
     }
   ],

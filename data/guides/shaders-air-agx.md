@@ -1,6 +1,6 @@
 # Wave64->Wave32 Lowering, MSC/AIR Codegen, RT/BVH & AGX Errata (M1-M6)
 
-> **Blueprint `v1.2` · `Playbook v3.3` · `Schema 2.1` (Updated 2026-12-09):** Hardware limits, MSL 4.1 signatures, MSC 3.0/4.0 flags, and AIR/Metal 4 APIs are `apple_docs`/`guest_exact` (verified against Apple Metal Feature Set Tables Oct 23, 2026, MSL Spec v4.1 Jun 4, 2026, `metal_irconverter.h`, MSC Reference, AMD RDNA2 ISA, Microsoft DXIL/D3D12 specs, `DXMT`, `spirv2air`, and `KosmicKrisp` `workarounds.rst`). Console-port measurements come from `mac_verified` Apple Silicon traces (`0xjohnny #75/#106/#114`, `MacBox #41/#44/#53`, `srt54558 PR #5/#39/#47` & `76fe144`/`f94e236`, `larp-macos 83a825ad`/`5e39f95`/`7.3`, `ForjaVI #16`, `BareMetalVI #8`, `MetalWatch #14`). Adjacent Apple Silicon evidence (`mac_verified_adjacent`) names its workload, chip, and OS (`playport 0139/0159/0186/0190` iOS 27 A19 Pro, `Mach9 #62/#91/#116` M5 Pro/Max macOS 27.2, `ArrowMetal FB24858110`, `enceladus` M4 Pro, `deltafin`, `metal2vulkan` M3 Max, `xcl #2363/#3525`, Apple DTS Forums Jul-Aug 2026). Unproven lowerings and SW/HW RT crossover optimizations remain `hypothesis` paired with 15-min tests.
+> **Blueprint `v1.3` · `Playbook v3.4` · `Schema 2.1` (Updated 2026-12-10):** Hardware limits, MSL 4.1 signatures, MSC 3.0/4.0 flags, and AIR/Metal 4 APIs are `apple_docs`/`guest_exact` (Apple Metal Feature Set Tables Oct 23, 2026, MSL Spec v4.1, `metal_irconverter.h`, AMD RDNA2 ISA, `DXMT`, `spirv2air`, `KosmicKrisp` `workarounds.rst`, Apple DTS `901525022`). Console measurements: `mac_verified` traces (`0xjohnny #75/#106/#114`, `MacBox #41/#44/#53`, `srt54558 PR #5/#39/#47/#50/#57/#64/#69/#73/#78`, `76fe144`/`f94e236`, `WinMac PR #1/#2`, `ZverDVD 267589a`, `larp-macos 83a825ad/195ec66e/5e39f95`, `ForjaVI #16`, `BareMetalVI #8`, `BetterXen #901`). Adjacent evidence (`mac_verified_adjacent`) names its workload (`AnyPS5-ARM #247` MVK 1.4.2, `gran-turismo-mac #144`, `playport`, `Mach9 #62/#91/#116`, `ArrowMetal FB24858110`, `enceladus`, `deltafin`, `metal2vulkan`, `xcl #2363/#3525`). Unproven lowerings remain `hypothesis`.
 
 ## 1. Stack Split & Wave64 -> Wave32 Lowering (RDNA2 -> Apple SIMD32)
 
@@ -28,11 +28,11 @@ Across `Apple 7` (M1) through `Apple 11` (M6), compute pipelines typically execu
   - **`WavePrefixSum`:** Local `simd_prefix_exclusive_sum` + half-0 total stored to TG -> 1 barrier -> half 1 adds half-0 total.
   - **`WaveReadLaneAt` / cross-half shuffle:** Write 64 values (or half-uniform target) to TG -> 1 barrier -> read `(src_lane & 63)`. Use `lane & 31` ONLY after proving intra-half source!
   - **All physical lanes MUST reach every `threadgroup_barrier` in lockstep**, including lanes masked off by `EXEC`; protect slot reuse with a second barrier or alternating double slots. (Fragment shaders lack compute TG barriers and require separate lowering.)
-- **Zero-Loss Compiler & Wave32 Wins (`mac_verified`: `srt54558 76fe144`/`f94e236`, `larp #432`, `larp-macos 7.3`):**
-  - **CFG `uav_fence_sites` + Immutable Root SRVs (`76fe144`, 119/119 Metal tests):** Emit `mem_threadgroup` (`1|8`) on pure LDS barriers without flushing UAV caches; mark immutable root SRV handles for CSE/LICM.
-  - **Lift `64`-VGPR `paired_exact()` Cap (`#47` / `f94e236`):** Capping `paired_exact()` at `64` VGPR forced lighting shaders into `halves_local`, producing horizontal comb-stripes on indoor light edges; lifting the cap fixes artifacts (watch occupancy on high-VGPR shaders: `-30-40%` on `beta` pre-fix).
-  - **Exact Wave32 Tiled Shadow Programs (`#432`):** Translate tiled shadow programs cleanly to Wave32 without heuristic wave-size hacks.
-  - **`link_mesh_read` Rescue (`larp-macos 7.3`):** Rescues `119/173` mesh-pixel pairs under `32 KiB` (`+43` via tail-channel trim + `packed_float3`; keep `24 KiB` compile-stability guard and 2x meshlet split as fallback).
+- **Zero-Loss Compiler, Wave32 & Subgroup Wins (`mac_verified` + `mac_verified_adjacent`):**
+  - **CFG `uav_fence_sites`, LICM & DAZ (`srt54558 76fe144`/`#73`/`#69`, `ZverDVD 267589a`):** Emit `mem_threadgroup` (`1|8`) on pure LDS barriers without UAV flush (`119/119` tests); block speculative LICM hoisting of handle/cbuffer/`getDimensions` (`#73`); simplify DAZ `legacy_mul` (`ZverDVD 267589a` & `srt#69`: **`-3.0 ms` GPU on M1 Max**).
+  - **Lift `64`-VGPR `paired_exact()` Cap (`#47` / `f94e236`) & Direct MSL Fixes (`srt#50/#57`):** Lifting `64` VGPR cap fixes indoor comb-stripes; `srt#50` (`10676ac`) caps direct MSL size fixing M5 32 GB prestream crashes; `srt#57` fixes multi-exit inner-loop outer-break.
+  - **`link_mesh_read` Full Pruning (`larp-macos 195ec66e`):** Link-time pruning of idle clip distances and unread pixel-shader columns eliminated **all remaining `>32 KiB` mesh+pixel refusals** (clearing black street/lot ground).
+  - **MoltenVK `REQUIRE_FULL_SUBGROUPS` (`AnyPS5-ARM #247`, MERGED, M5 Pro MVK 1.4.2):** Enabling `REQUIRE_FULL_SUBGROUPS | ALLOW_VARYING_SUBGROUP_SIZE` without demanding `requiredSubgroupSize=32` (MoltenVK reports `requiredSubgroupSizeStages=0`) sets Metal `threadGroupSizeIsMultipleOfThreadExecutionWidth = YES` on Apple's **fixed SIMD32 hardware** (Apple GPUs have NO native Wave64!), avoiding 2-guest-lanes-per-invocation register spill (`96%` L1 stack residency, `250 GB/s` read, `17%` occupancy) and speeding the upscaler **`2.6x` (`12.0-12.7 -> 4.66-4.71 ms`, `183k -> 94k` words)**.
 - **`VICTORY_HALVES_GROUP_SKIP=1` (`mac_verified`, `ForjaVI #16`, `e5fca06d`, M1 Max 32 GB `Apple 7`):** Flattening RDNA2 `s_cbranch_execz` skip regions under `VICTORY_HALVES_WHOLE_WAVE=1` (to prevent divergent barrier deadlocks) emitted ~3,100 selects and executed skipped bodies even when `EXEC == 0` everywhere. Preserving `execz` regions as threadgroup-uniform lockstep branches (`GroupCond::AnyTrueUnmasked(EXEC)`) cost 2 barriers + 16 B TG memory per skip, **cutting M1 Max T0 frame time `69.1 -> 64.6 ms` (`-4.5 ms`, `14.33 -> 15.26 FPS`; profiled compute chain `9.52 -> 4.13 ms`, `3.8-3.9x` per-group on two heavy shaders)**, bit-for-bit verified. (`VICTORY_HALVES_FAST_FIRST=1` gave `0 ms` on M1 Max.)
 - **Verified AGX Subgroup Traps (`apple_docs` + `mac_verified_adjacent`):**
   - **`simd_shuffle` OOB lane UB:** MSL §6.10.2 requires valid lane `0..31` and an active source lane (`metal2vulkan` observed `lane & !3` UB on M3 Max).
@@ -58,10 +58,10 @@ From `metal_irconverter.h` (MSC 3.0) + Apple MSC 4.0 docs (`apple_docs`), `IRCom
 - **`0x100` (`1 << 8`): `IRCompatibilityFlagForceTextureArray`** (`--forceTextureArray`; retains pre-3.0 array texture ABI for 1D/2D/cube views).
 - **MSC 4.0 addition:** `IRCompatibilityFlagDisableNanInfOptimization` (`--disableNanInfOptimization`, since MSC 4.0 enables NaN/Inf optimizations by default). *(Note: `IRCompilerSetValidationFlags` does not exist in MSC 3.0's header; always pin header+dylib hash.)*
 
-**Why Bit `0x100` (`ForceTextureArray`) Causes Black 3D Worlds on BOTH `Apple 7` AND `Apple 9` (`mac_verified`):**
+**Why Bit `0x100` (`ForceTextureArray`) Causes Black 3D Worlds Across `Apple 7-11` (`mac_verified`):**
 - Compiling shaders with `0x100` emits AIR expecting array-texture ABI while bridges binding native non-array 2D/cube Metal views return zeroed/black samples.
-- Clearing `0x100` restored 3D rendering on **`Apple 9`** (`MacBox PR #16`, M4 Pro macOS 27.2.1) AND on **`Apple 7`** (`0xjohnny #75` M1 Ultra 128 GB clearing `8|32|0x100` `0x79e -> 0x696`, and `srt54558 PR #5` M1 Max 64 GB explicitly omitting `0x100`, both macOS 27.2.1).
-- **Rule:** Omit `0x100` whenever the runtime binds native non-array views on **ALL** families (`Apple 7-11`), and include the exact compatibility mask in the on-disk IR cache key. Enable `0x100` ONLY if the runtime intentionally allocates all 1D/2D/cube textures as arrays for mixed `Texture2D`/`Texture2DArray` aliasing.
+- Clearing `0x100` restored 3D rendering on **`Apple 9` (M3 AND M4)** (`srt#78` switching `FAST_IR=nobounds` -> `--fast-ir nan` `0x6BF` without `0x100` fixed `760k` dropped indirects on M3 Pro; `MacBox PR #16` M4 Pro; `WinMac PR #1` `bad2a2f`) AND on **`Apple 7` (M1)** (`0xjohnny #75` M1 Ultra clearing `0x100` `0x79e -> 0x696`, `srt54558 PR #5` M1 Max). Note exact family map: `Apple 7=M1`, `Apple 8=M2`, **`Apple 9=M3/M4`**, **`Apple 10=M5`**, **`Apple 11=M6`** (FP32 denormals + vertex INF/NaN start on `Apple 11`/M6, not M5).
+- **Rule:** Omit `0x100` across **ALL** families (`Apple 7-11`) for non-array views, and key the on-disk IR cache by exact compat mask. On textual MSL (`newLibraryWithSource:`, NOT `libmetalirconverter.dylib`), use `MTLMathModeSafe` on `ambient_mean` to fix `KK_WORKAROUND_14` NaN folding (`WinMac PR #1`).
 
 ### `FAST_IR=1` + Per-Shader BLAKE3 Bounds Allowlist (`mac_verified`, `0xjohnny #106`)
 
@@ -82,7 +82,7 @@ In a flat M4 Max compute profile (`51 ms` across `570-770` pipelines `<1 ms`, `6
 3. **DXIL wide-load coalescing/folding:** `0%` gain.
 4. **Global `D3DM_BOUNDS_CHECK=0`:** Caused 2 hangs + process kill.
 5. **1:1 DXIL -> HLSL rewrite:** Slowed **`+73%` (`3.7 -> 6.4 ms`)**, losing `rNl/rNh` packing, `u0..u255` promotion, and intrinsics.
-- **NTC on M5/M6 NAX (`dead-inline-ntc-uma-scatter`):** Per-pixel inline Neural Texture Compression (NTC) decode in translated shaders is a **dead end** even on M5/M6 NAX: uncorrelated individual `BCn` descriptors and divergent materials break `32x32` `mpp::tensor_ops::matmul2d` tiles and saturate `32 KiB` TG SRAM. Use native TMU `BC1-7`/`ASTC` + sparse streaming.
+- **NTC on M5/M6 NAX & DXC `-O0` (`dead-inline-ntc-uma-scatter` & `BetterXen #901`):** Per-pixel inline NTC decode in translated shaders is a **dead end** even on M5/M6 NAX (`32x32` tiles break, `32 KiB` TG SRAM saturates). Similarly, **`BetterXen #901` (Mullion v0.5)** proved compiling large (`>=32 KB`) compute shaders with `DXC -O0` avoids `>22 s` Rosetta DXC stalls **but bloats DXIL 3x (`~550 KB -> ~1.5 MB`)**, exploding Metal PSO compile `1.6-2.0 s -> 13.1 s` and still tripping the `30 s` watchdog; use background `-O3` prewarming `45-163 s` ahead of first dispatch (`#904`).
 
 ---
 
@@ -209,15 +209,13 @@ In `playport` cold-compile traces, Clang C++ template instantiation of `<metal_s
 ### Verified CLI Validation & Warm Archive Architecture (`apple_docs`)
 
 - **CLI Audit (DELETE nonexistent `xcrun metal -validate`!):**
-  - Offline compile/link: `xcrun -sdk macosx metal -c probe.metal -o probe.air && xcrun -sdk macosx metallib probe.air -o probe.metallib`
-  - Auxiliary App Store check (verify per Xcode): `xcrun metallib --app-store-validate`
-  - Offline archive build: `xcrun -sdk macosx metal-tt -L out_dir compute_pso.mtlp-json -o out_dir/compute_pso.gpubin` (use `.mtl4-json` for Metal 4 + `xcrun metal-arch`)
-  - Inspection: `llvm-dis`, `llvm-bcanalyzer -dump` (checks raw `TYPE_BLOCK` typed vs opaque pointer records), `xcrun -sdk macosx metal-lipo <arch> -archs`, and `xcrun --find metal-objdump` / `metal-readobj`.
-  - Ground-truth validation: runtime `newLibraryWithData:error:` + PSO creation + small readback dispatch.
-- **Warm Archive Rules (Metal 3 vs Metal 4):**
-  - **Metal 3:** `MTLBinaryArchive` + **`MTLPipelineOptionFailOnBinaryArchiveMiss`** (CI/soak miss detection; warm hits `304 -> 0.62 ms`).
-  - **Metal 4 (`macOS 26+`):** Attach `MTL4PipelineDataSetSerializer` to the single shared **`MTL4Compiler`** per `MTLDevice` (`KK_WORKAROUND_11` / `FB22683138`), flush via `serializeAsArchiveAndFlush` -> load via `MTL4Archive`, or export `.mtl4-json` for `metal-tt` offline harvesting. (Do NOT pass Metal 3's `FailOnBinaryArchiveMiss` as a universal Metal 4 API.)
-  - Canonicalize inert PSO descriptor fields (zero unused blend/stencil state, mask unused attachments), filter fragment-less pipelines before `MTLBinaryArchive` insertion (`MacBox #44`), open external USB APFS archives with `NSDataReadingMappedAlways` (`nxnative #1817`), and rotate shards atomically via temp-write + rename (RAM eviction details in `mach-vm-uma.md`).
+  - Offline compile/link: `xcrun -sdk macosx metal -c probe.metal -o probe.air && xcrun -sdk macosx metallib probe.air -o probe.metallib` (plus `xcrun metallib --app-store-validate`).
+  - Offline archive: `xcrun -sdk macosx metal-tt -L out_dir compute_pso.mtlp-json -o out_dir/compute_pso.gpubin` (`.mtl4-json` + `metal-arch` for Metal 4).
+  - Inspection: `llvm-dis`, `llvm-bcanalyzer -dump` (`TYPE_BLOCK` typed vs opaque pointers), `xcrun -sdk macosx metal-lipo <arch> -archs`, `metal-objdump`, and runtime `newLibraryWithData:error:` + readback dispatch.
+- **Warm Archive Rules (Metal 3 vs Metal 4 & `"expecting 'fragment' stage"` Fix):**
+  - **Two Verified Causes of `"expecting 'fragment' stage"` / Mach-O Packing Failure:** (1) Calling `serializeToURL:` concurrently with in-flight pipeline compilation (`gran-turismo-mac #144`), and (2) inserting fragment-less render/mesh PSOs (`MacBox #44`). Per Apple's `MTLBinaryArchive.h`, **never mutate an archive in-place**: re-saving a monolithic archive loses `~91%` of entries (`WinMac PR #2`: `26 -> 2.4 MB`, `10/1,400` mesh PSOs).
+  - **Production Pattern (`WinMac PR #2`, `srt#64`):** Load existing archives **immutable read-only** for lock-free lookups; filter fragment-less PSOs; write misses into fresh `<= 32 MiB` delta shards on a serial queue after draining in-flight builds via atomic temp-write + rename (`WinMac PR #2` warms all stages in **`40 s` vs `>270 s` cold**; `srt#64` rescues M5 Max poisoned serialization).
+  - **Metal 3 vs Metal 4:** Metal 3 uses `MTLPipelineOptionFailOnBinaryArchiveMiss` (`304 -> 0.62 ms`). Metal 4 attaches `MTL4PipelineDataSetSerializer` to the single `MTL4Compiler` per `MTLDevice` (`WA11`), flushing via `serializeAsArchiveAndFlush` -> `MTL4Archive`. Open USB APFS archives with `NSDataReadingMappedAlways` (`nxnative #1817`).
 
 ---
 

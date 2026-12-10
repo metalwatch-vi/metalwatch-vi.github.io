@@ -3,8 +3,8 @@
 > **Every serious attempt to run, translate or recompile the leaked Xbox Series and PS5 builds on Apple Silicon, separating Native Metal / ARM64 from Fast-Track Wine.**
 
 > [!IMPORTANT]
-> **Apple Silicon Porting Playbook (v3.3): For Mac Graphics Devs & AI Coding Agents**
-> 34 Mac-verified & clean-room patterns (Tier 0-3) · 20 quarantined PC->Mac hypotheses (with 1h validation tests) · 33 Darwin/Metal traps · 25 compiler errata · 9 clean-room guest quirks · 38 verified dead ends · 7 Deep Blueprints (5 audited v1.1 + 2 NEW v1.0: RT/BVH/MetalFX & CPU/Bindless/HLE).
+> **Apple Silicon Porting Playbook (v3.4): For Mac Graphics Devs & AI Coding Agents**
+> 34 Mac-verified & clean-room patterns (Tier 0-3) · 20 quarantined PC->Mac hypotheses (with 1h validation tests) · 34 Darwin/Metal traps · 25 compiler errata · 9 clean-room guest quirks · 39 verified dead ends · 7 Deep Blueprints (5 audited v1.1 + 2 NEW v1.0: RT/BVH/MetalFX & CPU/Bindless/HLE).
 > **Ranked Deep Blueprints (7):** [mach-vm-uma](https://metalwatch-vi.github.io/playbook/guides/mach-vm-uma/) · [shaders-air-agx](https://metalwatch-vi.github.io/playbook/guides/shaders-air-agx/) · [rt-bvh-metalfx-denoised](https://metalwatch-vi.github.io/playbook/guides/rt-bvh-metalfx-denoised/) · [cpu-wall-hle-offloads](https://metalwatch-vi.github.io/playbook/guides/cpu-wall-hle-offloads/) · [tbdr-pass-fusion](https://metalwatch-vi.github.io/playbook/guides/tbdr-pass-fusion/) · [darwin-io-tdp-runtime](https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime/) · [aot-hw-tso-post-rosetta](https://metalwatch-vi.github.io/playbook/guides/aot-hw-tso-post-rosetta/)
 > **Read HTML:** [metalwatch-vi.github.io/playbook/](https://metalwatch-vi.github.io/playbook/) · **Raw AI Agent `.md`:** [playbook.md](https://metalwatch-vi.github.io/playbook.md) · **Structured JSON:** [playbook.json](https://metalwatch-vi.github.io/playbook.json)
 > Quick agent pull: `curl -sL https://metalwatch-vi.github.io/playbook.md`
