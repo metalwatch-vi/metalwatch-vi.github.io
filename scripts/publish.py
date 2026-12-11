@@ -70,6 +70,8 @@ def check_anti_dmca():
         ROOT / "docs" / "api" / "v1" / "latest.json",
         ROOT / "docs" / "playbook.json",
         ROOT / "docs" / "playbook.md",
+        ROOT / "docs" / "playbook" / "index.md",
+        ROOT / "docs" / "playbook" / "delta.md",
         ROOT / "ops" / "playbook_queue.md",
     ]
     scan_files.extend((ROOT / "data").glob("*.json"))
@@ -91,6 +93,8 @@ def check_anti_dmca():
         ROOT / "data" / "playbook.json",
         ROOT / "docs" / "playbook.json",
         ROOT / "docs" / "playbook.md",
+        ROOT / "docs" / "playbook" / "index.md",
+        ROOT / "docs" / "playbook" / "delta.md",
         ROOT / "docs" / "latest.txt",
         ROOT / "docs" / "llms.txt",
         ROOT / "docs" / "16gb" / "index.html",

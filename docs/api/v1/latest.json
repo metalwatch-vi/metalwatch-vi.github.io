@@ -52,6 +52,8 @@
     "feed": "https://metalwatch-vi.github.io/feed.xml",
     "llms": "https://metalwatch-vi.github.io/llms.txt",
     "playbook_html": "https://metalwatch-vi.github.io/playbook/",
+    "playbook_index_md": "https://metalwatch-vi.github.io/playbook/index.md",
+    "playbook_delta_md": "https://metalwatch-vi.github.io/playbook/delta.md",
     "playbook_md": "https://metalwatch-vi.github.io/playbook.md",
     "playbook_json": "https://metalwatch-vi.github.io/playbook.json",
     "badges_summary": {
@@ -61,48 +63,48 @@
     }
   },
   "playbook": {
-    "version": "v3.4",
-    "updated_utc": "2026-12-10T12:15:00Z",
+    "version": "v3.5",
+    "updated_utc": "2026-12-11T09:00:00Z",
     "blueprints": [
       {
         "slug": "mach-vm-uma",
-        "title": "Zero-Copy Guest Physical Memory, Residency & UMA Budgets (v1.3)",
+        "title": "Zero-Copy Guest Physical Memory, Residency & UMA Budgets (v1.4)",
         "priority": "Critical · #1",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/mach-vm-uma.md"
       },
       {
         "slug": "shaders-air-agx",
-        "title": "Wave64->Wave32, MSC/AIR Codegen, RT/BVH & AGX Errata (v1.3)",
+        "title": "Wave64->Wave32, MSC/AIR Codegen, RT/BVH & AGX Errata (v1.4)",
         "priority": "Critical · #2",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/shaders-air-agx.md"
       },
       {
         "slug": "rt-bvh-metalfx-denoised",
-        "title": "Persistent Console BVH Mirroring, HW RT & MetalFX Reconstruction (v1.2)",
+        "title": "Persistent Console BVH Mirroring, HW RT & MetalFX Reconstruction (v1.3)",
         "priority": "Critical · #3",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/rt-bvh-metalfx-denoised.md"
       },
       {
         "slug": "cpu-wall-hle-offloads",
-        "title": "Breaking the CPU Wall: Lock-Free Recording, GPU Descriptors & HLE (v1.2)",
+        "title": "Breaking the CPU Wall: Lock-Free Recording, GPU Descriptors & HLE (v1.3)",
         "priority": "Critical · #4",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/cpu-wall-hle-offloads.md"
       },
       {
         "slug": "tbdr-pass-fusion",
-        "title": "TBDR Pass Fusion, Indirect Splits, Tile Limits & Compression (v1.3)",
+        "title": "TBDR Pass Fusion, Indirect Splits, Tile Limits & Compression (v1.4)",
         "priority": "High · #5",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/tbdr-pass-fusion.md"
       },
       {
         "slug": "darwin-io-tdp-runtime",
-        "title": "Darwin DirectStorage, Presentation, Fault Recovery & Shared-TDP (v1.3)",
+        "title": "Darwin DirectStorage, Presentation, Fault Recovery & Shared-TDP (v1.4)",
         "priority": "High · #6",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime.md"
       },
       {
         "slug": "aot-hw-tso-post-rosetta",
-        "title": "Post-Rosetta (macOS 28) Static AOT, HW TSO, Patching & ABI (v1.2)",
+        "title": "Post-Rosetta (macOS 28) Static AOT, HW TSO, Patching & ABI (v1.3)",
         "priority": "Strategic · #7",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/aot-hw-tso-post-rosetta.md"
       }

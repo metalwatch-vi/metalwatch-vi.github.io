@@ -1,6 +1,6 @@
 # Darwin DirectStorage, Presentation, Fault Recovery, Shared-TDP & Runtime Traps
 
-> **Blueprint `v1.3` · `Playbook v3.4` · `Schema 2.1` (Updated 2026-12-10):** VFS `F_NOCACHE`, `os_sync_wait_on_address`, `TASK_OVERRIDE_QOS_POLICY` (XNU `osfmk/kern/task_policy.c`), `pthread_set_qos_class_self_np` (`libpthread/include/pthread/qos.h`), `CAMetalLayer`, `MTLFXFrameInterpolator`, `MTL4CommandQueue`, `MTLSharedEvent`, `MTLIOCommandQueue`, and `AudioWorkIntervalCreate` semantics are `apple_docs`/`guest_exact`. Console behavior comes from `mac_verified` traces (`0xjohnny #123`, `srt54558 #87`, `BareMetalVI #953/#1011/#1019`, `larp-macos §4.14/§4.23/8b8de943`, `WinMac d217a8a/3dda229`, `MetalX 8d83d80`, `BetterXen #904`, `ForjaVI #16/272b98b5d/715687658`, `ZverDVD 71e49fc`, `mullion 54b0c9abc`, `MacBox #29/#44/#47/#49`). Adjacent evidence (`mac_verified_adjacent`) names its workload (`AnyPS5-ARM #246`, `MoltenVK #2876`, `FH2-Port-AppleSilicon`, `deltafin`, `playport`, `nxnative`, `KosmicKrisp`). Unproven mechanisms remain `hypothesis` paired with 15-min tests.
+> **Blueprint `v1.4` · `Playbook v3.5` · `Schema 2.1` (Updated 2026-12-11):** VFS `F_NOCACHE`, `os_sync_wait_on_address`, `TASK_OVERRIDE_QOS_POLICY` (XNU `osfmk/kern/task_policy.c`), `pthread_set_qos_class_self_np`, `CAMetalLayer`, `MTLFXFrameInterpolator`, `MTL4CommandQueue`, `MTLSharedEvent`, `MTLIOCommandQueue`, and `AudioWorkIntervalCreate` semantics are `apple_docs`/`guest_exact`. Console behavior comes from `mac_verified` traces (`0xjohnny #123`, `srt54558 #87/#114/#166`, `BareMetalVI #953/#1011/#1019/#1082`, `larp-macos §4.14/§4.23/8b8de943`, `WinMac d217a8a/3dda229/#3`, `MetalX 8d83d80`, `BetterXen #904`, `ForjaVI #16/272b98b5d/715687658`, `ZverDVD 71e49fc`, `mullion 54b0c9abc`, `MacBox #29/#44/#47/#49`). Adjacent evidence (`mac_verified_adjacent`) names its workload (`dttdrv/mullion #540`, `AnyPS5-ARM #246`, `MoltenVK #2876`, `FH2-Port-AppleSilicon`, `deltafin`, `playport`, `nxnative`, `KosmicKrisp`). Unproven mechanisms remain `hypothesis` paired with 15-min tests.
 
 ## 1. DirectStorage & Darwin NVMe I/O: `F_NOCACHE pread`, VFS Alignment & `MTLIOCommandQueue`
 
@@ -166,68 +166,29 @@ For titles that reset fences via `Signal(0)`, wrap `ID3D12Fence` with a monotoni
 
 - **Wine `RtlAllocateHeap` Serialization (`apple_docs` / Wine `ntdll/heap.c` + `mac_verified`, `larp-macos`):** Wine's fallback path acquires a per-heap `RTL_CRITICAL_SECTION` (`heap_lock`), serializing multi-threaded shader translation on `GetProcessHeap()`. Giving workers 32 TID-indexed private heaps (`HeapCreate(HEAP_NO_SERIALIZE, ...)`, tracking owning heap for frees) cut 12-thread translation of 244 compute shaders from **`123.0 s -> 57.3 s` (`-53.4%`)** and 16-thread translation from **`135.8 s -> 51.5 s`** on M4 Max (`1` thread unchanged at `19.3` vs `19.4 s`). (Measure separately from AIR/PSO compilation and frame time.)
 - **Six Multi-Threading, Wine, D3DMetal & Lifetime Traps on macOS:**
-  1. **Single `MTL4Compiler` & `MSC` isolation (`KK_WORKAROUND_11`, `FB22683138`) + Background Prewarming (`BetterXen #904`):** Strictly **1 `MTL4Compiler` per `MTLDevice`** and serialize/multi-process-isolate `MSC`. Launch background `-O3` PSO prewarming `45-163 s` ahead of first dispatch (`BetterXen #904`) to eliminate synchronous stalls.
-  2. **Mandatory `@autoreleasepool` & `ulimit -n 10240` (`BareMetalVI #1019`):** Wrap raw pthreads/Wine threads in `@autoreleasepool` (`600+ MiB/min` leaks without). Raise macOS default `ulimit -n 256` to **`ulimit -n 10240`** (default 256 crashes long Metal/archive sessions around frame `~3050`).
-  3. **D3DMetal `WriteBufferImmediate` Silent No-Op (`larp-macos 8b8de943` & `FH2-Port-AppleSilicon`):** D3DMetal (GPTK 4.0b3) silently ignores `ID3D12GraphicsCommandList2::WriteBufferImmediate`; probe at startup and copy-zero indirect budgets via upload buffer.
-  4. **Wine CoreAudio `44.1 kHz` `AUDCLNT_E_BUFFER_TOO_LARGE` (`WinMac`):** Waiting out full-buffer event wakeups at `44.1 kHz` triggers `AUDCLNT_E_BUFFER_TOO_LARGE` (`488` leaked `audio_client_timer` threads in 6 min); query `GetCurrentPadding()`, patch `winecoreaudio` `44.1 kHz`, or set macOS output to `48 kHz`.
-  5. **Clean GPU Teardown (`srt#87`) & MoltenVK BDA Deferred Free (`AnyPS5-ARM #246` + `MoltenVK #2876`):** Drain GPU work cleanly at exit (`srt#87`) to prevent wedged `AGXDeviceUserClient`. Never destroy even an unused `VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT` buffer while any `PhysicalStorageBufferAddresses` shader is in flight (`VK_ERROR_DEVICE_LOST`); defer free until BDA CB/queue idle (`#246`).
-  6. **Relaunch Lock (`larp-macos 7873ab5`) & `WINEMSYNC=1`:** Guard launcher scripts with a relaunch lock during Wine shutdown; use `WINEMSYNC=1` (`msync`) and `16 KiB` `MTLHeap` align on Rosetta 2 `26.4-26.5` (`KK_WORKAROUND_8`).
+  1. **Single `MTL4Compiler`, `cores-1` Compile Pool & Prewarming (`KK_WORKAROUND_11`, `mullion #540`, `BetterXen #904`):** Strictly **1 `MTL4Compiler` per `MTLDevice`**; cap shader compiler threads to **`cores - 1` at below-normal priority (`mullion #540`)** to prevent game-thread CPU starvation, and launch background `-O3` PSO prewarming `45-163 s` ahead (`#904`).
+  2. **Mandatory `@autoreleasepool` & `ulimit -n 10240` (`BareMetalVI #1019`):** Wrap raw pthreads/Wine threads in `@autoreleasepool` (`600+ MiB/min` leaks without) and raise `ulimit -n 256 -> 10240`.
+  3. **D3DMetal `WriteBufferImmediate` No-Op & CoreAudio `44.1 kHz`:** Copy-zero indirect budgets via upload buffer (`8b8de943`); query `GetCurrentPadding()` or force `48 kHz` audio output (`WinMac`).
+  4. **Clean GPU Teardown, `MTLSharedEvent` Recovery & Serial Ring (`srt54558 #87/#114/#166`, `AnyPS5-ARM #246`):** Replace cross-CB `MTLFence` queue chaining with CPU-bumpable **`MTLSharedEvent` (`#114`, eliminates `31 s` AGX NOP wedges)** and a **growable serial-indexed completion ring (`#166`, prevents `>1,024`-serial gaps freeing live resources)**; defer BDA buffer free until CB/queue idle (`#246`).
+  5. **Relaunch Lock (`7873ab5`) & `WINEMSYNC=1`:** Guard launcher scripts during Wine shutdown; use `WINEMSYNC=1` and `16 KiB` `MTLHeap` align on Rosetta 2 `26.4-26.5` (`KK_WORKAROUND_8`).
 
-### Ad-Hoc Signing the Wine Loader & Preloader (`mac_verified`, `larp-macos #20/#21` & `WinMac 3dda229`)
+### Ad-Hoc Signing the Wine Loader & Preloader (`mac_verified`, `larp-macos #20/#21` & `WinMac #3/3dda229`)
 
-- **Empirical Mitigation:** Running **`codesign --force --sign -`** on both `<wine_loader>` and the **Wine preloader** (without `-o runtime`) prevents `MTLFXTemporalScaler` from falling back to spatial (`WinMac 3dda229`) and empirically eliminated 3-5 min D3DMetal DXR 1.1 faults (`larp-macos #20/#21`: 93m + 26m 4K DXR 1.1 with 0 GPU errors on M4 Max 128 GB; `MacBox #29/#44/#47`). Label strictly as verified empirical community observation (root cause undocumented by Apple); pair with generation recovery.
+- **Empirical Mitigation (`WinMac #3`):** CrossOver can launch via an unsigned named link to `wine-preloader` (`CS_VALID=0`) even when the Wine wrapper/loader are signed, silently downgrading `MTLFXTemporalScaler` to spatial fallback. Run **`codesign --force --sign -`** on both `<wine_loader>` and **`wine-preloader`** (`CS_VALID=1`, without `-o runtime`), and log `supportsDevice` vs `nil` factory vs wrapper fallback at startup (`larp-macos #20/#21`: 93m + 26m 4K DXR 1.1 with 0 GPU errors on M4 Max 128 GB).
 
 ---
 
 ## 5. Shared-TDP Law, Passive Sync, DVFS Pipelining & Thermal Governance
 
 On Apple Silicon, CPU and GPU share one SoC power and thermal budget:
-1. **Active CPU spin starves GPU TDP (`mac_verified_adjacent`, `colibriMetal.md`, M5 Max 128 GB):** Combining an active ~97% spin-wait with OpenMP hot-team affinity inflated GPU attention-phase time **`2.93x` (`76 s -> 223 s`)** and cut overall throughput **`-39%` (`2.06 -> 1.25 tok/s`)**; restoring passive waits recovered GPU time (`223 s -> 85 s`).
-2. **Default `PAUSE -> YIELD`, not `WFE` (`mac_verified_adjacent`, `playport 0162/0163`, iOS):** Lowering `PAUSE -> WFE` raised mean FPS `+8.7%` but spiked `>150 ms` hitches (`3-4 -> 18-26` per 90 s, p99 `108-117 -> 158-175 ms`) on hot iOS Apple Silicon. Keep `PAUSE -> YIELD` as the baseline translator rule for short spins (remembering `YIELD` is a CPU hint, not `sched_yield()`) and use passive waits for longer blocks; re-verify XNU macOS tail behavior via A/B.
-3. **Default `0 us` Spin on GPU Waits: Use `[MTLSharedEvent waitUntilSignaledValue:timeoutMS:]` (`apple_docs`):**
-   - **Ban `ds4Metal` flag-word polling for multi-ms AAA frames:** `ds4Metal`'s `1-3 us` `Shared` RAM flag-word poll was designed for sub-millisecond inter-kernel handoffs (86 gates/token). Polling a `Shared` word on a `USER_INTERACTIVE` thread across a `16-50 ms` AAA frame burns `4-8 W`, starves GPU TDP, and triggers XNU spin-demotion to E-cores (`BareMetalVI #953` logged `1.7M/s` DirectStorage spin-polls causing E-core demotion). Keep GPU wait spin at **`0 us` by default** (only test a hard-capped `<= 20-50 us` spin if proven to lower hot-device p99 on an imminent handoff).
-   - **Native Passive GPU Wait (`macOS 12+`, `apple_docs`):** Prefer **`[MTLSharedEvent waitUntilSignaledValue:val timeoutMS:slice]`** over GCD `MTLSharedEventListener` hops for direct thread waits. It sleeps in kernel at `0%` CPU; call it in a bounded loop (e.g., `10-50 ms` slices) checking generation fault state so `SubmissionsIgnored` never deadlocks. For `ForjaVI 715687658` premature-wake races where a listener fires before a completion handler publishes CPU state, gate on an explicit acquire/release state machine (never tie CPU data visibility solely to an unrelated event value).
-4. **Guarded `libc++ std::atomic::wait` (`mac_verified`, `mullion 54b0c9abc` + LLVM PR `#202519`):** LLVM PR `#202519` (June 2026, closing issue `#146142`, LLVM `23.1.0`) migrated Darwin `libc++` from `__ulock_wait` to `os_sync_wait_on_address` for new deployment targets, **but `libcxx/__thread/poll_with_backoff.h` still calls `high_resolution_clock::now()` before checking the atomic predicate** (`mullion`: `9.2-14.7%` `__wine_syscall_dispatcher` + `1.6-5.3%` `mach_continuous_time` on encode thread). Always pre-check (`if (val.load(order) == old) val.wait(old, order);`) or call `os_sync_wait_on_address` directly.
+1. **Active CPU spin starves GPU TDP (`colibriMetal.md`, M5 Max):** ~97% spin-wait inflated GPU time **`2.93x` (`76 -> 223 s`)** and cut throughput **`-39%`**. Pair with **`BAREMETAL_FRAME_PACE_TARGET=16`** (`BareMetalVI #1082`: cuts `pace_frame` `11.49 -> 5.24 ms`, raises `cpu_gpu_overlap` `33.3 -> 37.5 ms`, M4 Max `14.7 -> 15.6 FPS`, M5 Max `83.3 -> 75.2 ms`).
+2. **Default `PAUSE -> YIELD`, not `WFE` (`playport 0162/0163`):** `WFE` spiked `>150 ms` hitches (`3-4 -> 18-26/90 s`); keep `PAUSE -> YIELD` for short spins and passive waits for longer blocks.
+3. **Default `0 us` Spin on GPU Waits -> `[MTLSharedEvent waitUntilSignaledValue:timeoutMS:]`:** `1.7M/s` `Shared` flag-word polls trigger XNU E-core demotion (`BareMetalVI #953`). Sleep in kernel via `waitUntilSignaledValue:timeoutMS:` (`10-50 ms` slices); gate `ForjaVI 715687658` premature wakes with an explicit acquire/release state machine.
+4. **Guarded `libc++ std::atomic::wait` (`mullion 54b0c9abc` + LLVM `#202519`):** `libcxx/__thread/poll_with_backoff.h` calls `high_resolution_clock::now()` before checking the predicate (`9.2-14.7%` `__wine_syscall_dispatcher`); pre-check `if (val.load(order) == old) val.wait(old, order);` or call `os_sync_wait_on_address` directly.
 
 ### Hardened Darwin `os_sync_wait_on_address` (`macOS 14.4+`, `apple_docs`)
 
-- **Exact Contract (`<os/os_sync_wait_on_address.h>`, `<os/clock.h>`):** Strictly `4` or `8` bytes aligned; flags (`*_NONE` vs `*_SHARED`) must match between wait and wake. **`OS_CLOCK_MACH_ABSOLUTE_TIME` (`32`)** is the only valid clock ID; `timeout_ns == 0` / `deadline == 0` returns `EINVAL`; returns `>= 0` on wake or mismatch (**never `EAGAIN`**). Use `os_unfair_lock` for ownership/PI.
-- **`1/2 B` Guest `WaitOnAddress` Emulation Wrapper:** Align guest `1`-byte and `2`-byte `WaitOnAddress` targets onto their enclosing `4`-byte aligned word (`addr & ~3`) with a `32`-bit atomic epoch/value wrapper (or keyed mutex/condvar table) so `os_sync_wait_on_address` never receives unaligned or sub-4B sizes.
-
-```c
-#include <errno.h>
-#include <stdatomic.h>
-#include <stdint.h>
-#include <os/clock.h>
-#include <os/os_sync_wait_on_address.h>
-
-// Strictly 4-byte or 8-byte aligned intra-process waits (macOS 14.4+).
-// Route 1/2-byte Win32 WaitOnAddress through an address-keyed epoch + mutex/condvar table.
-int darwin_wait_on_address_u32(_Atomic uint32_t *addr, uint32_t undesired, uint64_t deadline_abs) {
-    int transient_faults = 0;
-    for (;;) {
-        uint32_t cur = atomic_load_explicit(addr, memory_order_acquire);
-        if (cur != undesired) return 0;
-
-        int ret;
-        if (deadline_abs == UINT64_MAX) {
-            ret = os_sync_wait_on_address(addr, cur, sizeof(uint32_t),
-                                          OS_SYNC_WAIT_ON_ADDRESS_NONE);
-        } else {
-            uint64_t dl = (deadline_abs == 0) ? 1 : deadline_abs; // 0 returns EINVAL
-            ret = os_sync_wait_on_address_with_deadline(
-                      addr, cur, sizeof(uint32_t), OS_SYNC_WAIT_ON_ADDRESS_NONE,
-                      OS_CLOCK_MACH_ABSOLUTE_TIME, dl);
-        }
-        if (ret >= 0) return 0; // Caller MUST re-check higher-level predicate
-        if (errno == EINTR) continue;
-        if (errno == EFAULT && ++transient_faults <= 8) continue; // Bounded transient copyin retry
-        if (errno == ENOMEM && ++transient_faults <= 8) continue;
-        if (errno == ETIMEDOUT) return ETIMEDOUT;
-        return errno; // EINVAL / EDOM / persistent EFAULT are fatal contract errors
-    }
-}
-```
+- **Exact Contract:** Strictly `4` or `8` B aligned (route `1/2 B` Win32 `WaitOnAddress` through an `addr & ~3` epoch table); matching `*_NONE`/`*_SHARED` flags; **`OS_CLOCK_MACH_ABSOLUTE_TIME` (`32`)**; `deadline == 0` returns `EINVAL`; returns `>= 0` on wake/mismatch (never `EAGAIN`). Retry `EINTR` and bounded (`<= 8`) `EFAULT`/`ENOMEM`; re-check predicate in a loop.
 
 ### GPU DVFS, Self-Targeted `TASK_OVERRIDE_QOS_POLICY` & App Nap (`0xjohnny #123` + XNU `task_policy.c`)
 

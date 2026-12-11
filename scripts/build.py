@@ -223,7 +223,7 @@ def sync_builds_on_this(projects):
                 b["score"] = float(child["score"])
 
 
-def validate_playbook(playbook, playbook_md=None):
+def validate_playbook(playbook, playbook_md=None, playbook_index_md=None, playbook_delta_md=None):
     """Enforce Schema v2.0/v2.1 invariants, epistemic separation, zero dangling IDs, guides, and .md byte budgets."""
     if playbook.get("schema_version") not in {"2.0", "2.1"}:
         raise ValueError(f"Playbook schema_version must be '2.0' or '2.1', got {playbook.get('schema_version')!r}")
@@ -364,6 +364,14 @@ def validate_playbook(playbook, playbook_md=None):
         md_bytes = len(playbook_md.encode("utf-8"))
         if md_bytes > 120000:
             raise ValueError(f"playbook.md exceeds 120000-byte anti-snowball guard ({md_bytes} bytes)")
+    if playbook_index_md is not None:
+        idx_bytes = len(playbook_index_md.encode("utf-8"))
+        if idx_bytes > 7500:
+            raise ValueError(f"playbook/index.md exceeds 7500-byte anti-snowball guard ({idx_bytes} bytes)")
+    if playbook_delta_md is not None:
+        dlt_bytes = len(playbook_delta_md.encode("utf-8"))
+        if dlt_bytes > 8500:
+            raise ValueError(f"playbook/delta.md exceeds 8500-byte anti-snowball guard ({dlt_bytes} bytes)")
 
 
 def validate_site_coherence(projects, pc_refs, history, i18n_payload, playbook):
@@ -8347,19 +8355,96 @@ def build_playbook_md(playbook, meta, site_root):
     return "\n".join(lines)
 
 
+def build_playbook_index_md(playbook, meta, site_root):
+    pm = playbook["meta"]
+    lines = [
+        f"# MetalWatch-VI Playbook Router ({pm['version']})",
+        "",
+        f"- **Updated:** `{pm['updated_utc']}` | **Schema:** `v{playbook.get('schema_version', '2.1')}` | **Clean-Room Only:** Zero game files, binaries, keys, or RVAs.",
+        f"- **Delta:** {site_root}/playbook/delta.md | **Core Hub:** {site_root}/playbook.md | **JSON:** {site_root}/playbook.json | **HTML:** {site_root}/playbook/",
+        "",
+        "## Official MTLGPUFamily Mapping (Metal Feature Set Tables Oct 23, 2026)",
+        "",
+        "|Family|Apple Silicon|Key Hardware / Compiler Gates|",
+        "|:--|:--|:--|",
+        "|`Apple7`|M1|No HW RT, no mesh ICB, 1,024 mesh TGs, no 64-bit atomics, no compute forward progress|",
+        "|`Apple8`|M2|macOS 64-bit ulong min/max (buffers+RG32Uint), Placement Sparse, 1,024 mesh TGs|",
+        "|`Apple9`|M3 / M4|HW RT + RTU reorder, Mesh ICB, Dynamic Caching 1.0, full `atomic_ulong` + RG32Uint|",
+        "|`Apple10`|M5|Universal Texture Compression (`ShaderWrite`), 3rd-gen RT, NAX `tensor_ops`, cube atomics|",
+        "|`Apple11`|M6|Compute Forward Progress (safe spinlocks), FP32 denormals, vertex INF/NaN preserved|",
+        "",
+        "## Symptom -> Blueprint & ID Routing",
+        "",
+        "|Symptom|Guide (.md)|Key IDs|",
+        "|:--|:--|:--|",
+    ]
+    for row in pm.get("routing_table", []):
+        g = f"/playbook/guides/{row['guide']}.md" if row.get("guide") else "/playbook.md"
+        ids_cell = ", ".join((row.get("ids") or [])[:5])
+        lines.append(f"|{row['symptom']}|{g}|{ids_cell}|")
+
+    guides = playbook.get("guides") or []
+    if guides:
+        lines += [
+            "",
+            "## 7 Ranked Deep Blueprints (Fetch On Demand)",
+            "",
+            "|Blueprint|Priority|Raw .md URL|",
+            "|:--|:--|:--|",
+        ]
+        for g in guides:
+            lines.append(f"|**{g['title']}**|{g['priority']}|{site_root}/playbook/guides/{g['slug']}.md|")
+
+    lines += ["", "## Agent Quick-Start (5 Rules)", ""]
+    for idx, rule in enumerate((pm.get("agent_quickstart") or [])[:5], 1):
+        lines.append(f"{idx}. {rule}")
+    lines.append("")
+    return "\n".join(lines)
+
+
+def build_playbook_delta_md(playbook, meta, site_root):
+    pm = playbook["meta"]
+    lines = [
+        f"# MetalWatch-VI Playbook Delta ({pm['version']})",
+        "",
+        f"- **Updated:** `{pm['updated_utc']}` | **Router:** {site_root}/playbook/index.md | **Core Hub:** {site_root}/playbook.md",
+        "",
+        f"## What Changed in {pm['version']}",
+        "",
+    ]
+    for idx, item in enumerate(pm.get("whats_new") or [], 1):
+        lines.append(f"{idx}. {item}")
+
+    guides = playbook.get("guides") or []
+    if guides:
+        lines += [
+            "",
+            "## Deep Blueprints Status",
+            "",
+            "|Slug|Title|Updated (UTC)|Raw .md|",
+            "|:--|:--|:--|:--|",
+        ]
+        for g in guides:
+            lines.append(f"|`{g['slug']}`|{g['title']}|`{g['updated_utc']}`|{site_root}/playbook/guides/{g['slug']}.md|")
+    lines.append("")
+    return "\n".join(lines)
+
+
 def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_size):
     pm = playbook["meta"]
     canonical = f"{site_root}/playbook/"
     raw_md_url = f"{site_root}/playbook.md"
     raw_json_url = f"{site_root}/playbook.json"
-    curl_cmd = f"curl -sL {raw_md_url}"
+    raw_index_url = f"{site_root}/playbook/index.md"
+    raw_delta_url = f"{site_root}/playbook/delta.md"
+    curl_cmd = f"curl -sL {raw_index_url}"
     slugs_list = ", ".join(g["slug"] for g in (playbook.get("guides") or []))
     agents_snippet = (
         "## Apple Silicon / Metal Porting Reference (MetalWatch-VI)\n"
         "Before modifying Metal rendering, UMA residency, shader lowering, Rosetta/FEX, or MetalFX code on Apple Silicon:\n"
-        f"1. Pull routing table, verified patterns, traps, errata & dead ends: `curl -sL {raw_md_url}` (JSON: `{raw_json_url}`).\n"
-        f"2. Fetch ONLY the matching Deep Blueprint (`{site_root}/playbook/guides/<slug>.md`): {slugs_list}.\n"
-        "3. Respect the 4-tier evidence ladder: run 1-hour A/B tests before shipping quarantined hypotheses, and avoid listed dead ends and kernel-panic traps.\n"
+        f"1. Pull the ~5 KB router first: `curl -sL {raw_index_url}` (or `{raw_delta_url}` for {pm['version']} changes if already cached).\n"
+        f"2. Fetch ONLY the matching Deep Blueprint (`{site_root}/playbook/guides/<slug>.md`: {slugs_list}) or full Core Hub (`{raw_md_url}` / `{raw_json_url}`) on demand.\n"
+        "3. Respect the 4-tier evidence ladder, exact MTLGPUFamily gates (Apple7=M1, Apple8=M2, Apple9=M3/M4, Apple10=M5, Apple11=M6), 1-hour A/B tests before shipping hypotheses, and listed traps/dead ends.\n"
     )
     gh_url = f'https://github.com/{meta["repo_slug"]}'
     tip_issue = f'{gh_url}/issues/new?template=playbook_tip.yml'
@@ -8867,6 +8952,8 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
           <button type="button" id="pb-copy-md" class="hero-cta glow" style="cursor:pointer" data-umami-event="playbook-copy-md">Copy Full Playbook for AI Agent (.md)</button>
           <button type="button" id="pb-copy-agents" class="hero-cta" style="cursor:pointer" data-umami-event="playbook-copy-agents">Copy AGENTS.md Snippet</button>
           <button type="button" id="pb-copy-curl" class="hero-cta" style="cursor:pointer" data-umami-event="playbook-copy-curl">Copy curl command</button>
+          <a class="hero-cta" href="index.md" target="_blank" rel="noopener noreferrer" data-umami-event="playbook-raw-index">Router /index.md ↗</a>
+          <a class="hero-cta" href="delta.md" target="_blank" rel="noopener noreferrer" data-umami-event="playbook-raw-delta">Delta /delta.md ↗</a>
           <a class="hero-cta" href="../playbook.md" target="_blank" rel="noopener noreferrer" data-umami-event="playbook-raw-md">Open /playbook.md ↗</a>
           <a class="hero-cta" href="../playbook.json" target="_blank" rel="noopener noreferrer" data-umami-event="playbook-raw-json">Open /playbook.json ↗</a>
           <a class="hero-cta" href="{html.escape(tip_issue)}" target="_blank" rel="noopener noreferrer" data-umami-event="playbook-submit-tip">Submit Trick / Feedback ↗</a>
@@ -9489,6 +9576,8 @@ def build_api_latest_json(meta, projects, pc_refs, ps5_tools, changelog, mac_tes
             "feed": f"{site_root}/feed.xml",
             "llms": f"{site_root}/llms.txt",
             "playbook_html": f"{site_root}/playbook/",
+            "playbook_index_md": f"{site_root}/playbook/index.md",
+            "playbook_delta_md": f"{site_root}/playbook/delta.md",
             "playbook_md": f"{site_root}/playbook.md",
             "playbook_json": f"{site_root}/playbook.json",
             "badges_summary": {
@@ -9613,6 +9702,8 @@ def build_llms_txt(meta, projects, pc_refs, ps5_tools, mac_tests, site_root, pla
         f"- Sitemap: {site_root}/sitemap.xml",
         f"- JSON API (v1): {site_root}/api/v1/latest.json",
         f"- Apple Silicon Porting Playbook (HTML): {site_root}/playbook/",
+        f"- AI Agent Playbook Router (~5 KB): {site_root}/playbook/index.md",
+        f"- AI Agent Playbook Delta (Changelog): {site_root}/playbook/delta.md",
         f"- AI Agent Playbook Dossier (Raw Markdown): {site_root}/playbook.md",
         f"- AI Agent Playbook Structured JSON: {site_root}/playbook.json",
         f"- Plain-Text Wire: {site_root}/latest.txt",
@@ -9628,7 +9719,7 @@ def build_llms_txt(meta, projects, pc_refs, ps5_tools, mac_tests, site_root, pla
     lines += [
         "",
         "## AI Coding Agent Drop-in (AGENTS.md / CLAUDE.md)",
-        f"- Fetch `{site_root}/playbook.md` for the core Apple Silicon porting rules, verified constants, and quarantined hypotheses.",
+        f"- Fetch `{site_root}/playbook/index.md` (~5 KB router) first (or `{site_root}/playbook/delta.md` for recent changes), then `{site_root}/playbook.md` for core Apple Silicon porting rules, verified constants, and quarantined hypotheses.",
         f"- Load `{site_root}/playbook/guides/<slug>.md` on demand when working on a specific subsystem (UMA, AIR/AGX shaders, RT/BVH, HLE/CPU, TBDR, Darwin I/O, or AOT).",
         "",
     ]
@@ -9664,8 +9755,8 @@ def build_readme(meta, projects, pc_refs, ps5_tools, mac_tests=None, playbook=No
         f"> **Apple Silicon Porting Playbook ({pb_ver}): For Mac Graphics Devs & AI Coding Agents**",
         f"> {len(pb.get('patterns', []))} Mac-verified & clean-room patterns (Tier 0-3) · {len(pb.get('hypotheses', []))} quarantined PC->Mac hypotheses (with 1h validation tests) · {len(pb.get('traps', []))} Darwin/Metal traps · {len(pb.get('compiler_errata', []))} compiler errata · {len(pb.get('guest_quirks', []))} clean-room guest quirks · {len(pb.get('dead_ends', []))} verified dead ends{bp_suffix}.",
         f"> **Ranked Deep Blueprints ({len(pb_guides)}):** {guide_links}" if pb_guides else "",
-        f"> **Read HTML:** [metalwatch-vi.github.io/playbook/]({site_root}/playbook/) · **Raw AI Agent `.md`:** [playbook.md]({site_root}/playbook.md) · **Structured JSON:** [playbook.json]({site_root}/playbook.json)",
-        f"> Quick agent pull: `curl -sL {site_root}/playbook.md`",
+        f"> **Read HTML:** [metalwatch-vi.github.io/playbook/]({site_root}/playbook/) · **Router:** [index.md]({site_root}/playbook/index.md) · **Delta:** [delta.md]({site_root}/playbook/delta.md) · **Raw AI Agent `.md`:** [playbook.md]({site_root}/playbook.md) · **Structured JSON:** [playbook.json]({site_root}/playbook.json)",
+        f"> Quick agent pull: `curl -sL {site_root}/playbook/index.md`",
         "",
         f"- **Live dashboard:** [{site_root}/]({site_root}/) ({lang_links})",
         f"- **Chip guides:** [Compare Ports]({site_root}/compare/) · [16 GB Guide]({site_root}/16gb/) · " + " · ".join(f"[Apple {ck.upper()}]({site_root}/{ck}/)" for ck in CHIP_HUBS) + f" · **[Log Analyzer]({site_root}/bench/)** · **[Porting Playbook]({site_root}/playbook/)** ([Raw AI Agent `.md`]({site_root}/playbook.md))",
@@ -9857,7 +9948,9 @@ def main():
     built_pages.append(os.path.relpath(compare_file, ROOT))
 
     playbook_md = build_playbook_md(playbook, meta, site_root)
-    validate_playbook(playbook, playbook_md)
+    playbook_index_md = build_playbook_index_md(playbook, meta, site_root)
+    playbook_delta_md = build_playbook_delta_md(playbook, meta, site_root)
+    validate_playbook(playbook, playbook_md, playbook_index_md, playbook_delta_md)
     with open(os.path.join(DOCS_DIR, "playbook.md"), "w", encoding="utf-8") as f:
         f.write(playbook_md)
     with open(os.path.join(DOCS_DIR, "playbook.json"), "w", encoding="utf-8") as f:
@@ -9868,7 +9961,15 @@ def main():
     pb_file = os.path.join(pb_dir, "index.html")
     with open(pb_file, "w", encoding="utf-8") as f:
         f.write(build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_size))
+    pb_index_md_file = os.path.join(pb_dir, "index.md")
+    with open(pb_index_md_file, "w", encoding="utf-8") as f:
+        f.write(playbook_index_md)
+    pb_delta_md_file = os.path.join(pb_dir, "delta.md")
+    with open(pb_delta_md_file, "w", encoding="utf-8") as f:
+        f.write(playbook_delta_md)
     built_pages.append(os.path.relpath(pb_file, ROOT))
+    built_pages.append(os.path.relpath(pb_index_md_file, ROOT))
+    built_pages.append(os.path.relpath(pb_delta_md_file, ROOT))
     built_pages.append("docs/playbook.md")
     built_pages.append("docs/playbook.json")
 

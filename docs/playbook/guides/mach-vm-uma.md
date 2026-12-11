@@ -1,6 +1,6 @@
 # Zero-Copy Guest Physical Memory, Residency & UMA Budgets on Darwin Mach VM + Metal 3/4
 
-> **Blueprint `v1.3` · `Playbook v3.4` · `Schema 2.1` (Updated 2026-12-10):** XNU Mach VM, `madvise`, `mlock`, Metal 3/4 semantics are `apple_docs`/`guest_exact` (Apple SDK headers, Metal Feature Set Tables Oct 2026, XNU `osfmk/vm/vm_map.c`, `bsd/kern/kern_mman.c`, `bsd/kern/mach_loader.c`, `mimalloc v3`). Console measurements: `mac_verified` Apple Silicon traces (`BareMetalVI #8/#46/#500/#811/#1018`, `MacBox GDK #44/#58/#94/#98`, `srt54558 fa67d6d/#46/#66/#91`, `WinMac d217a8a/e405bf2`, `AmericasLauncher #2`, `ForjaVI #20`) and `mac_verified_adjacent` (`MoltenVK #2890`, `nxnative #1817/#2507/#2715`, `KosmicKrisp`, `llama.cpp #25937`, `oMLX #4040`, `Bloodborne Mac`, `incoai/splash 1.2.0`). Full runtime integration remains `hypothesis` until Section 7 A/B validation.
+> **Blueprint `v1.4` · `Playbook v3.5` · `Schema 2.1` (Updated 2026-12-11):** XNU Mach VM, `madvise`, `mlock`, Metal 3/4 semantics are `apple_docs`/`guest_exact` (Apple SDK headers, Metal Feature Set Tables Oct 23, 2026, XNU `osfmk/vm/vm_map.c`, `bsd/kern/kern_mman.c`, `bsd/kern/mach_loader.c`, `mimalloc v3`). Console measurements: `mac_verified` Apple Silicon traces (`BareMetalVI #8/#46/#500/#811/#1018/#1023/#1070`, `MacBox GDK #44/#58/#94/#98`, `srt54558 fa67d6d/#46/#66/#91/#94/#115/#158/#164`, `WinMac d217a8a/e405bf2`, `AmericasLauncher #2`, `ForjaVI #20`, `Mandy-MacOS c94cf03`) and `mac_verified_adjacent` (`MoltenVK #2890`, `nxnative #1817/#2507/#2715`, `AnyPS5-ARM #259`, `KosmicKrisp`, `llama.cpp #25937`, `oMLX #4040`, `Bloodborne Mac`, `incoai/splash 1.2.0`). Full runtime integration remains `hypothesis` until Section 7 A/B validation.
 
 ## 1. Scope: Decoupling Guest Virtual Memory from Metal Residency
 
@@ -24,42 +24,22 @@ Console GDK runtimes separate physical allocation (`XMemAllocatePhysicalPages`, 
 
 ### Stage 2: Aperture Reservation, Scatter Coalescing & `vm_map_entry`
 
-Reserve guest VA apertures via `mach_vm_map(..., MACH_PORT_NULL, 0, FALSE, VM_PROT_NONE, VM_PROT_NONE, VM_INHERIT_NONE)` (`mask = 0xffff`, 64 KiB aligned). Verify ownership before `VM_FLAGS_FIXED | VM_FLAGS_OVERWRITE` (`VM_FLAGS_FIXED` is `0`, so `OVERWRITE` silently replaces existing maps).
-
-**Parameter trap (`<mach/mach_vm.h>`):** `mach_vm_remap` `cur_protection`/`max_protection` are **OUT pointers** (`vm_prot_t *`); `mach_vm_map` are **IN values** (`vm_prot_t`). Pick ONE path/view (never `mach_make_memory_entry_64` then `mach_vm_remap` on the same source VA):
-- **Path A (`mach_vm_remap` RW alias):** When alias protection matches RW slab. Verified (`mac_verified_adjacent`, `AetherPS4`): `VM_FLAGS_FIXED | VM_FLAGS_OVERWRITE` (`copy = FALSE`) atomically replaces slot while leaving canonical slab intact after alias overwrite/unmap.
-- **Path B (`mach_make_memory_entry_64` + `mach_vm_map` RO alias / cross-process host):** Anchor RW slab once via `mach_make_memory_entry_64(..., VM_PROT_READ | VM_PROT_WRITE, &entry, MACH_PORT_NULL)` (no `MAP_MEM_VM_COPY`). Project guest RO views via `mach_vm_map(..., entry, offset, FALSE, VM_PROT_READ, VM_PROT_READ, VM_INHERIT_NONE)` while keeping canonical VA RW for Metal (`mac_verified_adjacent`, `Bloodborne Mac`).
+Reserve guest VA apertures via `mach_vm_map(..., VM_PROT_NONE, VM_PROT_NONE, VM_INHERIT_NONE)` (`mask = 0xffff`, 64 KiB aligned); verify ownership before `VM_FLAGS_FIXED | VM_FLAGS_OVERWRITE` (`FIXED == 0`). **Parameter trap:** `mach_vm_remap` `cur_protection`/`max_protection` are OUT pointers (`vm_prot_t *`), whereas `mach_vm_map` takes IN values. Pick ONE path:
+- **Path A (`mach_vm_remap` RW alias):** Atomic slot replacement (`copy = FALSE`) preserving canonical slab (`AetherPS4`).
+- **Path B (`mach_make_memory_entry_64` + `mach_vm_map` RO alias):** Anchor RW slab once, project guest RO views while keeping canonical VA RW for Metal (`Bloodborne Mac`).
 
 ```c
-// Path A: Coalesced RW alias inside the same task (zero physical duplication)
 kern_return_t map_phys_run_rw(mach_vm_address_t slab_base_va, uint32_t first_64k,
                               uint32_t num_64k, mach_vm_address_t guest_va) {
-    mach_vm_address_t dst = guest_va;
-    mach_vm_address_t src = slab_base_va + ((mach_vm_address_t)first_64k << 16);
-    mach_vm_size_t    len = (mach_vm_size_t)num_64k << 16;
+    mach_vm_address_t dst = guest_va, src = slab_base_va + ((mach_vm_address_t)first_64k << 16);
     vm_prot_t cur_out = VM_PROT_NONE, max_out = VM_PROT_NONE;
-    return mach_vm_remap(mach_task_self(), &dst, len, 0,
+    return mach_vm_remap(mach_task_self(), &dst, (mach_vm_size_t)num_64k << 16, 0,
                          VM_FLAGS_FIXED | VM_FLAGS_OVERWRITE, mach_task_self(),
                          src, FALSE, &cur_out, &max_out, VM_INHERIT_NONE);
 }
-
-// Path B: Atomic per-alias RO/RW projection via named memory entry
-kern_return_t map_phys_run_entry(mach_port_t mem_entry, uint32_t first_64k,
-                                 uint32_t num_64k, mach_vm_address_t guest_va,
-                                 vm_prot_t cur_prot, vm_prot_t max_prot) {
-    mach_vm_address_t dst = guest_va;
-    memory_object_offset_t off = (memory_object_offset_t)first_64k << 16;
-    mach_vm_size_t len = (mach_vm_size_t)num_64k << 16;
-    return mach_vm_map(mach_task_self(), &dst, len, 0,
-                       VM_FLAGS_FIXED | VM_FLAGS_OVERWRITE, mem_entry, off,
-                       FALSE, cur_prot, max_prot, VM_INHERIT_NONE);
-}
 ```
 
-**Avoiding XNU `vm_map_entry` Explosion (`apple_docs` + `mac_verified`):**
-- In XNU (`osfmk/vm/vm_map.c`), `vm_map_simplify_entry()` coalesces adjacent entries ONLY for same `vm_object`, contiguous offsets, identical protections. Scattered 64 KiB `mach_vm_remap` aliases never coalesce and contend on `vm_map_lock` (`mach_vm_inherit` doesn't create a compacting submap).
-- At `~50,000` entries, lock-hold/page-walk regressed `5 ms -> 309 ms` and loads `60-86 ms -> 584 ms` (`MacBox GDK #58`, `nxnative #2507`).
-- **Mitigations:** (1) **Coalesce contiguous runs** (2 MiB `MEM_LARGE_PAGES` -> `32x` fewer entries); validate full scatter list up front, restoring prior views/`PROT_NONE` on failure. (2) **Compact dead aliases immediately** (`MacBox #58` held loads at `60-86 ms`); alarm at **`8,000`** `task_vm_info.region_count` (`mach_vm_region_recurse` off-frame). (3) **Keep GPU-only scatter off `vm_map`:** route tiled textures to Placement Sparse (5.2), GPU-only scattered buffers to GPU 64 KiB page tables.
+**Avoiding XNU `vm_map_entry` Explosion:** `vm_map_simplify_entry()` coalesces only contiguous same-`vm_object`/protection entries; scattered 64 KiB aliases contend on `vm_map_lock` (`~50k` entries regressed `5 -> 309 ms` and loads `60-86 -> 584 ms`, `MacBox #58` / `nxnative #2507`). Coalesce contiguous runs (`2 MiB` large pages = `32x` fewer entries), compact dead aliases immediately (alarm at `8,000` `region_count`), and route GPU-only scatter to Placement Sparse (5.2) or GPU page tables.
 
 ### Stage 3: Canonical `bytesNoCopy`, `MTL4VisibilityOptionResourceAlias` & Metal 4
 
@@ -113,7 +93,7 @@ Why canonical wrapping works:
 
 | Constraint | Apple Silicon / Darwin Reality | Failure Mode | Required Rule |
 |:---|:---|:---|:---|
-| **VM page size** | `16,384 B` ARM64; `XMem*` `64 KiB` (4:1) | `KERN_INVALID_ARGUMENT` / sibling clobber | Validate 16 KiB alignment and `count * size` overflow before Mach calls. |
+| **VM page size & VA base** | `16,384 B` ARM64; `XMem*` `64 KiB` (4:1); Apple Silicon reserves `4-448 GiB` (`__PAGEZERO`/GPU) | `KERN_INVALID_ARGUMENT` / Rosetta vs ARM64 VA mismatch | Validate 16 KiB alignment; start unhinted guest allocations at **`512 GiB` (`0x8000000000`)** so Rosetta & ARM64 share 40-bit VAs (`AnyPS5-ARM #259`). |
 | **4 KiB sub-pages** | 1 PTE/16 KiB page; **macOS 26.5+** adds `posix_spawnattr_set_4k_page_size_np` (`_POSIX_SPAWN_FORCE_4K_PAGES`, `bsd/kern/mach_loader.c`) | Mixed RO/RW in 16 KiB faults/corrupts sibling 12 KiB; **AMFI `SIGKILL`s ad-hoc builds** with restricted entitlements | Gate `posix_spawnattr_set_4k_page_size_np` (`POSIX_SPAWN_SETEXEC`) on 26.5+ + provisioned **`com.apple.developer.cross-architecture-support`** (or `-unmanaged`). On 15/ad-hoc: native map if 4 sub-pages agree + 4 KiB shadow perm table & fault emulation on splits. Rosetta 2 (26.4-26.5): align `MTLHeap` to 16 KiB (`KK_WORKAROUND_8`). |
 | **`4 GiB` offsets** | `device.maxBufferLength`, `NSUInteger` offsets, `gpuAddress` are 64-bit (`apple_docs`). 32-bit caps: `MTLDrawIndexedPrimitivesIndirectArguments.indexStart` (`uint32_t`)/`baseVertex` (`int32_t`), DXIL 32-bit offsets, `Apple 7/8` `4 GB`/draw mesh payload, driver clamp (`Bloodborne` M4 Max truncated `4 GiB+x` on indexed/indirect draws) | Silent `4 GiB` wraparound or OOB garbage on Metal 4 16-bit index buffers (`KK_WORKAROUND_13`) | `64-256 MiB` canonical slabs eliminate `>= 4 GiB` intra-buffer offset risk while keeping 64-bit `gpuAddress` across slabs. Pad/validate 16-bit index buffers on Metal 4 (`KK_WORKAROUND_13`). |
 | **`vm_map_entry`** | Single `vm_map_lock`; scattered aliases never coalesce | `5 -> 309 ms` walks at `~50k` entries (`MacBox #58`, `nxnative #2507`) | Alarm at `8,000` entries; coalesce runs; compact dead aliases; keep GPU scatter off `vm_map`. |
@@ -125,7 +105,7 @@ Seqlocks/gen counters track instrumented writes (DirectStorage, `CopyPageMapping
 - **Dead end (`apple_docs`, XNU `osfmk/vm/vm_user.c`):** `mach_vm_page_range_query` (`VM_PAGE_QUERY_PAGE_DIRTY`) reads cumulative `vmp_dirty`/`pmap_is_modified()`. **User space CANNOT clear pmap dirty bits**, so pages stay dirty forever. Use `mach_vm_page_range_query`/`mach_vm_region` only off-frame (check `returned_address <= requested_address`, dealloc returned object port).
 - **Tiered Strategy (`mac_verified_adjacent` + `hypothesis`):**
   1. **Native ARM64 AOT:** 2-instruction inline mark (`lsr x_tmp, x_guest_addr, #16; strb wzr, [x_dirty_base, x_tmp]` into `1=clean/0=dirty` byte table) on GPU-watched writes -> zero `SIGSEGV`, `mprotect`, TLB shootdowns, or `vm_map_entry` splits.
-  2. **Rosetta 2 / x86_64 (`srt54558 #46`):** **"Single-fault/frame + deferred batch re-arm at GPU submit"** (`MacBox #19/#26/#58`), **with `MACBOX_UNIX_WATCH=0` default**: Unix `SIGSEGV`+`mprotect` on `16 KiB` Darwin pages triggers **`4x` false faults + `TLBI` shootdowns** AND left windowless local-light interiors dark (`srt54558 #46`).
+  2. **Rosetta 2 / x86_64 (`srt54558 #46/#158`):** **"Single-fault/frame + deferred batch re-arm at GPU submit"** (`MacBox #19/#26/#58`), **with `MACBOX_UNIX_WATCH=0` default**: Unix `SIGSEGV`+`mprotect` triggers **`4x` false faults + `TLBI` shootdowns** and dark interiors (`#46`). Note (`#158`): `76-79%` of write faults (`258-281/f`) hit descriptor heaps, **but disabling heap tracking (`MACBOX_NMT_PAGES=heaps`) is a verified dead end (`5` GPU page faults)** -> split `MAP/PROT/BUSY` locks instead (`#109`).
   3. **Hot-page promotion (`hypothesis`, Test 7.1):** If a 64 KiB page faults `>= 3` consecutive frames, promote to content hashing ONLY below bandwidth breakeven: `<= 16 MiB` CPU NEON/CRC32 (`~15-25 GB/s`) or `<= 32-128 MiB` GPU hashing (`120-546 GB/s`).
 
 ## 4. Cracking the IOGPU Wire Cliff & Two-Tier Residency
@@ -151,18 +131,20 @@ Seqlocks/gen counters track instrumented writes (DirectStorage, `CopyPageMapping
 | **`0xjohnnydev/macbox-gdk #98`** (`mac_verified`, M4 Pro 24 GB) | Moving transient wraps + standalone textures into a **2nd small `MTLResidencySet`** stopped per-frame main heap re-commits, curing M4 Pro stutters. | Calling `[mainSet commit]` every frame enters IOKit to validate/rebuild heap table. |
 | **`WinMac d217a8a` & `AmericasLauncher #2`** (`mac_verified`, M4 16 GB, M3 Pro 18 GB, M4 Pro 48 GB) | M4 16 GB `NoCopy` microbench: unwired re-wire costs `100-140 ms` vs `5.3 ms` `MTLResidencySet` (`~5.7 GB` below `12.71 GB` `recommendedMaxWorkingSetSize`); detached residency set cuts `>100 ms` frames `140 -> 18` (`21.3 -> 25.2 FPS`); `32 MiB` pager arena + GPU-only mips + `250 ms` keepalive cuts wired `13.2 -> 11.1 GiB` (`+1.5 FPS`); `4 MiB` striped watch locks drop guard waits `43.4 -> 10.7 ms`; `>=48 GB` `vm.global_user_wire_limit=64 GiB` eliminates `FAILED To Free` evictions (`0/7` slow vs `~40%`). `AmericasLauncher #2` (`MACBOX_TARGETS_IN_TITLE=0`, scattered/twins/join/cold off): `24,377` clean frames on 18 GB M3 Pro (`+1-1.5 GiB` cost). | Detached residency sets + decommittable pager + `250 ms` keepalive stop unwired re-wire storms; `MACBOX_TARGETS_IN_TITLE=0` trades `+1-1.5 GiB` to clear 18 GB `BIF0` faults. |
 
-### Two-Tier Per-CB Residency Policy (16-64+ GB)
+### Two-Tier Per-CB Residency & Teardown Contract (16-64+ GB)
+- **`MTLResidencySet` exact contract (`srt54558 #115/#94/#164`, `BareMetalVI #1070`, `Mandy-MacOS c94cf03`):** Detached `requestResidency()` is a **best-effort hint** (empirically drops after `~2 s` under `MACBOX_METAL_RESIDENCY_DETACH=1`, `#115`), and under `MTL_SHADER_VALIDATION=1` unattached residency triggers documented **zerofill** (returning `0` on M4 Pro -> switch to queue-attached residency during validation, `#164`). Unsynchronized eviction/release triggers **`IOGPUGroupMemory::remove_memory_object` kernel panics** (`BareMetalVI #1070`, `Mandy-MacOS c94cf03`). Enforce the **4-step safe teardown** (`#94/#115` achieved **72 min / 0 faults** on M5 Pro 24 GB): **(1) stop encoding -> (2) wait GPU completion -> (3) `removeAllocation` on BOTH `parentTexture` AND buffer-backed typed views + `commit` -> (4) release**.
 1. **Detach world/heap sets from `MTLCommandQueue`:** Keep queue residency only for `CAMetalLayer.residencySet` on `MTL4CommandQueue` (detached sets cut `>100 ms` frames `140 -> 18`).
 2. **Split Static Heaps vs Transient Wraps (`0xjohnnydev #98`):**
    - **Tier A (4-12 static sets, `<= 32` total/CB):** Persistent `32-64 MiB` texture heaps + active `64-256 MiB` slabs (`32 MiB` pager arena + `250 ms` keepalive on 16 GB); mutate/`commit()` only on streaming/eviction, pre-warm off submit lock.
    - **Tier B (1 small transient set):** Short-lived wraps, staging rings, unavoidable standalone textures (RTs/depth/swapchain). Keep world textures in `32-64 MiB` heaps so Tier B stays tiny (avoiding `#94` `15.2 -> 9.0 FPS` cliff).
-3. **Separate counters & `SHAPE_TABLE` padding (`WinMac e405bf2`):** Log unique backing bytes, union of in-flight CB sets, `phys_footprint`, `currentAllocatedSize`, and `IOAccelerator` separately. **Zero the 4 uninitialized stack padding words in placed-view `SHAPE_TABLE` keys** to eliminate a `~160 MiB/min` heap leak (`2.36M -> 96.9k` shapes in 10 min, heap `1,365-1,511 MiB` vs `1,405-2,298 MiB` in 5 min).
+3. **Separate counters & `SHAPE_TABLE` padding (`WinMac e405bf2`):** Log unique backing bytes, union of in-flight CB sets, `phys_footprint`, `currentAllocatedSize`, and `IOAccelerator` separately. **Zero the 4 uninitialized stack padding words in placed-view `SHAPE_TABLE` keys** (`~160 MiB/min` leak fix: `2.36M -> 96.9k` shapes in 10 min).
 
 ## 5. Cutting Live Resident Bytes: Heaps, Aliasing, Sparse, Scratch & PSOs
 
 ### 5.1 Breaking the `5.6 GB` Texture & RT Wall (`MTLHeapTypePlacement`, Aliasing & Texture Caps)
 - **Single-pass -> `MTLStorageModeMemoryless`:** Depth/stencil, MSAA resolve, tile-consumed G-buffers use **0 bytes DRAM** (`tbdr-pass-fusion.md`).
 - **Cross-pass transient RTs, shadows & scratch -> `MTLHeapTypePlacement` aliasing (`WinMac d217a8a` `-1.0 GiB` peak):** Query `heapTextureSizeAndAlignWithDescriptor:` / `heapBufferSizeAndAlignWithLength:options:`, pack non-overlapping lifetimes `[first_pass, last_pass]` in `32-64 MiB` placement heaps, sync via `MTLFence` (Metal 3) or `MTL4VisibilityOptionResourceAlias | MTL4VisibilityOptionDevice` (Metal 4), and disable 2x Retina backing on `< 48 GB` (`720p-1080p` + MetalFX).
+- **2 MiB Windowed Pool Views Cracking 16 GB (`BareMetalVI #1023`):** On M2 Pro 16 GB (300 s watchdog), `TILE_HEAP_MB` + `TEXTURE_MAX_SIDE` alone still peaked at `11.76-11.82 GiB`. Switching to **2 MiB windowed pool views** dropped peak to **`9.36 GiB`** (pool memory **`7.75 -> 2.3 GB`**, vs `3.6 GB @ 16 MB` and `5.0 GB @ 64 MB`). Note also: reading `1 MB` of a `2 GB` `newBufferWithBytesNoCopy` buffer wires the **full `2.15 GB`** into `IOAccelerator` memory.
 - **Texture dimension & single-mip traps (`BareMetalVI #1018/#500`):** Opt-in `MAX_TEX_DIM` cap cuts **`-1.65 GiB`** host texture copies on 16 GB without bindless LRU churn (`#1018`). Watch single-mip linear textures: `19,722` watched single-mip linear textures grew `9.0 -> 14.7 GB` in 5 min, causing CB OOM past `~15 GB` (`#500`).
 - **Lossless vs Lossy (`apple_docs`):** `MTLTextureCompressionTypeLossless` cuts DRAM bandwidth/SLC pressure only (off on `Apple 7-9` for `shaderWrite`/`pixelFormatView`/`shaderAtomic`/linear; `Apple 10/11` M5/M6 keeps lossless with `shaderWrite`). Only `MTLTextureCompressionTypeLossy` (`Apple 8+`, `Private`, non-BC) reduces wired RAM.
 - **5-Step Idle `MTLHeap` Reclamation (`srt54558 b380877` + `llama.cpp #25937`):** Evict `gpu_written` non-targets when `live_slots == 0` after aging (`300/600` frames): (1) wait on `MTLSharedEvent` for all in-flight CBs; (2) `[rset removeAllocation:heap]; [rset commit];`; (3) drain `>= 1` GPU CB so IOGPU unwires heap; (4) `[heap setPurgeableState:MTLPurgeableStateEmpty]`; (5) before reuse, `NonVolatile` + check `Empty` + re-add to `rset`.
@@ -172,9 +154,9 @@ Seqlocks/gen counters track instrumented writes (DirectStorage, `CopyPageMapping
 - **64 KiB `CreateReservedResource` Tiles:** Use **`MTLSparsePageSize.size64` (64 KiB)** (`.size16`/`.size64`/`.size256`; query `sparseTileSizeWithTextureType:pixelFormat:sampleCount:sparsePageSize:`, translate swizzle + tail mips). **Strictly `MTLStorageModePrivate`**. Pool **`32-64 MiB` backing heaps** (`MTLResidencySet` wires **entire** heap; track tile refcounts for 5-step retirement).
 - **Bounded-churn (`mac_verified_adjacent`, `incoai/splash 1.2.0`):** Per-frame sparse buffer remap storms caused kernel stalls (`splash 1.2.0` moved dynamic buffers to shared extents + GPU page tables); use placement sparse for bounded-churn tiled textures.
 
-### 5.3 Invisible Per-`MTLCommandQueue` AGX Scratch Explosion (`BareMetalVI #8`)
-- **Evidence (`mac_verified`, 2 Macs, standalone compute):** Per-queue private stack scaling confirmed across sizes: **`1 KB -> 0.13 GB`**, **`16 KB -> 2.4 GB`**, **`24 KB -> 3.0-3.6 GB`** per live `MTLCommandQueue` (`+950 MiB/queue` base M2; `+2.4/+4.8/+7.4 GB` for 1/2/3 queues on M2 Pro 27) while **`currentAllocatedSize` stayed `0`**. Consolidating onto **1 `MTLCommandQueue`** removed the `~5 GB` jump (16 GB M2 Pro stability `18.9 min`).
-- **Mechanism & Invariants:** Mesa/Asahi (`agx_scratch.c`) lowers dynamic `thread` arrays to per-stage DRAM scratch sized to worst-case occupancy (Dynamic Caching on `Apple 9+` keeps modest spills on-chip, not `16 KiB/thread`). Keep **ONE primary `MTLCommandQueue`/`MTL4CommandQueue`**, flag dynamic `thread` arrays `> 256 B/thread`, and on `Apple 7/8` bind a dummy 16 B `[[threadgroup(0)]]` param (`KK_WORKAROUND_19`).
+### 5.3 Invisible Per-`MTLCommandQueue` AGX Scratch Explosion (`BareMetalVI #8/#1023`)
+- **Bit-exact TG-size scaling (`mac_verified`, M2 16 GB, `BareMetalVI #1023`):** Hidden `IOAccelerator` private scratch (`currentAllocatedSize=0`) allocates in full even for 32-thread dispatches and scales strictly with **`maxTotalThreadsPerThreadgroup`**: **`32 -> 920 MiB`**, **`64 -> 960 MiB`**, **`256 -> 1,224 MiB`**, **`1,024 -> 2,259 MiB`** (`2` queues @ `1,024` = **`4,468 MiB`**; `+2.4/+4.8/+7.4 GB` for 1/2/3 queues on M2 Pro 27). **Zero public Metal 3.2/4 API cap exists.** Consolidating onto **1 `MTLCommandQueue`** removed the `~5 GB` jump (18.9 min on 16 GB M2 Pro).
+- **Mitigations:** Keep **ONE shared `MTLCommandQueue`/`MTL4CommandQueue`**, tighten **`maxTotalThreadsPerThreadgroup`** on spilling PSOs, set **`maxCallStackDepth=1`** where applicable, flag dynamic `thread` arrays `> 256 B/thread`, and on `Apple 7/8` bind a dummy 16 B `[[threadgroup(0)]]` param (`KK_WORKAROUND_19`).
 
 ### 5.4 Verified 16 GB vs `>=24 GB` Staging Kit (`srt54558 fa67d6d/#66/#91`), Streaming & PSO Hygiene
 - **RAM-Tiered Chunked Staging (`mac_verified`):** On `<=18 GB`, keep `BUF_HEAP_BYTES=8 MiB`, `SPLIT_WRAPS_MB=32`, `TIGHT_HEAPS=1` (`<=512 KiB` in `2 MiB` heaps), `DEPTH_TWIN_POOL` drain, `ir_cache <= 64`, `<= 4` workers (`~23 min @ ~10 FPS` M1 Pro 16 GB). On `>=24 GB`, `srt54558 #66/#91` (`BUF_HEAP_BYTES=64 MiB` + `12` detile workers + bucket-aware `16 MiB` staging chunks + `>=24 GiB` warm pool) cuts `res_commit -67%`, `detile -41%`, `upload_ms -36%`, and speeds burst detile **~6x** (`-38.5%` `>150 ms` hitches).
