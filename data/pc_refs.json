@@ -7,14 +7,14 @@
     "score": 90.5,
     "milestone": "Playable · #1 Open-Source PC",
     "gpu": "NVIDIA / AMD (Windows & Linux)",
-    "fps": "29.0 FPS Lab · 30-50 (4K RT 5090)",
-    "status": "GitHub Live (★ 15.54k) · #1 PortWatch Lab (90.4%)",
-    "summary": "Leading open-source PC build (larpcity/larp, ★ 15.54k, v1.3.0 merged on main 437167f/3d2e3cf) and #1 on PortWatch Lab at 90.4% across 1,379 testers (29.0 native FPS, 0.69 crashes/h, 10 GB VRAM / 18 GB RAM, 76% render; native KBM + DualSense adaptive triggers, 30-50 FPS 4K RT on RTX 5090). Also serves as the upstream base for macOS branch baghdady92usa/larp-macos; major memory and PSO wins are documented in our Apple Silicon Playbook.",
+    "fps": "29.1 FPS Lab · 30-50 (4K RT 5090)",
+    "status": "GitHub Live (★ 15.76k) · #1 PortWatch Lab (90.5%)",
+    "summary": "Leading open-source PC build (larpcity/larp, ★ 15.76k, v1.3.1 merged on main e04f8f0 + #2004 BLAS meshlet/NaN sanitization) and #1 on PortWatch Lab at 90.5% (2026-12-11T06:14Z) across 1,396 testers (29.1 native FPS, 0.64 crashes/h, 10 GB VRAM / 18 GB RAM, 76% render; native KBM + DualSense adaptive triggers, 30-50 FPS 4K RT on RTX 5090). Also serves as the upstream base for macOS branch baghdady92usa/larp-macos; major memory and PSO wins are documented in our Apple Silicon Playbook.",
     "submetrics": {
       "story": "70%",
       "rendering": "76% Lab (RT on)",
-      "perf": "29.0 FPS Lab",
-      "stability": "0.69 crashes/h"
+      "perf": "29.1 FPS Lab",
+      "stability": "0.64 crashes/h"
     }
   },
   {
@@ -25,14 +25,14 @@
     "score": 89.8,
     "milestone": "Playable · AMD & Intel Fork",
     "gpu": "AMD RDNA / Intel Arc (Windows)",
-    "fps": "28.0 FPS Lab · 30-38+ (RDNA 3/4)",
-    "status": "GitHub Live (★ 3.02k) · #3 PortWatch Lab (88.6%)",
-    "summary": "High-speed AMD RDNA and Intel Arc fork of LarpCity (iceboerg00/larp-amd, ★ 3.02k) ranking #3 on PortWatch Lab at 88.6% across 640 testers (28.0 native FPS, 0.77 crashes/h, 12 GB VRAM / 13 GB RAM, 76% render) with major copy-queue, card-memory heap, and RDNA perf bundles.",
+    "fps": "28.1 FPS Lab · 30-38+ (RDNA 3/4)",
+    "status": "GitHub Live (★ 3.04k) · #3 PortWatch Lab (88.7%)",
+    "summary": "High-speed AMD RDNA and Intel Arc fork of LarpCity (iceboerg00/larp-amd, ★ 3.04k) ranking #3 on PortWatch Lab at 88.7% (2026-12-11T06:14Z) across 642 testers (28.1 native FPS, 0.76 crashes/h, 12 GB VRAM / 13 GB RAM, 76% render) with major copy-queue, card-memory heap, and RDNA perf bundles.",
     "submetrics": {
       "story": "70%",
       "rendering": "76% Lab (RT on)",
-      "perf": "28.0 FPS Lab",
-      "stability": "0.77 crashes/h"
+      "perf": "28.1 FPS Lab",
+      "stability": "0.76 crashes/h"
     }
   }
 ]

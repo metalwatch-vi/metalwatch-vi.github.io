@@ -1,6 +1,19 @@
 [
   {
     "date": "2026-12-11",
+    "timestamp": "2026-12-11T08:08:00Z",
+    "tag": "BareMetalVI Beta 8e1e47f & MacBox Triage",
+    "delta": "BareMetalVI beta 8e1e47f · WinMac d9749ae · srt54558 #172 71-PR triage & #165 atomic-lock stall · PortWatch Lab 7,569 testers",
+    "title": "BareMetalVI beta advances to 8e1e47f (#1075/#1087/#1082/#1088); WinMac lands shadow-refresh trim (d9749ae); srt54558 triages 71 PRs (#172) and flags native Metal atomic-lock stalls (#165)",
+    "text": "BareMetalVI beta advanced to 8e1e47f merging #1075 (BAREMETAL_FENCE_OFFLOCK), #1087 (opt-in parallel render and guest command encoding), #1082 (BAREMETAL_FRAME_PACE_TARGET), #1088 (BAREMETAL_REMIRROR_FAST), and launcher UX (#1079-#1081) while closing #1066 after #1073 verified clean in 10/10 frames; WinMac landed d9749ae (refresh only active shadow buffers, ★ 132); srt54558/macbox-gdk (★ 278) triaged 71 open PRs (#172, 59 merge cleanly in sequence), logged a 72-min 0-page-fault M5 Pro 24 GB session with #108+#113-#115 (#94, FG on, non-native FPS excluded), and isolated crowded-scene stalls caused by emulated 64-bit image atomics defaulting on under native Metal (#165, mitigated by MACBOX_ATOMIC_LOCKS=0); 0xjohnnydev/macbox-gdk (★ 359) noted open PR #83 (MACBOX_METAL_SERIAL_COMPUTE=direct) and #120 multi-Mac crash triage; NeonFrames reached ★ 23 with external PR #1; and PortWatch Lab synced at 7,569 testers (LarpCity v1.3.1 merged e04f8f0 + #2004, 90.5%). All project scores unchanged.",
+    "highlights": [
+      "**`BareMetalVI` Beta `8e1e47f` (`59.7%` Verified, `main 7ba2198` unchanged):** Merges `#1075` (`BAREMETAL_FENCE_OFFLOCK`), `#1087` (opt-in parallel render and guest command encoding), `#1082` (`BAREMETAL_FRAME_PACE_TARGET`), `#1088` (`BAREMETAL_REMIRROR_FAST`), and `#1079-#1081` (launcher presets, save-loader, app icon); `#1066` closed after `#1073` verified clean in `10/10` frames.",
+      "**`WinMac` `d9749ae` (`★ 132`, `69.1%`) & `srt54558` (`★ 278`, `70.5%`):** `WinMac` refreshes only active shadow buffers (`d9749ae`); `srt54558` triages `71` open PRs (`#172`, `59` merge cleanly in sequence), logs a `72-min` `0`-page-fault M5 Pro 24 GB session with `#108+#113-#115` (`#94`, FG on, non-native FPS excluded), and isolates crowded-scene stalls from emulated 64-bit image atomics under native Metal (`#165`, `MACBOX_ATOMIC_LOCKS=0`).",
+      "**`0xjohnnydev` (`★ 359`, `69.4%`), `NeonFrames` (`★ 23`, `66.5%`) & `PortWatch Lab` (`7,569` testers):** `0xjohnnydev` notes open PR `#83` (`MACBOX_METAL_SERIAL_COMPUTE=direct`) and `#120` multi-Mac crash triage; `LarpCity` (`★ 15.76k`, `v1.3.1` `e04f8f0` + `#2004`) holds `#1` Lab (`90.5%`, `1,396` testers), `larp-amd` (`★ 3.04k`) at `88.7%` (`642` testers). All scores unchanged."
+    ]
+  },
+  {
+    "date": "2026-12-11",
     "timestamp": "2026-12-11T02:15:00Z",
     "tag": "102 Mac Tests & HW RayQuery Breakthrough",
     "delta": "102 Mac Tests (+2 Verified) · srt54558 #153 HW RayQuery -25.5 ms TLAS · #147 Direct MSL -7.56 ms · larp-macos #2 Merged · 5 Playbook Leads",

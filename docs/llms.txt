@@ -6,7 +6,7 @@
 - Localized editions: https://metalwatch-vi.github.io/ (EN), https://metalwatch-vi.github.io/es/ (ES), https://metalwatch-vi.github.io/fr/ (FR), https://metalwatch-vi.github.io/de/ (DE), https://metalwatch-vi.github.io/pt/ (PT)
 - Dedicated chip guides: https://metalwatch-vi.github.io/16gb/ (16 GB Guide), https://metalwatch-vi.github.io/m1/, https://metalwatch-vi.github.io/m2/, https://metalwatch-vi.github.io/m3/, https://metalwatch-vi.github.io/m4/, https://metalwatch-vi.github.io/m5/, https://metalwatch-vi.github.io/m6/
 - Side-by-Side Port Comparison: https://metalwatch-vi.github.io/compare/
-- Last updated (UTC): 2026-12-11T02:15:00Z
+- Last updated (UTC): 2026-12-11T08:08:00Z
 - Tracked Apple Silicon projects: 39 (31 active, 8 archived) | Audited M1–M6 Mac benchmarks: 102
 - Policy: Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.
 
@@ -33,8 +33,8 @@
 - VIa (Mandy-MacOS) — 54.3% (Self-reported): Playable (~2 FPS · 1 Mac self-reported · Native Metal) | https://metalwatch-vi.github.io/#proj-via-mandy-macos
 
 ## PC Ceiling Reference (PortWatch Lab Live Top 2)
-- LarpCity — 90.5% (29.0 FPS Lab · 30-50 (4K RT 5090) · NVIDIA / AMD (Windows & Linux) · GitHub Live (★ 15.54k) · #1 PortWatch Lab (90.4%))
-- larp-amd — 89.8% (28.0 FPS Lab · 30-38+ (RDNA 3/4) · AMD RDNA / Intel Arc (Windows) · GitHub Live (★ 3.02k) · #3 PortWatch Lab (88.6%))
+- LarpCity — 90.5% (29.1 FPS Lab · 30-50 (4K RT 5090) · NVIDIA / AMD (Windows & Linux) · GitHub Live (★ 15.76k) · #1 PortWatch Lab (90.5%))
+- larp-amd — 89.8% (28.1 FPS Lab · 30-38+ (RDNA 3/4) · AMD RDNA / Intel Arc (Windows) · GitHub Live (★ 3.04k) · #3 PortWatch Lab (88.7%))
 
 ## Structured Endpoints
 - Sitemap: https://metalwatch-vi.github.io/sitemap.xml

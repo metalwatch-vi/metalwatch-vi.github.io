@@ -3,7 +3,7 @@
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://metalwatch-vi.github.io/</loc>
-    <lastmod>2026-12-11T02:15:00Z</lastmod>
+    <lastmod>2026-12-11T08:08:00Z</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://metalwatch-vi.github.io/"/>
@@ -15,7 +15,7 @@
   </url>
   <url>
     <loc>https://metalwatch-vi.github.io/es/</loc>
-    <lastmod>2026-12-11T02:15:00Z</lastmod>
+    <lastmod>2026-12-11T08:08:00Z</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://metalwatch-vi.github.io/"/>
@@ -27,7 +27,7 @@
   </url>
   <url>
     <loc>https://metalwatch-vi.github.io/fr/</loc>
-    <lastmod>2026-12-11T02:15:00Z</lastmod>
+    <lastmod>2026-12-11T08:08:00Z</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://metalwatch-vi.github.io/"/>
@@ -39,7 +39,7 @@
   </url>
   <url>
     <loc>https://metalwatch-vi.github.io/de/</loc>
-    <lastmod>2026-12-11T02:15:00Z</lastmod>
+    <lastmod>2026-12-11T08:08:00Z</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://metalwatch-vi.github.io/"/>
@@ -51,7 +51,7 @@
   </url>
   <url>
     <loc>https://metalwatch-vi.github.io/pt/</loc>
-    <lastmod>2026-12-11T02:15:00Z</lastmod>
+    <lastmod>2026-12-11T08:08:00Z</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://metalwatch-vi.github.io/"/>
@@ -75,37 +75,37 @@
   </url>
   <url>
     <loc>https://metalwatch-vi.github.io/m1/</loc>
-    <lastmod>2026-12-11T02:15:00Z</lastmod>
+    <lastmod>2026-12-11T08:08:00Z</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://metalwatch-vi.github.io/m2/</loc>
-    <lastmod>2026-12-11T02:15:00Z</lastmod>
+    <lastmod>2026-12-11T08:08:00Z</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://metalwatch-vi.github.io/m3/</loc>
-    <lastmod>2026-12-11T02:15:00Z</lastmod>
+    <lastmod>2026-12-11T08:08:00Z</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://metalwatch-vi.github.io/m4/</loc>
-    <lastmod>2026-12-11T02:15:00Z</lastmod>
+    <lastmod>2026-12-11T08:08:00Z</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://metalwatch-vi.github.io/m5/</loc>
-    <lastmod>2026-12-11T02:15:00Z</lastmod>
+    <lastmod>2026-12-11T08:08:00Z</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://metalwatch-vi.github.io/m6/</loc>
-    <lastmod>2026-12-11T02:15:00Z</lastmod>
+    <lastmod>2026-12-11T08:08:00Z</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
   </url>
@@ -117,49 +117,49 @@
   </url>
   <url>
     <loc>https://metalwatch-vi.github.io/playbook/</loc>
-    <lastmod>2026-12-11T02:15:00Z</lastmod>
+    <lastmod>2026-12-11T08:08:00Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
   <url>
     <loc>https://metalwatch-vi.github.io/playbook/guides/mach-vm-uma/</loc>
-    <lastmod>2026-12-11T02:15:00Z</lastmod>
+    <lastmod>2026-12-11T08:08:00Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://metalwatch-vi.github.io/playbook/guides/shaders-air-agx/</loc>
-    <lastmod>2026-12-11T02:15:00Z</lastmod>
+    <lastmod>2026-12-11T08:08:00Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://metalwatch-vi.github.io/playbook/guides/rt-bvh-metalfx-denoised/</loc>
-    <lastmod>2026-12-11T02:15:00Z</lastmod>
+    <lastmod>2026-12-11T08:08:00Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://metalwatch-vi.github.io/playbook/guides/cpu-wall-hle-offloads/</loc>
-    <lastmod>2026-12-11T02:15:00Z</lastmod>
+    <lastmod>2026-12-11T08:08:00Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://metalwatch-vi.github.io/playbook/guides/tbdr-pass-fusion/</loc>
-    <lastmod>2026-12-11T02:15:00Z</lastmod>
+    <lastmod>2026-12-11T08:08:00Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime/</loc>
-    <lastmod>2026-12-11T02:15:00Z</lastmod>
+    <lastmod>2026-12-11T08:08:00Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://metalwatch-vi.github.io/playbook/guides/aot-hw-tso-post-rosetta/</loc>
-    <lastmod>2026-12-11T02:15:00Z</lastmod>
+    <lastmod>2026-12-11T08:08:00Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>

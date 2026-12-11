@@ -2,8 +2,8 @@
   "schema_version": "1.0",
   "project": "MetalWatch-VI",
   "site_url": "https://metalwatch-vi.github.io/",
-  "last_updated_utc": "2026-12-11T02:15:00Z",
-  "portwatch_synced_utc": "2026-12-11T00:51:48Z",
+  "last_updated_utc": "2026-12-11T08:08:00Z",
+  "portwatch_synced_utc": "2026-12-11T06:14:05Z",
   "policy": "Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.",
   "counts": {
     "projects_total": 39,
@@ -36,14 +36,14 @@
       "score": 90.5,
       "milestone": "Playable · #1 Open-Source PC",
       "gpu": "NVIDIA / AMD (Windows & Linux)",
-      "fps": "29.0 FPS Lab · 30-50 (4K RT 5090)",
-      "status": "GitHub Live (★ 15.54k) · #1 PortWatch Lab (90.4%)",
-      "summary": "Leading open-source PC build (larpcity/larp, ★ 15.54k, v1.3.0 merged on main 437167f/3d2e3cf) and #1 on PortWatch Lab at 90.4% across 1,379 testers (29.0 native FPS, 0.69 crashes/h, 10 GB VRAM / 18 GB RAM, 76% render; native KBM + DualSense adaptive triggers, 30-50 FPS 4K RT on RTX 5090). Also serves as the upstream base for macOS branch baghdady92usa/larp-macos; major memory and PSO wins are documented in our Apple Silicon Playbook.",
+      "fps": "29.1 FPS Lab · 30-50 (4K RT 5090)",
+      "status": "GitHub Live (★ 15.76k) · #1 PortWatch Lab (90.5%)",
+      "summary": "Leading open-source PC build (larpcity/larp, ★ 15.76k, v1.3.1 merged on main e04f8f0 + #2004 BLAS meshlet/NaN sanitization) and #1 on PortWatch Lab at 90.5% (2026-12-11T06:14Z) across 1,396 testers (29.1 native FPS, 0.64 crashes/h, 10 GB VRAM / 18 GB RAM, 76% render; native KBM + DualSense adaptive triggers, 30-50 FPS 4K RT on RTX 5090). Also serves as the upstream base for macOS branch baghdady92usa/larp-macos; major memory and PSO wins are documented in our Apple Silicon Playbook.",
       "submetrics": {
         "story": "70%",
         "rendering": "76% Lab (RT on)",
-        "perf": "29.0 FPS Lab",
-        "stability": "0.69 crashes/h"
+        "perf": "29.1 FPS Lab",
+        "stability": "0.64 crashes/h"
       }
     }
   },
@@ -157,7 +157,7 @@
       "score": 69.4,
       "playable": true,
       "milestone": "Playable (20–30 FPS M4 Max · ~22 FPS M5 24G · 50m Retina M5 Max Verified · Hybrid Direct Metal)",
-      "reviewed_date": "2026-12-10",
+      "reviewed_date": "2026-12-11",
       "permalink": "https://metalwatch-vi.github.io/#proj-0xjohnny-halfwave-metal",
       "badge_url": "https://metalwatch-vi.github.io/badges/0xjohnny-halfwave-metal.svg"
     },
@@ -297,7 +297,7 @@
       "score": 63.8,
       "playable": true,
       "milestone": "Playable (Direct Metal Preview · 27.8 med FG off Prologue & 18m 19s M3 Max 48G · Hybrid Direct Metal Self-reported)",
-      "reviewed_date": "2026-12-10",
+      "reviewed_date": "2026-12-11",
       "permalink": "https://metalwatch-vi.github.io/#proj-scarlettmac",
       "badge_url": "https://metalwatch-vi.github.io/badges/scarlettmac.svg"
     },
@@ -897,7 +897,7 @@
       "score": 9.8,
       "playable": false,
       "milestone": "Groundwork (threaded Metal fixture)",
-      "reviewed_date": "2026-12-10",
+      "reviewed_date": "2026-12-11",
       "permalink": "https://metalwatch-vi.github.io/#proj-xenora",
       "badge_url": "https://metalwatch-vi.github.io/badges/xenora.svg"
     }
@@ -2443,14 +2443,14 @@
       "score": 90.5,
       "milestone": "Playable · #1 Open-Source PC",
       "gpu": "NVIDIA / AMD (Windows & Linux)",
-      "fps": "29.0 FPS Lab · 30-50 (4K RT 5090)",
-      "status": "GitHub Live (★ 15.54k) · #1 PortWatch Lab (90.4%)",
-      "summary": "Leading open-source PC build (larpcity/larp, ★ 15.54k, v1.3.0 merged on main 437167f/3d2e3cf) and #1 on PortWatch Lab at 90.4% across 1,379 testers (29.0 native FPS, 0.69 crashes/h, 10 GB VRAM / 18 GB RAM, 76% render; native KBM + DualSense adaptive triggers, 30-50 FPS 4K RT on RTX 5090). Also serves as the upstream base for macOS branch baghdady92usa/larp-macos; major memory and PSO wins are documented in our Apple Silicon Playbook.",
+      "fps": "29.1 FPS Lab · 30-50 (4K RT 5090)",
+      "status": "GitHub Live (★ 15.76k) · #1 PortWatch Lab (90.5%)",
+      "summary": "Leading open-source PC build (larpcity/larp, ★ 15.76k, v1.3.1 merged on main e04f8f0 + #2004 BLAS meshlet/NaN sanitization) and #1 on PortWatch Lab at 90.5% (2026-12-11T06:14Z) across 1,396 testers (29.1 native FPS, 0.64 crashes/h, 10 GB VRAM / 18 GB RAM, 76% render; native KBM + DualSense adaptive triggers, 30-50 FPS 4K RT on RTX 5090). Also serves as the upstream base for macOS branch baghdady92usa/larp-macos; major memory and PSO wins are documented in our Apple Silicon Playbook.",
       "submetrics": {
         "story": "70%",
         "rendering": "76% Lab (RT on)",
-        "perf": "29.0 FPS Lab",
-        "stability": "0.69 crashes/h"
+        "perf": "29.1 FPS Lab",
+        "stability": "0.64 crashes/h"
       }
     },
     {
@@ -2461,14 +2461,14 @@
       "score": 89.8,
       "milestone": "Playable · AMD & Intel Fork",
       "gpu": "AMD RDNA / Intel Arc (Windows)",
-      "fps": "28.0 FPS Lab · 30-38+ (RDNA 3/4)",
-      "status": "GitHub Live (★ 3.02k) · #3 PortWatch Lab (88.6%)",
-      "summary": "High-speed AMD RDNA and Intel Arc fork of LarpCity (iceboerg00/larp-amd, ★ 3.02k) ranking #3 on PortWatch Lab at 88.6% across 640 testers (28.0 native FPS, 0.77 crashes/h, 12 GB VRAM / 13 GB RAM, 76% render) with major copy-queue, card-memory heap, and RDNA perf bundles.",
+      "fps": "28.1 FPS Lab · 30-38+ (RDNA 3/4)",
+      "status": "GitHub Live (★ 3.04k) · #3 PortWatch Lab (88.7%)",
+      "summary": "High-speed AMD RDNA and Intel Arc fork of LarpCity (iceboerg00/larp-amd, ★ 3.04k) ranking #3 on PortWatch Lab at 88.7% (2026-12-11T06:14Z) across 642 testers (28.1 native FPS, 0.76 crashes/h, 12 GB VRAM / 13 GB RAM, 76% render) with major copy-queue, card-memory heap, and RDNA perf bundles.",
       "submetrics": {
         "story": "70%",
         "rendering": "76% Lab (RT on)",
-        "perf": "28.0 FPS Lab",
-        "stability": "0.77 crashes/h"
+        "perf": "28.1 FPS Lab",
+        "stability": "0.76 crashes/h"
       }
     }
   ],
@@ -2535,6 +2535,19 @@
     }
   ],
   "recent_changelog": [
+    {
+      "date": "2026-12-11",
+      "timestamp": "2026-12-11T08:08:00Z",
+      "tag": "BareMetalVI Beta 8e1e47f & MacBox Triage",
+      "delta": "BareMetalVI beta 8e1e47f · WinMac d9749ae · srt54558 #172 71-PR triage & #165 atomic-lock stall · PortWatch Lab 7,569 testers",
+      "title": "BareMetalVI beta advances to 8e1e47f (#1075/#1087/#1082/#1088); WinMac lands shadow-refresh trim (d9749ae); srt54558 triages 71 PRs (#172) and flags native Metal atomic-lock stalls (#165)",
+      "text": "BareMetalVI beta advanced to 8e1e47f merging #1075 (BAREMETAL_FENCE_OFFLOCK), #1087 (opt-in parallel render and guest command encoding), #1082 (BAREMETAL_FRAME_PACE_TARGET), #1088 (BAREMETAL_REMIRROR_FAST), and launcher UX (#1079-#1081) while closing #1066 after #1073 verified clean in 10/10 frames; WinMac landed d9749ae (refresh only active shadow buffers, ★ 132); srt54558/macbox-gdk (★ 278) triaged 71 open PRs (#172, 59 merge cleanly in sequence), logged a 72-min 0-page-fault M5 Pro 24 GB session with #108+#113-#115 (#94, FG on, non-native FPS excluded), and isolated crowded-scene stalls caused by emulated 64-bit image atomics defaulting on under native Metal (#165, mitigated by MACBOX_ATOMIC_LOCKS=0); 0xjohnnydev/macbox-gdk (★ 359) noted open PR #83 (MACBOX_METAL_SERIAL_COMPUTE=direct) and #120 multi-Mac crash triage; NeonFrames reached ★ 23 with external PR #1; and PortWatch Lab synced at 7,569 testers (LarpCity v1.3.1 merged e04f8f0 + #2004, 90.5%). All project scores unchanged.",
+      "highlights": [
+        "**`BareMetalVI` Beta `8e1e47f` (`59.7%` Verified, `main 7ba2198` unchanged):** Merges `#1075` (`BAREMETAL_FENCE_OFFLOCK`), `#1087` (opt-in parallel render and guest command encoding), `#1082` (`BAREMETAL_FRAME_PACE_TARGET`), `#1088` (`BAREMETAL_REMIRROR_FAST`), and `#1079-#1081` (launcher presets, save-loader, app icon); `#1066` closed after `#1073` verified clean in `10/10` frames.",
+        "**`WinMac` `d9749ae` (`★ 132`, `69.1%`) & `srt54558` (`★ 278`, `70.5%`):** `WinMac` refreshes only active shadow buffers (`d9749ae`); `srt54558` triages `71` open PRs (`#172`, `59` merge cleanly in sequence), logs a `72-min` `0`-page-fault M5 Pro 24 GB session with `#108+#113-#115` (`#94`, FG on, non-native FPS excluded), and isolates crowded-scene stalls from emulated 64-bit image atomics under native Metal (`#165`, `MACBOX_ATOMIC_LOCKS=0`).",
+        "**`0xjohnnydev` (`★ 359`, `69.4%`), `NeonFrames` (`★ 23`, `66.5%`) & `PortWatch Lab` (`7,569` testers):** `0xjohnnydev` notes open PR `#83` (`MACBOX_METAL_SERIAL_COMPUTE=direct`) and `#120` multi-Mac crash triage; `LarpCity` (`★ 15.76k`, `v1.3.1` `e04f8f0` + `#2004`) holds `#1` Lab (`90.5%`, `1,396` testers), `larp-amd` (`★ 3.04k`) at `88.7%` (`642` testers). All scores unchanged."
+      ]
+    },
     {
       "date": "2026-12-11",
       "timestamp": "2026-12-11T02:15:00Z",
@@ -2624,20 +2637,6 @@
         "**Promoted: `saltignefer/MetalX` (`62.6%` Self-reported, Fast Track · Hybrid Direct Metal):** Brand-new 27.8 MB Rust/Obj-C/Metal runtime (`8d83d80`, `@Jolymmiels`) more than doubles our audited M3 benchmark ceiling at **18.0 mean / 18.9 p50 native FPS** (Series S 720p -> 1080p MetalFX Temporal, FG off, `#87`) and **13.5-14.1 mean / 14.9-15.9 p50** at **1440p with native Metal Hardware RT** (`VICTORY_RT=native`, `#88`), with async compute overlap (up to 46%) and bundled macOS launcher scripts.",
         "**`srt54558/macbox-gdk` `beta` field check (holds `69.7%`):** `@1kristijan` and M5 Pro 24 GB tester `@0xmindyield` confirm `beta` resolves indoor visuals/textures but currently drops FPS ~30-40% vs `main` (root cause isolated, fix WIP); 16 GB Macs (`M1 Pro`, `M5`, `M6`) remain blocked under memory pressure.",
         "**Editorial filter:** Discarded viral unverified X claims (`@RayanSMX` 60 FPS M4 Max / PS4 Claude AI clickbait; zero repo or build ID)."
-      ]
-    },
-    {
-      "date": "2026-12-09",
-      "timestamp": "2026-12-09T12:18:43Z",
-      "tag": "M1 Max 1080p Fork & MacBox Beta Wave",
-      "delta": "ZverDVD_M1_Max promoted 62.9% · 36 projects (28 active) · 86 Mac Tests",
-      "title": "ZverDVD M1 Max fork promoted to Fast Track (62.9% · 1h+ 1080p M1 Max); srt54558 beta lands #41/#46/#47 indoor GI & 16 GB fixes; LarpCity merges v1.3.0",
-      "text": "Promoted Animacustoms/ZverDVD_M1_Max (independent Apple Silicon fork of ForjaVI, MetalWatch #17) at 62.9% Self-reported after 1h+ zero-error M1 Max 32 GB sessions (14.73 native FPS median at 720p, 11.3-11.6 median in heavy daytime 1080p / 15.72 p90, commit eddccd8, benchmark #86); logged srt54558/macbox-gdk beta wave (f94e236, ★ 230, holds 69.7% pending main merge) landing #41 indoor GI (confirmed by cmyk3 on M4 Pro 48 GB), #46 MACBOX_UNIX_WATCH=0, #47 paired_waves VGPR cap removal, and 16 GB optimizations alongside open #120 10-25m crash diagnostics; refreshed larp-macos D3DMetal probes (daf897f, ★ 7, holds 62.5%) and LarpCity v1.3.0 main merge (★ 13.19k, 89.2% PortWatch Lab).",
-      "highlights": [
-        "**Promoted: `Animacustoms/ZverDVD_M1_Max` (`62.9%` Self-reported, Fast Track, Issue #17):** Independent M1 Max 32 GB fork of `ForjaVI` (`eddccd8`, `RR_FRAG_WAIT=3`, `BG_REFRESH=1`) logs **14.73 native FPS median (720p)** and **11.3-11.6 median heavy city / 15.72 p90 (1080p High Textures)** across **1h+ zero-error sessions** (`0` PageFaults, `gpu_errors=0`, benchmark `#86`).",
-        "**`srt54558/macbox-gdk` `beta` wave (`f94e236`, `★ 230`, holds `69.7%`):** Merges 25 upstream + 22 fork PRs onto `beta`, including `#41` SW BVH4/HW RT indoor GI (confirmed by `cmyk3` on M4 Pro 48 GB in `0xjohnnydev #115`), `#46` `MACBOX_UNIX_WATCH=0` fixing dark windowless rooms, `#47` dropping the 64-VGPR `paired_exact()` cap that striped light edges, and `fa67d6d` 16 GB memory optimizations; open `0xjohnnydev #120` tracks 10-25m null-object crashes on Series S.",
-        "**`baghdady92usa/larp-macos` (`daf897f`, `★ 7`, holds `62.5%`):** Restores per-stage Metal loop limit over `2^14` (`3ffaceb`), guards against overlapping Wine exits (`7873ab5`), isolates dark foliage squares to 6 tiled shadow programs (`f7e0c69`), and probes D3DMetal depth-format buffer views (`8c64c87`).",
-        "**PC Ceiling & Watchlist:** `larpcity/larp` merges `v1.3.0` into `main` (`★ 13.19k`, `#1` PortWatch Lab `89.2%`); `ForjaVI` PR `#20` diagnoses `mimalloc v3` startup aborts on Wine 9 M2 Max 32 GB; `Stefan2142/macbox-gdk-neonframes` and `Davdadev/macbox-gdk` added to watchlist (`AnyPS5` Windows hits 2.4-2.6 s/frame, still `0` macOS `PPSA38500` boot)."
       ]
     }
   ]
