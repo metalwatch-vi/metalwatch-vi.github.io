@@ -1001,7 +1001,7 @@
 
   // Offline file:// compatibility: append index.html to relative folder links only on file://
   if (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:') {
-    document.querySelectorAll('.lang-opt[href], a.brand[href], .mc-hub-pill[href], .nav-pb[href], .pb-teaser-link[href]').forEach(a => {
+    document.querySelectorAll('.lang-opt[href], a.brand[href], .mc-hub-pill[href], .nav-pb[href], .pb-teaser-link[href], a[href$="bench/"]').forEach(a => {
       const h = a.getAttribute('href');
       if (h && h.endsWith('/')) a.setAttribute('href', h + 'index.html');
     });

@@ -45,6 +45,7 @@
 - Live SVG Badges: https://metalwatch-vi.github.io/badges/<project-id>.svg
 - Atom Changelog Feed: https://metalwatch-vi.github.io/feed.xml
 - Audited Mac Benchmarks: https://metalwatch-vi.github.io/#mac-tests
+- Apple Silicon Log Analyzer (Client-Side Anti-FG & Playbook Matcher): https://metalwatch-vi.github.io/bench/
 - Hardware Readiness Matrix: https://metalwatch-vi.github.io/#hardware
 - PortWatch Scoring Methodology: https://metalwatch-vi.github.io/#scoring
 - Technical FAQ: https://metalwatch-vi.github.io/#faq

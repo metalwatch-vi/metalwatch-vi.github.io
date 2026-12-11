@@ -22,7 +22,7 @@ body:
     id: project
     attributes:
       label: Project / Fork Name
-      placeholder: "e.g., MacBox GDK, srt54558/macbox-gdk, larp-macos, BareMetalVI, ForjaVI, 3r1-MetalBridge, VIvid, BetterXen"
+      placeholder: "e.g., MacBox GDK, srt54558/macbox-gdk, WinMac, larp-macos, BareMetalVI, ForjaVI, 3r1-MetalBridge, VIvid, ScarlettMac"
     validations:
       required: true
 
@@ -31,7 +31,7 @@ body:
     attributes:
       label: Public GitHub URL & Commit SHA (or Release / Launcher Version)
       description: "Link the public repo, issue, PR, release tag, or launcher version you tested (never file hosts). Built from git? Run `git rev-parse --short HEAD`."
-      placeholder: "https://github.com/owner/repo (commit 648036d or AmericasLauncher v2.0.16)"
+      placeholder: "https://github.com/owner/repo (commit 648036d or AmericasLauncher v2.2.4)"
     validations:
       required: true
 

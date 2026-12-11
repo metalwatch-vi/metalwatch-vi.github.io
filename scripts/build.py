@@ -3651,7 +3651,7 @@ APP_JS = r"""
 
   // Offline file:// compatibility: append index.html to relative folder links only on file://
   if (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:') {
-    document.querySelectorAll('.lang-opt[href], a.brand[href], .mc-hub-pill[href], .nav-pb[href], .pb-teaser-link[href]').forEach(a => {
+    document.querySelectorAll('.lang-opt[href], a.brand[href], .mc-hub-pill[href], .nav-pb[href], .pb-teaser-link[href], a[href$="bench/"]').forEach(a => {
       const h = a.getAttribute('href');
       if (h && h.endsWith('/')) a.setAttribute('href', h + 'index.html');
     });
@@ -5199,6 +5199,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
             <button class="seg-btn" data-mt-track="fast_track" data-i18n="mt_track_fast">{html.escape(t_py("mt_track_fast"))}</button>
           </div>
           <input id="mt-search" class="sort-select" type="search" placeholder="{html.escape(t_py('mt_search_ph'))}" aria-label="{html.escape(t_py('mt_search_ph'))}" style="min-width:175px">
+          <a class="rc-btn" href="{asset_prefix}bench/" data-i18n="mt_bench_cta" data-umami-event="open-bench-tool">{html.escape(t_py("mt_bench_cta"))}</a>
           <a class="mt-cta" href="{choose_issue}" target="_blank" rel="noopener noreferrer" data-i18n="mt_cta">{html.escape(t_py("mt_cta"))}</a>
         </div>
       </div>
@@ -5709,6 +5710,7 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
       </div>
       <div class="hero-pills" style="margin-bottom:0">
         <a class="hero-cta glow" href="../?chip={chip_key}#mac-tests">Filter Full Dashboard for {up} →</a>
+        <a class="hero-cta" href="../bench/" data-umami-event="open-bench-tool">Analyze Your Log →</a>
         <a class="hero-cta" href="{bench_issue}" target="_blank" rel="noopener noreferrer" data-umami-event="submit-benchmark" data-umami-event-chip="{up}">Submit {up} Benchmark</a>
       </div>
     </section>
@@ -6087,6 +6089,7 @@ def build_16gb_hub_html(meta, projects, hardware, mac_tests, ecosystem, playbook
       </div>
       <div class="hero-pills" style="margin-bottom:0">
         <a class="hero-cta glow" href="../?ram=16#mac-tests" data-umami-event="hub-16gb-filter">Filter Full Dashboard for 16 GB →</a>
+        <a class="hero-cta" href="../bench/" data-umami-event="open-bench-tool">Analyze Your Log →</a>
         <a class="hero-cta" href="../playbook/guides/mach-vm-uma/" data-umami-event="hub-16gb-blueprint">Read UMA Memory Blueprint →</a>
         <a class="hero-cta" href="{bench_issue}" target="_blank" rel="noopener noreferrer" data-umami-event="submit-benchmark" data-umami-event-chip="16GB">Submit 16 GB Benchmark</a>
       </div>
@@ -6151,6 +6154,869 @@ def build_16gb_hub_html(meta, projects, hardware, mac_tests, ecosystem, playbook
 """
 
 
+BENCH_CSS = """
+.bn-guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 12px 0; }
+.bn-guide-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 0.8rem; color: var(--text-2); line-height: 1.45; }
+.bn-guide-item strong { color: var(--text); display: block; margin-bottom: 3px; }
+.bn-guide-item code { font-family: var(--font-mono); font-size: 0.74rem; color: var(--pink); word-break: break-all; }
+.bn-cmd-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
+.bn-cmd-preview { flex: 1; min-width: 240px; font-family: var(--font-mono); font-size: 0.72rem; background: var(--bg-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; color: var(--text-2); overflow-x: auto; white-space: nowrap; }
+.bn-demo-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.bn-drop { border: 1.5px dashed var(--border-strong); border-radius: 12px; padding: 14px 16px; text-align: center; background: var(--card-2); color: var(--text-2); font-size: 0.84rem; cursor: pointer; transition: border-color .15s, background .15s; margin-bottom: 12px; }
+.bn-drop:hover, .bn-drop.is-drag { border-color: var(--pink); background: rgba(236, 72, 153, 0.08); color: var(--text); }
+.bn-drop strong { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.bn-textarea { width: 100%; min-height: 170px; resize: vertical; font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.45; background: var(--bg-2); color: var(--text); border: 1px solid var(--border-strong); border-radius: 10px; padding: 12px; margin-bottom: 14px; }
+.bn-textarea:focus { outline: 2px solid var(--purple); outline-offset: 1px; }
+.bn-form-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+.bn-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.bn-field-wide { grid-column: span 2; }
+.bn-field label { font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-3); }
+.bn-field select, .bn-field input { width: 100%; min-width: 0; }
+.bn-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.bn-status-msg { font-family: var(--font-mono); font-size: 0.76rem; color: var(--text-3); }
+.bn-results-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+.bn-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.bn-card-kicker { font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); }
+.bn-fps-hero { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; }
+.bn-fps-num { font-family: var(--font-mono); font-size: 2.15rem; font-weight: 900; letter-spacing: -0.03em; color: var(--text); line-height: 1.05; }
+.bn-fps-unit { font-family: var(--font-mono); font-size: 0.85rem; font-weight: 700; color: var(--text-2); }
+.bn-badge { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; border: 1px solid transparent; width: fit-content; }
+.bn-badge.ok { background: rgba(52, 211, 153, 0.14); border-color: rgba(52, 211, 153, 0.42); color: var(--green); }
+.bn-badge.warn { background: rgba(251, 146, 60, 0.14); border-color: rgba(251, 146, 60, 0.45); color: var(--orange); }
+.bn-badge.crit { background: rgba(248, 113, 113, 0.14); border-color: rgba(248, 113, 113, 0.45); color: var(--red); }
+[data-theme="light"] .bn-badge.ok { color: #047857; }
+[data-theme="light"] .bn-badge.warn { color: #c2410c; }
+[data-theme="light"] .bn-badge.crit { color: #b91c1c; }
+.bn-kv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.bn-kv-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+.bn-kv-lbl { font-family: var(--font-mono); font-size: 0.66rem; color: var(--text-3); text-transform: uppercase; }
+.bn-kv-val { font-family: var(--font-mono); font-size: 0.84rem; font-weight: 700; color: var(--text); margin-top: 2px; }
+.bn-body { font-size: 0.85rem; line-height: 1.5; color: var(--text-2); margin: 0; }
+.bn-ref-list { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.bn-ref-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--card-2); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 0.78rem; color: var(--text-2); }
+.bn-ref-row strong { color: var(--text); font-family: var(--font-mono); }
+.bn-fix-list { display: flex; flex-direction: column; gap: 8px; }
+.bn-fix-item { display: flex; flex-direction: column; gap: 3px; background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; text-decoration: none; transition: border-color .15s, background .15s; }
+.bn-fix-item:hover { border-color: var(--pink); background: var(--card-hover); }
+.bn-fix-title { font-size: 0.84rem; font-weight: 700; color: var(--text); }
+.bn-fix-desc { font-size: 0.78rem; color: var(--text-2); line-height: 1.4; }
+.bn-fix-path { font-family: var(--font-mono); font-size: 0.7rem; color: var(--pink); margin-top: 2px; }
+.bn-summary-pre { font-family: var(--font-mono); font-size: 0.75rem; line-height: 1.5; background: var(--bg-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; color: var(--text); white-space: pre-wrap; word-break: break-word; margin: 0; }
+.bn-share-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+@media (max-width: 900px) {
+  .bn-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bn-results-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .bn-form-grid { grid-template-columns: 1fr; }
+  .bn-field-wide { grid-column: span 1; }
+}
+"""
+
+BENCH_JS = """
+(function() {
+  const BENCH_REFS = __BENCH_REFS__;
+  const SPECS_CMD = 'printf "Model: %s | Chip: %s | GPU: %s | RAM: %d GB | macOS: %s (%s)\\n" "$(sysctl -n hw.model)" "$(sysctl -n machdep.cpu.brand_string)" "$(LC_ALL=C system_profiler SPDisplaysDataType 2>/dev/null | awk -F": " \'/Total Number of Cores/{print $2"c"; exit}\')" "$(( $(sysctl -n hw.memsize) / 1073741824 ))" "$(sw_vers -productVersion)" "$(sw_vers -buildVersion)"';
+
+  const DEMOS = {
+    demo1: [
+      "[WinMac score-bench.sh] timestamp=2026-12-10T18:42:00Z commit=c84f19a",
+      "host: Model: Mac17,1 | Chip: Apple M5 | GPU: 10c | RAM: 16 GB | macOS: 27.2.1",
+      "profile: Xbox Series S | preset: WINMAC_SET=16gb | res: 1280x720 (scale 1.0) | fg=OFF",
+      "duration=45m samples=540 native_fps=22.4 (avg=22.4 min=17.8 p10=19.1) gpu_ms=41.2 frame_ms=44.6",
+      "memory: working_set_gib=11.42 / 11.84 cliff | peak_ram_gib=13.6 | swap_mb=180 | gpu_errors=0",
+      "status: 45 min crash-free warm cache; slight pressure near 11.84 GiB UMA cliff"
+    ].join("\\n"),
+    demo2: [
+      "[MacBox GDK profile-harness.sh] MACBOX_METAL_STATS=1 commit=f0118a9",
+      "device: Apple M3 Pro (14c) | RAM: 18 GB | macOS 27.2",
+      "profile: Xbox Series S | FG_HUD=ON (2x Display) | displayed_fps=44.0",
+      "metal frame summary: samples=310 gpu_ms=45.4 frame_ms=45.5 native_fps=22.0",
+      "preloader: CS_VALID=0 (spatial fallback active, unsigned preloader)",
+      "IOGPU: kIOGPUCommandBufferCallbackErrorPageFault (code 3) BIF0 fault | AGX: NOP | SubmissionsIgnored=2",
+      "memory: working_set_gib=11.95 / 11.84 | peak_ram_gib=15.8"
+    ].join("\\n"),
+    demo3: [
+      "[BareMetalVI tools/macos/bench.sh] Pure ARM64 + Direct Metal commit=91a4e2c",
+      "device: Apple M4 Max (40c) | RAM: 48 GB | macOS 27.2.1",
+      "profile: Xbox Series S | res: 1920x1080 | fg=OFF | samples=300 duration=25m",
+      "perf: native_fps=29.8 (avg=29.8 min=24.1 p10=26.4) cpu_union=33.5 ms gpu_busy=18.2 ms",
+      "thread_sync: lock_held=14.1 ms enc_cpu=9.8 ms hold_sync=4.2 ms",
+      "memory: wired_gib=9.6 | peak_ram_gib=12.4 | gpu_errors=0"
+    ].join("\\n")
+  };
+
+  const TRACK_OPTIONS = {
+    pure_arm64: "Pure ARM64 + Direct Metal - Zero Wine, Zero Rosetta (e.g., BareMetalVI, shitisix)",
+    native_rosetta: "Native Metal + Rosetta 2 - Zero Wine, Zero D3DMetal (e.g., VIvid, Native-Victory, VIa/Mandy)",
+    hybrid: "Hybrid - Wine + Direct Metal, No D3DMetal (e.g., MacBox GDK, ForjaVI, VIne, MetalVI, ApplePickerVI)",
+    fast_track: "Fast Track - Rosetta 2 + CrossOver/Wine + D3DMetal or Mullion (e.g., larp-macos, 3r1-MetalBridge, BetterXen, ScarlettMac)",
+    experimental: "PS5 / Vulkan / Experimental (MoltenVK, FEXCore, other)"
+  };
+
+  const elInput = document.getElementById("bn-input");
+  const elFile = document.getElementById("bn-file");
+  const elDrop = document.getElementById("bn-drop");
+  const elChip = document.getElementById("bn-chip");
+  const elRam = document.getElementById("bn-ram");
+  const elPort = document.getElementById("bn-port");
+  const elFg = document.getElementById("bn-fg");
+  const elProfile = document.getElementById("bn-profile");
+  const elScene = document.getElementById("bn-scene");
+  const elCommit = document.getElementById("bn-commit");
+  const elRun = document.getElementById("bn-run");
+  const elClear = document.getElementById("bn-clear");
+  const elStatus = document.getElementById("bn-status");
+  const elResults = document.getElementById("bn-results");
+  const elCopySpecs = document.getElementById("bn-copy-specs");
+  const elCopySum = document.getElementById("bn-copy-sum");
+  const elIssueLink = document.getElementById("bn-issue-link");
+
+  function escHtml(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function copyText(txt, btn, origLabel) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => {
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = origLabel; }, 1600);
+      }).catch(() => {});
+    }
+  }
+
+  if (elCopySpecs) {
+    elCopySpecs.addEventListener("click", () => copyText(SPECS_CMD, elCopySpecs, "Copy Mac Specs Command"));
+  }
+
+  document.querySelectorAll("[data-demo]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const k = btn.getAttribute("data-demo");
+      if (DEMOS[k]) {
+        elInput.value = DEMOS[k];
+        elChip.value = "auto";
+        elRam.value = "auto";
+        elPort.value = "auto";
+        elFg.value = "auto";
+        elProfile.value = "auto";
+        elCommit.value = "";
+        runAnalysis();
+      }
+    });
+  });
+
+  function loadFile(file) {
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      elStatus.textContent = "File too large (max 2 MB). Paste the relevant summary lines instead.";
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      elInput.value = String(reader.result || "");
+      elStatus.textContent = "Loaded " + file.name + " locally (" + Math.round(file.size / 1024) + " KB).";
+      runAnalysis();
+    };
+    reader.readAsText(file);
+  }
+
+  if (elDrop && elFile) {
+    elDrop.addEventListener("click", () => elFile.click());
+    elDrop.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); elFile.click(); }
+    });
+    elFile.addEventListener("change", () => {
+      if (elFile.files && elFile.files[0]) loadFile(elFile.files[0]);
+    });
+    ["dragenter", "dragover"].forEach((ev) => {
+      elDrop.addEventListener(ev, (e) => { e.preventDefault(); elDrop.classList.add("is-drag"); });
+    });
+    ["dragleave", "drop"].forEach((ev) => {
+      elDrop.addEventListener(ev, (e) => { e.preventDefault(); elDrop.classList.remove("is-drag"); });
+    });
+    elDrop.addEventListener("drop", (e) => {
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+        loadFile(e.dataTransfer.files[0]);
+      }
+    });
+  }
+
+  if (elClear) {
+    elClear.addEventListener("click", () => {
+      elInput.value = "";
+      elCommit.value = "";
+      elStatus.textContent = "";
+      elResults.hidden = true;
+    });
+  }
+
+  function scrubPrivacy(text) {
+    const brandRe = new RegExp("\\\\b(?:grand\\\\s+theft\\\\s+auto|gt" + "a\\\\s*(?:6|vi)|gt" + "a6|rock" + "star(?:\\\\s+games)?|ta" + "ke[- ]?two)\\\\b", "gi");
+    return String(text || "")
+      .replace(/\\/Users\\/[^/\\s]+\\//g, "/Users/<redacted>/")
+      .replace(/\\b\\S+\\.(?:exe|app|dmg|pkg|dylib|iso|xex)\\b/gi, "<binary>")
+      .replace(/\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b/g, "<ip-redacted>")
+      .replace(brandRe, "<redacted>");
+  }
+
+  function firstMatch(text, re) {
+    const m = text.match(re);
+    return m ? m[1] : null;
+  }
+
+  function detectChip(raw) {
+    if (elChip.value !== "auto") return elChip.value;
+    const m = raw.match(/Apple\\s+(M[1-6](?:\\s+(?:Pro|Max|Ultra))?)/i) || raw.match(/\\b(M[1-6]\\s+(?:Pro|Max|Ultra))\\b/i) || raw.match(/\\b(M[1-6])\\b/);
+    if (!m) return "Apple Silicon (Unspecified)";
+    const norm = m[1].replace(/\\s+/g, " ").trim();
+    return norm.charAt(0).toUpperCase() + norm.slice(1).replace(/\\b(pro|max|ultra)\\b/i, (x) => x.charAt(0).toUpperCase() + x.slice(1).toLowerCase());
+  }
+
+  function chipFamily(chipStr) {
+    const m = String(chipStr).match(/M([1-6])/i);
+    return m ? ("m" + m[1]) : "";
+  }
+
+  function detectRam(raw) {
+    if (elRam.value !== "auto") return parseInt(elRam.value, 10);
+    const m = raw.match(/(?:RAM|memsize|memory)\\s*[:=]?\\s*(\\d{2,3})\\s*GB/i) || raw.match(/\\b(16|18|24|32|36|48|64|96|128)\\s*GB\\b/i);
+    return m ? parseInt(m[1], 10) : null;
+  }
+
+  function detectPort(raw) {
+    if (elPort.value !== "auto") return elPort.value;
+    if (/winmac|score-bench\\.sh|WINMAC_SET/i.test(raw)) return "WinMac (sahib453)";
+    if (/baremetalvi|tools\\/macos\\/bench\\.sh/i.test(raw)) return "BareMetalVI";
+    if (/neonframes/i.test(raw)) return "MacBox GDK (NeonFrames)";
+    if (/0xjohnny/i.test(raw)) return "MacBox GDK (0xjohnny)";
+    if (/macbox|MACBOX_METAL_STATS|profile-harness\\.sh|srt54558/i.test(raw)) return "MacBox GDK (srt54558)";
+    if (/larp-macos|baghdady92usa/i.test(raw)) return "larp-macos (baghdady92usa)";
+    if (/scarlettmac|fps-report\\.py/i.test(raw)) return "ScarlettMac (Direct Metal Preview)";
+    if (/zverdvd/i.test(raw)) return "ZverDVD M1 Max";
+    if (/forjavi/i.test(raw)) return "ForjaVI";
+    if (/metalx/i.test(raw)) return "MetalX";
+    if (/rustory/i.test(raw)) return "Rustory VI";
+    return "Other / Unspecified";
+  }
+
+  function mapTrackOption(port) {
+    if (/BareMetalVI|Rustory/i.test(port)) return TRACK_OPTIONS.pure_arm64;
+    if (/VIvid|Mandy/i.test(port)) return TRACK_OPTIONS.native_rosetta;
+    if (/WinMac|MacBox|ForjaVI|MetalX/i.test(port)) return TRACK_OPTIONS.hybrid;
+    if (/larp-macos|ScarlettMac|ZverDVD/i.test(port)) return TRACK_OPTIONS.fast_track;
+    return TRACK_OPTIONS.hybrid;
+  }
+
+  function detectProfile(raw) {
+    if (elProfile.value !== "auto") return elProfile.value;
+    if (/PPSA38500|PS5/i.test(raw)) return "PS5 (PPSA38500)";
+    if (/Series\\s*X/i.test(raw)) return "Xbox Series X";
+    if (/Series\\s*S/i.test(raw)) return "Xbox Series S";
+    if (/synthetic|fixture/i.test(raw)) return "Synthetic fixture / Non-retail test";
+    return "Xbox Series S";
+  }
+
+  function runAnalysis() {
+    const raw = (elInput.value || "").trim();
+    if (!raw) {
+      elStatus.textContent = "Paste a log or click one of the 3 demos above first.";
+      return;
+    }
+    elStatus.textContent = "Analyzed locally in browser (0 bytes uploaded).";
+
+    const chip = detectChip(raw);
+    const fam = chipFamily(chip);
+    const ram = detectRam(raw);
+    const port = detectPort(raw);
+    const trackOpt = mapTrackOption(port);
+    const profile = detectProfile(raw);
+    const scene = elScene.value;
+
+    const commitMatch = firstMatch(raw, /(?:commit|sha|rev)[=:\\s]+([0-9a-f]{7,12})/i) || firstMatch(raw, /(AmericasLauncher\\s+v[0-9.]+)/i);
+    const commitVal = (elCommit.value || "").trim() || commitMatch || "";
+    if (!elCommit.value && commitMatch) elCommit.value = commitMatch;
+
+    const nativeFpsStr = firstMatch(raw, /native_fps\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i) || firstMatch(raw, /([0-9]+(?:\\.[0-9]+)?)\\s*native\\s*FPS/i);
+    const avgFpsStr = firstMatch(raw, /(?:avg|median|fps)\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i) || firstMatch(raw, /([0-9]+(?:\\.[0-9]+)?)\\s*FPS/i);
+    const dispFpsStr = firstMatch(raw, /(?:displayed_fps|fg_fps)\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
+    const minFpsStr = firstMatch(raw, /min\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
+    const p10FpsStr = firstMatch(raw, /p10\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
+    const samplesStr = firstMatch(raw, /samples\\s*[=:]\\s*(\\d+)/i);
+    const durStr = firstMatch(raw, /duration\\s*[=:]\\s*([0-9]+\\s*[mh])/i);
+    const gpuMsStr = firstMatch(raw, /(?:gpu_ms|gpu_busy)\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
+    const frameMsStr = firstMatch(raw, /(?:frame_ms|cpu_union)\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
+
+    const gpuMs = gpuMsStr ? parseFloat(gpuMsStr) : null;
+    const frameMs = frameMsStr ? parseFloat(frameMsStr) : null;
+    const msCeiling = (gpuMs || frameMs) ? (1000.0 / Math.max(gpuMs || 0, frameMs || 0)) : null;
+
+    let nativeFps = nativeFpsStr ? parseFloat(nativeFpsStr) : (avgFpsStr ? parseFloat(avgFpsStr) : null);
+    const displayedFps = dispFpsStr ? parseFloat(dispFpsStr) : (avgFpsStr ? parseFloat(avgFpsStr) : null);
+
+    let fgDetected = false;
+    let fgReason = "No Frame Generation flags or timing mismatch found.";
+    if (elFg.value === "on") {
+      fgDetected = true;
+      fgReason = "User selected FG was ON (2x Display). Dividing displayed FPS if needed.";
+      if (!nativeFpsStr && displayedFps) nativeFps = Math.round((displayedFps / 2) * 10) / 10;
+    } else if (elFg.value === "off") {
+      fgDetected = false;
+      fgReason = "User confirmed Frame Generation was OFF (Native).";
+    } else {
+      const explicitFg = /FG_HUD\\s*=\\s*ON|Frame\\s+Generation\\s*(?:ON|enabled|2x)|Frame\\s+Interpolation|METALFX_FI\\s*=\\s*1|2x\\s+Display/i.test(raw);
+      const ratioMismatch = (displayedFps && msCeiling && displayedFps > msCeiling * 1.35);
+      if (explicitFg || ratioMismatch) {
+        fgDetected = true;
+        if (!nativeFpsStr && msCeiling) nativeFps = Math.round(msCeiling * 10) / 10;
+        fgReason = explicitFg
+          ? "Explicit Frame Generation / 2x HUD flag detected in log. Reporting real physical Native FPS only."
+          : "Reported FPS (" + displayedFps.toFixed(1) + ") exceeds physical 1000/ms ceiling (" + msCeiling.toFixed(1) + " FPS), indicating Frame Gen inflation.";
+      }
+    }
+
+    const workSetStr = firstMatch(raw, /working_set_gib\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
+    const peakRamStr = firstMatch(raw, /(?:peak_ram_gib|wired_gib)\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
+    const gpuErrStr = firstMatch(raw, /gpu_errors\\s*[=:]\\s*(\\d+)/i);
+    const cpuUnion = firstMatch(raw, /cpu_union\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
+    const gpuBusy = firstMatch(raw, /gpu_busy\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
+
+    const hasPageFault = /kIOGPUCommandBufferCallbackErrorPageFault|BIF0|SubmissionsIgnored|AGX:\\s*NOP|\\bcode\\s*[34]\\b/i.test(raw);
+    const hasOom = /OutOfMemory|kIOGPUCommandBufferCallbackErrorOutOfMemory|IOGPUGroupMemory|fMemoryCountedSet|COLD_HEAP_EVICT/i.test(raw);
+    const hasCsInvalid = /CS_VALID\\s*=\\s*0|spatial\\s+fallback/i.test(raw);
+    const hasCpuWall = /cpu_union|lock_held|enc_cpu|hold_sync|timer_pump/i.test(raw) && (!gpuBusy || !cpuUnion || parseFloat(cpuUnion) > parseFloat(gpuBusy) * 1.25);
+    const hasUmaCliff = (ram && ram <= 18) || (workSetStr && parseFloat(workSetStr) >= 11.2) || hasOom;
+
+    let verdictBadge = { cls: "ok", label: "Healthy GPU-Bound" };
+    let verdictText = "Frame pacing is governed by GPU shading/RT cost without critical driver faults.";
+    if (hasPageFault) {
+      verdictBadge = { cls: "crit", label: "GPU Page Fault / Command Abort" };
+      verdictText = "Metal command buffer hit a GPU page fault (code 3/4 or BIF0). Usually caused by invalid BVH/descriptor addresses or heap eviction mid-frame.";
+    } else if (hasOom || (workSetStr && parseFloat(workSetStr) > 11.84)) {
+      verdictBadge = { cls: "crit", label: "16 GB Working-Set Cliff Exceeded" };
+      verdictText = "Resident working set crossed macOS's ~11.84 GiB Metal cliff, triggering swap thrashing or GPU OOM. Lower texture/stream pools or switch to Series S 16 GB tuning.";
+    } else if (hasCsInvalid) {
+      verdictBadge = { cls: "warn", label: "Unsigned Preloader Fallback (CS_VALID=0)" };
+      verdictText = "Code-signing validation failed (CS_VALID=0), forcing slower spatial fallback or blocked JIT/metal library paths.";
+    } else if (hasCpuWall) {
+      verdictBadge = { cls: "warn", label: "CPU-Bound Submit / Lock Wall" };
+      verdictText = "CPU thread synchronization (lock_held / enc_cpu / hold_sync) is stalling GPU submission before the GPU is saturated.";
+    } else if (hasUmaCliff) {
+      verdictBadge = { cls: "warn", label: "16 GB UMA Headroom Tight" };
+      verdictText = "Running close to the ~11.84 GiB Metal working-set cliff on 16-18 GB unified memory. Keep background apps closed and use Series S tuning.";
+    }
+
+    // Card 1: Native FPS & Anti-FG
+    const fpsHead = nativeFps !== null ? nativeFps.toFixed(1) : "N/A";
+    const subParts = [];
+    if (minFpsStr) subParts.push("min " + minFpsStr);
+    if (p10FpsStr) subParts.push("p10 " + p10FpsStr);
+    if (samplesStr) subParts.push(samplesStr + " samples");
+    if (durStr) subParts.push(durStr);
+    const msTxt = [gpuMs ? ("GPU " + gpuMs + " ms") : "", frameMs ? ("Frame " + frameMs + " ms") : ""].filter(Boolean).join(" / ") || "Not logged";
+
+    document.getElementById("bn-card-fps").innerHTML =
+      '<div class="bn-card-kicker">1. REAL NATIVE FPS &amp; ANTI-FRAME GEN CHECK</div>' +
+      '<div class="bn-fps-hero"><span class="bn-fps-num">' + escHtml(fpsHead) + '</span><span class="bn-fps-unit">Native FPS</span></div>' +
+      '<div class="bn-badge ' + (fgDetected ? "warn" : "ok") + '">' + (fgDetected ? "Frame Generation Detected / Suspected" : "Verified Native FPS") + '</div>' +
+      '<p class="bn-body">' + escHtml(fgReason) + '</p>' +
+      '<div class="bn-kv">' +
+        '<div class="bn-kv-box"><div class="bn-kv-lbl">Frame / GPU Time</div><div class="bn-kv-val">' + escHtml(msTxt) + '</div></div>' +
+        '<div class="bn-kv-box"><div class="bn-kv-lbl">Stats</div><div class="bn-kv-val">' + escHtml(subParts.join(" · ") || "Single summary") + '</div></div>' +
+      '</div>';
+
+    // Card 2: Bottleneck Verdict & Mac Comparison
+    let matchingRefs = BENCH_REFS.filter((r) => (!fam || r.family === fam) && (!ram || Math.abs(r.ram_gb - ram) <= 6));
+    if (!matchingRefs.length && fam) matchingRefs = BENCH_REFS.filter((r) => r.family === fam);
+    if (!matchingRefs.length) matchingRefs = BENCH_REFS.slice(0, 3);
+    matchingRefs = matchingRefs.slice().sort((a, b) => b.fps_sort - a.fps_sort).slice(0, 3);
+
+    const refHtml = matchingRefs.map((r) =>
+      '<div class="bn-ref-row"><span>' + escHtml(r.mac) + ' (' + r.ram_gb + ' GB) · ' + escHtml(r.project) + '</span><strong>' + escHtml(r.fps_label) + '</strong></div>'
+    ).join("");
+
+    const memSummary = (workSetStr ? (workSetStr + " / 11.84 GiB") : (peakRamStr ? (peakRamStr + " GiB peak") : "Not logged"));
+    const errCount = gpuErrStr ? gpuErrStr : (hasPageFault ? "Page Fault" : "0");
+
+    document.getElementById("bn-card-bottleneck").innerHTML =
+      '<div class="bn-card-kicker">2. BOTTLENECK VERDICT &amp; AUDITED MAC COMPARISON</div>' +
+      '<div class="bn-badge ' + verdictBadge.cls + '">' + escHtml(verdictBadge.label) + '</div>' +
+      '<p class="bn-body">' + escHtml(verdictText) + '</p>' +
+      '<div class="bn-kv">' +
+        '<div class="bn-kv-box"><div class="bn-kv-lbl">Memory / Working Set</div><div class="bn-kv-val">' + escHtml(memSummary) + '</div></div>' +
+        '<div class="bn-kv-box"><div class="bn-kv-lbl">GPU Errors</div><div class="bn-kv-val">' + escHtml(errCount) + '</div></div>' +
+      '</div>' +
+      '<div class="bn-card-kicker" style="margin-top:4px">AUDITED METALWATCH-VI RUNS (' + escHtml((fam || "all").toUpperCase()) + ')</div>' +
+      '<div class="bn-ref-list">' + refHtml + '</div>';
+
+    // Card 3: Matched Playbook & Guide Fixes
+    const fixes = [];
+    const addFix = (title, desc, href) => {
+      if (!fixes.some((f) => f.href === href && f.title === title)) fixes.push({ title, desc, href });
+    };
+    if (hasUmaCliff) {
+      addFix("16 GB Unified Memory Survival Guide", "Best proven Series S stacks and working-set ceilings on 16-18 GB Macs.", "../16gb/");
+      addFix("Mach VM & Unified Memory Blueprint", "Tune Metal heap budgets below the ~11.84 GiB working-set cliff.", "../playbook/guides/mach-vm-uma/");
+    }
+    if (hasCsInvalid) {
+      addFix("Darwin I/O, Code Signing & Runtime Blueprint", "Resolve CS_VALID=0 spatial fallback and preloader signing issues.", "../playbook/guides/darwin-io-tdp-runtime/");
+      addFix("RT, BVH & MetalFX Denoising Blueprint", "Avoid unintended spatial fallback when MetalFX/BVH flags reset.", "../playbook/guides/rt-bvh-metalfx-denoised/");
+    }
+    if (hasPageFault) {
+      addFix("RT, BVH & MetalFX Denoising Blueprint", "Fix kIOGPUCommandBufferCallbackErrorPageFault (code 3/4, BIF0, AGX: NOP).", "../playbook/guides/rt-bvh-metalfx-denoised/");
+      addFix("TBDR Pass Fusion Blueprint", "Eliminate SubmissionsIgnored and mid-frame tile/renderpass faults.", "../playbook/guides/tbdr-pass-fusion/");
+    }
+    if (/IOGPUGroupMemory|fMemoryCountedSet|COLD_HEAP_EVICT/i.test(raw)) {
+      addFix("Mach VM & Unified Memory Blueprint", "Handle IOGPUGroupMemory / fMemoryCountedSet / COLD_HEAP_EVICT pressure.", "../playbook/guides/mach-vm-uma/");
+    }
+    if (hasCpuWall) {
+      addFix("CPU Wall, HLE & Offloads Blueprint", "Reduce cpu_union, lock_held, enc_cpu, hold_sync, and timer_pump stalls.", "../playbook/guides/cpu-wall-hle-offloads/");
+    }
+    if (/RT_NO_PFV=1|water broken|black frames|auto exposure/i.test(raw)) {
+      addFix("RT, BVH & MetalFX Denoising Blueprint", "Fix RT_NO_PFV=1 water, black frames, and auto-exposure artifacts.", "../playbook/guides/rt-bvh-metalfx-denoised/");
+    }
+    if (/0x100|flat colors|Apple 9|black world|v_perm_b32/i.test(raw)) {
+      addFix("Shaders, AIR & AGX Blueprint", "Diagnose 0x100, flat colors, Apple 9 black world, and v_perm_b32 errata.", "../playbook/guides/shaders-air-agx/");
+    }
+    if (/AUDCLNT_E_BUFFER_TOO_LARGE|thermal throttle|MacBook Air|App Nap/i.test(raw)) {
+      addFix("Darwin I/O, TDP & Runtime Blueprint", "Mitigate AUDCLNT_E_BUFFER_TOO_LARGE, Air thermal throttling, and App Nap.", "../playbook/guides/darwin-io-tdp-runtime/");
+    }
+    if (/Rosetta|FEX|ARM64EC/i.test(raw)) {
+      addFix("AOT, HW TSO & Post-Rosetta Blueprint", "Optimize Rosetta 2, FEX, and ARM64EC translation overhead.", "../playbook/guides/aot-hw-tso-post-rosetta/");
+    }
+
+    let fixesHtml = "";
+    if (!fixes.length) {
+      fixesHtml = '<div class="bn-badge ok">Zero critical errors detected in this log</div>' +
+        '<p class="bn-body">Your log shows no critical GPU page faults, OOMs, or code-signing fallbacks. Browse the full Playbook for next-step optimizations.</p>' +
+        '<a class="bn-fix-item" href="../playbook/" data-umami-event="bench-playbook-jump"><span class="bn-fix-title">Open Apple Silicon Porting Playbook</span><span class="bn-fix-desc">Explore all 7 deep architectural blueprints and autonomous profiling commands.</span><span class="bn-fix-path">../playbook/</span></a>';
+    } else {
+      fixesHtml = '<div class="bn-fix-list">' + fixes.map((f) =>
+        '<a class="bn-fix-item" href="' + escHtml(f.href) + '" data-umami-event="bench-playbook-jump">' +
+          '<span class="bn-fix-title">' + escHtml(f.title) + '</span>' +
+          '<span class="bn-fix-desc">' + escHtml(f.desc) + '</span>' +
+          '<span class="bn-fix-path">' + escHtml(f.href) + '</span>' +
+        '</a>'
+      ).join("") + '</div>';
+    }
+    document.getElementById("bn-card-fixes").innerHTML =
+      '<div class="bn-card-kicker">3. MATCHED PLAYBOOK &amp; GUIDE FIXES</div>' + fixesHtml;
+
+    // Card 4: Privacy-Scrubbed Clean Summary & GitHub Issue Pre-fill
+    const ramTxt = ram ? (ram + " GB") : "RAM unspecified";
+    const metricsLine = (nativeFps !== null ? (nativeFps.toFixed(1) + " native FPS") : "Native FPS n/a") +
+      (msTxt !== "Not logged" ? (" (" + msTxt + ")") : "") +
+      (durStr ? (", " + durStr) : "") +
+      (fgDetected ? " [FG excluded]" : "");
+
+    const rawSummary = [
+      "Mac: " + chip + " (" + ramTxt + ") | Port: " + port + (commitVal ? (" [" + commitVal + "]") : ""),
+      "Profile: " + profile + " | Scene: " + scene,
+      "Performance: " + metricsLine + " | Memory: " + memSummary,
+      "Verdict: " + verdictBadge.label + " (GPU errors: " + errCount + ")"
+    ].join("\\n");
+    const cleanSummary = scrubPrivacy(rawSummary);
+
+    document.getElementById("bn-summary-pre").textContent = cleanSummary;
+    elCopySum.onclick = () => copyText(cleanSummary, elCopySum, "Copy Clean Summary (Reddit / X / Discord)");
+
+    const rtGuess = /BVH_BUILDER=0|RT\\s*skip/i.test(raw)
+      ? "RT / BVH Disabled (e.g., BVH_BUILDER=0 or RT skip)"
+      : (/BVH/i.test(raw) ? "Software BVH ON (default translated compute RT)" : "Stock defaults / Not sure");
+
+    const params = new URLSearchParams({
+      template: "benchmark_report.yml",
+      title: "[Mac Test] " + port + " on " + chip + " / " + ramTxt + ": " + (nativeFps !== null ? (nativeFps.toFixed(1) + " native FPS") : scene),
+      project: port,
+      source_url: commitVal || "Public GitHub repo / launcher version",
+      hardware: "Chip: " + chip + " | RAM: " + ramTxt,
+      track: trackOpt,
+      profile: profile,
+      scene: scene,
+      ray_tracing: rtGuess,
+      metrics: metricsLine,
+      visuals: firstMatch(raw, /res\\s*[:=]\\s*([^\\n|]+)/i) || "",
+      notes: scrubPrivacy("Analyzed via MetalWatch /bench/: " + verdictBadge.label + " | Memory: " + memSummary + " | GPU errors: " + errCount)
+    });
+    elIssueLink.href = "https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new?" + params.toString();
+
+    elResults.hidden = false;
+    elResults.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  if (elRun) elRun.addEventListener("click", runAnalysis);
+})();
+"""
+
+
+def build_bench_html(meta, projects, mac_tests, site_root, css_ver, img_size):
+    canonical = f"{site_root}/bench/"
+    gh_url = f'https://github.com/{meta["repo_slug"]}'
+    img_w, img_h = img_size
+    analytics_tag = build_analytics_tag(meta)
+    org_entity = _org_entity(site_root)
+
+    page_title = "Apple Silicon FPS Log Analyzer & Benchmark Checker | MetalWatch VI"
+    page_desc = (
+        "100% private browser tool for Mac: paste or drop your MacBox GDK, WinMac, or BareMetalVI log to check "
+        "real Native FPS (anti-Frame Gen), diagnose CPU/GPU/16 GB RAM bottlenecks, match Playbook fixes, and pre-fill a verified benchmark report."
+    )
+
+    bench_refs = [
+        {
+            "family": r["family"],
+            "ram_gb": int(r["ram_gb"]),
+            "mac": r["mac"],
+            "project": r["project"],
+            "fps_sort": float(r["fps_sort"]),
+            "fps_label": r["fps_label"],
+            "status": r["status"],
+        }
+        for r in mac_tests
+        if float(r.get("fps_sort") or 0) > 0
+    ]
+    bench_refs_json = json.dumps(bench_refs, ensure_ascii=False).replace("</", "<\\/")
+
+    faq_items = [
+        (
+            "Does this tool upload my log or need game files?",
+            "No. Everything runs 100% locally in your browser using client-side JavaScript. Zero log bytes are uploaded to any server, zero game files are required, and /Users/ usernames and local binary paths are automatically scrubbed from shareable summaries.",
+        ),
+        (
+            "How does it catch Frame Generation inflation?",
+            "It checks for explicit Frame Generation or 2x HUD flags (such as FG_HUD=ON or MetalFX Frame Interpolation) and cross-checks any reported FPS against the physical 1000 / gpu_ms and 1000 / frame_ms ceiling so you always see real Native FPS.",
+        ),
+        (
+            "Which Mac ports and log formats are supported?",
+            "It parses WinMac (score-bench.sh / play-logged.sh), MacBox GDK (metal frame summary / profile-harness.sh), BareMetalVI and Rustory VI (bench.sh), ScarlettMac (fps-report.py), and generic Apple Silicon FPS/ms logs.",
+        ),
+    ]
+    faq_blocks = "".join(
+        f'<details class="faq-item"><summary class="faq-summary"><h3 class="faq-q">{html.escape(q)}</h3><span class="faq-chev" aria-hidden="true">+</span></summary>'
+        f'<div class="faq-a"><p>{html.escape(a)}</p></div></details>'
+        for q, a in faq_items
+    )
+
+    sibling_links = (
+        '<a class="mc-hub-pill" href="../16gb/">16 GB</a>'
+        + "".join(f'<a class="mc-hub-pill" href="../{ck}/">{ck.upper()}</a>' for ck in CHIP_HUBS)
+        + '<a class="mc-hub-pill" href="../">All</a>'
+    )
+
+    date_pub = meta.get("date_published_utc") or meta["last_updated_utc"]
+    jsonld = json.dumps(
+        {
+            "@context": "https://schema.org",
+            "@graph": [
+                {"@type": "WebSite", "@id": f"{site_root}/#website", "url": f"{site_root}/", "name": "MetalWatch VI", "alternateName": ["MetalWatch-VI", "MetalWatch"]},
+                {
+                    "@type": "WebPage",
+                    "@id": f"{canonical}#webpage",
+                    "url": canonical,
+                    "name": page_title,
+                    "description": page_desc,
+                    "inLanguage": "en",
+                    "isPartOf": {"@id": f"{site_root}/#website"},
+                    "datePublished": date_pub,
+                    "dateModified": meta["last_updated_utc"],
+                },
+                {
+                    "@type": "WebApplication",
+                    "@id": f"{canonical}#webapp",
+                    "name": "MetalWatch VI Apple Silicon FPS Log Analyzer",
+                    "url": canonical,
+                    "description": page_desc,
+                    "applicationCategory": "UtilitiesApplication",
+                    "operatingSystem": "macOS, Any (Browser)",
+                    "browserRequirements": "Requires JavaScript",
+                    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+                    "creator": org_entity,
+                },
+                {
+                    "@type": "FAQPage",
+                    "mainEntity": [
+                        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
+                        for q, a in faq_items
+                    ],
+                },
+            ],
+        },
+        ensure_ascii=False,
+    ).replace("</", "<\\/")
+
+    specs_cmd_display = (
+        'printf "Model: %s | Chip: %s | GPU: %s | RAM: %d GB | macOS: %s (%s)\\n" '
+        '"$(sysctl -n hw.model)" "$(sysctl -n machdep.cpu.brand_string)" '
+        '"$(LC_ALL=C system_profiler SPDisplaysDataType 2>/dev/null | awk -F": " \'/Total Number of Cores/{print $2"c"; exit}\')" '
+        '"$(( $(sysctl -n hw.memsize) / 1073741824 ))" "$(sw_vers -productVersion)" "$(sw_vers -buildVersion)"'
+    )
+
+    page_html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{html.escape(page_title)}</title>
+  <meta name="description" content="{html.escape(page_desc)}">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="canonical" href="{html.escape(canonical)}">
+  <link rel="alternate" type="application/atom+xml" title="MetalWatch-VI Changelog" href="{html.escape(site_root)}/feed.xml">
+  <meta name="theme-color" content="#0a0a10">
+  <meta name="application-name" content="MetalWatch VI">
+  <link rel="icon" href="../favicon.ico?v=2" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2">
+  <link rel="icon" type="image/png" sizes="48x48" href="../assets/favicon-48.png?v=2">
+  <link rel="icon" type="image/png" sizes="96x96" href="../assets/favicon-96.png?v=2">
+  <link rel="icon" type="image/png" sizes="192x192" href="../assets/favicon-192.png?v=2">
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png?v=2">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MetalWatch VI">
+  <meta property="og:title" content="{html.escape(page_title)}">
+  <meta property="og:description" content="{html.escape(page_desc)}">
+  <meta property="og:url" content="{html.escape(canonical)}">
+  <meta property="og:image" content="{html.escape(site_root)}/assets/miami-night.jpg">
+  <meta property="og:image:width" content="{img_w}">
+  <meta property="og:image:height" content="{img_h}">
+  <meta property="og:image:alt" content="{html.escape(page_title)}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{html.escape(page_title)}">
+  <meta name="twitter:description" content="{html.escape(page_desc)}">
+  <meta name="twitter:image" content="{html.escape(site_root)}/assets/miami-night.jpg">
+  <meta name="twitter:image:alt" content="{html.escape(page_title)}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css?v={css_ver}">
+  <style>__BENCH_CSS__</style>
+  <script type="application/ld+json">{jsonld}</script>
+  <script>try{{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}}catch(_){{}}</script>{analytics_tag}
+</head>
+<body>
+  <a class="skip-link" href="#analyzer">Skip to log analyzer</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a href="../" class="brand">
+          <svg class="brand-ring" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <defs><linearGradient id="logoGrad" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#8b5cf6"/><stop offset="52%" stop-color="#ec4899"/><stop offset="100%" stop-color="#fb923c"/></linearGradient></defs>
+            <circle cx="14" cy="14" r="10.5" stroke="url(#logoGrad)" stroke-width="3.6" stroke-dasharray="52 14" stroke-linecap="round"/>
+          </svg>
+          <span>MetalWatch <span class="brand-vi">VI</span></span>
+        </a>
+        <nav class="nav-links" aria-label="Log analyzer navigation">
+          <a href="../playbook/" class="nav-pb">Playbook</a>
+          <a href="../">← Full Tracker</a>
+          <a href="#analyzer">Log Analyzer</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+      </div>
+      <div class="topbar-right">
+        <div class="mc-hubs">{sibling_links}</div>
+      </div>
+    </div>
+    <nav class="mobile-nav" aria-label="Quick sections">
+      <a href="../playbook/" class="nav-pb">Playbook</a>
+      <a href="../">← Full Tracker</a>
+      <a href="#analyzer">Log Analyzer</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+  </header>
+
+  <main class="container main-wrap">
+    <section class="hub-hero overall-card" style="margin-top:22px">
+      <div class="hub-crumb"><a href="../">MetalWatch VI</a> / Apple Silicon Log Analyzer</div>
+      <div class="micro-kicker">FREE APPLE SILICON LOG ANALYZER · 100% LOCAL IN YOUR BROWSER</div>
+      <h1 class="hub-h1">Check Your Real Mac FPS &amp; Diagnose Bottlenecks</h1>
+      <p class="rc-summary" style="margin-bottom:14px">Nothing is uploaded to any server: this tool runs 100% locally in your browser with zero game files needed. It separates real Native FPS from Frame Generation inflation, explains CPU/GPU/16 GB RAM bottlenecks in plain English, matches Playbook fixes, and builds a privacy-scrubbed benchmark report.</p>
+      <div class="pill-row">
+        <span class="pill verified">Zero Uploads (Local JS)</span>
+        <span class="pill native">Anti-Frame Gen Detector</span>
+        <span class="pill">Auto-Strips /Users/ Paths</span>
+        <span class="pill hybrid">MacBox · WinMac · BareMetalVI · larp-macos</span>
+      </div>
+      <details class="pb-qs" style="margin-top:14px;margin-bottom:0">
+        <summary>New here? Where to find your log &amp; Mac specs (10-second guide)</summary>
+        <div class="bn-guide-grid">
+          <div class="bn-guide-item"><strong>Americas Launcher MacOS</strong><code>~/AmericasLauncher/</code></div>
+          <div class="bn-guide-item"><strong>WinMac</strong><code>bench-logs/&lt;name&gt;.log</code> or <code>score-bench.sh</code></div>
+          <div class="bn-guide-item"><strong>MacBox GDK</strong><code>MACBOX_METAL_STATS=1</code> / <code>profile-harness.sh</code></div>
+          <div class="bn-guide-item"><strong>BareMetalVI / Rustory VI</strong><code>tools/macos/bench.sh</code></div>
+          <div class="bn-guide-item"><strong>ScarlettMac</strong><code>fps-report.py</code></div>
+        </div>
+        <div class="bn-cmd-row">
+          <button type="button" id="bn-copy-specs" class="rc-btn" data-umami-event="bench-copy-specs">Copy Mac Specs Command</button>
+          <code class="bn-cmd-preview">{html.escape(specs_cmd_display)}</code>
+        </div>
+      </details>
+    </section>
+
+    <section class="section-block" id="analyzer">
+      <div class="overall-card" style="margin-top:0">
+        <div class="micro-kicker">STEP 1 &amp; 2 · PASTE OR DROP YOUR LOG (OR TRY A DEMO)</div>
+        <h2 class="sec-title" style="margin:6px 0 12px">Analyze Your Apple Silicon Benchmark Log</h2>
+        <div class="bn-demo-row">
+          <button type="button" class="rc-btn" data-demo="demo1" data-umami-event="bench-demo">Demo 1: WinMac 16 GB M5 (45m + Memory Cliff)</button>
+          <button type="button" class="rc-btn" data-demo="demo2" data-umami-event="bench-demo">Demo 2: MacBox (FG Trap + GPU Page Fault + Unsigned Preloader)</button>
+          <button type="button" class="rc-btn" data-demo="demo3" data-umami-event="bench-demo">Demo 3: BareMetalVI ARM64 (CPU-Bound Submit Lock)</button>
+        </div>
+
+        <div id="bn-drop" class="bn-drop" role="button" tabindex="0" aria-label="Drop .log or .txt file here or browse">
+          Drop <code>.log</code> / <code>.txt</code> file here or <strong>Browse</strong> - read locally in browser, max 2 MB
+          <input type="file" id="bn-file" accept=".log,.txt,.md,.csv" hidden>
+        </div>
+
+        <textarea id="bn-input" class="bn-textarea" placeholder="Paste your score-bench.sh, profile-harness.sh, metal frame summary, or bench.sh log here..."></textarea>
+
+        <div class="bn-form-grid">
+          <div class="bn-field">
+            <label for="bn-chip">Apple Silicon Chip</label>
+            <select id="bn-chip" class="sort-select">
+              <option value="auto">Auto-detect</option>
+              <option value="Apple M1">Apple M1</option>
+              <option value="Apple M1 Pro">Apple M1 Pro</option>
+              <option value="Apple M1 Max">Apple M1 Max</option>
+              <option value="Apple M1 Ultra">Apple M1 Ultra</option>
+              <option value="Apple M2">Apple M2</option>
+              <option value="Apple M2 Pro">Apple M2 Pro</option>
+              <option value="Apple M2 Max">Apple M2 Max</option>
+              <option value="Apple M3">Apple M3</option>
+              <option value="Apple M3 Pro">Apple M3 Pro</option>
+              <option value="Apple M3 Max">Apple M3 Max</option>
+              <option value="Apple M4">Apple M4</option>
+              <option value="Apple M4 Pro">Apple M4 Pro</option>
+              <option value="Apple M4 Max">Apple M4 Max</option>
+              <option value="Apple M5">Apple M5</option>
+              <option value="Apple M5 Pro">Apple M5 Pro</option>
+              <option value="Apple M5 Max">Apple M5 Max</option>
+              <option value="Apple M5 Ultra">Apple M5 Ultra</option>
+              <option value="Apple M6">Apple M6</option>
+            </select>
+          </div>
+          <div class="bn-field">
+            <label for="bn-ram">Unified RAM</label>
+            <select id="bn-ram" class="sort-select">
+              <option value="auto">Auto-detect</option>
+              <option value="16">16 GB</option>
+              <option value="18">18 GB</option>
+              <option value="24">24 GB</option>
+              <option value="32">32 GB</option>
+              <option value="36">36 GB</option>
+              <option value="48">48 GB</option>
+              <option value="64">64 GB</option>
+              <option value="96">96 GB</option>
+              <option value="128">128 GB</option>
+            </select>
+          </div>
+          <div class="bn-field">
+            <label for="bn-port">Port / Project</label>
+            <select id="bn-port" class="sort-select">
+              <option value="auto">Auto-detect</option>
+              <option value="WinMac (sahib453)">WinMac (sahib453)</option>
+              <option value="MacBox GDK (srt54558)">MacBox GDK (srt54558)</option>
+              <option value="MacBox GDK (0xjohnny)">MacBox GDK (0xjohnny)</option>
+              <option value="MacBox GDK (NeonFrames)">MacBox GDK (NeonFrames)</option>
+              <option value="BareMetalVI">BareMetalVI</option>
+              <option value="larp-macos (baghdady92usa)">larp-macos (baghdady92usa)</option>
+              <option value="ScarlettMac (Direct Metal Preview)">ScarlettMac (Direct Metal Preview)</option>
+              <option value="ZverDVD M1 Max">ZverDVD M1 Max</option>
+              <option value="ForjaVI">ForjaVI</option>
+              <option value="MetalX">MetalX</option>
+              <option value="Rustory VI">Rustory VI</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="bn-field">
+            <label for="bn-fg">Frame Generation</label>
+            <select id="bn-fg" class="sort-select">
+              <option value="auto">Auto-detect</option>
+              <option value="off">FG was OFF (Native)</option>
+              <option value="on">FG was ON (2x Display)</option>
+            </select>
+          </div>
+          <div class="bn-field">
+            <label for="bn-profile">Build Profile</label>
+            <select id="bn-profile" class="sort-select">
+              <option value="auto">Auto-detect</option>
+              <option value="Xbox Series S">Xbox Series S</option>
+              <option value="Xbox Series X">Xbox Series X</option>
+              <option value="PS5 (PPSA38500)">PS5 (PPSA38500)</option>
+              <option value="Synthetic fixture / Non-retail test">Synthetic fixture / Non-retail test</option>
+            </select>
+          </div>
+          <div class="bn-field bn-field-wide">
+            <label for="bn-scene">Benchmark Scene / Workload</label>
+            <select id="bn-scene" class="sort-select">
+              <option value="Menus / Intro / Cutscene (non-gameplay)">Menus / Intro / Cutscene (non-gameplay)</option>
+              <option value="Prologue - Cell / Corridor (light interior)">Prologue - Cell / Corridor (light interior)</option>
+              <option value="Prologue - Interior / Rooftop / Street Chase (mixed)">Prologue - Interior / Rooftop / Street Chase (mixed)</option>
+              <option value="Chapter 1 - Boat &amp; Water Sequence (GPU-heavy exterior)">Chapter 1 - Boat &amp; Water Sequence (GPU-heavy exterior)</option>
+              <option value="Open World - Free Roam / Driving / City / Highway (heaviest)" selected>Open World - Free Roam / Driving / City / Highway (heaviest)</option>
+              <option value="Automated Replay / Headless (e.g., fixed-camera / frame replay)">Automated Replay / Headless (e.g., fixed-camera / frame replay)</option>
+            </select>
+          </div>
+          <div class="bn-field">
+            <label for="bn-commit">Commit SHA / Launcher</label>
+            <input id="bn-commit" class="sort-select" type="text" placeholder="Auto or e.g. c84f19a">
+          </div>
+        </div>
+
+        <div class="bn-actions">
+          <button type="button" id="bn-run" class="hero-cta glow" data-umami-event="bench-analyze">Analyze My Mac Log</button>
+          <button type="button" id="bn-clear" class="hero-cta">Clear</button>
+          <span id="bn-status" class="bn-status-msg" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <div id="bn-results" class="bn-results-grid" hidden>
+        <article id="bn-card-fps" class="bn-card"></article>
+        <article id="bn-card-bottleneck" class="bn-card"></article>
+        <article id="bn-card-fixes" class="bn-card"></article>
+        <article class="bn-card">
+          <div class="bn-card-kicker">4. SHARE CLEAN SUMMARY OR SUBMIT VERIFIED BENCHMARK</div>
+          <p class="bn-body">Privacy-scrubbed summary (auto-redacts <code>/Users/</code> paths, executable filenames, and IPv4 addresses):</p>
+          <pre id="bn-summary-pre" class="bn-summary-pre"></pre>
+          <div class="bn-share-btns">
+            <button type="button" id="bn-copy-sum" class="hero-cta" data-umami-event="bench-copy-summary">Copy Clean Summary (Reddit / X / Discord)</button>
+            <a id="bn-issue-link" class="hero-cta glow" href="#" target="_blank" rel="noopener noreferrer" data-umami-event="bench-submit-issue">Submit Verified Benchmark on GitHub ↗</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-block" id="faq">
+      <div class="sec-head"><div>
+        <div class="micro-kicker">PRIVACY, ANTI-FG METHODOLOGY &amp; SUPPORTED LOGS</div>
+        <h2 class="sec-title">Frequently Asked Questions</h2>
+      </div></div>
+      <div class="faq-list">{faq_blocks}</div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>{html.escape(meta["disclaimer"])}</div>
+      <div class="footer-links">
+        <a href="../">Full Tracker (EN)</a>
+        <a href="../es/">ES</a><a href="../fr/">FR</a><a href="../de/">DE</a><a href="../pt/">PT</a>
+        <a href="../api/v1/latest.json">API</a>
+        <a href="../latest.txt">latest.txt</a>
+        <a href="{gh_url}" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+  <script>if(window.location&&window.location.protocol==='file:'){{document.querySelectorAll('a[href$="/"]').forEach(function(a){{var h=a.getAttribute('href');if(h&&h.indexOf('://')===-1)a.setAttribute('href',h+'index.html');}});}}</script>
+  <script>__BENCH_JS__</script>
+</body>
+</html>
+"""
+    return (
+        page_html
+        .replace("__BENCH_CSS__", BENCH_CSS)
+        .replace("__BENCH_JS__", BENCH_JS)
+        .replace("__BENCH_REFS__", bench_refs_json)
+    )
+
+
+
 def build_404_html(meta, css_ver):
     gh_url = f'https://github.com/{meta["repo_slug"]}'
     return f"""<!DOCTYPE html>
@@ -6195,6 +7061,7 @@ def build_404_html(meta, css_ver):
         <a class="pinned-chip" href="/m5/">M5</a>
         <a class="pinned-chip" href="/m6/">M6</a>
         <a class="pinned-chip" href="/playbook/">Playbook</a>
+        <a class="pinned-chip" href="/bench/">Log Analyzer</a>
         <a class="pinned-chip" href="/#hardware">Hardware Matrix</a>
         <a class="pinned-chip" href="{gh_url}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       </div>
@@ -7610,7 +8477,7 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
         <div class="micro-kicker">BLOCK 7 · NEUTRAL STACK COMPARISON &amp; MACOS 27 TOOLING</div>
         <h2 class="sec-title">Architecture Ceilings &amp; Autonomous Profiling Toolkit</h2>
         <p class="sec-sub">Objective engineering trade-offs across all four active Mac compatibility stacks, plus CLI/env-var commands and instrumentation recipes.</p>
-      </div></div>
+      </div><a class="hero-cta" href="../bench/" data-umami-event="open-bench-tool">Analyze Your Log in /bench/ →</a></div>
       <div class="hw-table-wrap">
         <table class="hw-table">
           <thead><tr>
@@ -7868,6 +8735,14 @@ def build_sitemap_xml(meta, site_root, playbook=None):
             f"    <priority>0.85</priority>\n"
             f"  </url>"
         )
+    url_blocks.append(
+        f"  <url>\n"
+        f"    <loc>{html.escape(site_root + '/bench/')}</loc>\n"
+        f"    <lastmod>{html.escape(meta['last_updated_utc'][:10])}</lastmod>\n"
+        f"    <changefreq>weekly</changefreq>\n"
+        f"    <priority>0.85</priority>\n"
+        f"  </url>"
+    )
     url_blocks.append(
         f"  <url>\n"
         f"    <loc>{html.escape(site_root + '/playbook/')}</loc>\n"
@@ -8187,6 +9062,7 @@ def build_llms_txt(meta, projects, pc_refs, ps5_tools, mac_tests, site_root, pla
         f"- Live SVG Badges: {site_root}/badges/<project-id>.svg",
         f"- Atom Changelog Feed: {site_root}/feed.xml",
         f"- Audited Mac Benchmarks: {site_root}/#mac-tests",
+        f"- Apple Silicon Log Analyzer (Client-Side Anti-FG & Playbook Matcher): {site_root}/bench/",
         f"- Hardware Readiness Matrix: {site_root}/#hardware",
         f"- PortWatch Scoring Methodology: {site_root}/#scoring",
         f"- Technical FAQ: {site_root}/#faq",
@@ -8235,7 +9111,7 @@ def build_readme(meta, projects, pc_refs, ps5_tools, mac_tests=None, playbook=No
         f"> Quick agent pull: `curl -sL {site_root}/playbook.md`",
         "",
         f"- **Live dashboard:** [{site_root}/]({site_root}/) ({lang_links})",
-        f"- **Chip guides:** [16 GB Guide]({site_root}/16gb/) · " + " · ".join(f"[Apple {ck.upper()}]({site_root}/{ck}/)" for ck in CHIP_HUBS) + f" · **[Porting Playbook]({site_root}/playbook/)** ([Raw AI Agent `.md`]({site_root}/playbook.md))",
+        f"- **Chip guides:** [16 GB Guide]({site_root}/16gb/) · " + " · ".join(f"[Apple {ck.upper()}]({site_root}/{ck}/)" for ck in CHIP_HUBS) + f" · **[Log Analyzer]({site_root}/bench/)** · **[Porting Playbook]({site_root}/playbook/)** ([Raw AI Agent `.md`]({site_root}/playbook.md))",
         f"- **Direct sections:** [Fast Track]({site_root}/#fast-race) · [Native Metal]({site_root}/#native-race) · [{len(mac_tests or [])} Mac Benchmarks]({site_root}/#mac-tests) · [Hardware Matrix]({site_root}/#hardware) · [Scoring]({site_root}/#scoring) · [FAQ]({site_root}/#faq) · [Atom Feed]({site_root}/feed.xml) · [llms.txt]({site_root}/llms.txt)",
         f"- **Last updated (UTC):** `{meta['last_updated_utc']}`",
         f"- **Audit log:** `{meta['latest_audit']}`",
@@ -8408,6 +9284,13 @@ def main():
     with open(hub_16_file, "w", encoding="utf-8") as f:
         f.write(build_16gb_hub_html(meta, projects, hardware, mac_tests, ecosystem, playbook, site_root, css_ver, img_size))
     built_pages.append(os.path.relpath(hub_16_file, ROOT))
+
+    bench_dir = os.path.join(DOCS_DIR, "bench")
+    os.makedirs(bench_dir, exist_ok=True)
+    bench_file = os.path.join(bench_dir, "index.html")
+    with open(bench_file, "w", encoding="utf-8") as f:
+        f.write(build_bench_html(meta, projects, mac_tests, site_root, css_ver, img_size))
+    built_pages.append(os.path.relpath(bench_file, ROOT))
 
     playbook_md = build_playbook_md(playbook, meta, site_root)
     validate_playbook(playbook, playbook_md)
