@@ -95,6 +95,7 @@ def check_anti_dmca():
         ROOT / "docs" / "llms.txt",
         ROOT / "docs" / "16gb" / "index.html",
         ROOT / "docs" / "bench" / "index.html",
+        ROOT / "docs" / "compare" / "index.html",
         ROOT / "ops" / "playbook_queue.md",
     ]
     if (ROOT / "data" / "guides").is_dir():
