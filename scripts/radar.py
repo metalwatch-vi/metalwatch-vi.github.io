@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MetalWatch-VI real-time radar v2.8.0 (100% Python 3.9+ stdlib, zero external deps; post-Dec 3 DMCA, Radicle/Mullion & github/dmca contents watch).
+MetalWatch-VI real-time radar v2.9.0 (100% Python 3.9+ stdlib, zero external deps; post-Dec 3 DMCA, Radicle/Mullion & github/dmca contents watch).
 Reads tracked repos from data/*.json, fetches GitHub (ETag 304, prioritized Apple Silicon
 benchmarks, ETag-cached README delta diffs, non-default branch push fallback, GraphQL Discussions,
 code dorks, doesleonidaboot index, github/dmca), PortWatch live
@@ -30,6 +30,7 @@ HOME = os.path.expanduser("~")
 CACHE_FILE = os.path.join(HOME, ".metalwatch_cache.json")
 TOKEN_FILE = os.path.join(HOME, ".watch_mac_token")
 REQUEST_DELAY = 0.12
+RADAR_VERSION = "2.9.0"
 
 # Unpromoted Mac watch repos (promoted repos are pulled automatically from data/projects.json)
 # Why: Updated in v2.6.0 — VIne promoted to projects.json, quitixz pruned (HTTP 451 no mirror), froziiik renamed to strongmetal
@@ -177,6 +178,27 @@ RE_GROUNDWORK_SIGNAL = re.compile(
     r"xbox|m[1-6]\b|apple\s*silicon|dxil|rdna|gfx10|playable|milestone|probe)\b",
     re.I,
 )
+RE_PLAYBOOK_GOLD = re.compile(
+    r"BIF0|PageFault|SubmissionsIgnored|AGX:\s*NOP|MTLSharedEvent|CS_VALID|working_set|"
+    r"IOGPUGroupMemory|fMemoryCountedSet|OutOfMemory|ARM64EC|FEX|lane\s*pair|simd_shuffle|"
+    r"auto\s*exposure|RT_NO_PFV|DeviceAtomics64|0x100|v_perm_b32|keep_until_done|timer_pump|"
+    r"cpu_union|gpu_gap|enc_cpu|A/B\b|score-bench\.sh|bench\.sh",
+    re.I,
+)
+RE_FG_MENTION = re.compile(
+    r"\b(?:fg\s*2x|fg2x|frame\s*gen(?:eration)?|metalfx_f[gi]\s*=\s*1|with\s+fg|using\s+fg|"
+    r"lossless\s+scaling|interpolat(?:ed|ion)|displayed\s*fps)\b",
+    re.I,
+)
+RE_FG_EXPLICIT_OFF = re.compile(
+    r"\b(?:fg\s*=\s*0|fg\s*off|--no-fg|no\s+fg|without\s+fg|fg\s+excluded|"
+    r"frame\s+generation\s+off|zero\s+fg)\b",
+    re.I,
+)
+RE_BOILERPLATE_BATCH = re.compile(
+    r"ported\s+from\s+the\s+core\s+team|tested\s+as\s+part\s+of\s+a\s+\d+-pr\s+batch",
+    re.I,
+)
 RE_INBOX_MAC_PS5_KEEP = re.compile(
     r"\b(apple\s*silicon|macos|mac\b|macbook|mac\s*mini|m[1-6](?:\s*(?:pro|max|ultra|air))?|"
     r"metal\b|metalfx|d3dmetal|moltenvk|crossover|rosetta|arm64|gptk|winemetal|victorymetal|"
@@ -321,6 +343,52 @@ def is_benchmark_signal(text):
     if not text:
         return False
     return bool(MAC_HW_RE.search(text) and METRIC_RE.search(text))
+
+
+def clean_multiline(text, limit=1400):
+    """Preserve newlines and Markdown tables while stripping HTML comments, images, and excess whitespace."""
+    if not text:
+        return ""
+    text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+    text = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", text)
+    text = re.sub(r"<img\b[^>]*>", "", text, flags=re.I)
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    text = re.sub(r" {4,}", " ", text)
+    text = re.sub(r"\n{3,}", "\n\n", text)
+    text = text.strip()
+    return (text[: limit - 3].rstrip() + "...") if len(text) > limit else text
+
+
+def has_fg_warning(text):
+    """Return True when text mentions Frame Generation without an explicit FG-off exclusion."""
+    return bool(RE_FG_MENTION.search(text or "") and not RE_FG_EXPLICIT_OFF.search(text or ""))
+
+
+def score_deep_signal(slug, title, raw_body, user, self_reported_repos):
+    """Score an issue/PR/comment for Auto-Deep-Dive extraction and 2nd-Mac verification detection."""
+    owner = slug.split("/", 1)[0].lower() if "/" in slug else ""
+    raw_body = raw_body or ""
+    blob = f"{title} {raw_body}"
+    is_second_mac = bool(
+        self_reported_repos
+        and slug.lower() in self_reported_repos
+        and user
+        and user.lower() != owner
+        and not is_bot_login(user)
+        and (MAC_HW_RE.search(blob) or METRIC_RE.search(blob))
+    )
+    score = 0
+    if is_second_mac:
+        score += 40
+    if ("|---" in raw_body or "| ---" in raw_body) and METRIC_RE.search(blob):
+        score += 25
+    if RE_PLAYBOOK_GOLD.search(blob):
+        score += 20
+    if is_benchmark_signal(blob) and len(raw_body) > 380:
+        score += 15
+    if RE_BOILERPLATE_BATCH.search(raw_body):
+        score -= 20
+    return (score, is_second_mac)
 
 
 def get_header(headers, name):
@@ -533,6 +601,8 @@ def inspect_github_repo(
     compact_summary=False,
     strict_topic_filter=False,
     skip_mirror_probe=False,
+    self_reported_repos=None,
+    deep_candidates=None,
 ):
     out = [f"### `{slug}`"]
     code, info, rh, hit = fetch_json(f"https://api.github.com/repos/{slug}", gh_headers, cache=cache)
@@ -657,11 +727,18 @@ def inspect_github_repo(
             b_lim = max(body_limit, 360) if (is_bench and not compact_summary) else body_limit
             body = clean(raw_body, b_lim)
             bench_mark = "📊 " if is_bench else ""
-            line = f"- {bench_mark}{tag}**#{num} [{st}]** ({time_ago(udt, now)}) **{title}** — *{user}*"
+            d_score, is_2nd = score_deep_signal(slug, title, raw_body, user, self_reported_repos)
+            fg_tag = " [⚠️ FG]" if has_fg_warning(blob) else ""
+            verify_tag = "🎯 2ND-MAC " if is_2nd else ""
+            line = f"- {verify_tag}{bench_mark}{tag}**#{num} [{st}]** ({time_ago(udt, now)}) **{title}** — *{user}*{fg_tag}"
             if body and (is_bench or (not compact_summary and cdt and cdt >= since_dt)):
                 line += f" · _{body}_"
-            prio = 0 if is_bench else (1 if st == "MERGED" else 2)
+            prio = -1 if is_2nd else (0 if is_bench else (1 if st == "MERGED" else 2))
             (pr_rows if is_pr else is_rows).append((prio, -udt.timestamp(), line))
+            if deep_candidates is not None and d_score >= 30 and len(raw_body) > 360:
+                deep_candidates.append(
+                    (d_score, udt.timestamp(), slug, f"#{num} [{st}]", user, time_ago(udt, now), is_2nd, fg_tag, clean_multiline(raw_body, 1400))
+                )
 
         pr_rows.sort(key=lambda x: (x[0], x[1]))
         is_rows.sort(key=lambda x: (x[0], x[1]))
@@ -711,10 +788,18 @@ def inspect_github_repo(
                 body = clean(raw_body, 360 if is_bench else 200)
                 if not body or (len(body) < 16 and not re.search(r"[\d#]", body)):
                     continue
+                d_score, is_2nd = score_deep_signal(slug, f"#{issue_num}", raw_body, user, self_reported_repos)
+                fg_tag = " [⚠️ FG]" if has_fg_warning(raw_body) else ""
+                verify_tag = "🎯 2ND-MAC " if is_2nd else ""
                 prefix = "📊 " if is_bench else ""
+                c_prio = -1 if is_2nd else (0 if is_bench else 1)
                 parsed_comments.append(
-                    (0 if is_bench else 1, -dt.timestamp(), f"- {prefix}**#{issue_num}** ({time_ago(dt, now)}, *{user}*): {body}")
+                    (c_prio, -dt.timestamp(), f"- {verify_tag}{prefix}**#{issue_num}** ({time_ago(dt, now)}, *{user}*){fg_tag}: {body}")
                 )
+                if deep_candidates is not None and d_score >= 30 and len(raw_body) > 360:
+                    deep_candidates.append(
+                        (d_score, dt.timestamp(), slug, f"#{issue_num} (comment)", user, time_ago(dt, now), is_2nd, fg_tag, clean_multiline(raw_body, 1400))
+                    )
             if parsed_comments:
                 parsed_comments.sort(key=lambda x: (x[0], x[1]))
                 cm_lines = [row[2] for row in parsed_comments[:max_comments]]
@@ -948,12 +1033,13 @@ def check_dmca_takedowns(since_dt, now, gh_headers, cache, gh_stats):
 
 def extract_benchmark_digest(mac_ps5_blocks, inbox_text):
     """
-    Build a high-signal Apple Silicon & PS5 hardware benchmark digest from already-fetched
-    text (zero extra API calls) so M1–M6 FPS/RAM/crash reports stand out immediately.
+    Build a balanced Apple Silicon & PS5 hardware benchmark digest from already-fetched
+    text (zero extra API calls), prioritizing 2nd-Mac candidates and capping per-repo entries.
     """
     seen = set()
-    digest = []
+    candidates = []
     for slug, block_lines in mac_ps5_blocks:
+        slug_low = slug.lower()
         for raw_ln in block_lines:
             for ln in raw_ln.splitlines():
                 s = ln.strip()
@@ -962,11 +1048,17 @@ def extract_benchmark_digest(mac_ps5_blocks, inbox_text):
                 if not is_benchmark_signal(s):
                     continue
                 cleaned = clean(s.lstrip("- 📊").strip(), 230)
-                key = f"{slug}:{cleaned[:70].lower()}"
+                title_part = re.sub(
+                    r"^(?:🎯\s*2ND-MAC\s+)?(?:NEW\s+)?\*\*#\d+\s+\[[^\]]+\]\*\*\s*\([^)]+\)\s*",
+                    "",
+                    cleaned,
+                )
+                key = f"{slug_low}:{title_part[:48].lower()}"
                 if key in seen:
                     continue
                 seen.add(key)
-                digest.append(f"- `{slug}`: {cleaned}")
+                prio = 0 if "🎯 2ND-MAC" in s else (1 if "📊" in s else 2)
+                candidates.append((prio, slug_low, f"- `{slug}`: {cleaned}"))
     if inbox_text:
         for ln in inbox_text.splitlines():
             s = ln.strip()
@@ -974,12 +1066,84 @@ def extract_benchmark_digest(mac_ps5_blocks, inbox_text):
                 continue
             if is_benchmark_signal(s):
                 cleaned = clean(s.lstrip("->* ").strip(), 230)
-                key = f"inbox:{cleaned[:70].lower()}"
+                key = f"inbox:{cleaned[:48].lower()}"
                 if key in seen:
                     continue
                 seen.add(key)
-                digest.append(f"- `inbox`: {cleaned}")
-    return digest[:24]
+                prio = 0 if "🎯 2ND-MAC" in s else (1 if "📊" in s else 2)
+                candidates.append((prio, "inbox", f"- `inbox`: {cleaned}"))
+    candidates.sort(key=lambda x: x[0])
+    digest = []
+    repo_counts = {}
+    for _, slug_low, line in candidates:
+        if repo_counts.get(slug_low, 0) >= 3:
+            continue
+        repo_counts[slug_low] = repo_counts.get(slug_low, 0) + 1
+        digest.append(line)
+        if len(digest) >= 22:
+            break
+    return digest
+
+
+def format_auto_deep_dive(deep_candidates, max_items=8, max_per_repo=2):
+    """Format top high-signal tables, 2nd-Mac candidates, and Playbook leads into an Auto-Deep-Dive section."""
+    if not deep_candidates:
+        return []
+    ordered = sorted(deep_candidates, key=lambda x: (x[0], x[1]), reverse=True)
+    seen = set()
+    repo_counts = {}
+    out = ["## Auto-Deep-Dive (Top High-Signal Tables & Playbook Leads)"]
+    kept = 0
+    for _, _, slug, ref_label, user, age, is_2nd, fg_tag, excerpt in ordered:
+        slug_low = slug.lower()
+        dedup_key = (slug_low, ref_label)
+        if dedup_key in seen:
+            continue
+        if repo_counts.get(slug_low, 0) >= max_per_repo:
+            continue
+        seen.add(dedup_key)
+        repo_counts[slug_low] = repo_counts.get(slug_low, 0) + 1
+        verify_tag = "🎯 2ND-MAC " if is_2nd else ""
+        out.append(f"### {verify_tag}`{slug}` {ref_label} (*{user}*, {age}){fg_tag}")
+        out.append(excerpt)
+        out.append("")
+        kept += 1
+        if kept >= max_items:
+            break
+    return out if kept else []
+
+
+def check_launcher_release(slug, tracked_tag, gh_headers, cache, gh_stats, now):
+    """Check ETag-cached tagged GitHub Releases for a tracked ecosystem launcher."""
+    url = f"https://api.github.com/repos/{slug}/releases?per_page=3"
+    code, releases, rh, hit = fetch_json(url, gh_headers, cache=cache)
+    gh_stats["rem"] = get_header(rh, "X-RateLimit-Remaining") or gh_stats["rem"]
+    if hit:
+        gh_stats["hits"] += 1
+    if code not in (200, 304) or not isinstance(releases, list):
+        return ([], None)
+    gh_stats["ok"] += 1
+    rel = next((r for r in releases if isinstance(r, dict) and not r.get("draft") and not r.get("prerelease")), None)
+    if not rel:
+        return ([], None)
+    tag_name = str(rel.get("tag_name") or "").strip()
+    if not tag_name:
+        return ([], None)
+    if tag_name == tracked_tag:
+        return ([f"_Latest tagged release: `{tag_name}` (synced in data/ecosystem.json)._"], None)
+    pub_dt = parse_iso(rel.get("published_at") or rel.get("created_at"))
+    pub_age = time_ago(pub_dt, now)
+    body = clean_multiline(rel.get("body") or "", 500)
+    lines = [f"- 🚀 **NEW TAGGED RELEASE: `{tag_name}`** (tracked in ecosystem.json: `{tracked_tag}`, published {pub_age})"]
+    if body:
+        lines.append(body)
+    excerpt = f"NEW TAGGED RELEASE: `{tag_name}` (tracked in ecosystem.json: `{tracked_tag}`, published {pub_age})"
+    if body:
+        excerpt += f"\n\n{body}"
+    owner = slug.split("/", 1)[0] if "/" in slug else slug
+    ts = pub_dt.timestamp() if pub_dt else now.timestamp()
+    cand = (50, ts, slug, f"Release {tag_name}", owner, pub_age, False, "", excerpt)
+    return (lines, cand)
 
 
 def _parse_num(val):
@@ -1922,6 +2086,8 @@ def filter_inbox_for_briefing(inbox_text):
                 continue
             is_mac_ps5 = bool(RE_INBOX_MAC_PS5_KEEP.search(blob) or RE_VIVID_EXACT.search(blob))
             if is_mac_ps5:
+                if has_fg_warning(blob) and "[⚠️ FG]" not in blk[0]:
+                    blk = [blk[0].replace("- ", "- [⚠️ FG] ", 1)] + blk[1:]
                 kept_blocks.append(blk)
                 continue
             if RE_INBOX_PC_SIGNAL.search(blob) and pc_kept < 8:
@@ -1948,7 +2114,7 @@ def filter_inbox_for_briefing(inbox_text):
                 out.extend(blk)
 
     out.append("")
-    out.append(f"_Filtro automático radar v2.7.0: {total_kept}/{total_in} items retenidos ({dropped_noise} off-topic/memes + {capped_pc} PC secundarios omitidos; original completo en ops/inbox.md)._")
+    out.append(f"_Filtro automático radar v{RADAR_VERSION}: {total_kept}/{total_in} items retenidos ({dropped_noise} off-topic/memes + {capped_pc} PC secundarios omitidos; original completo en ops/inbox.md)._")
     return "\n".join(out)
 
 
@@ -2091,6 +2257,18 @@ def main():
     ps5_tools = load_json_safe(os.path.join(DATA_DIR, "ps5_tools.json"), [])
     private_watch = load_json_safe(os.path.join(DATA_DIR, "private_watch.json"), {})
     meta = load_json_safe(os.path.join(DATA_DIR, "meta.json"), {})
+    ecosystem = load_json_safe(os.path.join(DATA_DIR, "ecosystem.json"), {})
+    launcher_tags = {
+        str(l.get("repo", "")).lower(): str(l.get("release_tag", ""))
+        for l in (ecosystem.get("launchers") or [])
+        if is_github_slug(l.get("repo"))
+    }
+    self_reported_repos = {
+        str(p.get("repo", "")).lower()
+        for p in projects
+        if not p.get("archived") and p.get("verification") == "Self-reported" and is_github_slug(p.get("repo"))
+    }
+    deep_candidates = []
 
     gh_stats = {"ok": 0, "hits": 0, "errors": [], "known_or_gone": [], "rem": "?"}
     gtahub_stats = {"checks": 0, "errors": []}
@@ -2152,6 +2330,8 @@ def main():
             item_filter_re=RE_GROUNDWORK_SIGNAL if is_groundwork else None,
             compact_summary=is_groundwork,
             skip_mirror_probe=(slug.lower() in no_mirror_gone),
+            self_reported_repos=self_reported_repos,
+            deep_candidates=deep_candidates,
         )
         fetched_text_blocks.append((slug, lines_repo))
         mac_ps5_blocks.append((slug, lines_repo))
@@ -2176,10 +2356,19 @@ def main():
             compact_summary=True,
             strict_topic_filter=is_strict_mac_tool,
         )
+        if slug.lower() in launcher_tags:
+            rel_lines, rel_cand = check_launcher_release(
+                slug, launcher_tags[slug.lower()], gh_headers, cache, gh_stats, now
+            )
+            if rel_lines:
+                lines_repo.extend(rel_lines)
+            if rel_cand:
+                deep_candidates.append(rel_cand)
         fetched_text_blocks.append((slug, lines_repo))
         mac_section.extend(lines_repo)
         mac_section.append("")
 
+    idle_branch_summaries = []
     for b_slug, b_name in EXTRA_MAC_BRANCH_WATCH:
         print(f"Consultando rama {b_slug}@{b_name}...", file=sys.stderr)
         c_url = f"https://api.github.com/repos/{b_slug}/commits?sha={urllib.parse.quote(b_name)}&per_page=8"
@@ -2189,7 +2378,6 @@ def main():
             gh_stats["hits"] += 1
         if c_code in (200, 304) and isinstance(commits, list):
             gh_stats["ok"] += 1
-            b_lines = [f"### `{b_slug}` (rama `{b_name}`)"]
             recent_c = []
             for c in commits:
                 co = c.get("commit") or {}
@@ -2198,11 +2386,21 @@ def main():
                     sha = (c.get("sha") or "")[:7]
                     msg = clean((co.get("message") or "").splitlines()[0], 135)
                     recent_c.append(f"- `{sha}` ({time_ago(dt, now)}) **{msg}**")
-            b_lines.extend(recent_c if recent_c else ["_Sin commits nuevos en esta rama en la ventana._"])
-            fetched_text_blocks.append((f"{b_slug}@{b_name}", b_lines))
-            mac_ps5_blocks.append((f"{b_slug}@{b_name}", b_lines))
-            mac_section.extend(b_lines)
-            mac_section.append("")
+            if recent_c:
+                b_lines = [f"### `{b_slug}` (rama `{b_name}`)"] + recent_c
+                fetched_text_blocks.append((f"{b_slug}@{b_name}", b_lines))
+                mac_ps5_blocks.append((f"{b_slug}@{b_name}", b_lines))
+                mac_section.extend(b_lines)
+                mac_section.append("")
+            else:
+                idle_branch_summaries.append(f"`{b_slug}@{b_name}`")
+    if idle_branch_summaries:
+        mac_section.append(
+            f"_Ramas extra sin commits en ventana ({len(idle_branch_summaries)}): "
+            + " · ".join(idle_branch_summaries)
+            + "_"
+        )
+        mac_section.append("")
 
     ps5_section = ["## PS5 Watch & Tools"]
     for slug in ps5_repos:
@@ -2221,6 +2419,8 @@ def main():
             item_filter_re=ps5_filter,
             compact_summary=is_compact_ps5,
             strict_topic_filter=is_noisy_ps5,
+            self_reported_repos=self_reported_repos,
+            deep_candidates=deep_candidates,
         )
         fetched_text_blocks.append((slug, lines_repo))
         mac_ps5_blocks.append((slug, lines_repo))
@@ -2287,6 +2487,10 @@ def main():
     delta_sections.append("## Apple Silicon & PS5 Benchmark Digest")
     delta_sections.extend(bench_digest if bench_digest else ["_Sin nuevos benchmarks hardware detectados en esta ventana._"])
     delta_sections.append("")
+
+    deep_dive_lines = format_auto_deep_dive(deep_candidates)
+    if deep_dive_lines:
+        delta_sections.extend(deep_dive_lines)
 
     delta_sections.extend(mac_section)
     delta_sections.extend(ps5_section)
