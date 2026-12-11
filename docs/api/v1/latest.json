@@ -3,7 +3,7 @@
   "project": "MetalWatch-VI",
   "site_url": "https://metalwatch-vi.github.io/",
   "last_updated_utc": "2026-12-10T21:55:00Z",
-  "portwatch_synced_utc": "2026-12-09T19:20:41Z",
+  "portwatch_synced_utc": "2026-12-10T23:54:57Z",
   "policy": "Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.",
   "counts": {
     "projects_total": 39,
@@ -36,14 +36,14 @@
       "score": 90.5,
       "milestone": "Playable · #1 Open-Source PC",
       "gpu": "NVIDIA / AMD (Windows & Linux)",
-      "fps": "27.4 FPS Lab [26.7-28.1] · 30-50 (4K RT 5090)",
-      "status": "GitHub Live (★ 15.54k) · #1 PortWatch Lab (90.2%)",
-      "summary": "Leading open-source PC build (larpcity/larp, ★ 15.54k, v1.3.0 merged on main 437167f/3d2e3cf) and #1 on PortWatch Lab at 90.2% across 1,083 testers / 498 reports (27.4 native FPS median, 0.76 crashes/h, 10 GB VRAM / 18 GB RAM, 76% render; native KBM + DualSense adaptive triggers, 30-50 FPS 4K RT on RTX 5090). Also serves as the upstream base for macOS branch baghdady92usa/larp-macos; major memory and PSO wins are documented in our Apple Silicon Playbook.",
+      "fps": "29.0 FPS Lab · 30-50 (4K RT 5090)",
+      "status": "GitHub Live (★ 15.54k) · #1 PortWatch Lab (90.4%)",
+      "summary": "Leading open-source PC build (larpcity/larp, ★ 15.54k, v1.3.0 merged on main 437167f/3d2e3cf) and #1 on PortWatch Lab at 90.4% across 1,379 testers (29.0 native FPS, 0.69 crashes/h, 10 GB VRAM / 18 GB RAM, 76% render; native KBM + DualSense adaptive triggers, 30-50 FPS 4K RT on RTX 5090). Also serves as the upstream base for macOS branch baghdady92usa/larp-macos; major memory and PSO wins are documented in our Apple Silicon Playbook.",
       "submetrics": {
         "story": "70%",
         "rendering": "76% Lab (RT on)",
-        "perf": "27.4 FPS Lab",
-        "stability": "0.76 crashes/h"
+        "perf": "29.0 FPS Lab",
+        "stability": "0.69 crashes/h"
       }
     }
   },
@@ -51,11 +51,74 @@
     "wire": "https://metalwatch-vi.github.io/latest.txt",
     "feed": "https://metalwatch-vi.github.io/feed.xml",
     "llms": "https://metalwatch-vi.github.io/llms.txt",
+    "playbook_html": "https://metalwatch-vi.github.io/playbook/",
+    "playbook_md": "https://metalwatch-vi.github.io/playbook.md",
+    "playbook_json": "https://metalwatch-vi.github.io/playbook.json",
     "badges_summary": {
       "native_leader": "https://metalwatch-vi.github.io/badges/native-leader.svg",
       "fast_leader": "https://metalwatch-vi.github.io/badges/fast-leader.svg",
       "benchmarks": "https://metalwatch-vi.github.io/badges/benchmarks.svg"
     }
+  },
+  "playbook": {
+    "version": "v3.4",
+    "updated_utc": "2026-12-10T12:15:00Z",
+    "blueprints": [
+      {
+        "slug": "mach-vm-uma",
+        "title": "Zero-Copy Guest Physical Memory, Residency & UMA Budgets (v1.3)",
+        "priority": "Critical · #1",
+        "md_url": "https://metalwatch-vi.github.io/playbook/guides/mach-vm-uma.md"
+      },
+      {
+        "slug": "shaders-air-agx",
+        "title": "Wave64->Wave32, MSC/AIR Codegen, RT/BVH & AGX Errata (v1.3)",
+        "priority": "Critical · #2",
+        "md_url": "https://metalwatch-vi.github.io/playbook/guides/shaders-air-agx.md"
+      },
+      {
+        "slug": "rt-bvh-metalfx-denoised",
+        "title": "Persistent Console BVH Mirroring, HW RT & MetalFX Reconstruction (v1.2)",
+        "priority": "Critical · #3",
+        "md_url": "https://metalwatch-vi.github.io/playbook/guides/rt-bvh-metalfx-denoised.md"
+      },
+      {
+        "slug": "cpu-wall-hle-offloads",
+        "title": "Breaking the CPU Wall: Lock-Free Recording, GPU Descriptors & HLE (v1.2)",
+        "priority": "Critical · #4",
+        "md_url": "https://metalwatch-vi.github.io/playbook/guides/cpu-wall-hle-offloads.md"
+      },
+      {
+        "slug": "tbdr-pass-fusion",
+        "title": "TBDR Pass Fusion, Indirect Splits, Tile Limits & Compression (v1.3)",
+        "priority": "High · #5",
+        "md_url": "https://metalwatch-vi.github.io/playbook/guides/tbdr-pass-fusion.md"
+      },
+      {
+        "slug": "darwin-io-tdp-runtime",
+        "title": "Darwin DirectStorage, Presentation, Fault Recovery & Shared-TDP (v1.3)",
+        "priority": "High · #6",
+        "md_url": "https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime.md"
+      },
+      {
+        "slug": "aot-hw-tso-post-rosetta",
+        "title": "Post-Rosetta (macOS 28) Static AOT, HW TSO, Patching & ABI (v1.2)",
+        "priority": "Strategic · #7",
+        "md_url": "https://metalwatch-vi.github.io/playbook/guides/aot-hw-tso-post-rosetta.md"
+      }
+    ]
+  },
+  "ecosystem": {
+    "launchers": [
+      {
+        "id": "americas-launcher-macos",
+        "name": "Americas Launcher MacOS",
+        "version": "v2.2.4",
+        "repo": "JzM1ckey/AmericasLauncher-MacOS",
+        "releases_url": "https://github.com/JzM1ckey/AmericasLauncher-MacOS/releases",
+        "release_date": "2026-12-10"
+      }
+    ]
   },
   "projects": [
     {
@@ -2350,14 +2413,14 @@
       "score": 90.5,
       "milestone": "Playable · #1 Open-Source PC",
       "gpu": "NVIDIA / AMD (Windows & Linux)",
-      "fps": "27.4 FPS Lab [26.7-28.1] · 30-50 (4K RT 5090)",
-      "status": "GitHub Live (★ 15.54k) · #1 PortWatch Lab (90.2%)",
-      "summary": "Leading open-source PC build (larpcity/larp, ★ 15.54k, v1.3.0 merged on main 437167f/3d2e3cf) and #1 on PortWatch Lab at 90.2% across 1,083 testers / 498 reports (27.4 native FPS median, 0.76 crashes/h, 10 GB VRAM / 18 GB RAM, 76% render; native KBM + DualSense adaptive triggers, 30-50 FPS 4K RT on RTX 5090). Also serves as the upstream base for macOS branch baghdady92usa/larp-macos; major memory and PSO wins are documented in our Apple Silicon Playbook.",
+      "fps": "29.0 FPS Lab · 30-50 (4K RT 5090)",
+      "status": "GitHub Live (★ 15.54k) · #1 PortWatch Lab (90.4%)",
+      "summary": "Leading open-source PC build (larpcity/larp, ★ 15.54k, v1.3.0 merged on main 437167f/3d2e3cf) and #1 on PortWatch Lab at 90.4% across 1,379 testers (29.0 native FPS, 0.69 crashes/h, 10 GB VRAM / 18 GB RAM, 76% render; native KBM + DualSense adaptive triggers, 30-50 FPS 4K RT on RTX 5090). Also serves as the upstream base for macOS branch baghdady92usa/larp-macos; major memory and PSO wins are documented in our Apple Silicon Playbook.",
       "submetrics": {
         "story": "70%",
         "rendering": "76% Lab (RT on)",
-        "perf": "27.4 FPS Lab",
-        "stability": "0.76 crashes/h"
+        "perf": "29.0 FPS Lab",
+        "stability": "0.69 crashes/h"
       }
     },
     {
@@ -2368,14 +2431,14 @@
       "score": 89.8,
       "milestone": "Playable · AMD & Intel Fork",
       "gpu": "AMD RDNA / Intel Arc (Windows)",
-      "fps": "28.5 FPS Lab [27.5-29.4] · 30-38+ (RDNA 3/4)",
-      "status": "GitHub Live (★ 3.02k) · #3 PortWatch Lab (88.7%)",
-      "summary": "High-speed AMD RDNA and Intel Arc fork of LarpCity (iceboerg00/larp-amd, ★ 3.02k) ranking #3 on PortWatch Lab at 88.7% across 567 testers / 273 reports (28.5 native FPS median, 0.97 crashes/h, 12 GB VRAM / 13 GB RAM, 76% render) with major copy-queue, card-memory heap, and RDNA perf bundles.",
+      "fps": "28.0 FPS Lab · 30-38+ (RDNA 3/4)",
+      "status": "GitHub Live (★ 3.02k) · #3 PortWatch Lab (88.6%)",
+      "summary": "High-speed AMD RDNA and Intel Arc fork of LarpCity (iceboerg00/larp-amd, ★ 3.02k) ranking #3 on PortWatch Lab at 88.6% across 640 testers (28.0 native FPS, 0.77 crashes/h, 12 GB VRAM / 13 GB RAM, 76% render) with major copy-queue, card-memory heap, and RDNA perf bundles.",
       "submetrics": {
         "story": "70%",
         "rendering": "76% Lab (RT on)",
-        "perf": "28.5 FPS Lab",
-        "stability": "0.97 crashes/h"
+        "perf": "28.0 FPS Lab",
+        "stability": "0.77 crashes/h"
       }
     }
   ],

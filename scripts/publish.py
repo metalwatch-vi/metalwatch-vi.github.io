@@ -16,6 +16,7 @@ import os
 import re
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -64,6 +65,7 @@ def check_anti_dmca():
     scan_files = [
         ROOT / "README.md",
         ROOT / "docs" / "latest.txt",
+        ROOT / "docs" / "llms.txt",
         ROOT / "docs" / "api" / "v1" / "latest.json",
         ROOT / "docs" / "playbook.json",
         ROOT / "docs" / "playbook.md",
@@ -89,6 +91,8 @@ def check_anti_dmca():
         ROOT / "docs" / "playbook.json",
         ROOT / "docs" / "playbook.md",
         ROOT / "docs" / "latest.txt",
+        ROOT / "docs" / "llms.txt",
+        ROOT / "docs" / "16gb" / "index.html",
         ROOT / "ops" / "playbook_queue.md",
     ]
     if (ROOT / "data" / "guides").is_dir():
@@ -96,6 +100,15 @@ def check_anti_dmca():
     if (ROOT / "docs" / "playbook" / "guides").is_dir():
         brand_files.extend((ROOT / "docs" / "playbook" / "guides").rglob("*.md"))
         brand_files.extend((ROOT / "docs" / "playbook" / "guides").rglob("*.html"))
+    meta_path = ROOT / "data" / "meta.json"
+    if meta_path.exists():
+        meta_data = json.loads(meta_path.read_text(encoding="utf-8"))
+        latest_audit_rel = meta_data.get("latest_audit")
+        if latest_audit_rel:
+            latest_audit_path = ROOT / latest_audit_rel
+            if latest_audit_path.exists():
+                scan_files.append(latest_audit_path)
+                brand_files.append(latest_audit_path)
     hits = []
     for p in scan_files:
         if not p.exists():
@@ -125,6 +138,109 @@ def check_anti_dmca():
         sys.exit(2)
 
 
+def check_site_integrity():
+    docs_dir = ROOT / "docs"
+    errors = []
+
+    # 1. Parse docs/sitemap.xml and docs/feed.xml with ET.fromstring
+    sitemap_urls = []
+    for xml_rel in ("sitemap.xml", "feed.xml"):
+        xml_path = docs_dir / xml_rel
+        if not xml_path.exists():
+            errors.append(f"docs/{xml_rel}: file missing")
+            continue
+        try:
+            tree = ET.fromstring(xml_path.read_text(encoding="utf-8"))
+            if xml_rel == "sitemap.xml":
+                for elem in tree.iter():
+                    if elem.tag.endswith("loc") and elem.text:
+                        sitemap_urls.append(elem.text.strip())
+        except ET.ParseError as exc:
+            errors.append(f"docs/{xml_rel}: XML parse error: {exc}")
+
+    # 2. Verify every <loc> in docs/sitemap.xml maps to an existing file in docs/
+    site_prefix = "https://metalwatch-vi.github.io/"
+    for loc in sitemap_urls:
+        if not loc.startswith(site_prefix):
+            errors.append(f"docs/sitemap.xml: unexpected <loc> prefix '{loc}'")
+            continue
+        rel = loc[len(site_prefix):]
+        if not rel or rel.endswith("/"):
+            target = docs_dir / rel / "index.html"
+        else:
+            target = docs_dir / rel
+        if not target.is_file():
+            errors.append(f"docs/sitemap.xml: <loc> '{loc}' missing target '{target.relative_to(ROOT)}'")
+
+    # 3. Validate docs/api/v1/latest.json and docs/playbook.json
+    for json_rel in ("api/v1/latest.json", "playbook.json"):
+        jp = docs_dir / json_rel
+        if not jp.exists():
+            errors.append(f"docs/{json_rel}: file missing")
+            continue
+        try:
+            json.loads(jp.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            errors.append(f"docs/{json_rel}: JSON parse error: {exc}")
+
+    # 4. Scan all docs/**/*.html files for JSON-LD and relative href/src links
+    html_files = sorted(docs_dir.rglob("*.html"))
+    re_jsonld = re.compile(r'<script\b[^>]*type=["\']application/ld\+json["\'][^>]*>(.*?)</script>', re.I | re.S)
+    re_script = re.compile(r'<script\b[^>]*>.*?</script>', re.I | re.S)
+    re_attr = re.compile(r'\b(?:href|src)\s*=\s*["\']([^"\']+)["\']', re.I)
+
+    for hp in html_files:
+        rel_hp = hp.relative_to(ROOT)
+        txt = hp.read_text(encoding="utf-8", errors="ignore")
+        for idx, m in enumerate(re_jsonld.finditer(txt), 1):
+            try:
+                json.loads(m.group(1))
+            except json.JSONDecodeError as exc:
+                errors.append(f"{rel_hp}: JSON-LD block #{idx} invalid JSON: {exc}")
+
+        clean_html = re_script.sub("", txt)
+        for m in re_attr.finditer(clean_html):
+            val = m.group(1).strip()
+            if not val or val.startswith(("#", "http://", "https://", "mailto:", "data:", "javascript:", "tel:")):
+                continue
+            path_part = val.split("#", 1)[0].split("?", 1)[0]
+            if not path_part:
+                continue
+            if path_part.startswith("/"):
+                base_target = docs_dir / path_part.lstrip("/")
+            else:
+                base_target = (hp.parent / path_part).resolve()
+            if path_part.endswith("/"):
+                resolved = base_target / "index.html"
+            elif base_target.is_dir():
+                resolved = base_target / "index.html"
+            else:
+                resolved = base_target
+            try:
+                resolved.relative_to(docs_dir.resolve())
+            except ValueError:
+                errors.append(f"{rel_hp}: internal link '{val}' escapes docs/")
+                continue
+            if not resolved.is_file():
+                errors.append(f"{rel_hp}: broken internal link '{val}'")
+
+    # 5. Verify docs/index.html has 0 <img> tags missing width= or height=
+    idx_path = docs_dir / "index.html"
+    if idx_path.exists():
+        idx_txt = idx_path.read_text(encoding="utf-8", errors="ignore")
+        for idx, m in enumerate(re.finditer(r'<img\b[^>]*>', idx_txt, re.I), 1):
+            tag = m.group(0)
+            if not re.search(r'\bwidth\s*=', tag, re.I) or not re.search(r'\bheight\s*=', tag, re.I):
+                errors.append(f"docs/index.html: <img> #{idx} missing width= or height=: {tag[:80]}")
+
+    if errors:
+        print("ABORT [Integrity Gate]: site integrity check failed:", file=sys.stderr)
+        for e in errors:
+            print("  -", e, file=sys.stderr)
+        sys.exit(4)
+    print(f"Integrity Gate OK ({len(html_files)} HTML pages, {len(sitemap_urls)} sitemap URLs, 0 broken links, 0 JSON-LD/XML errors).")
+
+
 def main():
     args = sys.argv[1:]
     dry_run = "--dry-run" in args
@@ -143,8 +259,9 @@ def main():
     run([sys.executable, "scripts/build.py"])
     run([sys.executable, "-m", "py_compile", "scripts/build.py", "scripts/radar.py", "scripts/indexnow.py", "scripts/publish.py"])
 
-    # 3. Anti-DMCA distribution tripwire & MEMORY.md hygiene check
+    # 3. Anti-DMCA distribution tripwire, Integrity Gate & MEMORY.md hygiene check
     check_anti_dmca()
+    check_site_integrity()
     mem_path = ROOT / "ops" / "MEMORY.md"
     if mem_path.exists():
         mem_lines = len(mem_path.read_text(encoding="utf-8").splitlines())

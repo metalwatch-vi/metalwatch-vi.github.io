@@ -81,7 +81,7 @@
     "hw_rt": "No",
     "mesh": "No",
     "simd": "Wave32",
-    "verdict": "No HW RT/Mesh; 16 GB hits ~10 FPS for 23m with AmericasLauncher 16G patch (0 GPU errors); 32 GB safer"
+    "verdict": "No HW RT/Mesh; 16 GB runs tuned Series S (~10 FPS 23m on MacBox 16G patch, 0 GPU errors); 32 GB much safer"
   },
   {
     "name": "Apple M1 Max (32c)",
@@ -95,7 +95,7 @@
     "hw_rt": "No",
     "mesh": "No",
     "simd": "Wave32",
-    "verdict": "400 GB/s BW, no HW RT/Mesh; ForjaVI Verified 8.7 FPS (Animacustoms fork hits 15.26 FPS)"
+    "verdict": "400 GB/s BW, no HW RT/Mesh; ZverDVD M1 Max 14.73 med 720p (1h+ 0-err), ForjaVI Verified 8.7 FPS, BareMetalVI 6.2-8.1 in-game (#1019)"
   },
   {
     "name": "Apple M1 Ultra (64c)",
@@ -165,7 +165,7 @@
     "hw_rt": "Yes",
     "mesh": "Yes",
     "simd": "Wave32",
-    "verdict": "Lit world proved on 18 GB (ScarlettMac #6); 36 GB much safer"
+    "verdict": "18 GB hits swap in 3D world (ScarlettMac #6); 36 GB runs Pure ARM64 BareMetalVI 6.5 FPS headless (0 errors, #996)"
   },
   {
     "name": "Apple M3 Max (40c)",
@@ -179,7 +179,7 @@
     "hw_rt": "Yes",
     "mesh": "Yes",
     "simd": "Wave32",
-    "verdict": "Proven in-world; exceeds Series X TFLOPS with ample RAM"
+    "verdict": "Exceeds Series X TFLOPS; ScarlettMac Direct Metal Preview 27.8 med FG-off Prologue (48 GB), MetalX 19.4/21.7 FPS (36 GB), WinMac ~26 FPS (32 GB #1)"
   },
   {
     "name": "Apple M4 (10c)",
@@ -193,7 +193,7 @@
     "hw_rt": "Yes",
     "mesh": "Yes",
     "simd": "Wave32",
-    "verdict": "16 GB extreme limit (Series S intro/audio); 24–32 GB entry viable"
+    "verdict": "16 GB runs zero-Wine VIvid 30m at ~12.3 GB (0 OOM, #2); 24-32 GB runs Fast Track cleanly"
   },
   {
     "name": "Apple M4 Pro (20c)",
@@ -207,7 +207,7 @@
     "hw_rt": "Yes",
     "mesh": "Yes",
     "simd": "Wave32",
-    "verdict": "Practical sweet-spot floor (24–48 GB); 15m boat drives verified, BareMetalVI +15% ARM64"
+    "verdict": "Sweet-spot floor (24-48 GB): #1 srt54558 25.34 FPS opening mission & 19-24 downtown night (24 GB); BareMetalVI 11.4-11.9 FPS Pure ARM64"
   },
   {
     "name": "Apple M4 Max (40c)",
@@ -221,7 +221,7 @@
     "hw_rt": "Yes",
     "mesh": "Yes",
     "simd": "Wave32",
-    "verdict": "Matches Series X / PS5 Pro BW (546 GB/s); MacBox GDK verified 20–30 FPS stable (128 GB)"
+    "verdict": "Matches Series X / PS5 Pro BW (546 GB/s); MacBox GDK 20-30 FPS Verified & larp-macos 15.5 med 4K HW RT (93m, 0 errors, 128 GB)"
   },
   {
     "name": "Apple M5 (10c)",
@@ -235,7 +235,7 @@
     "hw_rt": "Yes (Gen 3)",
     "mesh": "Yes",
     "simd": "Wave32",
-    "verdict": "16 GB runs VIne 4.10 FPS (~6 GB VRAM); 24 GB M5 verified ~22 FPS on MacBox GDK"
+    "verdict": "16 GB runs Verified WinMac 45m at 20-24 real FPS (#7, WINMAC_SET=16gb); 24 GB hits ~22 FPS on MacBox GDK"
   },
   {
     "name": "Apple M5 Pro (20c)",
@@ -249,7 +249,7 @@
     "hw_rt": "Yes (Gen 3)",
     "mesh": "Yes",
     "simd": "Wave32",
-    "verdict": "Workhorse: BareMetalVI 10–18 FPS ARM64 (24 GB); 3r1-MetalBridge up to 35.9–41.3 FPS (64 GB opt-in)"
+    "verdict": "Workhorse: WinMac 24.8-27.1 med (24 GB) & 23.6 SX (48 GB), NeonFrames 25.5-28.3 med (48 GB), BareMetalVI 10-18 FPS ARM64"
   },
   {
     "name": "Apple M5 Max (40c)",
@@ -263,7 +263,7 @@
     "hw_rt": "Yes (Gen 3)",
     "mesh": "Yes",
     "simd": "Wave32",
-    "verdict": "614 GB/s BW; MacBox GDK 50m crash-free 3K Retina (64 GB), shitisix 13.4 FPS Pure ARM64 (128 GB)"
+    "verdict": "614 GB/s BW; MacBox GDK 50m 3K Retina & srt54558 #113-#115 50.4m 0-err RT (64 GB), BareMetalVI ~12 FPS headless, shitisix 13.4 FPS ARM64"
   },
   {
     "name": "Apple M5 Ultra (80c)",
@@ -291,6 +291,6 @@
     "hw_rt": "Yes",
     "mesh": "Yes",
     "simd": "Wave32",
-    "verdict": "2nm chip; 32 GB verified 23 FPS warm median (MacBox lineage) & 36m crash-free (3r1-MetalBridge)"
+    "verdict": "2nm chip; 32 GB verified 23 FPS warm median (MacBox), 36m crash-free (3r1-MetalBridge), and larp-macos in-world (#1/#2)"
   }
 ]

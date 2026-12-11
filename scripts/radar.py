@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MetalWatch-VI real-time radar v2.7.0 (100% Python 3.9+ stdlib, zero external deps; post-Dec 3 DMCA, Radicle/Mullion & github/dmca contents watch).
+MetalWatch-VI real-time radar v2.8.0 (100% Python 3.9+ stdlib, zero external deps; post-Dec 3 DMCA, Radicle/Mullion & github/dmca contents watch).
 Reads tracked repos from data/*.json, fetches GitHub (ETag 304, prioritized Apple Silicon
 benchmarks, ETag-cached README delta diffs, non-default branch push fallback, GraphQL Discussions,
 code dorks, doesleonidaboot index, github/dmca), PortWatch live
@@ -45,11 +45,11 @@ ECOSYSTEM_TOOL_WATCH = (
     "JzM1ckey/AmericasLauncher-MacOS",
 )
 # Specific non-default feature branches actively developing Mac/Metal backends
-# Why: Pruned HTTP 451 PigBun branches in v2.6.0
+# Why: Pruned HTTP 451 PigBun branches in v2.6.0; pruned HTTP 451 2vv22mchg6-star/VIctory-macOS & LeonMarzollDev/VIctory-macOS in v2.8.0; added BareMetalVI & srt54558 beta branches
 EXTRA_MAC_BRANCH_WATCH = (
     ("froziiik/strongmetal", "main"),
-    ("2vv22mchg6-star/VIctory-macOS", "metal/m4-d3d12"),
-    ("LeonMarzollDev/VIctory-macOS", "metal-route-2026-11-30"),
+    ("BareMetalVI/BareMetalVI", "beta"),
+    ("srt54558/macbox-gdk", "beta"),
     ("AnyTogether/AnyPS5-ARM", "native-arm64"),
 )
 # Why: Require explicit port/clean-room/technical tokens to drop generic macOS launchers
@@ -57,7 +57,8 @@ RE_DISCOVER_RELEVANT = re.compile(
     r"\b(vi?ctory|scarlett|leonida|mandy|xcl|xenora|xsxemu|kyty|metaspero|anyps5|anyps5-arm|anyps5-osx|"
     r"ppsa|gta\s*(?:6|vi)|gtavi|rage|rpf|rdna|gfx10|baremetal|halfwave|foxhound|winemetal|victorymetal|"
     r"3r1|vicehex|veyra|metvl|gmac|florida_boot|d3d12_metal|bink-player|applepicker|madeira|"
-    r"macbox-?gdk|gdkrt|forjavi|larp-?macos|mullion|americaslauncher|strongmetal|metalbridge|3r1-metalbridge|darner|pengvin|bcpack|d3d12_xs|macbox_gpu|victory_gpu|victory_host)\b",
+    r"macbox-?gdk|gdkrt|forjavi|larp-?macos|mullion|americaslauncher|strongmetal|metalbridge|3r1-metalbridge|darner|pengvin|bcpack|d3d12_xs|macbox_gpu|victory_gpu|victory_host|"
+    r"winmac|sahib453|neonframes|stefan2142|metalx|saltignefer|zverdvd|animacustoms|rustory|larpcity-macos)\b",
     re.I,
 )
 # Why: Drop known off-topic Mac launchers, non-VI game ports, Focusrite Scarlett audio app, spam bots, and generic GTA5/awesome-list repos from discovery
@@ -101,6 +102,11 @@ CORE_MAC_FORK_PARENTS = (
     "ProjectLeonida/Mandy-MacOS",  # Official Native Metal macOS host (VIa)
     "Aoody743/MetalVI",
     "AeroUp/scarlettmac-native",
+    "sahib453/WinMac",
+    "Stefan2142/macbox-gdk-neonframes",
+    "saltignefer/MetalX",
+    "Animacustoms/ZverDVD_M1_Max",
+    "starsix55/rustory-vi",
 )
 # Why: Poll live upstream PC/PS5 parents (pruned 451 mandy & xcl; added live PC leaders VIctory-xmem & ReVIctory)
 UPSTREAM_FORK_HUNTER_PARENTS = (
@@ -181,7 +187,8 @@ RE_INBOX_MAC_PS5_KEEP = re.compile(
     r"madeira|anyps5-osx|rinnecoder|x64-arm64-aot|applepickervi|3r1-native-metal|darner|codefloe|git\.gay|"
     r"sudomota|whosbasch|fruvss|jasonbotterill|ok_bite_67|rtfm_pls|zachshallbetter|salttoe6928|"
     r"0xjohnny|0xjohnnydev|johnnyfranks|0xrif0|sentaxic|annunziatabor|yomariano|pumpinator|aronsz26|"
-    r"kingansham|eleshvaishnav|devkingsos|froziiik|strongmetal|metalbridge|mullion|radicle|vine-m5-metal|cnocnalog|ritr1t|tathatvama|anastasiskon|teamusec-krause|neitsab_fr|niviniyahi|wine\s*11\.23|sharpemu|larp-?macos|srt54558|baghdady92usa|1kristijan|americaslauncher)\b",
+    r"kingansham|eleshvaishnav|devkingsos|froziiik|strongmetal|metalbridge|mullion|radicle|vine-m5-metal|cnocnalog|ritr1t|tathatvama|anastasiskon|teamusec-krause|neitsab_fr|niviniyahi|wine\s*11\.23|sharpemu|larp-?macos|srt54558|baghdady92usa|1kristijan|americaslauncher|"
+    r"winmac|sahib453|neonframes|stefan2142|sizzle_png|metalx|saltignefer|jolymmiels|zverdvd|animacustoms|dartersfloss|ahmet-dedeler|noobtechynerd|poenixman|amantechwiz|babyjiang7|larpcity-macos|kosmickrisp|arm64ec|fex\b)\b",
     re.I,
 )
 RE_INBOX_OFFTOPIC = re.compile(
@@ -191,7 +198,7 @@ RE_INBOX_OFFTOPIC = re.compile(
     r"don't\s+give\s+a\s+fuck|without\s+a\s+license|god\s+of\s+war|overlord\s+in\s+hd|"
     r"ddr3|13\s+months\s+left|potato\s+build|john\s+ram|rickroll|shitpost|"
     r"metal\s+channel|rain\s+animation|how\s+i\s+refunded|replace\s+lucia|baseball\s+bat|"
-    r"uncapped\s+v0\.\d|introducing\s+gtimea)",
+    r"uncapped\s+v0\.\d|introducing\s+gtimea|morbianai|gemini\s+neon\s*4)",
     re.I,
 )
 RE_INBOX_PC_SIGNAL = re.compile(
@@ -1490,6 +1497,10 @@ def build_private_signal_queries(since_dt):
             # Why: Pure flat OR group (<=4 ORs, zero mixed AND/OR)
             f'("game_scarlett_master" OR "libmetalirconverter" OR "d3d12_metal" OR "florida_boot" OR "MACBOX_GPU") updated:>={date_str}',
         ),
+        (
+            "Mac Hybrid & ARM64 Signals (C)",
+            f'("WinMac" OR "NeonFrames" OR "ZverDVD" OR "larp-macos" OR "larpcity-macos") updated:>={date_str}',
+        ),
     ]
 
 
@@ -1591,6 +1602,10 @@ def build_discover_queries(since_dt):
             "Camouflaged Mac / Metal / AOT Ports",
             # Why: Pure flat OR group (<=4 ORs, zero mixed AND/OR)
             f'fork:true (MetVL OR d3d12_metal OR florida_boot OR "3r1-Native-Metal" OR "VIctory-Metal") pushed:>={date_str}',
+        ),
+        (
+            "Active Hybrid & Larp Mac Lineages (WinMac / NeonFrames / MetalX / ZverDVD / larp-macos)",
+            f'fork:true (WinMac OR NeonFrames OR MetalX OR ZverDVD OR "larp-macos") pushed:>={date_str}',
         ),
     ]
 

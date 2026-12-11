@@ -10,7 +10,7 @@
 > Quick agent pull: `curl -sL https://metalwatch-vi.github.io/playbook.md`
 
 - **Live dashboard:** [https://metalwatch-vi.github.io/](https://metalwatch-vi.github.io/) ([EN](https://metalwatch-vi.github.io/) · [ES](https://metalwatch-vi.github.io/es/) · [FR](https://metalwatch-vi.github.io/fr/) · [DE](https://metalwatch-vi.github.io/de/) · [PT](https://metalwatch-vi.github.io/pt/))
-- **Chip guides:** [Apple M1](https://metalwatch-vi.github.io/m1/) · [Apple M2](https://metalwatch-vi.github.io/m2/) · [Apple M3](https://metalwatch-vi.github.io/m3/) · [Apple M4](https://metalwatch-vi.github.io/m4/) · [Apple M5](https://metalwatch-vi.github.io/m5/) · [Apple M6](https://metalwatch-vi.github.io/m6/) · **[Porting Playbook](https://metalwatch-vi.github.io/playbook/)** ([Raw AI Agent `.md`](https://metalwatch-vi.github.io/playbook.md))
+- **Chip guides:** [16 GB Guide](https://metalwatch-vi.github.io/16gb/) · [Apple M1](https://metalwatch-vi.github.io/m1/) · [Apple M2](https://metalwatch-vi.github.io/m2/) · [Apple M3](https://metalwatch-vi.github.io/m3/) · [Apple M4](https://metalwatch-vi.github.io/m4/) · [Apple M5](https://metalwatch-vi.github.io/m5/) · [Apple M6](https://metalwatch-vi.github.io/m6/) · **[Porting Playbook](https://metalwatch-vi.github.io/playbook/)** ([Raw AI Agent `.md`](https://metalwatch-vi.github.io/playbook.md))
 - **Direct sections:** [Fast Track](https://metalwatch-vi.github.io/#fast-race) · [Native Metal](https://metalwatch-vi.github.io/#native-race) · [100 Mac Benchmarks](https://metalwatch-vi.github.io/#mac-tests) · [Hardware Matrix](https://metalwatch-vi.github.io/#hardware) · [Scoring](https://metalwatch-vi.github.io/#scoring) · [FAQ](https://metalwatch-vi.github.io/#faq) · [Atom Feed](https://metalwatch-vi.github.io/feed.xml) · [llms.txt](https://metalwatch-vi.github.io/llms.txt)
 - **Last updated (UTC):** `2026-12-10T21:55:00Z`
 - **Audit log:** `ops/runs/2026-12-10_2155.md`
@@ -78,8 +78,8 @@
 
 | Project | Score | GPU / Performance | Status |
 | :--- | :---: | :--- | :--- |
-| **LarpCity** | **90.5%** | NVIDIA / AMD (Windows & Linux) · 27.4 FPS Lab [26.7-28.1] · 30-50 (4K RT 5090) | GitHub Live (★ 15.54k) · #1 PortWatch Lab (90.2%) |
-| **larp-amd** | **89.8%** | AMD RDNA / Intel Arc (Windows) · 28.5 FPS Lab [27.5-29.4] · 30-38+ (RDNA 3/4) | GitHub Live (★ 3.02k) · #3 PortWatch Lab (88.7%) |
+| **LarpCity** | **90.5%** | NVIDIA / AMD (Windows & Linux) · 29.0 FPS Lab · 30-50 (4K RT 5090) | GitHub Live (★ 15.54k) · #1 PortWatch Lab (90.4%) |
+| **larp-amd** | **89.8%** | AMD RDNA / Intel Arc (Windows) · 28.0 FPS Lab · 30-38+ (RDNA 3/4) | GitHub Live (★ 3.02k) · #3 PortWatch Lab (88.6%) |
 
 ## PS5 Dump Watch & Native Tools
 

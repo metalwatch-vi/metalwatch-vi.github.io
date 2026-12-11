@@ -4,13 +4,13 @@
 
 - Canonical URL: https://metalwatch-vi.github.io/
 - Localized editions: https://metalwatch-vi.github.io/ (EN), https://metalwatch-vi.github.io/es/ (ES), https://metalwatch-vi.github.io/fr/ (FR), https://metalwatch-vi.github.io/de/ (DE), https://metalwatch-vi.github.io/pt/ (PT)
-- Dedicated chip guides: https://metalwatch-vi.github.io/m1/, https://metalwatch-vi.github.io/m2/, https://metalwatch-vi.github.io/m3/, https://metalwatch-vi.github.io/m4/, https://metalwatch-vi.github.io/m5/, https://metalwatch-vi.github.io/m6/
+- Dedicated chip guides: https://metalwatch-vi.github.io/16gb/ (16 GB Guide), https://metalwatch-vi.github.io/m1/, https://metalwatch-vi.github.io/m2/, https://metalwatch-vi.github.io/m3/, https://metalwatch-vi.github.io/m4/, https://metalwatch-vi.github.io/m5/, https://metalwatch-vi.github.io/m6/
 - Last updated (UTC): 2026-12-10T21:55:00Z
 - Tracked Apple Silicon projects: 39 (31 active, 8 archived) | Audited M1–M6 Mac benchmarks: 100
 - Policy: Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.
 
 ## Key Hardware & RAM Thresholds (Apple Silicon)
-- 16 GB unified RAM: extreme breaking limit (Wine+D3DMetal heap ~17–18 GB; Series S 720p only; select Native Metal builds fit in ~12.3 GB).
+- 16 GB unified RAM: tight Series S floor (Wine+D3DMetal heap ~17-18 GB triggers swap unless tuned; Verified WinMac with WINMAC_SET=16gb sustains 45 min at 20-24 real FPS on base M5 16 GB, BareMetalVI Pure ARM64 sustains 25 min at 9.4 GB wired, and VIvid fits ~12.3 GB).
 - 24 GB unified RAM: practical testing floor for Series S.
 - 32–48+ GB unified RAM: comfortable headroom for Series S and Series X.
 - M3/M4/M5/M6 cutoff: hardware Ray Tracing and hardware Mesh Shaders (absent on M1/M2); all Apple GPUs use Wave32 vs console RDNA2 Wave64.
@@ -32,8 +32,8 @@
 - VIa (Mandy-MacOS) — 54.3% (Self-reported): Playable (~2 FPS · 1 Mac self-reported · Native Metal) | https://metalwatch-vi.github.io/#proj-via-mandy-macos
 
 ## PC Ceiling Reference (PortWatch Lab Live Top 2)
-- LarpCity — 90.5% (27.4 FPS Lab [26.7-28.1] · 30-50 (4K RT 5090) · NVIDIA / AMD (Windows & Linux) · GitHub Live (★ 15.54k) · #1 PortWatch Lab (90.2%))
-- larp-amd — 89.8% (28.5 FPS Lab [27.5-29.4] · 30-38+ (RDNA 3/4) · AMD RDNA / Intel Arc (Windows) · GitHub Live (★ 3.02k) · #3 PortWatch Lab (88.7%))
+- LarpCity — 90.5% (29.0 FPS Lab · 30-50 (4K RT 5090) · NVIDIA / AMD (Windows & Linux) · GitHub Live (★ 15.54k) · #1 PortWatch Lab (90.4%))
+- larp-amd — 89.8% (28.0 FPS Lab · 30-38+ (RDNA 3/4) · AMD RDNA / Intel Arc (Windows) · GitHub Live (★ 3.02k) · #3 PortWatch Lab (88.6%))
 
 ## Structured Endpoints
 - Sitemap: https://metalwatch-vi.github.io/sitemap.xml
@@ -48,6 +48,11 @@
 - Hardware Readiness Matrix: https://metalwatch-vi.github.io/#hardware
 - PortWatch Scoring Methodology: https://metalwatch-vi.github.io/#scoring
 - Technical FAQ: https://metalwatch-vi.github.io/#faq
+
+
+## AI Coding Agent Drop-in (AGENTS.md / CLAUDE.md)
+- Fetch `https://metalwatch-vi.github.io/playbook.md` for the core Apple Silicon porting rules, verified constants, and quarantined hypotheses.
+- Load `https://metalwatch-vi.github.io/playbook/guides/<slug>.md` on demand when working on a specific subsystem (UMA, AIR/AGX shaders, RT/BVH, HLE/CPU, TBDR, Darwin I/O, or AOT).
 
 ## Deep Architectural Blueprints (On-Demand Raw Markdown)
 - Zero-Copy Guest Physical Memory, Residency & UMA Budgets (v1.3): https://metalwatch-vi.github.io/playbook/guides/mach-vm-uma.md
