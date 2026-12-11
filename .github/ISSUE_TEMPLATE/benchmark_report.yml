@@ -6,6 +6,8 @@ body:
   - type: markdown
     attributes:
       value: |
+        **Have a raw MacBox, WinMac, or BareMetalVI log?** Drop it into our 100% local [Apple Silicon Log Analyzer](https://metalwatch-vi.github.io/bench/) to separate real Native FPS from Frame Gen and pre-fill this form in 1 click.
+
         **Step 1 - Copy your Mac specs in 1 click (Terminal, leaks zero personal info):**
         ```bash
         printf "Model: %s | Chip: %s | GPU: %s | RAM: %d GB | macOS: %s (%s)\n" "$(sysctl -n hw.model)" "$(sysctl -n machdep.cpu.brand_string)" "$(LC_ALL=C system_profiler SPDisplaysDataType 2>/dev/null | awk -F": " '/Total Number of Cores/{print $2"c"; exit}')" "$(( $(sysctl -n hw.memsize) / 1073741824 ))" "$(sw_vers -productVersion)" "$(sw_vers -buildVersion)"

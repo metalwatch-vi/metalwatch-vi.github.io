@@ -16,6 +16,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -234,12 +235,55 @@ def check_site_integrity():
             if not re.search(r'\bwidth\s*=', tag, re.I) or not re.search(r'\bheight\s*=', tag, re.I):
                 errors.append(f"docs/index.html: <img> #{idx} missing width= or height=: {tag[:80]}")
 
+    # 6. Verify JavaScript syntax via macOS JavaScriptCore (jsc) if available
+    jsc_path = Path("/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc")
+    js_checked = 0
+    if jsc_path.is_file():
+        js_sources = []
+        app_js = docs_dir / "app.js"
+        if app_js.is_file():
+            js_sources.append(("docs/app.js", app_js.read_text(encoding="utf-8", errors="ignore")))
+        re_js_tag = re.compile(r'<script\b([^>]*)>(.*?)</script>', re.I | re.S)
+        for hp in html_files:
+            rel_hp = hp.relative_to(ROOT)
+            txt = hp.read_text(encoding="utf-8", errors="ignore")
+            for idx, m in enumerate(re_js_tag.finditer(txt), 1):
+                attrs, body = m.group(1), m.group(2).strip()
+                if not body:
+                    continue
+                if re.search(r'\bsrc\s*=', attrs, re.I):
+                    continue
+                if re.search(r'\btype\s*=\s*["\']application/ld\+json["\']', attrs, re.I):
+                    continue
+                js_sources.append((f"{rel_hp} <script #{idx}>", body))
+
+        if js_sources:
+            tmp_js = None
+            try:
+                with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as tf:
+                    tmp_js = tf.name
+                for label, code in js_sources:
+                    Path(tmp_js).write_text(code, encoding="utf-8")
+                    res = subprocess.run(
+                        [str(jsc_path), "-e", "new Function(readFile(arguments[0]))", "--", tmp_js],
+                        capture_output=True,
+                        text=True,
+                    )
+                    js_checked += 1
+                    if res.returncode != 0:
+                        msg = (res.stdout or res.stderr).strip().splitlines()
+                        err_line = msg[0] if msg else f"jsc exited with {res.returncode}"
+                        errors.append(f"{label}: JS syntax error: {err_line}")
+            finally:
+                if tmp_js and os.path.exists(tmp_js):
+                    os.unlink(tmp_js)
+
     if errors:
         print("ABORT [Integrity Gate]: site integrity check failed:", file=sys.stderr)
         for e in errors:
             print("  -", e, file=sys.stderr)
         sys.exit(4)
-    print(f"Integrity Gate OK ({len(html_files)} HTML pages, {len(sitemap_urls)} sitemap URLs, 0 broken links, 0 JSON-LD/XML errors).")
+    print(f"Integrity Gate OK ({len(html_files)} HTML pages, {len(sitemap_urls)} sitemap URLs, {js_checked} JS scripts verified, 0 broken links, 0 JSON-LD/XML/JS errors).")
 
 
 def main():

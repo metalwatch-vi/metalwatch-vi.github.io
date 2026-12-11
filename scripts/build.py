@@ -6216,22 +6216,22 @@ BENCH_CSS = """
 BENCH_JS = """
 (function() {
   const BENCH_REFS = __BENCH_REFS__;
-  const SPECS_CMD = 'printf "Model: %s | Chip: %s | GPU: %s | RAM: %d GB | macOS: %s (%s)\\n" "$(sysctl -n hw.model)" "$(sysctl -n machdep.cpu.brand_string)" "$(LC_ALL=C system_profiler SPDisplaysDataType 2>/dev/null | awk -F": " \'/Total Number of Cores/{print $2"c"; exit}\')" "$(( $(sysctl -n hw.memsize) / 1073741824 ))" "$(sw_vers -productVersion)" "$(sw_vers -buildVersion)"';
+  const SPECS_CMD = __SPECS_CMD_JSON__;
 
   const DEMOS = {
     demo1: [
       "[WinMac score-bench.sh] timestamp=2026-12-10T18:42:00Z commit=c84f19a",
       "host: Model: Mac17,1 | Chip: Apple M5 | GPU: 10c | RAM: 16 GB | macOS: 27.2.1",
       "profile: Xbox Series S | preset: WINMAC_SET=16gb | res: 1280x720 (scale 1.0) | fg=OFF",
-      "duration=45m samples=540 native_fps=22.4 (avg=22.4 min=17.8 p10=19.1) gpu_ms=41.2 frame_ms=44.6",
+      "duration=45m n=540 min=17.8 p5=18.5 p10=19.1 med=22.4 mean=21.9 gpu_ms=41.2 frame_ms=44.6",
       "memory: working_set_gib=11.42 / 11.84 cliff | peak_ram_gib=13.6 | swap_mb=180 | gpu_errors=0",
       "status: 45 min crash-free warm cache; slight pressure near 11.84 GiB UMA cliff"
     ].join("\\n"),
     demo2: [
       "[MacBox GDK profile-harness.sh] MACBOX_METAL_STATS=1 commit=f0118a9",
       "device: Apple M3 Pro (14c) | RAM: 18 GB | macOS 27.2",
-      "profile: Xbox Series S | FG_HUD=ON (2x Display) | displayed_fps=44.0",
-      "metal frame summary: samples=310 gpu_ms=45.4 frame_ms=45.5 native_fps=22.0",
+      "profile: Xbox Series S | FG_HUD=ON (2x Display) | 60 FPS FG (22 real) | 45.5 ms",
+      "metal frame summary: samples=310 gpu_ms=45.4 frame_ms=45.5",
       "preloader: CS_VALID=0 (spatial fallback active, unsigned preloader)",
       "IOGPU: kIOGPUCommandBufferCallbackErrorPageFault (code 3) BIF0 fault | AGX: NOP | SubmissionsIgnored=2",
       "memory: working_set_gib=11.95 / 11.84 | peak_ram_gib=15.8"
@@ -6240,8 +6240,8 @@ BENCH_JS = """
       "[BareMetalVI tools/macos/bench.sh] Pure ARM64 + Direct Metal commit=91a4e2c",
       "device: Apple M4 Max (40c) | RAM: 48 GB | macOS 27.2.1",
       "profile: Xbox Series S | res: 1920x1080 | fg=OFF | samples=300 duration=25m",
-      "perf: native_fps=29.8 (avg=29.8 min=24.1 p10=26.4) cpu_union=33.5 ms gpu_busy=18.2 ms",
-      "thread_sync: lock_held=14.1 ms enc_cpu=9.8 ms hold_sync=4.2 ms",
+      "perf: Median fps | 12.1 | wall 82.5 ms | cpu_union=73.4 ms | gpu_busy=39.0 ms",
+      "thread_sync: lock_held=60.6 ms enc_cpu=9.8 ms hold_sync=4.2 ms",
       "memory: wired_gib=9.6 | peak_ram_gib=12.4 | gpu_errors=0"
     ].join("\\n")
   };
@@ -6276,12 +6276,40 @@ BENCH_JS = """
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
+  function fixRelHref(h) {
+    if (window.location && window.location.protocol === "file:" && h && h.endsWith("/")) {
+      return h + "index.html";
+    }
+    return h;
+  }
+
   function copyText(txt, btn, origLabel) {
+    const markCopied = () => {
+      if (!btn) return;
+      btn.textContent = "Copied!";
+      setTimeout(() => { btn.textContent = origLabel; }, 1600);
+    };
+    const fallbackCopy = () => {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = txt;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-9999px";
+        ta.style.left = "-9999px";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, txt.length);
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (ok) markCopied();
+      } catch (_e) {}
+    };
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(txt).then(() => {
-        btn.textContent = "Copied!";
-        setTimeout(() => { btn.textContent = origLabel; }, 1600);
-      }).catch(() => {});
+      navigator.clipboard.writeText(txt).then(markCopied).catch(fallbackCopy);
+    } else {
+      fallbackCopy();
     }
   }
 
@@ -6380,7 +6408,10 @@ BENCH_JS = """
   function detectRam(raw) {
     if (elRam.value !== "auto") return parseInt(elRam.value, 10);
     const m = raw.match(/(?:RAM|memsize|memory)\\s*[:=]?\\s*(\\d{2,3})\\s*GB/i) || raw.match(/\\b(16|18|24|32|36|48|64|96|128)\\s*GB\\b/i);
-    return m ? parseInt(m[1], 10) : null;
+    if (m) return parseInt(m[1], 10);
+    const mBytes = raw.match(/(?:hw\\.memsize|memsize)\\s*[:=]?\\s*(\\d{10,12})\\b/i);
+    if (mBytes) return Math.round(parseInt(mBytes[1], 10) / 1073741824);
+    return null;
   }
 
   function detectPort(raw) {
@@ -6436,45 +6467,87 @@ BENCH_JS = """
     const commitVal = (elCommit.value || "").trim() || commitMatch || "";
     if (!elCommit.value && commitMatch) elCommit.value = commitMatch;
 
+    const fgHudPairA = raw.match(/(\\d+(?:\\.\\d+)?)\\s*FPS\\s*FG\\s*\\(\\s*(\\d+(?:\\.\\d+)?)\\s*real\\s*\\)/i);
+    const fgHudPairB = raw.match(/(\\d+(?:\\.\\d+)?)\\s*real\\s*FPS\\s*\\/\\s*(\\d+(?:\\.\\d+)?)\\s*(?:displayed|FG)/i);
+
     const nativeFpsStr = firstMatch(raw, /native_fps\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i) || firstMatch(raw, /([0-9]+(?:\\.[0-9]+)?)\\s*native\\s*FPS/i);
+    const medFpsStr = firstMatch(raw, /\\bmed\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i) || firstMatch(raw, /Median\\s+fps[\\s|:=]+([0-9]+(?:\\.[0-9]+)?)/i);
+    let meanFpsStr = firstMatch(raw, /\\bmean\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
+    const p5FpsStr = firstMatch(raw, /\\bp5\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
     const avgFpsStr = firstMatch(raw, /(?:avg|median|fps)\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i) || firstMatch(raw, /([0-9]+(?:\\.[0-9]+)?)\\s*FPS/i);
     const dispFpsStr = firstMatch(raw, /(?:displayed_fps|fg_fps)\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
-    const minFpsStr = firstMatch(raw, /min\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
+    let minFpsStr = firstMatch(raw, /min\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
     const p10FpsStr = firstMatch(raw, /p10\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
-    const samplesStr = firstMatch(raw, /samples\\s*[=:]\\s*(\\d+)/i);
+    let samplesStr = firstMatch(raw, /samples\\s*[=:]\\s*(\\d+)/i) || firstMatch(raw, /\\bn\\s*=\\s*(\\d+)/i);
     const durStr = firstMatch(raw, /duration\\s*[=:]\\s*([0-9]+\\s*[mh])/i);
-    const gpuMsStr = firstMatch(raw, /(?:gpu_ms|gpu_busy)\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
-    const frameMsStr = firstMatch(raw, /(?:frame_ms|cpu_union)\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
+    const gpuMsStr = firstMatch(raw, /(?:gpu_ms|gpu_busy|gpu_union|GPU\\s+busy[^0-9\\n]{0,16})[\\s|:=]+([0-9]+(?:\\.[0-9]+)?)\\s*ms/i)
+      || firstMatch(raw, /(?:gpu_ms|gpu_busy)\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
+    const frameMsStr = firstMatch(raw, /(?:Median\\s+frame\\s+time|wall)[\\s|:=]+([0-9]+(?:\\.[0-9]+)?)\\s*ms/i)
+      || firstMatch(raw, /(?:frame_ms|cpu_union)\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
 
     const gpuMs = gpuMsStr ? parseFloat(gpuMsStr) : null;
     const frameMs = frameMsStr ? parseFloat(frameMsStr) : null;
     const msCeiling = (gpuMs || frameMs) ? (1000.0 / Math.max(gpuMs || 0, frameMs || 0)) : null;
 
-    let nativeFps = nativeFpsStr ? parseFloat(nativeFpsStr) : (avgFpsStr ? parseFloat(avgFpsStr) : null);
-    const displayedFps = dispFpsStr ? parseFloat(dispFpsStr) : (avgFpsStr ? parseFloat(avgFpsStr) : null);
+    let nativeFps = nativeFpsStr ? parseFloat(nativeFpsStr) : (medFpsStr ? parseFloat(medFpsStr) : (avgFpsStr ? parseFloat(avgFpsStr) : null));
+    let displayedFps = dispFpsStr ? parseFloat(dispFpsStr) : (avgFpsStr ? parseFloat(avgFpsStr) : null);
 
     let fgDetected = false;
     let fgReason = "No Frame Generation flags or timing mismatch found.";
+    if (fgHudPairA) {
+      displayedFps = parseFloat(fgHudPairA[1]);
+      nativeFps = parseFloat(fgHudPairA[2]);
+      fgDetected = true;
+      fgReason = "Explicit Frame Generation HUD pair detected (" + displayedFps.toFixed(1) + " FG vs " + nativeFps.toFixed(1) + " real native FPS). Reporting real physical Native FPS only.";
+    } else if (fgHudPairB) {
+      nativeFps = parseFloat(fgHudPairB[1]);
+      displayedFps = parseFloat(fgHudPairB[2]);
+      fgDetected = true;
+      fgReason = "Explicit Frame Generation HUD pair detected (" + displayedFps.toFixed(1) + " displayed vs " + nativeFps.toFixed(1) + " real native FPS). Reporting real physical Native FPS only.";
+    } else if (!nativeFpsStr && !medFpsStr) {
+      const fpsListRe = /(?:([0-9]+(?:\\.[0-9]+)?)\\s*fps|\\bfps\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?))/gi;
+      const allSamples = [];
+      let fm;
+      while ((fm = fpsListRe.exec(raw)) !== null) {
+        const v = parseFloat(fm[1] || fm[2]);
+        if (!isNaN(v)) allSamples.push(v);
+      }
+      const nonZero = allSamples.filter((v) => v > 0);
+      const validSamples = nonZero.length >= 3 ? nonZero : (allSamples.length >= 2 ? allSamples : []);
+      if (validSamples.length >= 2) {
+        const sorted = validSamples.slice().sort((a, b) => a - b);
+        const mid = Math.floor(sorted.length / 2);
+        const p50 = (sorted.length % 2 === 1) ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+        const meanVal = validSamples.reduce((acc, v) => acc + v, 0) / validSamples.length;
+        nativeFps = Math.round(p50 * 10) / 10;
+        if (!minFpsStr) minFpsStr = sorted[0].toFixed(1);
+        if (!meanFpsStr) meanFpsStr = meanVal.toFixed(1);
+        if (!samplesStr) samplesStr = String(validSamples.length);
+      }
+    }
+
     if (elFg.value === "on") {
       fgDetected = true;
       fgReason = "User selected FG was ON (2x Display). Dividing displayed FPS if needed.";
-      if (!nativeFpsStr && displayedFps) nativeFps = Math.round((displayedFps / 2) * 10) / 10;
+      if (!nativeFpsStr && !fgHudPairA && !fgHudPairB && displayedFps) nativeFps = Math.round((displayedFps / 2) * 10) / 10;
     } else if (elFg.value === "off") {
       fgDetected = false;
       fgReason = "User confirmed Frame Generation was OFF (Native).";
-    } else {
+    } else if (!fgDetected) {
       const explicitFg = /FG_HUD\\s*=\\s*ON|Frame\\s+Generation\\s*(?:ON|enabled|2x)|Frame\\s+Interpolation|METALFX_FI\\s*=\\s*1|2x\\s+Display/i.test(raw);
       const ratioMismatch = (displayedFps && msCeiling && displayedFps > msCeiling * 1.35);
       if (explicitFg || ratioMismatch) {
         fgDetected = true;
-        if (!nativeFpsStr && msCeiling) nativeFps = Math.round(msCeiling * 10) / 10;
+        if (!nativeFpsStr && !medFpsStr && msCeiling) nativeFps = Math.round(msCeiling * 10) / 10;
         fgReason = explicitFg
           ? "Explicit Frame Generation / 2x HUD flag detected in log. Reporting real physical Native FPS only."
           : "Reported FPS (" + displayedFps.toFixed(1) + ") exceeds physical 1000/ms ceiling (" + msCeiling.toFixed(1) + " FPS), indicating Frame Gen inflation.";
       }
     }
 
-    const workSetStr = firstMatch(raw, /working_set_gib\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
+    const workSetStr = firstMatch(raw, /working_set_gib\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i)
+      || firstMatch(raw, /device\\s*[=:\\s]+([0-9]+(?:\\.[0-9]+)?)\\s*GiB/i)
+      || firstMatch(raw, /of\\s+([0-9]+(?:\\.[0-9]+)?)\\s*GiB\\s+working\\s+set/i);
     const peakRamStr = firstMatch(raw, /(?:peak_ram_gib|wired_gib)\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
     const gpuErrStr = firstMatch(raw, /gpu_errors\\s*[=:]\\s*(\\d+)/i);
     const cpuUnion = firstMatch(raw, /cpu_union\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
@@ -6509,7 +6582,9 @@ BENCH_JS = """
     const fpsHead = nativeFps !== null ? nativeFps.toFixed(1) : "N/A";
     const subParts = [];
     if (minFpsStr) subParts.push("min " + minFpsStr);
+    if (p5FpsStr) subParts.push("p5 " + p5FpsStr);
     if (p10FpsStr) subParts.push("p10 " + p10FpsStr);
+    if (meanFpsStr) subParts.push("mean " + meanFpsStr);
     if (samplesStr) subParts.push(samplesStr + " samples");
     if (durStr) subParts.push(durStr);
     const msTxt = [gpuMs ? ("GPU " + gpuMs + " ms") : "", frameMs ? ("Frame " + frameMs + " ms") : ""].filter(Boolean).join(" / ") || "Not logged";
@@ -6588,10 +6663,10 @@ BENCH_JS = """
     if (!fixes.length) {
       fixesHtml = '<div class="bn-badge ok">Zero critical errors detected in this log</div>' +
         '<p class="bn-body">Your log shows no critical GPU page faults, OOMs, or code-signing fallbacks. Browse the full Playbook for next-step optimizations.</p>' +
-        '<a class="bn-fix-item" href="../playbook/" data-umami-event="bench-playbook-jump"><span class="bn-fix-title">Open Apple Silicon Porting Playbook</span><span class="bn-fix-desc">Explore all 7 deep architectural blueprints and autonomous profiling commands.</span><span class="bn-fix-path">../playbook/</span></a>';
+        '<a class="bn-fix-item" href="' + escHtml(fixRelHref("../playbook/")) + '" data-umami-event="bench-playbook-jump"><span class="bn-fix-title">Open Apple Silicon Porting Playbook</span><span class="bn-fix-desc">Explore all 7 deep architectural blueprints and autonomous profiling commands.</span><span class="bn-fix-path">../playbook/</span></a>';
     } else {
       fixesHtml = '<div class="bn-fix-list">' + fixes.map((f) =>
-        '<a class="bn-fix-item" href="' + escHtml(f.href) + '" data-umami-event="bench-playbook-jump">' +
+        '<a class="bn-fix-item" href="' + escHtml(fixRelHref(f.href)) + '" data-umami-event="bench-playbook-jump">' +
           '<span class="bn-fix-title">' + escHtml(f.title) + '</span>' +
           '<span class="bn-fix-desc">' + escHtml(f.desc) + '</span>' +
           '<span class="bn-fix-path">' + escHtml(f.href) + '</span>' +
@@ -7008,10 +7083,12 @@ def build_bench_html(meta, projects, mac_tests, site_root, css_ver, img_size):
 </body>
 </html>
 """
+    specs_cmd = r'''printf "Model: %s | Chip: %s | GPU: %s | RAM: %d GB | macOS: %s (%s)\n" "$(sysctl -n hw.model)" "$(sysctl -n machdep.cpu.brand_string)" "$(LC_ALL=C system_profiler SPDisplaysDataType 2>/dev/null | awk -F": " '/Total Number of Cores/{print $2"c"; exit}')" "$(( $(sysctl -n hw.memsize) / 1073741824 ))" "$(sw_vers -productVersion)" "$(sw_vers -buildVersion)"'''
     return (
         page_html
         .replace("__BENCH_CSS__", BENCH_CSS)
         .replace("__BENCH_JS__", BENCH_JS)
+        .replace("__SPECS_CMD_JSON__", json.dumps(specs_cmd))
         .replace("__BENCH_REFS__", bench_refs_json)
     )
 
