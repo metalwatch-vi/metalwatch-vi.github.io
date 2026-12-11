@@ -1,5 +1,18 @@
 [
   {
+    "date": "2026-12-11",
+    "timestamp": "2026-12-11T02:15:00Z",
+    "tag": "102 Mac Tests & HW RayQuery Breakthrough",
+    "delta": "102 Mac Tests (+2 Verified) · srt54558 #153 HW RayQuery -25.5 ms TLAS · #147 Direct MSL -7.56 ms · larp-macos #2 Merged · 5 Playbook Leads",
+    "title": "Verified catalog reaches 102 Mac benchmarks (M3 Max 36G 22.13 FPS & BareMetalVI beta M4 Max 64G 14.4-15.9 FPS); srt54558 #153 beats SW BVH4 by 15-18%; larp-macos merges #2",
+    "text": "Logged 2 new Verified Apple Silicon benchmarks bringing the catalog to 102 audited tests (srt54558 M3 Max 36 GB 22.13 FPS steady day / 20.9-21.4 night, lifted +3% to 22.79-22.91 with -60% guard_waits_ms under #109; BareMetalVI beta M4 Max 64 GB 14.4-15.1 FPS default and 15.4-15.9 FPS with #1082 BAREMETAL_FRAME_PACE_TARGET=16); larp-macos (04b897e on cc87ef84) merged PR #2 (1dfe6ae / 48dfdfb0: LARP_DLSS_AUTO_EXPOSURE=0 default on Mac fixing M6 32 GB black frames 43/57 -> 0/61, verified clean on M4 Max); srt54558 draft #153 isolated a +25.5 ms PreferFastBuild TLAS trap making Metal HW RayQuery 15-18% faster than SW BVH4 on M4 (39.5-41.5 ms vs 45.7-48.8 ms); srt54558 #147 cut -7.56 ms Direct MSL GPU time (-67.7% hitches on M5 Max); and 5 new Playbook v3.5 engineering leads were queued (all project scores unchanged).",
+    "highlights": [
+      "**102 Audited Mac Benchmarks (`+2` Verified, All Scores Unchanged):** `srt54558/macbox-gdk` (`101846b`, `★ 275`, `70.5%` Verified) adds an independent M3 Max 36 GB baseline (`22.13` day / `20.9-21.4` night, `+3%` to `22.79-22.91` with `-60%` `guard_waits_ms` under `#109`); `BareMetalVI` (`beta f0e6f58a`, `★ 133`, `59.7%` Verified) adds M4 Max 64 GB `bench.sh` (`14.4-15.1` default / `15.4-15.9` with `#1082` `BAREMETAL_FRAME_PACE_TARGET=16`).",
+      "**`srt54558` `#153` HW RayQuery & `#147` Direct MSL:** Draft `#153` on M4 10c 24 GB isolates a `+25.5 ms` `PreferFastBuild` TLAS trap, dropping total GPU to `39.5-41.5 ms` (`-15%` to `-18%` vs SW BVH4, `0` errors); `#147` caps `emit_reducible_region` at `16` blocks (`-7.56 ms` GPU, `-67.7%` hitches on M5 Max); `#158` profiles descriptor-heap write faults (`14-16 ms` GPU idle).",
+      "**`larp-macos` `#2` Merged & Ecosystem:** `baghdady92usa/larp-macos` (`04b897e` on `cc87ef84`, `65.5%`) merges `#2` (`LARP_DLSS_AUTO_EXPOSURE=0` default, `43/57 -> 0/61` black frames on M6 32 GB); `WinMac` reaches `★ 125` (`#8` shader ops); `NeonFrames` reaches `★ 19` (`#2` `$HOMEBREW_PREFIX`); `5` new Playbook v3.5 leads queued."
+    ]
+  },
+  {
     "date": "2026-12-10",
     "timestamp": "2026-12-10T21:55:00Z",
     "tag": "WinMac Verified & 100 Mac Tests",

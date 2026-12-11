@@ -2,8 +2,8 @@
   "schema_version": "1.0",
   "project": "MetalWatch-VI",
   "site_url": "https://metalwatch-vi.github.io/",
-  "last_updated_utc": "2026-12-10T21:55:00Z",
-  "portwatch_synced_utc": "2026-12-10T23:54:57Z",
+  "last_updated_utc": "2026-12-11T02:15:00Z",
+  "portwatch_synced_utc": "2026-12-11T00:51:48Z",
   "policy": "Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.",
   "counts": {
     "projects_total": 39,
@@ -11,7 +11,7 @@
     "projects_private": 5,
     "native_track": 16,
     "fast_track": 23,
-    "mac_tests": 100
+    "mac_tests": 102
   },
   "leaders": {
     "native": {
@@ -137,7 +137,7 @@
       "score": 70.5,
       "playable": true,
       "milestone": "Playable (25.34 avg opening mission & 19-24 downtown night M4 Pro 24G · Verified · Hybrid Direct Metal)",
-      "reviewed_date": "2026-12-10",
+      "reviewed_date": "2026-12-11",
       "permalink": "https://metalwatch-vi.github.io/#proj-srt54558-macbox-gdk",
       "badge_url": "https://metalwatch-vi.github.io/badges/srt54558-macbox-gdk.svg"
     },
@@ -177,7 +177,7 @@
       "score": 69.1,
       "playable": true,
       "milestone": "Playable (20-24 real 45m M5 16G · 23.5-23.6 M5 Pro 48G · 24.8-27.1 M5 Pro 24G · Verified · Hybrid Direct Metal)",
-      "reviewed_date": "2026-12-10",
+      "reviewed_date": "2026-12-11",
       "permalink": "https://metalwatch-vi.github.io/#proj-winmac-sahib453",
       "badge_url": "https://metalwatch-vi.github.io/badges/winmac-sahib453.svg"
     },
@@ -197,7 +197,7 @@
       "score": 66.5,
       "playable": true,
       "milestone": "Playable (25.5-28.3 med M5 Pro 48G · 3.7x fewer hitches · 164-166 ms worst · Hybrid Direct Metal Self-reported)",
-      "reviewed_date": "2026-12-10",
+      "reviewed_date": "2026-12-11",
       "permalink": "https://metalwatch-vi.github.io/#proj-neonframes-macbox-gdk",
       "badge_url": "https://metalwatch-vi.github.io/badges/neonframes-macbox-gdk.svg"
     },
@@ -217,7 +217,7 @@
       "score": 65.5,
       "playable": true,
       "milestone": "Playable (15.5 med 4K HW RT 93m & 18.5 4K / 22-25 1080p RT off · M4 Max 128G Self-reported · larp lineage)",
-      "reviewed_date": "2026-12-10",
+      "reviewed_date": "2026-12-11",
       "permalink": "https://metalwatch-vi.github.io/#proj-larp-macos",
       "badge_url": "https://metalwatch-vi.github.io/badges/larp-macos.svg"
     },
@@ -437,7 +437,7 @@
       "score": 59.7,
       "playable": true,
       "milestone": "Playable (10–18 FPS M5 Pro · 11.4–11.9 M4 Pro · 10m rooftop M5 Max · Pure ARM64)",
-      "reviewed_date": "2026-12-10",
+      "reviewed_date": "2026-12-11",
       "permalink": "https://metalwatch-vi.github.io/#proj-baremetalvi",
       "badge_url": "https://metalwatch-vi.github.io/badges/baremetalvi.svg"
     },
@@ -2402,6 +2402,36 @@
       "source_label": "srt54558 #100",
       "source_url": "https://github.com/srt54558/macbox-gdk/pull/100",
       "date": "2026-12-10"
+    },
+    {
+      "family": "m3",
+      "mac": "MacBook Pro M3 Max",
+      "ram_gb": 36,
+      "project": "MacBox GDK (srt54558)",
+      "track": "hybrid",
+      "profile": "Series S · High Windowed (Day/Night)",
+      "fps_sort": 22.1,
+      "fps_label": "22.13 day · 20.9-21.4 night (+3% #109)",
+      "status": "Verified",
+      "notes": "Independent Verified standalone baseline on srt54558/macbox-gdk main 101846b (Apple M3 Max, 36 GiB, macOS 27.2.1, high preset, windowed, 180-240 s scripted day/night scenes via #142): steady 22.13 native FPS day (42.0 ms CB wall, 0 GPU errors) and 20.9-21.4 night (44.8 ms); with PR #109 split watch locks, guard_waits_ms drops ~60% (16-29 -> 7-12 ms) and CPU-bound day FPS rises to 22.79-22.91 with 0 errors across 4 runs (bukaj0).",
+      "source_label": "srt54558 #109",
+      "source_url": "https://github.com/srt54558/macbox-gdk/pull/109",
+      "date": "2026-12-11"
+    },
+    {
+      "family": "m4",
+      "mac": "MacBook Pro M4 Max (40c)",
+      "ram_gb": 64,
+      "project": "BareMetalVI (beta)",
+      "track": "native",
+      "profile": "Series X · 1080p@0.6667 Headless",
+      "fps_sort": 14.7,
+      "fps_label": "14.4-15.1 def · 15.4-15.9 (#1082)",
+      "status": "Verified",
+      "notes": "Independent Verified 3+3 interleaved 280 s bench.sh A/B on BareMetalVI beta f0e6f58a (Apple M4 Max 64 GB, macOS 26.5.2, Series X 1080p render scale 0.6667, upscaler 6, headless, warm caches, 0 refused programs, 0 GPU hangs): default target-8 pacing logs 14.4-15.1 median FPS (65.3-68.2 ms, p10 12.0-13.0, 19.2-19.5 GB peak); BAREMETAL_FRAME_PACE_TARGET=16 (#1082) cuts pace_frame 11.49 -> 5.24 ms, raises cpu_gpu_overlap 33.3 -> 37.5 ms, and lifts median FPS to 15.4-15.9 (62.2-64.1 ms, -3.9 ms mean; Apokalypser).",
+      "source_label": "BareMetalVI #1082",
+      "source_url": "https://github.com/BareMetalVI/BareMetalVI/pull/1082",
+      "date": "2026-12-11"
     }
   ],
   "pc_refs": [
@@ -2506,6 +2536,19 @@
   ],
   "recent_changelog": [
     {
+      "date": "2026-12-11",
+      "timestamp": "2026-12-11T02:15:00Z",
+      "tag": "102 Mac Tests & HW RayQuery Breakthrough",
+      "delta": "102 Mac Tests (+2 Verified) · srt54558 #153 HW RayQuery -25.5 ms TLAS · #147 Direct MSL -7.56 ms · larp-macos #2 Merged · 5 Playbook Leads",
+      "title": "Verified catalog reaches 102 Mac benchmarks (M3 Max 36G 22.13 FPS & BareMetalVI beta M4 Max 64G 14.4-15.9 FPS); srt54558 #153 beats SW BVH4 by 15-18%; larp-macos merges #2",
+      "text": "Logged 2 new Verified Apple Silicon benchmarks bringing the catalog to 102 audited tests (srt54558 M3 Max 36 GB 22.13 FPS steady day / 20.9-21.4 night, lifted +3% to 22.79-22.91 with -60% guard_waits_ms under #109; BareMetalVI beta M4 Max 64 GB 14.4-15.1 FPS default and 15.4-15.9 FPS with #1082 BAREMETAL_FRAME_PACE_TARGET=16); larp-macos (04b897e on cc87ef84) merged PR #2 (1dfe6ae / 48dfdfb0: LARP_DLSS_AUTO_EXPOSURE=0 default on Mac fixing M6 32 GB black frames 43/57 -> 0/61, verified clean on M4 Max); srt54558 draft #153 isolated a +25.5 ms PreferFastBuild TLAS trap making Metal HW RayQuery 15-18% faster than SW BVH4 on M4 (39.5-41.5 ms vs 45.7-48.8 ms); srt54558 #147 cut -7.56 ms Direct MSL GPU time (-67.7% hitches on M5 Max); and 5 new Playbook v3.5 engineering leads were queued (all project scores unchanged).",
+      "highlights": [
+        "**102 Audited Mac Benchmarks (`+2` Verified, All Scores Unchanged):** `srt54558/macbox-gdk` (`101846b`, `★ 275`, `70.5%` Verified) adds an independent M3 Max 36 GB baseline (`22.13` day / `20.9-21.4` night, `+3%` to `22.79-22.91` with `-60%` `guard_waits_ms` under `#109`); `BareMetalVI` (`beta f0e6f58a`, `★ 133`, `59.7%` Verified) adds M4 Max 64 GB `bench.sh` (`14.4-15.1` default / `15.4-15.9` with `#1082` `BAREMETAL_FRAME_PACE_TARGET=16`).",
+        "**`srt54558` `#153` HW RayQuery & `#147` Direct MSL:** Draft `#153` on M4 10c 24 GB isolates a `+25.5 ms` `PreferFastBuild` TLAS trap, dropping total GPU to `39.5-41.5 ms` (`-15%` to `-18%` vs SW BVH4, `0` errors); `#147` caps `emit_reducible_region` at `16` blocks (`-7.56 ms` GPU, `-67.7%` hitches on M5 Max); `#158` profiles descriptor-heap write faults (`14-16 ms` GPU idle).",
+        "**`larp-macos` `#2` Merged & Ecosystem:** `baghdady92usa/larp-macos` (`04b897e` on `cc87ef84`, `65.5%`) merges `#2` (`LARP_DLSS_AUTO_EXPOSURE=0` default, `43/57 -> 0/61` black frames on M6 32 GB); `WinMac` reaches `★ 125` (`#8` shader ops); `NeonFrames` reaches `★ 19` (`#2` `$HOMEBREW_PREFIX`); `5` new Playbook v3.5 leads queued."
+      ]
+    },
+    {
       "date": "2026-12-10",
       "timestamp": "2026-12-10T21:55:00Z",
       "tag": "WinMac Verified & 100 Mac Tests",
@@ -2595,20 +2638,6 @@
         "**`srt54558/macbox-gdk` `beta` wave (`f94e236`, `★ 230`, holds `69.7%`):** Merges 25 upstream + 22 fork PRs onto `beta`, including `#41` SW BVH4/HW RT indoor GI (confirmed by `cmyk3` on M4 Pro 48 GB in `0xjohnnydev #115`), `#46` `MACBOX_UNIX_WATCH=0` fixing dark windowless rooms, `#47` dropping the 64-VGPR `paired_exact()` cap that striped light edges, and `fa67d6d` 16 GB memory optimizations; open `0xjohnnydev #120` tracks 10-25m null-object crashes on Series S.",
         "**`baghdady92usa/larp-macos` (`daf897f`, `★ 7`, holds `62.5%`):** Restores per-stage Metal loop limit over `2^14` (`3ffaceb`), guards against overlapping Wine exits (`7873ab5`), isolates dark foliage squares to 6 tiled shadow programs (`f7e0c69`), and probes D3DMetal depth-format buffer views (`8c64c87`).",
         "**PC Ceiling & Watchlist:** `larpcity/larp` merges `v1.3.0` into `main` (`★ 13.19k`, `#1` PortWatch Lab `89.2%`); `ForjaVI` PR `#20` diagnoses `mimalloc v3` startup aborts on Wine 9 M2 Max 32 GB; `Stefan2142/macbox-gdk-neonframes` and `Davdadev/macbox-gdk` added to watchlist (`AnyPS5` Windows hits 2.4-2.6 s/frame, still `0` macOS `PPSA38500` boot)."
-      ]
-    },
-    {
-      "date": "2026-12-08",
-      "timestamp": "2026-12-08T23:15:00Z",
-      "tag": "New #1 Mac Port & Metal Diagnostics",
-      "delta": "srt54558 #1 at 69.7% · larp-macos MetalFX/RT · 85 Mac Tests",
-      "title": "srt54558/macbox-gdk takes #1 Mac spot (69.7% · 19-24 FPS downtown night); larp-macos adds MetalFX & signed-loader RT; BareMetalVI isolates hidden per-queue GPU scratch",
-      "text": "Bumped srt54558/macbox-gdk to 69.7% Verified (new #1 overall, ★ 154, endorsed by 0xjohnny) after MetalWatch #16 logged 19-22 native FPS driving and 21-24 on foot (27 peak, FG excluded, ~14.5 GB peak) crash-free in downtown night on M4 Pro 24 GB (f0118a9/332cf60); logged larp-macos MetalFX upscaling and signed-loader ray tracing (tip 7ff7ed1, holds 62.5%), 0xjohnnydev/macbox-gdk #114 root-view lighting diagnosis (★ 333, holds 69.4%), and BareMetalVI #8 standalone repro of hidden per-MTLCommandQueue shader stack memory (+2.4/+4.8/+7.4 GB invisible to currentAllocatedSize).",
-      "highlights": [
-        "**New #1 Mac Port: srt54558/macbox-gdk (69.7% Verified, ★ 154, Issue #16):** Commit f0118a9/332cf60 (mimalloc, headroom-capped mlock, 32 MiB DirectStorage cap, GPU VRAM leak fix) sustains **19-22 native FPS driving / 21-24 on foot (27 peak)** crash-free in downtown night on M4 Pro 24 GB (benchmark #85, FG excluded), publicly endorsed by upstream author 0xjohnny.",
-        "**baghdady92usa/larp-macos (holds 62.5%, ★ 4, tip 7ff7ed1):** 50 new commits wire MetalFX upscaling (b2680f5), secondary sampler LOD bias (0546a2b), and a signed Wine loader unlocking all ray families (1a13073/c119616); MetalFX FG (dfcf460) excluded from native FPS.",
-        "**0xjohnnydev/macbox-gdk (holds 69.4%, ★ 333):** #114 identifies the 16/32 MiB translate_root_view window behind over-lit/black interiors; PRs #108-#113 target Apple 10 bit 32 NaN-to-zero, fragment format packing variants, and scoped Enhanced Barriers.",
-        "**BareMetalVI #8 & AnyPS5-ARM #246:** Standalone Metal compute tests on M2/M2 Pro 16 GB prove ~16 KiB/thread private shader scratch adds +2.4/+4.8/+7.4 GB per live MTLCommandQueue invisible to currentAllocatedSize; AnyPS5-ARM opens 7 perf(agc) PRs (still 0 macOS PPSA38500 boot)."
       ]
     }
   ]

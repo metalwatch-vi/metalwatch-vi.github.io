@@ -1,20 +1,20 @@
-METALWATCH-VI WIRE — 2026-12-10T21:55:00Z
+METALWATCH-VI WIRE — 2026-12-11T02:15:00Z
 Dashboard: https://metalwatch-vi.github.io/ (EN · ES · FR · DE · PT)
 Fast Track #1:   MacBox GDK · srt54558 Fork (@1kristijan) (70.5% · Verified) — Playable (25.34 avg opening mission & 19-24 downtown night M4 Pro 24G · Verified · Hybrid Direct Metal)
 Native Metal #1: BareMetalVI (59.7% · Verified) — Playable (10–18 FPS M5 Pro · 11.4–11.9 M4 Pro · 10m rooftop M5 Max · Pure ARM64)
 PC #1 Ceiling:   LarpCity (90.5% · 29.0 FPS Lab · 30-50 (4K RT 5090) · NVIDIA / AMD (Windows & Linux))
-Coverage: 39 Apple Silicon projects (34 open-source, 5 private) · 100 audited M1-M6 Mac benchmarks
+Coverage: 39 Apple Silicon projects (34 open-source, 5 private) · 102 audited M1-M6 Mac benchmarks
 
 Latest updates:
-Delta (2026-12-10): WinMac 69.1% Verified · ScarlettMac 63.8% · BareMetalVI Reopened · 100 Mac Tests · Americas Launcher v2.2.4
-* `WinMac` (`66.5% -> 69.1%` Verified) & `ScarlettMac` (`56.7% -> 63.8%` Self-reported): `sahib453/WinMac` (`3dda229`, `★ 117`) earns Verified status on `#7` base M5 16 GB (`20-24` real FPS for `~45 min`, `0` errors), `#4` M5 Pro 48 GB (`23.5` / `23.6` avg Series S/X, `0` errors), and `#3` `wine-preloader` MetalFX Temporal signing; `ScarlettMac` (`cb7f6fa`) debuts Direct Metal Preview at `27.8` med FG off Prologue (`M3 Max 48 GB`).
-* `BareMetalVI` Reopened (`59.7%` Verified) & `srt54558` (`70.5%` Verified): `BareMetalVI` reopens with `main` (`7ba2198`) + `beta` (`31a771d`) PR flow (`40-PR` batch `94.1 -> 79.7 ms` house frame time, `#1073` body-flicker fix); `srt54558` (`101846b`, `★ 271`) logs `50.4 min` / `432,178 CBs` `0`-error full-RT on M5 Max 64 GB (`#113-#115`) and `8.16` real FPS on M1 Max 64 GB (`#100`).
-* Ecosystem & Milestone (`100` Mac Tests): `Americas Launcher MacOS` ships `v2.2.4` (removes Mriya, recommends WinMac for `16-18 GB`), `larp-macos` (`35291db`) gets 2nd-Mac M6 32 GB repro (`#1/#2` MetalFX auto-exposure fix), and `data/mac_tests.json` reaches `100` audited Apple Silicon benchmarks.
+Delta (2026-12-11): 102 Mac Tests (+2 Verified) · srt54558 #153 HW RayQuery -25.5 ms TLAS · #147 Direct MSL -7.56 ms · larp-macos #2 Merged · 5 Playbook Leads
+* 102 Audited Mac Benchmarks (`+2` Verified, All Scores Unchanged): `srt54558/macbox-gdk` (`101846b`, `★ 275`, `70.5%` Verified) adds an independent M3 Max 36 GB baseline (`22.13` day / `20.9-21.4` night, `+3%` to `22.79-22.91` with `-60%` `guard_waits_ms` under `#109`); `BareMetalVI` (`beta f0e6f58a`, `★ 133`, `59.7%` Verified) adds M4 Max 64 GB `bench.sh` (`14.4-15.1` default / `15.4-15.9` with `#1082` `BAREMETAL_FRAME_PACE_TARGET=16`).
+* `srt54558` `#153` HW RayQuery & `#147` Direct MSL: Draft `#153` on M4 10c 24 GB isolates a `+25.5 ms` `PreferFastBuild` TLAS trap, dropping total GPU to `39.5-41.5 ms` (`-15%` to `-18%` vs SW BVH4, `0` errors); `#147` caps `emit_reducible_region` at `16` blocks (`-7.56 ms` GPU, `-67.7%` hitches on M5 Max); `#158` profiles descriptor-heap write faults (`14-16 ms` GPU idle).
+* `larp-macos` `#2` Merged & Ecosystem: `baghdady92usa/larp-macos` (`04b897e` on `cc87ef84`, `65.5%`) merges `#2` (`LARP_DLSS_AUTO_EXPOSURE=0` default, `43/57 -> 0/61` black frames on M6 32 GB); `WinMac` reaches `★ 125` (`#8` shader ops); `NeonFrames` reaches `★ 19` (`#2` `$HOMEBREW_PREFIX`); `5` new Playbook v3.5 leads queued.
 
 Earlier updates:
+- [2026-12-10] WinMac promoted to 69.1% Verified across 16-48 GB Macs; ScarlettMac Direct Metal Preview hits 27.8 med FG off (63.8%); BareMetalVI reopens (79.7 ms...
 - [2026-12-10] larp-macos runs 93m 4K MetalFX + HW RT (65.5%); Rustory VI hits 9.12-10.8 FPS headless (45.0%); srt54558 unifies main/beta (98dbcb7); BareMetalVI #...
 - [2026-12-09] Clarified 50-100% scoring rubric, enforced Self-reported ceilings in build.py, and shipped 0-100% cluster + 50-100% zoomable race bars
-- [2026-12-09] Stefan2142/macbox-gdk-neonframes joins Fast Track (67.7% · 3.7x fewer hitches on M5 Pro 48G); srt54558 merges PR #50 & #51-#59 into beta; AnyPS5-AR...
 
 JSON API: https://metalwatch-vi.github.io/api/v1/latest.json
 Submit Mac test or private fork: https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new/choose

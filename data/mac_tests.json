@@ -1498,5 +1498,35 @@
     "source_label": "srt54558 #100",
     "source_url": "https://github.com/srt54558/macbox-gdk/pull/100",
     "date": "2026-12-10"
+  },
+  {
+    "family": "m3",
+    "mac": "MacBook Pro M3 Max",
+    "ram_gb": 36,
+    "project": "MacBox GDK (srt54558)",
+    "track": "hybrid",
+    "profile": "Series S · High Windowed (Day/Night)",
+    "fps_sort": 22.1,
+    "fps_label": "22.13 day · 20.9-21.4 night (+3% #109)",
+    "status": "Verified",
+    "notes": "Independent Verified standalone baseline on srt54558/macbox-gdk main 101846b (Apple M3 Max, 36 GiB, macOS 27.2.1, high preset, windowed, 180-240 s scripted day/night scenes via #142): steady 22.13 native FPS day (42.0 ms CB wall, 0 GPU errors) and 20.9-21.4 night (44.8 ms); with PR #109 split watch locks, guard_waits_ms drops ~60% (16-29 -> 7-12 ms) and CPU-bound day FPS rises to 22.79-22.91 with 0 errors across 4 runs (bukaj0).",
+    "source_label": "srt54558 #109",
+    "source_url": "https://github.com/srt54558/macbox-gdk/pull/109",
+    "date": "2026-12-11"
+  },
+  {
+    "family": "m4",
+    "mac": "MacBook Pro M4 Max (40c)",
+    "ram_gb": 64,
+    "project": "BareMetalVI (beta)",
+    "track": "native",
+    "profile": "Series X · 1080p@0.6667 Headless",
+    "fps_sort": 14.7,
+    "fps_label": "14.4-15.1 def · 15.4-15.9 (#1082)",
+    "status": "Verified",
+    "notes": "Independent Verified 3+3 interleaved 280 s bench.sh A/B on BareMetalVI beta f0e6f58a (Apple M4 Max 64 GB, macOS 26.5.2, Series X 1080p render scale 0.6667, upscaler 6, headless, warm caches, 0 refused programs, 0 GPU hangs): default target-8 pacing logs 14.4-15.1 median FPS (65.3-68.2 ms, p10 12.0-13.0, 19.2-19.5 GB peak); BAREMETAL_FRAME_PACE_TARGET=16 (#1082) cuts pace_frame 11.49 -> 5.24 ms, raises cpu_gpu_overlap 33.3 -> 37.5 ms, and lifts median FPS to 15.4-15.9 (62.2-64.1 ms, -3.9 ms mean; Apokalypser).",
+    "source_label": "BareMetalVI #1082",
+    "source_url": "https://github.com/BareMetalVI/BareMetalVI/pull/1082",
+    "date": "2026-12-11"
   }
 ]
