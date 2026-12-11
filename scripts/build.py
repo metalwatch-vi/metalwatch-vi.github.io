@@ -6486,6 +6486,14 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
     raw_md_url = f"{site_root}/playbook.md"
     raw_json_url = f"{site_root}/playbook.json"
     curl_cmd = f"curl -sL {raw_md_url}"
+    slugs_list = ", ".join(g["slug"] for g in (playbook.get("guides") or []))
+    agents_snippet = (
+        "## Apple Silicon / Metal Porting Reference (MetalWatch-VI)\n"
+        "Before modifying Metal rendering, UMA residency, shader lowering, Rosetta/FEX, or MetalFX code on Apple Silicon:\n"
+        f"1. Pull routing table, verified patterns, traps, errata & dead ends: `curl -sL {raw_md_url}` (JSON: `{raw_json_url}`).\n"
+        f"2. Fetch ONLY the matching Deep Blueprint (`{site_root}/playbook/guides/<slug>.md`): {slugs_list}.\n"
+        "3. Respect the 4-tier evidence ladder: run 1-hour A/B tests before shipping quarantined hypotheses, and avoid listed dead ends and kernel-panic traps.\n"
+    )
     gh_url = f'https://github.com/{meta["repo_slug"]}'
     tip_issue = f'{gh_url}/issues/new?template=playbook_tip.yml'
     img_w, img_h = img_size
@@ -6990,6 +6998,7 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
         <p class="pb-agent-pitch">{html.escape(pm["agent_pitch"])}</p>
         <div class="pb-agent-actions">
           <button type="button" id="pb-copy-md" class="hero-cta glow" style="cursor:pointer" data-umami-event="playbook-copy-md">Copy Full Playbook for AI Agent (.md)</button>
+          <button type="button" id="pb-copy-agents" class="hero-cta" style="cursor:pointer" data-umami-event="playbook-copy-agents">Copy AGENTS.md Snippet</button>
           <button type="button" id="pb-copy-curl" class="hero-cta" style="cursor:pointer" data-umami-event="playbook-copy-curl">Copy curl command</button>
           <a class="hero-cta" href="../playbook.md" target="_blank" rel="noopener noreferrer" data-umami-event="playbook-raw-md">Open /playbook.md ↗</a>
           <a class="hero-cta" href="../playbook.json" target="_blank" rel="noopener noreferrer" data-umami-event="playbook-raw-json">Open /playbook.json ↗</a>
@@ -7225,6 +7234,11 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
     if (curlBtn) {{
       const orig = curlBtn.textContent;
       curlBtn.addEventListener('click', () => copyTxt({json.dumps(curl_cmd)}, curlBtn, orig));
+    }}
+    const agentsBtn = document.getElementById('pb-copy-agents');
+    if (agentsBtn) {{
+      const orig = agentsBtn.textContent;
+      agentsBtn.addEventListener('click', () => copyTxt({json.dumps(agents_snippet)}, agentsBtn, orig));
     }}
     document.querySelectorAll('.pb-copy-cmd').forEach(btn => {{
       const orig = btn.textContent;

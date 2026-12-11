@@ -1413,8 +1413,14 @@ def fetch_portwatch(cache, existing_pc_refs=None):
                     )
                     if builds:
                         lab_updated = _first_str(lab_data, ("updated", "updatedAt", "updated_at", "timestamp")) or "?"
-                        tot_testers = sum(int((b.get("lab") or {}).get("testers") or 0) for b in builds)
-                        tot_reports = sum(int((b.get("lab") or {}).get("reports") or 0) for b in builds)
+                        tot_testers = sum(
+                            int(_parse_num(b.get("testers") if b.get("testers") is not None else (b.get("lab") or {}).get("testers")) or 0)
+                            for b in builds
+                        )
+                        tot_reports = sum(
+                            int(_parse_num(b.get("reports") if b.get("reports") is not None else (b.get("lab") or {}).get("reports")) or 0)
+                            for b in builds
+                        )
                         lab_lines = [
                             f"**PortWatch Lab Live Top 5** ({lab_updated}, {tot_testers} testers / {tot_reports} reports)",
                             "| # | Build | Repo | Lab Score | Native FPS | Crashes/h | Testers |",
@@ -1422,14 +1428,37 @@ def fetch_portwatch(cache, existing_pc_refs=None):
                         ]
                         for lidx, b in enumerate(builds[:5], 1):
                             lab = b.get("lab") or {}
+                            bgta = b.get("gta") if isinstance(b.get("gta"), dict) else {}
+                            boff = (b.get("modes") or {}).get("off") if isinstance(b.get("modes"), dict) else {}
+                            if not isinstance(boff, dict):
+                                boff = {}
                             bname = b.get("name") or b.get("id") or "?"
                             brepo = b.get("repo") or "-"
-                            lscore = float(lab.get("score") or 0)
-                            lfps = lab.get("fps_median") if lab.get("fps_median") is not None else lab.get("fps")
-                            lfps_str = f"{float(lfps):.1f}" if lfps is not None else "?"
-                            lcrashes = lab.get("crashes_per_hour") if lab.get("crashes_per_hour") is not None else lab.get("crashes")
-                            lcrashes_str = f"{float(lcrashes):.2f}" if lcrashes is not None else "?"
-                            ltesters = int(lab.get("testers") or 0)
+                            lscore = _parse_num(lab.get("score")) or 0.0
+                            lfps = None
+                            for cand in (
+                                bgta.get("fps"),
+                                boff.get("fps"),
+                                b.get("fps"),
+                                lab.get("fps_median"),
+                                lab.get("fps"),
+                            ):
+                                lfps = _parse_num(cand)
+                                if lfps is not None:
+                                    break
+                            lfps_str = f"{lfps:.1f}" if lfps is not None else "?"
+                            lcrashes = None
+                            for cand in (
+                                b.get("crashesPerHour"),
+                                boff.get("crashesPerHour"),
+                                lab.get("crashes_per_hour"),
+                                lab.get("crashes"),
+                            ):
+                                lcrashes = _parse_num(cand)
+                                if lcrashes is not None:
+                                    break
+                            lcrashes_str = f"{lcrashes:.2f}" if lcrashes is not None else "?"
+                            ltesters = int(_parse_num(b.get("testers") if b.get("testers") is not None else lab.get("testers")) or 0)
                             lab_lines.append(f"| {lidx} | {bname} | `{brepo}` | **{lscore:.1f}%** | {lfps_str} | {lcrashes_str} | {ltesters} |")
                         lines = lab_lines + [""] + lines
             except Exception:

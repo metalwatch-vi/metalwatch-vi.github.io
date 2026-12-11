@@ -108,6 +108,7 @@
         <p class="pb-agent-pitch">Every Mac-verified pattern, quarantined PC-to-Mac hypothesis, Darwin memory bomb, Apple Metal compiler erratum, guest ISA quirk, Apple7-Apple11 hardware limit, and negative result is structured in Schema v2.1 at /playbook.json and rendered for humans and agents at /playbook/, /playbook.md, and 7 ranked /playbook/guides/ blueprints.</p>
         <div class="pb-agent-actions">
           <button type="button" id="pb-copy-md" class="hero-cta glow" style="cursor:pointer" data-umami-event="playbook-copy-md">Copy Full Playbook for AI Agent (.md)</button>
+          <button type="button" id="pb-copy-agents" class="hero-cta" style="cursor:pointer" data-umami-event="playbook-copy-agents">Copy AGENTS.md Snippet</button>
           <button type="button" id="pb-copy-curl" class="hero-cta" style="cursor:pointer" data-umami-event="playbook-copy-curl">Copy curl command</button>
           <a class="hero-cta" href="../playbook.md" target="_blank" rel="noopener noreferrer" data-umami-event="playbook-raw-md">Open /playbook.md ↗</a>
           <a class="hero-cta" href="../playbook.json" target="_blank" rel="noopener noreferrer" data-umami-event="playbook-raw-json">Open /playbook.json ↗</a>
@@ -343,6 +344,11 @@
     if (curlBtn) {
       const orig = curlBtn.textContent;
       curlBtn.addEventListener('click', () => copyTxt("curl -sL https://metalwatch-vi.github.io/playbook.md", curlBtn, orig));
+    }
+    const agentsBtn = document.getElementById('pb-copy-agents');
+    if (agentsBtn) {
+      const orig = agentsBtn.textContent;
+      agentsBtn.addEventListener('click', () => copyTxt("## Apple Silicon / Metal Porting Reference (MetalWatch-VI)\nBefore modifying Metal rendering, UMA residency, shader lowering, Rosetta/FEX, or MetalFX code on Apple Silicon:\n1. Pull routing table, verified patterns, traps, errata & dead ends: `curl -sL https://metalwatch-vi.github.io/playbook.md` (JSON: `https://metalwatch-vi.github.io/playbook.json`).\n2. Fetch ONLY the matching Deep Blueprint (`https://metalwatch-vi.github.io/playbook/guides/<slug>.md`): mach-vm-uma, shaders-air-agx, rt-bvh-metalfx-denoised, cpu-wall-hle-offloads, tbdr-pass-fusion, darwin-io-tdp-runtime, aot-hw-tso-post-rosetta.\n3. Respect the 4-tier evidence ladder: run 1-hour A/B tests before shipping quarantined hypotheses, and avoid listed dead ends and kernel-panic traps.\n", agentsBtn, orig));
     }
     document.querySelectorAll('.pb-copy-cmd').forEach(btn => {
       const orig = btn.textContent;
