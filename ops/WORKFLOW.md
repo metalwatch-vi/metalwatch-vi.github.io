@@ -54,3 +54,18 @@ Checklist operativo diario para mantener **MetalWatch-VI** actualizado sin despe
 - `python3 scripts/build.py` outputs pre-rendered HTML for `/`, `/es/`, `/fr/`, `/de/`, `/pt/`, plus `docs/404.html`, `docs/sitemap.xml`, `docs/feed.xml`, `docs/llms.txt`, `docs/robots.txt`, and `docs/<indexnow_key>.txt`.
 - `.github/workflows/indexnow.yml` automatically submits all 5 URLs to IndexNow (Bing, Copilot, DuckDuckGo) after every successful GitHub Pages `page_build` — nothing to run manually after `git push`.
 - Keep `ops/MEMORY.md` under 100 lines; Neon writes English data edits only and Antigravity (`Hydrogen Medium`) translates missing i18n keys incrementally.
+
+---
+
+## 5. Weekly 2-Phase Watchlist Sweep, Deep-Dive Gate & Priority Tracking
+- **Weekly 2-Phase Watchlist Sweep:**
+  - *Phase 1 (Metadata & Triage):* Run a lightweight `gh api` `LIVE/404/451` + last-3-commits check across unpromoted watchlist repos in `ops/MEMORY.md` to prune dead, redirected, or duplicate clutter.
+  - *Phase 2 (Targeted Reads):* Inspect ONLY the 2-5 repos with real unique commits, and apply the **Leader-Gap Gate** (confirm top leaders `srt54558`, `WinMac`, `BareMetalVI`, `larp-macos` have not already solved or outgrown the fix) before queueing anything into `ops/playbook_queue.md`.
+- **Deep-Dive Gate Trigger Checklist:** Before drafting any Antigravity update, run one consolidated read-only `zsh`/`gh` check (own GitHub notifications/open issues + full PR/issue/commit payloads) whenever a radar delta surfaces:
+  1. Truncated Playbook leads (UMA/residency, compiler traps, runtime CPU/GPU wins).
+  2. Score or milestone candidates.
+  3. Newly discovered high-signal repos.
+  4. `> 1h` elapsed since the radar dump.
+- **Priority Tracking (`@1kristijan` / `srt54558/macbox-gdk`) & Reddit `/top/` Capture:**
+  - `scripts/radar.py` v2.9.1 dynamically discovers and watches all non-default branches of `srt54558/macbox-gdk` via `DYNAMIC_BRANCH_WATCH_REPOS` (ETag 304 cached).
+  - `tools/metalwatch-clipper.user.js` v3.2.0 includes `@1kristijan` in Core X search (`CORE_RADAR_URLS[3]`) and uses a direct 100-post `top.json` fast-path on Reddit `/top/` listings before falling back to DOM scroll.

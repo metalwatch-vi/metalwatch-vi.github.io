@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MetalWatch-VI real-time radar v2.9.0 (100% Python 3.9+ stdlib, zero external deps; post-Dec 3 DMCA, Radicle/Mullion & github/dmca contents watch).
+MetalWatch-VI real-time radar v2.9.1 (100% Python 3.9+ stdlib, zero external deps; post-Dec 3 DMCA, Radicle/Mullion & github/dmca contents watch).
 Reads tracked repos from data/*.json, fetches GitHub (ETag 304, prioritized Apple Silicon
 benchmarks, ETag-cached README delta diffs, non-default branch push fallback, GraphQL Discussions,
 code dorks, doesleonidaboot index, github/dmca), PortWatch live
@@ -30,14 +30,15 @@ HOME = os.path.expanduser("~")
 CACHE_FILE = os.path.join(HOME, ".metalwatch_cache.json")
 TOKEN_FILE = os.path.join(HOME, ".watch_mac_token")
 REQUEST_DELAY = 0.12
-RADAR_VERSION = "2.9.0"
+RADAR_VERSION = "2.9.1"
 
 # Unpromoted Mac watch repos (promoted repos are pulled automatically from data/projects.json)
-# Why: Updated in v2.6.0 — VIne promoted to projects.json, quitixz pruned (HTTP 451 no mirror), froziiik renamed to strongmetal
+# Why: Updated in v2.9.1 — added zzoko/larp-macos; v2.6.0 pruned quitixz (HTTP 451) and renamed froziiik to strongmetal
 EXTRA_MAC_WATCH = (
     "jussisma/VIctory-Metal",
     "froziiik/strongmetal",
     "dttdrv/mullion",
+    "zzoko/larp-macos",
 )
 # Cross-platform ecosystem tools monitored in compact release/macOS-only mode (avoids Windows support ticket noise)
 # Why: PastiiJay/klbf-lab (HTTP 451, author stepped back) pruned in v2.5.0
@@ -53,6 +54,8 @@ EXTRA_MAC_BRANCH_WATCH = (
     ("srt54558/macbox-gdk", "beta"),
     ("AnyTogether/AnyPS5-ARM", "native-arm64"),
 )
+# Repos whose non-default branches are discovered dynamically via /branches (ETag 304 cached)
+DYNAMIC_BRANCH_WATCH_REPOS = ("srt54558/macbox-gdk",)
 # Why: Require explicit port/clean-room/technical tokens to drop generic macOS launchers
 RE_DISCOVER_RELEVANT = re.compile(
     r"\b(vi?ctory|scarlett|leonida|mandy|xcl|xenora|xsxemu|kyty|metaspero|anyps5|anyps5-arm|anyps5-osx|"
@@ -2368,8 +2371,28 @@ def main():
         mac_section.extend(lines_repo)
         mac_section.append("")
 
+    branch_watch_targets = list(EXTRA_MAC_BRANCH_WATCH)
+    seen_branch_keys = {(s.lower(), b) for s, b in branch_watch_targets}
+    for d_slug in DYNAMIC_BRANCH_WATCH_REPOS:
+        print(f"Descubriendo ramas en {d_slug}...", file=sys.stderr)
+        br_url = f"https://api.github.com/repos/{d_slug}/branches?per_page=30"
+        br_code, branches, rh, hit = fetch_json(br_url, gh_headers, cache=cache)
+        gh_stats["rem"] = get_header(rh, "X-RateLimit-Remaining") or gh_stats["rem"]
+        if hit:
+            gh_stats["hits"] += 1
+        if br_code in (200, 304) and isinstance(branches, list):
+            gh_stats["ok"] += 1
+            for br in branches:
+                b_name = br.get("name") or ""
+                if not b_name or b_name == "main":
+                    continue
+                key = (d_slug.lower(), b_name)
+                if key not in seen_branch_keys:
+                    seen_branch_keys.add(key)
+                    branch_watch_targets.append((d_slug, b_name))
+
     idle_branch_summaries = []
-    for b_slug, b_name in EXTRA_MAC_BRANCH_WATCH:
+    for b_slug, b_name in branch_watch_targets:
         print(f"Consultando rama {b_slug}@{b_name}...", file=sys.stderr)
         c_url = f"https://api.github.com/repos/{b_slug}/commits?sha={urllib.parse.quote(b_name)}&per_page=8"
         c_code, commits, rh, hit = fetch_json(c_url, gh_headers, cache=cache)
