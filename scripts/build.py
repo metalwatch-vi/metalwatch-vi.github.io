@@ -5663,7 +5663,7 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
         f'<div class="faq-a"><p>{html.escape(a)}</p></div></details>'
         for q, a in faq_items
     )
-    sibling_links = '<a class="mc-hub-pill" href="../compare/">Compare</a><a class="mc-hub-pill" href="../16gb/">16 GB</a>' + "".join(
+    sibling_links = '<a class="mc-hub-pill" href="../compare/">Compare</a><a class="mc-hub-pill" href="../16gb/">16 GB</a><a class="mc-hub-pill" href="../fixes/">Fixes</a>' + "".join(
         f'<a class="mc-hub-pill {"active" if ck == chip_key else ""}" href="../{ck}/">{ck.upper()}</a>'
         for ck in CHIP_HUBS
     )
@@ -5870,6 +5870,7 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
       <div>{html.escape(meta["disclaimer"])}</div>
       <div class="footer-links">
         <a href="../">Full Tracker (EN)</a>
+        <a href="../fixes/">Fixes</a>
         <a href="../es/">ES</a><a href="../fr/">FR</a><a href="../de/">DE</a><a href="../pt/">PT</a>
         <a href="../api/v1/latest.json">API</a>
         <a href="../latest.txt">latest.txt</a>
@@ -6052,6 +6053,7 @@ def build_16gb_hub_html(meta, projects, hardware, mac_tests, ecosystem, playbook
     sibling_links = (
         '<a class="mc-hub-pill" href="../compare/">Compare</a>'
         '<a class="mc-hub-pill active" href="./">16 GB</a>'
+        '<a class="mc-hub-pill" href="../fixes/">Fixes</a>'
         + "".join(f'<a class="mc-hub-pill" href="../{ck}/">{ck.upper()}</a>' for ck in CHIP_HUBS)
         + '<a class="mc-hub-pill" href="../">All</a>'
     )
@@ -6251,6 +6253,7 @@ def build_16gb_hub_html(meta, projects, hardware, mac_tests, ecosystem, playbook
       <div>{html.escape(meta["disclaimer"])}</div>
       <div class="footer-links">
         <a href="../">Full Tracker (EN)</a>
+        <a href="../fixes/">Fixes</a>
         <a href="../es/">ES</a><a href="../fr/">FR</a><a href="../de/">DE</a><a href="../pt/">PT</a>
         <a href="../api/v1/latest.json">API</a>
         <a href="../latest.txt">latest.txt</a>
@@ -6915,6 +6918,7 @@ def build_bench_html(meta, projects, mac_tests, site_root, css_ver, img_size):
     sibling_links = (
         '<a class="mc-hub-pill" href="../compare/">Compare</a>'
         '<a class="mc-hub-pill" href="../16gb/">16 GB</a>'
+        '<a class="mc-hub-pill" href="../fixes/">Fixes</a>'
         + "".join(f'<a class="mc-hub-pill" href="../{ck}/">{ck.upper()}</a>' for ck in CHIP_HUBS)
         + '<a class="mc-hub-pill" href="../">All</a>'
     )
@@ -7219,6 +7223,7 @@ def build_bench_html(meta, projects, mac_tests, site_root, css_ver, img_size):
       <div>{html.escape(meta["disclaimer"])}</div>
       <div class="footer-links">
         <a href="../">Full Tracker (EN)</a>
+        <a href="../fixes/">Fixes</a>
         <a href="../es/">ES</a><a href="../fr/">FR</a><a href="../de/">DE</a><a href="../pt/">PT</a>
         <a href="../api/v1/latest.json">API</a>
         <a href="../latest.txt">latest.txt</a>
@@ -7397,6 +7402,7 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
     sibling_links = (
         '<a class="mc-hub-pill active" href="./">Compare</a>'
         '<a class="mc-hub-pill" href="../16gb/">16 GB</a>'
+        '<a class="mc-hub-pill" href="../fixes/">Fixes</a>'
         + "".join(f'<a class="mc-hub-pill" href="../{ck}/">{ck.upper()}</a>' for ck in CHIP_HUBS)
         + '<a class="mc-hub-pill" href="../">All</a>'
     )
@@ -7656,6 +7662,7 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
       <div>{html.escape(meta["disclaimer"])}</div>
       <div class="footer-links">
         <a href="../">Full Tracker (EN)</a>
+        <a href="../fixes/">Fixes</a>
         <a href="../es/">ES</a><a href="../fr/">FR</a><a href="../de/">DE</a><a href="../pt/">PT</a>
         <a href="../api/v1/latest.json">API</a>
         <a href="../latest.txt">latest.txt</a>
@@ -7668,6 +7675,336 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
 </html>
 """
 
+
+
+def build_fixes_html(meta, projects, mac_tests, ecosystem, playbook, site_root, css_ver, img_size):
+    canonical = f"{site_root}/fixes/"
+    gh_url = f'https://github.com/{meta["repo_slug"]}'
+    img_w, img_h = img_size
+    analytics_tag = build_analytics_tag(meta)
+
+    active = [p for p in projects if not p.get("archived")]
+    by_id = {p["id"]: p for p in active}
+    playable_active = sorted(
+        [p for p in active if (p.get("scoring") or {}).get("playable")],
+        key=lambda x: -float(x["score"]),
+    )
+    active_fast = sorted((p for p in active if p["track"] == "fast_track"), key=lambda x: -float(x["score"]))
+    active_native = sorted((p for p in active if p["track"] == "native"), key=lambda x: -float(x["score"]))
+    fast_top = active_fast[0] if active_fast else (playable_active[0] if playable_active else active[0])
+    native_top = active_native[0] if active_native else (playable_active[0] if playable_active else active[0])
+    winmac = by_id.get("winmac-sahib453") or fast_top
+    archived_projs = sorted([p for p in projects if p.get("archived")], key=lambda x: -float(x.get("score") or 0.0))
+
+    launcher = ((ecosystem or {}).get("launchers") or [None])[0]
+    lch_name = str((launcher or {}).get("name") or "Americas Launcher MacOS").strip()
+    lch_ver = str((launcher or {}).get("version") or "").strip()
+    lch_label = f"{lch_name} {lch_ver}".strip() if lch_ver else lch_name
+
+    page_title = "Mac Crash, 16 GB OOM, Stutter & Save Fixes | MetalWatch VI"
+    page_desc = (
+        "Fix Apple Silicon (M1-M6) crashes, 16 GB OOM blur, Wine audio_client_timer 74% CPU stutter, "
+        "fake Frame Gen FPS, Americas Launcher saves & archived 451 repos."
+    )
+    org_entity = _org_entity(site_root)
+
+    archived_rows = []
+    for p in archived_projs:
+        is_native = p.get("track") == "native"
+        track_lbl = "Native Metal" if is_native else "Fast Track"
+        track_cls = "native" if is_native else "fast"
+        if is_native:
+            succ_html = (
+                f'<a class="mt-src" href="../#proj-{html.escape(native_top["id"])}" data-umami-event="fixes-successor">'
+                f'{html.escape(native_top["name"])} ({float(native_top["score"]):.1f}% Pure ARM64) →</a>'
+            )
+        else:
+            succ_html = (
+                f'<a class="mt-src" href="../#proj-{html.escape(fast_top["id"])}" data-umami-event="fixes-successor">'
+                f'{html.escape(fast_top["name"])} (24 GB+)</a> · '
+                f'<a class="mt-src" href="../#proj-{html.escape(winmac["id"])}" data-umami-event="fixes-successor">'
+                f'{html.escape(winmac["name"])} (16 GB) →</a>'
+            )
+        archived_rows.append(
+            f'<tr>'
+            f'<td><strong>{html.escape(p["name"])}</strong><div class="mt-prof"><code>{html.escape(p["repo"])}</code></div></td>'
+            f'<td><span class="pill {track_cls} mt-pill">{html.escape(track_lbl)}</span></td>'
+            f'<td><strong>{float(p.get("score") or 0.0):.1f}%</strong><div class="mt-prof">{html.escape(str(p.get("milestone") or "Archived"))}</div></td>'
+            f'<td>{succ_html}</td>'
+            f'</tr>'
+        )
+    archived_html = "".join(archived_rows)
+
+    faq_items = [
+        (
+            "Why does MacBox GDK or WinMac crash or turn blurry on a 16 GB Mac?",
+            f"16 GB Apple Silicon Macs hit a hard ~11.8 GiB UMA working set cliff under Wine + D3DMetal, causing mip-downscale texture blur or Mach VM OOM crashes. Fix it with {winmac['name']} using WINMAC_SET=16gb and KEPT_MIPS_MB=320 for 20-24 real FPS on base M5 16 GB, or run zero-Wine Pure ARM64 {native_top['name']} at ~9.4 GiB wired memory. See /16gb/ and /playbook/guides/mach-vm-uma/.",
+            f'16 GB Apple Silicon Macs hit a hard <strong>~11.8 GiB UMA working set cliff</strong> under Wine + D3DMetal, causing mip-downscale texture blur or Mach VM OOM crashes. Fix it with <strong>{html.escape(winmac["name"])}</strong> using <code>WINMAC_SET=16gb</code> and <code>KEPT_MIPS_MB=320</code> for 20-24 real FPS on base M5 16 GB, or run zero-Wine Pure ARM64 <strong>{html.escape(native_top["name"])}</strong> at ~9.4 GiB wired memory. See the <a href="../16gb/">16 GB Survival Guide</a> and <a href="../playbook/guides/mach-vm-uma/">Mach VM &amp; UMA Blueprint</a>.',
+        ),
+        (
+            "How do I fix severe stutter and high kernel CPU usage under Wine on macOS?",
+            f"Severe frame-time spikes and ~74% kernel CPU usage are typically caused by the Wine audio_client_timer thread leak spawning ~4,500 threads. Update to {fast_top['name']} (fixed in #182) and enable HALVES_COALESCE=1 plus WINEMSYNC=1. Validate your frame pacing in /bench/ and review /playbook/guides/cpu-wall-hle-offloads/.",
+            f'Severe frame-time spikes and ~74% kernel CPU usage are typically caused by the Wine <code>audio_client_timer</code> thread leak spawning ~4,500 threads. Update to <strong>{html.escape(fast_top["name"])}</strong> (fixed in <code>#182</code>) and enable <code>HALVES_COALESCE=1</code> plus <code>WINEMSYNC=1</code>. Validate your frame pacing in <a href="../bench/">/bench/</a> and review the <a href="../playbook/guides/cpu-wall-hle-offloads/">CPU Wall &amp; HLE Offloads Blueprint</a>.',
+        ),
+        (
+            "Why do I get black screens or missing Ray Tracing on M1 and M2 Macs?",
+            "Under the official Apple MTLGPUFamily cutoff, M1 (Apple7) and M2 (Apple8) lack hardware Ray Tracing and hardware Mesh Shaders, which start on M3/M4 (Apple9), M5 (Apple10), and M6 (Apple11). Disable DXR / HW Ray Tracing, stick to Series S / RT-off presets, and check /m1/, /m2/, and /playbook/guides/shaders-air-agx/.",
+            'Under the official Apple <code>MTLGPUFamily</code> cutoff, <strong>M1 (Apple7)</strong> and <strong>M2 (Apple8)</strong> lack hardware Ray Tracing and hardware Mesh Shaders, which start on <strong>M3/M4 (Apple9)</strong>, <strong>M5 (Apple10)</strong>, and <strong>M6 (Apple11)</strong>. Disable DXR / HW Ray Tracing, stick to Series S / RT-off presets, and check the <a href="../m1/">M1</a> / <a href="../m2/">M2</a> guides and <a href="../playbook/guides/shaders-air-agx/">AIR &amp; AGX Shaders Blueprint</a>.',
+        ),
+        (
+            "How do I switch saves between MacBox GDK and WinMac, and verify my FPS is real (no Frame Gen)?",
+            f"Use {lch_label} built-in Save page to switch prefix folders cleanly between MacBox GDK and WinMac without overwriting profiles. To confirm your FPS is real native rendering rather than interpolated Frame Gen, drop your benchmark log into /bench/ for 100% local anti-Frame Gen and bottleneck detection.",
+            f'Use <a href="../compare/#americas-launcher">{html.escape(lch_label)}</a> built-in Save page to switch prefix folders cleanly between MacBox GDK and WinMac without overwriting profiles. To confirm your FPS is real native rendering rather than interpolated Frame Gen, drop your benchmark log into <a href="../bench/">/bench/</a> for 100% local anti-Frame Gen and bottleneck detection.',
+        ),
+        (
+            "What happened to archived or taken-down Mac repos like ApplePickerVI, Halfwave50, Native-Victory-macOS, or VIctory-macOS?",
+            f"Early community repositories were archived, consolidated, or became unavailable as maintainers merged efforts into cleaner builds. Active clean-room successors are {fast_top['name']} ({float(fast_top['score']):.1f}% Fast Track, 24 GB+), {winmac['name']} ({float(winmac['score']):.1f}% 16 GB tuned), and {native_top['name']} ({float(native_top['score']):.1f}% Pure ARM64 Native Metal).",
+            f'Early community repositories were archived, consolidated, or became unavailable as maintainers merged efforts into cleaner builds. Active clean-room successors are <a href="../#proj-{html.escape(fast_top["id"])}">{html.escape(fast_top["name"])}</a> ({float(fast_top["score"]):.1f}% Fast Track, 24 GB+), <a href="../#proj-{html.escape(winmac["id"])}">{html.escape(winmac["name"])}</a> ({float(winmac["score"]):.1f}% 16 GB tuned), and <a href="../#proj-{html.escape(native_top["id"])}">{html.escape(native_top["name"])}</a> ({float(native_top["score"]):.1f}% Pure ARM64 Native Metal).',
+        ),
+    ]
+    faq_blocks = "".join(
+        f'<details class="faq-item"><summary class="faq-summary"><h3 class="faq-q">{html.escape(q)}</h3><span class="faq-chev" aria-hidden="true">+</span></summary>'
+        f'<div class="faq-a"><p>{a_html}</p></div></details>'
+        for q, _a_txt, a_html in faq_items
+    )
+
+    sibling_links = (
+        '<a class="mc-hub-pill" href="../compare/">Compare</a>'
+        '<a class="mc-hub-pill" href="../16gb/">16 GB</a>'
+        '<a class="mc-hub-pill active" href="./">Fixes</a>'
+        + "".join(f'<a class="mc-hub-pill" href="../{ck}/">{ck.upper()}</a>' for ck in CHIP_HUBS)
+        + '<a class="mc-hub-pill" href="../">All</a>'
+    )
+
+    date_pub = meta.get("date_published_utc") or meta["last_updated_utc"]
+    primary_img = _primary_image_obj(site_root, img_size, page_title)
+    jsonld = json.dumps(
+        {
+            "@context": "https://schema.org",
+            "@graph": [
+                _website_entity(site_root),
+                {
+                    "@type": "WebPage",
+                    "@id": f"{canonical}#webpage",
+                    "url": canonical,
+                    "name": page_title,
+                    "description": page_desc,
+                    "inLanguage": "en",
+                    "isPartOf": {"@id": f"{site_root}/#website"},
+                    "primaryImageOfPage": primary_img,
+                    "image": primary_img,
+                    "thumbnailUrl": f"{site_root}/assets/miami-night.jpg",
+                    "datePublished": date_pub,
+                    "dateModified": meta["last_updated_utc"],
+                    "publisher": org_entity,
+                },
+                {
+                    "@type": "BreadcrumbList",
+                    "itemListElement": [
+                        {"@type": "ListItem", "position": 1, "name": "MetalWatch VI", "item": f"{site_root}/"},
+                        {"@type": "ListItem", "position": 2, "name": "Mac Fixes & Archived Repos", "item": canonical},
+                    ],
+                },
+                {
+                    "@type": "FAQPage",
+                    "mainEntity": [
+                        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a_txt}}
+                        for q, a_txt, _a_html in faq_items
+                    ],
+                },
+            ],
+        },
+        ensure_ascii=False,
+    ).replace("</", "<\\/")
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{html.escape(page_title)}</title>
+  <meta name="description" content="{html.escape(page_desc)}">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="canonical" href="{html.escape(canonical)}">
+  <link rel="alternate" type="application/atom+xml" title="MetalWatch-VI Changelog" href="{html.escape(site_root)}/feed.xml">
+  <meta name="theme-color" content="#0a0a10">
+  <meta name="application-name" content="MetalWatch VI">
+  <link rel="icon" href="../favicon.ico?v=2" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2">
+  <link rel="icon" type="image/png" sizes="48x48" href="../assets/favicon-48.png?v=2">
+  <link rel="icon" type="image/png" sizes="96x96" href="../assets/favicon-96.png?v=2">
+  <link rel="icon" type="image/png" sizes="192x192" href="../assets/favicon-192.png?v=2">
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png?v=2">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MetalWatch VI">
+  <meta property="og:title" content="{html.escape(page_title)}">
+  <meta property="og:description" content="{html.escape(page_desc)}">
+  <meta property="og:url" content="{html.escape(canonical)}">
+  <meta property="og:image" content="{html.escape(site_root)}/assets/miami-night.jpg">
+  <meta property="og:image:width" content="{img_w}">
+  <meta property="og:image:height" content="{img_h}">
+  <meta property="og:image:alt" content="{html.escape(page_title)}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{html.escape(page_title)}">
+  <meta name="twitter:description" content="{html.escape(page_desc)}">
+  <meta name="twitter:image" content="{html.escape(site_root)}/assets/miami-night.jpg">
+  <meta name="twitter:image:alt" content="{html.escape(page_title)}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css?v={css_ver}">
+  <script type="application/ld+json">{jsonld}</script>
+  <script>try{{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}}catch(_){{}}</script>{analytics_tag}
+</head>
+<body>
+  <a class="skip-link" href="#crashes">Skip to common fixes</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a href="../" class="brand">
+          <svg class="brand-ring" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <defs><linearGradient id="logoGrad" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#8b5cf6"/><stop offset="52%" stop-color="#ec4899"/><stop offset="100%" stop-color="#fb923c"/></linearGradient></defs>
+            <circle cx="14" cy="14" r="10.5" stroke="url(#logoGrad)" stroke-width="3.6" stroke-dasharray="52 14" stroke-linecap="round"/>
+          </svg>
+          <span>MetalWatch <span class="brand-vi">VI</span></span>
+        </a>
+        <nav class="nav-links" aria-label="Troubleshooting navigation">
+          <a href="../playbook/" class="nav-pb">Playbook</a>
+          <a href="../">← Full Tracker</a>
+          <a href="#crashes">Common Fixes</a>
+          <a href="#archived-repos">Archived Repos ({len(archived_projs)})</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+      </div>
+      <div class="topbar-right">
+        <div class="mc-hubs">{sibling_links}</div>
+      </div>
+    </div>
+    <nav class="mobile-nav" aria-label="Quick sections">
+      <a href="#crashes">Common Fixes</a>
+      <a href="#archived-repos">Archived Repos ({len(archived_projs)})</a>
+      <a href="#faq">FAQ</a>
+      <a href="../bench/">/bench/</a>
+      <a href="../compare/">Compare</a>
+      <a href="../">← All</a>
+    </nav>
+  </header>
+
+  <main class="container main-wrap">
+    <section class="hub-hero overall-card" style="margin-top:22px">
+      <div class="hub-crumb"><a href="../">MetalWatch VI</a> / Mac Fixes &amp; Archived Repos</div>
+      <div class="micro-kicker">APPLE SILICON TROUBLESHOOTING · CLEAN-ROOM FIXES · UPDATED <time datetime="{html.escape(meta['last_updated_utc'])}">{html.escape(meta['last_updated_utc'])}</time></div>
+      <h1 class="hub-h1">Apple Silicon Mac Fixes: 16 GB OOM, Stutter, Saves &amp; Archived Repos</h1>
+      <p class="rc-summary" style="margin-bottom:16px">Diagnose 16 GB unified memory crashes, Wine <code>audio_client_timer</code> CPU leaks, M1/M2 (Apple7/8) shader/RT mismatches, fake Frame Gen FPS, save switching, and map archived repositories to active clean-room successors.</p>
+      <div class="pill-row">
+        <span class="pill native">M1–M6 Clean-Room Fixes</span>
+        <span class="pill verified">Anti-Frame Gen Verified</span>
+        <span class="pill">{len(archived_projs)} Archived Repos Mapped</span>
+      </div>
+      <div class="hero-pills" style="margin-bottom:0">
+        <a class="hero-cta glow" href="../bench/" data-umami-event="fixes-open-bench">Analyze Your Log in /bench/ →</a>
+        <a class="hero-cta" href="../16gb/" data-umami-event="fixes-to-16gb">16 GB Survival Guide →</a>
+        <a class="hero-cta" href="../compare/" data-umami-event="fixes-to-compare">Compare Active Ports →</a>
+      </div>
+    </section>
+
+    <section class="section-block" id="crashes">
+      <div class="sec-head"><div>
+        <div class="micro-kicker">DIAGNOSTICS &amp; VERIFIED WORKAROUNDS</div>
+        <h2 class="sec-title">6 Common Apple Silicon Issues &amp; Verified Fixes</h2>
+      </div></div>
+      <div class="pb-grid">
+        <article class="pb-card">
+          <div class="pb-card-head">
+            <h3 class="pb-card-title">1. 16 GB Mac OOM Crash &amp; Blurry Textures</h3>
+            <span class="pb-card-meta">~11.8 GiB UMA Cliff</span>
+          </div>
+          <p class="pb-card-desc">Wine + D3DMetal world heaps exceed the ~11.8 GiB UMA working set cliff on 16 GB Macs, causing mip-downscale blur or swap stalls. Switch to <strong>{html.escape(winmac['name'])}</strong> (<code>WINMAC_SET=16gb</code>, <code>KEPT_MIPS_MB=320</code>) or Pure ARM64 <strong>{html.escape(native_top['name'])}</strong> (~9.4 GiB wired). Read the <a href="../16gb/">16 GB Guide</a> and <a href="../playbook/guides/mach-vm-uma/">Mach VM &amp; UMA Blueprint</a>.</p>
+        </article>
+        <article class="pb-card">
+          <div class="pb-card-head">
+            <h3 class="pb-card-title">2. Wine Stutter &amp; audio_client_timer 74% Kernel CPU Leak</h3>
+            <span class="pb-card-meta">~4,500 Threads</span>
+          </div>
+          <p class="pb-card-desc">Unpatched Wine builds can spawn ~4,500 <code>audio_client_timer</code> threads and burn ~74% kernel CPU. Update to <a href="../#proj-srt54558-macbox-gdk">{html.escape(fast_top['name'])}</a> (fixed in <code>#182</code>), set <code>HALVES_COALESCE=1</code> + <code>WINEMSYNC=1</code>, and review the <a href="../playbook/guides/cpu-wall-hle-offloads/">CPU Wall &amp; HLE Offloads Blueprint</a>.</p>
+        </article>
+        <article class="pb-card">
+          <div class="pb-card-head">
+            <h3 class="pb-card-title">3. M1 / M2 Black Screen, Shader Stutter &amp; No HW Ray Tracing</h3>
+            <span class="pb-card-meta">Apple7/8 vs Apple9–11</span>
+          </div>
+          <p class="pb-card-desc">Per official <code>MTLGPUFamily</code> limits, <strong>M1 (Apple7)</strong> and <strong>M2 (Apple8)</strong> lack hardware Ray Tracing and Mesh Shaders (added on <strong>M3/M4 Apple9</strong>, <strong>M5 Apple10</strong>, <strong>M6 Apple11</strong>). Keep RT off on M1/M2, restart once after first-run shader compilation, and see <a href="../m1/">M1</a>, <a href="../m2/">M2</a>, and <a href="../playbook/guides/shaders-air-agx/">AIR &amp; AGX Shaders</a>.</p>
+        </article>
+        <article class="pb-card">
+          <div class="pb-card-head">
+            <h3 class="pb-card-title">4. Fake FPS &amp; Frame Pacing Stalls (Anti-Frame Gen)</h3>
+            <span class="pb-card-meta">3-Drawable Stalls</span>
+          </div>
+          <p class="pb-card-desc">Interpolated Frame Gen inflates counters while hiding real Metal 3-drawable stalls. Drop any runtime log into <a href="../bench/" data-umami-event="fixes-open-bench">/bench/ Log Analyzer</a> (100% local, zero upload) to strip fake FPS and check the <a href="../playbook/guides/darwin-io-tdp-runtime/">Darwin I/O &amp; TDP Runtime Blueprint</a>.</p>
+        </article>
+        <article class="pb-card">
+          <div class="pb-card-head">
+            <h3 class="pb-card-title">5. Switching Saves &amp; Runners in {html.escape(lch_label)}</h3>
+            <span class="pb-card-meta">Prefix Save Picker</span>
+          </div>
+          <p class="pb-card-desc">Use <a href="../compare/#americas-launcher">{html.escape(lch_label)}</a> built-in Save page to detect and switch MacBox GDK and WinMac prefix folders cleanly without losing progress. See <a href="../#mac-launcher">Americas Launcher MacOS setup</a> for runner selection and <code>settings.ini</code> presets.</p>
+        </article>
+        <article class="pb-card">
+          <div class="pb-card-head">
+            <h3 class="pb-card-title">6. Low FPS on 24–48 GB+ Macs (Picking the Right Track &amp; Preset)</h3>
+            <span class="pb-card-meta">Track &amp; RAM Match</span>
+          </div>
+          <p class="pb-card-desc">Running a 16 GB or unoptimized preset on a 24–48 GB+ Mac leaves performance on the table, while Series X presets choke 24 GB machines. Compare all active stacks in <a href="../compare/">Compare Ports</a> or match your exact chip + RAM in the <a href="../#mac-checker">Mac Hardware Checker</a>.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-block" id="archived-repos">
+      <div class="sec-head"><div>
+        <div class="micro-kicker">REPO CONTINUITY &amp; CLEAN-ROOM MAPPING</div>
+        <h2 class="sec-title">Archived / Unavailable Mac Repos ({len(archived_projs)}) &amp; Active Successors</h2>
+      </div></div>
+      <div class="hw-table-wrap">
+        <table class="hw-table">
+          <thead>
+            <tr>
+              <th>Archived Repository</th>
+              <th>Track</th>
+              <th>Last Recorded State</th>
+              <th>Active Clean-Room Successor</th>
+            </tr>
+          </thead>
+          <tbody>{archived_html}</tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section-block" id="faq">
+      <div class="sec-head"><div>
+        <div class="micro-kicker">FREQUENTLY ASKED QUESTIONS</div>
+        <h2 class="sec-title">Mac Troubleshooting FAQ</h2>
+      </div></div>
+      <div class="faq-list">{faq_blocks}</div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>{html.escape(meta["disclaimer"])}</div>
+      <div class="footer-links">
+        <a href="../">Full Tracker (EN)</a>
+        <a href="../compare/">Compare</a>
+        <a href="../16gb/">16 GB</a>
+        <a href="../bench/">/bench/</a>
+        <a href="../playbook/">Playbook</a>
+        <a href="{gh_url}" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+  <script>if(window.location&&window.location.protocol==='file:'){{document.querySelectorAll('a[href$="/"]').forEach(function(a){{var h=a.getAttribute('href');if(h&&h.indexOf('://')===-1)a.setAttribute('href',h+'index.html');}});}}</script>
+</body>
+</html>
+"""
 
 
 def build_404_html(meta, css_ver):
@@ -9237,6 +9574,7 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
       <div>{html.escape(meta["disclaimer"])} · {html.escape(pm["cadence"])}</div>
       <div class="footer-links">
         <a href="../">Full Tracker (EN)</a>
+        <a href="../fixes/">Fixes</a>
         <a href="../playbook.md" data-umami-event="playbook-raw-md">playbook.md</a>
         <a href="../playbook.json" data-umami-event="playbook-raw-json">playbook.json</a>
         <a href="../m1/">M1</a><a href="../m4/">M4</a><a href="../m5/">M5</a><a href="../m6/">M6</a>
@@ -9474,6 +9812,14 @@ def build_sitemap_xml(meta, site_root, playbook=None):
         f"    <loc>{html.escape(site_root + '/16gb/')}</loc>\n"
         f"    <lastmod>{html.escape(meta['last_updated_utc'][:10])}</lastmod>\n"
         f"    <changefreq>daily</changefreq>\n"
+        f"    <priority>0.9</priority>\n"
+        f"  </url>"
+    )
+    url_blocks.append(
+        f"  <url>\n"
+        f"    <loc>{html.escape(site_root + '/fixes/')}</loc>\n"
+        f"    <lastmod>{html.escape(meta['last_updated_utc'][:10])}</lastmod>\n"
+        f"    <changefreq>weekly</changefreq>\n"
         f"    <priority>0.9</priority>\n"
         f"  </url>"
     )
@@ -9782,6 +10128,7 @@ def build_llms_txt(meta, projects, pc_refs, ps5_tools, mac_tests, site_root, pla
         f"- Localized editions: {site_root}/ (EN), {site_root}/es/ (ES), {site_root}/fr/ (FR), {site_root}/de/ (DE), {site_root}/pt/ (PT)",
         f"- Dedicated chip guides: {site_root}/16gb/ (16 GB Guide), {', '.join(f'{site_root}/{ck}/' for ck in CHIP_HUBS)}",
         f"- Side-by-Side Port Comparison: {site_root}/compare/",
+        f"- Troubleshooting, Crashes & Archived Repo Successors: {site_root}/fixes/",
         f"- Last updated (UTC): {meta['last_updated_utc']}",
         f"- Tracked Apple Silicon projects: {len(projects)} ({active_count} active, {archived_count} archived) | Audited M1–M6 Mac benchmarks: {len(mac_tests)}",
         f"- Policy: {meta['disclaimer']}",
@@ -9873,6 +10220,8 @@ def build_readme(meta, projects, pc_refs, ps5_tools, mac_tests=None, playbook=No
         "",
         f"> **{meta['tagline']}**",
         "",
+        f"> **Official Live Web App & Benchmarks:** [{site_root}/]({site_root}/) — use the live web tracker for interactive chip filtering, native FPS benchmarks, and hubs: [Compare Ports]({site_root}/compare/) · [16 GB Guide]({site_root}/16gb/) · [Mac Fixes & Archived Repos]({site_root}/fixes/) · [Log Analyzer (/bench/)]({site_root}/bench/) · [Porting Playbook]({site_root}/playbook/).",
+        "",
         "> [!IMPORTANT]",
         f"> **Apple Silicon Porting Playbook ({pb_ver}): For Mac Graphics Devs & AI Coding Agents**",
         f"> {len(pb.get('patterns', []))} Mac-verified & clean-room patterns (Tier 0-3) · {len(pb.get('hypotheses', []))} quarantined PC->Mac hypotheses (with 1h validation tests) · {len(pb.get('traps', []))} Darwin/Metal traps · {len(pb.get('compiler_errata', []))} compiler errata · {len(pb.get('guest_quirks', []))} clean-room guest quirks · {len(pb.get('dead_ends', []))} verified dead ends{bp_suffix}.",
@@ -9931,9 +10280,9 @@ def build_readme(meta, projects, pc_refs, ps5_tools, mac_tests=None, playbook=No
         lines.append(f"- **{t['name']}** ({t['badge']}, {sc}): {t['summary']}")
     lines += [
         "",
-        "## Live README Badges, JSON API & Press Wire",
+        "## Live Status Badges for Maintainers",
         "",
-        "Maintainers can embed an auto-updating MetalWatch-VI SVG badge in their repository README (rebuilt automatically on every verified update):",
+        "Embed an auto-updating MetalWatch-VI SVG status badge in your repository README (rebuilt automatically on every verified update):",
         "",
         "```markdown",
         f"[![MetalWatch VI]({site_root}/badges/<project-id>.svg)]({site_root}/#proj-<project-id>)",
@@ -10072,6 +10421,13 @@ def main():
     with open(compare_file, "w", encoding="utf-8") as f:
         f.write(build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver, img_size))
     built_pages.append(os.path.relpath(compare_file, ROOT))
+
+    fixes_dir = os.path.join(DOCS_DIR, "fixes")
+    os.makedirs(fixes_dir, exist_ok=True)
+    fixes_file = os.path.join(fixes_dir, "index.html")
+    with open(fixes_file, "w", encoding="utf-8") as f:
+        f.write(build_fixes_html(meta, projects, mac_tests, ecosystem, playbook, site_root, css_ver, img_size))
+    built_pages.append(os.path.relpath(fixes_file, ROOT))
 
     playbook_md = build_playbook_md(playbook, meta, site_root)
     playbook_index_md = build_playbook_index_md(playbook, meta, site_root)

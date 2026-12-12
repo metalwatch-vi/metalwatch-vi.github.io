@@ -72,6 +72,7 @@ def check_anti_dmca():
         ROOT / "docs" / "playbook.md",
         ROOT / "docs" / "playbook" / "index.md",
         ROOT / "docs" / "playbook" / "delta.md",
+        ROOT / "docs" / "fixes" / "index.html",
         ROOT / "ops" / "playbook_queue.md",
     ]
     scan_files.extend((ROOT / "data").glob("*.json"))
@@ -101,6 +102,7 @@ def check_anti_dmca():
         ROOT / "docs" / "16gb" / "index.html",
         ROOT / "docs" / "bench" / "index.html",
         ROOT / "docs" / "compare" / "index.html",
+        ROOT / "docs" / "fixes" / "index.html",
         ROOT / "ops" / "playbook_queue.md",
     ]
     brand_files.extend((ROOT / "docs").glob("data-*.js"))

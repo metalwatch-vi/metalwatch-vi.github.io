@@ -2,6 +2,8 @@
 
 > **Every serious attempt to run, translate or recompile the leaked Xbox Series and PS5 builds on Apple Silicon, separating Native Metal / ARM64 from Fast-Track Wine.**
 
+> **Official Live Web App & Benchmarks:** [https://metalwatch-vi.github.io/](https://metalwatch-vi.github.io/) — use the live web tracker for interactive chip filtering, native FPS benchmarks, and hubs: [Compare Ports](https://metalwatch-vi.github.io/compare/) · [16 GB Guide](https://metalwatch-vi.github.io/16gb/) · [Mac Fixes & Archived Repos](https://metalwatch-vi.github.io/fixes/) · [Log Analyzer (/bench/)](https://metalwatch-vi.github.io/bench/) · [Porting Playbook](https://metalwatch-vi.github.io/playbook/).
+
 > [!IMPORTANT]
 > **Apple Silicon Porting Playbook (v3.5): For Mac Graphics Devs & AI Coding Agents**
 > 38 Mac-verified & clean-room patterns (Tier 0-3) · 19 quarantined PC->Mac hypotheses (with 1h validation tests) · 35 Darwin/Metal traps · 26 compiler errata · 9 clean-room guest quirks · 40 verified dead ends · 7 Ranked Deep Blueprints (v1.4/v1.3).
@@ -89,9 +91,9 @@
 - **Metaspero** (PS5 Mac ARM64 Watch, Tool): Native ARM64 macOS fork of KytyPS5 replacing Rosetta 2 with integrated FEXCore and MoltenVK (v0.2.0, Nov 26). Does not boot PPSA38500 yet and remains gated by MoltenVK mesh-shader support, but watched as the primary Rosetta-free Apple Silicon PS5 path.
 - **6stars** (Tool · Unscored, Tool): Independent native Swift + Metal viewer that renders extracted map geometry, vegetation and weather natively on Apple Silicon. Useful for format inspection, not a console runtime.
 
-## Live README Badges, JSON API & Press Wire
+## Live Status Badges for Maintainers
 
-Maintainers can embed an auto-updating MetalWatch-VI SVG badge in their repository README (rebuilt automatically on every verified update):
+Embed an auto-updating MetalWatch-VI SVG status badge in your repository README (rebuilt automatically on every verified update):
 
 ```markdown
 [![MetalWatch VI](https://metalwatch-vi.github.io/badges/<project-id>.svg)](https://metalwatch-vi.github.io/#proj-<project-id>)
