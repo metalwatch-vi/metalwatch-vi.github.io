@@ -21,7 +21,7 @@
     "score": 12.0,
     "milestone": "Boots to menu (PC Win x64 · Mac unverified)",
     "stack": "C++ · x86-64 Rosetta 2 + MoltenVK (exp. macOS)",
-    "summary": "Windows/Vulkan test reports (#2600, #2604 on build 61db2f8 / local 028dbb97) log PPSA38500 (v01.002.001, FW 12.00) reaching core init/logo and building Vulkan shader cache before crashing; a community fork resolved a VideoOut stub without passing the crash. No macOS/MoltenVK VI milestone yet (official repo previously closed VI status tickets). Recent Windows/NVIDIA PPSA38500 tickets (#2651, #2647) reach main menu before shader-cache/Guest Fault; still zero macOS/MoltenVK VI milestone."
+    "summary": "Windows/Vulkan test reports (#2600, #2604 on build 61db2f8 / local 028dbb97) log PPSA38500 (v01.002.001, FW 12.00) reaching core init/logo and building Vulkan shader cache before crashing; a community fork resolved a VideoOut stub without passing the crash. No macOS/MoltenVK VI milestone yet (official repo previously closed VI status tickets). Recent Windows/NVIDIA PPSA38500 tickets (#2651, #2647) reach main menu before shader-cache/Guest Fault; still zero macOS/MoltenVK VI milestone. Open PR #2781 implements full 14-NID TextToSpeech2 HLE to clear the PPSA38500 Screen Narration hang on native AMD RADV PC/Linux (alongside #2604 bypass), while macOS/MoltenVK still has zero PPSA38500 boot."
   },
   {
     "name": "AnyPS5-ARM",

@@ -1558,5 +1558,35 @@
     "source_label": "ZverDVD v0.1.0",
     "source_url": "https://github.com/Animacustoms/ZverDVD_M1_Max/pull/6",
     "date": "2026-12-11"
+  },
+  {
+    "family": "m5",
+    "mac": "MacBook Air M5 (10c)",
+    "ram_gb": 16,
+    "project": "WinMac (sahib453)",
+    "track": "hybrid",
+    "profile": "Series S · Open World Driving (Americas Launcher v2.2.6)",
+    "fps_sort": 8.0,
+    "fps_label": "~8-10 native (~100 ms)",
+    "status": "Self-reported",
+    "notes": "Independent community test (MetalWatch #23, Mac17,3 Apple M5 10c 16 GB, macOS 27.3, WinMac via Americas Launcher v2.2.6, Series S profile, open-world driving and roaming): ~8-10 native FPS (~100 ms/frame) across sessions up to 1 hour with no OOM reported. Native FPS recorded only (FG excluded per rubric); tagged Self-reported pending exact commit SHA and output resolution.",
+    "source_label": "MetalWatch #23",
+    "source_url": "https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/23",
+    "date": "2026-12-12"
+  },
+  {
+    "family": "m2",
+    "mac": "MacBook Air M2 (8c)",
+    "ram_gb": 16,
+    "project": "MacBox GDK (srt54558)",
+    "track": "hybrid",
+    "profile": "Series S · In-Game (c9f07c0)",
+    "fps_sort": 4.0,
+    "fps_label": "3-5 native",
+    "status": "Self-reported",
+    "notes": "Community report in hardware test matrix #156 (MacBook Air M2 8c 16 GB, macOS 27.3, GPTK 4.0 beta 3, commit c9f07c0): Metal test suite 213/213 passed and 3-5 native FPS in-game (native FPS only; FG excluded per rubric). Tagged Self-reported due to brief summary without scene, resolution, or frame-time log.",
+    "source_label": "macbox-gdk #156",
+    "source_url": "https://github.com/srt54558/macbox-gdk/issues/156",
+    "date": "2026-12-12"
   }
 ]

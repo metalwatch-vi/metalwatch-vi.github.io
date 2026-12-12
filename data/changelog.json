@@ -1,6 +1,19 @@
 [
   {
     "date": "2026-12-12",
+    "timestamp": "2026-12-12T19:35:00Z",
+    "tag": "106 Mac Tests, srt54558 c93319a, larp-macos c97f36c & WinMac #23",
+    "delta": "106 Mac Tests (#105 WinMac M5 Air & #106 srt54558 M2 Air) · srt54558 c93319a · larp-macos c97f36c · WinMac #19 & #21 · vodka PC #1 (93.8%)",
+    "title": "Mac benchmarks reach 106 (WinMac M5 Air ~8-10 FPS, srt54558 M2 Air 3-5 FPS); srt54558 advances to c93319a; larp-macos lands 4 GiB kept-mip win (c97f36c); vodka hits 93.8% PC #1",
+    "text": "Logged 2 new Self-reported benchmarks bringing the catalog to 106 audited Mac tests: #105 (sahib453/WinMac via Americas Launcher v2.2.6 on fanless 16 GB M5 MacBook Air, ~8-10 native FPS / ~100 ms up to 1h open-world driving) and #106 (srt54558/macbox-gdk c9f07c0 on 16 GB M2 MacBook Air, 3-5 native FPS in-game and 213/213 Metal test suite pass). srt54558/macbox-gdk (★ 319, 70.5% Verified unchanged) advanced to main/beta c93319a (192 merged PRs), merging #153 opt-in Metal HW RayQuery (PreferFastIntersection TLAS fix + 64 MiB BLAS compaction, with a 24 GB M5 Pro e02ecac caveat of ~16 real FPS RT on vs ~21 off plus 6-min indirect page faults), #252 narrowed typed-buffer compute barriers, #207 <=36 GiB balanced auto-preset, macOS Game Mode, DualSense trigger passthrough, and opt-in #250 conservative rasterization (e00a399). baghdady92usa/larp-macos (c97f36c, 65.5% Self-reported unchanged) raised kept-mip retention from 512 MiB to 4 GiB (cca07f5, -18% texture re-reads, p99 55-58 -> 52-54 ms, >=100 ms hitches 21 -> 15 on M4 Max 128 GB) and fixed D3DMetal fake-AMD detection (c79fcf3); sahib453/WinMac (★ 204, 6328b46 / 178b7a0, 69.1% Verified unchanged) restored cargo workspace tests (#19) with open KBM PR #21 and #20 compute profile; starsix55/rustory-vi updated to e9fcfe3; PC ceiling synced to skuza-oss/vodka v0.6.3 (93.8% across 458 testers); and KytyPS5 open PR #2781 adds PC-only narration HLE (0 Mac boot). All Mac scores held pending post-merge warm multi-Mac logs.",
+    "highlights": [
+      "**`106` Audited Mac Tests (`+2` Self-reported, All Mac Scores Held):** `#105` (`WinMac` via `Americas Launcher v2.2.6` on fanless `16 GB` M5 MacBook Air: `~8-10` native FPS / `~100 ms` up to `1h` open-world driving); `#106` (`srt54558/macbox-gdk` `c9f07c0` on `16 GB` M2 MacBook Air: `3-5` native FPS in-game + `213/213` Metal suite pass).",
+      "**`srt54558/macbox-gdk` `c93319a` (`★ 319`, `70.5%` Verified) & `larp-macos` `c97f36c` (`65.5%`):** `srt54558` merges `#153` HW RayQuery (`PreferFastIntersection` TLAS fix + `24 GB` M5 Pro caveats), `#252` typed-buffer barrier cut, `#207` `<=36 GiB` balanced default, Game Mode, and DualSense; `larp-macos` lands `cca07f5` `4 GiB` UMA kept-mip hitch win (`-18%` re-reads) and `c79fcf3` D3DMetal fake-AMD fix.",
+      "**`WinMac` (`★ 204`, `69.1%`), PC Ceiling (`93.8%`) & `KytyPS5` (`#2781`):** `WinMac` restores `#19` workspace tests alongside open KBM PR `#21`; `skuza-oss/vodka` `v0.6.3` reaches `93.8%` (`458` testers) above `LarpCity` (`90.3%`, `1,458` testers); `KytyPS5` `#2781` adds PC-only narration HLE (`0` Mac boot)."
+    ]
+  },
+  {
+    "date": "2026-12-12",
     "timestamp": "2026-12-12T08:31:00Z",
     "tag": "srt54558 217-Commit Merge, WinMac 8 PRs & 104 Mac Tests",
     "delta": "srt54558 6a9cabd (217 commits) · WinMac 2bacf6f (8 PRs) · 104 Mac Tests (VIne #22 & ZverDVD v0.1.0) · Americas Launcher v2.2.6 · vodka PC #1 (93.2%)",
