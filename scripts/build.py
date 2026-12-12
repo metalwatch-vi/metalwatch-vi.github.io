@@ -4011,12 +4011,7 @@ def slice_i18n_for_lang(i18n_payload, lang):
         for k, v in (ui_all.get(lang) or {}).items():
             if isinstance(v, str) and v.strip():
                 merged_ui[k] = v
-    if lang == "en":
-        return {"ui": {"en": merged_ui}, "content": {}}
-    slim_content = {}
-    for h, entry in (i18n_payload.get("content") or {}).items():
-        slim_content[h] = {"en": entry.get("en", ""), lang: entry.get(lang, entry.get("en", ""))}
-    return {"ui": {lang: merged_ui}, "content": slim_content}
+    return {"ui": {lang: merged_ui}, "content": {}}
 
 
 def make_translators(i18n_payload, lang):
@@ -4246,7 +4241,7 @@ def render_mac_tests_html(mac_tests, t_py, tr_py, preview_limit=8):
     if not mac_tests:
         return f'<tr><td colspan="8" style="text-align:center;padding:22px;color:var(--text-3)">{html.escape(t_py("mt_empty"))}</td></tr>', False, ""
     rows = []
-    for idx, r in enumerate(mac_tests):
+    for r in mac_tests[:preview_limit]:
         if r["track"] == "native":
             stack_pill = f'<span class="pill native mt-pill">{html.escape(t_py("mt_stack_native"))}</span>'
         elif r["track"] == "hybrid":
@@ -4258,9 +4253,8 @@ def render_mac_tests_html(mac_tests, t_py, tr_py, preview_limit=8):
             if r.get("status") == "Verified"
             else f'<span class="pill warn mt-pill">{html.escape(t_py("ver_self"))}</span>'
         )
-        tr_cls = ' class="mt-extra is-collapsed"' if idx >= preview_limit else ""
         rows.append(
-            f'<tr{tr_cls}>'
+            f'<tr>'
             f'<td class="hw-chip-name">{html.escape(r["mac"])}</td>'
             f'<td class="num-cell">{int(r["ram_gb"])} GB</td>'
             f'<td class="mt-proj">{html.escape(r["project"])}</td>'
@@ -4861,7 +4855,6 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
     )
 
     slim_i18n = slice_i18n_for_lang(i18n_payload, lang)
-    slim_i18n["content"] = {}
     loc_projects, loc_pc_refs, loc_ps5_tools, slim_changelog, loc_hardware, loc_mac_tests = localize_payload_data(
         projects, pc_refs, ps5_tools, changelog, hardware, mac_tests, lang, tr_py
     )
@@ -4879,6 +4872,9 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         },
         ensure_ascii=False,
     ).replace("</", "<\\/")
+    data_js_text = f"window.METALWATCH_DATA = {payload};\n"
+    data_ver = text_hash(data_js_text)[:8]
+    app_ver = text_hash(APP_JS)[:8]
 
     jsonld_str = build_jsonld(meta, projects, mac_tests, lang, site_root, canonical_url, page_title, page_desc, t_py, tr_py, img_size=img_size)
 
@@ -4918,7 +4914,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         f'{html.escape(t_py("leader_native"))}: <strong>{html.escape(native_best["name"])}</strong> ({native_best["score"]:.1f}%).'
     )
 
-    return f"""<!DOCTYPE html>
+    html_out = f"""<!DOCTYPE html>
 <html lang="{lang}">
 <head>
   <meta charset="UTF-8">
@@ -5480,11 +5476,12 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
   </footer>
 
   <div id="pin-popover" class="pin-popover" aria-hidden="true"></div>
-  <script>window.METALWATCH_DATA = {payload};</script>
-  <script src="{asset_prefix}app.js?v={text_hash(APP_JS)[:8]}" defer></script>
+  <script src="{asset_prefix}data-{lang}.js?v={data_ver}" defer></script>
+  <script src="{asset_prefix}app.js?v={app_ver}" defer></script>
 </body>
 </html>
 """
+    return html_out, data_js_text
 
 
 CHIP_HUBS = ("m1", "m2", "m3", "m4", "m5", "m6")
@@ -10039,8 +10036,12 @@ def main():
         out_dir = DOCS_DIR if lc == "en" else os.path.join(DOCS_DIR, lc)
         os.makedirs(out_dir, exist_ok=True)
         out_file = os.path.join(out_dir, "index.html")
+        html_out, data_js_text = build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware, mac_tests, i18n_payload, lang=lc, img_size=img_size, hero_bg_file=hero_bg_file, css_ver=css_ver, playbook=playbook, ecosystem=ecosystem)
         with open(out_file, "w", encoding="utf-8") as f:
-            f.write(build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware, mac_tests, i18n_payload, lang=lc, img_size=img_size, hero_bg_file=hero_bg_file, css_ver=css_ver, playbook=playbook, ecosystem=ecosystem))
+            f.write(html_out)
+        data_js_file = os.path.join(DOCS_DIR, f"data-{lc}.js")
+        with open(data_js_file, "w", encoding="utf-8") as f:
+            f.write(data_js_text)
         built_pages.append(os.path.relpath(out_file, ROOT))
 
     for ck in CHIP_HUBS:
@@ -10132,7 +10133,7 @@ def main():
     total_dyn = len(needed_dyn)
     covered_dyn = total_dyn - len(missing_dyn)
     pct = 100.0 if total_dyn == 0 else (covered_dyn / total_dyn) * 100.0
-    print(f"Build OK: {', '.join(built_pages)}, docs/404.html, docs/style.css, docs/app.js, docs/robots.txt, docs/sitemap.xml, docs/feed.xml, docs/llms.txt, docs/latest.txt, docs/api/v1/latest.json, docs/badges/ ({len(badges)} SVGs), docs/{indexnow_key}.txt, README.md")
+    print(f"Build OK: {', '.join(built_pages)}, docs/404.html, docs/style.css, docs/app.js, docs/data-*.js ({len(SUPPORTED_LANGS)} files), docs/robots.txt, docs/sitemap.xml, docs/feed.xml, docs/llms.txt, docs/latest.txt, docs/api/v1/latest.json, docs/badges/ ({len(badges)} SVGs), docs/{indexnow_key}.txt, README.md")
     mem_file = os.path.join(ROOT, "ops", "MEMORY.md")
     if os.path.exists(mem_file):
         mem_lines = sum(1 for _ in open(mem_file, "r", encoding="utf-8"))

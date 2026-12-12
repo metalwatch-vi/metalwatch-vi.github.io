@@ -77,6 +77,7 @@ def check_anti_dmca():
     scan_files.extend((ROOT / "data").glob("*.json"))
     scan_files.extend((ROOT / "data" / "i18n").glob("*.json"))
     scan_files.extend((ROOT / "docs").rglob("*.html"))
+    scan_files.extend((ROOT / "docs").glob("data-*.js"))
     if (ROOT / "data" / "guides").is_dir():
         scan_files.extend((ROOT / "data" / "guides").rglob("*.md"))
     if (ROOT / "docs" / "playbook" / "guides").is_dir():
@@ -102,6 +103,7 @@ def check_anti_dmca():
         ROOT / "docs" / "compare" / "index.html",
         ROOT / "ops" / "playbook_queue.md",
     ]
+    brand_files.extend((ROOT / "docs").glob("data-*.js"))
     if (ROOT / "data" / "guides").is_dir():
         brand_files.extend((ROOT / "data" / "guides").rglob("*.md"))
     if (ROOT / "docs" / "playbook" / "guides").is_dir():
@@ -248,6 +250,8 @@ def check_site_integrity():
         app_js = docs_dir / "app.js"
         if app_js.is_file():
             js_sources.append(("docs/app.js", app_js.read_text(encoding="utf-8", errors="ignore")))
+        for data_js in sorted(docs_dir.glob("data-*.js")):
+            js_sources.append((f"docs/{data_js.name}", data_js.read_text(encoding="utf-8", errors="ignore")))
         re_js_tag = re.compile(r'<script\b([^>]*)>(.*?)</script>', re.I | re.S)
         for hp in html_files:
             rel_hp = hp.relative_to(ROOT)
