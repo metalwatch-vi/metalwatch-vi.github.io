@@ -2841,7 +2841,7 @@ APP_JS = r"""
       ? repo.split('/')[0]
       : '';
     const avImg = ghOwner
-      ? `<img class="av-img" src="https://github.com/${esc(ghOwner)}.png?size=96" alt="" loading="lazy" onerror="this.remove()">`
+      ? `<img class="av-img" src="https://github.com/${esc(ghOwner)}.png?size=96" alt="" role="presentation" loading="lazy" onerror="this.remove()">`
       : '';
     return `<span class="av-txt">${esc(initials)}</span>${avImg}`;
   }
@@ -3350,9 +3350,17 @@ APP_JS = r"""
         return true;
       }).filter(r => Number(r.fps_sort || 0) > 0).sort((a, b) => Number(b.fps_sort) - Number(a.fps_sort));
       const bestRun = matchTests[0] || null;
+      const pref = PAGE_LANG === 'en' ? '' : '../';
+      const isFile = window.location && window.location.protocol === 'file:';
       const recLinks = recs.map(p => `<a class="mc-rec-link" href="#proj-${esc(p.id)}">${esc(p.name)} · ${Number(p.score).toFixed(1)}%</a>`).join('');
+      const guide16Link = (ram === '16' && chip !== 'all')
+        ? `<a class="mc-rec-link" href="${pref}16gb/${isFile ? 'index.html' : ''}" data-umami-event="mc-guide-16gb">${esc(t('mc_hub_16gb'))}</a>`
+        : '';
+      const compareLink = (chip !== 'all' || ram !== 'all')
+        ? `<a class="mc-rec-link" href="${pref}compare/${isFile ? 'index.html' : ''}" data-umami-event="mc-compare">${esc(t('mc_hub_compare'))}</a>`
+        : '';
       const runHtml = bestRun ? `<span>· <strong>${esc(t('mc_top_bench'))}</strong> ${esc(bestRun.project)} (${esc(bestRun.fps_label)} · ${esc(bestRun.mac)} ${bestRun.ram_gb} GB)</span>` : '';
-      const recBar = (recLinks || runHtml) ? `<div class="mc-rec-row"><span class="mc-rec-lbl">${esc(t('mc_rec_label'))}</span>${recLinks}${runHtml}</div>` : '';
+      const recBar = (recLinks || guide16Link || compareLink || runHtml) ? `<div class="mc-rec-row"><span class="mc-rec-lbl">${esc(t('mc_rec_label'))}</span>${recLinks}${guide16Link}${compareLink}${runHtml}</div>` : '';
       mcVerdictEl.innerHTML = `<div>${esc(bits.join(' '))}</div>${recBar}`;
     }
 
@@ -3919,7 +3927,7 @@ def avatar_img_html(initials, owner, use_github_avatar=True):
         return NV_METAL_EMBLEM_SVG
     img = (
         f'<img class="av-img" src="https://github.com/{html.escape(owner)}.png?size=96" '
-        f'width="48" height="48" decoding="async" alt="" loading="lazy" onerror="this.remove()">'
+        f'width="48" height="48" decoding="async" alt="" role="presentation" loading="lazy" onerror="this.remove()">'
         if owner else ""
     )
     return f'<span class="av-txt">{html.escape(initials)}</span>{img}'
@@ -4330,8 +4338,37 @@ def _org_entity(site_root):
     }
 
 
-def build_jsonld(meta, projects, mac_tests, lang, site_root, canonical_url, page_title, page_desc, t_py, tr_py):
+def _primary_image_obj(site_root, img_size, caption):
+    return {
+        "@type": "ImageObject",
+        "@id": f"{site_root}/#primaryimage",
+        "url": f"{site_root}/assets/miami-night.jpg",
+        "contentUrl": f"{site_root}/assets/miami-night.jpg",
+        "width": img_size[0],
+        "height": img_size[1],
+        "caption": caption,
+    }
+
+
+def _website_entity(site_root, desc=None, include_langs=False):
+    node = {
+        "@type": "WebSite",
+        "@id": f"{site_root}/#website",
+        "url": f"{site_root}/",
+        "name": "MetalWatch VI",
+        "alternateName": ["MetalWatch-VI", "MetalWatchVI", "MetalWatch"],
+        "publisher": _org_entity(site_root),
+    }
+    if include_langs:
+        node["inLanguage"] = list(SUPPORTED_LANGS)
+    if desc:
+        node["description"] = desc
+    return node
+
+
+def build_jsonld(meta, projects, mac_tests, lang, site_root, canonical_url, page_title, page_desc, t_py, tr_py, img_size=(2400, 1491)):
     org_entity = _org_entity(site_root)
+    primary_img = _primary_image_obj(site_root, img_size, t_py("og_image_alt"))
     ranked = sorted(projects, key=lambda x: -float(x["score"]))
     item_list_elements = []
     for pos, p in enumerate(ranked, start=1):
@@ -4357,16 +4394,7 @@ def build_jsonld(meta, projects, mac_tests, lang, site_root, canonical_url, page
     graph = {
         "@context": "https://schema.org",
         "@graph": [
-            {
-                "@type": "WebSite",
-                "@id": f"{site_root}/#website",
-                "url": f"{site_root}/",
-                "name": "MetalWatch VI",
-                "alternateName": ["MetalWatch-VI", "MetalWatch"],
-                "inLanguage": list(SUPPORTED_LANGS),
-                "description": page_desc,
-                "publisher": org_entity,
-            },
+            _website_entity(site_root, desc=page_desc, include_langs=True),
             {
                 "@type": "WebPage",
                 "@id": f"{canonical_url}#webpage",
@@ -4375,6 +4403,9 @@ def build_jsonld(meta, projects, mac_tests, lang, site_root, canonical_url, page
                 "description": page_desc,
                 "inLanguage": lang,
                 "isPartOf": {"@id": f"{site_root}/#website"},
+                "primaryImageOfPage": primary_img,
+                "image": primary_img,
+                "thumbnailUrl": f"{site_root}/assets/miami-night.jpg",
                 "datePublished": date_pub,
                 "dateModified": meta["last_updated_utc"],
                 "isAccessibleForFree": True,
@@ -4399,6 +4430,7 @@ def build_jsonld(meta, projects, mac_tests, lang, site_root, canonical_url, page
                 "name": f"MetalWatch VI — {t_py('mt_title')}",
                 "description": t_py("mt_sub"),
                 "url": f"{canonical_url}#mac-tests",
+                "image": f"{site_root}/assets/miami-night.jpg",
                 "inLanguage": lang,
                 "datePublished": date_pub,
                 "dateModified": meta["last_updated_utc"],
@@ -4848,7 +4880,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         ensure_ascii=False,
     ).replace("</", "<\\/")
 
-    jsonld_str = build_jsonld(meta, projects, mac_tests, lang, site_root, canonical_url, page_title, page_desc, t_py, tr_py)
+    jsonld_str = build_jsonld(meta, projects, mac_tests, lang, site_root, canonical_url, page_title, page_desc, t_py, tr_py, img_size=img_size)
 
     gh_url = f'https://github.com/{meta["repo_slug"]}'
     bench_issue = f'{gh_url}/issues/new?template=benchmark_report.yml'
@@ -5547,19 +5579,26 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
     analytics_tag = build_analytics_tag(meta)
 
     chip_tests = [r for r in mac_tests if str(r.get("family", "")).lower() == chip_key]
-    best_fps = max((float(r.get("fps_sort") or 0.0) for r in chip_tests), default=0.0)
-    best_fps_txt = f"up to {best_fps:g} native FPS" if best_fps > 0 else "early benchmarks tracked"
+    verified_tests = [r for r in chip_tests if r.get("status") == "Verified" and float(r.get("fps_sort") or 0.0) > 0]
+    title_pool = verified_tests if verified_tests else chip_tests
+    best_fps = max((float(r.get("fps_sort") or 0.0) for r in title_pool), default=0.0)
+    best_fps_txt = (
+        f"up to {best_fps:g} verified native FPS"
+        if verified_tests else
+        (f"up to {best_fps:g} native FPS" if best_fps > 0 else "early benchmarks tracked")
+    )
     best_fps_short = f"{round(best_fps)}" if best_fps >= 10 else (f"{best_fps:.1f}".rstrip("0").rstrip(".") if best_fps > 0 else "")
 
     pat = re.compile(rf"\b{up}\b", re.I)
     chip_hw = [h for h in hardware if pat.search(str(h.get("name", ""))) or h.get("group") == "console"]
 
+    playable_n = sum(1 for p in projects if not p.get("archived") and float(p.get("score") or 0) >= 50)
     native_top = sorted((p for p in projects if p["track"] == "native" and not p.get("archived")), key=lambda x: -float(x["score"]))[:4]
     fast_top = sorted((p for p in projects if p["track"] == "fast_track" and not p.get("archived")), key=lambda x: -float(x["score"]))[:4]
 
     fast_leader = f"{fast_top[0]['name']} ({fast_top[0]['score']:.1f}% {fast_top[0]['verification']})" if fast_top else "MacBox GDK lineage"
     native_leader = f"{native_top[0]['name']} ({native_top[0]['score']:.1f}% {native_top[0]['verification']})" if native_top else "BareMetalVI"
-    best_test = max(chip_tests, key=lambda r: float(r.get("fps_sort") or 0.0), default=None)
+    best_test = max(title_pool, key=lambda r: float(r.get("fps_sort") or 0.0), default=None)
     best_run = f"{best_test['project']} ({best_test['fps_label']} on {best_test['mac']} {int(best_test['ram_gb'])} GB)" if best_test else f"early {up} community testing"
     tests_16 = [r for r in chip_tests if int(r.get("ram_gb") or 0) <= 18 and float(r.get("fps_sort") or 0.0) > 0]
     best_16 = max(tests_16, key=lambda r: float(r.get("fps_sort") or 0.0), default=None)
@@ -5574,8 +5613,8 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
         f"VI on Apple {up} Macs: RAM & Port Guide | MetalWatch VI"
     )
     page_desc = (
-        f"Can your {prof['title']} run VI? Check {len(chip_tests)} real Mac benchmarks ({best_fps_txt}, no Frame Gen), "
-        f"16 GB vs 24 GB+ RAM limits & best ports today."
+        f"Can your {prof['title']} run VI? {len(chip_tests)} Mac tests ({best_fps_txt}, no Frame Gen): "
+        f"MacBox GDK, WinMac & BareMetalVI, 16 vs 24 GB+ RAM."
     )
     org_entity = _org_entity(site_root)
 
@@ -5590,7 +5629,7 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
             f'<td class="mt-fps"><div>{html.escape(r["fps_label"])}</div><div class="mt-prof">{html.escape(r["profile"])}</div></td>'
             f'<td><span class="pill {"verified" if r["status"] == "Verified" else "warn"} mt-pill">{html.escape(r["status"])}</span></td>'
             f'<td class="mt-notes"><div class="mt-note-txt" title="Click to expand/collapse">{html.escape(r["notes"])}</div></td>'
-            f'<td><a class="mt-src" href="{html.escape(r["source_url"])}" target="_blank" rel="noopener noreferrer">{html.escape(r["source_label"])} ↗</a></td>'
+            f'<td><a class="mt-src" href="{html.escape(r["source_url"])}" target="_blank" rel="noopener noreferrer" data-umami-event="chip-bench-source" data-umami-event-chip="{up}">{html.escape(r["source_label"])} ↗</a></td>'
             f'</tr>'
             for r in chip_tests
         )
@@ -5614,7 +5653,7 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
     def mini_proj_cards(plist):
         return "".join(
             f'<article class="mini-card">'
-            f'<div class="mini-top"><div><h3 class="mini-name"><a href="../#proj-{html.escape(p["id"])}">{html.escape(p["name"])}</a></h3>'
+            f'<div class="mini-top"><div><h3 class="mini-name"><a href="../#proj-{html.escape(p["id"])}" data-umami-event="chip-to-project" data-umami-event-project="{html.escape(p["id"])}">{html.escape(p["name"])}</a></h3>'
             f'<div class="mini-sub">{html.escape(p["repo"])}</div></div>'
             f'<div><div class="mini-pct">{float(p["score"]):.1f}%</div><div class="mini-ms">{html.escape(p["verification"])}</div></div></div>'
             f'<p class="mini-desc">{html.escape(p["milestone"])}</p>'
@@ -5633,11 +5672,12 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
     )
 
     date_pub = meta.get("date_published_utc") or meta["last_updated_utc"]
+    primary_img = _primary_image_obj(site_root, img_size, page_title)
     jsonld = json.dumps(
         {
             "@context": "https://schema.org",
             "@graph": [
-                {"@type": "WebSite", "@id": f"{site_root}/#website", "url": f"{site_root}/", "name": "MetalWatch VI", "alternateName": ["MetalWatch-VI", "MetalWatch"]},
+                _website_entity(site_root),
                 {
                     "@type": "WebPage",
                     "@id": f"{canonical}#webpage",
@@ -5646,6 +5686,10 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
                     "description": page_desc,
                     "inLanguage": "en",
                     "isPartOf": {"@id": f"{site_root}/#website"},
+                    "primaryImageOfPage": primary_img,
+                    "image": primary_img,
+                    "thumbnailUrl": f"{site_root}/assets/miami-night.jpg",
+                    "publisher": org_entity,
                     "datePublished": date_pub,
                     "dateModified": meta["last_updated_utc"],
                 },
@@ -5662,6 +5706,7 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
                     "name": f"MetalWatch VI — Apple {up} Audited Mac Benchmarks",
                     "description": page_desc,
                     "url": canonical,
+                    "image": f"{site_root}/assets/miami-night.jpg",
                     "inLanguage": "en",
                     "dateModified": meta["last_updated_utc"],
                     "isAccessibleForFree": True,
@@ -5768,6 +5813,7 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
       </div>
       <div class="hero-pills" style="margin-bottom:0">
         <a class="hero-cta glow" href="../?chip={chip_key}#mac-tests">Filter Full Dashboard for {up} →</a>
+        <a class="hero-cta" href="../compare/" data-umami-event="chip-to-compare" data-umami-event-chip="{up}">Compare {playable_n} Ports →</a>
         <a class="hero-cta" href="../bench/" data-umami-event="open-bench-tool">Analyze Your Log →</a>
         <a class="hero-cta" href="{bench_issue}" target="_blank" rel="noopener noreferrer" data-umami-event="submit-benchmark" data-umami-event-chip="{up}">Submit {up} Benchmark</a>
       </div>
@@ -5885,6 +5931,7 @@ def build_16gb_hub_html(meta, projects, hardware, mac_tests, ecosystem, playbook
         f"(up to {best_fps:g} native FPS, no Frame Gen), WinMac 16gb vs zero-Wine Native Metal, and what breaks on 16 GB."
     )
     org_entity = _org_entity(site_root)
+    playable_n = sum(1 for p in projects if not p.get("archived") and float(p.get("score") or 0) >= 50)
 
     if tests_16:
         mt_rows = "".join(
@@ -5897,7 +5944,7 @@ def build_16gb_hub_html(meta, projects, hardware, mac_tests, ecosystem, playbook
             f'<td class="mt-fps"><div>{html.escape(r["fps_label"])}</div><div class="mt-prof">{html.escape(r["profile"])}</div></td>'
             f'<td><span class="pill {"verified" if r["status"] == "Verified" else "warn"} mt-pill">{html.escape(r["status"])}</span></td>'
             f'<td class="mt-notes"><div class="mt-note-txt" title="Click to expand/collapse">{html.escape(r["notes"])}</div></td>'
-            f'<td><a class="mt-src" href="{html.escape(r["source_url"])}" target="_blank" rel="noopener noreferrer">{html.escape(r["source_label"])} ↗</a></td>'
+            f'<td><a class="mt-src" href="{html.escape(r["source_url"])}" target="_blank" rel="noopener noreferrer" data-umami-event="hub-16gb-source">{html.escape(r["source_label"])} ↗</a></td>'
             f'</tr>'
             for r in tests_16
         )
@@ -6013,11 +6060,12 @@ def build_16gb_hub_html(meta, projects, hardware, mac_tests, ecosystem, playbook
     )
 
     date_pub = meta.get("date_published_utc") or meta["last_updated_utc"]
+    primary_img = _primary_image_obj(site_root, img_size, page_title)
     jsonld = json.dumps(
         {
             "@context": "https://schema.org",
             "@graph": [
-                {"@type": "WebSite", "@id": f"{site_root}/#website", "url": f"{site_root}/", "name": "MetalWatch VI", "alternateName": ["MetalWatch-VI", "MetalWatch"]},
+                _website_entity(site_root),
                 {
                     "@type": "WebPage",
                     "@id": f"{canonical}#webpage",
@@ -6026,6 +6074,10 @@ def build_16gb_hub_html(meta, projects, hardware, mac_tests, ecosystem, playbook
                     "description": page_desc,
                     "inLanguage": "en",
                     "isPartOf": {"@id": f"{site_root}/#website"},
+                    "primaryImageOfPage": primary_img,
+                    "image": primary_img,
+                    "thumbnailUrl": f"{site_root}/assets/miami-night.jpg",
+                    "publisher": org_entity,
                     "datePublished": date_pub,
                     "dateModified": meta["last_updated_utc"],
                 },
@@ -6042,6 +6094,7 @@ def build_16gb_hub_html(meta, projects, hardware, mac_tests, ecosystem, playbook
                     "name": "MetalWatch VI: 16-18 GB Apple Silicon Audited Benchmarks",
                     "description": page_desc,
                     "url": canonical,
+                    "image": f"{site_root}/assets/miami-night.jpg",
                     "inLanguage": "en",
                     "dateModified": meta["last_updated_utc"],
                     "isAccessibleForFree": True,
@@ -6148,6 +6201,7 @@ def build_16gb_hub_html(meta, projects, hardware, mac_tests, ecosystem, playbook
       </div>
       <div class="hero-pills" style="margin-bottom:0">
         <a class="hero-cta glow" href="../?ram=16#mac-tests" data-umami-event="hub-16gb-filter">Filter Full Dashboard for 16 GB →</a>
+        <a class="hero-cta" href="../compare/" data-umami-event="hub-16gb-compare">Compare {playable_n} Ports →</a>
         <a class="hero-cta" href="../bench/" data-umami-event="open-bench-tool">Analyze Your Log →</a>
         <a class="hero-cta" href="../playbook/guides/mach-vm-uma/" data-umami-event="hub-16gb-blueprint">Read UMA Memory Blueprint →</a>
         <a class="hero-cta" href="{bench_issue}" target="_blank" rel="noopener noreferrer" data-umami-event="submit-benchmark" data-umami-event-chip="16GB">Submit 16 GB Benchmark</a>
@@ -6869,11 +6923,12 @@ def build_bench_html(meta, projects, mac_tests, site_root, css_ver, img_size):
     )
 
     date_pub = meta.get("date_published_utc") or meta["last_updated_utc"]
+    primary_img = _primary_image_obj(site_root, img_size, page_title)
     jsonld = json.dumps(
         {
             "@context": "https://schema.org",
             "@graph": [
-                {"@type": "WebSite", "@id": f"{site_root}/#website", "url": f"{site_root}/", "name": "MetalWatch VI", "alternateName": ["MetalWatch-VI", "MetalWatch"]},
+                _website_entity(site_root),
                 {
                     "@type": "WebPage",
                     "@id": f"{canonical}#webpage",
@@ -6882,6 +6937,10 @@ def build_bench_html(meta, projects, mac_tests, site_root, css_ver, img_size):
                     "description": page_desc,
                     "inLanguage": "en",
                     "isPartOf": {"@id": f"{site_root}/#website"},
+                    "primaryImageOfPage": primary_img,
+                    "image": primary_img,
+                    "thumbnailUrl": f"{site_root}/assets/miami-night.jpg",
+                    "publisher": org_entity,
                     "datePublished": date_pub,
                     "dateModified": meta["last_updated_utc"],
                 },
@@ -6890,6 +6949,7 @@ def build_bench_html(meta, projects, mac_tests, site_root, css_ver, img_size):
                     "@id": f"{canonical}#webapp",
                     "name": "MetalWatch VI Apple Silicon FPS Log Analyzer",
                     "url": canonical,
+                    "image": f"{site_root}/assets/miami-night.jpg",
                     "description": page_desc,
                     "applicationCategory": "UtilitiesApplication",
                     "operatingSystem": "macOS, Any (Browser)",
@@ -7295,7 +7355,7 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
         )
     matrix_html = "".join(matrix_rows)
 
-    page_title = f"Best Mac Port Comparison ({len(playable_active)} Active Playable Builds) | MetalWatch VI"
+    page_title = f"MacBox GDK vs WinMac vs BareMetalVI: {len(playable_active)} Mac Ports | MetalWatch VI"
     page_desc = (
         f"Side-by-side Apple Silicon port comparison: {fast_top['name']} ({float(fast_top['score']):.1f}%), "
         f"WinMac ({float(winmac['score']):.1f}% 16 GB), {native_top['name']} ({float(native_top['score']):.1f}% Pure ARM64), "
@@ -7324,6 +7384,12 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
             f"On 16-18 GB Macs, stick to Series S presets with {winmac['name']} (WINMAC_SET=16gb) or Pure ARM64 {native_top['name']} to avoid the ~11.8 GiB UMA swap cliff. "
             f"On 32-48+ GB Macs, {fast_top['name']}, {larp_txt} (4K HW RT), and {neon_txt} (high-headroom low stutter) unlock higher presets without memory pressure.",
         ),
+        (
+            "What is the best runner for Americas Launcher MacOS?",
+            f"For 24 GB+ Macs, pick {fast_top['name']} ({float(fast_top['score']):.1f}% {fast_top['verification']}) inside {lch_label} for 1-click install, save switching, and auto RAM presets. "
+            f"For 16-18 GB Macs, pick {winmac['name']} ({float(winmac['score']):.1f}% {winmac['verification']}) with WINMAC_SET=16gb (20-24 real FPS on base M5 16 GB) and shared save support. "
+            f"For a zero-Wine Pure ARM64 alternative (~9.4-9.6 GB wired RAM), pick {native_top['name']} ({float(native_top['score']):.1f}% {native_top['verification']}).",
+        ),
     ]
     faq_blocks = "".join(
         f'<details class="faq-item"><summary class="faq-summary"><h3 class="faq-q">{html.escape(q)}</h3><span class="faq-chev" aria-hidden="true">+</span></summary>'
@@ -7339,11 +7405,12 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
     )
 
     date_pub = meta.get("date_published_utc") or meta["last_updated_utc"]
+    primary_img = _primary_image_obj(site_root, img_size, page_title)
     jsonld = json.dumps(
         {
             "@context": "https://schema.org",
             "@graph": [
-                {"@type": "WebSite", "@id": f"{site_root}/#website", "url": f"{site_root}/", "name": "MetalWatch VI", "alternateName": ["MetalWatch-VI", "MetalWatch"]},
+                _website_entity(site_root),
                 {
                     "@type": "WebPage",
                     "@id": f"{canonical}#webpage",
@@ -7352,6 +7419,9 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
                     "description": page_desc,
                     "inLanguage": "en",
                     "isPartOf": {"@id": f"{site_root}/#website"},
+                    "primaryImageOfPage": primary_img,
+                    "image": primary_img,
+                    "thumbnailUrl": f"{site_root}/assets/miami-night.jpg",
                     "datePublished": date_pub,
                     "dateModified": meta["last_updated_utc"],
                     "publisher": org_entity,
@@ -7462,6 +7532,7 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
       <a href="../playbook/" class="nav-pb">Playbook</a>
       <a href="../">← Full Tracker</a>
       <a href="#pick">Quick Picker</a>
+      <a href="#americas-launcher">Launcher Runners</a>
       <a href="#matrix">Full Matrix ({len(playable_active)})</a>
       <a href="#faq">FAQ</a>
     </nav>
@@ -7471,7 +7542,7 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
     <section class="hub-hero overall-card" style="margin-top:22px">
       <div class="hub-crumb"><a href="../">MetalWatch VI</a> / Side-by-Side Port Comparison</div>
       <div class="micro-kicker">APPLE SILICON PORT COMPARISON · EVERGREEN MATRIX · UPDATED <time datetime="{html.escape(meta['last_updated_utc'])}">{html.escape(meta['last_updated_utc'])}</time></div>
-      <h1 class="hub-h1">Which Mac Port Should You Pick? Side-by-Side Comparison</h1>
+      <h1 class="hub-h1">MacBox GDK vs WinMac vs BareMetalVI: Which Mac Port Should You Pick?</h1>
       <p class="rc-summary" style="margin-bottom:16px">Compare all {len(playable_active)} active playable Apple Silicon builds side by side: execution stack, unified RAM floor, observed native FPS (no Frame Gen), and 1-click launcher support.</p>
       <div class="pill-row">
         <span class="pill native">{len(playable_active)} Active Playable Ports</span>
@@ -7518,6 +7589,36 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
             <span class="pb-card-meta">Targeted</span>
           </div>
           <p class="pb-card-desc"><strong>{html.escape(larp_txt)}</strong> for 4K HW RT (DXR 1.1), <strong>{html.escape(neon_txt)}</strong> for 48 GB+ low stutter (3.7x less), and <strong>{html.escape(spec_m1)}</strong> for M1/M2 Apple7/8 GPUs.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-block" id="americas-launcher">
+      <div class="sec-head"><div>
+        <div class="micro-kicker">1-CLICK RUNNER GUIDE · {html.escape(lch_label.upper())}</div>
+        <h2 class="sec-title">Best Runner for Americas Launcher MacOS</h2>
+      </div></div>
+      <div class="pb-grid">
+        <article class="pb-card">
+          <div class="pb-card-head">
+            <h3 class="pb-card-title">24 GB+ Macs (Default Speed Pick)</h3>
+            <span class="pb-card-meta">{html.escape(fast_top['verification'])}</span>
+          </div>
+          <p class="pb-card-desc"><strong>{html.escape(_pstat(fast_top))}.</strong> Recommended default runner in <a href="../#mac-launcher">{html.escape(lch_label)}</a> with 1-click install, save switcher, and auto RAM presets.</p>
+        </article>
+        <article class="pb-card">
+          <div class="pb-card-head">
+            <h3 class="pb-card-title">16-18 GB Macs (Anti-OOM Pick)</h3>
+            <span class="pb-card-meta">{html.escape(winmac['verification'])}</span>
+          </div>
+          <p class="pb-card-desc"><strong>{html.escape(_pstat(winmac))}.</strong> Installed via <a href="../#mac-launcher">{html.escape(lch_label)}</a> with <code>WINMAC_SET=16gb</code>, sustaining 20-24 real FPS on base M5 16 GB and a shared save selector.</p>
+        </article>
+        <article class="pb-card">
+          <div class="pb-card-head">
+            <h3 class="pb-card-title">Zero-Wine Pure ARM64 Alternative</h3>
+            <span class="pb-card-meta">{html.escape(native_top['verification'])}</span>
+          </div>
+          <p class="pb-card-desc"><strong>{html.escape(_pstat(native_top))}.</strong> Standalone <code>main+beta</code> runner with zero Wine or Rosetta 2 and ~9.4-9.6 GB wired RAM.</p>
         </article>
       </div>
     </section>
@@ -7642,6 +7743,14 @@ def build_robots_txt(site_root):
         "User-agent: OAI-SearchBot\n"
         "Allow: /\n\n"
         "User-agent: PerplexityBot\n"
+        "Allow: /\n\n"
+        "User-agent: ChatGPT-User\n"
+        "Allow: /\n\n"
+        "User-agent: Claude-SearchBot\n"
+        "Allow: /\n\n"
+        "User-agent: Claude-User\n"
+        "Allow: /\n\n"
+        "User-agent: Applebot-Extended\n"
         "Allow: /\n\n"
         f"Sitemap: {site_root}/sitemap.xml\n"
     )
@@ -7912,7 +8021,7 @@ def build_guide_html(guide, md_text, all_guides, playbook, meta, site_root, css_
         {
             "@context": "https://schema.org",
             "@graph": [
-                {"@type": "WebSite", "@id": f"{site_root}/#website", "url": f"{site_root}/", "name": "MetalWatch VI", "alternateName": ["MetalWatch-VI", "MetalWatch"]},
+                _website_entity(site_root),
                 {
                     "@type": "TechArticle",
                     "@id": f"{canonical}#article",
@@ -8812,7 +8921,7 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
         {
             "@context": "https://schema.org",
             "@graph": [
-                {"@type": "WebSite", "@id": f"{site_root}/#website", "url": f"{site_root}/", "name": "MetalWatch VI", "alternateName": ["MetalWatch-VI", "MetalWatch"]},
+                _website_entity(site_root),
                 {
                     "@type": "TechArticle",
                     "@id": f"{canonical}#article",
@@ -9333,6 +9442,8 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
 
 def build_sitemap_xml(meta, site_root, playbook=None):
     lastmod = html.escape(meta["last_updated_utc"])
+    pb_lastmod = html.escape(((playbook or {}).get("meta") or {}).get("updated_utc") or meta["last_updated_utc"])
+    bench_lastmod = html.escape(max("2026-12-11", pb_lastmod[:10]))
     alt_links = "\n".join(
         [
             f'    <xhtml:link rel="alternate" hreflang="{lc}" href="{html.escape(lang_canonical_url(site_root, lc))}"/>'
@@ -9381,7 +9492,7 @@ def build_sitemap_xml(meta, site_root, playbook=None):
     url_blocks.append(
         f"  <url>\n"
         f"    <loc>{html.escape(site_root + '/bench/')}</loc>\n"
-        f"    <lastmod>{html.escape(meta['last_updated_utc'][:10])}</lastmod>\n"
+        f"    <lastmod>{bench_lastmod}</lastmod>\n"
         f"    <changefreq>weekly</changefreq>\n"
         f"    <priority>0.85</priority>\n"
         f"  </url>"
@@ -9389,16 +9500,17 @@ def build_sitemap_xml(meta, site_root, playbook=None):
     url_blocks.append(
         f"  <url>\n"
         f"    <loc>{html.escape(site_root + '/playbook/')}</loc>\n"
-        f"    <lastmod>{lastmod}</lastmod>\n"
+        f"    <lastmod>{pb_lastmod}</lastmod>\n"
         f"    <changefreq>weekly</changefreq>\n"
         f"    <priority>0.90</priority>\n"
         f"  </url>"
     )
     for g in ((playbook or {}).get("guides") or []):
+        g_lastmod = html.escape(g.get("updated_utc") or pb_lastmod)
         url_blocks.append(
             f"  <url>\n"
             f"    <loc>{html.escape(site_root + '/playbook/guides/' + g['slug'] + '/')}</loc>\n"
-            f"    <lastmod>{lastmod}</lastmod>\n"
+            f"    <lastmod>{g_lastmod}</lastmod>\n"
             f"    <changefreq>weekly</changefreq>\n"
             f"    <priority>0.85</priority>\n"
             f"  </url>"
@@ -9661,6 +9773,9 @@ def build_llms_txt(meta, projects, pc_refs, ps5_tools, mac_tests, site_root, pla
     archived_count = len(projects) - active_count
     native_top = sorted((p for p in projects if p["track"] == "native" and not p.get("archived")), key=lambda x: -x["score"])[:6]
     fast_top = sorted((p for p in projects if p["track"] == "fast_track" and not p.get("archived")), key=lambda x: -x["score"])[:6]
+    winmac = next((p for p in projects if p["id"] == "winmac-sahib453"), None)
+    fast_leader = fast_top[0] if fast_top else None
+    native_leader = native_top[0] if native_top else None
     lines = [
         "# MetalWatch-VI",
         "",
@@ -9679,6 +9794,16 @@ def build_llms_txt(meta, projects, pc_refs, ps5_tools, mac_tests, site_root, pla
         "- 24 GB unified RAM: practical testing floor for Series S.",
         "- 32–48+ GB unified RAM: comfortable headroom for Series S and Series X.",
         "- M3/M4/M5/M6 cutoff: hardware Ray Tracing and hardware Mesh Shaders (absent on M1/M2); all Apple GPUs use Wave32 vs console RDNA2 Wave64.",
+        "",
+        "## Quick Port & Launcher Decision Matrix",
+        f"- Best 24 GB+ Fast Track port: {fast_leader['name']} ({fast_leader['score']:.1f}% {fast_leader['verification']}) | {site_root}/compare/" if fast_leader else f"- Best 24 GB+ Fast Track port: {site_root}/compare/",
+        f"- Best 16-18 GB port: {winmac['name']} ({winmac['score']:.1f}% {winmac['verification']}, WINMAC_SET=16gb) | {site_root}/16gb/" if winmac else f"- Best 16-18 GB port: {site_root}/16gb/",
+        f"- Best zero-Wine Pure ARM64 port: {native_leader['name']} ({native_leader['score']:.1f}% {native_leader['verification']}, ~9.4-9.6 GB wired) | {site_root}/compare/" if native_leader else f"- Best zero-Wine Pure ARM64 port: {site_root}/compare/",
+        (
+            f"- Americas Launcher MacOS runner pick: {fast_leader['name']} on 24 GB+ Macs, {winmac['name']} on 16-18 GB Macs, or {native_leader['name']} for Pure ARM64 | {site_root}/compare/#americas-launcher"
+            if (fast_leader and winmac and native_leader)
+            else f"- Americas Launcher MacOS runner pick: {site_root}/compare/#americas-launcher"
+        ),
         "",
         "## Top Fast Track & Hybrid Track (Rosetta 2 + Wine + D3DMetal / Direct Metal)",
     ]

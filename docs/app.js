@@ -183,7 +183,7 @@
       ? repo.split('/')[0]
       : '';
     const avImg = ghOwner
-      ? `<img class="av-img" src="https://github.com/${esc(ghOwner)}.png?size=96" alt="" loading="lazy" onerror="this.remove()">`
+      ? `<img class="av-img" src="https://github.com/${esc(ghOwner)}.png?size=96" alt="" role="presentation" loading="lazy" onerror="this.remove()">`
       : '';
     return `<span class="av-txt">${esc(initials)}</span>${avImg}`;
   }
@@ -692,9 +692,17 @@
         return true;
       }).filter(r => Number(r.fps_sort || 0) > 0).sort((a, b) => Number(b.fps_sort) - Number(a.fps_sort));
       const bestRun = matchTests[0] || null;
+      const pref = PAGE_LANG === 'en' ? '' : '../';
+      const isFile = window.location && window.location.protocol === 'file:';
       const recLinks = recs.map(p => `<a class="mc-rec-link" href="#proj-${esc(p.id)}">${esc(p.name)} · ${Number(p.score).toFixed(1)}%</a>`).join('');
+      const guide16Link = (ram === '16' && chip !== 'all')
+        ? `<a class="mc-rec-link" href="${pref}16gb/${isFile ? 'index.html' : ''}" data-umami-event="mc-guide-16gb">${esc(t('mc_hub_16gb'))}</a>`
+        : '';
+      const compareLink = (chip !== 'all' || ram !== 'all')
+        ? `<a class="mc-rec-link" href="${pref}compare/${isFile ? 'index.html' : ''}" data-umami-event="mc-compare">${esc(t('mc_hub_compare'))}</a>`
+        : '';
       const runHtml = bestRun ? `<span>· <strong>${esc(t('mc_top_bench'))}</strong> ${esc(bestRun.project)} (${esc(bestRun.fps_label)} · ${esc(bestRun.mac)} ${bestRun.ram_gb} GB)</span>` : '';
-      const recBar = (recLinks || runHtml) ? `<div class="mc-rec-row"><span class="mc-rec-lbl">${esc(t('mc_rec_label'))}</span>${recLinks}${runHtml}</div>` : '';
+      const recBar = (recLinks || guide16Link || compareLink || runHtml) ? `<div class="mc-rec-row"><span class="mc-rec-lbl">${esc(t('mc_rec_label'))}</span>${recLinks}${guide16Link}${compareLink}${runHtml}</div>` : '';
       mcVerdictEl.innerHTML = `<div>${esc(bits.join(' '))}</div>${recBar}`;
     }
 

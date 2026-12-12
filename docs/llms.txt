@@ -16,6 +16,12 @@
 - 32–48+ GB unified RAM: comfortable headroom for Series S and Series X.
 - M3/M4/M5/M6 cutoff: hardware Ray Tracing and hardware Mesh Shaders (absent on M1/M2); all Apple GPUs use Wave32 vs console RDNA2 Wave64.
 
+## Quick Port & Launcher Decision Matrix
+- Best 24 GB+ Fast Track port: MacBox GDK · srt54558 Fork (@1kristijan) (70.5% Verified) | https://metalwatch-vi.github.io/compare/
+- Best 16-18 GB port: WinMac (sahib453) (69.1% Verified, WINMAC_SET=16gb) | https://metalwatch-vi.github.io/16gb/
+- Best zero-Wine Pure ARM64 port: BareMetalVI (59.7% Verified, ~9.4-9.6 GB wired) | https://metalwatch-vi.github.io/compare/
+- Americas Launcher MacOS runner pick: MacBox GDK · srt54558 Fork (@1kristijan) on 24 GB+ Macs, WinMac (sahib453) on 16-18 GB Macs, or BareMetalVI for Pure ARM64 | https://metalwatch-vi.github.io/compare/#americas-launcher
+
 ## Top Fast Track & Hybrid Track (Rosetta 2 + Wine + D3DMetal / Direct Metal)
 - MacBox GDK · srt54558 Fork (@1kristijan) — 70.5% (Verified): Playable (25.34 avg opening mission & 19-24 downtown night M4 Pro 24G · Verified · Hybrid Direct Metal) | https://metalwatch-vi.github.io/#proj-srt54558-macbox-gdk
 - MacBox GDK (0xjohnny Direct Metal) — 69.4% (Verified): Playable (20–30 FPS M4 Max · ~22 FPS M5 24G · 50m Retina M5 Max Verified · Hybrid Direct Metal) | https://metalwatch-vi.github.io/#proj-0xjohnny-halfwave-metal

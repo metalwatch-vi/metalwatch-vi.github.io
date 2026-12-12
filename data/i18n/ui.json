@@ -274,7 +274,8 @@
     "sc_policy_verify_pre": "Think a score is off or have a 2nd-Mac / FG=0 run?",
     "sc_policy_verify_post": "with your evidence to unlock Verified status.",
     "mt_search_ph": "Search project, chip, 4K, RT...",
-    "mc_hub_16gb": "Open 16 GB guide →"
+    "mc_hub_16gb": "Open 16 GB guide →",
+    "mc_hub_compare": "Compare Ports →"
   },
   "es": {
     "page_title": "¿Corre VI en tu Mac? Tests FPS M1-M6 y Ports | MetalWatch VI",
@@ -551,7 +552,8 @@
     "sc_policy_verify_pre": "¿Crees que una nota está mal o tienes prueba en 2.º Mac / FG=0?",
     "sc_policy_verify_post": "con tu evidencia para desbloquear estado Verified.",
     "mt_search_ph": "Buscar proyecto, chip, 4K, RT...",
-    "mc_hub_16gb": "Abrir guía 16 GB →"
+    "mc_hub_16gb": "Abrir guía 16 GB →",
+    "mc_hub_compare": "Comparar ports →"
   },
   "fr": {
     "page_title": "VI tourne-t-il sur Mac ? Tests FPS M1-M6 | MetalWatch VI",
@@ -828,7 +830,8 @@
     "sc_policy_verify_pre": "Un score semble inexact ou vous avez un test 2e Mac / FG=0 ?",
     "sc_policy_verify_post": "avec vos preuves pour débloquer le statut Verified.",
     "mt_search_ph": "Chercher projet, puce, 4K, RT...",
-    "mc_hub_16gb": "Ouvrir le guide 16 Go →"
+    "mc_hub_16gb": "Ouvrir le guide 16 Go →",
+    "mc_hub_compare": "Comparer les ports →"
   },
   "de": {
     "page_title": "Läuft VI auf dem Mac? M1-M6 FPS-Tests & Ports | MetalWatch VI",
@@ -1105,7 +1108,8 @@
     "sc_policy_verify_pre": "Score ungenau oder 2.-Mac- / FG=0-Lauf vorhanden?",
     "sc_policy_verify_post": "mit Nachweisen, um den Verified-Status freizuschalten.",
     "mt_search_ph": "Projekt, Chip, 4K, RT suchen...",
-    "mc_hub_16gb": "16-GB-Guide öffnen →"
+    "mc_hub_16gb": "16-GB-Guide öffnen →",
+    "mc_hub_compare": "Ports vergleichen →"
   },
   "pt": {
     "page_title": "VI roda no seu Mac? Testes FPS M1-M6 e Ports | MetalWatch VI",
@@ -1382,6 +1386,7 @@
     "sc_policy_verify_pre": "Acha que a nota está errada ou tem teste em 2º Mac / FG=0?",
     "sc_policy_verify_post": "com suas evidências para liberar o status Verified.",
     "mt_search_ph": "Buscar projeto, chip, 4K, RT...",
-    "mc_hub_16gb": "Abrir guia 16 GB →"
+    "mc_hub_16gb": "Abrir guia 16 GB →",
+    "mc_hub_compare": "Comparar ports →"
   }
 }

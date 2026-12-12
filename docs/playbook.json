@@ -227,17 +227,16 @@
     {
       "slug": "mach-vm-uma",
       "title": "Zero-Copy Guest Physical Memory, Residency & UMA Budgets (v1.4)",
-      "seo_title": "Apple Silicon Mach VM, MTLResidencySet & UMA | MetalWatch VI",
-      "seo_description": "Stop 16-24 GB macOS OOM crashes: zero-copy Mach VM slabs, dual MTLResidencySet fix, hidden +2.4 GB per-queue GPU scratch, mimalloc & Metal 4 residency.",
+      "seo_title": "Apple Silicon UMA, MTLResidencySet & 16 GB OOM Fix | MetalWatch VI",
+      "seo_description": "Fix 16 GB Mac OOM crashes on Apple Silicon (M1-M6): Mach VM zero-copy slabs, dual MTLResidencySet budgets, AGX per-queue scratch (+2.4 GB), mimalloc & Metal 4 size64.",
       "seo_keywords": [
-        "Apple Silicon",
-        "Mach VM",
         "MTLResidencySet",
-        "macOS OOM",
+        "Apple Silicon 16 GB OOM",
+        "Mach VM macOS",
+        "Metal 4 UMA",
         "Unified Memory",
-        "Metal 4",
-        "UMA",
-        "mimalloc"
+        "AGX scratch memory",
+        "Apple Silicon M1 M6"
       ],
       "priority": "Critical · #1",
       "summary": "Mach VM 64-256 MiB slabs, per-queue AGX scratch (+2.4 GB/queue), dual residency sets (#98), 16 GB chunked kit (fa67d6d), mimalloc/mlock, 5-step eviction, Metal 4 size64.",
@@ -273,17 +272,15 @@
     {
       "slug": "shaders-air-agx",
       "title": "Wave64->Wave32, MSC/AIR Codegen, RT/BVH & AGX Errata (v1.4)",
-      "seo_title": "DXIL to Apple Metal AIR & AGX Wave32 Guide | MetalWatch VI",
-      "seo_description": "Fix Wave64-to-Wave32 shader stalls on Apple M1-M6: Metal Shader Converter flags, AGX register pressure, NaN traps, half-float wins & compiler errata.",
+      "seo_title": "Apple Silicon Metal Shaders: Wave32 & AGX Compiler | MetalWatch VI",
+      "seo_description": "Optimize DXIL-to-Metal AIR shaders on Apple Silicon M1-M6: Wave64-to-Wave32 emulation, MSC/AGX VGPR pressure, UAV fences, mesh shaders & M4 Max errata.",
       "seo_keywords": [
-        "Apple Silicon",
-        "Metal Shader Converter",
-        "DXIL to AIR",
-        "AGX GPU",
-        "Wave32",
-        "Wave64",
-        "Metal shaders",
-        "macOS"
+        "Apple Silicon Metal shaders",
+        "Wave64 Wave32 Apple GPU",
+        "Metal AIR compiler",
+        "AGX GPU errata",
+        "D3DMetal shader stutter",
+        "M4 Max Metal"
       ],
       "priority": "Critical · #2",
       "summary": "Wave64 GROUP_SKIP (-4.5 ms), CFG UAV fences (76fe144), 64-VGPR lift (#47), link_mesh_read, M4 Max negative blacklist (5e39f95), BLAKE3 bounds (#106), WA2/18/19.",
@@ -324,17 +321,14 @@
     {
       "slug": "rt-bvh-metalfx-denoised",
       "title": "Persistent Console BVH Mirroring, HW RT & MetalFX Reconstruction (v1.3)",
-      "seo_title": "Metal Ray Tracing, BVH & MetalFX on M3-M6 | MetalWatch VI",
-      "seo_description": "How Metal HW RayQuery beats SW BVH4 on M3-M6: PreferFastIntersection TLAS, 80-byte batched BVH stride, MetalFX exposure & real macOS benchmarks",
+      "seo_title": "Metal HW Ray Tracing, BVH & MetalFX Temporal Guide | MetalWatch VI",
+      "seo_description": "Build fast Metal hardware RayQuery & BVH acceleration on M3-M6 Apple Silicon (-15-18% GPU vs SW BVH4), PreferFastIntersection TLAS, MetalFX temporal upscaling & macOS 26.6 fixes.",
       "seo_keywords": [
-        "Apple Silicon Ray Tracing",
-        "Metal RT",
-        "BVH4",
-        "MetalFX",
-        "MTLFXTemporalDenoisedScaler",
-        "Apple M4",
-        "Apple M5",
-        "macOS"
+        "Metal RayQuery",
+        "Apple Silicon hardware ray tracing",
+        "MetalFX temporal upscaling",
+        "MTLAccelerationStructure BVH",
+        "M3 M4 M5 M6 RT"
       ],
       "priority": "Critical · #3",
       "summary": "How Metal HW RayQuery beats SW BVH4 (-15..18% GPU) via PreferFastIntersection TLAS & 80-byte batched BVH stride, plus MetalFX temporal exposure, wine-preloader signing & macOS 26.6 MTL4FX workarounds.",
@@ -369,17 +363,14 @@
     {
       "slug": "cpu-wall-hle-offloads",
       "title": "Breaking the CPU Wall: Lock-Free Recording, GPU Descriptors & HLE (v1.3)",
-      "seo_title": "Breaking the macOS Wine & Metal CPU Wall | MetalWatch VI",
-      "seo_description": "Eliminate 100 ms CPU bottlenecks on Apple Silicon: wait-free radix locks, Metal 4 recording, GPU descriptor rewrites, DirectStorage & HLE offloads.",
+      "seo_title": "Apple Silicon Metal CPU Wall & Frame Stutter Fix | MetalWatch VI",
+      "seo_description": "Eliminate CPU bottlenecks and frame stutter in macOS Metal 3/4 ports: lock-free command recording, GPU descriptor tables, 3.7x hitch reduction & VideoToolbox HLE.",
       "seo_keywords": [
-        "Apple Silicon",
-        "Metal 4",
-        "Wine macOS",
-        "CPU bottleneck",
-        "DirectStorage macOS",
-        "GPU descriptors",
-        "HLE",
-        "Rosetta 2"
+        "Metal CPU bottleneck macOS",
+        "frame stutter Apple Silicon",
+        "Metal 4 command encoder",
+        "lock-free Metal recording",
+        "IRDescriptorTableEntry"
       ],
       "priority": "Critical · #4",
       "summary": "12.5k-draw 128B published-span cache, UMA zero-copy vs <4 KiB GPU scatter, 3.7x hitch cut (neonframes), VaSlot radix, Metal 4 WxF, 24B IRDescriptorTableEntry, VideoToolbox.",
@@ -417,15 +408,14 @@
     {
       "slug": "tbdr-pass-fusion",
       "title": "TBDR Pass Fusion, Indirect Splits, Tile Limits & Compression (v1.4)",
-      "seo_title": "Apple GPU TBDR Pass Fusion & Memoryless RTs | MetalWatch VI",
-      "seo_description": "Cut Apple Silicon GPU bandwidth stalls: TBDR tile memory limits, render-pass fusion, memoryless render targets, format aliasing & fragment overlap.",
+      "seo_title": "Apple GPU TBDR Pass Fusion & Metal 4 Barrier Guide | MetalWatch VI",
+      "seo_description": "Master Apple Silicon TBDR (Apple7-Apple11, M1-M6): break the ~500 global barrier wall, Metal 4 non-transitive hazards, async queue limits & tile memory budgets.",
       "seo_keywords": [
         "Apple GPU TBDR",
-        "Metal render pass fusion",
-        "memoryless render targets",
-        "tile memory",
-        "Apple Silicon",
-        "Metal 4"
+        "Metal 4 barriers",
+        "MTLGPUFamily Apple7 Apple11",
+        "tile memory Apple Silicon",
+        "render pass fusion Metal"
       ],
       "priority": "High · #5",
       "summary": "~500 global barrier wall & Metal 4 non-transitivity, 1 vs 2 async queues law, RR_FRAG_WAIT=3 (-5.5 ms Apple7), Apple 7-11 tile limits, Split-Lighting & 1166ea8 indirect split.",
@@ -462,16 +452,14 @@
     {
       "slug": "darwin-io-tdp-runtime",
       "title": "Darwin DirectStorage, Presentation, Fault Recovery & Shared-TDP (v1.4)",
-      "seo_title": "macOS Darwin I/O, GPU Throttling & Runtime | MetalWatch VI",
-      "seo_description": "Fix macOS stutter, GPU clock drops (1388->444 MHz), 3-drawable FG stalls, F_NOCACHE pread (6.6 GB/s), QoS thread scheduling & thermal TDP cliffs.",
+      "seo_title": "macOS DirectStorage IO, CAMetalLayer Stalls & TDP | MetalWatch VI",
+      "seo_description": "Tune Darwin runtime & I/O on Apple Silicon Macs: 6.6 GB/s F_NOCACHE pread streaming, CAMetalLayer 3-drawable stalls, GPU fault recovery & M-series shared TDP.",
       "seo_keywords": [
-        "macOS GPU throttling",
-        "Darwin I/O",
-        "F_NOCACHE",
-        "Metal stutter",
-        "Apple Silicon TDP",
-        "CAMetalLayer",
-        "QoS macOS"
+        "macOS DirectStorage F_NOCACHE",
+        "CAMetalLayer drawable stall",
+        "Apple Silicon shared TDP",
+        "WaitOnAddress macOS Wine",
+        "Darwin GPU fault recovery"
       ],
       "priority": "High · #6",
       "summary": "F_NOCACHE pread (6.6 GB/s), BG_REFRESH=1 (12.5->3.5 ms), Apple7 FAST_IR=0 1h+ stability, 3-drawable FG stalls, 0x0 CBV BIF0, 4/8B WaitOnAddress wrapper & 4-12 commits.",
@@ -506,15 +494,14 @@
     {
       "slug": "aot-hw-tso-post-rosetta",
       "title": "Post-Rosetta (macOS 28) Static AOT, HW TSO, Patching & ABI (v1.3)",
-      "seo_title": "Post-Rosetta 2 ARM64 AOT & Apple HW TSO | MetalWatch VI",
-      "seo_description": "What happens when macOS 28 drops Rosetta 2? Native ARM64 AOT recompilation, Apple Silicon hardware TSO mode, self-modifying code & ABI benchmarks.",
+      "seo_title": "Post-Rosetta 2 (macOS 28): ARM64 AOT & Apple HW TSO | MetalWatch VI",
+      "seo_description": "Prepare macOS x86-64 translation for Rosetta 2 removal (macOS 28): static ARM64 AOT recompilation, Apple Silicon hardware TSO memory ordering, VEH & ABI traps.",
       "seo_keywords": [
-        "Rosetta 2 deprecation",
-        "macOS 28",
-        "Apple Silicon HW TSO",
-        "ARM64 AOT",
-        "x86 to ARM64",
-        "static recompilation"
+        "Rosetta 2 removal macOS 28",
+        "Apple Silicon hardware TSO",
+        "ARM64 static AOT macOS",
+        "x86-64 to ARM64 translation",
+        "FEAT_AFP M1"
       ],
       "priority": "Strategic · #7",
       "summary": "BareMetalVI #559 EmulateForward + multi-DLL barrier (#34), BetterXen #899 VEH, SDK 26.5/27.2 HW TSO, FEAT_AFP M1 guard, preserve_none ASan, sigaltstack.",
