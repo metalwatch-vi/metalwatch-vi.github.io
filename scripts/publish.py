@@ -41,7 +41,7 @@ FORBIDDEN_TEMP = {"briefing_ia.md", "radar_latest.md"}
 RE_FORBIDDEN_DISTRIBUTION = re.compile(
     r"(magnet:\?|fitgirl-repacks\.site|dodi-repacks|1337x\.|rutracker\.org|"
     r"mega\.nz/|pixeldrain\.com/|gofile\.io/|mediafire\.com/|1fichier\.com/|"
-    r"medal\.tv/|streamable\.com/)",
+    r"medal\.tv/|streamable\.com/|fluxer\.gg/)",
     re.I,
 )
 RE_FORBIDDEN_BRAND = re.compile(
@@ -73,6 +73,7 @@ def check_anti_dmca():
         ROOT / "docs" / "playbook" / "index.md",
         ROOT / "docs" / "playbook" / "delta.md",
         ROOT / "docs" / "fixes" / "index.html",
+        ROOT / "docs" / "feed.xml",
         ROOT / "ops" / "playbook_queue.md",
     ]
     scan_files.extend((ROOT / "data").glob("*.json"))
@@ -103,6 +104,9 @@ def check_anti_dmca():
         ROOT / "docs" / "bench" / "index.html",
         ROOT / "docs" / "compare" / "index.html",
         ROOT / "docs" / "fixes" / "index.html",
+        ROOT / "docs" / "playbook" / "index.html",
+        ROOT / "docs" / "api" / "v1" / "latest.json",
+        *(ROOT / "docs" / f"m{i}" / "index.html" for i in range(1, 7)),
         ROOT / "ops" / "playbook_queue.md",
     ]
     brand_files.extend((ROOT / "docs").glob("data-*.js"))
@@ -120,6 +124,12 @@ def check_anti_dmca():
             if latest_audit_path.exists():
                 scan_files.append(latest_audit_path)
                 brand_files.append(latest_audit_path)
+    if (ROOT / "ops" / "runs").is_dir():
+        for audit_path in sorted((ROOT / "ops" / "runs").glob("*.md"))[-3:]:
+            scan_files.append(audit_path)
+            brand_files.append(audit_path)
+    scan_files = list(dict.fromkeys(scan_files))
+    brand_files = list(dict.fromkeys(brand_files))
     hits = []
     for p in scan_files:
         if not p.exists():

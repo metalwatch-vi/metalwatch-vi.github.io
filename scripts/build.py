@@ -5923,10 +5923,10 @@ def build_16gb_hub_html(meta, projects, hardware, mac_tests, ecosystem, playbook
     vine_txt = _proj_stat(vine, "VIne")
     srt_txt = _proj_stat(srt, "MacBox GDK (srt54558)")
 
-    page_title = f"Can a 16 GB Mac Run VI? {len(tests_16)} Real Benchmarks & Tuning Guide | MetalWatch VI"
+    page_title = f"16 GB Mac VI Guide: {len(tests_16)} Real Benchmarks & OOM Fix | MetalWatch VI"
     page_desc = (
-        f"Yes on Series S with the right stack: compare {len(tests_16)} audited 16-18 GB Apple Silicon benchmarks "
-        f"(up to {best_fps:g} native FPS, no Frame Gen), WinMac 16gb vs zero-Wine Native Metal, and what breaks on 16 GB."
+        f"Yes on Series S: compare {len(tests_16)} audited 16-18 GB Mac benchmarks "
+        f"(up to {best_fps:g} native FPS, no FG), WinMac 16gb vs Pure ARM64 & OOM fixes."
     )
     org_entity = _org_entity(site_root)
     playable_n = sum(1 for p in projects if not p.get("archived") and float(p.get("score") or 0) >= 50)
@@ -6875,10 +6875,7 @@ def build_bench_html(meta, projects, mac_tests, site_root, css_ver, img_size):
     org_entity = _org_entity(site_root)
 
     page_title = "Apple Silicon FPS Log Analyzer & Benchmark Checker | MetalWatch VI"
-    page_desc = (
-        "100% private browser tool for Mac: paste or drop your MacBox GDK, WinMac, or BareMetalVI log to check "
-        "real Native FPS (anti-Frame Gen), diagnose CPU/GPU/16 GB RAM bottlenecks, match Playbook fixes, and pre-fill a verified benchmark report."
-    )
+    page_desc = "100% local Mac browser tool: drop your MacBox GDK, WinMac, or BareMetalVI log to check real Native FPS (anti-FG), match Playbook fixes & file a report."
 
     bench_refs = [
         {
@@ -7359,9 +7356,8 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
 
     page_title = f"MacBox GDK vs WinMac vs BareMetalVI: {len(playable_active)} Mac Ports | MetalWatch VI"
     page_desc = (
-        f"Side-by-side Apple Silicon port comparison: {fast_top['name']} ({float(fast_top['score']):.1f}%), "
-        f"WinMac ({float(winmac['score']):.1f}% 16 GB), {native_top['name']} ({float(native_top['score']):.1f}% Pure ARM64), "
-        f"larp-macos 4K HW RT & more with real Native FPS only."
+        f"Compare MacBox GDK ({float(fast_top['score']):.1f}%), WinMac ({float(winmac['score']):.1f}% 16 GB), "
+        f"BareMetalVI ({float(native_top['score']):.1f}% Pure ARM64) & {len(playable_active)} Apple Silicon ports (Native FPS only)."
     )
     org_entity = _org_entity(site_root)
 
@@ -8351,18 +8347,32 @@ def build_guide_html(guide, md_text, all_guides, playbook, meta, site_root, css_
             f'<div class="pb-grid">{sib_cards}</div></section>'
         )
 
+    primary_img = _primary_image_obj(site_root, img_size, page_title)
     jsonld = json.dumps(
         {
             "@context": "https://schema.org",
             "@graph": [
                 _website_entity(site_root),
                 {
+                    "@type": "WebPage",
+                    "@id": f"{canonical}#webpage",
+                    "url": canonical,
+                    "name": page_title,
+                    "description": page_desc,
+                    "inLanguage": "en",
+                    "isPartOf": {"@id": f"{site_root}/#website"},
+                    "primaryImageOfPage": primary_img,
+                    "thumbnailUrl": f"{site_root}/assets/miami-night.jpg",
+                    "mainEntity": {"@id": f"{canonical}#article"},
+                },
+                {
                     "@type": "TechArticle",
                     "@id": f"{canonical}#article",
                     "url": canonical,
                     "headline": page_title,
                     "description": page_desc,
-                    "image": f"{site_root}/assets/miami-night.jpg",
+                    "image": primary_img,
+                    "mainEntityOfPage": {"@id": f"{canonical}#webpage"},
                     "inLanguage": "en",
                     "datePublished": guide.get("published_utc") or guide["updated_utc"],
                     "dateModified": guide["updated_utc"],
@@ -9251,18 +9261,32 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
     native_n = sum(1 for b in bottlenecks if b["track"] == "native")
     fast_n = sum(1 for b in bottlenecks if b["track"] == "fast_track")
 
+    primary_img = _primary_image_obj(site_root, img_size, page_title)
     jsonld = json.dumps(
         {
             "@context": "https://schema.org",
             "@graph": [
                 _website_entity(site_root),
                 {
+                    "@type": "WebPage",
+                    "@id": f"{canonical}#webpage",
+                    "url": canonical,
+                    "name": page_title,
+                    "description": page_desc,
+                    "inLanguage": "en",
+                    "isPartOf": {"@id": f"{site_root}/#website"},
+                    "primaryImageOfPage": primary_img,
+                    "thumbnailUrl": f"{site_root}/assets/miami-night.jpg",
+                    "mainEntity": {"@id": f"{canonical}#article"},
+                },
+                {
                     "@type": "TechArticle",
                     "@id": f"{canonical}#article",
                     "url": canonical,
                     "headline": page_title,
                     "description": page_desc,
-                    "image": f"{site_root}/assets/miami-night.jpg",
+                    "image": primary_img,
+                    "mainEntityOfPage": {"@id": f"{canonical}#webpage"},
                     "inLanguage": "en",
                     "datePublished": "2026-12-04T14:30:00Z",
                     "dateModified": pm["updated_utc"],

@@ -240,7 +240,7 @@
       "slug": "mach-vm-uma",
       "title": "Zero-Copy Guest Physical Memory, Residency & UMA Budgets (v1.5)",
       "seo_title": "Apple Silicon UMA, MTLResidencySet & 16 GB OOM Fix | MetalWatch VI",
-      "seo_description": "Fix 16 GB Mac OOM crashes on Apple Silicon (M1-M6): Mach VM zero-copy slabs, dual MTLResidencySet budgets, AGX per-queue scratch (+2.4 GB), mimalloc & Metal 4 size64.",
+      "seo_description": "Fix 16 GB Mac OOM & LUT NaNs on Apple Silicon (M1-M6): Mach VM slabs, dual MTLResidencySet, writable-heap isolation, Metal 4 sparse ordering & UMA caps.",
       "seo_keywords": [
         "MTLResidencySet",
         "Apple Silicon 16 GB OOM",
@@ -338,7 +338,7 @@
       "slug": "rt-bvh-metalfx-denoised",
       "title": "Persistent Console BVH Mirroring, HW RT & MetalFX Reconstruction (v1.4)",
       "seo_title": "Metal HW Ray Tracing, BVH & MetalFX Temporal Guide | MetalWatch VI",
-      "seo_description": "Build fast Metal hardware RayQuery & BVH acceleration on M3-M6 Apple Silicon (-15-18% GPU vs SW BVH4), PreferFastIntersection TLAS, MetalFX temporal upscaling & macOS 26.6 fixes.",
+      "seo_description": "Metal hardware RayQuery & BVH on M3-M6 Apple Silicon: PreferFastIntersection TLAS (-25.5 ms), 64 MiB BLAS compaction, multi-Mac limits & MetalFX temporal.",
       "seo_keywords": [
         "Metal RayQuery",
         "Apple Silicon hardware ray tracing",
