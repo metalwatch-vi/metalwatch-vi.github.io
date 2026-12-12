@@ -1,5 +1,18 @@
 [
   {
+    "date": "2026-12-12",
+    "timestamp": "2026-12-12T08:31:00Z",
+    "tag": "srt54558 217-Commit Merge, WinMac 8 PRs & 104 Mac Tests",
+    "delta": "srt54558 6a9cabd (217 commits) · WinMac 2bacf6f (8 PRs) · 104 Mac Tests (VIne #22 & ZverDVD v0.1.0) · Americas Launcher v2.2.6 · vodka PC #1 (93.2%)",
+    "title": "srt54558/macbox-gdk lands 217-commit beta merge (6a9cabd); WinMac merges 8 PRs (2bacf6f); Mac benchmarks hit 104 (VIne 4.79 med, ZverDVD v0.1.0 13.7 avg); vodka takes PC #1 (93.2%)",
+    "text": "srt54558/macbox-gdk (★ 303, 70.5% Verified unchanged) landed a massive 217-commit beta merge to main (6a9cabd: HW RayQuery #153 + 80 B BVH stride #163 + 99%-coverage fixes, off-heap GPU-written textures #176, MTLSharedEvent #114, DIRECT_INDIRECT_COMPUTE=3 #162, MSL_MAX_REDUCIBLE_BLOCKS=16 #170, HALVES_COALESCE=1 default, split watch locks #109, offline pipeline prebuild #82, ARM64EC ABI 36 + SIMD #184/#185, RAM auto-presets, and FRAME_LOCK=1); sahib453/WinMac (★ 186, 69.1% Verified unchanged) merged 8 PRs into 2bacf6f (WINEMSYNC=1 default #10, 320 MiB mips on 16 GB #11, thin LTO + mimalloc #12, MIP_KEEP #13, Apple 10/M5 bounds skip #14, per-thread BUFFER_CACHE=1 #15, 2x XMA2 Huffman LUT #18); audited Mac tests reached 104 with VIne Issue #22 (4.79 med / 4.65 avg over 600f on base M5 16 GB, score 58.7%) and ZverDVD v0.1.0 honest 1080p free-play re-baseline (13.7 avg across 3 warm runs on M1 Max 32 GB, score 62.6%); Americas Launcher MacOS hit v2.2.6 (Save-folder runner picker + experimental maxritter/palmera runner); and PC Ceiling promoted skuza-oss/vodka (#1 PortWatch Lab at 93.2% across 347 testers) above LarpCity (90.3%, 1,438 testers).",
+    "highlights": [
+      "**`srt54558/macbox-gdk` `6a9cabd` (`★ 303`, `70.5%` Verified) & `WinMac` `2bacf6f` (`★ 186`, `69.1%` Verified):** `srt54558` merges `217` beta commits to `main` (HW RayQuery `#153`, off-heap GPU textures `#176`, `MTLSharedEvent` `#114`, `MSL_MAX_REDUCIBLE_BLOCKS=16` `#170`, `HALVES_COALESCE=1`, ARM64EC ABI `#184/#185`); `WinMac` merges `8` PRs (`WINEMSYNC=1`, thin LTO + `mimalloc`, Apple 10 bounds skip, per-thread buffer cache, `2x` XMA2 LUT).",
+      "**`104` Audited Mac Tests (`VIne` `58.7%` & `ZverDVD v0.1.0` `62.6%`):** `EleshVaishnav/VIne` (`97adea8 / 0e4488c`, Issue `#22`) logs `4.79` med / `4.65` avg over `600` frames on base M5 16 GB (`-56.3%` host CPU prep); `Animacustoms/ZverDVD_M1_Max` (`v0.1.0`, `d10add1 / 9dabe448`) voids earlier 720p standing numbers and sets a `13.7` avg FPS (`73.0 ms`) warm 1080p free-play baseline on M1 Max 32 GB.",
+      "**Ecosystem & PC Ceiling:** `Americas Launcher MacOS` ships `v2.2.6` (Save-folder runner picker + experimental `maxritter/palmera` runner); `PC Ceiling` promotes `skuza-oss/vodka` (`#1` Lab `93.2%`, `347` testers) above `LarpCity` (`90.3%`, `1,438` testers)."
+    ]
+  },
+  {
     "date": "2026-12-11",
     "timestamp": "2026-12-11T08:08:00Z",
     "tag": "BareMetalVI Beta 8e1e47f & MacBox Triage",

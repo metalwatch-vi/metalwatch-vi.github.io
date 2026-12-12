@@ -8,11 +8,11 @@
       "repo": "JzM1ckey/AmericasLauncher-MacOS",
       "url": "https://github.com/JzM1ckey/AmericasLauncher-MacOS",
       "releases_url": "https://github.com/JzM1ckey/AmericasLauncher-MacOS/releases",
-      "version": "v2.2.4",
-      "release_tag": "mac-2.2.4",
-      "release_date": "2026-12-10",
+      "version": "v2.2.6",
+      "release_tag": "mac-2.2.6",
+      "release_date": "2026-12-11",
       "license": "GPL-3.0",
-      "stars": 41,
+      "stars": 46,
       "platforms": "Apple Silicon (M1-M6) · macOS 15+",
       "ui_stack": "Native macOS .app (Avalonia)",
       "tagline": "The easiest way to try VI on a Mac without Terminal: download the app, follow its checklist, install MacBox GDK, WinMac (recommended for 16-18 GB Macs), or BareMetalVI in one click, and tweak tested settings before launch.",
@@ -25,7 +25,7 @@
         {
           "num": "02",
           "title": "Pick a Runner & 1-Click Install",
-          "desc": "Choose from MacBox GDK (default main runner), WinMac (recommended for 16-18 GB Macs for sharp textures under memory pressure), srt54558's fork, or experimental BareMetalVI (no Wine), plus runner pages, safe runner delete, and runners.local.json for custom builds."
+          "desc": "Choose from MacBox GDK (default main runner), WinMac (recommended for 16-18 GB Macs for sharp textures under memory pressure), srt54558's fork, BareMetalVI (no Wine), or the experimental maxritter/palmera native Metal + MetalFX runner, plus a Save page that detects MacBox and WinMac prefix folders with a runner picker, safe runner delete, and runners.local.json for custom builds."
         },
         {
           "num": "03",
@@ -38,7 +38,7 @@
           "desc": "The first build takes ~1 hour once, and the first launch is slow while shaders compile (watch the on-screen counter, then restart once for full speed). Also shows live FPS, RAM alerts, and real-time MetalWatch-VI port status."
         }
       ],
-      "latest_release_note": "Removes the discontinued Mriya runner (recommends WinMac on 16-18 GB Macs instead), hides untested game options in Game Settings to prevent startup or visual breaks, and adds runner pages, safe runner delete, and language-synced settings.",
+      "latest_release_note": "v2.2.5 adds Save-page detection for MacBox and WinMac prefix folders with a runner picker, and v2.2.6 adds the experimental maxritter/palmera native Metal + MetalFX runner to the Runners list alongside MacBox GDK, WinMac, srt54558's fork, and BareMetalVI.",
       "disclaimer": "Setup helper only: includes zero game files, keys, or console SDKs (bring your own legally dumped files). Experimental community builds; updates itself automatically inside Settings."
     }
   ]

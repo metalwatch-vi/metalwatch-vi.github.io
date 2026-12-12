@@ -1528,5 +1528,35 @@
     "source_label": "BareMetalVI #1082",
     "source_url": "https://github.com/BareMetalVI/BareMetalVI/pull/1082",
     "date": "2026-12-11"
+  },
+  {
+    "family": "m5",
+    "mac": "Apple M5 (Mac17,3 · 8c)",
+    "ram_gb": 16,
+    "project": "VIne (EleshVaishnav)",
+    "track": "hybrid",
+    "profile": "Series S · 720p MetalFX Temporal",
+    "fps_sort": 4.8,
+    "fps_label": "4.79 med · 4.65 avg (600f)",
+    "status": "Self-reported",
+    "notes": "Sustained 600-frame in-world bench (180 warmup + 600 measured, ~4m14s, ~4,540 avg draws/frame, no FG) on Apple M5 Mac17,3 8c 16 GB macOS 26.4, VIne 97adea8 (VICTORY_SET=vine-m5-metal, MTLFXTemporalScaler + automatic ad-hoc Wine signing + RwLock views + App Nap off): 4.79 median / 4.65 avg native FPS (208.64 ms med, 215.21 ms avg, p95 268.96 ms, p99 309.12 ms, 1% low 2.79 fps), host preparing cut -56.3% (103.2 -> 45.1 ms), 0 black frames, 6,732 MB peak VRAM (EleshVaishnav, Issue #22; awaiting 2nd-Mac verification on VIne #41).",
+    "source_label": "Issue #22",
+    "source_url": "https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/22",
+    "date": "2026-12-11"
+  },
+  {
+    "family": "m1",
+    "mac": "MacBook Pro 16 M1 Max (32c)",
+    "ram_gb": 32,
+    "project": "ZverDVD M1 Max (Animacustoms)",
+    "track": "hybrid",
+    "profile": "Series S · 1080p Free Play (v0.1.0)",
+    "fps_sort": 13.7,
+    "fps_label": "13.7 avg (12.8-15.2 · 73.0 ms)",
+    "status": "Self-reported",
+    "notes": "Re-baselined warm free-play series on ZverDVD v0.1.0 (build 9dabe448, Apple M1 Max 32c 32 GB macOS 27, native Metal bridge, Series S profile, 1920x1080 window, real-time VICTORY_TIME_STEP_MAX=0.25, no FG): 13.7 avg native FPS (73.0 ms/frame across 3 warm runs: 12.8, 15.2, 13.4 FPS) after 20-run single-switch A/B calibration; author explicitly voided earlier 720p standing numbers (Animacustoms).",
+    "source_label": "ZverDVD v0.1.0",
+    "source_url": "https://github.com/Animacustoms/ZverDVD_M1_Max/pull/6",
+    "date": "2026-12-11"
   }
 ]
