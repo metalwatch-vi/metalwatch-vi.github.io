@@ -2,16 +2,16 @@
   "schema_version": "1.0",
   "project": "MetalWatch-VI",
   "site_url": "https://metalwatch-vi.github.io/",
-  "last_updated_utc": "2026-12-12T19:35:00Z",
-  "portwatch_synced_utc": "2026-12-12T19:07:00Z",
+  "last_updated_utc": "2026-12-13T08:45:00Z",
+  "portwatch_synced_utc": "2026-12-13T08:22:00Z",
   "policy": "Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.",
   "counts": {
-    "projects_total": 39,
-    "projects_public": 34,
+    "projects_total": 40,
+    "projects_public": 35,
     "projects_private": 5,
     "native_track": 16,
-    "fast_track": 23,
-    "mac_tests": 106
+    "fast_track": 24,
+    "mac_tests": 109
   },
   "leaders": {
     "native": {
@@ -36,14 +36,14 @@
       "score": 93.8,
       "milestone": "Playable · #1 PortWatch Lab PC",
       "gpu": "NVIDIA / AMD (Windows D3D12)",
-      "fps": "33.1 FPS Lab · 0.18 crashes/h",
-      "status": "GitHub Live (★ 5.33k) · #1 PortWatch Lab (93.8%)",
-      "summary": "Fast-rising open-source Windows D3D12 compatibility layer (skuza-oss/vodka v0.6.3, ★ 5.33k) ranking #1 on PortWatch Lab at 93.8% (2026-12-12T19:07Z) across 458 testers (33.1 native FPS, 0.18 crashes/h), setting the current live PC ceiling above LarpCity.",
+      "fps": "32.9 FPS Lab · 0.11 crashes/h",
+      "status": "GitHub Live (★ 6.53k · v0.7.0) · #1 PortWatch Lab (93.8%)",
+      "summary": "Fast-rising open-source Windows D3D12 compatibility layer (skuza-oss/vodka v0.7.0 adding Radeon support, background saves, and camera/FOV controls; ★ 6.53k) ranking #1 on PortWatch Lab at 93.8% (2026-12-13T08:22Z) across 551 testers (32.9 native FPS, 0.11 crashes/h), setting the current live PC ceiling and inspiring the first public Apple Silicon fork (mathiash98/vodka-macos).",
       "submetrics": {
         "story": "70%+",
         "rendering": "High Lab (RT on)",
-        "perf": "33.1 FPS Lab",
-        "stability": "0.18 crashes/h"
+        "perf": "32.9 FPS Lab",
+        "stability": "0.11 crashes/h"
       }
     }
   },
@@ -139,7 +139,7 @@
       "score": 70.5,
       "playable": true,
       "milestone": "Playable (25.34 avg opening mission & 19-24 downtown night M4 Pro 24G · Verified · Hybrid Direct Metal)",
-      "reviewed_date": "2026-12-12",
+      "reviewed_date": "2026-12-13",
       "permalink": "https://metalwatch-vi.github.io/#proj-srt54558-macbox-gdk",
       "badge_url": "https://metalwatch-vi.github.io/badges/srt54558-macbox-gdk.svg"
     },
@@ -179,7 +179,7 @@
       "score": 69.1,
       "playable": true,
       "milestone": "Playable (20-24 real 45m M5 16G · 23.5-23.6 M5 Pro 48G · 24.8-27.1 M5 Pro 24G · Verified · Hybrid Direct Metal)",
-      "reviewed_date": "2026-12-12",
+      "reviewed_date": "2026-12-13",
       "permalink": "https://metalwatch-vi.github.io/#proj-winmac-sahib453",
       "badge_url": "https://metalwatch-vi.github.io/badges/winmac-sahib453.svg"
     },
@@ -204,6 +204,26 @@
       "badge_url": "https://metalwatch-vi.github.io/badges/neonframes-macbox-gdk.svg"
     },
     {
+      "id": "vodka-macos",
+      "name": "vodka-macos (mathiash98)",
+      "repo": "mathiash98/vodka-macos",
+      "url": "https://github.com/mathiash98/vodka-macos",
+      "mirror_url": "",
+      "track": "fast_track",
+      "arch_pill": "",
+      "archived": false,
+      "dump": "Xbox Series",
+      "upstream": "First public Apple Silicon macOS fork of skuza-oss/vodka (Rosetta 2 + CrossOver Wine 11.0 + Apple D3DMetal 4.0b3+)",
+      "is_private": false,
+      "verification": "Self-reported",
+      "score": 66.3,
+      "playable": true,
+      "milestone": "Playable (23.14 avg 48m · 23.57 9m · 720p->1080p HW RT · M5 Pro 48G Self-reported · vodka lineage)",
+      "reviewed_date": "2026-12-13",
+      "permalink": "https://metalwatch-vi.github.io/#proj-vodka-macos",
+      "badge_url": "https://metalwatch-vi.github.io/badges/vodka-macos.svg"
+    },
+    {
       "id": "larp-macos",
       "name": "larp-macos (baghdady92usa)",
       "repo": "baghdady92usa/larp-macos",
@@ -211,7 +231,7 @@
       "mirror_url": "",
       "track": "fast_track",
       "arch_pill": "",
-      "archived": false,
+      "archived": true,
       "dump": "Xbox Series",
       "upstream": "Apple Silicon macOS branch of larpcity/larp (CrossOver Wine 26.3 + Rosetta 2 + D3DMetal 4.0b3)",
       "is_private": false,
@@ -219,7 +239,7 @@
       "score": 65.5,
       "playable": true,
       "milestone": "Playable (15.5 med 4K HW RT 93m & 18.5 4K / 22-25 1080p RT off · M4 Max 128G Self-reported · larp lineage)",
-      "reviewed_date": "2026-12-12",
+      "reviewed_date": "2026-12-13",
       "permalink": "https://metalwatch-vi.github.io/#proj-larp-macos",
       "badge_url": "https://metalwatch-vi.github.io/badges/larp-macos.svg"
     },
@@ -298,8 +318,8 @@
       "verification": "Self-reported",
       "score": 63.8,
       "playable": true,
-      "milestone": "Playable (Direct Metal Preview · 27.8 med FG off Prologue & 18m 19s M3 Max 48G · Hybrid Direct Metal Self-reported)",
-      "reviewed_date": "2026-12-11",
+      "milestone": "Playable (Direct Metal Preview · 30.20 avg FG off Prologue 853x480->720p & 18m 19s M3 Max 48G · Hybrid Self-reported)",
+      "reviewed_date": "2026-12-13",
       "permalink": "https://metalwatch-vi.github.io/#proj-scarlettmac",
       "badge_url": "https://metalwatch-vi.github.io/badges/scarlettmac.svg"
     },
@@ -379,7 +399,7 @@
       "score": 62.6,
       "playable": true,
       "milestone": "Playable (13.7 avg 1080p free play · 73.0 ms · v0.1.0 SwiftUI · M1 Max 32G Self-reported)",
-      "reviewed_date": "2026-12-12",
+      "reviewed_date": "2026-12-13",
       "permalink": "https://metalwatch-vi.github.io/#proj-zverdvd-m1-max",
       "badge_url": "https://metalwatch-vi.github.io/badges/zverdvd-m1-max.svg"
     },
@@ -439,7 +459,7 @@
       "score": 59.7,
       "playable": true,
       "milestone": "Playable (10–18 FPS M5 Pro · 11.4–11.9 M4 Pro · 10m rooftop M5 Max · Pure ARM64)",
-      "reviewed_date": "2026-12-12",
+      "reviewed_date": "2026-12-13",
       "permalink": "https://metalwatch-vi.github.io/#proj-baremetalvi",
       "badge_url": "https://metalwatch-vi.github.io/badges/baremetalvi.svg"
     },
@@ -2494,6 +2514,51 @@
       "source_label": "macbox-gdk #156",
       "source_url": "https://github.com/srt54558/macbox-gdk/issues/156",
       "date": "2026-12-12"
+    },
+    {
+      "family": "m5",
+      "mac": "MacBook Pro M5 Pro (20c)",
+      "ram_gb": 48,
+      "project": "vodka-macos (mathiash98)",
+      "track": "fast_track",
+      "profile": "Series S · In-World Gameplay 48m (77c5b6f+809cded · HW RT · 720p->1080p MetalFX)",
+      "fps_sort": 23.1,
+      "fps_label": "23.14 native avg (48m · 23.57 9m)",
+      "status": "Self-reported",
+      "notes": "Author submission (MetalWatch #24, Mac17,9 M5 Pro 20c 48 GB, macOS 27.2.1, Rosetta 2 + CrossOver Wine 11.0 + D3DMetal 4.0b3, D3DM_MTL4=1, LARP_RT=hardware, LARP_RT_MISS=faulting, 1280x720 internal -> 1920x1080 MetalFX, 30 FPS cap, native game-counter rates via rates.py excluding MetalFX 2x): 23.57 native FPS avg (23.26 median, 42.42 ms, P5-P95 19.62-28.54) over 9m 19s and 23.14 native FPS avg (43.21 ms, P5 18.30, P95 28.68, 1,313,439 RT builds, 152 hitches >100 ms, 0 crashes) over 48 min continuous play. Three shadow shaders take the miss path; Self-reported pending independent second-Mac native FPS log.",
+      "source_label": "MetalWatch #24",
+      "source_url": "https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/24",
+      "date": "2026-12-13"
+    },
+    {
+      "family": "m3",
+      "mac": "MacBook Pro M3 Max (40c)",
+      "ram_gb": 48,
+      "project": "ScarlettMac",
+      "track": "hybrid",
+      "profile": "Series S · Prologue Cell-to-Gate 2x Walk (d39973f / WinMac 178b7a0 · 853x480->720p · FG off)",
+      "fps_sort": 30.2,
+      "fps_label": "30.20 native avg (26.60 corridor)",
+      "status": "Self-reported",
+      "notes": "Author six-walk Prologue benchmark (d39973f, pinned WinMac 178b7a0 Direct Metal, FG explicitly off, M3 Max 40c 48 GiB, Series S): combined walks 5-6 averaged 30.20 native FPS over 250.92 s (29.75 first walk, 30.65 warm repeat, 26.60 final 35 s corridor approach, 23.22 lowest 5 s window at 42 ms GPU, worst frame 118-123 ms, 13.84-14.83 GiB peak, 0 GPU errors). Uses 853x480 internal -> 1280x720 output temporal MetalFX (1272x686 drawable), omits finest texture mip, draw distance 0.7, crowd/traffic 0.5, and skips selected ray passes; indoor Prologue only and single-Mac Self-reported.",
+      "source_label": "ScarlettMac d39973f",
+      "source_url": "https://github.com/paveledits/ScarlettMac/blob/main/docs/measurements/2026-12-12-scarlettmac-prologue.md",
+      "date": "2026-12-12"
+    },
+    {
+      "family": "m2",
+      "mac": "MacBook Pro M2 Pro (16c)",
+      "ram_gb": 16,
+      "project": "WinMac (sahib453)",
+      "track": "hybrid",
+      "profile": "Series S · In-World (178b7a0 · WINMAC_SET=16gb · 720p out / 1080p->720p)",
+      "fps_sort": 10.0,
+      "fps_label": "8-12 native (78 ms, 720p) · 6.8 med 1080p",
+      "status": "Self-reported",
+      "notes": "Independent community report (WinMac #28, Mac14,9 M2 Pro 10c CPU / 16c GPU / 16 GB, macOS 26.6.2, GPTK 4.0b4, commit 178b7a0, WINMAC_SET=16gb, native frames from metal frame summary, 0 GPU errors, 0 hitches): Run B (1920x1080 output / 1280x720 internal, RETINA=0, GOVERNOR_GB=11.0) averaged 6.8 median real FPS (114 ms GPU, p90 129 ms, 11.9-12.0 GiB of 11.8 GiB working set); Run C (WINMAC_OUTPUT=1280x720, Series S default scaling) dropped memory to 11.4 GiB and reached 8-12 real FPS (78 ms median GPU, p90 96 ms). Noted 5.26 GiB in wraps leaving governor little to evict; tagged Self-reported as single M2 Pro report.",
+      "source_label": "WinMac #28",
+      "source_url": "https://github.com/sahib453/WinMac/issues/28",
+      "date": "2026-12-13"
     }
   ],
   "pc_refs": [
@@ -2505,14 +2570,14 @@
       "score": 93.8,
       "milestone": "Playable · #1 PortWatch Lab PC",
       "gpu": "NVIDIA / AMD (Windows D3D12)",
-      "fps": "33.1 FPS Lab · 0.18 crashes/h",
-      "status": "GitHub Live (★ 5.33k) · #1 PortWatch Lab (93.8%)",
-      "summary": "Fast-rising open-source Windows D3D12 compatibility layer (skuza-oss/vodka v0.6.3, ★ 5.33k) ranking #1 on PortWatch Lab at 93.8% (2026-12-12T19:07Z) across 458 testers (33.1 native FPS, 0.18 crashes/h), setting the current live PC ceiling above LarpCity.",
+      "fps": "32.9 FPS Lab · 0.11 crashes/h",
+      "status": "GitHub Live (★ 6.53k · v0.7.0) · #1 PortWatch Lab (93.8%)",
+      "summary": "Fast-rising open-source Windows D3D12 compatibility layer (skuza-oss/vodka v0.7.0 adding Radeon support, background saves, and camera/FOV controls; ★ 6.53k) ranking #1 on PortWatch Lab at 93.8% (2026-12-13T08:22Z) across 551 testers (32.9 native FPS, 0.11 crashes/h), setting the current live PC ceiling and inspiring the first public Apple Silicon fork (mathiash98/vodka-macos).",
       "submetrics": {
         "story": "70%+",
         "rendering": "High Lab (RT on)",
-        "perf": "33.1 FPS Lab",
-        "stability": "0.18 crashes/h"
+        "perf": "32.9 FPS Lab",
+        "stability": "0.11 crashes/h"
       }
     },
     {
@@ -2524,13 +2589,13 @@
       "milestone": "Playable · Largest Sample PC",
       "gpu": "NVIDIA / AMD (Windows & Linux)",
       "fps": "28.9 FPS Lab · 30-50 (4K RT 5090)",
-      "status": "GitHub Live (★ 16.43k) · #3 PortWatch Lab (90.3%)",
-      "summary": "Leading large-sample open-source PC build (larpcity/larp, ★ 16.43k) at 90.3% on PortWatch Lab (2026-12-12T19:07Z) across 1,458 testers (28.9 native FPS, 0.64 crashes/h, 30-50 FPS 4K RT on RTX 5090). Remains the largest-sample live PC benchmark and upstream base for baghdady92usa/larp-macos while MiniXS edged #2 Lab at 90.4% (157 testers, 24.0 FPS); major memory and PSO wins are documented in our Apple Silicon Playbook.",
+      "status": "GitHub Live (★ 16.57k) · #3 PortWatch Lab (90.3%)",
+      "summary": "Leading large-sample open-source PC build (larpcity/larp, ★ 16.57k) at 90.3% on PortWatch Lab (2026-12-13T08:22Z) across 1,475 testers (28.9 native FPS, 0.59 crashes/h, 30-50 FPS 4K RT on RTX 5090). Remains the largest-sample live PC benchmark (>100 testers; MiniXS sits #5 at 88.7% / 165 testers while ReVive #2 has 32 testers); major memory and PSO wins are documented in our Apple Silicon Playbook.",
       "submetrics": {
         "story": "70%",
         "rendering": "76% Lab (RT on)",
         "perf": "28.9 FPS Lab",
-        "stability": "0.64 crashes/h"
+        "stability": "0.59 crashes/h"
       }
     }
   ],
@@ -2597,6 +2662,19 @@
     }
   ],
   "recent_changelog": [
+    {
+      "date": "2026-12-13",
+      "timestamp": "2026-12-13T08:45:00Z",
+      "tag": "vodka-macos (66.3%), 109 Mac Tests & larp-macos 404 Archive",
+      "delta": "vodka-macos #107 (66.3%) · larp-macos archived (404) · #108 ScarlettMac d39973f · #109 WinMac M2 Pro 16G · srt54558 aeadfef · vodka v0.7.0 PC #1",
+      "title": "Promoted mathiash98/vodka-macos (66.3% Self-reported, #107 23.14 avg 48m); archived baghdady92usa/larp-macos (404); added #108 ScarlettMac (30.20 avg) & #109 WinMac M2 Pro 16G; synced srt54558 aeadfef & vodka v0.7.0",
+      "text": "Promoted mathiash98/vodka-macos (66.3% Self-reported, first Mac fork of skuza-oss/vodka) with benchmark #107 (M5 Pro 48 GB: 23.14 native FPS over 48 min, HW Metal RT, 0 crashes); archived baghdady92usa/larp-macos (GitHub HTTP 404, cause unknown); added #108 ScarlettMac d39973f (30.20 avg Prologue FG off at 853x480->720p, 63.8% unchanged) and #109 WinMac #28 (M2 Pro 16 GB 8-12 native FPS at 720p); synced srt54558 aeadfef (ARM64EC CrossArchitecture #272, Metal 4 #273/#274, #256 AGX_FAST_VALU reverted opt-in, #278/#285 heap-chunking bisect), ZverDVD #7/#8 2nd M1 Max spot-check, and PC Ceiling vodka v0.7.0 (551 testers, 0.11 crashes/h).",
+      "highlights": [
+        "**`mathiash98/vodka-macos` Promoted (`66.3%` Self-reported, `#107`) & `larp-macos` Archived (`404`):** First public Mac fork of `skuza-oss/vodka` (`tip 797182d`) logs `23.14` native FPS over `48 min` (`23.57` over `9m 19s`, HW Metal RT, `0` crashes) on M5 Pro `48 GB`; `baghdady92usa/larp-macos` archived after GitHub returned HTTP `404` (`2026-12-13`, cause unknown, no mirror).",
+        "**`109` Audited Mac Tests (`#108` ScarlettMac & `#109` WinMac M2 Pro 16G):** `ScarlettMac` `d39973f` averages `30.20` native FPS Prologue FG off (`853x480->720p`, `26.60` corridor, `63.8%` unchanged); `WinMac #28` logs `8-12` native FPS (`78 ms`, `720p`) on M2 Pro `16 GB` (`69.1%` unchanged); `ZverDVD #7/#8` corroborates `11-13` FPS on a 2nd M1 Max (`62.6%` unchanged).",
+        "**`srt54558` `aeadfef` (`70.5%`), `BareMetalVI` (`59.7%`) & PC Ceiling (`vodka v0.7.0`):** `srt54558` merges `#272` ARM64EC CrossArchitecture, `#273/#274` Metal 4, reverts `#256` `agx_fast_valu` to opt-in (`0`), and bisects `#278/#285` heap-chunking stalls; `vodka v0.7.0` holds `#1` PortWatch Lab (`93.8%`, `551` testers, `0.11` crashes/h) above `LarpCity` (`90.3%`, `1,475` testers)."
+      ]
+    },
     {
       "date": "2026-12-12",
       "timestamp": "2026-12-12T19:35:00Z",
@@ -2686,19 +2764,6 @@
         "**50-100% Methodology & Fairness Guard:** Published exact track ladders, Self-reported single-Mac ceilings (`story <= 0.10`, `render <= 0.45`, `stability <= 0.15`, max `68.9%`) enforced in `scripts/build.py`, and anti-hardware-bias FPS parity for A/B forks.",
         "**Rubric Alignments:** `NeonFrames` calibrated `67.7% -> 66.5%` (matches upstream `23.0` FPS tier per its own A/B runs while retaining its `3.7x` hitch-reduction highlight), `VIne` calibrated `59.1% -> 58.5%` (aligning Self-reported rendering to the `0.45` ceiling), and `BetterXen` calibrated `40.0% -> 35.0%` (World load with black 3D output per author's `#887`/`#901` and README `Stage: Picture`, matching `baremetal-native` and `rustory-vi`).",
         "**Zoomable Clustered Progress Bars:** Upgraded dual-track bars with true-X `+N` clickable cluster popovers, a distinct amber `PC #1` ceiling flag, and a 1-click `50-100% Zoom` toggle."
-      ]
-    },
-    {
-      "date": "2026-12-09",
-      "timestamp": "2026-12-09T19:25:00Z",
-      "tag": "NeonFrames Stutter Fork & Beta Wave",
-      "delta": "NeonFrames promoted 67.7% · 39 projects (31 active) · 93 Mac Tests",
-      "title": "Stefan2142/macbox-gdk-neonframes joins Fast Track (67.7% · 3.7x fewer hitches on M5 Pro 48G); srt54558 merges PR #50 & #51-#59 into beta; AnyPS5-ARM merges #246/#254",
-      "text": "Promoted Stefan2142/macbox-gdk-neonframes (★ 5, tip 7dfef3d, clean-room GPL-3.0 stutter-elimination fork of 0xjohnnydev/macbox-gdk) at 67.7% Self-reported after 4 controlled open-world driving and combat runs (17.9 min total) on MacBook Pro M5 Pro 20c / 48 GB logged 25.5-28.3 median native title FPS (#91) while cutting >=100 ms hitch time 3.7x (0.3-0.5% vs 1.2-1.8%) and worst frame 47-55% (164-166 ms vs 311-368 ms) at a +2-3 GiB RAM cost; logged independent Verified M5 Pro 20c / 48 GB baselines for 0xjohnnydev/macbox-gdk (#92: 25.7-26.4 med) and srt54558/macbox-gdk (#93: 25.1 med); updated srt54558 (PR #50 + #51-#59 into beta, #121 GPU page fault), WinMac (PR #1 Apple 9 M3 black 3D world WIP), BareMetalVI (#1017/#1018/#500 16 GB diagnostics), Xenora (#3094), and AnyPS5-ARM (#246/#254 merged).",
-      "highlights": [
-        "**Promoted: `Stefan2142/macbox-gdk-neonframes` (`67.7%` Self-reported, Fast Track · Hybrid Direct Metal):** Clean-room GPL-3.0 fork (`7dfef3d`, `docs/provenance.md`) of `0xjohnnydev/macbox-gdk` adds opt-in lazy residency removals, per-frame release/eviction caps, unnamed-texture upload skips, view-level write watches, and an in-memory DirectStorage decoded cache (`+2-3 GiB` RAM): **25.5-28.3 median native title FPS** on M5 Pro 20c / 48 GB (`#91`), cutting `>=100 ms` hitch time **3.7x** (`0.3-0.5%` vs `1.2%` upstream `#92` / `1.8%` srt54558 `#93`) and worst frame to **164-166 ms** (vs `311-368 ms`).",
-        "**`srt54558/macbox-gdk` (`70.5%` Verified, `★ 241`) & `0xjohnnydev/macbox-gdk` (`69.4%` Verified, `★ 353`):** `srt54558` merges PR `#50` (SW BVH4 MemCache, coalesced read-miss, batched Metal runtime, symmetric 2x FG pacing, `10676ac` MSL size cap verified on base M5 / 32 GB) and PRs `#51-#59` into `beta` (incl. `#59` 16 GB writable depth copy skip); open `#121` investigates a cross-RAM (`18 GB` & `48 GB`) Metal GPU page fault + macOS hang on `beta`.",
-        "**Ecosystem & Diagnostics:** `sahib453/WinMac` (`03ecaba`, `★ 10`, holds `66.5%`) reviews PR `#1` isolating Apple 9 (M3 Max) black 3D world defaults; `BareMetalVI` (`★ 129`, holds `59.7%`) logs `#1017` (`-13.5 ms/f` M1 CPU), `#1018` (`-1.65 GiB` host texture copies), and `#500` (`19,722` watched textures); `Xenora` (`★ 198`, holds `9.8%`) merges `#3094`; `AnyPS5-ARM` (`★ 102`, holds `10.0%`) merges `#246/#254` (still `0` macOS `PPSA38500` boot)."
       ]
     }
   ]

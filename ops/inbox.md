@@ -1,3 +1,3 @@
 # MetalWatch-VI Manual Radar Capture
-- **Capturado (UTC):** `` · **Items:** 0 · **Clipper:** v3.2.0
+- **Capturado (UTC):** `(vacío - último ciclo procesado 2026-12-13T08:34:08Z)` · **Items:** 0
 - **Política:** solo texto técnico; enlaces de descargas/repacks/vídeos prohibidos censurados automáticamente.

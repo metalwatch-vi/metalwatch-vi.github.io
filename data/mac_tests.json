@@ -1588,5 +1588,50 @@
     "source_label": "macbox-gdk #156",
     "source_url": "https://github.com/srt54558/macbox-gdk/issues/156",
     "date": "2026-12-12"
+  },
+  {
+    "family": "m5",
+    "mac": "MacBook Pro M5 Pro (20c)",
+    "ram_gb": 48,
+    "project": "vodka-macos (mathiash98)",
+    "track": "fast_track",
+    "profile": "Series S · In-World Gameplay 48m (77c5b6f+809cded · HW RT · 720p->1080p MetalFX)",
+    "fps_sort": 23.1,
+    "fps_label": "23.14 native avg (48m · 23.57 9m)",
+    "status": "Self-reported",
+    "notes": "Author submission (MetalWatch #24, Mac17,9 M5 Pro 20c 48 GB, macOS 27.2.1, Rosetta 2 + CrossOver Wine 11.0 + D3DMetal 4.0b3, D3DM_MTL4=1, LARP_RT=hardware, LARP_RT_MISS=faulting, 1280x720 internal -> 1920x1080 MetalFX, 30 FPS cap, native game-counter rates via rates.py excluding MetalFX 2x): 23.57 native FPS avg (23.26 median, 42.42 ms, P5-P95 19.62-28.54) over 9m 19s and 23.14 native FPS avg (43.21 ms, P5 18.30, P95 28.68, 1,313,439 RT builds, 152 hitches >100 ms, 0 crashes) over 48 min continuous play. Three shadow shaders take the miss path; Self-reported pending independent second-Mac native FPS log.",
+    "source_label": "MetalWatch #24",
+    "source_url": "https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/24",
+    "date": "2026-12-13"
+  },
+  {
+    "family": "m3",
+    "mac": "MacBook Pro M3 Max (40c)",
+    "ram_gb": 48,
+    "project": "ScarlettMac",
+    "track": "hybrid",
+    "profile": "Series S · Prologue Cell-to-Gate 2x Walk (d39973f / WinMac 178b7a0 · 853x480->720p · FG off)",
+    "fps_sort": 30.2,
+    "fps_label": "30.20 native avg (26.60 corridor)",
+    "status": "Self-reported",
+    "notes": "Author six-walk Prologue benchmark (d39973f, pinned WinMac 178b7a0 Direct Metal, FG explicitly off, M3 Max 40c 48 GiB, Series S): combined walks 5-6 averaged 30.20 native FPS over 250.92 s (29.75 first walk, 30.65 warm repeat, 26.60 final 35 s corridor approach, 23.22 lowest 5 s window at 42 ms GPU, worst frame 118-123 ms, 13.84-14.83 GiB peak, 0 GPU errors). Uses 853x480 internal -> 1280x720 output temporal MetalFX (1272x686 drawable), omits finest texture mip, draw distance 0.7, crowd/traffic 0.5, and skips selected ray passes; indoor Prologue only and single-Mac Self-reported.",
+    "source_label": "ScarlettMac d39973f",
+    "source_url": "https://github.com/paveledits/ScarlettMac/blob/main/docs/measurements/2026-12-12-scarlettmac-prologue.md",
+    "date": "2026-12-12"
+  },
+  {
+    "family": "m2",
+    "mac": "MacBook Pro M2 Pro (16c)",
+    "ram_gb": 16,
+    "project": "WinMac (sahib453)",
+    "track": "hybrid",
+    "profile": "Series S · In-World (178b7a0 · WINMAC_SET=16gb · 720p out / 1080p->720p)",
+    "fps_sort": 10.0,
+    "fps_label": "8-12 native (78 ms, 720p) · 6.8 med 1080p",
+    "status": "Self-reported",
+    "notes": "Independent community report (WinMac #28, Mac14,9 M2 Pro 10c CPU / 16c GPU / 16 GB, macOS 26.6.2, GPTK 4.0b4, commit 178b7a0, WINMAC_SET=16gb, native frames from metal frame summary, 0 GPU errors, 0 hitches): Run B (1920x1080 output / 1280x720 internal, RETINA=0, GOVERNOR_GB=11.0) averaged 6.8 median real FPS (114 ms GPU, p90 129 ms, 11.9-12.0 GiB of 11.8 GiB working set); Run C (WINMAC_OUTPUT=1280x720, Series S default scaling) dropped memory to 11.4 GiB and reached 8-12 real FPS (78 ms median GPU, p90 96 ms). Noted 5.26 GiB in wraps leaving governor little to evict; tagged Self-reported as single M2 Pro report.",
+    "source_label": "WinMac #28",
+    "source_url": "https://github.com/sahib453/WinMac/issues/28",
+    "date": "2026-12-13"
   }
 ]

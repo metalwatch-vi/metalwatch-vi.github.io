@@ -1,5 +1,18 @@
 [
   {
+    "date": "2026-12-13",
+    "timestamp": "2026-12-13T08:45:00Z",
+    "tag": "vodka-macos (66.3%), 109 Mac Tests & larp-macos 404 Archive",
+    "delta": "vodka-macos #107 (66.3%) · larp-macos archived (404) · #108 ScarlettMac d39973f · #109 WinMac M2 Pro 16G · srt54558 aeadfef · vodka v0.7.0 PC #1",
+    "title": "Promoted mathiash98/vodka-macos (66.3% Self-reported, #107 23.14 avg 48m); archived baghdady92usa/larp-macos (404); added #108 ScarlettMac (30.20 avg) & #109 WinMac M2 Pro 16G; synced srt54558 aeadfef & vodka v0.7.0",
+    "text": "Promoted mathiash98/vodka-macos (66.3% Self-reported, first Mac fork of skuza-oss/vodka) with benchmark #107 (M5 Pro 48 GB: 23.14 native FPS over 48 min, HW Metal RT, 0 crashes); archived baghdady92usa/larp-macos (GitHub HTTP 404, cause unknown); added #108 ScarlettMac d39973f (30.20 avg Prologue FG off at 853x480->720p, 63.8% unchanged) and #109 WinMac #28 (M2 Pro 16 GB 8-12 native FPS at 720p); synced srt54558 aeadfef (ARM64EC CrossArchitecture #272, Metal 4 #273/#274, #256 AGX_FAST_VALU reverted opt-in, #278/#285 heap-chunking bisect), ZverDVD #7/#8 2nd M1 Max spot-check, and PC Ceiling vodka v0.7.0 (551 testers, 0.11 crashes/h).",
+    "highlights": [
+      "**`mathiash98/vodka-macos` Promoted (`66.3%` Self-reported, `#107`) & `larp-macos` Archived (`404`):** First public Mac fork of `skuza-oss/vodka` (`tip 797182d`) logs `23.14` native FPS over `48 min` (`23.57` over `9m 19s`, HW Metal RT, `0` crashes) on M5 Pro `48 GB`; `baghdady92usa/larp-macos` archived after GitHub returned HTTP `404` (`2026-12-13`, cause unknown, no mirror).",
+      "**`109` Audited Mac Tests (`#108` ScarlettMac & `#109` WinMac M2 Pro 16G):** `ScarlettMac` `d39973f` averages `30.20` native FPS Prologue FG off (`853x480->720p`, `26.60` corridor, `63.8%` unchanged); `WinMac #28` logs `8-12` native FPS (`78 ms`, `720p`) on M2 Pro `16 GB` (`69.1%` unchanged); `ZverDVD #7/#8` corroborates `11-13` FPS on a 2nd M1 Max (`62.6%` unchanged).",
+      "**`srt54558` `aeadfef` (`70.5%`), `BareMetalVI` (`59.7%`) & PC Ceiling (`vodka v0.7.0`):** `srt54558` merges `#272` ARM64EC CrossArchitecture, `#273/#274` Metal 4, reverts `#256` `agx_fast_valu` to opt-in (`0`), and bisects `#278/#285` heap-chunking stalls; `vodka v0.7.0` holds `#1` PortWatch Lab (`93.8%`, `551` testers, `0.11` crashes/h) above `LarpCity` (`90.3%`, `1,475` testers)."
+    ]
+  },
+  {
     "date": "2026-12-12",
     "timestamp": "2026-12-12T19:35:00Z",
     "tag": "106 Mac Tests, srt54558 c93319a, larp-macos c97f36c & WinMac #23",
