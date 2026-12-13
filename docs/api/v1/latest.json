@@ -63,8 +63,8 @@
     }
   },
   "playbook": {
-    "version": "v3.6",
-    "updated_utc": "2026-12-12T21:25:00Z",
+    "version": "v3.7",
+    "updated_utc": "2026-12-13T10:00:00Z",
     "blueprints": [
       {
         "slug": "mach-vm-uma",
