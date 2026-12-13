@@ -1,4 +1,4 @@
-METALWATCH-VI WIRE — 2026-12-13T08:45:00Z
+METALWATCH-VI WIRE — 2026-12-13T12:45:00Z
 Dashboard: https://metalwatch-vi.github.io/ (EN · ES · FR · DE · PT)
 Fast Track #1:   MacBox GDK · srt54558 Fork (@1kristijan) (70.5% · Verified) — Playable (25.34 avg opening mission & 19-24 downtown night M4 Pro 24G · Verified · Hybrid Direct Metal)
 Native Metal #1: BareMetalVI (59.7% · Verified) — Playable (10–18 FPS M5 Pro · 11.4–11.9 M4 Pro · 10m rooftop M5 Max · Pure ARM64)
@@ -6,15 +6,14 @@ PC #1 Ceiling:   vodka (93.8% · 32.9 FPS Lab · 0.11 crashes/h · NVIDIA / AMD 
 Coverage: 40 Apple Silicon projects (35 open-source, 5 private) · 109 audited M1-M6 Mac benchmarks
 
 Latest updates:
-Delta (2026-12-13): vodka-macos #107 (66.3%) · larp-macos archived (404) · #108 ScarlettMac d39973f · #109 WinMac M2 Pro 16G · srt54558 aeadfef · vodka v0.7.0 PC #1
-* `mathiash98/vodka-macos` Promoted (`66.3%` Self-reported, `#107`) & `larp-macos` Archived (`404`): First public Mac fork of `skuza-oss/vodka` (`tip 797182d`) logs `23.14` native FPS over `48 min` (`23.57` over `9m 19s`, HW Metal RT, `0` crashes) on M5 Pro `48 GB`; `baghdady92usa/larp-macos` archived after GitHub returned HTTP `404` (`2026-12-13`, cause unknown, no mirror).
-* `109` Audited Mac Tests (`#108` ScarlettMac & `#109` WinMac M2 Pro 16G): `ScarlettMac` `d39973f` averages `30.20` native FPS Prologue FG off (`853x480->720p`, `26.60` corridor, `63.8%` unchanged); `WinMac #28` logs `8-12` native FPS (`78 ms`, `720p`) on M2 Pro `16 GB` (`69.1%` unchanged); `ZverDVD #7/#8` corroborates `11-13` FPS on a 2nd M1 Max (`62.6%` unchanged).
-* `srt54558` `aeadfef` (`70.5%`), `BareMetalVI` (`59.7%`) & PC Ceiling (`vodka v0.7.0`): `srt54558` merges `#272` ARM64EC CrossArchitecture, `#273/#274` Metal 4, reverts `#256` `agx_fast_valu` to opt-in (`0`), and bisects `#278/#285` heap-chunking stalls; `vodka v0.7.0` holds `#1` PortWatch Lab (`93.8%`, `551` testers, `0.11` crashes/h) above `LarpCity` (`90.3%`, `1,475` testers).
+Delta (2026-12-13): WinMac.app v0.1.1 (#mac-launcher card 2) · sahib453/WinMac v0.1.1 (d08a11c, ★ 229, RAYS=1 64 HW RT shaders, #21 KBM, #22 16:9, Balanced 58% default) · 69.1% held
+* `WinMac.app v0.1.1` Added to `#mac-launcher`: Official standalone native SwiftUI launcher (`10.9 MB` prebuilt zip, `GPL-3.0`) rendered as a second non-scored `.launcher-box` card with clean-room geometric SVG icon below `Americas Launcher MacOS v2.2.6` (`★ 52`).
+* `sahib453/WinMac v0.1.1` (`d08a11c`, `★ 229`, `69.1%` Verified Held): Syncs `1f59afa` M5 Metal descriptor/RT/mip-band improvements, bundled Metal Hardware RT (`RAYS=1`, `64` tracing shaders) + `8` compute helpers (`RAYS=compute`), merged PC KBM default (`#21`), `16:9` letterboxing (`#22`), and Balanced `58%` default render scale (`WINMAC_UPSCALER_MODE=quality` for `1280x720`).
 
 Earlier updates:
+- [2026-12-13] Promoted mathiash98/vodka-macos (66.3% Self-reported, #107 23.14 avg 48m); archived baghdady92usa/larp-macos (404); added #108 ScarlettMac (30.20 a...
 - [2026-12-12] Mac benchmarks reach 106 (WinMac M5 Air ~8-10 FPS, srt54558 M2 Air 3-5 FPS); srt54558 advances to c93319a; larp-macos lands 4 GiB kept-mip win (c97...
 - [2026-12-12] srt54558/macbox-gdk lands 217-commit beta merge (6a9cabd); WinMac merges 8 PRs (2bacf6f); Mac benchmarks hit 104 (VIne 4.79 med, ZverDVD v0.1.0 13....
-- [2026-12-11] BareMetalVI beta advances to 8e1e47f (#1075/#1087/#1082/#1088); WinMac lands shadow-refresh trim (d9749ae); srt54558 triages 71 PRs (#172) and flag...
 
 JSON API: https://metalwatch-vi.github.io/api/v1/latest.json
 Submit Mac test or private fork: https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new/choose

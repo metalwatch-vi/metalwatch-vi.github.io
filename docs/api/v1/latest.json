@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "project": "MetalWatch-VI",
   "site_url": "https://metalwatch-vi.github.io/",
-  "last_updated_utc": "2026-12-13T08:45:00Z",
+  "last_updated_utc": "2026-12-13T12:45:00Z",
   "portwatch_synced_utc": "2026-12-13T08:22:00Z",
   "policy": "Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.",
   "counts": {
@@ -119,6 +119,14 @@
         "repo": "JzM1ckey/AmericasLauncher-MacOS",
         "releases_url": "https://github.com/JzM1ckey/AmericasLauncher-MacOS/releases",
         "release_date": "2026-12-11"
+      },
+      {
+        "id": "winmac-launcher-macos",
+        "name": "WinMac Launcher (WinMac.app)",
+        "version": "v0.1.1",
+        "repo": "sahib453/WinMac",
+        "releases_url": "https://github.com/sahib453/WinMac/releases",
+        "release_date": "2026-12-13"
       }
     ]
   },
@@ -2664,6 +2672,18 @@
   "recent_changelog": [
     {
       "date": "2026-12-13",
+      "timestamp": "2026-12-13T12:45:00Z",
+      "tag": "WinMac.app v0.1.1 Launcher & sahib453/WinMac v0.1.1 Sync",
+      "delta": "WinMac.app v0.1.1 (#mac-launcher card 2) · sahib453/WinMac v0.1.1 (d08a11c, ★ 229, RAYS=1 64 HW RT shaders, #21 KBM, #22 16:9, Balanced 58% default) · 69.1% held",
+      "title": "Integrated WinMac Launcher (WinMac.app v0.1.1, d08a11c, native SwiftUI) as a second non-scored card in #mac-launcher alongside Americas Launcher MacOS v2.2.6, and synced sahib453/WinMac v0.1.1 (★ 229, bundled 64-shader Hardware Metal RT RAYS=1, 8 compute helpers, 1f59afa M5 Metal updates, PC KBM #21, 16:9 letterboxing #22, Balanced 58% default; holds 69.1% Verified awaiting multi-Mac post-merge benchmarks).",
+      "text": "Integrated WinMac Launcher (WinMac.app v0.1.1, d08a11c, native SwiftUI) as a second non-scored card in #mac-launcher alongside Americas Launcher MacOS v2.2.6, and synced sahib453/WinMac v0.1.1 (★ 229, bundled 64-shader Hardware Metal RT RAYS=1, 8 compute helpers, 1f59afa M5 Metal updates, PC KBM #21, 16:9 letterboxing #22, Balanced 58% default; holds 69.1% Verified awaiting multi-Mac post-merge benchmarks).",
+      "highlights": [
+        "**`WinMac.app v0.1.1` Added to `#mac-launcher`:** Official standalone native SwiftUI launcher (`10.9 MB` prebuilt zip, `GPL-3.0`) rendered as a second non-scored `.launcher-box` card with clean-room geometric SVG icon below `Americas Launcher MacOS v2.2.6` (`★ 52`).",
+        "**`sahib453/WinMac v0.1.1` (`d08a11c`, `★ 229`, `69.1%` Verified Held):** Syncs `1f59afa` M5 Metal descriptor/RT/mip-band improvements, bundled Metal Hardware RT (`RAYS=1`, `64` tracing shaders) + `8` compute helpers (`RAYS=compute`), merged PC KBM default (`#21`), `16:9` letterboxing (`#22`), and Balanced `58%` default render scale (`WINMAC_UPSCALER_MODE=quality` for `1280x720`)."
+      ]
+    },
+    {
+      "date": "2026-12-13",
       "timestamp": "2026-12-13T08:45:00Z",
       "tag": "vodka-macos (66.3%), 109 Mac Tests & larp-macos 404 Archive",
       "delta": "vodka-macos #107 (66.3%) · larp-macos archived (404) · #108 ScarlettMac d39973f · #109 WinMac M2 Pro 16G · srt54558 aeadfef · vodka v0.7.0 PC #1",
@@ -2751,19 +2771,6 @@
         "**`larp-macos` (`62.5% -> 65.5%` Self-reported):** Ad-hoc signed Wine loader unlocks 4K MetalFX + HW Metal RT DXR 1.1 for 93m + 26m open-world play at `15.5` / `15.2` med native FPS (`0` GPU errors, `0` `>32 KiB` mesh refusals, `1,433` tests; `#94`).",
         "**`Rustory VI` (`35.0% -> 45.0%` In the world) & `BareMetalVI` (`59.7%`):** Pure ARM64 `6dc5e48` logs `8.1-10.8 FPS` over `420 s` headless (`9.12` med save, `0` GPU errors; `#95`), while `BareMetalVI #1019` breaks `6.0 FPS` on M1 Max (`6.2-8.1` in-game, `8.7` overall; `#96`).",
         "**Fast Track & Ecosystem:** `srt54558/macbox-gdk` unifies `main` and `beta` at `98dbcb7` (`ad5a9a3` P0/P1 merge + open PR `#89` ARM64 Wine 12 + FEX), `WinMac` merges Apple 9 M3 fix (`#1`) and `-160 MiB/min` heap leak fix (`e405bf2`), `AnyPS5-ARM` merges `#247/#248/#250`, and `Americas Launcher MacOS` ships `v2.2.1`."
-      ]
-    },
-    {
-      "date": "2026-12-09",
-      "timestamp": "2026-12-09T20:30:00Z",
-      "tag": "Scoring Clarity & Zoomable Race Bars",
-      "delta": "50-100% rubric clarified · 0-100% cluster + 50-100% zoom bars · 39 projects · 93 Mac Tests",
-      "title": "Clarified 50-100% scoring rubric, enforced Self-reported ceilings in build.py, and shipped 0-100% cluster + 50-100% zoomable race bars",
-      "text": "Expanded the 50-100% methodology card with exact track ladders, Self-reported single-Mac ceilings (story <= 0.10, rendering <= 0.45, stability <= 0.15, max 68.9%), and anti-hardware-bias FPS parity for A/B forks; calibrated NeonFrames (67.7% -> 66.5%), VIne (59.1% -> 58.5%), and BetterXen (40.0% -> 35.0%, World load with black 3D output per author's #887/#901 and README Stage: Picture) to align with the rubric; and upgraded the dual-track progress bars with true-X +N clustering, a distinct PC #1 ceiling flag, and a 1-click 50-100% Playable Zoom toggle.",
-      "highlights": [
-        "**50-100% Methodology & Fairness Guard:** Published exact track ladders, Self-reported single-Mac ceilings (`story <= 0.10`, `render <= 0.45`, `stability <= 0.15`, max `68.9%`) enforced in `scripts/build.py`, and anti-hardware-bias FPS parity for A/B forks.",
-        "**Rubric Alignments:** `NeonFrames` calibrated `67.7% -> 66.5%` (matches upstream `23.0` FPS tier per its own A/B runs while retaining its `3.7x` hitch-reduction highlight), `VIne` calibrated `59.1% -> 58.5%` (aligning Self-reported rendering to the `0.45` ceiling), and `BetterXen` calibrated `40.0% -> 35.0%` (World load with black 3D output per author's `#887`/`#901` and README `Stage: Picture`, matching `baremetal-native` and `rustory-vi`).",
-        "**Zoomable Clustered Progress Bars:** Upgraded dual-track bars with true-X `+N` clickable cluster popovers, a distinct amber `PC #1` ceiling flag, and a 1-click `50-100% Zoom` toggle."
       ]
     }
   ]

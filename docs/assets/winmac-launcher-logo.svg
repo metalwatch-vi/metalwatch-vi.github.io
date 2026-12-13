@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="112" height="112" role="img" aria-label="WinMac Launcher logo">
+  <defs>
+    <linearGradient id="wm-bg" x1="37%" y1="100%" x2="63%" y2="0%">
+      <stop offset="0%" stop-color="#0a0f21"/>
+      <stop offset="100%" stop-color="#364087"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="88" height="88" rx="21" ry="21" fill="url(#wm-bg)"/>
+  <circle cx="64.5" cy="33.5" r="7.5" fill="#ffffff"/>
+  <polygon points="15,72 40,31 55,55 64,43 85,72 65,72 64,63 55,75 40,52 29,72" fill="#61f2c4"/>
+</svg>

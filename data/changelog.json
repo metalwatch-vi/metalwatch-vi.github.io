@@ -1,6 +1,18 @@
 [
   {
     "date": "2026-12-13",
+    "timestamp": "2026-12-13T12:45:00Z",
+    "tag": "WinMac.app v0.1.1 Launcher & sahib453/WinMac v0.1.1 Sync",
+    "delta": "WinMac.app v0.1.1 (#mac-launcher card 2) · sahib453/WinMac v0.1.1 (d08a11c, ★ 229, RAYS=1 64 HW RT shaders, #21 KBM, #22 16:9, Balanced 58% default) · 69.1% held",
+    "title": "Integrated WinMac Launcher (WinMac.app v0.1.1, d08a11c, native SwiftUI) as a second non-scored card in #mac-launcher alongside Americas Launcher MacOS v2.2.6, and synced sahib453/WinMac v0.1.1 (★ 229, bundled 64-shader Hardware Metal RT RAYS=1, 8 compute helpers, 1f59afa M5 Metal updates, PC KBM #21, 16:9 letterboxing #22, Balanced 58% default; holds 69.1% Verified awaiting multi-Mac post-merge benchmarks).",
+    "text": "Integrated WinMac Launcher (WinMac.app v0.1.1, d08a11c, native SwiftUI) as a second non-scored card in #mac-launcher alongside Americas Launcher MacOS v2.2.6, and synced sahib453/WinMac v0.1.1 (★ 229, bundled 64-shader Hardware Metal RT RAYS=1, 8 compute helpers, 1f59afa M5 Metal updates, PC KBM #21, 16:9 letterboxing #22, Balanced 58% default; holds 69.1% Verified awaiting multi-Mac post-merge benchmarks).",
+    "highlights": [
+      "**`WinMac.app v0.1.1` Added to `#mac-launcher`:** Official standalone native SwiftUI launcher (`10.9 MB` prebuilt zip, `GPL-3.0`) rendered as a second non-scored `.launcher-box` card with clean-room geometric SVG icon below `Americas Launcher MacOS v2.2.6` (`★ 52`).",
+      "**`sahib453/WinMac v0.1.1` (`d08a11c`, `★ 229`, `69.1%` Verified Held):** Syncs `1f59afa` M5 Metal descriptor/RT/mip-band improvements, bundled Metal Hardware RT (`RAYS=1`, `64` tracing shaders) + `8` compute helpers (`RAYS=compute`), merged PC KBM default (`#21`), `16:9` letterboxing (`#22`), and Balanced `58%` default render scale (`WINMAC_UPSCALER_MODE=quality` for `1280x720`)."
+    ]
+  },
+  {
+    "date": "2026-12-13",
     "timestamp": "2026-12-13T08:45:00Z",
     "tag": "vodka-macos (66.3%), 109 Mac Tests & larp-macos 404 Archive",
     "delta": "vodka-macos #107 (66.3%) · larp-macos archived (404) · #108 ScarlettMac d39973f · #109 WinMac M2 Pro 16G · srt54558 aeadfef · vodka v0.7.0 PC #1",

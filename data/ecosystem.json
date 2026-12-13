@@ -12,7 +12,7 @@
       "release_tag": "mac-2.2.6",
       "release_date": "2026-12-11",
       "license": "GPL-3.0",
-      "stars": 46,
+      "stars": 52,
       "platforms": "Apple Silicon (M1-M6) · macOS 15+",
       "ui_stack": "Native macOS .app (Avalonia)",
       "tagline": "The easiest way to try VI on a Mac without Terminal: download the app, follow its checklist, install MacBox GDK, WinMac (recommended for 16-18 GB Macs), or BareMetalVI in one click, and tweak tested settings before launch.",
@@ -40,6 +40,47 @@
       ],
       "latest_release_note": "v2.2.5 adds Save-page detection for MacBox and WinMac prefix folders with a runner picker, and v2.2.6 adds the experimental maxritter/palmera native Metal + MetalFX runner to the Runners list alongside MacBox GDK, WinMac, srt54558's fork, and BareMetalVI.",
       "disclaimer": "Setup helper only: includes zero game files, keys, or console SDKs (bring your own legally dumped files). Experimental community builds; updates itself automatically inside Settings."
+    },
+    {
+      "id": "winmac-launcher-macos",
+      "name": "WinMac Launcher (WinMac.app)",
+      "logo": "assets/winmac-launcher-logo.svg",
+      "author": "sahib453",
+      "repo": "sahib453/WinMac",
+      "url": "https://github.com/sahib453/WinMac",
+      "releases_url": "https://github.com/sahib453/WinMac/releases",
+      "version": "v0.1.1",
+      "release_tag": "v0.1.1",
+      "release_date": "2026-12-13",
+      "license": "GPL-3.0",
+      "stars": 229,
+      "platforms": "Apple Silicon (M1-M6) · macOS 15+",
+      "ui_stack": "Native SwiftUI .app (10.9 MB)",
+      "tagline": "Official standalone native SwiftUI launcher shipped directly with WinMac (first prebuilt .app release among the Big 3 ports): guides Rosetta 2, Xcode CLT, Homebrew, and GPTK setup, exposes Hardware Metal RT (RAYS=1) and Balanced 58% rendering, and launches native Metal without Terminal.",
+      "steps": [
+        {
+          "num": "01",
+          "title": "Download & Extract Folder",
+          "desc": "Grab WinMac-v0.1.1-macOS-arm64.zip (SHA-256 verified, 10.9 MB), unzip to a writable folder, read START HERE.txt, and keep WinMac.app beside setup.sh to avoid macOS App Translocation issues."
+        },
+        {
+          "num": "02",
+          "title": "Guided System & GPTK Setup",
+          "desc": "Open System inside WinMac.app to check Rosetta 2, Xcode Command Line Tools, and Homebrew, select your Apple Game Porting Toolkit 4.0 beta 3+ .dmg, and monitor the one-time ~1 hour setup.sh build live in Session."
+        },
+        {
+          "num": "03",
+          "title": "Hardware RT, Quality & 16:9 Controls",
+          "desc": "Pick No rays (fastest), Hardware rays (RAYS=1 with 64 bundled Metal tracing shaders), Compute rays (8 compute helpers), or Hybrid, toggle Balanced (58%) vs Quality render scale, 16:9 fit vs stretch, F10 settings, and native PC keyboard/mouse controls."
+        },
+        {
+          "num": "04",
+          "title": "First-Run Shader Warmup & Logs",
+          "desc": "Select your own Series S executable under Play, let the first start finish translating shaders (watching the on-screen Shaders counter), then quit and relaunch for full cached speed with optional bench-logs recording."
+        }
+      ],
+      "latest_release_note": "v0.1.1 (d08a11c) adds the standalone ad-hoc signed SwiftUI WinMac.app launcher with App Translocation guidance, bundles 64 Metal Hardware RT tracing shaders (RAYS=1) and 8 compute helpers (RAYS=compute), defaults to Balanced (58%) rendering, 16:9 letterboxing (#22), and native PC keyboard/mouse controls (#21).",
+      "disclaimer": "Official WinMac-only launcher (use Americas Launcher above for multi-port switching across MacBox GDK, WinMac, and BareMetalVI). Unnotarized preview; zero game files, keys, or SDKs included."
     }
   ]
 }

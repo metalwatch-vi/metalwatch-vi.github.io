@@ -4745,8 +4745,10 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
     faq_html = render_faq_html(t_py)
 
     launchers_list = (ecosystem or {}).get("launchers") or []
-    launcher_items_html = ""
-    for lch in launchers_list:
+    launcher_boxes_html = []
+    for idx, lch in enumerate(launchers_list):
+        lch_id_attr = html.escape(str(lch.get("id") or idx))
+        sec_id = "mac-launcher" if idx == 0 else f"launcher-{lch_id_attr}"
         steps_html = "".join(
             f'<div class="lch-step">'
             f'<div class="lch-step-num">{html.escape(str(st.get("num") or ""))}</div>'
@@ -4765,7 +4767,8 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
             if logo_rel
             else ""
         )
-        launcher_items_html += f"""
+        launcher_boxes_html.append(f"""
+    <section class="launcher-box" id="{sec_id}">
       <div class="lch-head">
         <div class="lch-brand">
           {logo_html}
@@ -4782,21 +4785,18 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
           <p class="lch-sub">{html.escape(tr_py(lch.get("tagline") or ""))}</p>
         </div>
         <div class="lch-actions">
-          <a class="lch-cta-primary" href="{html.escape(lch.get("releases_url") or "")}" target="_blank" rel="noopener noreferrer" data-i18n="launcher_btn_download" data-umami-event="launcher-download">{html.escape(t_py("launcher_btn_download"))}</a>
-          <a class="hero-cta" href="{html.escape(lch.get("url") or "")}" target="_blank" rel="noopener noreferrer" data-i18n="launcher_btn_repo" data-umami-event="launcher-repo">{html.escape(t_py("launcher_btn_repo"))}</a>
+          <a class="lch-cta-primary" href="{html.escape(lch.get("releases_url") or "")}" target="_blank" rel="noopener noreferrer" data-i18n="launcher_btn_download" data-umami-event="launcher-download" data-umami-event-launcher="{lch_id_attr}">{html.escape(t_py("launcher_btn_download"))}</a>
+          <a class="hero-cta" href="{html.escape(lch.get("url") or "")}" target="_blank" rel="noopener noreferrer" data-i18n="launcher_btn_repo" data-umami-event="launcher-repo" data-umami-event-launcher="{lch_id_attr}">{html.escape(t_py("launcher_btn_repo"))}</a>
         </div>
       </div>
       <div class="lch-steps">{steps_html}</div>
       <div class="lch-foot">
         <div class="lch-release"><strong><span data-i18n="launcher_latest_lbl">{html.escape(t_py("launcher_latest_lbl"))}</span> ({html.escape(lch.get("version") or "")} · {html.escape(lch.get("release_date") or "")}):</strong> {html.escape(tr_py(lch.get("latest_release_note") or ""))}</div>
         <div class="lch-note">{html.escape(tr_py(lch.get("disclaimer") or ""))}</div>
-      </div>"""
+      </div>
+    </section>""")
 
-    launcher_section_html = (
-        f'\n    <section class="launcher-box" id="mac-launcher">{launcher_items_html}\n    </section>\n'
-        if launcher_items_html
-        else ""
-    )
+    launcher_section_html = "\n".join(launcher_boxes_html) + "\n" if launcher_boxes_html else ""
 
     pc_cards_html = "".join(
         f"""<article class="mini-card">
