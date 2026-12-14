@@ -4,17 +4,17 @@
     "initials": "VK",
     "repo": "skuza-oss/vodka",
     "url": "https://github.com/skuza-oss/vodka",
-    "score": 93.8,
+    "score": 93.3,
     "milestone": "Playable · #1 PortWatch Lab PC",
     "gpu": "NVIDIA / AMD (Windows D3D12)",
-    "fps": "32.9 FPS Lab · 0.11 crashes/h",
-    "status": "GitHub Live (★ 6.53k · v0.7.0) · #1 PortWatch Lab (93.8%)",
-    "summary": "Fast-rising open-source Windows D3D12 compatibility layer (skuza-oss/vodka v0.7.0 adding Radeon support, background saves, and camera/FOV controls; ★ 6.53k) ranking #1 on PortWatch Lab at 93.8% (2026-12-13T08:22Z) across 551 testers (32.9 native FPS, 0.11 crashes/h), setting the current live PC ceiling and inspiring the first public Apple Silicon fork (mathiash98/vodka-macos).",
+    "fps": "32.7 FPS Lab · 0.13 crashes/h",
+    "status": "GitHub Live (★ 8.12k · v0.7.0) · #1 PortWatch Lab (93.3%)",
+    "summary": "Fast-rising open-source Windows D3D12 compatibility layer (skuza-oss/vodka v0.7.0 adding Radeon support, background saves, and camera/FOV controls; ★ 8.12k) ranking #1 on PortWatch Lab at 93.3% (2026-12-14T00:07Z, 8,675 total Lab testers) across 704 testers (32.7 native FPS, 0.13 crashes/h), setting the current live PC ceiling and inspiring the 3-Mac Verified Apple Silicon fork (mathiash98/vodka-macos).",
     "submetrics": {
       "story": "70%+",
       "rendering": "High Lab (RT on)",
-      "perf": "32.9 FPS Lab",
-      "stability": "0.11 crashes/h"
+      "perf": "32.7 FPS Lab",
+      "stability": "0.13 crashes/h"
     }
   },
   {
@@ -22,17 +22,17 @@
     "initials": "LC",
     "repo": "larpcity/larp",
     "url": "https://github.com/larpcity/larp",
-    "score": 90.3,
+    "score": 90.4,
     "milestone": "Playable · Largest Sample PC",
     "gpu": "NVIDIA / AMD (Windows & Linux)",
-    "fps": "28.9 FPS Lab · 30-50 (4K RT 5090)",
-    "status": "GitHub Live (★ 16.57k) · #3 PortWatch Lab (90.3%)",
-    "summary": "Leading large-sample open-source PC build (larpcity/larp, ★ 16.57k) at 90.3% on PortWatch Lab (2026-12-13T08:22Z) across 1,475 testers (28.9 native FPS, 0.59 crashes/h, 30-50 FPS 4K RT on RTX 5090). Remains the largest-sample live PC benchmark (>100 testers; MiniXS sits #5 at 88.7% / 165 testers while ReVive #2 has 32 testers); major memory and PSO wins are documented in our Apple Silicon Playbook.",
+    "fps": "29.0 FPS Lab · 30-50 (4K RT 5090)",
+    "status": "GitHub Live (★ 16.74k) · #2 PortWatch Lab (90.4%)",
+    "summary": "Leading large-sample open-source PC build (larpcity/larp, ★ 16.74k) back at #2 on PortWatch Lab at 90.4% (2026-12-14T00:07Z) across 1,500 testers (29.0 native FPS, 0.58 crashes/h, 30-50 FPS 4K RT on RTX 5090). Remains the largest-sample live PC benchmark (>100 testers; MiniXS sits #5 at 173 testers); major memory and PSO wins are documented in our Apple Silicon Playbook.",
     "submetrics": {
       "story": "70%",
       "rendering": "76% Lab (RT on)",
-      "perf": "28.9 FPS Lab",
-      "stability": "0.59 crashes/h"
+      "perf": "29.0 FPS Lab",
+      "stability": "0.58 crashes/h"
     }
   }
 ]

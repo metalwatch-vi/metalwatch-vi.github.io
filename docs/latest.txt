@@ -1,19 +1,20 @@
-METALWATCH-VI WIRE — 2026-12-13T12:45:00Z
+METALWATCH-VI WIRE — 2026-12-14T00:30:00Z
 Dashboard: https://metalwatch-vi.github.io/ (EN · ES · FR · DE · PT)
-Fast Track #1:   MacBox GDK · srt54558 Fork (@1kristijan) (70.5% · Verified) — Playable (25.34 avg opening mission & 19-24 downtown night M4 Pro 24G · Verified · Hybrid Direct Metal)
+Fast Track #1:   WinMac (sahib453) (71.0% · Verified) — Playable (#1 Global · 26.9-27.9 RAYS=1 86m M5 Pro 24G · 5h 0-err · 20-24 M5 16G · 8-12 M2 Pro 16G · Verified)
 Native Metal #1: BareMetalVI (59.7% · Verified) — Playable (10–18 FPS M5 Pro · 11.4–11.9 M4 Pro · 10m rooftop M5 Max · Pure ARM64)
-PC #1 Ceiling:   vodka (93.8% · 32.9 FPS Lab · 0.11 crashes/h · NVIDIA / AMD (Windows D3D12))
-Coverage: 40 Apple Silicon projects (35 open-source, 5 private) · 109 audited M1-M6 Mac benchmarks
+PC #1 Ceiling:   vodka (93.3% · 32.7 FPS Lab · 0.13 crashes/h · NVIDIA / AMD (Windows D3D12))
+Coverage: 40 Apple Silicon projects (35 open-source, 5 private) · 112 audited M1-M6 Mac benchmarks
 
 Latest updates:
-Delta (2026-12-13): WinMac.app v0.1.1 (#mac-launcher card 2) · sahib453/WinMac v0.1.1 (d08a11c, ★ 229, RAYS=1 64 HW RT shaders, #21 KBM, #22 16:9, Balanced 58% default) · 69.1% held
-* `WinMac.app v0.1.1` Added to `#mac-launcher`: Official standalone native SwiftUI launcher (`10.9 MB` prebuilt zip, `GPL-3.0`) rendered as a second non-scored `.launcher-box` card with clean-room geometric SVG icon below `Americas Launcher MacOS v2.2.6` (`★ 52`).
-* `sahib453/WinMac v0.1.1` (`d08a11c`, `★ 229`, `69.1%` Verified Held): Syncs `1f59afa` M5 Metal descriptor/RT/mip-band improvements, bundled Metal Hardware RT (`RAYS=1`, `64` tracing shaders) + `8` compute helpers (`RAYS=compute`), merged PC KBM default (`#21`), `16:9` letterboxing (`#22`), and Balanced `58%` default render scale (`WINMAC_UPSCALER_MODE=quality` for `1280x720`).
+Delta (2026-12-14): WinMac #1 Global 71.0% (#111 86m 26.9-27.9 FPS) · vodka-macos 68.1% Verified (#110/#112) · srt54558 70.5% #2 · Launcher v3.0.2 · PC Ceiling sync
+* New `#1` Global `sahib453/WinMac` (`71.0%` Verified, `★ 274`, `v0.1.1`): Independent M5 Pro `24 GB` benchmark (`#111`, `WinMac #35`, `RAYS=1` HW RT, Balanced `58%`) averages `26.9-27.9` native FPS over `86 min` with `0` GPU errors (while isolating a `62%`/Quality cliff fix upcoming); `srt54558/macbox-gdk` (`★ 336`, `aeadfef`) holds `70.5%` Verified (`#2`) amid active stabilization PRs (`#285/#307/#312/#317`).
+* `mathiash98/vodka-macos` Upgraded to `68.1%` Verified (`#4` Global, `#1` Wine + D3DMetal): Corroborated across `3` independent Macs (`#110` MetalWatch `#25` M4 Pro `24 GB` Series X `17.5` med / `17.7` avg; `#112` M4 Max `128 GB` `78m` `28.07` avg + `210m+` Series X; `#107` M5 Pro `48 GB` `23.14` avg `48m`) with `#6` `LARP_RGB32_RAW=1`.
+* `Americas Launcher MacOS v3.0.2`, PC Ceiling & Playbook Queue: Launcher `v3.0.2` (`★ 58`) ships `v3.0` dark sidebar UI, RT button, and auto `16 GB` `srt54558` patch (`~10.5 GB` GPU on M1 Pro `16 GB`, `0` OOM); PC Ceiling syncs `vodka` (`93.3%`, `704` testers) and `LarpCity` (`#2`, `90.4%`, `1,500` testers); queued `#26/#27` and `srt54558 #312` AGX cross-VA cache findings.
 
 Earlier updates:
+- [2026-12-13] Integrated WinMac Launcher (WinMac.app v0.1.1, d08a11c, native SwiftUI) as a second non-scored card in #mac-launcher alongside Americas Launcher Ma...
 - [2026-12-13] Promoted mathiash98/vodka-macos (66.3% Self-reported, #107 23.14 avg 48m); archived baghdady92usa/larp-macos (404); added #108 ScarlettMac (30.20 a...
 - [2026-12-12] Mac benchmarks reach 106 (WinMac M5 Air ~8-10 FPS, srt54558 M2 Air 3-5 FPS); srt54558 advances to c93319a; larp-macos lands 4 GiB kept-mip win (c97...
-- [2026-12-12] srt54558/macbox-gdk lands 217-commit beta merge (6a9cabd); WinMac merges 8 PRs (2bacf6f); Mac benchmarks hit 104 (VIne 4.79 med, ZverDVD v0.1.0 13....
 
 JSON API: https://metalwatch-vi.github.io/api/v1/latest.json
 Submit Mac test or private fork: https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new/choose

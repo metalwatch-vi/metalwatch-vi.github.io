@@ -8,14 +8,14 @@
       "repo": "JzM1ckey/AmericasLauncher-MacOS",
       "url": "https://github.com/JzM1ckey/AmericasLauncher-MacOS",
       "releases_url": "https://github.com/JzM1ckey/AmericasLauncher-MacOS/releases",
-      "version": "v2.2.6",
-      "release_tag": "mac-2.2.6",
-      "release_date": "2026-12-11",
+      "version": "v3.0.2",
+      "release_tag": "mac-3.0.2",
+      "release_date": "2026-12-13",
       "license": "GPL-3.0",
-      "stars": 52,
+      "stars": 58,
       "platforms": "Apple Silicon (M1-M6) · macOS 15+",
       "ui_stack": "Native macOS .app (Avalonia)",
-      "tagline": "The easiest way to try VI on a Mac without Terminal: download the app, follow its checklist, install MacBox GDK, WinMac (recommended for 16-18 GB Macs), or BareMetalVI in one click, and tweak tested settings before launch.",
+      "tagline": "The easiest multi-runner way to try VI on Mac without Terminal: redesigned v3.0 dark UI with collapsible sidebar, Quick Play, 1-click installs for WinMac, MacBox GDK, srt54558's fork (now auto-patched for 16 GB Macs), and BareMetalVI, plus Ray Tracing toggles and Save management.",
       "steps": [
         {
           "num": "01",
@@ -25,12 +25,12 @@
         {
           "num": "02",
           "title": "Pick a Runner & 1-Click Install",
-          "desc": "Choose from MacBox GDK (default main runner), WinMac (recommended for 16-18 GB Macs for sharp textures under memory pressure), srt54558's fork, BareMetalVI (no Wine), or the experimental maxritter/palmera native Metal + MetalFX runner, plus a Save page that detects MacBox and WinMac prefix folders with a runner picker, safe runner delete, and runners.local.json for custom builds."
+          "desc": "Choose from WinMac (recommended for 16-18 GB Macs), MacBox GDK, srt54558's fork (v3.0.2 auto-patches srt54558 on every update for 16 GB Macs with MACBOX_STREAM_BUDGET_MB=2200 + MACBOX_METAL_LAZY_CPU_WRAPS=0, tested on 16 GB M1 Pro at ~10.5 GB GPU with 0 OOM/GPU errors), BareMetalVI (no Wine), or the experimental maxritter/palmera runner, plus Save-prefix detection, runner picker, and runners.local.json."
         },
         {
           "num": "03",
           "title": "Full F10 Game Settings & Controllers",
-          "desc": "Configure Mac-tested graphics, ray tracing, texture, and memory options in a tabbed Game Settings menu before launching (untested options hidden for safety; synced to language and saved straight to settings.ini), with plug-and-play Xbox, DualSense, and DualShock 4 support."
+          "desc": "Configure Mac-tested graphics, texture, and memory options alongside v3.0.1's dedicated Ray Tracing button for MacBox and srt54558, F10 settings synced to settings.ini, and plug-and-play Xbox, DualSense, and DualShock 4 support."
         },
         {
           "num": "04",
@@ -38,7 +38,7 @@
           "desc": "The first build takes ~1 hour once, and the first launch is slow while shaders compile (watch the on-screen counter, then restart once for full speed). Also shows live FPS, RAM alerts, and real-time MetalWatch-VI port status."
         }
       ],
-      "latest_release_note": "v2.2.5 adds Save-page detection for MacBox and WinMac prefix folders with a runner picker, and v2.2.6 adds the experimental maxritter/palmera native Metal + MetalFX runner to the Runners list alongside MacBox GDK, WinMac, srt54558's fork, and BareMetalVI.",
+      "latest_release_note": "v3.0.0-v3.0.2 introduces the redesigned dark sidebar UI with Home Quick Play and Port Status, adds a Ray Tracing button for MacBox and srt54558 (v3.0.1), and auto-patches srt54558's fork after every update so 16 GB Macs run with MACBOX_STREAM_BUDGET_MB=2200 and MACBOX_METAL_LAZY_CPU_WRAPS=0 (~10.5 GB GPU on M1 Pro 16 GB, 0 OOM, 0 GPU errors).",
       "disclaimer": "Setup helper only: includes zero game files, keys, or console SDKs (bring your own legally dumped files). Experimental community builds; updates itself automatically inside Settings."
     },
     {
@@ -53,7 +53,7 @@
       "release_tag": "v0.1.1",
       "release_date": "2026-12-13",
       "license": "GPL-3.0",
-      "stars": 229,
+      "stars": 274,
       "platforms": "Apple Silicon (M1-M6) · macOS 15+",
       "ui_stack": "Native SwiftUI .app (10.9 MB)",
       "tagline": "Official standalone native SwiftUI launcher shipped directly with WinMac (first prebuilt .app release among the Big 3 ports): guides Rosetta 2, Xcode CLT, Homebrew, and GPTK setup, exposes Hardware Metal RT (RAYS=1) and Balanced 58% rendering, and launches native Metal without Terminal.",

@@ -1633,5 +1633,50 @@
     "source_label": "WinMac #28",
     "source_url": "https://github.com/sahib453/WinMac/issues/28",
     "date": "2026-12-13"
+  },
+  {
+    "family": "m4",
+    "mac": "Mac mini M4 Pro (20c)",
+    "ram_gb": 24,
+    "project": "vodka-macos (mathiash98)",
+    "track": "fast_track",
+    "profile": "Series X · Open World Driving (21ae067 · HW RT · 720p->1080p FSR 3.1.6 · FG off)",
+    "fps_sort": 17.5,
+    "fps_label": "17.5 med / 17.7 avg native (P5 13.4)",
+    "status": "Verified",
+    "notes": "Independent second-Mac report (MetalWatch #25 by 6e656f73, Mac16,11 M4 Pro 20c 24 GB, macOS 27.0.1, commit 21ae067 VODKA v0.7.0 base, CrossOver Wine + D3DMetal 4.0b4 Metal 3, Series X open-world driving, HW Metal RT on, 1920x1080 output / 1280x720 internal FSR 3.1.6 Quality, full textures, FG off): 17.5 median / 17.7 avg native FPS (P5 13.4, ~58 ms/frame, ~17.5 ms CPU waiting on GPU, ~3 ms layer prep) over 13.5 min crash-free with 0 GPU errors. Stable with packed lighting views off (enabling them crashed open world after ~2 min in Metal 3 and Metal 4).",
+    "source_label": "MetalWatch #25",
+    "source_url": "https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/25",
+    "date": "2026-12-13"
+  },
+  {
+    "family": "m5",
+    "mac": "MacBook Pro M5 Pro (20c)",
+    "ram_gb": 24,
+    "project": "WinMac (sahib453)",
+    "track": "hybrid",
+    "profile": "Series S · Story 86m (v0.1.1 · RAYS=1 HW RT · 1120x624->1080p Balanced 58%)",
+    "fps_sort": 26.9,
+    "fps_label": "26.9-27.9 native avg (58% · Quality 19.6 / cliff 4)",
+    "status": "Verified",
+    "notes": "Independent community controlled 4-run table (WinMac #35 by Pacificp1r4te, M5 Pro 24 GB, WinMac v0.1.1, RAYS=1 RAYS_PLUS=1 Hardware Metal RT, Series S 1920x1080 windowed, real rendered title FPS excluding MetalFX FG ~50-60, 0 GPU errors, flat 11.6-12.4 / 17.8 GiB RAM): Balanced 58% (1120x624) averaged 26.9 native FPS over 62 min (6/748 windows <20, 0 <12) and 27.9 native FPS over 24 min in a heavy wetland/foliage mission (24-30 FPS, 30-40 ms GPU, 0/288 <20). Raising scale to 62% (1184x672, 12m, 21.3 avg) or Quality (1280x720, 18m, 19.6 avg) triggered a sharp GPU cliff to 4-5 FPS (212-254 ms) in the same heavy spot; maintainer confirmed fix upcoming.",
+    "source_label": "WinMac #35",
+    "source_url": "https://github.com/sahib453/WinMac/issues/35",
+    "date": "2026-12-13"
+  },
+  {
+    "family": "m4",
+    "mac": "MacBook Pro M4 Max (40c)",
+    "ram_gb": 128,
+    "project": "vodka-macos (mathiash98)",
+    "track": "fast_track",
+    "profile": "Series S 78m & Series X 210m+ (6adfb1a/7d70665 · D3DMetal 4.0b4 MTL4 · HW RT · FG off)",
+    "fps_sort": 28.1,
+    "fps_label": "28.07 avg / 29.0 med native (78m · SX 24-30)",
+    "status": "Verified",
+    "notes": "Independent third-Mac report (vodka-macos #2 by maaalrey, Apple M4 Max 128 GB, macOS 27.2.1, stock CrossOver 26.3 + GPTK 4.0 beta 4, D3DM_MTL4=1, FG off, MetalFX off): 78 min continuous Series S gameplay (83 min incl. load, 1080p @ 0.667x, 30 cap, commit 6adfb1a, rates.py) ended by quitting with 0 Metal faults at 28.07 mean / 29.00 median native FPS (P5 24.14, P95 30.02, hitches >100 ms: 32, >1 s: 1). Same stack also ran 210+ min across 4 Series X HW DXR sessions at 24-30 native FPS with 0 GPU errors (toggling motion_blur live in F10 hit an MTL4 fault, and re-enabling MetalFX triggered a ~9 s queue-0 fence stall).",
+    "source_label": "vodka-macos #2",
+    "source_url": "https://github.com/mathiash98/vodka-macos/issues/2",
+    "date": "2026-12-13"
   }
 ]

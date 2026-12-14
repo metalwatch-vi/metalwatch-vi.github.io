@@ -1,5 +1,18 @@
 [
   {
+    "date": "2026-12-14",
+    "timestamp": "2026-12-14T00:30:00Z",
+    "tag": "New #1 Global WinMac (71.0%), 3-Mac Verified vodka-macos (68.1%) & Launcher v3.0.2",
+    "delta": "WinMac #1 Global 71.0% (#111 86m 26.9-27.9 FPS) · vodka-macos 68.1% Verified (#110/#112) · srt54558 70.5% #2 · Launcher v3.0.2 · PC Ceiling sync",
+    "title": "New #1 Global: WinMac (sahib453) rises to 71.0% Verified (#111 M5 Pro 24G 86m RAYS=1 26.9-27.9 FPS) while srt54558 holds 70.5% (#2); vodka-macos hits 68.1% Verified across 3 Macs; Americas Launcher v3.0.2",
+    "text": "New #1 Global: WinMac (sahib453) rises to 71.0% Verified (★ 274, v0.1.1 WinMac.app, 5h 0-error endurance #27, and #111 M5 Pro 24 GB 86m RAYS=1 HW RT at 26.9-27.9 native FPS at Balanced 58%) while srt54558/macbox-gdk holds 70.5% Verified (#2) amid open aeadfef stabilization PRs. Upgraded mathiash98/vodka-macos to 68.1% Verified (#4 Global, #1 Wine + D3DMetal) across 3 independent Macs (#110 MetalWatch #25 M4 Pro 24 GB Series X 17.5 med / 17.7 avg; #112 M4 Max 128 GB 78m 28.07 avg & 210m+ clean). Updated Americas Launcher MacOS to v3.0.2 (new 3.0 UI, RT button, auto 16 GB srt54558 patch), synced PC Ceiling (vodka 93.3% / 704 testers, LarpCity #2 90.4% / 1,500 testers), and queued Playbook submissions #26/#27 plus srt54558 #312 AGX cross-VA cache findings.",
+    "highlights": [
+      "**New `#1` Global `sahib453/WinMac` (`71.0%` Verified, `★ 274`, `v0.1.1`):** Independent M5 Pro `24 GB` benchmark (`#111`, `WinMac #35`, `RAYS=1` HW RT, Balanced `58%`) averages `26.9-27.9` native FPS over `86 min` with `0` GPU errors (while isolating a `62%`/Quality cliff fix upcoming); `srt54558/macbox-gdk` (`★ 336`, `aeadfef`) holds `70.5%` Verified (`#2`) amid active stabilization PRs (`#285/#307/#312/#317`).",
+      "**`mathiash98/vodka-macos` Upgraded to `68.1%` Verified (`#4` Global, `#1` Wine + D3DMetal):** Corroborated across `3` independent Macs (`#110` MetalWatch `#25` M4 Pro `24 GB` Series X `17.5` med / `17.7` avg; `#112` M4 Max `128 GB` `78m` `28.07` avg + `210m+` Series X; `#107` M5 Pro `48 GB` `23.14` avg `48m`) with `#6` `LARP_RGB32_RAW=1`.",
+      "**`Americas Launcher MacOS v3.0.2`, PC Ceiling & Playbook Queue:** Launcher `v3.0.2` (`★ 58`) ships `v3.0` dark sidebar UI, RT button, and auto `16 GB` `srt54558` patch (`~10.5 GB` GPU on M1 Pro `16 GB`, `0` OOM); PC Ceiling syncs `vodka` (`93.3%`, `704` testers) and `LarpCity` (`#2`, `90.4%`, `1,500` testers); queued `#26/#27` and `srt54558 #312` AGX cross-VA cache findings."
+    ]
+  },
+  {
     "date": "2026-12-13",
     "timestamp": "2026-12-13T12:45:00Z",
     "tag": "WinMac.app v0.1.1 Launcher & sahib453/WinMac v0.1.1 Sync",
