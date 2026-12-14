@@ -74,6 +74,7 @@ def check_anti_dmca():
         ROOT / "docs" / "playbook" / "index.md",
         ROOT / "docs" / "playbook" / "delta.md",
         ROOT / "docs" / "fixes" / "index.html",
+        ROOT / "docs" / "air-mod" / "index.html",
         ROOT / "docs" / "feed.xml",
         ROOT / "ops" / "playbook_queue.md",
     ]
@@ -105,6 +106,7 @@ def check_anti_dmca():
         ROOT / "docs" / "bench" / "index.html",
         ROOT / "docs" / "compare" / "index.html",
         ROOT / "docs" / "fixes" / "index.html",
+        ROOT / "docs" / "air-mod" / "index.html",
         ROOT / "docs" / "playbook" / "index.html",
         ROOT / "docs" / "api" / "v1" / "latest.json",
         *(ROOT / "docs" / f"m{i}" / "index.html" for i in range(1, 7)),

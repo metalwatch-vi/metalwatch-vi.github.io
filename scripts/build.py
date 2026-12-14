@@ -8004,6 +8004,732 @@ def build_fixes_html(meta, projects, mac_tests, ecosystem, playbook, site_root, 
 """
 
 
+def build_air_mod_html(meta, projects, mac_tests, ecosystem, site_root, css_ver, img_size):
+    canonical = f"{site_root}/air-mod/"
+    gh_url = f'https://github.com/{meta["repo_slug"]}'
+    img_w, img_h = img_size
+    analytics_tag = build_analytics_tag(meta)
+
+    active = [p for p in projects if not p.get("archived")]
+    by_id = {p["id"]: p for p in active}
+    playable_active = sorted(
+        [p for p in active if (p.get("scoring") or {}).get("playable")],
+        key=lambda x: -float(x["score"]),
+    )
+    active_fast = sorted((p for p in active if p["track"] == "fast_track"), key=lambda x: -float(x["score"]))
+    active_native = sorted((p for p in active if p["track"] == "native"), key=lambda x: -float(x["score"]))
+    fast_top = active_fast[0] if active_fast else (playable_active[0] if playable_active else active[0])
+    native_top = active_native[0] if active_native else (playable_active[0] if playable_active else active[0])
+    winmac = by_id.get("winmac-sahib453") or fast_top
+    total_tests = len(mac_tests)
+
+    page_title = "MacBook Air M4 & M5 Thermal Pad Mod (16 GB / 24 GB): Up to 3x Longer Peak GPU | MetalWatch VI"
+    page_desc = (
+        "Unlock sustained FPS on your fanless M4 or M5 MacBook Air (16 GB, 24 GB, 32 GB) in 10 minutes for ~EUR 10. "
+        "Exact 1.0 mm pad placement maps, measured benchmark charts, and free macOS cooling boosts for VI / Leonida."
+    )
+    org_entity = _org_entity(site_root)
+    primary_img = _primary_image_obj(site_root, img_size, page_title)
+
+    step_items = [
+        (
+            "01",
+            "Shut Down & Unplug",
+            "Perform a full macOS Shut Down (not Sleep), unplug power, touch bare metal to discharge static, and place the Air screen-down on a soft microfiber cloth.",
+        ),
+        (
+            "02",
+            "Remove the 4 P5 Screws (Keep Order!)",
+            "Unscrew all 4 Pentalobe P5 screws and lay them in a square map: the 2 rear hinge-side screws have shorter threads than the 2 front screws.",
+        ),
+        (
+            "03",
+            "Pop Clips & Slide Forward",
+            "Place the suction cup near the rear/side edge, lift gently with a plastic pick to release the perimeter snap clips, then slide the bottom plate forward toward the trackpad to unhook the 4 rear tabs. Never pry upward at the hinge.",
+        ),
+        (
+            "04",
+            "Cut the 1.0 mm Pad Off the Board",
+            "Leave Apple's black graphite tape completely untouched. Measure and cut your 1.0 mm Arctic TP-3 sheet (~55x55 mm, or neat smaller rectangles) with scissors BEFORE peeling the clear protective liners, trimming cleanly around the adjacent ribbon cable and keeping clear of rear clips.",
+        ),
+        (
+            "05",
+            "Place Gently & Close Flush",
+            "Peel both liners, lay the pad lightly onto the black graphite SoC EMI shield (NEVER press hard onto the logic board), slide the bottom cover back into the rear hooks, snap the sides flush, and verify zero gap or bulge along the hinge seam.",
+        ),
+        (
+            "06",
+            "Reinstall Screws & Verify Clocks",
+            "Refit the 2 short screws at the hinge and 2 long screws at the front without forcing. Boot up, launch your title, and watch sustained clocks/temps with free macmon (brew install macmon) or Stats.",
+        ),
+    ]
+
+    faq_items = [
+        (
+            "Does the thermal pad mod fit 16 GB, 24 GB, and 32 GB MacBook Air M4 & M5 identically?",
+            "Yes. Unified Memory (16 GB, 24 GB, 32 GB) sits directly on the Apple Silicon package. Internal layout, bottom cover clearance, and the 1.0 mm pad thickness are 100% identical across all RAM tiers for M4 (A3240/A3241) and M5 (A3449/A3448). Note that no 18 GB MacBook Air exists; 18 GB was M3 Pro only.",
+            "Yes. Unified Memory (16 GB, 24 GB, 32 GB) sits directly on the Apple Silicon package. Internal layout, bottom cover clearance, and the <strong>1.0 mm pad thickness</strong> are 100% identical across all RAM tiers for M4 (A3240/A3241) and M5 (A3449/A3448). (Note: no 18 GB MacBook Air exists; 18 GB was M3 Pro only.)",
+        ),
+        (
+            "Should I buy 1.0 mm or 1.5 mm thermal pads for M4 and M5 MacBook Air?",
+            "Buy 1.0 mm soft pads such as Arctic TP-3 (55 Shore 00) for M4 and M5 MacBook Airs. 1.0 mm compresses cleanly with zero bottom-lid bulge or hinge bow, while stiff 1.5 mm to 2.0 mm pads can stress the thin bottom plate and perimeter clips.",
+            "Buy <strong>1.0 mm soft pads</strong> such as <strong>Arctic TP-3</strong> (55 Shore 00) for M4 and M5 MacBook Airs. A 1.0 mm sheet bridges the gap cleanly with zero bottom-lid bulge or hinge bow, whereas stiff 1.5-2.0 mm pads can stress the thin bottom plate and perimeter clips.",
+        ),
+        (
+            "How much real FPS and wattage improvement do I get in VI / Leonida and heavy games?",
+            f"Pad-only mods triple peak GPU run time (~5 min to ~15 min, Max Tech) and lift M5 13-inch early sustained wattage from ~7 W to ~12 W (+71% watts, +21.7% Cinebench 2026). With light airflow or an open desk stand, M4/M5 Airs hold 19-22.5 W (+32% sustained on M5 15-inch), closing much of the gap between a stock fanless Air (~8-10 FPS on test #23) and an actively cooled M4 10c 16 GB Mac mini (15.8-19.0 real FPS on {winmac['name']} #42).",
+            f'Pad-only mods triple peak GPU run time (~5 min to ~15 min, Max Tech) and lift M5 13-inch early sustained wattage from ~7 W to ~12 W (+71% watts, +21.7% Cinebench 2026). With light airflow or an open desk stand, M4/M5 Airs hold 19-22.5 W (+32% sustained on M5 15-inch), closing much of the gap between a stock fanless Air (~8-10 FPS on test <code>#23</code>) and an actively cooled M4 10c 16 GB Mac mini (15.8-19.0 real FPS on <strong>{html.escape(winmac["name"])}</strong> <code>#42</code>).',
+        ),
+        (
+            "Does the thermal pad mod overheat or damage the MacBook Air battery?",
+            "Under normal and video workloads, the thermal pad spreads heat into the aluminum bottom lid and keeps the chassis cooler. Under a 30-minute fanless synthetic max load, johnfintech's 6-sensor M5 telemetry showed +1.7 C peak battery delta vs stock, while pairing the pad with light desk airflow dropped battery temps to 39.1 C (-1.8 C below stock). Always use a hard desk under heavy gaming load and enable macOS 80% Charge Limit so battery charging heat does not stack with GPU load.",
+            "Under normal and video workloads, spreading heat into the aluminum bottom lid keeps peak localized hotspots lower. Under a 30-minute fanless synthetic max load, johnfintech's 6-sensor M5 telemetry showed +1.7 C peak battery delta vs stock, while pairing the pad with light desk airflow dropped battery temps to 39.1 C (-1.8 C below stock). Use a hard desk under heavy load and enable macOS <strong>80% Charge Limit</strong> so charging heat does not stack with GPU load.",
+        ),
+        (
+            "Why doesn't Honeywell PTM7950 work alone for the MacBook Air thermal mod?",
+            "Honeywell PTM7950 is a 0.25 mm phase-change material designed to replace paste between two clamped metal surfaces under screw pressure. Inside a MacBook Air, the gap between the SoC EMI shield and the bottom cover is 1.0 to 1.5 mm of empty air, so a 0.25 mm sheet never touches the bottom lid.",
+            "Honeywell PTM7950 is a 0.25 mm phase-change material built to replace paste between two clamped metal surfaces under screw pressure. Inside a MacBook Air, the gap between the SoC EMI shield and the bottom cover is <strong>1.0-1.5 mm of empty air</strong>, so a 0.25 mm sheet never touches the bottom lid.",
+        ),
+        (
+            "Is the mod reversible, and does opening the bottom lid void my warranty?",
+            "Yes, the mod is 100% reversible with zero glue or soldering. In the US (Magnuson-Moss) and EU (2-3 year statutory warranty), opening a laptop does not automatically void statutory rights unless you cause physical damage, though AppleCare+ technicians can deny coverage if they see aftermarket pads or residue inside. Before sending your Mac in for service, warm the pad slightly, peel it off gently, and wipe any silicone sheen from the bare aluminum lid only (never scrub the black graphite tape with IPA).",
+            "Yes, the mod is 100% reversible with zero glue or soldering. In the US (Magnuson-Moss) and EU (2-3 year statutory warranty), opening a laptop does not automatically void statutory rights unless you cause physical damage, though AppleCare+ technicians can flag aftermarket pads or residue inside. Before service, peel the pad off gently when warm and wipe any silicone sheen off the <strong>bare aluminum lid only</strong> (never scrub the black graphite tape with IPA).",
+        ),
+    ]
+
+    jsonld = json.dumps(
+        {
+            "@context": "https://schema.org",
+            "@graph": [
+                _website_entity(site_root),
+                {
+                    "@type": ["WebPage", "TechArticle"],
+                    "@id": f"{canonical}#webpage",
+                    "url": canonical,
+                    "name": page_title,
+                    "headline": page_title,
+                    "description": page_desc,
+                    "inLanguage": "en",
+                    "primaryImageOfPage": primary_img,
+                    "image": primary_img,
+                    "thumbnailUrl": f"{site_root}/assets/miami-night.jpg",
+                    "datePublished": "2026-12-14T12:00:00Z",
+                    "dateModified": meta["last_updated_utc"],
+                    "author": org_entity,
+                    "publisher": org_entity,
+                    "isPartOf": {"@id": f"{site_root}/#website"},
+                },
+                {
+                    "@type": "BreadcrumbList",
+                    "itemListElement": [
+                        {"@type": "ListItem", "position": 1, "name": "MetalWatch VI", "item": f"{site_root}/"},
+                        {"@type": "ListItem", "position": 2, "name": "MacBook Air Thermal Pad Mod", "item": canonical},
+                    ],
+                },
+                {
+                    "@type": "HowTo",
+                    "name": "How to Install a 1.0 mm Thermal Pad Mod on MacBook Air M4 & M5 (13-inch & 15-inch)",
+                    "description": page_desc,
+                    "totalTime": "PT10M",
+                    "estimatedCost": {"@type": "MonetaryAmount", "currency": "EUR", "value": "12"},
+                    "supply": [
+                        {"@type": "HowToSupply", "name": "Arctic TP-3 1.0 mm (100x100 mm) non-conductive thermal pad"}
+                    ],
+                    "tool": [
+                        {"@type": "HowToTool", "name": "Pentalobe P5 (1.2 mm) precision driver"},
+                        {"@type": "HowToTool", "name": "Suction cup"},
+                        {"@type": "HowToTool", "name": "Plastic opening pick"},
+                        {"@type": "HowToTool", "name": "Scissors"},
+                    ],
+                    "step": [
+                        {"@type": "HowToStep", "position": idx, "name": st_title, "text": st_desc}
+                        for idx, (_num, st_title, st_desc) in enumerate(step_items, 1)
+                    ],
+                },
+                {
+                    "@type": "FAQPage",
+                    "mainEntity": [
+                        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a_txt}}
+                        for q, a_txt, _a_html in faq_items
+                    ],
+                },
+            ],
+        },
+        ensure_ascii=False,
+    ).replace("</", "<\\/")
+
+    scoped_css = """
+  <style>
+    .am-kpi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}
+    .am-kpi-card{background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:16px 18px}
+    .am-kpi-num{font-family:var(--font-mono);font-size:clamp(1.35rem,2.4vw,1.9rem);font-weight:800;line-height:1.1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:6px}
+    .am-kpi-lbl{font-weight:700;font-size:.95rem;color:var(--text);margin-bottom:4px}
+    .am-kpi-sub{font-size:.82rem;line-height:1.45;color:var(--text-2)}
+    .am-callout{margin:16px 0 6px;padding:16px 18px;border-radius:14px;border:1px solid rgba(139,92,246,.38);background:linear-gradient(135deg,rgba(139,92,246,.12),rgba(236,72,153,.08))}
+    .am-callout-title{font-weight:800;font-size:.96rem;color:var(--text);margin-bottom:6px}
+    .am-callout p{margin:0;font-size:.88rem;line-height:1.55;color:var(--text-2)}
+    .am-svg-stack{display:grid;grid-template-columns:1fr;gap:18px}
+    .am-svg-card{background:#0b0f17;border:1px solid rgba(255,255,255,.12);border-radius:16px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.22)}
+    [data-theme="light"] .am-svg-card{border-color:rgba(15,23,42,.18);box-shadow:0 10px 26px rgba(15,23,42,.1)}
+    .am-svg-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.08);background:#111726}
+    .am-svg-title{font-weight:700;font-size:.92rem;color:#f3f4f6}
+    .am-svg-tag{font-family:var(--font-mono);font-size:.72rem;font-weight:600;padding:3px 9px;border-radius:999px;background:rgba(139,92,246,.2);color:#c4b5fd;border:1px solid rgba(139,92,246,.35);white-space:nowrap}
+    .am-svg-wrap{padding:12px 14px}
+    .am-svg-wrap svg{width:100%;height:auto;display:block}
+    .am-svg-foot{padding:9px 16px 12px;font-size:.78rem;color:#9ca3af;border-top:1px solid rgba(255,255,255,.06);background:#0d121d}
+    .am-note{font-size:.88rem;line-height:1.55;color:var(--text-2);background:var(--card-2);border:1px solid var(--border);border-radius:12px;padding:12px 15px;margin:0 0 16px}
+    .am-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+    .am-tab{cursor:pointer;font-family:inherit;font-size:.86rem;font-weight:700;padding:9px 15px;border-radius:999px;border:1px solid var(--border-strong);background:var(--card-2);color:var(--text-2);transition:all .15s ease}
+    .am-tab:hover{border-color:var(--purple);color:var(--text)}
+    .am-tab.active{background:var(--grad);color:#fff;border-color:transparent}
+    .am-panel{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px}
+    .am-panel[hidden]{display:none}
+    .am-spec-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
+    .am-spec-item{background:var(--card-2);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+    .am-spec-k{font-family:var(--font-mono);font-size:.73rem;text-transform:uppercase;letter-spacing:.05em;color:var(--text-3);margin-bottom:4px}
+    .am-spec-v{font-size:.88rem;line-height:1.5;color:var(--text)}
+    .am-guide-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+    .am-guide-links a{font-size:.8rem;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid var(--border-strong);background:var(--bg-2);color:var(--text);text-decoration:none}
+    .am-guide-links a:hover{border-color:var(--purple)}
+    .am-shop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+    .am-shop-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px}
+    .am-shop-card h3{margin:0 0 10px;font-size:1rem;color:var(--text)}
+    .am-shop-card ul{margin:0;padding-left:18px;font-size:.88rem;line-height:1.6;color:var(--text-2)}
+    .am-shop-card li+li{margin-top:6px}
+    .am-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+    .am-step{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px 18px}
+    .am-step-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+    .am-step-num{font-family:var(--font-mono);font-size:.78rem;font-weight:800;padding:4px 9px;border-radius:8px;background:rgba(139,92,246,.16);color:var(--purple);border:1px solid rgba(139,92,246,.35)}
+    .am-step h3{margin:0;font-size:.96rem;color:var(--text)}
+    .am-step p{margin:0;font-size:.86rem;line-height:1.55;color:var(--text-2)}
+    .am-tricks-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .am-trick{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px 18px}
+    .am-trick h3{margin:0 0 8px;font-size:.96rem;color:var(--text)}
+    .am-trick p{margin:0;font-size:.86rem;line-height:1.55;color:var(--text-2)}
+    .am-safety-box{background:var(--card-2);border:1px solid var(--border);border-radius:16px;padding:16px 18px;margin-bottom:12px}
+    .am-safety-list{margin:0;padding-left:18px;font-size:.87rem;line-height:1.6;color:var(--text-2)}
+    .am-safety-list li+li{margin-top:6px}
+    @media (max-width:760px){
+      .am-kpi-grid,.am-spec-grid,.am-shop-grid,.am-steps,.am-tricks-grid{grid-template-columns:1fr}
+      .am-svg-head{flex-direction:column;align-items:flex-start}
+    }
+  </style>"""
+
+    svg_1 = """<svg viewBox="0 0 880 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Stock insulating air gap vs 1.0 mm thermal pad bridge cross-section">
+  <rect width="880" height="260" rx="10" fill="#0b0f17"/>
+  <rect x="16" y="16" width="414" height="228" rx="10" fill="#111827" stroke="#ef4444" stroke-opacity="0.45"/>
+  <text x="32" y="40" fill="#fca5a5" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700">STOCK MACBOOK AIR M4 / M5 - HEAT TRAPPED</text>
+  <rect x="36" y="54" width="374" height="26" rx="4" fill="#1f2937" stroke="#374151"/>
+  <text x="223" y="71" text-anchor="middle" fill="#d1d5db" font-family="Inter,sans-serif" font-size="11" font-weight="600">Keyboard Deck &amp; Upper Chassis</text>
+  <rect x="90" y="86" width="266" height="32" rx="5" fill="#7f1d1d" stroke="#ef4444"/>
+  <text x="223" y="106" text-anchor="middle" fill="#fecaca" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">Apple M4 / M5 SoC Die (105 C Hotspot)</text>
+  <rect x="76" y="122" width="294" height="16" rx="3" fill="#18181b" stroke="#52525b"/>
+  <text x="223" y="134" text-anchor="middle" fill="#a1a1aa" font-family="Inter,sans-serif" font-size="10">EMI Shield + Black Graphite Tape</text>
+  <rect x="52" y="143" width="342" height="26" rx="4" fill="#2a1215" stroke="#ef4444" stroke-dasharray="5 4"/>
+  <text x="223" y="160" text-anchor="middle" fill="#fca5a5" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="700">1.0-1.5 mm STAGNANT AIR GAP (~0.026 W/mK Insulator)</text>
+  <rect x="36" y="175" width="374" height="26" rx="4" fill="#1e293b" stroke="#475569"/>
+  <text x="223" y="192" text-anchor="middle" fill="#94a3b8" font-family="Inter,sans-serif" font-size="11" font-weight="600">Cold Aluminum Bottom Lid (Unused Heatsink)</text>
+  <rect x="36" y="209" width="374" height="24" rx="12" fill="#450a0a" stroke="#ef4444" stroke-opacity="0.6"/>
+  <text x="223" y="225" text-anchor="middle" fill="#fca5a5" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="700">Throttles down to ~8-9 W sustained</text>
+
+  <rect x="450" y="16" width="414" height="228" rx="10" fill="#111827" stroke="#10b981" stroke-opacity="0.55"/>
+  <text x="466" y="40" fill="#6ee7b7" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700">1.0 MM ARCTIC TP-3 MOD - CHASSIS HEATSINK</text>
+  <rect x="470" y="54" width="374" height="26" rx="4" fill="#1f2937" stroke="#374151"/>
+  <text x="657" y="71" text-anchor="middle" fill="#d1d5db" font-family="Inter,sans-serif" font-size="11" font-weight="600">Keyboard Deck &amp; Upper Chassis</text>
+  <rect x="524" y="86" width="266" height="32" rx="5" fill="#1e3a8a" stroke="#60a5fa"/>
+  <text x="657" y="106" text-anchor="middle" fill="#dbeafe" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">Apple M4 / M5 SoC Die (Heat Conducted Out)</text>
+  <rect x="510" y="122" width="294" height="16" rx="3" fill="#18181b" stroke="#52525b"/>
+  <text x="657" y="134" text-anchor="middle" fill="#d4d4d8" font-family="Inter,sans-serif" font-size="10">EMI Shield + Black Graphite (Untouched)</text>
+  <rect x="510" y="142" width="294" height="28" rx="4" fill="#065f46" stroke="#34d399" stroke-width="1.5"/>
+  <text x="657" y="160" text-anchor="middle" fill="#ecfdf5" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="700">1.0 mm Soft Arctic TP-3 Bridge (Non-Conductive)</text>
+  <rect x="470" y="175" width="374" height="26" rx="4" fill="#0f766e" fill-opacity="0.35" stroke="#2dd4bf"/>
+  <text x="657" y="192" text-anchor="middle" fill="#99f6e4" font-family="Inter,sans-serif" font-size="11" font-weight="600">Full Aluminum Bottom Lid (Active Passive Heatsink)</text>
+  <rect x="470" y="209" width="374" height="24" rx="12" fill="#064e3b" stroke="#10b981" stroke-opacity="0.7"/>
+  <text x="657" y="225" text-anchor="middle" fill="#6ee7b7" font-family="JetBrains Mono,monospace" font-size="10.2" font-weight="700">3x slower to 108 C | +15% to +21.7% pad | +32% airflow</text>
+</svg>"""
+
+    svg_2 = """<svg viewBox="0 0 880 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Measured Apple Silicon MacBook Air thermal pad performance gains">
+  <defs>
+    <linearGradient id="amG1" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#ec4899"/></linearGradient>
+    <linearGradient id="amG2" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#ec4899"/><stop offset="100%" stop-color="#fb923c"/></linearGradient>
+    <linearGradient id="amG3" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#34d399"/></linearGradient>
+    <linearGradient id="amG4" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#10b981"/></linearGradient>
+  </defs>
+  <rect width="880" height="340" rx="10" fill="#0b0f17"/>
+  <line x1="330" y1="26" x2="330" y2="314" stroke="#1f2937" stroke-width="1"/>
+  <line x1="450" y1="26" x2="450" y2="314" stroke="#1f2937" stroke-dasharray="4 4" stroke-width="1"/>
+  <line x1="570" y1="26" x2="570" y2="314" stroke="#1f2937" stroke-dasharray="4 4" stroke-width="1"/>
+  <line x1="690" y1="26" x2="690" y2="314" stroke="#1f2937" stroke-dasharray="4 4" stroke-width="1"/>
+  <text x="330" y="18" fill="#6b7280" font-family="JetBrains Mono,monospace" font-size="10">0%</text>
+  <text x="444" y="18" fill="#6b7280" font-family="JetBrains Mono,monospace" font-size="10">+25%</text>
+  <text x="564" y="18" fill="#6b7280" font-family="JetBrains Mono,monospace" font-size="10">+50%</text>
+  <text x="684" y="18" fill="#6b7280" font-family="JetBrains Mono,monospace" font-size="10">+75%</text>
+
+  <text x="18" y="52" fill="#e5e7eb" font-family="Inter,sans-serif" font-size="11.5" font-weight="600">M5 13-in Pad-Only Power (1.25 mm)</text>
+  <rect x="330" y="37" width="340" height="22" rx="4" fill="url(#amG1)"/>
+  <text x="678" y="52" fill="#f9a8d4" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="700">~7 W -&gt; ~12 W (+71% Watts)</text>
+
+  <text x="18" y="95" fill="#e5e7eb" font-family="Inter,sans-serif" font-size="11.5" font-weight="600">M3 Air 20m Wild Life (Pad + Contact)</text>
+  <rect x="330" y="80" width="174" height="22" rx="4" fill="url(#amG2)"/>
+  <text x="512" y="95" fill="#fdba74" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="700">5,916 -&gt; 8,062 (+36.3% GPU)</text>
+
+  <text x="18" y="138" fill="#e5e7eb" font-family="Inter,sans-serif" font-size="11.5" font-weight="600">M2 Air 50x48MP Lightroom (Pad-Only)</text>
+  <rect x="330" y="123" width="162" height="22" rx="4" fill="url(#amG3)"/>
+  <text x="500" y="138" fill="#6ee7b7" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="700">2m55s -&gt; 1m56s (33.7% Faster)</text>
+
+  <text x="18" y="181" fill="#e5e7eb" font-family="Inter,sans-serif" font-size="11.5" font-weight="600">M5 15-in 30m CB R23 (TP-3 + 550 RPM)</text>
+  <rect x="330" y="166" width="154" height="22" rx="4" fill="url(#amG4)"/>
+  <text x="492" y="181" fill="#93c5fd" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="700">10,955 -&gt; 14,458 (+32.0%)</text>
+
+  <text x="18" y="224" fill="#e5e7eb" font-family="Inter,sans-serif" font-size="11.5" font-weight="600">M5 13-in Cinebench 2026 (Pad-Only)</text>
+  <rect x="330" y="209" width="104" height="22" rx="4" fill="#8b5cf6"/>
+  <text x="442" y="224" fill="#c4b5fd" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="700">3,140 -&gt; 3,822 (+21.7%)</text>
+
+  <text x="18" y="267" fill="#e5e7eb" font-family="Inter,sans-serif" font-size="11.5" font-weight="600">M4 13-in 16 GB (1.0 mm + 5 W Base)</text>
+  <rect x="330" y="252" width="101" height="22" rx="4" fill="#f59e0b"/>
+  <text x="439" y="267" fill="#fde68a" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="700">+21% CB24 &amp; 30-50 FPS</text>
+
+  <text x="18" y="310" fill="#e5e7eb" font-family="Inter,sans-serif" font-size="11.5" font-weight="600">M5 15-in 10m CB R23 (1.0 mm TP-3)</text>
+  <rect x="330" y="295" width="73" height="22" rx="4" fill="#06b6d4"/>
+  <text x="411" y="310" fill="#67e8f9" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="700">11,938 -&gt; 13,744 (+15.1% @10m)</text>
+</svg>"""
+
+    svg_3 = """<svg viewBox="0 0 880 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sustained package power envelope and MetalWatch-VI 16 GB FPS comparison">
+  <rect width="880" height="270" rx="10" fill="#0b0f17"/>
+  <rect x="16" y="16" width="424" height="238" rx="10" fill="#111827" stroke="#374151"/>
+  <text x="32" y="42" fill="#f3f4f6" font-family="Inter,sans-serif" font-size="13" font-weight="700">Sustained Package Power Ceiling (Watts)</text>
+
+  <text x="32" y="76" fill="#d1d5db" font-family="Inter,sans-serif" font-size="11">Stock Air M4/M5 Passive</text>
+  <rect x="200" y="62" width="68" height="20" rx="4" fill="#ef4444"/>
+  <text x="276" y="76" fill="#fca5a5" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">8-9 W</text>
+
+  <text x="32" y="122" fill="#d1d5db" font-family="Inter,sans-serif" font-size="11">Pad-Only Mod (Burst/Mid)</text>
+  <rect x="200" y="108" width="106" height="20" rx="4" fill="#8b5cf6"/>
+  <text x="314" y="122" fill="#c4b5fd" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">12-14 W</text>
+
+  <text x="32" y="168" fill="#d1d5db" font-family="Inter,sans-serif" font-size="11">Pad + Light Airflow / Base</text>
+  <rect x="200" y="154" width="166" height="20" rx="4" fill="#10b981"/>
+  <text x="374" y="168" fill="#6ee7b7" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">19-22.5 W</text>
+
+  <text x="32" y="214" fill="#9ca3af" font-family="Inter,sans-serif" font-size="11">MacBook Pro M4/M5 (Ref)</text>
+  <rect x="200" y="200" width="218" height="20" rx="4" fill="#4b5563"/>
+  <text x="366" y="236" fill="#9ca3af" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="700">29-30 W</text>
+
+  <rect x="456" y="16" width="408" height="238" rx="10" fill="#111827" stroke="#8b5cf6" stroke-opacity="0.45"/>
+  <text x="472" y="42" fill="#f3f4f6" font-family="Inter,sans-serif" font-size="13" font-weight="700">MetalWatch-VI Audited 16 GB Proof (Real FPS)</text>
+
+  <text x="472" y="84" fill="#fca5a5" font-family="Inter,sans-serif" font-size="11.5" font-weight="600">Air M5 16 GB (Stock Fanless #23)</text>
+  <rect x="472" y="94" width="150" height="24" rx="5" fill="#7f1d1d" stroke="#ef4444"/>
+  <text x="630" y="110" fill="#fecaca" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">~8-10 FPS (8-9 W cap)</text>
+
+  <text x="472" y="154" fill="#6ee7b7" font-family="Inter,sans-serif" font-size="11.5" font-weight="600">Mac mini M4 10c 16 GB (Active #42 / #113)</text>
+  <rect x="472" y="164" width="292" height="24" rx="5" fill="#065f46" stroke="#10b981"/>
+  <text x="772" y="180" fill="#a7f3d0" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">15.8-19.0 FPS</text>
+
+  <text x="472" y="218" fill="#9ca3af" font-family="Inter,sans-serif" font-size="10.5">Same Apple Silicon 16 GB GPU class; bridging the air gap</text>
+  <text x="472" y="234" fill="#9ca3af" font-family="Inter,sans-serif" font-size="10.5">removes the artificial passive throttle ceiling.</text>
+</svg>"""
+
+    svg_4 = """<svg viewBox="0 0 880 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Top-down placement map for 1.0 mm thermal pad on MacBook Air M4 and M5">
+  <rect width="880" height="340" rx="10" fill="#0b0f17"/>
+  <rect x="90" y="28" width="520" height="284" rx="22" fill="#161b26" stroke="#4b5563" stroke-width="2"/>
+  <rect x="140" y="34" width="420" height="14" rx="4" fill="#3b1d22" stroke="#ef4444" stroke-dasharray="4 3"/>
+  <text x="350" y="45" text-anchor="middle" fill="#fca5a5" font-family="JetBrains Mono,monospace" font-size="9.5" font-weight="700">REAR HINGE RAIL: 4 SLIDE HOOKS (LEAVE ~5 mm CLEAR)</text>
+
+  <circle cx="114" cy="48" r="7" fill="#f59e0b"/>
+  <circle cx="586" cy="48" r="7" fill="#f59e0b"/>
+  <circle cx="114" cy="292" r="7" fill="#60a5fa"/>
+  <circle cx="586" cy="292" r="7" fill="#60a5fa"/>
+
+  <rect x="118" y="60" width="464" height="86" rx="8" fill="#1e293b" stroke="#475569"/>
+  <text x="132" y="78" fill="#94a3b8" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700">LOGIC BOARD (UPPER STRIP)</text>
+
+  <rect x="255" y="72" width="128" height="64" rx="6" fill="#065f46" stroke="#34d399" stroke-width="2"/>
+  <text x="319" y="96" text-anchor="middle" fill="#ecfdf5" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="800">PUT 1.0 mm PAD</text>
+  <text x="319" y="111" text-anchor="middle" fill="#a7f3d0" font-family="Inter,sans-serif" font-size="9.5">Black SoC EMI Shield</text>
+  <text x="319" y="125" text-anchor="middle" fill="#6ee7b7" font-family="JetBrains Mono,monospace" font-size="9">(~55x55 mm)</text>
+
+  <rect x="392" y="66" width="22" height="80" rx="3" fill="#7f1d1d" stroke="#ef4444" stroke-width="1.5"/>
+  <text x="403" y="109" text-anchor="middle" fill="#fecaca" font-family="JetBrains Mono,monospace" font-size="8" font-weight="700" transform="rotate(-90 403 109)">FLEX RIBBON</text>
+
+  <rect x="118" y="160" width="464" height="132" rx="10" fill="#2a1519" stroke="#ef4444" stroke-opacity="0.7" stroke-dasharray="6 4"/>
+  <text x="350" y="218" text-anchor="middle" fill="#fca5a5" font-family="JetBrains Mono,monospace" font-size="12" font-weight="800">NO PAD ZONE: BATTERY CELLS</text>
+  <text x="350" y="238" text-anchor="middle" fill="#fda4af" font-family="Inter,sans-serif" font-size="11">Keep thermal bridge strictly on the black SoC shield</text>
+  <text x="350" y="303" text-anchor="middle" fill="#93c5fd" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700">FRONT TRACKPAD EDGE (SLIDE PLATE THIS WAY TO OPEN)</text>
+
+  <rect x="630" y="34" width="234" height="272" rx="10" fill="#111827" stroke="#374151"/>
+  <text x="646" y="58" fill="#f3f4f6" font-family="Inter,sans-serif" font-size="12" font-weight="700">Screw &amp; Zone Legend</text>
+  <circle cx="654" cy="82" r="6" fill="#f59e0b"/>
+  <text x="668" y="86" fill="#fde68a" font-family="Inter,sans-serif" font-size="10.5">2x SHORT P5 Screws (Hinge)</text>
+  <circle cx="654" cy="108" r="6" fill="#60a5fa"/>
+  <text x="668" y="112" fill="#bfdbfe" font-family="Inter,sans-serif" font-size="10.5">2x LONG P5 Screws (Front)</text>
+  <rect x="646" y="132" width="16" height="12" rx="2" fill="#065f46" stroke="#34d399"/>
+  <text x="668" y="142" fill="#6ee7b7" font-family="Inter,sans-serif" font-size="10.5" font-weight="700">1.0 mm Pad Target (~55x55)</text>
+  <text x="668" y="157" fill="#9ca3af" font-family="Inter,sans-serif" font-size="9.5">Leave factory graphite intact</text>
+  <rect x="646" y="176" width="16" height="12" rx="2" fill="#7f1d1d" stroke="#ef4444"/>
+  <text x="668" y="186" fill="#fca5a5" font-family="Inter,sans-serif" font-size="10.5" font-weight="700">NO PAD: Flex Ribbon</text>
+  <text x="668" y="201" fill="#9ca3af" font-family="Inter,sans-serif" font-size="9.5">Trim pad flush beside cable</text>
+  <rect x="646" y="220" width="16" height="12" rx="2" fill="#2a1519" stroke="#ef4444" stroke-dasharray="3 2"/>
+  <text x="668" y="230" fill="#fca5a5" font-family="Inter,sans-serif" font-size="10.5" font-weight="700">NO PAD: Battery &amp; Clips</text>
+  <text x="668" y="245" fill="#9ca3af" font-family="Inter,sans-serif" font-size="9.5">Keep 5 mm clear of rear hooks</text>
+  <text x="646" y="286" fill="#d1d5db" font-family="JetBrains Mono,monospace" font-size="9.5">M4 (A3240/A3241) &amp; M5 (A3449/A3448)</text>
+</svg>"""
+
+    inline_js = """<script>
+(function(){
+  var tabs = document.querySelectorAll('.am-tab');
+  var panels = document.querySelectorAll('.am-panel');
+  tabs.forEach(function(tab){
+    tab.addEventListener('click', function(){
+      var target = tab.getAttribute('data-target');
+      tabs.forEach(function(t){
+        var active = t === tab;
+        t.classList.toggle('active', active);
+        t.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      panels.forEach(function(p){
+        if (p.id === target) {
+          p.removeAttribute('hidden');
+        } else {
+          p.setAttribute('hidden', 'hidden');
+        }
+      });
+    });
+  });
+})();
+if(window.location&&window.location.protocol==='file:'){document.querySelectorAll('a[href$="/"]').forEach(function(a){var h=a.getAttribute('href');if(h&&h.indexOf('://')===-1)a.setAttribute('href',h+'index.html');});}
+</script>"""
+
+    steps_html = "".join(
+        f'<article class="am-step"><div class="am-step-head"><span class="am-step-num">{num}</span>'
+        f'<h3>{html.escape(st_title)}</h3></div><p>{html.escape(st_desc)}</p></article>'
+        for num, st_title, st_desc in step_items
+    )
+
+    faq_blocks = "".join(
+        f'<details class="faq-item"><summary class="faq-summary"><h3 class="faq-q">{html.escape(q)}</h3><span class="faq-chev" aria-hidden="true">+</span></summary>'
+        f'<div class="faq-a"><p>{a_html}</p></div></details>'
+        for q, _a_txt, a_html in faq_items
+    )
+
+    sibling_links = (
+        '<a class="mc-hub-pill" href="../compare/">Compare</a>'
+        '<a class="mc-hub-pill" href="../16gb/">16 GB</a>'
+        '<a class="mc-hub-pill active" href="./">Air Mod</a>'
+        '<a class="mc-hub-pill" href="../fixes/">Fixes</a>'
+        + "".join(f'<a class="mc-hub-pill" href="../{ck}/">{ck.upper()}</a>' for ck in CHIP_HUBS)
+        + '<a class="mc-hub-pill" href="../">All</a>'
+    )
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{html.escape(page_title)}</title>
+  <meta name="description" content="{html.escape(page_desc)}">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="canonical" href="{html.escape(canonical)}">
+  <link rel="alternate" type="application/atom+xml" title="MetalWatch-VI Changelog" href="{html.escape(site_root)}/feed.xml">
+  <meta name="theme-color" content="#0a0a10">
+  <meta name="application-name" content="MetalWatch VI">
+  <link rel="icon" href="../favicon.ico?v=2" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2">
+  <link rel="icon" type="image/png" sizes="48x48" href="../assets/favicon-48.png?v=2">
+  <link rel="icon" type="image/png" sizes="96x96" href="../assets/favicon-96.png?v=2">
+  <link rel="icon" type="image/png" sizes="192x192" href="../assets/favicon-192.png?v=2">
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png?v=2">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MetalWatch VI">
+  <meta property="og:title" content="{html.escape(page_title)}">
+  <meta property="og:description" content="{html.escape(page_desc)}">
+  <meta property="og:url" content="{html.escape(canonical)}">
+  <meta property="og:image" content="{html.escape(site_root)}/assets/miami-night.jpg">
+  <meta property="og:image:width" content="{img_w}">
+  <meta property="og:image:height" content="{img_h}">
+  <meta property="og:image:alt" content="{html.escape(page_title)}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{html.escape(page_title)}">
+  <meta name="twitter:description" content="{html.escape(page_desc)}">
+  <meta name="twitter:image" content="{html.escape(site_root)}/assets/miami-night.jpg">
+  <meta name="twitter:image:alt" content="{html.escape(page_title)}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css?v={css_ver}">{scoped_css}
+  <script type="application/ld+json">{jsonld}</script>
+  <script>try{{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}}catch(_){{}}</script>{analytics_tag}
+</head>
+<body>
+  <a class="skip-link" href="#benchmarks">Skip to measured charts</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a href="../" class="brand">
+          <svg class="brand-ring" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <defs><linearGradient id="logoGrad" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#8b5cf6"/><stop offset="52%" stop-color="#ec4899"/><stop offset="100%" stop-color="#fb923c"/></linearGradient></defs>
+            <circle cx="14" cy="14" r="10.5" stroke="url(#logoGrad)" stroke-width="3.6" stroke-dasharray="52 14" stroke-linecap="round"/>
+          </svg>
+          <span>MetalWatch <span class="brand-vi">VI</span></span>
+        </a>
+        <nav class="nav-links" aria-label="Air Mod navigation">
+          <a href="../playbook/" class="nav-pb">Playbook</a>
+          <a href="../">&lt;- Full Tracker</a>
+          <a href="#benchmarks">Benchmarks</a>
+          <a href="#install">10-Min Install</a>
+          <a href="#tricks">Free Boosts</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+      </div>
+      <div class="topbar-right">
+        <div class="mc-hubs">{sibling_links}</div>
+      </div>
+    </div>
+    <nav class="mobile-nav" aria-label="Quick sections">
+      <a href="#benchmarks">Benchmarks</a>
+      <a href="#install">10-Min Install</a>
+      <a href="#tricks">Free Boosts</a>
+      <a href="#faq">FAQ</a>
+      <a href="../16gb/">16 GB</a>
+      <a href="../">&lt;- All</a>
+    </nav>
+  </header>
+
+  <main class="container main-wrap">
+    <section class="hub-hero overall-card" style="margin-top:22px">
+      <div class="hub-crumb"><a href="../">MetalWatch VI</a> / MacBook Air Thermal Pad Mod</div>
+      <div class="micro-kicker">APPLE SILICON HARDWARE BOOST · M4 &amp; M5 (16 GB / 24 GB / 32 GB) · UPDATED <time datetime="{html.escape(meta['last_updated_utc'])}">{html.escape(meta['last_updated_utc'])}</time></div>
+      <h1 class="hub-h1">Unlock Your MacBook Air M4 &amp; M5: The EUR 10 Thermal Pad Mod for VI / Leonida</h1>
+      <p class="rc-summary" style="margin-bottom:16px">Your fanless M4 or M5 MacBook Air carries the exact same Apple Silicon GPU architecture as an actively cooled Mac mini or MacBook Pro, yet Apple leaves a 1.0-1.5 mm insulating air gap between the chip shield and the aluminum bottom lid. One soft 1.0 mm thermal pad bridges that gap in 10 minutes, turns your entire aluminum shell into a passive heatsink, and keeps your clocks high with zero bulky fans or permanent mods.</p>
+      <div class="pill-row">
+        <span class="pill native">M4 &amp; M5 (13&quot; &amp; 15&quot;)</span>
+        <span class="pill verified">Identical Fit: 16 GB, 24 GB &amp; 32 GB</span>
+        <span class="pill">100% Reversible</span>
+        <span class="pill">~EUR 10-12</span>
+      </div>
+      <div class="am-kpi-grid">
+        <article class="am-kpi-card">
+          <div class="am-kpi-num">~3x</div>
+          <div class="am-kpi-lbl">Longer Peak GPU Window</div>
+          <div class="am-kpi-sub">Delays 108 C throttle from 28 s to 83 s and triples peak GPU run time (~5 -&gt; ~15 min, Max Tech)</div>
+        </article>
+        <article class="am-kpi-card">
+          <div class="am-kpi-num">+15% to +21.7%</div>
+          <div class="am-kpi-lbl">Pad-Only Speed Jump</div>
+          <div class="am-kpi-sub">M5 13-inch jumps ~7 W -&gt; ~12 W (+71% watts, +21.7% Cinebench 2026); M5 15-inch +15.1% at 10 min; up to +32% with light airflow</div>
+        </article>
+        <article class="am-kpi-card">
+          <div class="am-kpi-num">10 Min · ~EUR 10</div>
+          <div class="am-kpi-lbl">4 Screws · Zero Bulge</div>
+          <div class="am-kpi-sub">One 1.0 mm Arctic TP-3 sheet seats flush on M4 &amp; M5 (16/24/32 GB) with no fans, stands, or glue</div>
+        </article>
+      </div>
+      <div class="hero-pills" style="margin-bottom:0">
+        <a class="hero-cta glow" href="#install" data-umami-event="air-mod-jump-install">Jump to 10-Min Install ↓</a>
+        <a class="hero-cta" href="#benchmarks" data-umami-event="air-mod-jump-bench">See Measured Charts ↓</a>
+        <a class="hero-cta" href="../16gb/" data-umami-event="air-mod-to-16gb">16 GB Survival Guide →</a>
+      </div>
+      <div class="am-callout">
+        <div class="am-callout-title">Why This Matters Specifically for VI / Leonida on 16 GB &amp; 24 GB Airs</div>
+        <p>Our own {total_tests} audited Mac benchmarks show the gap in black and white: an actively cooled Mac mini M4 10c / 16 GB holds 15.8-19.0 real FPS at 480p-&gt;720p (52 ms GPU, 0 errors on <strong>{html.escape(winmac['name'])}</strong> <code>#42</code>), while a fanless MacBook Air M5 16 GB drops to ~8-10 real FPS once its passive 8-9 W ceiling saturates (<code>#23</code>). Bridging the internal air gap is the single highest-ROI hardware upgrade you can make on a fanless M4 or M5 Air.</p>
+      </div>
+    </section>
+
+    <section class="section-block" id="benchmarks">
+      <div class="sec-head"><div>
+        <div class="micro-kicker">MEASURED BEFORE VS AFTER</div>
+        <h2 class="sec-title">Why a EUR 10 Sheet Unlocks So Much Hidden Speed</h2>
+      </div></div>
+      <div class="am-svg-stack">
+        <article class="am-svg-card">
+          <div class="am-svg-head">
+            <span class="am-svg-title">How It Works: Stock Insulating Air Gap vs. 1.0 mm Thermal Pad Bridge</span>
+            <span class="am-svg-tag">THERMAL ARCHITECTURE</span>
+          </div>
+          <div class="am-svg-wrap">{svg_1}</div>
+          <div class="am-svg-foot">Architecture confirmed via iFixit M2-M4 teardowns &amp; Apple M4/M5 Repair Manuals (A3240/A3241/A3449/A3448).</div>
+        </article>
+        <article class="am-svg-card">
+          <div class="am-svg-head">
+            <span class="am-svg-title">Top Measured Gains Across Apple Silicon MacBook Airs (Pad-Only &amp; Light-Airflow Multipliers)</span>
+            <span class="am-svg-tag">INSTRUMENTED RUNS</span>
+          </div>
+          <div class="am-svg-wrap">{svg_2}</div>
+          <div class="am-svg-foot">All numbers from published instrumented runs: johnfintech M5 15-inch lab suite, Max Tech, 9to5Mac, r/macbookair M4 16 GB &amp; M5 tests.</div>
+        </article>
+        <article class="am-svg-card">
+          <div class="am-svg-head">
+            <span class="am-svg-title">Power Envelope &amp; 16 GB Real-World Gaming Ceiling (Watts &amp; MetalWatch-VI FPS)</span>
+            <span class="am-svg-tag">METALWATCH-VI + LAB</span>
+          </div>
+          <div class="am-svg-wrap">{svg_3}</div>
+          <div class="am-svg-foot">Notebookcheck M4/M5 sustained lab reviews (8-9 W vs 29-30 W MBP) paired with MetalWatch-VI audited benchmarks #23 &amp; #113.</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-block" id="picker">
+      <div class="sec-head"><div>
+        <div class="micro-kicker">EXACT FITMENT BY MODEL</div>
+        <h2 class="sec-title">Pick Your MacBook Air (16 GB, 24 GB &amp; 32 GB Fit Identically)</h2>
+      </div></div>
+      <p class="am-note">Unified Memory (16 GB, 24 GB, 32 GB) sits directly on the Apple Silicon package. Internal layout, bottom cover clearance, and exact pad thickness are 100% identical across all RAM tiers for a given generation. (Note: no 18 GB MacBook Air exists; 18 GB was M3 Pro only.)</p>
+      <div class="am-tabs" role="tablist" aria-label="MacBook Air generation selector">
+        <button class="am-tab active" type="button" role="tab" aria-selected="true" data-target="am-panel-m45" data-umami-event="air-mod-model-tab">M4 &amp; M5 (13&quot; &amp; 15&quot; · Best ROI)</button>
+        <button class="am-tab" type="button" role="tab" aria-selected="false" data-target="am-panel-m23" data-umami-event="air-mod-model-tab">M2 &amp; M3 (13&quot; &amp; 15&quot;)</button>
+        <button class="am-tab" type="button" role="tab" aria-selected="false" data-target="am-panel-m1" data-umami-event="air-mod-model-tab">M1 (13&quot; Wedge A2337)</button>
+      </div>
+
+      <div class="am-panel" id="am-panel-m45" role="tabpanel">
+        <div class="am-spec-grid">
+          <div class="am-spec-item"><div class="am-spec-k">Models Covered</div><div class="am-spec-v">M4 13&quot; (A3240) / 15&quot; (A3241) and M5 13&quot; (A3449) / 15&quot; (A3448), all 16 / 24 / 32 GB</div></div>
+          <div class="am-spec-item"><div class="am-spec-k">Exact Pad Thickness</div><div class="am-spec-v"><strong>1.0 mm soft pad</strong> (zero lid bulge, flush seal)</div></div>
+          <div class="am-spec-item"><div class="am-spec-k">Screws &amp; Clips</div><div class="am-spec-v">4x Pentalobe P5 (2 short near hinge, 2 long at front) + side snap clips + 4 rear slide hooks</div></div>
+          <div class="am-spec-item"><div class="am-spec-k">Why Best ROI</div><div class="am-spec-v">Hardware Mesh Shaders + RT (Apple9/Apple10), 120-153.6 GB/s RAM bandwidth, and huge headroom trapped behind the 8-9 W passive cap.</div></div>
+        </div>
+        <div class="am-guide-links">
+          <a href="https://support.apple.com/en-us/125721" target="_blank" rel="noopener noreferrer">Apple M5 13&quot; Manual</a>
+          <a href="https://support.apple.com/en-us/125764" target="_blank" rel="noopener noreferrer">Apple M5 15&quot; Manual</a>
+          <a href="https://support.apple.com/en-us/121938" target="_blank" rel="noopener noreferrer">Apple M4 Manual</a>
+          <a href="https://www.ifixit.com/News/108697/m4-macbook-air-teardown-apple-when-will-macbooks-finally-get-repair-upgrades" target="_blank" rel="noopener noreferrer">iFixit M4 Teardown</a>
+          <a href="https://www.ifixit.com/Guide/MacBook+Air+15-Inch+2026+Lower+Case+Replacement/218065" target="_blank" rel="noopener noreferrer">iFixit M5 15&quot; Cover Guide</a>
+        </div>
+      </div>
+
+      <div class="am-panel" id="am-panel-m23" role="tabpanel" hidden="hidden">
+        <div class="am-spec-grid">
+          <div class="am-spec-item"><div class="am-spec-k">Models Covered</div><div class="am-spec-v">M2 (A2681 / A2941) and M3 (A3113 / A3114), 16 GB / 24 GB</div></div>
+          <div class="am-spec-item"><div class="am-spec-k">Exact Pad Thickness</div><div class="am-spec-v"><strong>1.0 mm soft pad</strong> (flush fit; 1.5 mm soft only if pre-compressed, tighter lid)</div></div>
+          <div class="am-spec-item"><div class="am-spec-k">Screws &amp; Clips</div><div class="am-spec-v">4x Pentalobe P5 (2 short rear, 2 long front) + rear slide hooks (same flat-slab chassis as M4/M5)</div></div>
+          <div class="am-spec-item"><div class="am-spec-k">VI / Leonida Note</div><div class="am-spec-v">M3 supports HW RT/Mesh (Apple9) but trails M4/M5 bandwidth (102.4 GB/s); M2 (Apple8) runs Series S RT-off only. Thermal mod still cuts throttle spikes sharply.</div></div>
+        </div>
+        <div class="am-guide-links">
+          <a href="https://www.ifixit.com/News/62674/m2-macbook-air-teardown-apple-forgot-the-heatsink" target="_blank" rel="noopener noreferrer">iFixit M2 Teardown</a>
+          <a href="https://9to5mac.com/2022/08/11/m2-air-thermal-pad-mod/" target="_blank" rel="noopener noreferrer">9to5Mac M2 Step-by-Step</a>
+        </div>
+      </div>
+
+      <div class="am-panel" id="am-panel-m1" role="tabpanel" hidden="hidden">
+        <div class="am-spec-grid">
+          <div class="am-spec-item"><div class="am-spec-k">Models Covered</div><div class="am-spec-v">M1 13.3&quot; Wedge (A2337), 16 GB recommended</div></div>
+          <div class="am-spec-item"><div class="am-spec-k">Exact Pad Thickness</div><div class="am-spec-v"><strong>Stepped aluminum spreader:</strong> 1.5 mm over raised SoC block + 3.0 mm (or 2x 1.5 mm) on recessed wing</div></div>
+          <div class="am-spec-item"><div class="am-spec-k">Screws &amp; Clips</div><div class="am-spec-v">10x Pentalobe P5 screws (no rear slide hooks; lifts straight off)</div></div>
+          <div class="am-spec-item"><div class="am-spec-k">VI / Leonida Note</div><div class="am-spec-v">Apple7 GPU lacks HW RT/Mesh; use RT-off Series S builds. Famous +20.3% 10-min Cinebench R23 mod.</div></div>
+        </div>
+        <div class="am-guide-links">
+          <a href="https://www.ifixit.com/News/46884/m1-macbook-teardowns-something-old-something-new" target="_blank" rel="noopener noreferrer">iFixit M1 Teardown</a>
+          <a href="https://forums.macrumors.com/threads/m1-air-with-thermal-pad-mod.2272939/" target="_blank" rel="noopener noreferrer">MacRumors M1 Megathread</a>
+        </div>
+      </div>
+
+      <div class="am-shop-grid">
+        <article class="am-shop-card">
+          <h3>The Pad (Pick 1 Only)</h3>
+          <ul>
+            <li><strong>#1 Recommended (95% of M4/M5 Airs): Arctic TP-3 (1.0 mm, 100x100 mm sheet, ~EUR 8-12 / $10-15)</strong> - Very soft (55 Shore 00, compresses cleanly with zero lid bow), electrically non-conductive (7.6 kV/mm), proven across M4 &amp; M5 tests. One 100x100 mm sheet is more than enough.</li>
+            <li><strong>Backup if out of stock:</strong> <strong>Gelid GP-Extreme (1.0 mm)</strong> or <strong>Thermalright Extreme Odyssey (1.0 mm)</strong> (both ~EUR 10-15, non-conductive).</li>
+          </ul>
+        </article>
+        <article class="am-shop-card">
+          <h3>3 Cheap Tools + What to Skip</h3>
+          <ul>
+            <li><strong>Tools (~EUR 8 kit):</strong> <strong>Pentalobe P5 (1.2 mm)</strong> precision driver, <strong>suction cup</strong>, <strong>plastic opening pick</strong>, and household scissors.</li>
+            <li><strong>Skip these:</strong> No stiff 1.5-2.0 mm pads (bow the lid on M4/M5), no Honeywell PTM7950 alone (at 0.25 mm it never reaches the cover), no messy thermal putty, and NEVER copper shims or liquid metal (short-circuit &amp; aluminum corrosion hazard).</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-block" id="install">
+      <div class="sec-head"><div>
+        <div class="micro-kicker">10-MINUTE INSTALL</div>
+        <h2 class="sec-title">Exact Placement Map &amp; 6 Simple Steps</h2>
+      </div></div>
+      <article class="am-svg-card">
+        <div class="am-svg-head">
+          <span class="am-svg-title">M4 &amp; M5 MacBook Air Open-Chassis Placement Map (Top-Down View)</span>
+          <span class="am-svg-tag">EXACT PLACEMENT</span>
+        </div>
+        <div class="am-svg-wrap">{svg_4}</div>
+        <div class="am-svg-foot">Matches M2/M3/M4/M5 flat-slab internal layout. Always double-check real photos in Apple's official Repair Manual or iFixit guide linked above.</div>
+      </article>
+      <div class="am-steps">{steps_html}</div>
+    </section>
+
+    <section class="section-block" id="tricks">
+      <div class="sec-head"><div>
+        <div class="micro-kicker">ZERO-EURO MULTIPLIERS</div>
+        <h2 class="sec-title">4 Free 30-Second Tweaks (No Bulky Gear Needed)</h2>
+      </div></div>
+      <div class="am-tricks-grid">
+        <article class="am-trick">
+          <h3>1. Turn On Native 80% Charge Limit Before Playing (+Massive Thermal Drop)</h3>
+          <p>Charging a battery from 20% to 80% while gaming dumps extra heat straight into the chassis right next to the SoC. On macOS Tahoe 26.4+ go to System Settings -&gt; Battery -&gt; Charge Limit (80%), let it reach 80%, and play plugged in (35 W+ adapter) so AC power bypasses the battery completely.</p>
+        </article>
+        <article class="am-trick">
+          <h3>2. Keep the Lid Open (Saves Up to 27-29% GPU Speed)</h3>
+          <p>Closing the lid (clamshell mode) traps heat rising through the keyboard deck (Max Tech measured a -26.8% to -29% 3DMark drop closed vs open on M3 Air). M4 and M5 Airs drive two external displays with the lid open, so leave it open whenever gaming.</p>
+        </article>
+        <article class="am-trick">
+          <h3>3. Dial In the Exact VI / Leonida 16 GB Flags</h3>
+          <p>On <strong>{html.escape(winmac['name'])}</strong>, run <code>WINMAC_SET=16gb</code>, <code>RAYS=0</code>, and <code>WINMAC_OUTPUT=1280x720</code> (480p-&gt;720p) to keep memory safely under the ~11.8 GiB working-set cliff. Also test macOS Game Mode ON vs OFF (some M4 testers saw Game Mode trigger premature throttling). See <a href="../16gb/" data-umami-event="air-mod-to-16gb">16 GB Guide</a> and <a href="../bench/" data-umami-event="air-mod-to-bench">/bench/ Log Analyzer</a>.</p>
+        </article>
+        <article class="am-trick">
+          <h3>4. Hard Desk Surface (Optional +32% Bonus for 1-Hour Sessions)</h3>
+          <p>Never game on a bed or pillow (fabric insulates your new aluminum heatsink). Even resting the Air on a hard desk or propping the rear edge 1 cm helps. If you play 60+ minute sessions and want MacBook Pro parity (+32% sustained on M5 15-inch while dropping battery temp below stock to 39.1 C), a whisper-quiet open stand fan is an optional desk-only multiplier.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-block" id="safety">
+      <div class="sec-head"><div>
+        <div class="micro-kicker">QUICK SAFETY CHECK</div>
+        <h2 class="sec-title">5 Simple Rules Before You Close the Lid</h2>
+      </div></div>
+      <div class="am-safety-box">
+        <ol class="am-safety-list">
+          <li><strong>Stick to 1.0 mm on M4 &amp; M5:</strong> Do not force stiff 1.5 mm pads or smash pads down onto the motherboard (let the cover seat flush with zero hinge bow).</li>
+          <li><strong>Desk Only Under Heavy Load:</strong> Your aluminum bottom shell is now doing real cooling work and can reach ~46-55 C under full gaming load; keep it off bare skin (light browsing stays completely cool).</li>
+          <li><strong>Never Scrub the Black Shield with Alcohol:</strong> Only clean bare aluminum with IPA; 91-99% IPA can discolor the matte black EMI/graphite coating.</li>
+          <li><strong>Keep Pads Strictly on the SoC Shield:</strong> Never place pads over the battery cells, trackpad flex ribbon, or exposed bare SMDs, and never use copper shims or liquid metal.</li>
+          <li><strong>Clean Removal Before AppleCare+ / Service:</strong> Peel pads off gently when warm and wipe any silicone sheen off the inner aluminum lid before sending your Mac in for service.</li>
+        </ol>
+      </div>
+      <details class="faq-item">
+        <summary class="faq-summary"><h3 class="faq-q">Technical Deep-Dive: 30-Minute Chassis Saturation, Battery Telemetry &amp; US/EU Warranty Notes</h3><span class="faq-chev" aria-hidden="true">+</span></summary>
+        <div class="faq-a"><p>In lab-normalized 1.0 mm Arctic TP-3 testing on an M5 15-inch MacBook Air, pad-only Cinebench R23 gains peak at +15.1% at 10 minutes and taper to +6.2% at 30 minutes as the passive aluminum shell reaches thermal saturation. Across johnfintech's 6-sensor M5 battery telemetry, normal and video workloads stay cooler than stock, while a 30-minute fanless synthetic max load raises peak battery temp by +1.7 C; adding a silent 550 RPM open desk fan flips that to -1.8 C below stock (39.1 C) while holding +32.0% sustained score (14,458 vs 10,955). Under US Magnuson-Moss and EU 2-3 year statutory warranty rules, opening a chassis does not void statutory rights unless physical damage occurs, though AppleCare+ service centers inspect for internal aftermarket pads or residue, so always remove the pad and wipe bare aluminum clean before service.</p></div>
+      </details>
+    </section>
+
+    <section class="section-block" id="faq">
+      <div class="sec-head"><div>
+        <div class="micro-kicker">FREQUENTLY ASKED QUESTIONS</div>
+        <h2 class="sec-title">MacBook Air Thermal Pad Mod FAQ</h2>
+      </div></div>
+      <div class="faq-list">{faq_blocks}</div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>{html.escape(meta["disclaimer"])}</div>
+      <div class="footer-links">
+        <a href="../">Full Tracker (EN)</a>
+        <a href="../compare/">Compare</a>
+        <a href="../16gb/">16 GB</a>
+        <a href="../fixes/">Fixes</a>
+        <a href="../bench/">/bench/</a>
+        <a href="../playbook/">Playbook</a>
+        <a href="{gh_url}" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+  {inline_js}
+</body>
+</html>
+"""
+
+
 def build_404_html(meta, css_ver):
     gh_url = f'https://github.com/{meta["repo_slug"]}'
     return f"""<!DOCTYPE html>
@@ -9848,6 +10574,14 @@ def build_sitemap_xml(meta, site_root, playbook=None):
         f"    <priority>0.9</priority>\n"
         f"  </url>"
     )
+    url_blocks.append(
+        f"  <url>\n"
+        f"    <loc>{html.escape(site_root + '/air-mod/')}</loc>\n"
+        f"    <lastmod>2026-12-14</lastmod>\n"
+        f"    <changefreq>weekly</changefreq>\n"
+        f"    <priority>0.9</priority>\n"
+        f"  </url>"
+    )
     for ck in CHIP_HUBS:
         url_blocks.append(
             f"  <url>\n"
@@ -10154,6 +10888,7 @@ def build_llms_txt(meta, projects, pc_refs, ps5_tools, mac_tests, site_root, pla
         f"- Dedicated chip guides: {site_root}/16gb/ (16 GB Guide), {', '.join(f'{site_root}/{ck}/' for ck in CHIP_HUBS)}",
         f"- Side-by-Side Port Comparison: {site_root}/compare/",
         f"- Troubleshooting, Crashes & Archived Repo Successors: {site_root}/fixes/",
+        f"- MacBook Air M4 & M5 Thermal Pad Mod Guide (16 GB / 24 GB / 32 GB): {site_root}/air-mod/",
         f"- Last updated (UTC): {meta['last_updated_utc']}",
         f"- Tracked Apple Silicon projects: {len(projects)} ({active_count} active, {archived_count} archived) | Audited M1–M6 Mac benchmarks: {len(mac_tests)}",
         f"- Policy: {meta['disclaimer']}",
@@ -10492,6 +11227,13 @@ def main():
     with open(fixes_file, "w", encoding="utf-8") as f:
         f.write(build_fixes_html(meta, projects, mac_tests, ecosystem, playbook, site_root, css_ver, img_size))
     built_pages.append(os.path.relpath(fixes_file, ROOT))
+
+    air_dir = os.path.join(DOCS_DIR, "air-mod")
+    os.makedirs(air_dir, exist_ok=True)
+    air_file = os.path.join(air_dir, "index.html")
+    with open(air_file, "w", encoding="utf-8") as f:
+        f.write(build_air_mod_html(meta, projects, mac_tests, ecosystem, site_root, css_ver, img_size))
+    built_pages.append(os.path.relpath(air_file, ROOT))
 
     playbook_md = build_playbook_md(playbook, meta, site_root)
     playbook_index_md = build_playbook_index_md(playbook, meta, site_root)
