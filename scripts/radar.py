@@ -30,7 +30,7 @@ HOME = os.path.expanduser("~")
 CACHE_FILE = os.path.join(HOME, ".metalwatch_cache.json")
 TOKEN_FILE = os.path.join(HOME, ".watch_mac_token")
 REQUEST_DELAY = 0.12
-RADAR_VERSION = "2.9.1"
+RADAR_VERSION = "2.9.2"
 
 # Unpromoted Mac watch repos (promoted repos are pulled automatically from data/projects.json)
 # Why: Updated in v2.9.1 — added zzoko/larp-macos; v2.6.0 pruned quitixz (HTTP 451) and renamed froziiik to strongmetal
@@ -62,7 +62,7 @@ RE_DISCOVER_RELEVANT = re.compile(
     r"ppsa|gta\s*(?:6|vi)|gtavi|rage|rpf|rdna|gfx10|baremetal|halfwave|foxhound|winemetal|victorymetal|"
     r"3r1|vicehex|veyra|metvl|gmac|florida_boot|d3d12_metal|bink-player|applepicker|madeira|"
     r"macbox-?gdk|gdkrt|forjavi|larp-?macos|mullion|americaslauncher|strongmetal|metalbridge|3r1-metalbridge|darner|pengvin|bcpack|d3d12_xs|macbox_gpu|victory_gpu|victory_host|"
-    r"winmac|sahib453|neonframes|stefan2142|metalx|saltignefer|zverdvd|animacustoms|rustory|larpcity-macos)\b",
+    r"winmac|sahib453|neonframes|stefan2142|metalx|saltignefer|zverdvd|animacustoms|rustory|larpcity-macos|vodka-?macos|mathiash98|zzoko|maaalrey|winmac\.app)\b",
     re.I,
 )
 # Why: Drop known off-topic Mac launchers, non-VI game ports, Focusrite Scarlett audio app, spam bots, and generic GTA5/awesome-list repos from discovery
@@ -88,11 +88,12 @@ KNOWN_404_MIRRORS = [
     "xcl-dev/xcl",  # HTTP 451 on Dec 3; mirror live on git.gtahub.st
 ]
 # Core live Mac repos monitored directly via /forks because GitHub search omits forks by default
-# Why: Updated in v2.6.0 — pruned Dec 3 HTTP 451/404 parents (VIctory-macOS, gdkrt-macos); added 3r1-MetalBridge, VIne, betterxen, strongmetal
+# Why: Updated in v2.9.2: pruned 404 baghdady92usa/larp-macos and added mathiash98/vodka-macos & zzoko/larp-macos (v2.6.0 pruned Dec 3 HTTP 451/404 parents)
 CORE_MAC_FORK_PARENTS = (
     "0xjohnnydev/macbox-gdk",
     "srt54558/macbox-gdk",
-    "baghdady92usa/larp-macos",
+    "mathiash98/vodka-macos",
+    "zzoko/larp-macos",
     "BareMetalVI/BareMetalVI",
     "froziiik/strongmetal",
     "Deya012/VIvid",
@@ -112,8 +113,9 @@ CORE_MAC_FORK_PARENTS = (
     "Animacustoms/ZverDVD_M1_Max",
     "starsix55/rustory-vi",
 )
-# Why: Poll live upstream PC/PS5 parents (pruned 451 mandy & xcl; added live PC leaders VIctory-xmem & ReVIctory)
+# Why: Poll live upstream PC/PS5 parents (pruned 451 mandy & xcl; added live PC leaders skuza-oss/vodka, VIctory-xmem & ReVIctory)
 UPSTREAM_FORK_HUNTER_PARENTS = (
+    "skuza-oss/vodka",
     "larpcity/larp",
     "lobomfz/VIctory-xmem",
     "ReTerryDavis/ReVIctory",
@@ -213,7 +215,7 @@ RE_INBOX_MAC_PS5_KEEP = re.compile(
     r"sudomota|whosbasch|fruvss|jasonbotterill|ok_bite_67|rtfm_pls|zachshallbetter|salttoe6928|"
     r"0xjohnny|0xjohnnydev|johnnyfranks|0xrif0|sentaxic|annunziatabor|yomariano|pumpinator|aronsz26|"
     r"kingansham|eleshvaishnav|devkingsos|froziiik|strongmetal|metalbridge|mullion|radicle|vine-m5-metal|cnocnalog|ritr1t|tathatvama|anastasiskon|teamusec-krause|neitsab_fr|niviniyahi|wine\s*11\.23|sharpemu|larp-?macos|srt54558|baghdady92usa|1kristijan|americaslauncher|"
-    r"winmac|sahib453|neonframes|stefan2142|sizzle_png|metalx|saltignefer|jolymmiels|zverdvd|animacustoms|dartersfloss|ahmet-dedeler|noobtechynerd|poenixman|amantechwiz|babyjiang7|larpcity-macos|kosmickrisp|arm64ec|fex\b)\b",
+    r"winmac|sahib453|neonframes|stefan2142|sizzle_png|metalx|saltignefer|jolymmiels|zverdvd|animacustoms|dartersfloss|ahmet-dedeler|noobtechynerd|poenixman|amantechwiz|babyjiang7|larpcity-macos|kosmickrisp|arm64ec|fex\b|vodka-?macos|mathiash98|zzoko|maaalrey|goodshepard|winmac\.app|d3dm_mtl4|crossarchitecture|metal\s*4|fitgirlremac)\b",
     re.I,
 )
 RE_INBOX_OFFTOPIC = re.compile(
@@ -2082,12 +2084,13 @@ def filter_inbox_for_briefing(inbox_text):
         total_in += len(items)
         kept_blocks = []
         pc_kept = 0
+        is_mac_section = bool(re.search(r"reddit:r/(?:fitgirlremac|codeweavers_crossover)", head, re.I))
         for blk in items:
             blob = " ".join(blk)
             if RE_INBOX_OFFTOPIC.search(blob):
                 dropped_noise += 1
                 continue
-            is_mac_ps5 = bool(RE_INBOX_MAC_PS5_KEEP.search(blob) or RE_VIVID_EXACT.search(blob))
+            is_mac_ps5 = is_mac_section or bool(RE_INBOX_MAC_PS5_KEEP.search(blob) or RE_VIVID_EXACT.search(blob))
             if is_mac_ps5:
                 if has_fg_warning(blob) and "[⚠️ FG]" not in blk[0]:
                     blk = [blk[0].replace("- ", "- [⚠️ FG] ", 1)] + blk[1:]
