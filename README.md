@@ -13,9 +13,9 @@
 
 - **Live dashboard:** [https://metalwatch-vi.github.io/](https://metalwatch-vi.github.io/) ([EN](https://metalwatch-vi.github.io/) · [ES](https://metalwatch-vi.github.io/es/) · [FR](https://metalwatch-vi.github.io/fr/) · [DE](https://metalwatch-vi.github.io/de/) · [PT](https://metalwatch-vi.github.io/pt/))
 - **Chip guides:** [Compare Ports](https://metalwatch-vi.github.io/compare/) · [16 GB Guide](https://metalwatch-vi.github.io/16gb/) · [Apple M1](https://metalwatch-vi.github.io/m1/) · [Apple M2](https://metalwatch-vi.github.io/m2/) · [Apple M3](https://metalwatch-vi.github.io/m3/) · [Apple M4](https://metalwatch-vi.github.io/m4/) · [Apple M5](https://metalwatch-vi.github.io/m5/) · [Apple M6](https://metalwatch-vi.github.io/m6/) · **[Log Analyzer](https://metalwatch-vi.github.io/bench/)** · **[Porting Playbook](https://metalwatch-vi.github.io/playbook/)** ([Raw AI Agent `.md`](https://metalwatch-vi.github.io/playbook.md))
-- **Direct sections:** [Fast Track](https://metalwatch-vi.github.io/#fast-race) · [Native Metal](https://metalwatch-vi.github.io/#native-race) · [112 Mac Benchmarks](https://metalwatch-vi.github.io/#mac-tests) · [Hardware Matrix](https://metalwatch-vi.github.io/#hardware) · [Scoring](https://metalwatch-vi.github.io/#scoring) · [FAQ](https://metalwatch-vi.github.io/#faq) · [Atom Feed](https://metalwatch-vi.github.io/feed.xml) · [llms.txt](https://metalwatch-vi.github.io/llms.txt)
-- **Last updated (UTC):** `2026-12-14T00:30:00Z`
-- **Audit log:** `ops/runs/2026-12-14_0030.md`
+- **Direct sections:** [Fast Track](https://metalwatch-vi.github.io/#fast-race) · [Native Metal](https://metalwatch-vi.github.io/#native-race) · [113 Mac Benchmarks](https://metalwatch-vi.github.io/#mac-tests) · [Hardware Matrix](https://metalwatch-vi.github.io/#hardware) · [Scoring](https://metalwatch-vi.github.io/#scoring) · [FAQ](https://metalwatch-vi.github.io/#faq) · [Atom Feed](https://metalwatch-vi.github.io/feed.xml) · [llms.txt](https://metalwatch-vi.github.io/llms.txt)
+- **Last updated (UTC):** `2026-12-14T09:45:00Z`
+- **Audit log:** `ops/runs/2026-12-14_0945.md`
 - **Policy:** Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.
 
 ## Apple Silicon Unified RAM & GPU Floors
@@ -31,7 +31,7 @@
 
 | Project | Dump | Upstream | Score | Milestone | Repo |
 | :--- | :---: | :--- | :---: | :--- | :--- |
-| **WinMac (sahib453)** | Xbox Series | Clean-room GPL-3.0 LarpCity/MacBox-lineage Hybrid Direct Metal runtime (CrossOver Wine + Rosetta 2 + custom Metal bridge, optional D3DMetal) | [**71.0%**](https://metalwatch-vi.github.io/#proj-winmac-sahib453) | Playable (#1 Global · 26.9-27.9 RAYS=1 86m M5 Pro 24G · 5h 0-err · 20-24 M5 16G · 8-12 M2 Pro 16G · Verified) | [sahib453/WinMac](https://github.com/sahib453/WinMac) |
+| **WinMac (sahib453)** | Xbox Series | Clean-room GPL-3.0 LarpCity/MacBox-lineage Hybrid Direct Metal runtime (CrossOver Wine + Rosetta 2 + custom Metal bridge, optional D3DMetal) | [**71.0%**](https://metalwatch-vi.github.io/#proj-winmac-sahib453) | Playable (#1 Global · 26.9-27.9 RAYS=1 86m M5 Pro 24G · 15-19 M4 16G · 5h 0-err · 8-12 M2 Pro 16G · Verified) | [sahib453/WinMac](https://github.com/sahib453/WinMac) |
 | **MacBox GDK · srt54558 Fork (@1kristijan)** | Xbox Series | Active community fork of 0xjohnnydev/macbox-gdk (31+ commits ahead · Direct Metal, No D3DMetal) | [**70.5%**](https://metalwatch-vi.github.io/#proj-srt54558-macbox-gdk) | Playable (25.34 avg opening mission & 19-24 downtown night M4 Pro 24G · Verified · Hybrid Direct Metal) | [srt54558/macbox-gdk](https://github.com/srt54558/macbox-gdk) |
 | **MacBox GDK (0xjohnny Direct Metal)** | Xbox Series | Clean-room GPL-3.0 successor to HTTP 451 0xjohnnydev/VIctory-macOS-halfwave50 (Wine unix-call bridge + direct Metal MACBOX_GPU=metal, No D3DMetal) | [**69.4%**](https://metalwatch-vi.github.io/#proj-0xjohnny-halfwave-metal) | Playable (20–30 FPS M4 Max · ~22 FPS M5 24G · 50m Retina M5 Max Verified · Hybrid Direct Metal) | [0xjohnnydev/macbox-gdk](https://github.com/0xjohnnydev/macbox-gdk) |
 | **vodka-macos (mathiash98)** | Xbox Series | First public Apple Silicon macOS fork of skuza-oss/vodka (Rosetta 2 + CrossOver Wine 11.0 + Apple D3DMetal 4.0b3+) | [**68.1%**](https://metalwatch-vi.github.io/#proj-vodka-macos) | Playable (28.07 avg 78m M4 Max · 23.14 48m M5 Pro · 17.5 med SX M4 Pro 24G · 3-Mac Verified · vodka lineage) | [mathiash98/vodka-macos](https://github.com/mathiash98/vodka-macos) |
@@ -81,8 +81,8 @@
 
 | Project | Score | GPU / Performance | Status |
 | :--- | :---: | :--- | :--- |
-| **vodka** | **93.3%** | NVIDIA / AMD (Windows D3D12) · 32.7 FPS Lab · 0.13 crashes/h | GitHub Live (★ 8.12k · v0.7.0) · #1 PortWatch Lab (93.3%) |
-| **LarpCity** | **90.4%** | NVIDIA / AMD (Windows & Linux) · 29.0 FPS Lab · 30-50 (4K RT 5090) | GitHub Live (★ 16.74k) · #2 PortWatch Lab (90.4%) |
+| **vodka** | **93.6%** | NVIDIA / AMD (Windows D3D12) · 33.2 FPS Lab · 0.13 crashes/h | GitHub Live (★ 8.86k · v0.7.1) · #1 PortWatch Lab (93.6%) |
+| **larp-amd** | **90.9%** | AMD / NVIDIA / Intel (Windows D3D12) · 28.8 FPS Lab · 0.55 crashes/h | GitHub Live (★ 3.19k · CNF Build) · #3 PortWatch Lab (90.9%) |
 
 ## PS5 Dump Watch & Native Tools
 

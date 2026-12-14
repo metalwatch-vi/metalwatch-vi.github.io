@@ -1678,5 +1678,20 @@
     "source_label": "vodka-macos #2",
     "source_url": "https://github.com/mathiash98/vodka-macos/issues/2",
     "date": "2026-12-13"
+  },
+  {
+    "family": "m4",
+    "mac": "Mac mini M4 (10c)",
+    "ram_gb": 16,
+    "project": "WinMac (sahib453)",
+    "track": "hybrid",
+    "profile": "Series S · Open World Driving (v0.1.1 · WINMAC_SET=16gb · RAYS=0 · 480p->720p & 624p->1080p)",
+    "fps_sort": 15.8,
+    "fps_label": "15.8-19.0 med (480p->720p) · 15.1 (624p->1080p)",
+    "status": "Verified",
+    "notes": "Independent community 16 GB test (WinMac #42 by Stefan2142, Mac mini M4 10c/10c 16 GB, working_set 11.8 GiB, macOS 27.2.1, GPTK 4.0b4, WinMac v0.1.1 d08a11c, WINMAC_SET=16gb RAYS=0, Series S open-world driving from external USB SSD, real rendered frames from metal frame summary excluding FG, 0 GPU errors): 853x480->1280x720 Quality logged 15.8 median (min 11.9, 52.0 ms GPU, 60x 5s windows) and 19.0 median (min 11.5, 51.9 ms GPU, 265x 5s windows / ~22 min) at 11.1/11.8 GiB device memory; 1120x624->1920x1080 Balanced logged 15.1 median (min 12.4, 65.2 ms GPU, 65x 5s windows) at 10.9/11.8 GiB (~1.0-1.26 GB swap). Shows 10c M4 (~52 ms) outpacing 16c M2 Pro (78-96 ms in #28) at identical 480p->720p.",
+    "source_label": "WinMac #42",
+    "source_url": "https://github.com/sahib453/WinMac/issues/42",
+    "date": "2026-12-14"
   }
 ]

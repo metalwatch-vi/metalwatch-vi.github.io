@@ -1,6 +1,19 @@
 [
   {
     "date": "2026-12-14",
+    "timestamp": "2026-12-14T09:45:00Z",
+    "tag": "WinMac v0.1.2 & M4 16 GB #113 (15-19 FPS), Launcher v3.0.4 & PC Ceiling Sync",
+    "delta": "WinMac v0.1.2 (#37 FG tearing fix, #24/#30/#33/#36/#40) + #113 M4 16G 15-19 FPS · Launcher v3.0.4 · PC vodka v0.7.1 93.6% & larp-amd 90.9% · Xenora PR #28 triage",
+    "title": "WinMac ships v0.1.2 (FG tearing fix, P3 sRGB, default shader cache, #24/#30/#33/#36/#40) & adds #113 M4 16 GB benchmark (15.8-19.0 real FPS); Americas Launcher v3.0.4 adds WinMac Lighting; PC Ceiling syncs vodka v0.7.1 (93.6%) & larp-amd (90.9%)",
+    "text": "sahib453/WinMac ships tagged release v0.1.2 (★ 303, WinMac.app v0.1.2) merging #37 (MetalFX FG window-scaling tearing fix, P3 sRGB colorspace, 4-bit RT fix, K_RESOLVE, pooled rect-list arenas, default batch shader cache), #24 (serial MSC), #30, #33, #36, and #40 (WINMAC_METAL_PRESENT_DEPTH=2), while holding 71.0% Verified (#1 Global) pending post-merge v0.1.2 multi-Mac logs and the #35 62%/Quality cliff fix. Added audited Mac benchmark #113 (WinMac #42, Mac mini M4 10c 16 GB, WINMAC_SET=16gb RAYS=0: 15.8-19.0 median real FPS at 480p->720p and 15.1 at 624p->1080p, 0 GPU errors). Updated Americas Launcher MacOS to v3.0.4 (★ 59, WinMac Lighting/RAYS button + v3.0.3 fix), refreshed ZverDVD_M1_Max (ee04345 leak fix & merged #8; 62.6% held) and Xenora (open PR #2481 3,084 MB @ 50,144 pipelines; 9.8% held pending MetalWatch PR #28 draws=0 clarification), synced PC Ceiling (vodka v0.7.1 93.6% / 755 testers; larp-amd 90.9% / 683 testers), and queued Playbook engineering leads from mullion #621-#626, srt54558 #318-#326, and WinMac #37/#40/#41/#45/#46.",
+    "highlights": [
+      "**`sahib453/WinMac v0.1.2` (`★ 303`, `WinMac.app v0.1.2`, `71.0%` `#1` Held) & Benchmark `#113` (`M4 16 GB`):** Merges `#37` (FG tearing fix, P3 `sRGB`, `K_RESOLVE`, default batch cache), `#24/#30/#33/#36/#40`; new independent Mac mini M4 `10c / 16 GB` test (`WinMac #42`, `RAYS=0`, real FPS excl. FG) logs `15.8-19.0` med (`480p->720p`, `52 ms`) and `15.1` (`624p->1080p`, `65 ms`) with `0` GPU errors.",
+      "**`Americas Launcher MacOS v3.0.4` (`★ 59`) & `WinMac.app v0.1.2`:** Americas Launcher `mac-3.0.4` adds per-runner WinMac `Lighting` (`RAYS` auto/manual) plus `v3.0.3` source-update fix; `ZverDVD_M1_Max` (`ee04345`, `#8`) fixes ~25m OOM leak (`62.6%` held); `Xenora` (`★ 202`) holds `9.8%` pending `PR #28` clarification on `draws=0`.",
+      "**PC Ceiling Sync & Playbook Queue:** PortWatch Lab (`8,794` testers) lifts `vodka v0.7.1` to `93.6%` (`33.2 FPS`, `755` testers) and brings clean-room `iceboerg00/larp-amd` (`90.9%`, `683` testers) to `#2` qualifying ahead of `LarpCity` (`90.5%`, `1,509` testers); queued `mullion #621-#626`, `srt54558 #318-#326`, and `WinMac #37-#46`."
+    ]
+  },
+  {
+    "date": "2026-12-14",
     "timestamp": "2026-12-14T00:30:00Z",
     "tag": "New #1 Global WinMac (71.0%), 3-Mac Verified vodka-macos (68.1%) & Launcher v3.0.2",
     "delta": "WinMac #1 Global 71.0% (#111 86m 26.9-27.9 FPS) · vodka-macos 68.1% Verified (#110/#112) · srt54558 70.5% #2 · Launcher v3.0.2 · PC Ceiling sync",

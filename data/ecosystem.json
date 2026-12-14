@@ -8,11 +8,11 @@
       "repo": "JzM1ckey/AmericasLauncher-MacOS",
       "url": "https://github.com/JzM1ckey/AmericasLauncher-MacOS",
       "releases_url": "https://github.com/JzM1ckey/AmericasLauncher-MacOS/releases",
-      "version": "v3.0.2",
-      "release_tag": "mac-3.0.2",
-      "release_date": "2026-12-13",
+      "version": "v3.0.4",
+      "release_tag": "mac-3.0.4",
+      "release_date": "2026-12-14",
       "license": "GPL-3.0",
-      "stars": 58,
+      "stars": 59,
       "platforms": "Apple Silicon (M1-M6) · macOS 15+",
       "ui_stack": "Native macOS .app (Avalonia)",
       "tagline": "The easiest multi-runner way to try VI on Mac without Terminal: redesigned v3.0 dark UI with collapsible sidebar, Quick Play, 1-click installs for WinMac, MacBox GDK, srt54558's fork (now auto-patched for 16 GB Macs), and BareMetalVI, plus Ray Tracing toggles and Save management.",
@@ -30,7 +30,7 @@
         {
           "num": "03",
           "title": "Full F10 Game Settings & Controllers",
-          "desc": "Configure Mac-tested graphics, texture, and memory options alongside v3.0.1's dedicated Ray Tracing button for MacBox and srt54558, F10 settings synced to settings.ini, and plug-and-play Xbox, DualSense, and DualShock 4 support."
+          "desc": "Configure Mac-tested graphics, texture, and memory options alongside v3.0.4's dedicated WinMac Lighting button (auto picks RAYS=1 HW RT on M3+ >20 GB and RAYS=0 otherwise, plus No rays, Hardware, Compute, and Hybrid), v3.0.1's Ray Tracing button for MacBox and srt54558, F10 settings synced to settings.ini, and plug-and-play Xbox, DualSense, and DualShock 4 support."
         },
         {
           "num": "04",
@@ -38,7 +38,7 @@
           "desc": "The first build takes ~1 hour once, and the first launch is slow while shaders compile (watch the on-screen counter, then restart once for full speed). Also shows live FPS, RAM alerts, and real-time MetalWatch-VI port status."
         }
       ],
-      "latest_release_note": "v3.0.0-v3.0.2 introduces the redesigned dark sidebar UI with Home Quick Play and Port Status, adds a Ray Tracing button for MacBox and srt54558 (v3.0.1), and auto-patches srt54558's fork after every update so 16 GB Macs run with MACBOX_STREAM_BUDGET_MB=2200 and MACBOX_METAL_LAZY_CPU_WRAPS=0 (~10.5 GB GPU on M1 Pro 16 GB, 0 OOM, 0 GPU errors).",
+      "latest_release_note": "v3.0.4 (mac-3.0.4) adds a per-runner Lighting button for WinMac (auto enables RAYS=1 HW RT on M3+ Macs with >20 GB and RAYS=0 otherwise, plus manual No rays, Hardware, Compute, and Hybrid, noting Balanced 58% is recommended with HW rays) on top of v3.0.3's source-update fix (#9), v3.0.2's automatic 16 GB srt54558 patch (MACBOX_STREAM_BUDGET_MB=2200 + MACBOX_METAL_LAZY_CPU_WRAPS=0, ~10.5 GB GPU on M1 Pro 16 GB), v3.0.1's MacBox RT button, and the v3.0 dark sidebar UI.",
       "disclaimer": "Setup helper only: includes zero game files, keys, or console SDKs (bring your own legally dumped files). Experimental community builds; updates itself automatically inside Settings."
     },
     {
@@ -49,11 +49,11 @@
       "repo": "sahib453/WinMac",
       "url": "https://github.com/sahib453/WinMac",
       "releases_url": "https://github.com/sahib453/WinMac/releases",
-      "version": "v0.1.1",
-      "release_tag": "v0.1.1",
-      "release_date": "2026-12-13",
+      "version": "v0.1.2",
+      "release_tag": "v0.1.2",
+      "release_date": "2026-12-14",
       "license": "GPL-3.0",
-      "stars": 274,
+      "stars": 303,
       "platforms": "Apple Silicon (M1-M6) · macOS 15+",
       "ui_stack": "Native SwiftUI .app (10.9 MB)",
       "tagline": "Official standalone native SwiftUI launcher shipped directly with WinMac (first prebuilt .app release among the Big 3 ports): guides Rosetta 2, Xcode CLT, Homebrew, and GPTK setup, exposes Hardware Metal RT (RAYS=1) and Balanced 58% rendering, and launches native Metal without Terminal.",
@@ -61,7 +61,7 @@
         {
           "num": "01",
           "title": "Download & Extract Folder",
-          "desc": "Grab WinMac-v0.1.1-macOS-arm64.zip (SHA-256 verified, 10.9 MB), unzip to a writable folder, read START HERE.txt, and keep WinMac.app beside setup.sh to avoid macOS App Translocation issues."
+          "desc": "Grab WinMac-v0.1.2-macOS-arm64.zip (SHA-256 verified, 10.9 MB), unzip to a writable folder, read START HERE.txt, and keep WinMac.app beside setup.sh to avoid macOS App Translocation issues."
         },
         {
           "num": "02",
@@ -79,7 +79,7 @@
           "desc": "Select your own Series S executable under Play, let the first start finish translating shaders (watching the on-screen Shaders counter), then quit and relaunch for full cached speed with optional bench-logs recording."
         }
       ],
-      "latest_release_note": "v0.1.1 (d08a11c) adds the standalone ad-hoc signed SwiftUI WinMac.app launcher with App Translocation guidance, bundles 64 Metal Hardware RT tracing shaders (RAYS=1) and 8 compute helpers (RAYS=compute), defaults to Balanced (58%) rendering, 16:9 letterboxing (#22), and native PC keyboard/mouse controls (#21).",
+      "latest_release_note": "v0.1.2 (build 2, 78cba83) builds on WinMac.app v0.1.1 by merging #37 (MetalFX FG window-scaling tearing fix, P3 sRGB colorspace, 4-bit RT color fix, K_RESOLVE multisample resolve, pooled 1 MiB rect-list arenas, and persistent batch shader cache on by default), #24 (serial shader conversion fixing 2nd-start black screens), #30 (background MetalFX prewarm), #33/#36 (submit-thread defer & upload assist), #40 (opt-in WINMAC_METAL_PRESENT_DEPTH=2), and 0c61154 defaulting empty render scale settings to Balanced (58%).",
       "disclaimer": "Official WinMac-only launcher (use Americas Launcher above for multi-port switching across MacBox GDK, WinMac, and BareMetalVI). Unnotarized preview; zero game files, keys, or SDKs included."
     }
   ]
