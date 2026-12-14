@@ -1,6 +1,19 @@
 [
   {
     "date": "2026-12-14",
+    "timestamp": "2026-12-14T19:50:00Z",
+    "tag": "WinMac v0.1.5 (1-Click FSR 4 Lite & Auto-Updater), Americas Launcher v3.2.1 & Playbook v3.9 Queue",
+    "delta": "WinMac v0.1.5 (FSR 4 Lite M5+ & Update & Restart, ★ 338) · Americas Launcher v3.2.1 (Vodka/larp runners & Liquid Glass) · vodka-macos CrossArch · PC vodka v0.7.3 93.6% & LarpCity 90.6%",
+    "title": "WinMac v0.1.5 ships 1-click optional FSR 4.1.2 Lite (M5+ NAX), in-app SHA-256 auto-updater, audio priority & cache-keep fixes; Americas Launcher v3.2.1 adds Vodka/larp runners & Liquid Glass UI; vodka-macos adds CrossArch",
+    "text": "sahib453/WinMac releases v0.1.4-v0.1.5 (★ 338, fb7d102, 71.0% #1 Global held pending post-v0.1.5 multi-Mac logs) adding 1-click optional FSR 4.1.2 INT8 Lite upscaling in WinMac.app for Apple10 M5/M6 GPUs at 1080p (curing thin-wire breakup via an external 30 MB community bridge with zero AMD weights in Git, FG-compatible), SHA-256 in-app auto-updates (Update & Restart), shader-cache preservation across release bumps (ba9a910), elevated audio mixer priority (6228e31), and async MetalFX scaler prewarm (47ee61d). Americas Launcher MacOS jumps to v3.2.1 (mac-3.2.1, ★ 59) adding larp-macos and Vodka macOS CrossOver runners, dedicated Game Settings tabs, Series S/X slider, Uninstall, and macOS 27 Liquid Glass buttons. mathiash98/vodka-macos (★ 14) adds opt-in CrossArch ARM64 Wine + PR #9 3x3 conservative rasterization emulation; Xenora holds 9.8% pending a brief public log excerpt on PR #28; PC Ceiling syncs vodka v0.7.3 (93.6%, 34.0 FPS, 818 testers) and LarpCity back at #2 qualifying (90.6%, 1,518 testers); queued verified FSR 4.1.2/MFXSwitch, srt54558 #329 (21 us/sync), and vodka-macos #9 leads for Playbook v3.9.",
+    "highlights": [
+      "**`sahib453/WinMac v0.1.5` (`★ 338`, `WinMac.app v0.1.5`, `71.0%` `#1` Held):** Adds `1`-click optional **FSR 4.1.2 INT8 Lite** on `Apple10` M5/M6 GPUs (`1080p`, FG-compatible, external `30 MB` bridge, `0` weights in Git), in-app SHA-256 **Update & Restart**, `ba9a910` release cache preservation (`#52`), `6228e31` audio mixer priority (`#49/#50`), and `47ee61d` async MetalFX prewarm (`#29`).",
+      "**`Americas Launcher MacOS v3.2.1` (`★ 59`) & `vodka-macos` CrossArch:** Launcher `v3.1.0-v3.2.1` adds `larp-macos` + `Vodka macOS` CrossOver runners, dedicated Game Settings window, Series S/X slider, Uninstall, and macOS 27 Liquid Glass UI; `mathiash98/vodka-macos` (`★ 14`, `68.1%` held) adds opt-in CrossArch ARM64 Wine and PR `#9` conservative rasterization emulation.",
+      "**PC Ceiling Sync & `Playbook v3.9` Queue:** PortWatch Lab (`8,911` testers) updates `vodka v0.7.3` (`93.6%`, `34.0 FPS`, `818` testers) and restores `LarpCity` (`90.6%`, `1,518` testers) above `larp-amd` (`90.2%`); `Xenora` holds `9.8%` pending a 5-10 line log on `PR #28`; queued FSR 4.1.2/MFXSwitch + `srt54558 #329` (`21 us/sync`) + `BareMetalVI #1098`."
+    ]
+  },
+  {
+    "date": "2026-12-14",
     "timestamp": "2026-12-14T09:45:00Z",
     "tag": "WinMac v0.1.2 & M4 16 GB #113 (15-19 FPS), Launcher v3.0.4 & PC Ceiling Sync",
     "delta": "WinMac v0.1.2 (#37 FG tearing fix, #24/#30/#33/#36/#40) + #113 M4 16G 15-19 FPS · Launcher v3.0.4 · PC vodka v0.7.1 93.6% & larp-amd 90.9% · Xenora PR #28 triage",

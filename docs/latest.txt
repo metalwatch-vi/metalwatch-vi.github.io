@@ -1,20 +1,20 @@
-METALWATCH-VI WIRE — 2026-12-14T09:45:00Z
+METALWATCH-VI WIRE — 2026-12-14T19:50:00Z
 Dashboard: https://metalwatch-vi.github.io/ (EN · ES · FR · DE · PT)
 Fast Track #1:   WinMac (sahib453) (71.0% · Verified) — Playable (#1 Global · 26.9-27.9 RAYS=1 86m M5 Pro 24G · 15-19 M4 16G · 5h 0-err · 8-12 M2 Pro 16G · Verified)
 Native Metal #1: BareMetalVI (59.7% · Verified) — Playable (10–18 FPS M5 Pro · 11.4–11.9 M4 Pro · 10m rooftop M5 Max · Pure ARM64)
-PC #1 Ceiling:   vodka (93.6% · 33.2 FPS Lab · 0.13 crashes/h · NVIDIA / AMD (Windows D3D12))
+PC #1 Ceiling:   vodka (93.6% · 34.0 FPS Lab · 0.13 crashes/h · NVIDIA / AMD (Windows D3D12))
 Coverage: 40 Apple Silicon projects (35 open-source, 5 private) · 113 audited M1-M6 Mac benchmarks
 
 Latest updates:
-Delta (2026-12-14): WinMac v0.1.2 (#37 FG tearing fix, #24/#30/#33/#36/#40) + #113 M4 16G 15-19 FPS · Launcher v3.0.4 · PC vodka v0.7.1 93.6% & larp-amd 90.9% · Xenora PR #28 triage
-* `sahib453/WinMac v0.1.2` (`★ 303`, `WinMac.app v0.1.2`, `71.0%` `#1` Held) & Benchmark `#113` (`M4 16 GB`): Merges `#37` (FG tearing fix, P3 `sRGB`, `K_RESOLVE`, default batch cache), `#24/#30/#33/#36/#40`; new independent Mac mini M4 `10c / 16 GB` test (`WinMac #42`, `RAYS=0`, real FPS excl. FG) logs `15.8-19.0` med (`480p->720p`, `52 ms`) and `15.1` (`624p->1080p`, `65 ms`) with `0` GPU errors.
-* `Americas Launcher MacOS v3.0.4` (`★ 59`) & `WinMac.app v0.1.2`: Americas Launcher `mac-3.0.4` adds per-runner WinMac `Lighting` (`RAYS` auto/manual) plus `v3.0.3` source-update fix; `ZverDVD_M1_Max` (`ee04345`, `#8`) fixes ~25m OOM leak (`62.6%` held); `Xenora` (`★ 202`) holds `9.8%` pending `PR #28` clarification on `draws=0`.
-* PC Ceiling Sync & Playbook Queue: PortWatch Lab (`8,794` testers) lifts `vodka v0.7.1` to `93.6%` (`33.2 FPS`, `755` testers) and brings clean-room `iceboerg00/larp-amd` (`90.9%`, `683` testers) to `#2` qualifying ahead of `LarpCity` (`90.5%`, `1,509` testers); queued `mullion #621-#626`, `srt54558 #318-#326`, and `WinMac #37-#46`.
+Delta (2026-12-14): WinMac v0.1.5 (FSR 4 Lite M5+ & Update & Restart, ★ 338) · Americas Launcher v3.2.1 (Vodka/larp runners & Liquid Glass) · vodka-macos CrossArch · PC vodka v0.7.3 93.6% & LarpCity 90.6%
+* `sahib453/WinMac v0.1.5` (`★ 338`, `WinMac.app v0.1.5`, `71.0%` `#1` Held): Adds `1`-click optional FSR 4.1.2 INT8 Lite on `Apple10` M5/M6 GPUs (`1080p`, FG-compatible, external `30 MB` bridge, `0` weights in Git), in-app SHA-256 Update & Restart, `ba9a910` release cache preservation (`#52`), `6228e31` audio mixer priority (`#49/#50`), and `47ee61d` async MetalFX prewarm (`#29`).
+* `Americas Launcher MacOS v3.2.1` (`★ 59`) & `vodka-macos` CrossArch: Launcher `v3.1.0-v3.2.1` adds `larp-macos` + `Vodka macOS` CrossOver runners, dedicated Game Settings window, Series S/X slider, Uninstall, and macOS 27 Liquid Glass UI; `mathiash98/vodka-macos` (`★ 14`, `68.1%` held) adds opt-in CrossArch ARM64 Wine and PR `#9` conservative rasterization emulation.
+* PC Ceiling Sync & `Playbook v3.9` Queue: PortWatch Lab (`8,911` testers) updates `vodka v0.7.3` (`93.6%`, `34.0 FPS`, `818` testers) and restores `LarpCity` (`90.6%`, `1,518` testers) above `larp-amd` (`90.2%`); `Xenora` holds `9.8%` pending a 5-10 line log on `PR #28`; queued FSR 4.1.2/MFXSwitch + `srt54558 #329` (`21 us/sync`) + `BareMetalVI #1098`.
 
 Earlier updates:
+- [2026-12-14] WinMac ships v0.1.2 (FG tearing fix, P3 sRGB, default shader cache, #24/#30/#33/#36/#40) & adds #113 M4 16 GB benchmark (15.8-19.0 real FPS); Ameri...
 - [2026-12-14] New #1 Global: WinMac (sahib453) rises to 71.0% Verified (#111 M5 Pro 24G 86m RAYS=1 26.9-27.9 FPS) while srt54558 holds 70.5% (#2); vodka-macos hi...
 - [2026-12-13] Integrated WinMac Launcher (WinMac.app v0.1.1, d08a11c, native SwiftUI) as a second non-scored card in #mac-launcher alongside Americas Launcher Ma...
-- [2026-12-13] Promoted mathiash98/vodka-macos (66.3% Self-reported, #107 23.14 avg 48m); archived baghdady92usa/larp-macos (404); added #108 ScarlettMac (30.20 a...
 
 JSON API: https://metalwatch-vi.github.io/api/v1/latest.json
 Submit Mac test or private fork: https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new/choose

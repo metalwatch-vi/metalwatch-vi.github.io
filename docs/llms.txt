@@ -8,7 +8,7 @@
 - Side-by-Side Port Comparison: https://metalwatch-vi.github.io/compare/
 - Troubleshooting, Crashes & Archived Repo Successors: https://metalwatch-vi.github.io/fixes/
 - MacBook Air M4 & M5 Thermal Pad Mod Guide (16 GB / 24 GB / 32 GB): https://metalwatch-vi.github.io/air-mod/
-- Last updated (UTC): 2026-12-14T09:45:00Z
+- Last updated (UTC): 2026-12-14T19:50:00Z
 - Tracked Apple Silicon projects: 40 (31 active, 9 archived) | Audited M1–M6 Mac benchmarks: 113
 - Policy: Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.
 
@@ -41,8 +41,8 @@
 - VIa (Mandy-MacOS) — 54.3% (Self-reported): Playable (~2 FPS · 1 Mac self-reported · Native Metal) | https://metalwatch-vi.github.io/#proj-via-mandy-macos
 
 ## PC Ceiling Reference (PortWatch Lab Live Top 2)
-- vodka — 93.6% (33.2 FPS Lab · 0.13 crashes/h · NVIDIA / AMD (Windows D3D12) · GitHub Live (★ 8.86k · v0.7.1) · #1 PortWatch Lab (93.6%))
-- larp-amd — 90.9% (28.8 FPS Lab · 0.55 crashes/h · AMD / NVIDIA / Intel (Windows D3D12) · GitHub Live (★ 3.19k · CNF Build) · #3 PortWatch Lab (90.9%))
+- vodka — 93.6% (34.0 FPS Lab · 0.13 crashes/h · NVIDIA / AMD (Windows D3D12) · GitHub Live (★ 9.68k · v0.7.3) · #1 PortWatch Lab (93.6%))
+- LarpCity — 90.6% (29.2 FPS Lab · 30-50 (4K RT 5090) · NVIDIA / AMD (Windows & Linux) · GitHub Live (★ 16.94k) · #3 PortWatch Lab (90.6%))
 
 ## Structured Endpoints
 - Sitemap: https://metalwatch-vi.github.io/sitemap.xml

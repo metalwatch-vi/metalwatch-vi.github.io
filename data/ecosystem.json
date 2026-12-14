@@ -8,14 +8,14 @@
       "repo": "JzM1ckey/AmericasLauncher-MacOS",
       "url": "https://github.com/JzM1ckey/AmericasLauncher-MacOS",
       "releases_url": "https://github.com/JzM1ckey/AmericasLauncher-MacOS/releases",
-      "version": "v3.0.4",
-      "release_tag": "mac-3.0.4",
+      "version": "v3.2.1",
+      "release_tag": "mac-3.2.1",
       "release_date": "2026-12-14",
       "license": "GPL-3.0",
       "stars": 59,
       "platforms": "Apple Silicon (M1-M6) · macOS 15+",
       "ui_stack": "Native macOS .app (Avalonia)",
-      "tagline": "The easiest multi-runner way to try VI on Mac without Terminal: redesigned v3.0 dark UI with collapsible sidebar, Quick Play, 1-click installs for WinMac, MacBox GDK, srt54558's fork (now auto-patched for 16 GB Macs), and BareMetalVI, plus Ray Tracing toggles and Save management.",
+      "tagline": "The easiest multi-runner way to try VI on Mac without Terminal: macOS 27 Liquid Glass UI with smooth collapsible sidebar, dedicated Game Settings window, 1-click installs for WinMac, MacBox GDK, srt54558's fork (auto-patched for 16 GB Macs), BareMetalVI, larp-macos, and Vodka macOS, plus Series S/X slider, RT/Lighting toggles, and Save management.",
       "steps": [
         {
           "num": "01",
@@ -25,12 +25,12 @@
         {
           "num": "02",
           "title": "Pick a Runner & 1-Click Install",
-          "desc": "Choose from WinMac (recommended for 16-18 GB Macs), MacBox GDK, srt54558's fork (v3.0.2 auto-patches srt54558 on every update for 16 GB Macs with MACBOX_STREAM_BUDGET_MB=2200 + MACBOX_METAL_LAZY_CPU_WRAPS=0, tested on 16 GB M1 Pro at ~10.5 GB GPU with 0 OOM/GPU errors), BareMetalVI (no Wine), or the experimental maxritter/palmera runner, plus Save-prefix detection, runner picker, and runners.local.json."
+          "desc": "Choose from WinMac (recommended for 16-18 GB Macs), MacBox GDK, srt54558's fork (auto-patched for 16 GB Macs with MACBOX_STREAM_BUDGET_MB=2200 + LAZY_CPU_WRAPS=0), BareMetalVI (no Wine), or v3.1.0's CrossOver Preview 27 runners larp-macos (zzoko) and Vodka macOS (frozen copy), plus Series S/X slider, Uninstall button, Save-prefix detection, and runners.local.json."
         },
         {
           "num": "03",
           "title": "Full F10 Game Settings & Controllers",
-          "desc": "Configure Mac-tested graphics, texture, and memory options alongside v3.0.4's dedicated WinMac Lighting button (auto picks RAYS=1 HW RT on M3+ >20 GB and RAYS=0 otherwise, plus No rays, Hardware, Compute, and Hybrid), v3.0.1's Ray Tracing button for MacBox and srt54558, F10 settings synced to settings.ini, and plug-and-play Xbox, DualSense, and DualShock 4 support."
+          "desc": "Configure every graphics, texture, shadow, and memory setting in v3.2.1's dedicated Game Settings window (matching the Windows launcher tabs), alongside WinMac Lighting (RAYS auto/manual), MacBox Ray Tracing toggles, F10 settings synced to settings.ini, and plug-and-play Xbox, DualSense, and DualShock 4 support."
         },
         {
           "num": "04",
@@ -38,7 +38,7 @@
           "desc": "The first build takes ~1 hour once, and the first launch is slow while shaders compile (watch the on-screen counter, then restart once for full speed). Also shows live FPS, RAM alerts, and real-time MetalWatch-VI port status."
         }
       ],
-      "latest_release_note": "v3.0.4 (mac-3.0.4) adds a per-runner Lighting button for WinMac (auto enables RAYS=1 HW RT on M3+ Macs with >20 GB and RAYS=0 otherwise, plus manual No rays, Hardware, Compute, and Hybrid, noting Balanced 58% is recommended with HW rays) on top of v3.0.3's source-update fix (#9), v3.0.2's automatic 16 GB srt54558 patch (MACBOX_STREAM_BUDGET_MB=2200 + MACBOX_METAL_LAZY_CPU_WRAPS=0, ~10.5 GB GPU on M1 Pro 16 GB), v3.0.1's MacBox RT button, and the v3.0 dark sidebar UI.",
+      "latest_release_note": "v3.1.0-v3.2.1 catches up with the Windows v3.3.0 launcher: adds experimental larp-macos (zzoko) and Vodka macOS CrossOver Preview 27 runners (v3.1.0), Series S | Series X banner slider, Uninstall button, and first-start welcome (v3.2.0), plus a dedicated Game Settings window with full Windows tabs, macOS 27 Liquid Glass buttons, and smooth sidebar (v3.2.1), alongside WinMac Lighting (v3.0.4) and the auto 16 GB srt54558 patch (v3.0.2).",
       "disclaimer": "Setup helper only: includes zero game files, keys, or console SDKs (bring your own legally dumped files). Experimental community builds; updates itself automatically inside Settings."
     },
     {
@@ -49,19 +49,19 @@
       "repo": "sahib453/WinMac",
       "url": "https://github.com/sahib453/WinMac",
       "releases_url": "https://github.com/sahib453/WinMac/releases",
-      "version": "v0.1.2",
-      "release_tag": "v0.1.2",
+      "version": "v0.1.5",
+      "release_tag": "v0.1.5",
       "release_date": "2026-12-14",
       "license": "GPL-3.0",
-      "stars": 303,
+      "stars": 338,
       "platforms": "Apple Silicon (M1-M6) · macOS 15+",
-      "ui_stack": "Native SwiftUI .app (10.9 MB)",
-      "tagline": "Official standalone native SwiftUI launcher shipped directly with WinMac (first prebuilt .app release among the Big 3 ports): guides Rosetta 2, Xcode CLT, Homebrew, and GPTK setup, exposes Hardware Metal RT (RAYS=1) and Balanced 58% rendering, and launches native Metal without Terminal.",
+      "ui_stack": "Native SwiftUI .app (11.1 MB)",
+      "tagline": "Official standalone native SwiftUI launcher shipped directly with WinMac: guides Rosetta 2, Xcode CLT, Homebrew, and GPTK setup, adds 1-click optional FSR 4.1.2 INT8 Lite installation on M5/M6 Macs, built-in SHA-256 GitHub auto-updates, Hardware Metal RT (RAYS=1), and Balanced 58% rendering without Terminal.",
       "steps": [
         {
           "num": "01",
           "title": "Download & Extract Folder",
-          "desc": "Grab WinMac-v0.1.2-macOS-arm64.zip (SHA-256 verified, 10.9 MB), unzip to a writable folder, read START HERE.txt, and keep WinMac.app beside setup.sh to avoid macOS App Translocation issues."
+          "desc": "Grab WinMac-v0.1.5-macOS-arm64.zip (SHA-256 verified, 11.1 MB), unzip to a writable folder, read START HERE.txt, and keep WinMac.app beside setup.sh. After installing v0.1.5 once, future updates run automatically in-app via WinMac -> Check for Updates (Update & Restart)."
         },
         {
           "num": "02",
@@ -71,7 +71,7 @@
         {
           "num": "03",
           "title": "Hardware RT, Quality & 16:9 Controls",
-          "desc": "Pick No rays (fastest), Hardware rays (RAYS=1 with 64 bundled Metal tracing shaders), Compute rays (8 compute helpers), or Hybrid, toggle Balanced (58%) vs Quality render scale, 16:9 fit vs stretch, F10 settings, and native PC keyboard/mouse controls."
+          "desc": "Pick No rays, Hardware rays (RAYS=1 with 64 bundled Metal tracing shaders), Compute rays, or Hybrid; on M5/M6 Macs install optional FSR 4.1.2 Lite in 1 click under System -> FSR 4 upscaler (fixing thin-wire shimmer at 1080p while keeping FG selectable), toggle Balanced (58%) vs Quality, 16:9 fit, and native PC keyboard/mouse controls."
         },
         {
           "num": "04",
@@ -79,7 +79,7 @@
           "desc": "Select your own Series S executable under Play, let the first start finish translating shaders (watching the on-screen Shaders counter), then quit and relaunch for full cached speed with optional bench-logs recording."
         }
       ],
-      "latest_release_note": "v0.1.2 (build 2, 78cba83) builds on WinMac.app v0.1.1 by merging #37 (MetalFX FG window-scaling tearing fix, P3 sRGB colorspace, 4-bit RT color fix, K_RESOLVE multisample resolve, pooled 1 MiB rect-list arenas, and persistent batch shader cache on by default), #24 (serial shader conversion fixing 2nd-start black screens), #30 (background MetalFX prewarm), #33/#36 (submit-thread defer & upload assist), #40 (opt-in WINMAC_METAL_PRESENT_DEPTH=2), and 0c61154 defaulting empty render scale settings to Balanced (58%).",
+      "latest_release_note": "v0.1.3-v0.1.5 (fb7d102) adds in-app GitHub release auto-updating with SHA-256 verification and automatic Metal/FSR 4 bridge rebuilds (Update & Restart, v0.1.5), 1-click optional FSR 4.1.2 INT8 Lite upscaling on Apple10 M5/M6 GPUs at 1080p (v0.1.4, compatible with FG, zero AMD weights in repo), shader-cache preservation across version bumps (ba9a910), default audio-mixer priority fixing stuttering (6228e31), and async MetalFX scaler prewarm (47ee61d).",
       "disclaimer": "Official WinMac-only launcher (use Americas Launcher above for multi-port switching across MacBox GDK, WinMac, and BareMetalVI). Unnotarized preview; zero game files, keys, or SDKs included."
     }
   ]

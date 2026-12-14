@@ -14,8 +14,8 @@
 - **Live dashboard:** [https://metalwatch-vi.github.io/](https://metalwatch-vi.github.io/) ([EN](https://metalwatch-vi.github.io/) · [ES](https://metalwatch-vi.github.io/es/) · [FR](https://metalwatch-vi.github.io/fr/) · [DE](https://metalwatch-vi.github.io/de/) · [PT](https://metalwatch-vi.github.io/pt/))
 - **Chip guides:** [Compare Ports](https://metalwatch-vi.github.io/compare/) · [16 GB Guide](https://metalwatch-vi.github.io/16gb/) · [Apple M1](https://metalwatch-vi.github.io/m1/) · [Apple M2](https://metalwatch-vi.github.io/m2/) · [Apple M3](https://metalwatch-vi.github.io/m3/) · [Apple M4](https://metalwatch-vi.github.io/m4/) · [Apple M5](https://metalwatch-vi.github.io/m5/) · [Apple M6](https://metalwatch-vi.github.io/m6/) · **[Log Analyzer](https://metalwatch-vi.github.io/bench/)** · **[Porting Playbook](https://metalwatch-vi.github.io/playbook/)** ([Raw AI Agent `.md`](https://metalwatch-vi.github.io/playbook.md))
 - **Direct sections:** [Fast Track](https://metalwatch-vi.github.io/#fast-race) · [Native Metal](https://metalwatch-vi.github.io/#native-race) · [113 Mac Benchmarks](https://metalwatch-vi.github.io/#mac-tests) · [Hardware Matrix](https://metalwatch-vi.github.io/#hardware) · [Scoring](https://metalwatch-vi.github.io/#scoring) · [FAQ](https://metalwatch-vi.github.io/#faq) · [Atom Feed](https://metalwatch-vi.github.io/feed.xml) · [llms.txt](https://metalwatch-vi.github.io/llms.txt)
-- **Last updated (UTC):** `2026-12-14T09:45:00Z`
-- **Audit log:** `ops/runs/2026-12-14_0945.md`
+- **Last updated (UTC):** `2026-12-14T19:50:00Z`
+- **Audit log:** `ops/runs/2026-12-14_1950.md`
 - **Policy:** Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.
 
 ## Apple Silicon Unified RAM & GPU Floors
@@ -81,8 +81,8 @@
 
 | Project | Score | GPU / Performance | Status |
 | :--- | :---: | :--- | :--- |
-| **vodka** | **93.6%** | NVIDIA / AMD (Windows D3D12) · 33.2 FPS Lab · 0.13 crashes/h | GitHub Live (★ 8.86k · v0.7.1) · #1 PortWatch Lab (93.6%) |
-| **larp-amd** | **90.9%** | AMD / NVIDIA / Intel (Windows D3D12) · 28.8 FPS Lab · 0.55 crashes/h | GitHub Live (★ 3.19k · CNF Build) · #3 PortWatch Lab (90.9%) |
+| **vodka** | **93.6%** | NVIDIA / AMD (Windows D3D12) · 34.0 FPS Lab · 0.13 crashes/h | GitHub Live (★ 9.68k · v0.7.3) · #1 PortWatch Lab (93.6%) |
+| **LarpCity** | **90.6%** | NVIDIA / AMD (Windows & Linux) · 29.2 FPS Lab · 30-50 (4K RT 5090) | GitHub Live (★ 16.94k) · #3 PortWatch Lab (90.6%) |
 
 ## PS5 Dump Watch & Native Tools
 

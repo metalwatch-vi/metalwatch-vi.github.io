@@ -2,8 +2,8 @@
   "schema_version": "1.0",
   "project": "MetalWatch-VI",
   "site_url": "https://metalwatch-vi.github.io/",
-  "last_updated_utc": "2026-12-14T09:45:00Z",
-  "portwatch_synced_utc": "2026-12-14T09:22:00Z",
+  "last_updated_utc": "2026-12-14T19:50:00Z",
+  "portwatch_synced_utc": "2026-12-14T19:22:00Z",
   "policy": "Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.",
   "counts": {
     "projects_total": 40,
@@ -36,13 +36,13 @@
       "score": 93.6,
       "milestone": "Playable · #1 PortWatch Lab PC",
       "gpu": "NVIDIA / AMD (Windows D3D12)",
-      "fps": "33.2 FPS Lab · 0.13 crashes/h",
-      "status": "GitHub Live (★ 8.86k · v0.7.1) · #1 PortWatch Lab (93.6%)",
-      "summary": "Fast-rising open-source Windows D3D12 compatibility layer (skuza-oss/vodka v0.7.1 adding particle visibility, shader prep, and stability fixes; ★ 8.86k) ranking #1 on PortWatch Lab at 93.6% (2026-12-14T09:22Z, 8,794 total Lab testers) across 755 testers (33.2 native FPS, 0.13 crashes/h), setting the current live PC ceiling and inspiring the 3-Mac Verified Apple Silicon fork (mathiash98/vodka-macos).",
+      "fps": "34.0 FPS Lab · 0.13 crashes/h",
+      "status": "GitHub Live (★ 9.68k · v0.7.3) · #1 PortWatch Lab (93.6%)",
+      "summary": "Fast-rising open-source Windows D3D12 compatibility layer (skuza-oss/vodka v0.7.3 with zero-rebuild RTX 40 tile hotfix, streaming/CPU pacing, and Tauri Linux launcher; ★ 9.68k) ranking #1 on PortWatch Lab at 93.6% (2026-12-14T19:22Z, 8,911 total Lab testers) across 818 testers (34.0 native FPS, 0.13 crashes/h), setting the live PC ceiling and inspiring the 3-Mac Verified Apple Silicon fork (mathiash98/vodka-macos).",
       "submetrics": {
         "story": "70%+",
         "rendering": "High Lab (RT on)",
-        "perf": "33.2 FPS Lab",
+        "perf": "34.0 FPS Lab",
         "stability": "0.13 crashes/h"
       }
     }
@@ -115,7 +115,7 @@
       {
         "id": "americas-launcher-macos",
         "name": "Americas Launcher MacOS",
-        "version": "v3.0.4",
+        "version": "v3.2.1",
         "repo": "JzM1ckey/AmericasLauncher-MacOS",
         "releases_url": "https://github.com/JzM1ckey/AmericasLauncher-MacOS/releases",
         "release_date": "2026-12-14"
@@ -123,7 +123,7 @@
       {
         "id": "winmac-launcher-macos",
         "name": "WinMac Launcher (WinMac.app)",
-        "version": "v0.1.2",
+        "version": "v0.1.5",
         "repo": "sahib453/WinMac",
         "releases_url": "https://github.com/sahib453/WinMac/releases",
         "release_date": "2026-12-14"
@@ -2638,32 +2638,32 @@
       "score": 93.6,
       "milestone": "Playable · #1 PortWatch Lab PC",
       "gpu": "NVIDIA / AMD (Windows D3D12)",
-      "fps": "33.2 FPS Lab · 0.13 crashes/h",
-      "status": "GitHub Live (★ 8.86k · v0.7.1) · #1 PortWatch Lab (93.6%)",
-      "summary": "Fast-rising open-source Windows D3D12 compatibility layer (skuza-oss/vodka v0.7.1 adding particle visibility, shader prep, and stability fixes; ★ 8.86k) ranking #1 on PortWatch Lab at 93.6% (2026-12-14T09:22Z, 8,794 total Lab testers) across 755 testers (33.2 native FPS, 0.13 crashes/h), setting the current live PC ceiling and inspiring the 3-Mac Verified Apple Silicon fork (mathiash98/vodka-macos).",
+      "fps": "34.0 FPS Lab · 0.13 crashes/h",
+      "status": "GitHub Live (★ 9.68k · v0.7.3) · #1 PortWatch Lab (93.6%)",
+      "summary": "Fast-rising open-source Windows D3D12 compatibility layer (skuza-oss/vodka v0.7.3 with zero-rebuild RTX 40 tile hotfix, streaming/CPU pacing, and Tauri Linux launcher; ★ 9.68k) ranking #1 on PortWatch Lab at 93.6% (2026-12-14T19:22Z, 8,911 total Lab testers) across 818 testers (34.0 native FPS, 0.13 crashes/h), setting the live PC ceiling and inspiring the 3-Mac Verified Apple Silicon fork (mathiash98/vodka-macos).",
       "submetrics": {
         "story": "70%+",
         "rendering": "High Lab (RT on)",
-        "perf": "33.2 FPS Lab",
+        "perf": "34.0 FPS Lab",
         "stability": "0.13 crashes/h"
       }
     },
     {
-      "name": "larp-amd",
-      "initials": "LA",
-      "repo": "iceboerg00/larp-amd",
-      "url": "https://github.com/iceboerg00/larp-amd",
-      "score": 90.9,
-      "milestone": "Playable · #2 Qualifying Lab PC",
-      "gpu": "AMD / NVIDIA / Intel (Windows D3D12)",
-      "fps": "28.8 FPS Lab · 0.55 crashes/h",
-      "status": "GitHub Live (★ 3.19k · CNF Build) · #3 PortWatch Lab (90.9%)",
-      "summary": "Clean-room GPL-3.0 LarpCity fork (iceboerg00/larp-amd, CNF Build, ★ 3.19k; tuned for AMD Radeon RX 6000-9000 and working on NVIDIA/Intel) ranking #3 overall and #2 among >=100-tester builds on PortWatch Lab at 90.9% (2026-12-14T09:22Z) across 683 testers (28.8 native FPS, 0.55 crashes/h), ahead of upstream LarpCity (#4 at 90.5%, 29.1 FPS, 1,509 testers; DarlingLucia #2 has only 28 testers).",
+      "name": "LarpCity",
+      "initials": "LC",
+      "repo": "larpcity/larp",
+      "url": "https://github.com/larpcity/larp",
+      "score": 90.6,
+      "milestone": "Playable · Largest Sample PC",
+      "gpu": "NVIDIA / AMD (Windows & Linux)",
+      "fps": "29.2 FPS Lab · 30-50 (4K RT 5090)",
+      "status": "GitHub Live (★ 16.94k) · #3 PortWatch Lab (90.6%)",
+      "summary": "Largest-sample open-source PC build (larpcity/larp, ★ 16.94k) returning to #2 among >=100-tester builds (#3 overall) on PortWatch Lab at 90.6% (2026-12-14T19:22Z) across 1,518 testers (29.2 native FPS, 0.61 crashes/h, ahead of larp-amd #5 at 90.2% / 694 testers; DarlingLucia #2 has 28 testers and vodka-rdna #4 has 67). Major memory and PSO wins are documented in our Apple Silicon Playbook.",
       "submetrics": {
         "story": "70%",
-        "rendering": "High Lab (RT on)",
-        "perf": "28.8 FPS Lab",
-        "stability": "0.55 crashes/h"
+        "rendering": "76% Lab (RT on)",
+        "perf": "29.2 FPS Lab",
+        "stability": "0.61 crashes/h"
       }
     }
   ],
@@ -2730,6 +2730,19 @@
     }
   ],
   "recent_changelog": [
+    {
+      "date": "2026-12-14",
+      "timestamp": "2026-12-14T19:50:00Z",
+      "tag": "WinMac v0.1.5 (1-Click FSR 4 Lite & Auto-Updater), Americas Launcher v3.2.1 & Playbook v3.9 Queue",
+      "delta": "WinMac v0.1.5 (FSR 4 Lite M5+ & Update & Restart, ★ 338) · Americas Launcher v3.2.1 (Vodka/larp runners & Liquid Glass) · vodka-macos CrossArch · PC vodka v0.7.3 93.6% & LarpCity 90.6%",
+      "title": "WinMac v0.1.5 ships 1-click optional FSR 4.1.2 Lite (M5+ NAX), in-app SHA-256 auto-updater, audio priority & cache-keep fixes; Americas Launcher v3.2.1 adds Vodka/larp runners & Liquid Glass UI; vodka-macos adds CrossArch",
+      "text": "sahib453/WinMac releases v0.1.4-v0.1.5 (★ 338, fb7d102, 71.0% #1 Global held pending post-v0.1.5 multi-Mac logs) adding 1-click optional FSR 4.1.2 INT8 Lite upscaling in WinMac.app for Apple10 M5/M6 GPUs at 1080p (curing thin-wire breakup via an external 30 MB community bridge with zero AMD weights in Git, FG-compatible), SHA-256 in-app auto-updates (Update & Restart), shader-cache preservation across release bumps (ba9a910), elevated audio mixer priority (6228e31), and async MetalFX scaler prewarm (47ee61d). Americas Launcher MacOS jumps to v3.2.1 (mac-3.2.1, ★ 59) adding larp-macos and Vodka macOS CrossOver runners, dedicated Game Settings tabs, Series S/X slider, Uninstall, and macOS 27 Liquid Glass buttons. mathiash98/vodka-macos (★ 14) adds opt-in CrossArch ARM64 Wine + PR #9 3x3 conservative rasterization emulation; Xenora holds 9.8% pending a brief public log excerpt on PR #28; PC Ceiling syncs vodka v0.7.3 (93.6%, 34.0 FPS, 818 testers) and LarpCity back at #2 qualifying (90.6%, 1,518 testers); queued verified FSR 4.1.2/MFXSwitch, srt54558 #329 (21 us/sync), and vodka-macos #9 leads for Playbook v3.9.",
+      "highlights": [
+        "**`sahib453/WinMac v0.1.5` (`★ 338`, `WinMac.app v0.1.5`, `71.0%` `#1` Held):** Adds `1`-click optional **FSR 4.1.2 INT8 Lite** on `Apple10` M5/M6 GPUs (`1080p`, FG-compatible, external `30 MB` bridge, `0` weights in Git), in-app SHA-256 **Update & Restart**, `ba9a910` release cache preservation (`#52`), `6228e31` audio mixer priority (`#49/#50`), and `47ee61d` async MetalFX prewarm (`#29`).",
+        "**`Americas Launcher MacOS v3.2.1` (`★ 59`) & `vodka-macos` CrossArch:** Launcher `v3.1.0-v3.2.1` adds `larp-macos` + `Vodka macOS` CrossOver runners, dedicated Game Settings window, Series S/X slider, Uninstall, and macOS 27 Liquid Glass UI; `mathiash98/vodka-macos` (`★ 14`, `68.1%` held) adds opt-in CrossArch ARM64 Wine and PR `#9` conservative rasterization emulation.",
+        "**PC Ceiling Sync & `Playbook v3.9` Queue:** PortWatch Lab (`8,911` testers) updates `vodka v0.7.3` (`93.6%`, `34.0 FPS`, `818` testers) and restores `LarpCity` (`90.6%`, `1,518` testers) above `larp-amd` (`90.2%`); `Xenora` holds `9.8%` pending a 5-10 line log on `PR #28`; queued FSR 4.1.2/MFXSwitch + `srt54558 #329` (`21 us/sync`) + `BareMetalVI #1098`."
+      ]
+    },
     {
       "date": "2026-12-14",
       "timestamp": "2026-12-14T09:45:00Z",
@@ -2818,19 +2831,6 @@
         "**`BareMetalVI` Beta `8e1e47f` (`59.7%` Verified, `main 7ba2198` unchanged):** Merges `#1075` (`BAREMETAL_FENCE_OFFLOCK`), `#1087` (opt-in parallel render and guest command encoding), `#1082` (`BAREMETAL_FRAME_PACE_TARGET`), `#1088` (`BAREMETAL_REMIRROR_FAST`), and `#1079-#1081` (launcher presets, save-loader, app icon); `#1066` closed after `#1073` verified clean in `10/10` frames.",
         "**`WinMac` `d9749ae` (`★ 132`, `69.1%`) & `srt54558` (`★ 278`, `70.5%`):** `WinMac` refreshes only active shadow buffers (`d9749ae`); `srt54558` triages `71` open PRs (`#172`, `59` merge cleanly in sequence), logs a `72-min` `0`-page-fault M5 Pro 24 GB session with `#108+#113-#115` (`#94`, FG on, non-native FPS excluded), and isolates crowded-scene stalls from emulated 64-bit image atomics under native Metal (`#165`, `MACBOX_ATOMIC_LOCKS=0`).",
         "**`0xjohnnydev` (`★ 359`, `69.4%`), `NeonFrames` (`★ 23`, `66.5%`) & `PortWatch Lab` (`7,569` testers):** `0xjohnnydev` notes open PR `#83` (`MACBOX_METAL_SERIAL_COMPUTE=direct`) and `#120` multi-Mac crash triage; `LarpCity` (`★ 15.76k`, `v1.3.1` `e04f8f0` + `#2004`) holds `#1` Lab (`90.5%`, `1,396` testers), `larp-amd` (`★ 3.04k`) at `88.7%` (`642` testers). All scores unchanged."
-      ]
-    },
-    {
-      "date": "2026-12-11",
-      "timestamp": "2026-12-11T02:15:00Z",
-      "tag": "102 Mac Tests & HW RayQuery Breakthrough",
-      "delta": "102 Mac Tests (+2 Verified) · srt54558 #153 HW RayQuery -25.5 ms TLAS · #147 Direct MSL -7.56 ms · larp-macos #2 Merged · 5 Playbook Leads",
-      "title": "Verified catalog reaches 102 Mac benchmarks (M3 Max 36G 22.13 FPS & BareMetalVI beta M4 Max 64G 14.4-15.9 FPS); srt54558 #153 beats SW BVH4 by 15-18%; larp-macos merges #2",
-      "text": "Logged 2 new Verified Apple Silicon benchmarks bringing the catalog to 102 audited tests (srt54558 M3 Max 36 GB 22.13 FPS steady day / 20.9-21.4 night, lifted +3% to 22.79-22.91 with -60% guard_waits_ms under #109; BareMetalVI beta M4 Max 64 GB 14.4-15.1 FPS default and 15.4-15.9 FPS with #1082 BAREMETAL_FRAME_PACE_TARGET=16); larp-macos (04b897e on cc87ef84) merged PR #2 (1dfe6ae / 48dfdfb0: LARP_DLSS_AUTO_EXPOSURE=0 default on Mac fixing M6 32 GB black frames 43/57 -> 0/61, verified clean on M4 Max); srt54558 draft #153 isolated a +25.5 ms PreferFastBuild TLAS trap making Metal HW RayQuery 15-18% faster than SW BVH4 on M4 (39.5-41.5 ms vs 45.7-48.8 ms); srt54558 #147 cut -7.56 ms Direct MSL GPU time (-67.7% hitches on M5 Max); and 5 new Playbook v3.5 engineering leads were queued (all project scores unchanged).",
-      "highlights": [
-        "**102 Audited Mac Benchmarks (`+2` Verified, All Scores Unchanged):** `srt54558/macbox-gdk` (`101846b`, `★ 275`, `70.5%` Verified) adds an independent M3 Max 36 GB baseline (`22.13` day / `20.9-21.4` night, `+3%` to `22.79-22.91` with `-60%` `guard_waits_ms` under `#109`); `BareMetalVI` (`beta f0e6f58a`, `★ 133`, `59.7%` Verified) adds M4 Max 64 GB `bench.sh` (`14.4-15.1` default / `15.4-15.9` with `#1082` `BAREMETAL_FRAME_PACE_TARGET=16`).",
-        "**`srt54558` `#153` HW RayQuery & `#147` Direct MSL:** Draft `#153` on M4 10c 24 GB isolates a `+25.5 ms` `PreferFastBuild` TLAS trap, dropping total GPU to `39.5-41.5 ms` (`-15%` to `-18%` vs SW BVH4, `0` errors); `#147` caps `emit_reducible_region` at `16` blocks (`-7.56 ms` GPU, `-67.7%` hitches on M5 Max); `#158` profiles descriptor-heap write faults (`14-16 ms` GPU idle).",
-        "**`larp-macos` `#2` Merged & Ecosystem:** `baghdady92usa/larp-macos` (`04b897e` on `cc87ef84`, `65.5%`) merges `#2` (`LARP_DLSS_AUTO_EXPOSURE=0` default, `43/57 -> 0/61` black frames on M6 32 GB); `WinMac` reaches `★ 125` (`#8` shader ops); `NeonFrames` reaches `★ 19` (`#2` `$HOMEBREW_PREFIX`); `5` new Playbook v3.5 leads queued."
       ]
     }
   ]
