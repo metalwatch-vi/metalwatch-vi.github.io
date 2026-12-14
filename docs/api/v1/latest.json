@@ -923,11 +923,11 @@
       "dump": "Xbox Series",
       "upstream": "Clean-Room (No Wine / No Rosetta)",
       "is_private": false,
-      "verification": "Groundwork",
+      "verification": "Self-reported",
       "score": 9.8,
       "playable": false,
-      "milestone": "Groundwork (threaded Metal fixture)",
-      "reviewed_date": "2026-12-12",
+      "milestone": "Menus / Loading (IN MAIN MENU · hits 30 FPS in menu · only ~3 GB RAM peak · presents past 5,400)",
+      "reviewed_date": "2026-12-14",
       "permalink": "https://metalwatch-vi.github.io/#proj-xenora",
       "badge_url": "https://metalwatch-vi.github.io/badges/xenora.svg"
     }

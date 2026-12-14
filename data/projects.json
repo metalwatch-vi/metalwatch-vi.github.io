@@ -814,17 +814,17 @@
     "track": "native",
     "dump": "Xbox Series",
     "upstream": "Clean-Room (No Wine / No Rosetta)",
-    "verification": "Groundwork",
+    "verification": "Self-reported",
     "repo_status": "GitHub Live",
     "is_private": false,
-    "reviewed_date": "2026-12-12",
-    "stats_line": "★ 200 · main (2aaa564) · Merged #3115 synthetic Metal throughput batching, #3092 Hyperion tier-2, #3103/#3104 Phoenix V77 · synthetic fixtures only",
+    "reviewed_date": "2026-12-14",
+    "stats_line": "★ 202 · main (2aaa564) · 2026-12-14 live: IN MAIN MENU, hits 30 FPS in menu (buckets 593–597, 30/30 presented), only ~3 GB RAM peak 3,084 MB @ 50,144 pipelines · draws 0, no gameplay",
     "scoring": {
       "playable": false
     },
     "score": 9.8,
-    "milestone": "Groundwork (threaded Metal fixture)",
-    "summary": "Clean-room pure ARM64 + Native Metal runtime (no Wine, no Rosetta 2; ★ 200, main 2aaa564). Merged PR #3115 (synthetic Metal throughput batching), #3092 (Hyperion tier-2 integer/AVX lowering + inline fast-memory TLB closing #3023), #3095 (SMP APC threadpool), #3103 (Phoenix V77-D Infinity: Cabinet FCI/FDI, PE PSO, loop shader lifting), #3104 (Swift app/CLI parity), #3099 (PHOENIX V76 REFORGED), #3098 (V76-D OVERDRIVE), #3097 (Zstd/LZ4/DEFLATE/LZX codecs closing #3084), #3094 (00c6ff0, DXIL SM 6.5/6.6 fixtures closing #3020), #3093 (SKYFALL V73), #3011/#3017/#3060, and 17 Wave32 LDS shader forms (33f3e9c); open PR #3105 tracks Phoenix V75. Score remains 9.8% Groundwork (synthetic fixtures only with zero title execution) until public commits or logs verify retail VI startup.",
+    "milestone": "Menus / Loading (IN MAIN MENU · hits 30 FPS in menu · only ~3 GB RAM peak · presents past 5,400)",
+    "summary": "IN MAIN MENU — clean-room pure ARM64 + Native Metal runtime (no Wine, no Rosetta 2; ★ 202, main 2aaa564). Author-reported live wr59/wr60 runs (2026-12-14) reached the title/main menu and hit 30 FPS in menu (buckets 593–597: 30/30 presented, max_gap ~34 ms; owner HUD also observed 30 FPS; presents past 5,400). Only ~3 GB RAM: measured peak footprint 3,084 MB at 50,144 pipelines created (attach 295 MB; was 20–24 GB) via lazy/budgeted pipeline retention + D3D12 queue fault fixes (Xenora PR #2481, fix/wave101-109-recovery: 88b1c7693, dd21f0857), plus Y-key/picker schedule support, XUser association callbacks, and Series-S 2-plane presentation. Earlier merges #3115/#3092/#3095/#3103/#3104/#3094 stand. Caveats: score held at 9.8% pending maintainer adjudication; draws counter still 0, no gameplay claimed, no verified sustained 10-min 30 FPS lock, not independently verified.",
     "submetrics": {
       "progress": {
         "label": "BusyBox + threaded fixture",
@@ -844,6 +844,7 @@
       }
     },
     "works": [
+      "2026-12-14 live wr59/wr60 (author-reported): IN MAIN MENU, hits 30 FPS in menu (buckets 593–597 presented 30/30, max_gap ~34 ms; presents past 5,400); only ~3 GB RAM — peak 3,084 MB @ 50,144 pipelines (attach 295 MB), down from 20–24 GB",
       "Pure ARM64 + Native Metal clean-room design (no Wine, no Rosetta 2)",
       "Merged PR #3092 (Hyperion tier-2 integer/AVX lowering + inline fast-memory TLB closing #3023), #3095 (SMP APC threadpool), #3103 (Phoenix V77-D Infinity: Cabinet FCI/FDI, PE PSO, loop shader lifting), #3104 (Swift app/CLI parity), #3099 (PHOENIX V76 REFORGED), #3098 (V76-D OVERDRIVE), #3097 (codecs closing #3084), and #3094 (DXIL SM 6.5/6.6 fixtures closing #3020); open PR #3105 (Phoenix V75)",
       "Merged XTRE native Metal graphics startup & persistent-session tests (#1525/#1528), BusyBox PE32+ (#929) & multi-threaded fixture (#991)",
@@ -851,7 +852,7 @@
       "762 canonical runtime services, 825 import aliases and 1,100+ workspace tests"
     ],
     "blocking": [
-      "Synthetic fixtures only — does not load or boot the retail console title yet",
+      "Title/main menu presents live frames, but milestone draws counter is still 0 — no gameplay demonstrated and no verified sustained 30 FPS / 10-min run; results author-reported only, not independently verified",
       "Long-term architecture project; months behind VIctory forks on retail visuals"
     ],
     "pill_override": "pill_arm64",
