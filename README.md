@@ -75,7 +75,7 @@
 | **florida_boot (JasonBotterill)** | Xbox Series | Independent ARM64 + Native Metal decompilation/runtime (No Wine / No Rosetta) | [**20.0%**](https://metalwatch-vi.github.io/#proj-florida-boot) | First frame (loading art & logo · Base M5 24 GB · Native ARM64 + Metal) | [Private / Unlisted · @JasonBotterill (florida_boot)](https://x.com/JasonBotterill/status/2126990284533964826) |
 | **MetVL (cloverfield11)** | Xbox Series | Wine-free Mach-O x86-64 host (Rosetta 2 + CAMetalLayer + standalone D3DMetal dlopen WIP) | [**12.0%**](https://metalwatch-vi.github.io/#proj-metvl) | Exe runs (20+ title threads + CAMetalLayer loop on M5 16 GB · picture black) | [cloverfield11/MetVL](https://github.com/cloverfield11/MetVL) |
 | **XSXEmu** | Xbox Series | Independent (Rust) | [**10.0%**](https://metalwatch-vi.github.io/#proj-xsxemu) | Exe runs | [daeken/XSXEmu](https://github.com/daeken/XSXEmu) |
-| **Xenora** | Xbox Series | Clean-Room (No Wine / No Rosetta) | [**9.8%**](https://metalwatch-vi.github.io/#proj-xenora) | Groundwork (threaded Metal fixture) | [ranveersoni98/Xenora](https://github.com/ranveersoni98/Xenora) |
+| **Xenora** | Xbox Series | Clean-Room (No Wine / No Rosetta) | [**9.8%**](https://metalwatch-vi.github.io/#proj-xenora) | Menus / Loading (IN MAIN MENU · hits 30 FPS in menu · only ~3 GB RAM peak · presents past 5,400) | [ranveersoni98/Xenora](https://github.com/ranveersoni98/Xenora) |
 
 ## PC Ceiling Reference (PortWatch Lab Live Top 2)
 
