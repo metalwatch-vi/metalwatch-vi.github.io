@@ -14,6 +14,7 @@ import secrets
 import shutil
 import struct
 import sys
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(ROOT, "data")
@@ -10323,6 +10324,7 @@ def build_readme(meta, projects, pc_refs, ps5_tools, mac_tests=None, playbook=No
 
 def main():
     print_missing = "--i18n-missing" in sys.argv[1:]
+    prune_i18n = "--prune-i18n" in sys.argv[1:]
     meta_path = os.path.join(DATA_DIR, "meta.json")
     meta = load_json("meta.json")
     projects = load_json("projects.json")
@@ -10353,6 +10355,44 @@ def main():
             print(f"{item['hash']}\t{','.join(item['missing_langs'])}\t{item['en']}")
         for item in missing_ui:
             print(f"UI:{item['lang']}\t{item['key']}")
+        return
+
+    if prune_i18n:
+        if missing_dyn:
+            print(
+                "ABORT [--prune-i18n]: missing dynamic translations exist; run --i18n-missing first.",
+                file=sys.stderr,
+            )
+            sys.exit(1)
+        content_path = os.path.join(I18N_DIR, "content.json")
+        before_bytes = os.path.getsize(content_path)
+        with open(content_path, "r", encoding="utf-8") as f:
+            existing = json.load(f)
+        before_keys = len(existing)
+        pruned = {h: existing[h] for h in existing if h in needed_dyn}
+        tmp_path = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                mode="w",
+                encoding="utf-8",
+                dir=I18N_DIR,
+                prefix=".content.",
+                suffix=".tmp",
+                delete=False,
+            ) as tmp_f:
+                tmp_path = tmp_f.name
+                json.dump(pruned, tmp_f, indent=2, ensure_ascii=False)
+                tmp_f.write("\n")
+            os.replace(tmp_path, content_path)
+        except Exception:
+            if tmp_path and os.path.exists(tmp_path):
+                os.unlink(tmp_path)
+            raise
+        after_bytes = os.path.getsize(content_path)
+        print(
+            f"Pruned data/i18n/content.json: {before_keys} -> {len(pruned)} keys "
+            f"(-{before_keys - len(pruned)} orphans), {before_bytes:,} -> {after_bytes:,} bytes."
+        )
         return
 
     # Persist a stable IndexNow key in data/meta.json only if missing

@@ -41,7 +41,8 @@ FORBIDDEN_TEMP = {"briefing_ia.md", "radar_latest.md"}
 RE_FORBIDDEN_DISTRIBUTION = re.compile(
     r"(magnet:\?|fitgirl-repacks\.site|dodi-repacks|1337x\.|rutracker\.org|"
     r"mega\.nz/|pixeldrain\.com/|gofile\.io/|mediafire\.com/|1fichier\.com/|"
-    r"medal\.tv/|streamable\.com/|fluxer\.gg/)",
+    r"buzzheavier\.com|qiwi\.gg|rapidgator\.net|anonfiles\.com|"
+    r"medal\.tv/|streamable\.com/|fluxer\.(?:gg|com)|youtu\.be/|youtube\.com/watch)",
     re.I,
 )
 RE_FORBIDDEN_BRAND = re.compile(
