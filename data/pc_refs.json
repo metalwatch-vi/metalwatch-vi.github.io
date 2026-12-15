@@ -4,35 +4,35 @@
     "initials": "VK",
     "repo": "skuza-oss/vodka",
     "url": "https://github.com/skuza-oss/vodka",
-    "score": 93.6,
+    "score": 93.3,
     "milestone": "Playable · #1 PortWatch Lab PC",
     "gpu": "NVIDIA / AMD (Windows D3D12)",
-    "fps": "34.0 FPS Lab · 0.13 crashes/h",
-    "status": "GitHub Live (★ 9.68k · v0.7.3) · #1 PortWatch Lab (93.6%)",
-    "summary": "Fast-rising open-source Windows D3D12 compatibility layer (skuza-oss/vodka v0.7.3 with zero-rebuild RTX 40 tile hotfix, streaming/CPU pacing, and Tauri Linux launcher; ★ 9.68k) ranking #1 on PortWatch Lab at 93.6% (2026-12-14T19:22Z, 8,911 total Lab testers) across 818 testers (34.0 native FPS, 0.13 crashes/h), setting the live PC ceiling and inspiring the 3-Mac Verified Apple Silicon fork (mathiash98/vodka-macos).",
+    "fps": "34.1 FPS Lab · 0.15 crashes/h",
+    "status": "GitHub Live (★ 10.44k · v0.7.5) · #1 >=100 PortWatch Lab (93.3%)",
+    "summary": "Fast-rising open-source Windows D3D12 compatibility layer (skuza-oss/vodka v0.7.5 with zero full shader rebuild from v0.7.2-v0.7.4 and 1-click NVIDIA Reflex 2 Frame Warp runtime installer; ★ 10.44k) ranking #1 on PortWatch Lab at 93.3% (2026-12-15T08:22Z, 9,080 total Lab testers) across 882 testers (34.1 native FPS, 0.15 crashes/h; yotikz 25 testers and Project-Kovak 58 testers sit below our 100-tester threshold), setting the live PC ceiling and inspiring the 3-Mac Verified Apple Silicon fork (mathiash98/vodka-macos).",
     "submetrics": {
       "story": "70%+",
       "rendering": "High Lab (RT on)",
-      "perf": "34.0 FPS Lab",
-      "stability": "0.13 crashes/h"
+      "perf": "34.1 FPS Lab",
+      "stability": "0.15 crashes/h"
     }
   },
   {
-    "name": "LarpCity",
-    "initials": "LC",
-    "repo": "larpcity/larp",
-    "url": "https://github.com/larpcity/larp",
-    "score": 90.6,
-    "milestone": "Playable · Largest Sample PC",
-    "gpu": "NVIDIA / AMD (Windows & Linux)",
-    "fps": "29.2 FPS Lab · 30-50 (4K RT 5090)",
-    "status": "GitHub Live (★ 16.94k) · #3 PortWatch Lab (90.6%)",
-    "summary": "Largest-sample open-source PC build (larpcity/larp, ★ 16.94k) returning to #2 among >=100-tester builds (#3 overall) on PortWatch Lab at 90.6% (2026-12-14T19:22Z) across 1,518 testers (29.2 native FPS, 0.61 crashes/h, ahead of larp-amd #5 at 90.2% / 694 testers; DarlingLucia #2 has 28 testers and vodka-rdna #4 has 67). Major memory and PSO wins are documented in our Apple Silicon Playbook.",
+    "name": "larp-amd",
+    "initials": "LA",
+    "repo": "iceboerg00/larp-amd",
+    "url": "https://github.com/iceboerg00/larp-amd",
+    "score": 91.0,
+    "milestone": "Playable · #2 >=100 PortWatch Lab PC",
+    "gpu": "AMD / NVIDIA (Windows D3D12)",
+    "fps": "29.7 FPS Lab · 0.63 crashes/h",
+    "status": "GitHub Live · #5 overall / #2 >=100 PortWatch Lab (91.0%)",
+    "summary": "Open-source clean-room PC build (iceboerg00/larp-amd) ranking #2 among >=100-tester builds (#5 overall) on PortWatch Lab at 91.0% (2026-12-15T08:22Z) across 701 testers (29.7 native FPS, 0.63 crashes/h), edging ahead of LarpCity in Lab while vodka-rdna (79 testers) remains below our 100-tester threshold.",
     "submetrics": {
       "story": "70%",
       "rendering": "76% Lab (RT on)",
-      "perf": "29.2 FPS Lab",
-      "stability": "0.61 crashes/h"
+      "perf": "29.7 FPS Lab",
+      "stability": "0.63 crashes/h"
     }
   }
 ]

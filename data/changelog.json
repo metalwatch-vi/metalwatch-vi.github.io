@@ -1,5 +1,18 @@
 [
   {
+    "date": "2026-12-15",
+    "timestamp": "2026-12-15T08:45:00Z",
+    "tag": "2 New Fast Track Ports (Florida Driving Sim 66.7% & mixVI 61.2%), WinMac v0.1.6 & 5 Audited Tests (#114-#118)",
+    "delta": "Florida Driving Sim (66.7% Codeberg) & mixVI (61.2%) promoted · WinMac v0.1.6 (★ 375) · #114-#118 (M1 16G, M1 Max, M4 16G, M5 Pro, M6 32G) · Americas Launcher v3.4.0 · PC vodka v0.7.5 & larp-amd",
+    "title": "Promoted Florida Driving Sim (66.7%) & mixVI (61.2%); WinMac v0.1.6 adds editable PC controls; 5 new benchmarks (#114-#118) span M1 16G to M6 32G; Americas Launcher v3.4.0",
+    "text": "Promoted two new Hybrid Direct Metal Fast Track entries at Self-reported: RobinWithoutBatman/florida-driving-sim on Codeberg (66.7%, v0.1.1 9c6b31e, 298.8 MB SwiftUI .dmg, 26 native FPS on M5 Pro 48 GB) and mixVITeam/mixVI (61.2%, ★ 7, 0ec111bd, 12.11 median native FPS on base M4 16 GB Wine 11.0 and 28,163/28,164 Metal 4 vertex+fragment pipelines). Added 5 audited benchmarks (#114-#118): M1 16 GB WinMac #29 (5-10 FPS 15m prologue), M1 Max 32 GB WinMac #20 (13.5 med / 73.7 ms GPU), Base M4 16 GB mixVI #32 (12.11 med), M5 Pro 48 GB Florida Driving Sim #31 (26 FPS), and Mac mini M6 32 GB WinMac #172 (25.0 med FSR 4 Lite vs 24.9 MetalFX, 40.9 ms GPU). sahib453/WinMac ships v0.1.6 (★ 375, 781f76d0, 71.0% #1 held) with editable PC controls and WINMAC_KEYMAP=xbox while tracking the open FSR 4 v3.2 isDepthReversed bug (#127) and ARM64EC CrossArch A/B (#136: 25.90 -> 28.55 FPS on M4 Max); srt54558/macbox-gdk (★ 347, 70.5% held) confirms #312 eliminates the 30 s watchdog stall on M4 Pro 48 GB; mathiash98/vodka-macos (★ 15, 77f9e80, 68.1% held) merges PRs #9/#10/#4; Americas Launcher MacOS jumps to v3.4.0 (★ 60, Game Screen, 3-tab Saves, WinMac-16GB); PC Ceiling syncs vodka v0.7.5 (93.3%, 882 testers) and larp-amd (91.0%, 701 testers); queued 4 verified engineering batches for Playbook v3.9.",
+    "highlights": [
+      "**2 New Fast Track Ports (`Self-reported`):** `RobinWithoutBatman/florida-driving-sim` on Codeberg (`66.7%`, `v0.1.1`, `26` native FPS `M5 Pro 48 GB`, `298.8 MB` `.dmg`) and `mixVITeam/mixVI` (`61.2%`, `★ 7`, `12.11` med native `M4 16 GB`, `28,163/28,164` Metal 4 PSOs).",
+      "**`WinMac v0.1.6` (`★ 375`, `71.0%` `#1` Held) & `#114-#118` (`M1..M6`):** Adds editable `controls.ini` + `WINMAC_KEYMAP=xbox`; new tests span `M1 16G` (`5-10 FPS`), `M1 Max 32G` (`13.5 med`), `M4 16G` (`12.11 med`), `M5 Pro 48G` (`26 FPS`), and `M6 32G` (`25.0 med` FSR 4 Lite vs `24.9` MetalFX).",
+      "**Launchers, `srt54558`, `vodka-macos` & PC Ceiling:** `Americas Launcher v3.4.0` (`★ 60`, Game Screen & `WinMac-16GB`); `srt54558` (`★ 347`) confirms `#312` `30 s` stall fix; `vodka-macos` (`★ 15`) merges `#9/#10/#4`; PC Ceiling syncs `vodka v0.7.5` (`93.3%`, `882` testers) & `larp-amd` (`91.0%`, `701` testers)."
+    ]
+  },
+  {
     "date": "2026-12-14",
     "timestamp": "2026-12-14T19:50:00Z",
     "tag": "WinMac v0.1.5 (1-Click FSR 4 Lite & Auto-Updater), Americas Launcher v3.2.1 & Playbook v3.9 Queue",
