@@ -1,6 +1,19 @@
 [
   {
     "date": "2026-12-15",
+    "timestamp": "2026-12-15T11:00:00Z",
+    "tag": "Playbook v3.9 (Schema 2.1): 5 New Patterns, 3 Traps, 1 Dead End, 4 Calibrations & 7 Upgraded Blueprints",
+    "delta": "Playbook v3.9: FSR 4.1.2 INT8 Lite + MFXSwitch · compute-only MSC nobounds & native fptrunc RNE (+15.3% FPS) · WinMac #136 ARM64EC CrossArch (+10.2% FPS) · Metal 4 archive prebuild & registryID fix · 3x3 conservative raster & RGB9E5 (-33.4%) · Apple10/11 Oct 2026 Feature Set Tables · 7 Blueprints (145 KB / 48 KB caps)",
+    "title": "Playbook v3.9 (Schema 2.1) ships 5 new Mac-verified patterns, 3 traps, 1 dead end, 4 calibrations, Oct 2026 Apple10/11 Feature Set Table laws, and upgrades all 7 Deep Blueprints",
+    "text": "Upgraded the MetalWatch-VI Playbook to v3.9 (Schema 2.1, 2026-12-15T11:00:00Z) and raised anti-snowball caps to 145 KB Core / 48 KB per Blueprint / 8.5 KB index.md. Added 5 atomic patterns (pat-fsr4-nax-int8-mfxswitch, pat-compute-only-nobounds-and-f16-rne, pat-metal4-archive-and-cache-hygiene, pat-conservative-raster-clip-and-rgb9e5, pat-hash-8lane-audio-adaptive-and-display-pacing), 3 new traps (trap-metalfx-bbr-isdepthreversed-and-smoke, trap-async-compute-ring-and-completed-lag, trap-registryid-reboot-and-mtl4-shared-vertex), 1 dead end (dead-reserve-pso-worker-and-singlecb-bias), calibrated 4 patterns (incl. WinMac #136 M4 Max ARM64EC CrossArch +10.2% FPS, srt54558 #318/#322/#330 HW RT, #329 sync-point law, WinMac #158 Apple7/8 indirect barriers), 2 traps, 2 hypotheses, Oct 2026 Apple10/11 Feature Set Tables, and all 7 Deep Blueprints.",
+    "highlights": [
+      "**5 New Patterns & 4 Calibrations:** `FSR 4.1.2 INT8 Lite` + `MFXSwitch` (`1.75 ms` 1080p / `2.75 ms` 1440p; `M6` `25.0 vs 24.9 FPS` neutral), compute-only MSC `nobounds` (`-1.52..1.71 ms` GPU `M4 Pro`) + native `fptrunc` RNE (`+15.3%` FPS `M5 Pro`), `WinMac #136` `ARM64EC CrossArch` (`+10.2%` FPS, `-33.6%` submit CPU), `Metal 4` shared-vertex archive prebuild + `registryID` reboot fix, `3x3` conservative raster + `RGB9E5` (`-33.4%`) + `32x` scratch skip, and `8-lane` `ContentHash` + adaptive `WASAPI` + exact VRR pacing.",
+      "**Oct 2026 `Apple10`/`Apple11` Laws, 3 Traps & 1 Dead End:** Added `MTLTensorDataType` (`int8`/`int4`/`fp8` `32`-elem/`128 B` alignment), `Apple11` vertex `INF/NAN` + Compute Forward Progress, `_MFXTemporalScalingEffectBBR` `isDepthReversed` trap, `#321`/`#338`/`#1097` async/watch/descriptor traps, `FB25478288` Metal 4 `.unspecialized` trap, and `WINMAC_METAL_RESERVE_WORKER=1` starvation dead end (`4 -> 187` misses).",
+      "**7 Upgraded Deep Blueprints & Drained Queue:** Updated all 7 `data/guides/*.md` (`mach-vm-uma` `v1.8`, `shaders-air-agx` `v1.8`, `rt-bvh-metalfx-denoised` `v1.7`, `cpu-wall-hle-offloads` `v1.7`, `tbdr-pass-fusion` `v1.8`, `darwin-io-tdp-runtime` `v1.8`, `aot-hw-tso-post-rosetta` `v1.6`) and drained `ops/playbook_queue.md` to 3 open trackers."
+    ]
+  },
+  {
+    "date": "2026-12-15",
     "timestamp": "2026-12-15T08:45:00Z",
     "tag": "2 New Fast Track Ports (Florida Driving Sim 66.7% & mixVI 61.2%), WinMac v0.1.6 & 5 Audited Tests (#114-#118)",
     "delta": "Florida Driving Sim (66.7% Codeberg) & mixVI (61.2%) promoted · WinMac v0.1.6 (★ 375) · #114-#118 (M1 16G, M1 Max, M4 16G, M5 Pro, M6 32G) · Americas Launcher v3.4.0 · PC vodka v0.7.5 & larp-amd",

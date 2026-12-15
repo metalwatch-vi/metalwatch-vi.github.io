@@ -1,6 +1,6 @@
-# MetalWatch-VI Playbook Router (v3.8)
+# MetalWatch-VI Playbook Router (v3.9)
 
-- **Updated:** `2026-12-14T02:15:00Z` | **Schema:** `v2.1` | **Clean-Room Only:** Zero game files, binaries, keys, or RVAs.
+- **Updated:** `2026-12-15T11:00:00Z` | **Schema:** `v2.1` | **Clean-Room Only:** Zero game files, binaries, keys, or RVAs.
 - **Delta:** https://metalwatch-vi.github.io/playbook/delta.md | **Core Hub:** https://metalwatch-vi.github.io/playbook.md | **JSON:** https://metalwatch-vi.github.io/playbook.json | **HTML:** https://metalwatch-vi.github.io/playbook/
 
 ## Official MTLGPUFamily Mapping (Metal Feature Set Tables Oct 23, 2026)
@@ -33,13 +33,13 @@
 
 |Blueprint|Priority|Raw .md URL|
 |:--|:--|:--|
-|**Zero-Copy Guest Physical Memory, Residency & UMA Budgets (v1.7)**|Critical · #1|https://metalwatch-vi.github.io/playbook/guides/mach-vm-uma.md|
-|**Wave64->Wave32, MSC/AIR Codegen, RT/BVH & AGX Errata (v1.7)**|Critical · #2|https://metalwatch-vi.github.io/playbook/guides/shaders-air-agx.md|
-|**Persistent Console BVH Mirroring, HW RT & MetalFX Reconstruction (v1.6)**|Critical · #3|https://metalwatch-vi.github.io/playbook/guides/rt-bvh-metalfx-denoised.md|
-|**Breaking the CPU Wall: Lock-Free Recording, GPU Descriptors & HLE (v1.6)**|Critical · #4|https://metalwatch-vi.github.io/playbook/guides/cpu-wall-hle-offloads.md|
-|**TBDR Pass Fusion, Indirect Splits, Tile Limits & Compression (v1.7)**|High · #5|https://metalwatch-vi.github.io/playbook/guides/tbdr-pass-fusion.md|
-|**Darwin DirectStorage, Presentation, Fault Recovery & Shared-TDP (v1.7)**|High · #6|https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime.md|
-|**Post-Rosetta (macOS 28) Static AOT, HW TSO, Patching & ABI (v1.5)**|Strategic · #7|https://metalwatch-vi.github.io/playbook/guides/aot-hw-tso-post-rosetta.md|
+|**Zero-Copy Guest Physical Memory, Residency & UMA Budgets (v1.8)**|Critical · #1|https://metalwatch-vi.github.io/playbook/guides/mach-vm-uma.md|
+|**Wave64->Wave32, MSC/AIR Codegen, RT/BVH & AGX Errata (v1.8)**|Critical · #2|https://metalwatch-vi.github.io/playbook/guides/shaders-air-agx.md|
+|**Persistent Console BVH Mirroring, HW RT & MetalFX Reconstruction (v1.7)**|Critical · #3|https://metalwatch-vi.github.io/playbook/guides/rt-bvh-metalfx-denoised.md|
+|**Breaking the CPU Wall: Lock-Free Recording, GPU Descriptors & HLE (v1.7)**|Critical · #4|https://metalwatch-vi.github.io/playbook/guides/cpu-wall-hle-offloads.md|
+|**TBDR Pass Fusion, Indirect Splits, Tile Limits & Compression (v1.8)**|High · #5|https://metalwatch-vi.github.io/playbook/guides/tbdr-pass-fusion.md|
+|**Darwin DirectStorage, Presentation, Fault Recovery & Shared-TDP (v1.8)**|High · #6|https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime.md|
+|**Post-Rosetta (macOS 28) Static AOT, HW TSO, Patching & ABI (v1.6)**|Strategic · #7|https://metalwatch-vi.github.io/playbook/guides/aot-hw-tso-post-rosetta.md|
 
 ## Agent Quick-Start (5 Rules)
 

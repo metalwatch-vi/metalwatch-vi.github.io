@@ -1,6 +1,6 @@
 # Post-Rosetta (macOS 28) Static AOT, Hardware TSO, Patching & Darwin ABI
 
-> **Blueprint `v1.5` · `Playbook v3.7` · `Schema 2.1` (Audited 2026-12-13):** Darwin Cross-Arch, `x18`, `MAP_JIT`, and Hypervisor signatures are `apple_docs`/`guest_exact` (Apple CLT SDKs `26.5`/`27.2`, XNU `xnu-12377.121.6`, Apple Rosetta lifecycle notices, ARMv8/v9 ARM, LLVM `AArch64RegisterInfo.cpp`, Intel SDM / AMD APM). Console-port behavior comes from `mac_verified` traces (`BareMetalVI #509/#528/#541/#559/#912/#920/#921/#938/#941/#952/#1072/8e1e47f`, `BetterXen #899`, `larp-macos §4.3`, `srt54558 #34/#89/#272/#273/#274/#280` & `aeadfef`, `WinMac #18`). Adjacent measurements (`mac_verified_adjacent`) name their workload, chip, and OS (`Wine 11.23 MR #12716`, `Broyojo/hadron #11`, `athei/mach9`, `0xLeathery/protium`, `metalsharp/MetalSharp`, `dttdrv/mullion e620f296e`, `momo5502/sogen`, `ruxnlabs/guesthouse 0013`, `nullmoth/daisy v1.2`, `CristianMG/oryon-tso`, `Sidler ETH 2025`, Wrenger TOSTING, `AnyPS5 #11271/#12284`, `playport 0154/0184`, `DustinHab/tso-arm`). Unverified parity/macOS 28 targets remain `hypothesis`.
+> **Blueprint `v1.6` · `Playbook v3.9` · `Schema 2.1` (Updated 2026-12-15):** Darwin Cross-Arch, `x18`, `MAP_JIT`, and Hypervisor signatures are `apple_docs`/`guest_exact` (Apple CLT SDKs `26.5`/`27.2`, XNU `xnu-12377.121.6`, Apple Rosetta lifecycle notices, ARMv8/v9 ARM, LLVM `AArch64RegisterInfo.cpp`, Intel SDM / AMD APM, WineHQ `signal_arm64.c`). Console-port behavior comes from `mac_verified` traces (`BareMetalVI #509/#528/#541/#559/#912/#920/#921/#938/#941/#952/#1072/8e1e47f`, `BetterXen #899`, `larp-macos §4.3`, `srt54558 #34/#89/#272/#273/#274/#280` & `aeadfef`, `WinMac #18/#136`). Adjacent measurements (`mac_verified_adjacent`) name their workload, chip, and OS (`Wine 11.23 MR #12716`, `Broyojo/hadron #11`, `athei/mach9`, `0xLeathery/protium`, `metalsharp/MetalSharp`, `dttdrv/mullion e620f296e`, `momo5502/sogen`, `ruxnlabs/guesthouse 0013`, `nullmoth/daisy v1.2`, `CristianMG/oryon-tso`, `Sidler ETH 2025`, Wrenger TOSTING, `AnyPS5 #11271/#12284`, `playport 0154/0184`, `DustinHab/tso-arm`). Unverified parity/macOS 28 targets remain `hypothesis`.
 
 ## 1. Post-Rosetta Landscape (`macOS 26-28`) & Real TSO Economics
 
@@ -199,6 +199,27 @@ In normal WB memory, **x86-TSO ALLOWS Store-Buffering `SB (0, 0)`** (requires `M
 | **Hardware TSO (`thread_set_x86_64_compat(1)`)** | **Arm C:** Identical binary to A (`C - A` = raw HW-TSO mode overhead) | **Arm D:** HW-TSO candidate (`D - C` = barrier removal gain; **`D - A` = true net win**) |
 
 *(Keep `strict` SW-TSO as a separate correctness oracle; evaluate Track B2 Micro-HVF separately to isolate `HVC` exit overhead.)*
+
+### v3.9 Native ARM64 Wine 12 + ARM64EC CrossArch Gameplay A/B (`WinMac #136`, M4 Max 64 GB)
+First full Rosetta vs Native ARM64 Wine 12 + ARM64EC CrossArch (`WINMAC_WINE_ARM64=1`) gameplay A/B on M4 Max 64 GB (`dartersfloss`, `0` GPU errors):
+
+| Metric | Rosetta 2 (`x86_64`) | ARM64 Wine 12 + CrossArch | Delta |
+| :--- | :--- | :--- | :--- |
+| Bridge round-trip (`call_ns`) | `57 ns` | `29 ns` | `-49%` |
+| Submit CPU / frame | `11.12 ms` | `7.38 ms` | `-33.6%` (`-51.6%`/submit) |
+| Texture/buffer `upload_ms` | Baseline | `-20%` | `-20%` |
+| Compute PSO compile | Baseline | `-32%` | `-32%` |
+| Graphics PSO compile | Baseline | `-56%` | `-56%` |
+| CPU-to-GPU gap | `8.20 ms` | `2.80 ms` | `-65.9%` |
+| `before_commit` idle / 5s | `776 ms` | `281 ms` | `-63.8%` |
+| GPU utilization | `80.1%` | `91.6%` | `+11.5 pp` |
+| Recording threads | `8` | `5` | `-3` (`x86-64 global_asm!` thunks) |
+| Cold PSOs compiled | `1x` | `~2x` | `+100%` |
+| GPU errors | `0` | `0` | Parity |
+| Settled median FPS | `25.90 FPS` | `28.55 FPS` | `+10.2%` |
+
+- **Two Remaining Handicaps & Loader Signing:** ARM64EC still ran with `5` vs `8` recording threads (due to `x86-64 global_asm!` thunks) and `~2x` cold PSOs, leaving further upside once recording workers are ported to native ARM64. Pre-signed `WINE_SIGNED_LOADER` binaries enable distribution without requiring a `$99/yr` Apple Developer account.
+- **Primary WineHQ & Darwin Contracts:** WineHQ `signal_arm64.c` `__wine_unix_call_arm64ec` handles `x18` ABI switching across the Wine-Unix boundary. Darwin macOS 26.5+ provides per-thread non-inherited `thread_set_x86_64_compat()` HW TSO (distinct from Linux VM `PR_SET_MEM_MODEL_TSO`; `CrossArchitecture.framework` internals remain undocumented GPTK 4.0b4 binary behavior).
 
 ### Seven Mandatory Validation Gates (1-Hour Pilot: 15m Gates + 30m Interleaved A/B + 15m ABI/PGO)
 1. **Multi-DLL Watched-Memory Torture (5 min):** Execute `CLWB`/`MONITORX`/`MWAITX`/`CLZERO`, `VMASKMOV*`/`VPMASKMOV*`, `VCVTPS2PH` to memory, and 32 B split `VMOVDQU` stores across **both main EXE and late-loaded/reloaded DLLs** spanning RW->RO/guard boundaries; confirm zero `EmulateForward` `SIGABRT` and bit-exact x86 oracle match.

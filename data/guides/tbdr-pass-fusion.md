@@ -1,6 +1,6 @@
 # TBDR Pass Fusion, Indirect Splits, Tile Limits & Lossless Compression (M1-M6)
 
-> **Blueprint `v1.7` · `Playbook v3.8` · `Schema 2.1` (Updated 2026-12-14):** Hardware tile, mesh, MSAA, ICB, and barrier limits are `apple_docs`/`guest_exact` (Metal Feature Set Tables Oct 23, 2026, Metal 3/4 SDK headers & Tech Talk `111431`, MSL Spec, W3C `gpuweb #5351`, `wgpu`, D3D12 Enhanced Barriers). Console-port behavior comes from `mac_verified` traces (`srt54558 1166ea8/600936f/76fe144/#31/#59/#114/#162/#166/#211/#250/#252/#269/#280/#307`, `0xjohnny #83`, `MetalX 8d83d80`, `WinMac d217a8a/#37`, `rustory-vi 6dc5e48`, `ForjaVI #13/#14/#16`, `BareMetalVI #8/#1008`, `ZverDVD 71e49fc`, `larp-macos 5e39f95`, `zzoko 0024`, `vodka-macos 11095dc/c1bdbde/42ac17f`, `MetalWatch #25`, `vodka b419376`, `larp #5225`). Adjacent evidence (`mac_verified_adjacent`) names its workload (`dttdrv/mullion #514/#538/#554/#559/#560/#583/#584/#590`, `AnyPS5-ARM #248/#250/#257`, `Bloodborne Mac PR #33`, `nxnative`, `MacBox #43`, `KosmicKrisp`, `MoltenVK`, Asahi/Honeykrisp). Unproven Metal behaviors remain `hypothesis`.
+> **Blueprint `v1.8` · `Playbook v3.9` · `Schema 2.1` (Updated 2026-12-15):** Hardware tile, mesh, MSAA, ICB, and barrier limits are `apple_docs`/`guest_exact` (Metal Feature Set Tables Oct 23, 2026, Metal 3/4 SDK headers & Tech Talk `111431`, MSL Spec, W3C `gpuweb #5351`, `wgpu`, D3D12 Enhanced Barriers, D3D11.3 15.4.1). Console-port behavior comes from `mac_verified` traces (`srt54558 1166ea8/600936f/76fe144/c412bb596/#31/#59/#114/#162/#166/#211/#250/#252/#269/#280/#307/#321/#329`, `0xjohnny #83`, `MetalX 8d83d80`, `WinMac d217a8a/#37/#158/#164`, `rustory-vi 6dc5e48`, `ForjaVI #13/#14/#16`, `BareMetalVI #8/#1008`, `ZverDVD 71e49fc`, `larp-macos 5e39f95`, `zzoko 0024`, `vodka-macos 11095dc/c1bdbde/42ac17f/#9`, `MetalWatch #25`, `florida-driving-sim v0.1.1`, `vodka b419376`, `larp #5225`). Adjacent evidence (`mac_verified_adjacent`) names its workload (`dttdrv/mullion #514/#538/#554/#559/#560/#583/#584/#590/#625`, `AnyPS5-ARM #248/#250/#257`, `Bloodborne Mac PR #33`, `nxnative`, `MacBox #43`, `KosmicKrisp`, `MoltenVK`, Asahi/Honeykrisp). Unproven Metal behaviors remain `hypothesis`.
 
 ## 1. TBDR Realities, Hardware Limits & Tile Format Expansion (`Apple 7-11`)
 
@@ -229,6 +229,30 @@ Run profiling captures separately from timing runs (use **Visual Timeline** or *
 | **(c) Broken HSR vs Useful Z-Prepass** | `fragmentInvocations` / pixels shaded (`Overdraw >> 1.5x`) vs Z-prepass `vertexInvocations` + tiler time. | Unsorted opaque `Overdraw ~ 1.0x`. |
 | **(d) Lost Lossless Compression** | High `Texture Write` Limiter + `Bandwidth ~ 1.0x` uncompressed; M5 read ratio `> 1.0`. | Removing unused `ShaderWrite` (`Apple 7-9`) or `PixelFormatView` drops traffic `25-50%`. |
 | **(e) Empty Indirect Kick Tax** | Linear GPU slope vs `0`-group indirect records (low Occupancy + low ALU/Mem Limiters). | Compare `0`- vs `1`-group compacted ICBs. |
+
+### v3.9 Sync-Point Law, Indirect Barriers, Conservative Raster & Fast `RGB9E5`
+- **Sync-Point Cost Law & `MTLEvent` vs `MTLSharedEvent` (`srt54558 #329`, `c412bb596`, `#321`):** On M3 Max Series X (`#329`), every compute sync point (barrier or compute encoder boundary) costs `~21 us` of GPU time (`compute_ms ~= 26 + 0.021 * sync_points`, `~16 ms/frame` across `~620` sync points; `600-729` count check on M5 Pro), yet `92%` of unprovable barriers are forced by dynamically indexed descriptor tables. Use `MTLEvent` for GPU-only intra-device ordering (`0` CPU overhead; `srt54558 c412bb596` / `florida-driving-sim`, whose self-reported `-77.9 us/CB` M5 Pro claim remains pending isolated A/B) and reserve `MTLSharedEvent` for CPU/cross-process sync. Under experimental `MACBOX_METAL_ASYNC_COMPUTE=1` (`#321`), never recycle shared `tlab`/`scratch`/`rect`/`depth` rings against direct-queue serial or share `MTLFence` across queues: enforce contiguous `completed_serial()`, per-queue `MTLFence`, and cross-queue `MTLSharedEvent` waits.
+- **Apple7/Apple8 Indirect-Dispatch Barrier Ladder (`goodshepard / WinMac #158`, `32` producers / `288` indirect dispatches):**
+
+| Mode | Policy | M1 Max (`Apple7`) | M2 Pro (`Apple8`) |
+| :--- | :--- | :--- | :--- |
+| Mode 1 | Direct dispatch | `325.6 us` | `136 us` |
+| Mode 2 | Fence on pipeline switch | `7,480.4 us` | `6,057-7,046 us` |
+| Mode 3 | Fence only after explicit barriers | `839.9 us` (`-88.8%`) | `441 us` (`-93%`) |
+
+- **3x3 Conservative Raster (`vodka-macos #9`) & `sampleCount == 1` HW Clip (`mullion #625`):** Emulate missing Metal conservative rasterization for idempotent `32x32` tile light-proxy binning by repeating flagged draws over a `3x3` sub-pixel viewport offset grid in `[-0.5, 0.5]` (`LARP_CONSERVATIVE=3`, fixing camera-dependent local light tile dropouts). Per D3D11.3 spec 15.4.1 (`mullion #625`), run software clip-distance discard in UAV-writing or coverage-reading pixel shaders only when `sampleCount > 1`; keep hardware Metal primitive clipping at `1` sample/pixel to eliminate shadow/VSM overdraw.
+- **Bit-Extracted `RGB9E5` Packing (`goodshepard / WinMac #164`, `WINMAC_METAL_FAST_RGB9E5=1`):** Replaces `log2`/`exp2` with IEEE-754 bit extraction, cutting `1080p` MetalFX finish pass `161.85 -> 107.79 us` (`-33.4%`, `-54 us`, `0/2,073,600` mismatched pixels across full FP16 sweep on M1 Max Apple7):
+
+```metal
+static inline uint pack_rgb9e5_fast(float3 rgb) {
+  float3 c = clamp(rgb, 0.0f, 65408.0f);
+  float m = max(max(c.r, c.g), max(c.b, 1.5258789e-5f));
+  uint exp_bits = ((as_type<uint>(m) + 0x00004000u) >> 23) - 112u;
+  float scale = as_type<float>((142u - exp_bits) << 23);
+  uint3 q = uint3(round(c * scale));
+  return (exp_bits << 27) | (q.b << 18) | (q.g << 9) | q.r;
+}
+```
 
 ### 1-Hour Validation Suite (4-Arm A/B/B/A + Targeted Edge Probes)
 1. **SDK & Indirect Kick Probe (10 min):** Verify SDK headers (`MTLDispatchThreadgroupsIndirectArguments`, `setColorAttachmentMap:`, `Suspending/Resuming`); measure `0 / 512 / 4,096` zero- vs 1-group indirect/ICB draws (`Apple 9+`).

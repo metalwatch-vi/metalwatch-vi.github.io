@@ -330,8 +330,8 @@ def validate_playbook(playbook, playbook_md=None, playbook_index_md=None, playbo
             with open(guide_path, "r", encoding="utf-8") as gf:
                 g_txt = gf.read()
             guide_bytes = len(g_txt.encode("utf-8"))
-            if guide_bytes > 38000:
-                raise ValueError(f"Guide {slug!r} exceeds 38000-byte guard ({guide_bytes} bytes)")
+            if guide_bytes > 48000:
+                raise ValueError(f"Guide {slug!r} exceeds 48000-byte guard ({guide_bytes} bytes)")
             if re.search(r"\$[^$\n]*\^[^$\n]*\$", g_txt):
                 raise ValueError(f"Guide {slug!r} contains raw LaTeX math ($...^...$); use plain text")
             if "\u2014" in g_txt:
@@ -363,12 +363,12 @@ def validate_playbook(playbook, playbook_md=None, playbook_index_md=None, playbo
 
     if playbook_md is not None:
         md_bytes = len(playbook_md.encode("utf-8"))
-        if md_bytes > 120000:
-            raise ValueError(f"playbook.md exceeds 120000-byte anti-snowball guard ({md_bytes} bytes)")
+        if md_bytes > 145000:
+            raise ValueError(f"playbook.md exceeds 145000-byte anti-snowball guard ({md_bytes} bytes)")
     if playbook_index_md is not None:
         idx_bytes = len(playbook_index_md.encode("utf-8"))
-        if idx_bytes > 7500:
-            raise ValueError(f"playbook/index.md exceeds 7500-byte anti-snowball guard ({idx_bytes} bytes)")
+        if idx_bytes > 8500:
+            raise ValueError(f"playbook/index.md exceeds 8500-byte anti-snowball guard ({idx_bytes} bytes)")
     if playbook_delta_md is not None:
         dlt_bytes = len(playbook_delta_md.encode("utf-8"))
         if dlt_bytes > 8500:

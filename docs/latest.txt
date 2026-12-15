@@ -1,4 +1,4 @@
-METALWATCH-VI WIRE — 2026-12-15T08:45:00Z
+METALWATCH-VI WIRE — 2026-12-15T11:00:00Z
 Dashboard: https://metalwatch-vi.github.io/ (EN · ES · FR · DE · PT)
 Fast Track #1:   WinMac (sahib453) (71.0% · Verified) — Playable (#1 Global · 26.9-27.9 RAYS=1 86m M5 Pro 24G · 15-19 M4 16G · 5h 0-err · 8-12 M2 Pro 16G · Verified)
 Native Metal #1: BareMetalVI (59.7% · Verified) — Playable (10–18 FPS M5 Pro · 11.4–11.9 M4 Pro · 10m rooftop M5 Max · Pure ARM64)
@@ -6,15 +6,15 @@ PC #1 Ceiling:   vodka (93.3% · 34.1 FPS Lab · 0.15 crashes/h · NVIDIA / AMD 
 Coverage: 42 Apple Silicon projects (37 open-source, 5 private) · 118 audited M1-M6 Mac benchmarks
 
 Latest updates:
-Delta (2026-12-15): Florida Driving Sim (66.7% Codeberg) & mixVI (61.2%) promoted · WinMac v0.1.6 (★ 375) · #114-#118 (M1 16G, M1 Max, M4 16G, M5 Pro, M6 32G) · Americas Launcher v3.4.0 · PC vodka v0.7.5 & larp-amd
-* 2 New Fast Track Ports (`Self-reported`): `RobinWithoutBatman/florida-driving-sim` on Codeberg (`66.7%`, `v0.1.1`, `26` native FPS `M5 Pro 48 GB`, `298.8 MB` `.dmg`) and `mixVITeam/mixVI` (`61.2%`, `★ 7`, `12.11` med native `M4 16 GB`, `28,163/28,164` Metal 4 PSOs).
-* `WinMac v0.1.6` (`★ 375`, `71.0%` `#1` Held) & `#114-#118` (`M1..M6`): Adds editable `controls.ini` + `WINMAC_KEYMAP=xbox`; new tests span `M1 16G` (`5-10 FPS`), `M1 Max 32G` (`13.5 med`), `M4 16G` (`12.11 med`), `M5 Pro 48G` (`26 FPS`), and `M6 32G` (`25.0 med` FSR 4 Lite vs `24.9` MetalFX).
-* Launchers, `srt54558`, `vodka-macos` & PC Ceiling: `Americas Launcher v3.4.0` (`★ 60`, Game Screen & `WinMac-16GB`); `srt54558` (`★ 347`) confirms `#312` `30 s` stall fix; `vodka-macos` (`★ 15`) merges `#9/#10/#4`; PC Ceiling syncs `vodka v0.7.5` (`93.3%`, `882` testers) & `larp-amd` (`91.0%`, `701` testers).
+Delta (2026-12-15): Playbook v3.9: FSR 4.1.2 INT8 Lite + MFXSwitch · compute-only MSC nobounds & native fptrunc RNE (+15.3% FPS) · WinMac #136 ARM64EC CrossArch (+10.2% FPS) · Metal 4 archive prebuild & registryID fix · 3x3 conservative raster & RGB9E5 (-33.4%) · Apple10/11 Oct 2026 Feature Set Tables · 7 Blueprints (145 KB / 48 KB caps)
+* 5 New Patterns & 4 Calibrations: `FSR 4.1.2 INT8 Lite` + `MFXSwitch` (`1.75 ms` 1080p / `2.75 ms` 1440p; `M6` `25.0 vs 24.9 FPS` neutral), compute-only MSC `nobounds` (`-1.52..1.71 ms` GPU `M4 Pro`) + native `fptrunc` RNE (`+15.3%` FPS `M5 Pro`), `WinMac #136` `ARM64EC CrossArch` (`+10.2%` FPS, `-33.6%` submit CPU), `Metal 4` shared-vertex archive prebuild + `registryID` reboot fix, `3x3` conservative raster + `RGB9E5` (`-33.4%`) + `32x` scratch skip, and `8-lane` `ContentHash` + adaptive `WASAPI` + exact VRR pacing.
+* Oct 2026 `Apple10`/`Apple11` Laws, 3 Traps & 1 Dead End: Added `MTLTensorDataType` (`int8`/`int4`/`fp8` `32`-elem/`128 B` alignment), `Apple11` vertex `INF/NAN` + Compute Forward Progress, `_MFXTemporalScalingEffectBBR` `isDepthReversed` trap, `#321`/`#338`/`#1097` async/watch/descriptor traps, `FB25478288` Metal 4 `.unspecialized` trap, and `WINMAC_METAL_RESERVE_WORKER=1` starvation dead end (`4 -> 187` misses).
+* 7 Upgraded Deep Blueprints & Drained Queue: Updated all 7 `data/guides/*.md` (`mach-vm-uma` `v1.8`, `shaders-air-agx` `v1.8`, `rt-bvh-metalfx-denoised` `v1.7`, `cpu-wall-hle-offloads` `v1.7`, `tbdr-pass-fusion` `v1.8`, `darwin-io-tdp-runtime` `v1.8`, `aot-hw-tso-post-rosetta` `v1.6`) and drained `ops/playbook_queue.md` to 3 open trackers.
 
 Earlier updates:
+- [2026-12-15] Promoted Florida Driving Sim (66.7%) & mixVI (61.2%); WinMac v0.1.6 adds editable PC controls; 5 new benchmarks (#114-#118) span M1 16G to M6 32G;...
 - [2026-12-14] WinMac v0.1.5 ships 1-click optional FSR 4.1.2 Lite (M5+ NAX), in-app SHA-256 auto-updater, audio priority & cache-keep fixes; Americas Launcher v3...
 - [2026-12-14] WinMac ships v0.1.2 (FG tearing fix, P3 sRGB, default shader cache, #24/#30/#33/#36/#40) & adds #113 M4 16 GB benchmark (15.8-19.0 real FPS); Ameri...
-- [2026-12-14] New #1 Global: WinMac (sahib453) rises to 71.0% Verified (#111 M5 Pro 24G 86m RAYS=1 26.9-27.9 FPS) while srt54558 holds 70.5% (#2); vodka-macos hi...
 
 JSON API: https://metalwatch-vi.github.io/api/v1/latest.json
 Submit Mac test or private fork: https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new/choose
