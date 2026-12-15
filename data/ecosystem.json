@@ -8,14 +8,14 @@
       "repo": "JzM1ckey/AmericasLauncher-MacOS",
       "url": "https://github.com/JzM1ckey/AmericasLauncher-MacOS",
       "releases_url": "https://github.com/JzM1ckey/AmericasLauncher-MacOS/releases",
-      "version": "v3.4.0",
-      "release_tag": "mac-3.4.0",
-      "release_date": "2026-12-14",
+      "version": "v3.5.1",
+      "release_tag": "mac-3.5.1",
+      "release_date": "2026-12-15",
       "license": "GPL-3.0",
-      "stars": 60,
+      "stars": 61,
       "platforms": "Apple Silicon (M1-M6) · macOS 15+",
       "ui_stack": "Native macOS .app (Avalonia)",
-      "tagline": "The easiest multi-runner way to try VI on Mac without Terminal: v3.4.0 full-size Game Screen (session/total play time, live log with reply box, F10 settings & backup shortcuts), persistent Now-Playing bar, 3-tab Save manager (auto 10-slot Backups, Save Library, Folders) with sleep prevention, categorized Settings, and 1-click installs for WinMac, WinMac 16 GB (Dhwaj1108/WinMac-16GB), MacBox GDK, srt54558, BareMetalVI, larp-macos, and Vodka macOS.",
+      "tagline": "The easiest multi-runner way to try VI on Mac without Terminal: v3.5.1 adds native macOS styling, Play With controller presets and inline controls.ini mapping, title-bar progress bars, per-runner Clear cache detection for WinMac's multi-GB Wine-prefix shader cache, full-size Game Screen, 3-tab Saves, and 1-click installs for WinMac, WinMac 16 GB, MacBox GDK, srt54558, BareMetalVI, larp-macos, and Vodka macOS (mathiash98/vodka-macos).",
       "steps": [
         {
           "num": "01",
@@ -25,12 +25,12 @@
         {
           "num": "02",
           "title": "Pick a Runner & 1-Click Install",
-          "desc": "Choose from WinMac, WinMac 16 GB (Dhwaj1108/WinMac-16GB), MacBox GDK, srt54558's fork (auto-patched for 16 GB Macs), BareMetalVI (no Wine), or larp-macos and Vodka macOS (now unlocked with hardware warnings below M3 / 24 GB), plus Series S/X slider, categorized Settings, Uninstall, and runners.local.json."
+          "desc": "Choose from WinMac, WinMac 16 GB (Dhwaj1108/WinMac-16GB), MacBox GDK, srt54558's fork (auto-patched for 16 GB Macs), BareMetalVI (no Wine), or larp-macos and Vodka macOS (now pulling from mathiash98/vodka-macos v3.4.1+, unlocked with hardware warnings below M3 / 24 GB), plus Series S/X slider, categorized Settings, Uninstall, and runners.local.json."
         },
         {
           "num": "03",
           "title": "Game Screen, 3-Tab Saves & F10 Settings",
-          "desc": "Monitor launches from v3.4.0's full-size Game Screen (session & total play time, live log with reply box, F10 settings & backup shortcuts) and persistent Now-Playing bar, manage 10-slot auto-backups, Save Library, and Folders with sleep prevention, and tune graphics, lighting, and Xbox/DualSense/DS4 controllers."
+          "desc": "Monitor launches from v3.5.0-v3.5.1's full-size Game Screen, title-bar progress bar, and persistent Now-Playing bar, use Play With controller presets and inline Game Settings (controls.ini), manage 10-slot auto-backups and Folders with sleep prevention, and use per-runner Clear cache in Storage (including WinMac's Wine-prefix shader caches)."
         },
         {
           "num": "04",
@@ -38,7 +38,7 @@
           "desc": "The first build takes ~1 hour once, and the first launch is slow while shaders compile (watch the on-screen counter, then restart once for full speed). Also shows live FPS, RAM alerts, and real-time MetalWatch-VI port status."
         }
       ],
-      "latest_release_note": "v3.4.0 (mac-3.4.0) adds a full-size Game Screen (session/total play time, live log with reply box, F10 settings & backup shortcuts), persistent Now-Playing bar, 3-tab Save manager (auto 10-slot Backups, Save Library, Folders) with sleep prevention, categorized Settings, the WinMac 16 GB runner (Dhwaj1108/WinMac-16GB), and unlocks larp-macos / Vodka macOS with warnings below M3 / 24 GB.",
+      "latest_release_note": "v3.5.1 (mac-3.5.1) fixes Clear All Caches to detect WinMac's multi-GB shader caches inside its Wine prefix, adds per-runner cache sizes and Clear cache buttons in Storage, restores the Game settings shortcut, and builds on v3.4.1-v3.5.0's native macOS look, Play With controller presets, inline controls.ini mapping, title-bar progress bar, and switch to mathiash98/vodka-macos.",
       "disclaimer": "Setup helper only: includes zero game files, keys, or console SDKs (bring your own legally dumped files). Experimental community builds; updates itself automatically inside Settings."
     },
     {
@@ -49,19 +49,19 @@
       "repo": "sahib453/WinMac",
       "url": "https://github.com/sahib453/WinMac",
       "releases_url": "https://github.com/sahib453/WinMac/releases",
-      "version": "v0.1.6",
-      "release_tag": "v0.1.6",
-      "release_date": "2026-12-14",
+      "version": "v0.1.8",
+      "release_tag": "v0.1.8",
+      "release_date": "2026-12-15",
       "license": "GPL-3.0",
-      "stars": 375,
+      "stars": 419,
       "platforms": "Apple Silicon (M1-M6) · macOS 15+",
-      "ui_stack": "Native SwiftUI .app (11.1 MB)",
-      "tagline": "Official standalone native SwiftUI launcher shipped directly with WinMac: guides Rosetta 2, Xcode CLT, Homebrew, and GPTK setup, adds 1-click optional FSR 4.1.2 INT8 Lite installation on M5/M6 Macs, built-in SHA-256 GitHub auto-updates, Hardware Metal RT (RAYS=1), and Balanced 58% rendering without Terminal.",
+      "ui_stack": "Native SwiftUI .app (11.4 MB)",
+      "tagline": "Official standalone native SwiftUI launcher shipped directly with WinMac: guides Rosetta 2, Xcode CLT, Homebrew, and GPTK setup, installs optional FSR 4 v4.7 (default upscaler on M1-M6 once installed, incl. reduced-grid lite-rg/full-rg), turns on the Metal memory governor in the 16 GB preset, and includes SHA-256 GitHub auto-updates and Hardware Metal RT (RAYS=1) without Terminal.",
       "steps": [
         {
           "num": "01",
           "title": "Download & Extract Folder",
-          "desc": "Grab WinMac-v0.1.6-macOS-arm64.zip (SHA-256 verified, 11.1 MB), unzip to a writable folder, read START HERE.txt, and keep WinMac.app beside setup.sh. After installing once, future updates run automatically in-app via WinMac -> Check for Updates (Update & Restart)."
+          "desc": "Grab WinMac-v0.1.8-macOS-arm64.zip (SHA-256 verified, 11.4 MB), unzip to a writable folder, read START HERE.txt, and keep WinMac.app beside setup.sh. After installing once, future updates run automatically in-app via WinMac -> Check for Updates (Update & Restart), and git checkouts now rebuild cleanly on update."
         },
         {
           "num": "02",
@@ -71,7 +71,7 @@
         {
           "num": "03",
           "title": "Hardware RT, Quality & 16:9 Controls",
-          "desc": "Pick No rays, Hardware rays (RAYS=1 with 64 bundled Metal tracing shaders), Compute rays, or Hybrid; customize editable PC controls (WinMac.app -> Controls -> View and edit..., controls.ini, F6 mouse capture), optional classic Xbox layout (WINMAC_KEYMAP=xbox), and PlayStation/Xbox/Nintendo prompt icons, or install optional FSR 4.1.2 Lite on M5/M6 Macs (open FSR 4 v3.2 isDepthReversed bug tracked in WinMac #127)."
+          "desc": "Pick No rays, Hardware rays (RAYS=1 with 64 bundled Metal tracing shaders), Compute rays, or Hybrid; install optional 1-click FSR 4 v4.7 (31 MB in WinMac's own folder, default on M1-M6 once installed, incl. lite-rg/full-rg; #133 isDepthReversed fix live), use WINMAC_SET=16gb for the native Metal memory governor, customize editable PC controls (controls.ini, WINMAC_KEYMAP=xbox), and enjoy AirPods mid-game audio stability (#203)."
         },
         {
           "num": "04",
@@ -79,7 +79,7 @@
           "desc": "Select your own Series S executable under Play, let the first start finish translating shaders (watching the on-screen Shaders counter), then quit and relaunch for full cached speed with optional bench-logs recording."
         }
       ],
-      "latest_release_note": "v0.1.6 (781f76d0) adds editable PC controls (WinMac.app -> Controls -> View and edit..., controls.ini, F6 mouse capture), optional classic Xbox layout (WINMAC_KEYMAP=xbox), and PlayStation/Xbox/Nintendo prompt icons on top of v0.1.5's SHA-256 Update & Restart, 1-click optional FSR 4.1.2 INT8 Lite (note: open FSR 4 v3.2 isDepthReversed crash tracked in WinMac #127), release cache preservation (ba9a910), audio mixer priority (6228e31), and async MetalFX prewarm (47ee61d).",
+      "latest_release_note": "v0.1.8 (85ba063) ships the FSR 4 v4.7 installer inside WinMac's own folder (31 MB, fixes #133 isDepthReversed crash and #192 clashes, adds reduced-grid lite-rg/full-rg, default upscaler on M1-M6 once installed), turns on WINMAC_METAL_GOVERNOR=1 inside WINMAC_SET=16gb (5f2ab8e), preserves audio on AirPods connect/disconnect (#203), rebuilds git checkouts cleanly, and includes v0.1.7's audio stutter, shadow stripe, phone camera, and 720p M1/M2 profile fixes.",
       "disclaimer": "Official WinMac-only launcher (use Americas Launcher above for multi-port switching across MacBox GDK, WinMac, and BareMetalVI). Unnotarized preview; zero game files, keys, or SDKs included."
     }
   ]
