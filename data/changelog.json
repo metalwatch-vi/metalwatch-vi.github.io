@@ -1,6 +1,19 @@
 [
   {
     "date": "2026-12-16",
+    "timestamp": "2026-12-16T23:45:00Z",
+    "tag": "WinMac v0.1.9 (Native DualSense & FG Pacing), 3 Audited Tests (#126-#128), srt54558 292/292 Beta & Playbook Queue",
+    "delta": "WinMac v0.1.9 (★ 453, DualSense #225, FG switches, #262 Dynamic LPT, #257 Apple8 fix) · #126 M5 Pro 48G 29.2 med FG off (#38) · #127 Base M5 24G 20.9 med (#268) · #128 mixVI M2 Pro 16G 12.6 med (#95) · #124 M5 Ultra 626004c (#39) · srt54558 main 286/286 & beta 292/292 (#346/#310/#350/#352) · PC vodka 91.1% & larp-amd 88.9%",
+    "title": "WinMac v0.1.9 ships native USB/BT DualSense and FG pacing switches; 3 new benchmarks (#126-#128) span M2 Pro 16G to M5 Pro 48G; srt54558 merges #346/#310/#350/#352",
+    "text": "sahib453/WinMac releases v0.1.9 (★ 453, 11.7 MB WinMac.app, 71.0% #1 held) bundling opt-in native USB/Bluetooth DualSense support (#225), opt-in MetalFX FG pacing/projection switches (FG_SPACING, FG_PROJECT, FG_EDGE, FG_TILED), and WINMAC_WAIT_FOR_CULL=1, followed on main (7af1993) by #262 (opt-in Dynamic LPT scheduler + 4-way Lighting split), #257 (Apple8 M2 indirect compute fault fix), #179, #113, and f847f49 (fixing #250's Apple9 M4 Max FG_SPACING regression). Added 3 audited benchmarks (#126-#128, total 128 M1-M6 tests) and expanded #124: #126 logs M5 Pro 48 GB v0.1.9 warm driving FG off (MetalWatch #38 by TrigsC: 29.15 med / 28.2 avg, 33.8 ms GPU, 0 errors); #127 logs the first 24 GB base M5 10c report (WinMac #268: 20.9 med Balanced / 19.0 Quality FG off, 0 errors across 10 runs); #128 logs co-author froziiik's mixVI fd61658 M2 Pro 16 GB 7m drive (12.59 med native, 97.7% GPU util, 9.5 GiB cap, Self-reported kept at 61.2% awaiting external 2nd-Mac test); and #124 adds MetalWatch #39 / WinMac #230 M5 Ultra 626004c data (28.8 native FPS; 27.2 med at 1.5x draw scale). srt54558/macbox-gdk (★ 352, 70.5% held) passes 286/286 tests on main c24bd5b and 292/292 on beta 0935a36 after merging #346/#347, #310 (external display fullscreen fix), #303, #324, #277, #351, and #350/#352 (USB Xbox & DualSense rumble). PC Ceiling syncs PortWatch Lab (23:22Z, 4,023 testers) to vodka 91.1% (592 testers) and larp-amd 88.9% (405 testers, gtahub mirror; noting off-GitHub victory-bogdy at 93.1% / 115 testers); queued 6 clean-room engineering leads (WinMac #269/#250/#257, srt54558 #279 M1 Max & #359 P10 root cause, mullion #633 ~4 GB ICB ceiling & #635 DSV pass preservation, BareMetalVI #1103) for Playbook v3.10.",
+    "highlights": [
+      "**`WinMac v0.1.9` (`★ 453`, `71.0%` `#1` Held) & `#126-#128` (`128` Tests):** Adds opt-in native DualSense (`#225`), FG pacing/projection switches, `#262` Dynamic LPT, and `#257` Apple8 fix; new tests log `M5 Pro 48G` `29.15 med` FG off (`#38`), first `Base M5 24G` `20.9 med` (`#268`), `mixVI` `M2 Pro 16G` `12.59 med` (`#95`, `Self-reported`), and `M5 Ultra` `626004c` (`#39`).",
+      "**`srt54558` (`★ 352`, `70.5%` Held) Merge Wave (`286/286` main / `292/292` beta):** Merges `#346/#347` completion-handler waits, `#310` external fullscreen fix, `#303`, `#324`, `#277`, `#351` (532 flags), and `#350/#352` USB Xbox + DualSense rumble; open `#279` saves `11.3-16.2 ms` on M1 Max Apple7.",
+      "**PC Ceiling Sync & `Playbook v3.10` Queue (`22` Leads):** PortWatch Lab syncs `vodka` (`91.1%`, `592` testers) & `larp-amd` (`88.9%`, `405` testers); queued `WinMac #269` FSR 4.1.1 full ANE crash, `srt54558 #359` P10 teardown wedge, and `mullion #633` `~4,032 MB` Metal ICB ceiling."
+    ]
+  },
+  {
+    "date": "2026-12-16",
     "timestamp": "2026-12-16T09:25:00Z",
     "tag": "First Apple M5 Ultra 80c 4K Series X Test (#124, 30.0 med), WinMac DualSense, Launcher v3.5.2, FDS v0.1.4 & Dec 15-16 DMCA Wave",
     "delta": "#124 M5 Ultra 256G 30.0 med 4K SX (#37/#230) · #125 M4 Max 1080p native 18.8 med (#244) · WinMac #225 DualSense (★ 437) · Americas Launcher v3.5.2 · Florida Driving Sim v0.1.4 (FSR 4 M5) · ZverDVD Dec 16 · PC DMCA wave (larp-amd 451 -> gtahub mirror)",

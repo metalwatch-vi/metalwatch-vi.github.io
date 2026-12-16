@@ -13,9 +13,9 @@
 
 - **Live dashboard:** [https://metalwatch-vi.github.io/](https://metalwatch-vi.github.io/) ([EN](https://metalwatch-vi.github.io/) · [ES](https://metalwatch-vi.github.io/es/) · [FR](https://metalwatch-vi.github.io/fr/) · [DE](https://metalwatch-vi.github.io/de/) · [PT](https://metalwatch-vi.github.io/pt/))
 - **Chip guides:** [Compare Ports](https://metalwatch-vi.github.io/compare/) · [16 GB Guide](https://metalwatch-vi.github.io/16gb/) · [Apple M1](https://metalwatch-vi.github.io/m1/) · [Apple M2](https://metalwatch-vi.github.io/m2/) · [Apple M3](https://metalwatch-vi.github.io/m3/) · [Apple M4](https://metalwatch-vi.github.io/m4/) · [Apple M5](https://metalwatch-vi.github.io/m5/) · [Apple M6](https://metalwatch-vi.github.io/m6/) · **[Log Analyzer](https://metalwatch-vi.github.io/bench/)** · **[Porting Playbook](https://metalwatch-vi.github.io/playbook/)** ([Raw AI Agent `.md`](https://metalwatch-vi.github.io/playbook.md))
-- **Direct sections:** [Fast Track](https://metalwatch-vi.github.io/#fast-race) · [Native Metal](https://metalwatch-vi.github.io/#native-race) · [125 Mac Benchmarks](https://metalwatch-vi.github.io/#mac-tests) · [Hardware Matrix](https://metalwatch-vi.github.io/#hardware) · [Scoring](https://metalwatch-vi.github.io/#scoring) · [FAQ](https://metalwatch-vi.github.io/#faq) · [Atom Feed](https://metalwatch-vi.github.io/feed.xml) · [llms.txt](https://metalwatch-vi.github.io/llms.txt)
-- **Last updated (UTC):** `2026-12-16T09:25:00Z`
-- **Audit log:** `ops/runs/2026-12-16_0925.md`
+- **Direct sections:** [Fast Track](https://metalwatch-vi.github.io/#fast-race) · [Native Metal](https://metalwatch-vi.github.io/#native-race) · [128 Mac Benchmarks](https://metalwatch-vi.github.io/#mac-tests) · [Hardware Matrix](https://metalwatch-vi.github.io/#hardware) · [Scoring](https://metalwatch-vi.github.io/#scoring) · [FAQ](https://metalwatch-vi.github.io/#faq) · [Atom Feed](https://metalwatch-vi.github.io/feed.xml) · [llms.txt](https://metalwatch-vi.github.io/llms.txt)
+- **Last updated (UTC):** `2026-12-16T23:45:00Z`
+- **Audit log:** `ops/runs/2026-12-16_2345.md`
 - **Policy:** Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.
 
 ## Apple Silicon Unified RAM & GPU Floors
@@ -83,8 +83,8 @@
 
 | Project | Score | GPU / Performance | Status |
 | :--- | :---: | :--- | :--- |
-| **vodka** | **90.5%** | NVIDIA / AMD (Windows D3D12) · 27.0 FPS Lab · 0.12 crashes/h | GitHub Live (★ 11.78k · v0.7.5) · #1 >=100 PortWatch Lab (90.5%) |
-| **larp-amd** | **89.4%** | AMD / NVIDIA (Windows D3D12) · 26.1 FPS Lab · 0.16 crashes/h | GitHub HTTP 451 (Dec 16 DMCA · git.gtahub.st mirror live) · #4 overall / #2 >=100 PortWatch Lab (89.4%) |
+| **vodka** | **91.1%** | NVIDIA / AMD (Windows D3D12) · 27.7 FPS Lab · 0.16 crashes/h | GitHub Live (★ 12.43k · v0.7.5/v0.7.6) · #1 Active GitHub / #2 PortWatch Lab (91.1%) |
+| **larp-amd** | **88.9%** | AMD / NVIDIA (Windows D3D12) · 25.6 FPS Lab · 0.15 crashes/h | GitHub HTTP 451 (Dec 16 DMCA · git.gtahub.st mirror live) · #4 overall PortWatch Lab (88.9%) |
 
 ## PS5 Dump Watch & Native Tools
 

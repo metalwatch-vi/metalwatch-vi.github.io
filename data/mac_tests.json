@@ -1854,8 +1854,8 @@
     "fps_sort": 30.0,
     "fps_label": "30.0 med / 29.0 avg 4K SX (41m · 28.5 v0.1.6 · 26.0 foliage #37 · RAYS=1)",
     "status": "Verified",
-    "notes": "First audited Apple M5 Ultra 80-core GPU / 256 GB benchmark (MetalWatch #37 via /bench/ + full score-bench.sh dataset in WinMac #230 by wojciechsipak-byte, Mac Studio Mac17,15, 36c CPU, Apple10, macOS 27.2, GPTK 4.0b2, native Metal, 28,129 prewarmed PSOs, Xbox Series X 3840x2160 Quality, RAYS=1 HW RT, WINMAC_DRAW_SCALE=1.35, crowd/traffic 1.0, TEX_MIP_DROP=0, 0 GPU errors): 41 min night driving (488 windows, FG idle) held 30.0 median / 29.0 mean native FPS (min 19.0, p5 25.0, p10 26.7, 100% >=20, 95% >=25, 51% >=30); v0.1.6 16m night driving (incl. 6m 5K recording) held 28.5 med / 28.1 mean; v0.1.7 (925c04e) dense daylight coastal foliage with active 5K H.264 recording logged 26.0 native FPS (#37). Also ran Series S 1120x624->1080p at 30.0 med / 29.4 mean.",
-    "source_label": "MetalWatch #37 / WinMac #230",
+    "notes": "First audited Apple M5 Ultra 80-core GPU / 256 GB benchmark (MetalWatch #37 via /bench/ + full score-bench.sh dataset in WinMac #230 by wojciechsipak-byte, Mac Studio Mac17,15, 36c CPU, Apple10, macOS 27.2, GPTK 4.0b2, native Metal, 28,129 prewarmed PSOs, Xbox Series X 3840x2160 Quality, RAYS=1 HW RT, WINMAC_DRAW_SCALE=1.35, crowd/traffic 1.0, TEX_MIP_DROP=0, 0 GPU errors): 41 min night driving (488 windows, FG idle) held 30.0 median / 29.0 mean native FPS (min 19.0, p5 25.0, p10 26.7, 100% >=20, 95% >=25, 51% >=30); v0.1.6 16m night driving (incl. 6m 5K recording) held 28.5 med / 28.1 mean; v0.1.7 (925c04e) dense daylight coastal foliage with active 5K H.264 recording logged 26.0 native FPS (#37). Also ran Series S 1120x624->1080p at 30.0 med / 29.4 mean. Follow-up at v0.1.9-35-g626004c logged 28.8 native FPS (MetalWatch #39; Hybrid Direct Metal, 0 GPU errors) and 27.2 median native FPS at extreme DRAW_SCALE=1.5 + CROWD/TRAFFIC=1.25 (peaking RT positions pool at 492.2 MiB across 13.4M triangles and 27.1 GiB device alloc, 0 errors).",
+    "source_label": "MetalWatch #37/#39 / WinMac #230",
     "source_url": "https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/37",
     "date": "2026-12-16"
   },
@@ -1872,6 +1872,51 @@
     "notes": "Independent 5-min score-bench.sh run on external 1080p display (WinMac #244, riyadmazari, MacBook Pro M4 Max 28 GB Metal working set / 36 GB+ class, macOS 15.2, WinMac 4b0b609, Series S, native 1920x1080 Quality with no upscaling, WINMAC_METAL_RETINA=0, RAYS=compute 8 helpers, FG off, 57 x 5 s windows): 18.8 median / 19.3 mean native FPS (min 9.9, p5 12.5, p10 14.0, 33% >=20, 11% >=25; 24-30 FPS on foot, 17-24 FPS driving at 27-58 ms GPU).",
     "source_label": "WinMac #244",
     "source_url": "https://github.com/sahib453/WinMac/issues/244",
+    "date": "2026-12-16"
+  },
+  {
+    "family": "m5",
+    "mac": "MacBook Pro M5 Pro (20c GPU)",
+    "ram_gb": 48,
+    "project": "WinMac (sahib453)",
+    "track": "hybrid",
+    "profile": "Series S · Balanced 58% Open-World Driving (v0.1.9 · 1120x624->1920x1080 FSR 4 Lite · RAYS=1 · DRAW_SCALE=0.7 · FG off)",
+    "fps_sort": 29.2,
+    "fps_label": "29.15 med / 28.2 avg (p10 25.3 · 33.8 ms GPU · 4m 16s · FG off)",
+    "status": "Verified",
+    "notes": "Independent community warm driving run (MetalWatch #38 by TrigsC, Mac17,8 Apple M5 Pro 20c GPU / 48 GB, macOS 27.2.1 26B131, WinMac v0.1.9, Series S, Balanced 58% 1120x624->1920x1080 FSR 4 Lite scaled to 3440x1876 window, DRAW_SCALE=0.7, RAYS=1, MetalFX FG explicitly switched off, 51 consecutive 5 s windows / 4m 16s): 29.15 median / 28.2 average native FPS (p10 25.3, 90% windows >=25 FPS, 34.3 ms med frame / 33.8 ms med GPU, 0 GPU errors, 0 crashes; logged 22 hitches >=100 ms up to 438 ms, with 13 clustered during heavy texture cache eviction).",
+    "source_label": "MetalWatch #38",
+    "source_url": "https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/38",
+    "date": "2026-12-16"
+  },
+  {
+    "family": "m5",
+    "mac": "MacBook Pro M5 (Base 10c GPU)",
+    "ram_gb": 24,
+    "project": "WinMac (sahib453)",
+    "track": "hybrid",
+    "profile": "Series S & X · 10-Session GPU-Only Matrix (v0.1.8/v0.1.9 · Balanced 1120x624 & Quality 1280x720->1080p FSR 4 Lite/Full · stand-in lighting · FG off)",
+    "fps_sort": 20.9,
+    "fps_label": "20.9 med Balanced / 19.0 Quality SS (18.9 SX 1080p · 45.9-52.3 ms GPU · FG off)",
+    "status": "Verified",
+    "notes": "First audited 24 GB base M5 10-core GPU report isolating pure GPU speed with zero 16 GB RAM pressure (WinMac #268 by burak-bogachan, Mac17,2 Apple M5 4P+6E / 10c GPU / 24 GB, macOS 27.3, WinMac v0.1.8 & v0.1.9, crowd/traffic 0.5, draw 0.7, FG off, 0 GPU errors across 10 sessions, 12.0/17.76 GiB peak): Series S Balanced (1120x624->1080p FSR 4 Lite+pixfix) hit 20.9 med (p10 20.4, 45.9 ms GPU, 10.9 GiB); Series S Quality (1280x720->1080p) hit 19.0 med FSR 4 Lite vs 18.5 med FSR 4.1.1 full (50.2 ms GPU both); Series X hit 18.9 med at 1080p (52.3 ms GPU, 13.7 GiB) and 14.8-15.5 med at 1440p (64-67 ms GPU, 14.1 GiB).",
+    "source_label": "WinMac #268",
+    "source_url": "https://github.com/sahib453/WinMac/issues/268",
+    "date": "2026-12-16"
+  },
+  {
+    "family": "m2",
+    "mac": "MacBook Pro M2 Pro (16c GPU)",
+    "ram_gb": 16,
+    "project": "mixVI (mixVITeam)",
+    "track": "hybrid",
+    "profile": "Series S · 16 GB 7-Min Drive (fd61658 · 1280x720 @ 0.5 scale · 9.5 GiB residency cap · native FPS excl. FG)",
+    "fps_sort": 12.6,
+    "fps_label": "12.59 med native (9.61-17.16 · 77.6 ms GPU · 9.5 GiB · 7m)",
+    "status": "Self-reported",
+    "notes": "Co-author 16 GB driving baseline (mixVI #95 by froziiik, Apple M2 Pro 10c CPU / 16c GPU / 16 GB, commit fd61658, 1280x720 @ 0.5 scale, 7-min drive / 85,925 CBs, real native FPS excluding 2x FG): 12.59 median native FPS (9.61 min, 17.16 max), 79.45 ms frame / 77.60 ms GPU (97.7% GPU util, 1.85 ms CPU->GPU gap), 9,495/9,581 MiB device allocation under the new 9.5 GiB <=16 GB cap with 0 swap dips and 0 dropped UI draws. Marked Self-reported as froziiik is a core mixVI contributor.",
+    "source_label": "mixVI #95",
+    "source_url": "https://github.com/mixVITeam/mixVI/issues/95",
     "date": "2026-12-16"
   }
 ]
