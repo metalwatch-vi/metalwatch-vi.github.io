@@ -1843,5 +1843,35 @@
     "source_label": "WinMac #224",
     "source_url": "https://github.com/sahib453/WinMac/issues/224",
     "date": "2026-12-15"
+  },
+  {
+    "family": "m5",
+    "mac": "Mac Studio M5 Ultra (80c GPU)",
+    "ram_gb": 256,
+    "project": "WinMac (sahib453)",
+    "track": "hybrid",
+    "profile": "Series X · 4K Quality + RAYS=1 (v0.1.3-v0.1.7 925c04e · 3840x2160 Quality -> 4572x2572 MetalFX Spatial · DRAW_SCALE=1.35 · crowd/traffic 1.0 · FG idle/excl.)",
+    "fps_sort": 30.0,
+    "fps_label": "30.0 med / 29.0 avg 4K SX (41m · 28.5 v0.1.6 · 26.0 foliage #37 · RAYS=1)",
+    "status": "Verified",
+    "notes": "First audited Apple M5 Ultra 80-core GPU / 256 GB benchmark (MetalWatch #37 via /bench/ + full score-bench.sh dataset in WinMac #230 by wojciechsipak-byte, Mac Studio Mac17,15, 36c CPU, Apple10, macOS 27.2, GPTK 4.0b2, native Metal, 28,129 prewarmed PSOs, Xbox Series X 3840x2160 Quality, RAYS=1 HW RT, WINMAC_DRAW_SCALE=1.35, crowd/traffic 1.0, TEX_MIP_DROP=0, 0 GPU errors): 41 min night driving (488 windows, FG idle) held 30.0 median / 29.0 mean native FPS (min 19.0, p5 25.0, p10 26.7, 100% >=20, 95% >=25, 51% >=30); v0.1.6 16m night driving (incl. 6m 5K recording) held 28.5 med / 28.1 mean; v0.1.7 (925c04e) dense daylight coastal foliage with active 5K H.264 recording logged 26.0 native FPS (#37). Also ran Series S 1120x624->1080p at 30.0 med / 29.4 mean.",
+    "source_label": "MetalWatch #37 / WinMac #230",
+    "source_url": "https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/37",
+    "date": "2026-12-16"
+  },
+  {
+    "family": "m4",
+    "mac": "MacBook Pro M4 Max",
+    "ram_gb": 36,
+    "project": "WinMac (sahib453)",
+    "track": "hybrid",
+    "profile": "Series S · Native 1080p Quality (4b0b609 · 1920x1080 no upscaling · RAYS=compute · external 1080p · FG off)",
+    "fps_sort": 18.8,
+    "fps_label": "18.8 med / 19.3 avg native 1080p (p5 12.5 · 24-30 foot / 17-24 drive · 5m)",
+    "status": "Verified",
+    "notes": "Independent 5-min score-bench.sh run on external 1080p display (WinMac #244, riyadmazari, MacBook Pro M4 Max 28 GB Metal working set / 36 GB+ class, macOS 15.2, WinMac 4b0b609, Series S, native 1920x1080 Quality with no upscaling, WINMAC_METAL_RETINA=0, RAYS=compute 8 helpers, FG off, 57 x 5 s windows): 18.8 median / 19.3 mean native FPS (min 9.9, p5 12.5, p10 14.0, 33% >=20, 11% >=25; 24-30 FPS on foot, 17-24 FPS driving at 27-58 ms GPU).",
+    "source_label": "WinMac #244",
+    "source_url": "https://github.com/sahib453/WinMac/issues/244",
+    "date": "2026-12-16"
   }
 ]

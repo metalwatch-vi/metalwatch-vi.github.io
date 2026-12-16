@@ -8,14 +8,14 @@
       "repo": "JzM1ckey/AmericasLauncher-MacOS",
       "url": "https://github.com/JzM1ckey/AmericasLauncher-MacOS",
       "releases_url": "https://github.com/JzM1ckey/AmericasLauncher-MacOS/releases",
-      "version": "v3.5.1",
-      "release_tag": "mac-3.5.1",
-      "release_date": "2026-12-15",
+      "version": "v3.5.2",
+      "release_tag": "mac-3.5.2",
+      "release_date": "2026-12-16",
       "license": "GPL-3.0",
-      "stars": 61,
+      "stars": 62,
       "platforms": "Apple Silicon (M1-M6) · macOS 15+",
       "ui_stack": "Native macOS .app (Avalonia)",
-      "tagline": "The easiest multi-runner way to try VI on Mac without Terminal: v3.5.1 adds native macOS styling, Play With controller presets and inline controls.ini mapping, title-bar progress bars, per-runner Clear cache detection for WinMac's multi-GB Wine-prefix shader cache, full-size Game Screen, 3-tab Saves, and 1-click installs for WinMac, WinMac 16 GB, MacBox GDK, srt54558, BareMetalVI, larp-macos, and Vodka macOS (mathiash98/vodka-macos).",
+      "tagline": "The easiest multi-runner way to try VI on Mac without Terminal: v3.5.2 adds WinMac v0.1.8 FSR 4 Lite default on M1-M6 + reduced-grid models, a native USB/Bluetooth DualSense tab (haptics, adaptive triggers, touchpad, speaker), auto-switching input prompts, per-runner Clear cache for WinMac's Wine-prefix shaders, native macOS styling, full-size Game Screen, 3-tab Saves, and 1-click installs for WinMac, MacBox GDK, srt54558, BareMetalVI, larp-macos, and Vodka macOS (mathiash98/vodka-macos).",
       "steps": [
         {
           "num": "01",
@@ -30,7 +30,7 @@
         {
           "num": "03",
           "title": "Game Screen, 3-Tab Saves & F10 Settings",
-          "desc": "Monitor launches from v3.5.0-v3.5.1's full-size Game Screen, title-bar progress bar, and persistent Now-Playing bar, use Play With controller presets and inline Game Settings (controls.ini), manage 10-slot auto-backups and Folders with sleep prevention, and use per-runner Clear cache in Storage (including WinMac's Wine-prefix shader caches)."
+          "desc": "Monitor launches from v3.5.0-v3.5.2's full-size Game Screen, title-bar progress bar, and persistent Now-Playing bar, configure the native DualSense tab (adaptive triggers, haptics, light bar, USB speaker), Play With auto-detecting last input device, and Picture switches, manage 10-slot auto-backups and Folders with sleep prevention, and use per-runner Clear cache in Storage (including WinMac's Wine-prefix shader caches)."
         },
         {
           "num": "04",
@@ -38,7 +38,7 @@
           "desc": "The first build takes ~1 hour once, and the first launch is slow while shaders compile (watch the on-screen counter, then restart once for full speed). Also shows live FPS, RAM alerts, and real-time MetalWatch-VI port status."
         }
       ],
-      "latest_release_note": "v3.5.1 (mac-3.5.1) fixes Clear All Caches to detect WinMac's multi-GB shader caches inside its Wine prefix, adds per-runner cache sizes and Clear cache buttons in Storage, restores the Game settings shortcut, and builds on v3.4.1-v3.5.0's native macOS look, Play With controller presets, inline controls.ini mapping, title-bar progress bar, and switch to mathiash98/vodka-macos.",
+      "latest_release_note": "v3.5.2 (mac-3.5.2) aligns WinMac 0.1.8 defaults (FSR 4 Lite default on M1-M6 once installed, reduced-grid models), adds a dedicated native USB/Bluetooth DualSense settings tab (adaptive triggers, haptics, brake resistance, touchpad, USB speaker), adds 'whatever I used last' auto-switching prompts and Picture toggles (reflection flashes, distant scenery, DoF, vignette, heat haze), building on v3.5.1's WinMac Wine-prefix shader cache cleanup.",
       "disclaimer": "Setup helper only: includes zero game files, keys, or console SDKs (bring your own legally dumped files). Experimental community builds; updates itself automatically inside Settings."
     },
     {
