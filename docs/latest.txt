@@ -1,20 +1,20 @@
-METALWATCH-VI WIRE — 2026-12-16T23:45:00Z
+METALWATCH-VI WIRE — 2026-12-17T11:10:00Z
 Dashboard: https://metalwatch-vi.github.io/ (EN · ES · FR · DE · PT)
 Fast Track #1:   WinMac (sahib453) (71.0% · Verified) — Playable (#1 Global · 26.9-27.9 RAYS=1 86m M5 Pro 24G · 15-19 M4 16G · 5h 0-err · 8-12 M2 Pro 16G · Verified)
 Native Metal #1: BareMetalVI (59.7% · Verified) — Playable (10–18 FPS M5 Pro · 11.4–11.9 M4 Pro · 10m rooftop M5 Max · Pure ARM64)
-PC #1 Ceiling:   vodka (91.1% · 27.7 FPS Lab · 0.16 crashes/h · NVIDIA / AMD (Windows D3D12))
+PC #1 Ceiling:   vodka (92.3% · 28.3 FPS Lab · 0.16 crashes/h · NVIDIA / AMD (Windows D3D12))
 Coverage: 42 Apple Silicon projects (37 open-source, 5 private) · 128 audited M1-M6 Mac benchmarks
 
 Latest updates:
-Delta (2026-12-16): WinMac v0.1.9 (★ 453, DualSense #225, FG switches, #262 Dynamic LPT, #257 Apple8 fix) · #126 M5 Pro 48G 29.2 med FG off (#38) · #127 Base M5 24G 20.9 med (#268) · #128 mixVI M2 Pro 16G 12.6 med (#95) · #124 M5 Ultra 626004c (#39) · srt54558 main 286/286 & beta 292/292 (#346/#310/#350/#352) · PC vodka 91.1% & larp-amd 88.9%
-* `WinMac v0.1.9` (`★ 453`, `71.0%` `#1` Held) & `#126-#128` (`128` Tests): Adds opt-in native DualSense (`#225`), FG pacing/projection switches, `#262` Dynamic LPT, and `#257` Apple8 fix; new tests log `M5 Pro 48G` `29.15 med` FG off (`#38`), first `Base M5 24G` `20.9 med` (`#268`), `mixVI` `M2 Pro 16G` `12.59 med` (`#95`, `Self-reported`), and `M5 Ultra` `626004c` (`#39`).
-* `srt54558` (`★ 352`, `70.5%` Held) Merge Wave (`286/286` main / `292/292` beta): Merges `#346/#347` completion-handler waits, `#310` external fullscreen fix, `#303`, `#324`, `#277`, `#351` (532 flags), and `#350/#352` USB Xbox + DualSense rumble; open `#279` saves `11.3-16.2 ms` on M1 Max Apple7.
-* PC Ceiling Sync & `Playbook v3.10` Queue (`22` Leads): PortWatch Lab syncs `vodka` (`91.1%`, `592` testers) & `larp-amd` (`88.9%`, `405` testers); queued `WinMac #269` FSR 4.1.1 full ANE crash, `srt54558 #359` P10 teardown wedge, and `mullion #633` `~4,032 MB` Metal ICB ceiling.
+Delta (2026-12-17): PC vodka v0.7.7 92.3% (620 testers) & larp-amd 89.2% (406) · WinMac main c12b068 Batch G (#283-#286, ★ 466, 71.0% held) · WinMac #269 FSR4 correction + #274/#276/#267, srt54558 #362, vodka-macos #16 & mullion #636-#639 queued for Playbook v3.10
+* PC Ceiling Sync (`vodka v0.7.7` `92.3%` & `larp-amd` `89.2%`): PortWatch Lab (`4,115` testers) lifts `skuza-oss/vodka` (`★ 12.75k`, `v0.7.7` Wave 1-3 PGO & 8 GB VRAM fixes) to `92.3%` (`28.3 FPS`, `620` testers) and `larp-amd` (`git.gtahub.st` mirror) to `89.2%` (`25.9 FPS`, `406` testers).
+* `WinMac` `Batch G` on `main` (`c12b068`, `★ 466`, `71.0%` Held): Merges `#283` (radial stick curves, PS5 rumble split, `controls.ini` hot-reload), `#284` (Metal SDR PNG Photo Mode), `#285` (stability hardening & mod loader), and `#286` (`F11` Metal Perf Advisor); all `128` audited Mac tests and project scores hold steady.
+* `Playbook v3.10` Queue Hardening (`26` Leads): Corrected `WinMac #269` (hang + ANE abort also occurs on FSR 4 Lite at `60%` render scale); queued `WinMac #274/#276/#267`, `srt54558 #362`, `vodka-macos #16` (`D3DMetal` HDR10 `pow(0)` NaN), and `mullion #636-#639` (`<=16 GB` budget contraction & Metal 4 teardown safety).
 
 Earlier updates:
+- [2026-12-16] WinMac v0.1.9 ships native USB/BT DualSense and FG pacing switches; 3 new benchmarks (#126-#128) span M2 Pro 16G to M5 Pro 48G; srt54558 merges #34...
 - [2026-12-16] First Apple M5 Ultra 80c / 256 GB test hits 30.0 med native FPS at Series X 4K Quality (#124); WinMac merges native DualSense; Americas Launcher v3...
 - [2026-12-15] WinMac v0.1.8 expands FSR 4 v4.7 to M1-M6 and turns on the 16 GB Metal governor; srt54558 ships MacBox Launcher & beta fixes; Americas Launcher v3....
-- [2026-12-15] Playbook v3.9 (Schema 2.1) ships 5 new Mac-verified patterns, 3 traps, 1 dead end, 4 calibrations, Oct 2026 Apple10/11 Feature Set Table laws, and...
 
 JSON API: https://metalwatch-vi.github.io/api/v1/latest.json
 Submit Mac test or private fork: https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new/choose

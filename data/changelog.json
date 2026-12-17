@@ -1,5 +1,18 @@
 [
   {
+    "date": "2026-12-17",
+    "timestamp": "2026-12-17T11:10:00Z",
+    "tag": "PC Ceiling Sync (vodka v0.7.7 92.3%, larp-amd 89.2%), WinMac Batch G & Playbook Queue Hardening",
+    "delta": "PC vodka v0.7.7 92.3% (620 testers) & larp-amd 89.2% (406) · WinMac main c12b068 Batch G (#283-#286, ★ 466, 71.0% held) · WinMac #269 FSR4 correction + #274/#276/#267, srt54558 #362, vodka-macos #16 & mullion #636-#639 queued for Playbook v3.10",
+    "title": "PC Ceiling climbs on vodka v0.7.7 (92.3%) and larp-amd (89.2%); WinMac merges Batch G on main; 4 new clean-room Metal/Rosetta leads and #269 correction logged for Playbook v3.10",
+    "text": "PortWatch Lab PC Ceiling (2026-12-17T09:22Z, 4,115 testers / 4,251 reports) syncs vodka (skuza-oss/vodka, ★ 12.75k, new v0.7.7 release with Wave 1-3 PGO and 8 GB VRAM fixes) to 92.3% (28.3 native FPS, 0.16 crashes/h across 620 testers; #1 active GitHub / #2 overall behind off-GitHub victory-bogdy at 93.0% / 120 testers) and larp-amd (git.gtahub.st mirror live) to 89.2% (25.9 FPS, 0.16 crashes/h across 406 testers; #5 overall / #2 >=100 testers). All Apple Silicon scores and 128 audited benchmarks hold steady (WinMac 71.0% #1, srt54558 70.5% #2, BareMetalVI 59.7% Native #1, Xenora 9.8% awaiting PR #28 brief). Post-v0.1.9 WinMac main (c12b068, ★ 466) merged Batch G (#283 radial stick curves, PS5 rumble split & controls.ini hot-reload, #284 Metal SDR PNG Photo Mode, #285 stability hardening & mod loader, #286 F11 Metal Perf Advisor) while open #274 (13-commit RT BLAS rebuild & MetalFX teardown fix) and #287-#292 await benchmarks. Updated ops/playbook_queue.md (26 leads ready for Playbook v3.10): corrected WinMac #269 after the reporter reproduced the same GPU hang + ANERegion abort on FSR 4.1.2 Lite (pointing to 60% render scale rather than FSR 4.1.1 full), updated #187 with #274 and srt54558 #359 with #362, and queued WinMac #276 (Rosetta EmulateForward deadlock from blind masked-store byte patching), WinMac #267 (M1 Max RG32Uint ShaderAtomic guard), vodka-macos #16 (D3DMetal HDR10 UI pow(0) NaN guard), and mullion #636-#639 (<=16 GB DXGI budget contraction, Metal 4 teardown encoder safety, replay scaling, and DiscardResource clear preservation).",
+    "highlights": [
+      "**PC Ceiling Sync (`vodka v0.7.7` `92.3%` & `larp-amd` `89.2%`):** PortWatch Lab (`4,115` testers) lifts `skuza-oss/vodka` (`★ 12.75k`, `v0.7.7` Wave 1-3 PGO & 8 GB VRAM fixes) to `92.3%` (`28.3 FPS`, `620` testers) and `larp-amd` (`git.gtahub.st` mirror) to `89.2%` (`25.9 FPS`, `406` testers).",
+      "**`WinMac` `Batch G` on `main` (`c12b068`, `★ 466`, `71.0%` Held):** Merges `#283` (radial stick curves, PS5 rumble split, `controls.ini` hot-reload), `#284` (Metal SDR PNG Photo Mode), `#285` (stability hardening & mod loader), and `#286` (`F11` Metal Perf Advisor); all `128` audited Mac tests and project scores hold steady.",
+      "**`Playbook v3.10` Queue Hardening (`26` Leads):** Corrected `WinMac #269` (hang + ANE abort also occurs on FSR 4 Lite at `60%` render scale); queued `WinMac #274/#276/#267`, `srt54558 #362`, `vodka-macos #16` (`D3DMetal` HDR10 `pow(0)` NaN), and `mullion #636-#639` (`<=16 GB` budget contraction & Metal 4 teardown safety)."
+    ]
+  },
+  {
     "date": "2026-12-16",
     "timestamp": "2026-12-16T23:45:00Z",
     "tag": "WinMac v0.1.9 (Native DualSense & FG Pacing), 3 Audited Tests (#126-#128), srt54558 292/292 Beta & Playbook Queue",
