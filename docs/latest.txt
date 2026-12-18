@@ -1,20 +1,20 @@
-METALWATCH-VI WIRE — 2026-12-17T11:10:00Z
+METALWATCH-VI WIRE — 2026-12-18T07:20:00Z
 Dashboard: https://metalwatch-vi.github.io/ (EN · ES · FR · DE · PT)
 Fast Track #1:   WinMac (sahib453) (71.0% · Verified) — Playable (#1 Global · 26.9-27.9 RAYS=1 86m M5 Pro 24G · 15-19 M4 16G · 5h 0-err · 8-12 M2 Pro 16G · Verified)
 Native Metal #1: BareMetalVI (59.7% · Verified) — Playable (10–18 FPS M5 Pro · 11.4–11.9 M4 Pro · 10m rooftop M5 Max · Pure ARM64)
-PC #1 Ceiling:   vodka (92.3% · 28.3 FPS Lab · 0.16 crashes/h · NVIDIA / AMD (Windows D3D12))
-Coverage: 42 Apple Silicon projects (37 open-source, 5 private) · 128 audited M1-M6 Mac benchmarks
+PC #1 Ceiling:   vodka (92.6% · 28.9 FPS Lab · 0.15 crashes/h · NVIDIA / AMD (Windows D3D12))
+Coverage: 42 Apple Silicon projects (37 open-source, 5 private) · 133 audited M1-M6 Mac benchmarks
 
 Latest updates:
-Delta (2026-12-17): PC vodka v0.7.7 92.3% (620 testers) & larp-amd 89.2% (406) · WinMac main c12b068 Batch G (#283-#286, ★ 466, 71.0% held) · WinMac #269 FSR4 correction + #274/#276/#267, srt54558 #362, vodka-macos #16 & mullion #636-#639 queued for Playbook v3.10
-* PC Ceiling Sync (`vodka v0.7.7` `92.3%` & `larp-amd` `89.2%`): PortWatch Lab (`4,115` testers) lifts `skuza-oss/vodka` (`★ 12.75k`, `v0.7.7` Wave 1-3 PGO & 8 GB VRAM fixes) to `92.3%` (`28.3 FPS`, `620` testers) and `larp-amd` (`git.gtahub.st` mirror) to `89.2%` (`25.9 FPS`, `406` testers).
-* `WinMac` `Batch G` on `main` (`c12b068`, `★ 466`, `71.0%` Held): Merges `#283` (radial stick curves, PS5 rumble split, `controls.ini` hot-reload), `#284` (Metal SDR PNG Photo Mode), `#285` (stability hardening & mod loader), and `#286` (`F11` Metal Perf Advisor); all `128` audited Mac tests and project scores hold steady.
-* `Playbook v3.10` Queue Hardening (`26` Leads): Corrected `WinMac #269` (hang + ANE abort also occurs on FSR 4 Lite at `60%` render scale); queued `WinMac #274/#276/#267`, `srt54558 #362`, `vodka-macos #16` (`D3DMetal` HDR10 `pow(0)` NaN), and `mullion #636-#639` (`<=16 GB` budget contraction & Metal 4 teardown safety).
+Delta (2026-12-18): ZverDVD M1 Max 62.6% -> 64.8% Verified (2nd Mac PR #9 18.4 med / ~20 real & 28m 19.5 avg) · WinMac v0.1.10 (★ 480, zero title shaders, #233/#234, 71.0% held) · vodka-macos CrossArch default + #13/#16/#18-#21 (68.1% held) · #129-#133 (133 tests) · PC vodka 92.6% #1 overall & larp-amd 89.4%
+* `ZverDVD M1 Max` -> `64.8% Verified` (Fastest Verified M1, `#130-#131`): Independent 2nd-Mac `PR #9` (`h2o-cbr`, M1 Max 64G: `18.4` med / `~20` real world) corroborates author's `28m` `19.5` avg M1 Max 32G run (`cfa2683`, `15.3 GiB`, `0` crashes), lifting `/m1/` Verified ceiling to `18 FPS`.
+* `WinMac v0.1.10` (`★ 480`, `71.0%` `#1` Held) & `vodka-macos` CrossArch Wave (`68.1%` Held): `WinMac v0.1.10` (`7.1 MB` `WinMac.app`) ships zero bundled title shaders, integrates `#233/#234`, and adds `#133` (`M5 Pro 24G` `27.6-29.5` avg on macOS 26); `vodka-macos` `84679d0` defaults to CrossArch on macOS 27+ and merges `#13/#16/#18-#21` (`#129` `3h` SX `20.3` med & `#132` `98m` `24.2` avg).
+* PC `vodka` Retakes `#1` Overall (`92.6%`) & `35` Clean-Room Playbook Leads Queued: PortWatch Lab (`4,514` reports) syncs `vodka v0.7.7` to `92.6%` (`688` testers) and `larp-amd` to `89.4%` (`411` testers); queued `BareMetalVI #1110/#1108`, `WinMac #345/#355/#331/#339/#344`, `ZverDVD 510f2d1`, `vodka-macos #23/#24/#22`, and `AnyPS5-ARM #271-#275`.
 
 Earlier updates:
+- [2026-12-17] PC Ceiling climbs on vodka v0.7.7 (92.3%) and larp-amd (89.2%); WinMac merges Batch G on main; 4 new clean-room Metal/Rosetta leads and #269 correc...
 - [2026-12-16] WinMac v0.1.9 ships native USB/BT DualSense and FG pacing switches; 3 new benchmarks (#126-#128) span M2 Pro 16G to M5 Pro 48G; srt54558 merges #34...
 - [2026-12-16] First Apple M5 Ultra 80c / 256 GB test hits 30.0 med native FPS at Series X 4K Quality (#124); WinMac merges native DualSense; Americas Launcher v3...
-- [2026-12-15] WinMac v0.1.8 expands FSR 4 v4.7 to M1-M6 and turns on the 16 GB Metal governor; srt54558 ships MacBox Launcher & beta fixes; Americas Launcher v3....
 
 JSON API: https://metalwatch-vi.github.io/api/v1/latest.json
 Submit Mac test or private fork: https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new/choose

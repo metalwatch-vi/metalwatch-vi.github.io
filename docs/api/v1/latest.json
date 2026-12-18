@@ -2,8 +2,8 @@
   "schema_version": "1.0",
   "project": "MetalWatch-VI",
   "site_url": "https://metalwatch-vi.github.io/",
-  "last_updated_utc": "2026-12-17T11:10:00Z",
-  "portwatch_synced_utc": "2026-12-17T09:22:00Z",
+  "last_updated_utc": "2026-12-18T07:20:00Z",
+  "portwatch_synced_utc": "2026-12-18T07:07:00Z",
   "policy": "Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.",
   "counts": {
     "projects_total": 42,
@@ -11,7 +11,7 @@
     "projects_private": 5,
     "native_track": 16,
     "fast_track": 26,
-    "mac_tests": 128
+    "mac_tests": 133
   },
   "leaders": {
     "native": {
@@ -33,17 +33,17 @@
       "initials": "VK",
       "repo": "skuza-oss/vodka",
       "url": "https://github.com/skuza-oss/vodka",
-      "score": 92.3,
-      "milestone": "Playable · #1 PortWatch Lab PC",
+      "score": 92.6,
+      "milestone": "Playable · #1 Overall PortWatch Lab PC",
       "gpu": "NVIDIA / AMD (Windows D3D12)",
-      "fps": "28.3 FPS Lab · 0.16 crashes/h",
-      "status": "GitHub Live (★ 12.75k · v0.7.7) · #1 Active GitHub / #2 PortWatch Lab (92.3%)",
-      "summary": "Leading open-source active-GitHub Windows D3D12 compatibility layer (skuza-oss/vodka, ★ 12.75k, v0.7.7 with Wave 1-3 PGO & 8 GB VRAM fixes) ranking #1 among active GitHub repos (#2 overall) on PortWatch Lab at 92.3% (2026-12-17T09:22Z, 4,115 testers / 4,251 reports) across 620 testers (28.3 native FPS, 0.16 crashes/h; victory-bogdy sits at 93.0% across 120 testers at 0.62 crashes/h off-GitHub after the Dec 15 DMCA wave; vodka-rdna at 80 and DarlingLucia at 31 remain below our 100-tester threshold), inspiring 3-Mac Verified mathiash98/vodka-macos.",
+      "fps": "28.9 FPS Lab · 0.15 crashes/h",
+      "status": "GitHub Live (★ 13.49k · v0.7.7) · #1 Overall & #1 Active GitHub PortWatch Lab (92.6%)",
+      "summary": "Leading open-source active-GitHub Windows D3D12 compatibility layer (skuza-oss/vodka, ★ 13.49k, v0.7.7 with Wave 1-3 PGO & 8 GB VRAM fixes) retaking #1 overall on PortWatch Lab at 92.6% (2026-12-18T07:07Z, 4,514 reports) across 688 testers (28.9 native FPS, 0.15 crashes/h; ahead of off-GitHub victory-bogdy at 92.4% across 135 testers / 0.54 crashes/h, while vodka-rdna 92, larp-more-better 34, and DarlingLucia 34 remain below our 100-tester threshold), inspiring 3-Mac Verified mathiash98/vodka-macos.",
       "submetrics": {
         "story": "70%+",
-        "rendering": "High Lab (RT on)",
-        "perf": "28.3 FPS Lab",
-        "stability": "0.16 crashes/h"
+        "rendering": "87% Lab (RT on)",
+        "perf": "28.9 FPS Lab",
+        "stability": "0.15 crashes/h"
       }
     }
   },
@@ -123,10 +123,10 @@
       {
         "id": "winmac-launcher-macos",
         "name": "WinMac Launcher (WinMac.app)",
-        "version": "v0.1.9",
+        "version": "v0.1.10",
         "repo": "sahib453/WinMac",
         "releases_url": "https://github.com/sahib453/WinMac/releases",
-        "release_date": "2026-12-16"
+        "release_date": "2026-12-18"
       }
     ]
   },
@@ -147,7 +147,7 @@
       "score": 71.0,
       "playable": true,
       "milestone": "Playable (#1 Global · 26.9-27.9 RAYS=1 86m M5 Pro 24G · 15-19 M4 16G · 5h 0-err · 8-12 M2 Pro 16G · Verified)",
-      "reviewed_date": "2026-12-17",
+      "reviewed_date": "2026-12-18",
       "permalink": "https://metalwatch-vi.github.io/#proj-winmac-sahib453",
       "badge_url": "https://metalwatch-vi.github.io/badges/winmac-sahib453.svg"
     },
@@ -201,13 +201,13 @@
       "arch_pill": "",
       "archived": false,
       "dump": "Xbox Series",
-      "upstream": "First public Apple Silicon macOS fork of skuza-oss/vodka (Rosetta 2 + CrossOver Wine 11.0 + Apple D3DMetal 4.0b3+)",
+      "upstream": "First public Apple Silicon macOS fork of skuza-oss/vodka (CrossArch ARM64 Wine default on macOS 27+ or Rosetta 2 + CrossOver Wine + Apple D3DMetal 4.0b4)",
       "is_private": false,
       "verification": "Verified",
       "score": 68.1,
       "playable": true,
-      "milestone": "Playable (28.07 avg 78m M4 Max · 23.14 48m M5 Pro · 17.5 med SX M4 Pro 24G · 3-Mac Verified · vodka lineage)",
-      "reviewed_date": "2026-12-16",
+      "milestone": "Playable (28.07 avg 78m M4 Max · 24.2 98m M5 Pro · 17.5 med SX M4 Pro 24G · 3-Mac Verified · vodka lineage)",
+      "reviewed_date": "2026-12-18",
       "permalink": "https://metalwatch-vi.github.io/#proj-vodka-macos",
       "badge_url": "https://metalwatch-vi.github.io/badges/vodka-macos.svg"
     },
@@ -270,6 +270,26 @@
       "reviewed_date": "2026-12-13",
       "permalink": "https://metalwatch-vi.github.io/#proj-larp-macos",
       "badge_url": "https://metalwatch-vi.github.io/badges/larp-macos.svg"
+    },
+    {
+      "id": "zverdvd-m1-max",
+      "name": "ZverDVD M1 Max (Animacustoms)",
+      "repo": "Animacustoms/ZverDVD_M1_Max",
+      "url": "https://github.com/Animacustoms/ZverDVD_M1_Max",
+      "mirror_url": "",
+      "track": "hybrid",
+      "arch_pill": "pill_hybrid",
+      "archived": false,
+      "dump": "Xbox Series",
+      "upstream": "Independent Apple Silicon fork of devkingsos/ForjaVI (CrossOver Wine + Rosetta 2 + direct Metal bridge, No D3DMetal)",
+      "is_private": false,
+      "verification": "Verified",
+      "score": 64.8,
+      "playable": true,
+      "milestone": "Playable (19.5 avg 28m M1 Max 32G · 18.4 med / ~20 real M1 Max 64G · 2-Mac Verified · Fastest M1)",
+      "reviewed_date": "2026-12-18",
+      "permalink": "https://metalwatch-vi.github.io/#proj-zverdvd-m1-max",
+      "badge_url": "https://metalwatch-vi.github.io/badges/zverdvd-m1-max.svg"
     },
     {
       "id": "halfwave50-fork",
@@ -410,26 +430,6 @@
       "reviewed_date": "2026-12-10",
       "permalink": "https://metalwatch-vi.github.io/#proj-metalx-saltignefer",
       "badge_url": "https://metalwatch-vi.github.io/badges/metalx-saltignefer.svg"
-    },
-    {
-      "id": "zverdvd-m1-max",
-      "name": "ZverDVD M1 Max (Animacustoms)",
-      "repo": "Animacustoms/ZverDVD_M1_Max",
-      "url": "https://github.com/Animacustoms/ZverDVD_M1_Max",
-      "mirror_url": "",
-      "track": "hybrid",
-      "arch_pill": "pill_hybrid",
-      "archived": false,
-      "dump": "Xbox Series",
-      "upstream": "Independent Apple Silicon fork of devkingsos/ForjaVI (CrossOver Wine + Rosetta 2 + direct Metal bridge, No D3DMetal)",
-      "is_private": false,
-      "verification": "Self-reported",
-      "score": 62.6,
-      "playable": true,
-      "milestone": "Playable (13.7 avg 1080p free play · 73.0 ms · v0.1.0 SwiftUI · M1 Max 32G Self-reported)",
-      "reviewed_date": "2026-12-16",
-      "permalink": "https://metalwatch-vi.github.io/#proj-zverdvd-m1-max",
-      "badge_url": "https://metalwatch-vi.github.io/badges/zverdvd-m1-max.svg"
     },
     {
       "id": "64bitmango-victory-macos",
@@ -2892,6 +2892,81 @@
       "source_label": "mixVI #95",
       "source_url": "https://github.com/mixVITeam/mixVI/issues/95",
       "date": "2026-12-16"
+    },
+    {
+      "family": "m5",
+      "mac": "MacBook Pro M5 Pro (binned 15c)",
+      "ram_gb": 48,
+      "project": "vodka-macos-expanded (tyomechka)",
+      "track": "fast_track",
+      "profile": "Series X · 3h Endurance & 5.4m Play (4b023a8 · CrossArch + D3DMetal 4.0b4 MTL4 · HW RT · 720p->1080p HDR10 FSR 4.1.1 Full-RG · native excl. FG)",
+      "fps_sort": 20.3,
+      "fps_label": "20.3 med / 21.0 mean native (3h · 22.8 med 5.4m · excl. FG)",
+      "status": "Self-reported",
+      "notes": "Author README endurance report for tyomechka/vodka-macos-expanded release 0.1 (4b023a8, binned Apple M5 Pro 15-core, 48 GB RAM, macOS 27.2, CrossOver Preview 20261211 CrossArch + D3DMetal 4.0b4, D3DM_MTL4=1, D3DM_ENABLE_HDR=1, LARP_HDR=1, LARP_MACOS_FRAME_PRIORITY=1, Series X Quality 1280x720 internal -> 1920x1080 output, HDR10, HW RT on, FSR 4.1.1 Full Reduced Grid; base native FPS excluding 2x MetalFX FG): 3-hour continuous endurance held 20.3 median / 21.0 mean native FPS (p5 15.5, p95 28.7, 0 errors, 0 crashes, flat 14.9 GB peak VRAM); 5.4-min normal play hit 22.8 median / 22.5 mean (p5 17.7, p95 28.5, 7.5k avg draws/frame, 0 errors); screen recording dropped base rate to 18.9 median / 19.5 mean. Marked Self-reported; fork stays in watchlist while upstream PRs #16-#21 land in mathiash98/vodka-macos.",
+      "source_label": "vodka-macos-expanded README",
+      "source_url": "https://github.com/tyomechka/vodka-macos-expanded",
+      "date": "2026-12-17"
+    },
+    {
+      "family": "m1",
+      "mac": "MacBook Pro 16 M1 Max (32c)",
+      "ram_gb": 64,
+      "project": "ZverDVD M1 Max (Animacustoms)",
+      "track": "hybrid",
+      "profile": "Series S · 1080p Warm World Field Notes (be5a7171 · 1280x720->1080p MetalFX · full Dec 17 switch set · native excl. MVFG)",
+      "fps_sort": 18.4,
+      "fps_label": "18.4 med session / ~20 real world (14-20 · 40-53 ms GPU)",
+      "status": "Verified",
+      "notes": "Independent second-Mac report promoting ZverDVD M1 Max to Verified (ZverDVD PR #9 by h2o-cbr, MacBookPro18,2 M1 Max 32-core GPU / 64 GB, macOS 27.3, development commit be5a7171, Series S 1280x720 internal -> 1920x1080 MetalFX, full Dec 17 switch list incl. MIPS_ON_CARD, RCP_FAST, 4 shadow compute shaders with bounds checks off, SHADOW_TYPED_EVICT=120, persistent VICTORY_METAL_CACHE; real native FPS logged separately from optional MVFG): 18.4 whole-session median native FPS (p90 28.5 across 397 log lines), ~20 real FPS in-world (14-20 by scene), 40-53 ms GPU. First warm-up took ~10 min (~700 MB cache); running bare recomendado profile without the switch list ran only 8-10 FPS at 480p->720p.",
+      "source_label": "ZverDVD PR #9",
+      "source_url": "https://github.com/Animacustoms/ZverDVD_M1_Max/pull/9",
+      "date": "2026-12-17"
+    },
+    {
+      "family": "m1",
+      "mac": "MacBook Pro 16 M1 Max (32c)",
+      "ram_gb": 32,
+      "project": "ZverDVD M1 Max (Animacustoms)",
+      "track": "hybrid",
+      "profile": "Series S · 28-Min 1080p Gameplay (cfa2683 · 1280x720->1080p MetalFX · MIPS_ON_CARD + MIP_DROP=0 · FG off)",
+      "fps_sort": 19.5,
+      "fps_label": "19.5 avg / 50.1 ms med (10.5 1% low · 47.8 ms GPU · 28m)",
+      "status": "Self-reported",
+      "notes": "Author 28-minute Dec 17 baseline (ZverDVD commit cfa2683, Apple M1 Max 32-core GPU / 32 GB, native Metal bridge, 1280x720 internal -> 1920x1080 MetalFX, FG off, MIPS_ON_CARD=1 + MIP_DROP=0, RCP_FAST=1, 4 shadow compute shaders without bounds checks, SHADOW_TYPED_EVICT=120): 19.5 avg native FPS, 50.1 ms median frame, 10.5 FPS 1% low, 47.8 ms GPU, 0.7% frames >=100 ms, 15.3 GiB peak GPU memory, 0 crashes (1 non-fatal Invalid Resource GPU error); steady 19.2 / 20.2 / 18.4 / 19.3 / 19.5 / 18.9 FPS across 5-minute stretches. Marked Self-reported (author run, corroborated by independent 64 GB M1 Max test #130).",
+      "source_label": "ZverDVD Dec 17",
+      "source_url": "https://github.com/Animacustoms/ZverDVD_M1_Max/commit/cfa2683",
+      "date": "2026-12-17"
+    },
+    {
+      "family": "m5",
+      "mac": "MacBook Pro M5 Pro",
+      "ram_gb": 48,
+      "project": "vodka-macos (mathiash98)",
+      "track": "fast_track",
+      "profile": "Series S · 98-Min CrossArch Endurance (84679d0a · D3DMetal 4.0b4 · HW RT · 720p->1080p FSR 4.1.1 Full-RG · native excl. FG)",
+      "fps_sort": 24.2,
+      "fps_label": "24.2 native avg (98m · 142.8k frames · excl. FG)",
+      "status": "Self-reported",
+      "notes": "Author 98-minute CrossArch endurance and hitch profile (vodka-macos #23 by mathiash98, Apple M5 Pro / 48 GB, macOS 27.2.1, commit 84679d0a, CrossArch ARM64 Wine + D3DMetal 4.0b4, Series S, HW RT on, VSync, 1280x720 -> 1920x1080 FSR 4.1.1 Full-RG; native FPS excluding 2x MetalFX FG): 24.2 native FPS avg across 142,789 frames (26.1 native avg at 3,000-5,499 draws/frame and 20.7 at >=9,500 draws without pipeline waits; 10m 21s below 20 FPS). Selective startup with empty draw history caused 633 frames >100 ms, 205 >250 ms (202 with pipeline wait), and 10 freezes >1 s (worst 2,921 ms), all resuming without crash.",
+      "source_label": "vodka-macos #23",
+      "source_url": "https://github.com/mathiash98/vodka-macos/issues/23",
+      "date": "2026-12-18"
+    },
+    {
+      "family": "m5",
+      "mac": "MacBook Pro M5 Pro",
+      "ram_gb": 24,
+      "project": "WinMac (sahib453)",
+      "track": "hybrid",
+      "profile": "Series S · v0.1.9 3-Session Matrix 63m (macOS 26 · RAYS=1 RAYS_PLUS=1 · Balanced 1120x624->1080p MetalFX · native excl. FG)",
+      "fps_sort": 27.6,
+      "fps_label": "27.6 avg 37m / 29.3 avg 20m / 29.5 avg 6m (30-33.8 ms GPU)",
+      "status": "Verified",
+      "notes": "Independent 3-session report on macOS 26 (WinMac #344 by Pacificp1r4te, Apple M5 Pro / 24 GB, macOS 26, WinMac v0.1.9, RAYS=1 RAYS_PLUS=1, Balanced 1120x624 -> 1920x1080 MetalFX temporal, M5 Pro FG pacing/F16_RNE/SINGLE_CLAMP switches, native rendered FPS excluding MetalFX FG, full logs attached): 27.6 avg native FPS over 37 min (33.8 ms GPU, 2 windows <20 / 0 <12), 29.3 avg over 20 min (30.0 ms GPU, 0 <20), and 29.5 avg over 6 min (17.8 ms GPU, 1 <20), 0 GPU errors and 0 crashes. Also reported 9 mesh shaders hitting Metal's 32,768 B output limit at 33,792-34,816 B.",
+      "source_label": "WinMac #344",
+      "source_url": "https://github.com/sahib453/WinMac/issues/344",
+      "date": "2026-12-18"
     }
   ],
   "pc_refs": [
@@ -2900,17 +2975,17 @@
       "initials": "VK",
       "repo": "skuza-oss/vodka",
       "url": "https://github.com/skuza-oss/vodka",
-      "score": 92.3,
-      "milestone": "Playable · #1 PortWatch Lab PC",
+      "score": 92.6,
+      "milestone": "Playable · #1 Overall PortWatch Lab PC",
       "gpu": "NVIDIA / AMD (Windows D3D12)",
-      "fps": "28.3 FPS Lab · 0.16 crashes/h",
-      "status": "GitHub Live (★ 12.75k · v0.7.7) · #1 Active GitHub / #2 PortWatch Lab (92.3%)",
-      "summary": "Leading open-source active-GitHub Windows D3D12 compatibility layer (skuza-oss/vodka, ★ 12.75k, v0.7.7 with Wave 1-3 PGO & 8 GB VRAM fixes) ranking #1 among active GitHub repos (#2 overall) on PortWatch Lab at 92.3% (2026-12-17T09:22Z, 4,115 testers / 4,251 reports) across 620 testers (28.3 native FPS, 0.16 crashes/h; victory-bogdy sits at 93.0% across 120 testers at 0.62 crashes/h off-GitHub after the Dec 15 DMCA wave; vodka-rdna at 80 and DarlingLucia at 31 remain below our 100-tester threshold), inspiring 3-Mac Verified mathiash98/vodka-macos.",
+      "fps": "28.9 FPS Lab · 0.15 crashes/h",
+      "status": "GitHub Live (★ 13.49k · v0.7.7) · #1 Overall & #1 Active GitHub PortWatch Lab (92.6%)",
+      "summary": "Leading open-source active-GitHub Windows D3D12 compatibility layer (skuza-oss/vodka, ★ 13.49k, v0.7.7 with Wave 1-3 PGO & 8 GB VRAM fixes) retaking #1 overall on PortWatch Lab at 92.6% (2026-12-18T07:07Z, 4,514 reports) across 688 testers (28.9 native FPS, 0.15 crashes/h; ahead of off-GitHub victory-bogdy at 92.4% across 135 testers / 0.54 crashes/h, while vodka-rdna 92, larp-more-better 34, and DarlingLucia 34 remain below our 100-tester threshold), inspiring 3-Mac Verified mathiash98/vodka-macos.",
       "submetrics": {
         "story": "70%+",
-        "rendering": "High Lab (RT on)",
-        "perf": "28.3 FPS Lab",
-        "stability": "0.16 crashes/h"
+        "rendering": "87% Lab (RT on)",
+        "perf": "28.9 FPS Lab",
+        "stability": "0.15 crashes/h"
       }
     },
     {
@@ -2918,17 +2993,17 @@
       "initials": "LA",
       "repo": "iceboerg00/larp-amd",
       "url": "https://git.gtahub.st/github/iceboerg00--larp-amd",
-      "score": 89.2,
+      "score": 89.4,
       "milestone": "Playable · #2 >=100 PortWatch Lab PC",
       "gpu": "AMD / NVIDIA (Windows D3D12)",
-      "fps": "25.9 FPS Lab · 0.16 crashes/h",
-      "status": "GitHub HTTP 451 (Dec 16 DMCA · git.gtahub.st mirror live) · #5 overall PortWatch Lab (89.2%)",
-      "summary": "Open-source clean-room PC build (iceboerg00/larp-amd; removed from GitHub with HTTP 451 in the Dec 15-16 DMCA wave, read-only mirror live on git.gtahub.st) ranking #5 overall (#2 among >=100-tester builds) on PortWatch Lab at 89.2% (2026-12-17T09:22Z) across 406 testers (25.9 native FPS, 0.16 crashes/h).",
+      "fps": "26.4 FPS Lab · 0.17 crashes/h",
+      "status": "GitHub HTTP 451 (Dec 16 DMCA · git.gtahub.st mirror live) · #6 overall PortWatch Lab (89.4%)",
+      "summary": "Open-source clean-room PC build (iceboerg00/larp-amd; removed from GitHub with HTTP 451 in the Dec 15-16 DMCA wave, read-only mirror live on git.gtahub.st) ranking #6 overall (#2 among >=100-tester builds with a live repo or mirror) on PortWatch Lab at 89.4% (2026-12-18T07:07Z) across 411 testers (26.4 native FPS, 0.17 crashes/h).",
       "submetrics": {
         "story": "70%",
-        "rendering": "76% Lab (RT on)",
-        "perf": "25.9 FPS Lab",
-        "stability": "0.16 crashes/h"
+        "rendering": "86% Lab (RT on)",
+        "perf": "26.4 FPS Lab",
+        "stability": "0.17 crashes/h"
       }
     }
   ],
@@ -2995,6 +3070,19 @@
     }
   ],
   "recent_changelog": [
+    {
+      "date": "2026-12-18",
+      "timestamp": "2026-12-18T07:20:00Z",
+      "tag": "ZverDVD M1 Max Verified (64.8%, 18.4-19.5 FPS), WinMac v0.1.10 (Zero Bundled Shaders), vodka-macos CrossArch Wave, 5 Tests (#129-#133) & PC vodka #1",
+      "delta": "ZverDVD M1 Max 62.6% -> 64.8% Verified (2nd Mac PR #9 18.4 med / ~20 real & 28m 19.5 avg) · WinMac v0.1.10 (★ 480, zero title shaders, #233/#234, 71.0% held) · vodka-macos CrossArch default + #13/#16/#18-#21 (68.1% held) · #129-#133 (133 tests) · PC vodka 92.6% #1 overall & larp-amd 89.4%",
+      "title": "ZverDVD M1 Max promoted to 64.8% Verified on 2nd-Mac corroboration; WinMac v0.1.10 drops all bundled title shaders; vodka-macos merges CrossArch & FSR 4 wave; 5 new audited tests (#129-#133)",
+      "text": "Promoted Animacustoms/ZverDVD_M1_Max from 62.6% Self-reported to 64.8% Verified (fastest Verified M1-class build, lifting /m1/ Verified ceiling to 18 FPS) after independent 64 GB M1 Max corroboration in PR #9 (h2o-cbr, be5a7171: 18.4 whole-session median / ~20 real in-world, 40-53 ms GPU, logged as #130) alongside the author's 28-minute Dec 17 32 GB M1 Max baseline (cfa2683: 19.5 avg / 50.1 ms med, 10.5 1% low, 15.3 GiB, 0 crashes, #131). sahib453/WinMac (★ 480, 71.0% #1 held) shipped v0.1.10 (7.1 MB WinMac.app, synced in ecosystem.json & pinned card) dropping all bundled title shaders in favor of runtime Metal ray-query translation, integrating #233/#234 ambient/reflection/Metal blend/UAV fixes, merging #209 screen-effect toggles, and fixing water black squares (CANONICAL_SPANS off by default); independent macOS 26 M5 Pro 24 GB logs (#344, 63m across 3 sessions at 27.6-29.5 avg native FPS, 0 errors) logged as #133. mathiash98/vodka-macos (★ 35, 68.1% Verified held, tip 84679d0) switched configured macOS 27+ Macs to CrossArch by default and merged #13 (DoF sentinel), #16 (HDR10 UI NaN), #18 (Exit Game), #19 (DualSense BT backoff), #20 (opt-in texture discard skip), #21 (opt-in FSR 4 hook), and #12 (sleep assertion), logging 98m M5 Pro CrossArch endurance at 24.2 avg native FPS (#132) alongside tyomechka/vodka-macos-expanded 3h Series X HDR10 endurance at 20.3 med (#129). PortWatch Lab (07:07Z, 4,514 reports) returns skuza-oss/vodka (★ 13.49k, v0.7.7) to #1 overall at 92.6% (28.9 FPS, 688 testers) and lifts larp-amd (git.gtahub.st mirror) to 89.4% (26.4 FPS, 411 testers). Closed MetalWatch #23; completed watchlist sweep (nativeps5 v2.0 tracked in PS5 watchlist with 0 PPSA38500 support, zzoko v2.2); queued 6 clean-room leads (BareMetalVI #1110/#1108, WinMac #345/#355/#331/#339/#344, ZverDVD 510f2d1, vodka-macos #23/#24/#22, AnyPS5-ARM #271-#275, srt54558 #367/#365) in ops/playbook_queue.md (35 pending).",
+      "highlights": [
+        "**`ZverDVD M1 Max` -> `64.8% Verified` (Fastest Verified M1, `#130-#131`):** Independent 2nd-Mac `PR #9` (`h2o-cbr`, M1 Max 64G: `18.4` med / `~20` real world) corroborates author's `28m` `19.5` avg M1 Max 32G run (`cfa2683`, `15.3 GiB`, `0` crashes), lifting `/m1/` Verified ceiling to `18 FPS`.",
+        "**`WinMac v0.1.10` (`★ 480`, `71.0%` `#1` Held) & `vodka-macos` CrossArch Wave (`68.1%` Held):** `WinMac v0.1.10` (`7.1 MB` `WinMac.app`) ships zero bundled title shaders, integrates `#233/#234`, and adds `#133` (`M5 Pro 24G` `27.6-29.5` avg on macOS 26); `vodka-macos` `84679d0` defaults to CrossArch on macOS 27+ and merges `#13/#16/#18-#21` (`#129` `3h` SX `20.3` med & `#132` `98m` `24.2` avg).",
+        "**PC `vodka` Retakes `#1` Overall (`92.6%`) & `35` Clean-Room Playbook Leads Queued:** PortWatch Lab (`4,514` reports) syncs `vodka v0.7.7` to `92.6%` (`688` testers) and `larp-amd` to `89.4%` (`411` testers); queued `BareMetalVI #1110/#1108`, `WinMac #345/#355/#331/#339/#344`, `ZverDVD 510f2d1`, `vodka-macos #23/#24/#22`, and `AnyPS5-ARM #271-#275`."
+      ]
+    },
     {
       "date": "2026-12-17",
       "timestamp": "2026-12-17T11:10:00Z",
@@ -3084,19 +3172,6 @@
         "**`sahib453/WinMac v0.1.5` (`★ 338`, `WinMac.app v0.1.5`, `71.0%` `#1` Held):** Adds `1`-click optional **FSR 4.1.2 INT8 Lite** on `Apple10` M5/M6 GPUs (`1080p`, FG-compatible, external `30 MB` bridge, `0` weights in Git), in-app SHA-256 **Update & Restart**, `ba9a910` release cache preservation (`#52`), `6228e31` audio mixer priority (`#49/#50`), and `47ee61d` async MetalFX prewarm (`#29`).",
         "**`Americas Launcher MacOS v3.2.1` (`★ 59`) & `vodka-macos` CrossArch:** Launcher `v3.1.0-v3.2.1` adds `larp-macos` + `Vodka macOS` CrossOver runners, dedicated Game Settings window, Series S/X slider, Uninstall, and macOS 27 Liquid Glass UI; `mathiash98/vodka-macos` (`★ 14`, `68.1%` held) adds opt-in CrossArch ARM64 Wine and PR `#9` conservative rasterization emulation.",
         "**PC Ceiling Sync & `Playbook v3.9` Queue:** PortWatch Lab (`8,911` testers) updates `vodka v0.7.3` (`93.6%`, `34.0 FPS`, `818` testers) and restores `LarpCity` (`90.6%`, `1,518` testers) above `larp-amd` (`90.2%`); `Xenora` holds `9.8%` pending a 5-10 line log on `PR #28`; queued FSR 4.1.2/MFXSwitch + `srt54558 #329` (`21 us/sync`) + `BareMetalVI #1098`."
-      ]
-    },
-    {
-      "date": "2026-12-14",
-      "timestamp": "2026-12-14T09:45:00Z",
-      "tag": "WinMac v0.1.2 & M4 16 GB #113 (15-19 FPS), Launcher v3.0.4 & PC Ceiling Sync",
-      "delta": "WinMac v0.1.2 (#37 FG tearing fix, #24/#30/#33/#36/#40) + #113 M4 16G 15-19 FPS · Launcher v3.0.4 · PC vodka v0.7.1 93.6% & larp-amd 90.9% · Xenora PR #28 triage",
-      "title": "WinMac ships v0.1.2 (FG tearing fix, P3 sRGB, default shader cache, #24/#30/#33/#36/#40) & adds #113 M4 16 GB benchmark (15.8-19.0 real FPS); Americas Launcher v3.0.4 adds WinMac Lighting; PC Ceiling syncs vodka v0.7.1 (93.6%) & larp-amd (90.9%)",
-      "text": "sahib453/WinMac ships tagged release v0.1.2 (★ 303, WinMac.app v0.1.2) merging #37 (MetalFX FG window-scaling tearing fix, P3 sRGB colorspace, 4-bit RT fix, K_RESOLVE, pooled rect-list arenas, default batch shader cache), #24 (serial MSC), #30, #33, #36, and #40 (WINMAC_METAL_PRESENT_DEPTH=2), while holding 71.0% Verified (#1 Global) pending post-merge v0.1.2 multi-Mac logs and the #35 62%/Quality cliff fix. Added audited Mac benchmark #113 (WinMac #42, Mac mini M4 10c 16 GB, WINMAC_SET=16gb RAYS=0: 15.8-19.0 median real FPS at 480p->720p and 15.1 at 624p->1080p, 0 GPU errors). Updated Americas Launcher MacOS to v3.0.4 (★ 59, WinMac Lighting/RAYS button + v3.0.3 fix), refreshed ZverDVD_M1_Max (ee04345 leak fix & merged #8; 62.6% held) and Xenora (open PR #2481 3,084 MB @ 50,144 pipelines; 9.8% held pending MetalWatch PR #28 draws=0 clarification), synced PC Ceiling (vodka v0.7.1 93.6% / 755 testers; larp-amd 90.9% / 683 testers), and queued Playbook engineering leads from mullion #621-#626, srt54558 #318-#326, and WinMac #37/#40/#41/#45/#46.",
-      "highlights": [
-        "**`sahib453/WinMac v0.1.2` (`★ 303`, `WinMac.app v0.1.2`, `71.0%` `#1` Held) & Benchmark `#113` (`M4 16 GB`):** Merges `#37` (FG tearing fix, P3 `sRGB`, `K_RESOLVE`, default batch cache), `#24/#30/#33/#36/#40`; new independent Mac mini M4 `10c / 16 GB` test (`WinMac #42`, `RAYS=0`, real FPS excl. FG) logs `15.8-19.0` med (`480p->720p`, `52 ms`) and `15.1` (`624p->1080p`, `65 ms`) with `0` GPU errors.",
-        "**`Americas Launcher MacOS v3.0.4` (`★ 59`) & `WinMac.app v0.1.2`:** Americas Launcher `mac-3.0.4` adds per-runner WinMac `Lighting` (`RAYS` auto/manual) plus `v3.0.3` source-update fix; `ZverDVD_M1_Max` (`ee04345`, `#8`) fixes ~25m OOM leak (`62.6%` held); `Xenora` (`★ 202`) holds `9.8%` pending `PR #28` clarification on `draws=0`.",
-        "**PC Ceiling Sync & Playbook Queue:** PortWatch Lab (`8,794` testers) lifts `vodka v0.7.1` to `93.6%` (`33.2 FPS`, `755` testers) and brings clean-room `iceboerg00/larp-amd` (`90.9%`, `683` testers) to `#2` qualifying ahead of `LarpCity` (`90.5%`, `1,509` testers); queued `mullion #621-#626`, `srt54558 #318-#326`, and `WinMac #37-#46`."
       ]
     }
   ]

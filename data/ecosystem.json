@@ -49,19 +49,19 @@
       "repo": "sahib453/WinMac",
       "url": "https://github.com/sahib453/WinMac",
       "releases_url": "https://github.com/sahib453/WinMac/releases",
-      "version": "v0.1.9",
-      "release_tag": "v0.1.9",
-      "release_date": "2026-12-16",
+      "version": "v0.1.10",
+      "release_tag": "v0.1.10",
+      "release_date": "2026-12-18",
       "license": "GPL-3.0",
-      "stars": 453,
+      "stars": 480,
       "platforms": "Apple Silicon (M1-M6) · macOS 15+",
-      "ui_stack": "Native SwiftUI .app (11.7 MB)",
-      "tagline": "Official standalone native SwiftUI launcher shipped directly with WinMac: guides Rosetta 2, Xcode CLT, Homebrew, and GPTK setup, ships v0.1.9 opt-in native USB/Bluetooth DualSense support and MetalFX FG pacing/projection controls, installs optional FSR 4 v4.7 (default upscaler on M1-M6 once installed, incl. lite-rg/full-rg), turns on the 16 GB Metal governor, and includes SHA-256 auto-updates and Hardware Metal RT (RAYS=1) without Terminal.",
+      "ui_stack": "Native SwiftUI .app (7.1 MB)",
+      "tagline": "Official standalone native SwiftUI launcher shipped directly with WinMac: guides Rosetta 2, Xcode CLT, Homebrew, and GPTK setup, translates the title's own ray-tracing programs directly to Metal ray queries in v0.1.10 (zero bundled title shaders), ships opt-in native DualSense, FSR 4 v4.7 M1-M6 defaults, 16 GB Metal governor, and SHA-256 auto-updates without Terminal.",
       "steps": [
         {
           "num": "01",
           "title": "Download & Extract Folder",
-          "desc": "Grab WinMac-v0.1.9-macOS-arm64.zip (SHA-256 verified, 11.7 MB), unzip to a writable folder, read START HERE.txt, and keep WinMac.app beside setup.sh. After installing once, future updates run automatically in-app via WinMac -> Check for Updates (Update & Restart), and git checkouts now rebuild cleanly on update."
+          "desc": "Grab WinMac-v0.1.10-macOS-arm64.zip (SHA-256 verified, 7.1 MB), unzip to a writable folder, read START HERE.txt, and keep WinMac.app beside setup.sh. After installing once, future updates run automatically in-app via WinMac -> Check for Updates (Update & Restart), and git checkouts rebuild cleanly on update."
         },
         {
           "num": "02",
@@ -70,17 +70,17 @@
         },
         {
           "num": "03",
-          "title": "Hardware RT, Quality & 16:9 Controls",
-          "desc": "Pick No rays, Hardware rays (RAYS=1 with 64 bundled Metal tracing shaders), Compute rays, or Hybrid; install optional 1-click FSR 4 v4.7 (31 MB in WinMac's own folder, default on M1-M6 once installed, incl. lite-rg/full-rg; #133 isDepthReversed fix live), use WINMAC_SET=16gb for the native Metal memory governor, enable opt-in native USB/Bluetooth DualSense support (Controls -> DualSense -> Configure -> Native input, adaptive triggers, haptics, light bar, touchpad), opt-in FG pacing/projection switches (FG_SPACING, FG_PROJECT, FG_EDGE), and World detail -> Scenery flicker fix (WINMAC_WAIT_FOR_CULL=1), customize editable PC controls (controls.ini, WINMAC_KEYMAP=xbox), and enjoy AirPods mid-game audio stability (#203)."
+          "title": "Zero-Shader Hardware RT, Quality & Controls",
+          "desc": "Pick No rays, Hardware rays (v0.1.10 translates the title's own ray programs to Metal ray queries with zero bundled title shaders; optional WINMAC_SHADERS_DIR for user replacement shaders), or Compute rays; install optional 1-click FSR 4 v4.7 (default on M1-M6 once installed), use WINMAC_SET=16gb for the native Metal memory governor, enable opt-in native USB/Bluetooth DualSense support (#225), opt-in FG pacing switches, and editable PC controls (controls.ini), with WINMAC_METAL_CANONICAL_SPANS defaulted off in v0.1.10 to prevent black squares on water."
         },
         {
           "num": "04",
           "title": "First-Run Shader Warmup & Logs",
-          "desc": "Select your own Series S executable under Play, let the first start finish translating shaders (watching the on-screen Shaders counter), then quit and relaunch for full cached speed with optional bench-logs recording."
+          "desc": "Select your own Series S executable under Play, let the first start finish translating shaders (expect brief stutter after updating to v0.1.10 while caches rebuild), then quit and relaunch for full cached speed with optional bench-logs recording."
         }
       ],
-      "latest_release_note": "v0.1.9 (11.7 MB WinMac.app) adds opt-in native USB/Bluetooth DualSense support via GameController and Core Haptics (#225: adaptive triggers, haptics, light bar, touchpad, F10 DualSense page), opt-in MetalFX FG pacing/motion switches (FG_SPACING, FG_PROJECT, FG_EDGE, FG_FALLBACK, FG_TILED), and distant scenery flicker toggle (WINMAC_WAIT_FOR_CULL=1), building on v0.1.8's FSR 4 v4.7 M1-M6 default installer and 16 GB Metal governor.",
-      "disclaimer": "Official WinMac-only launcher (use Americas Launcher above for multi-port switching across MacBox GDK, WinMac, and BareMetalVI). Unnotarized preview; zero game files, keys, or SDKs included."
+      "latest_release_note": "v0.1.10 (7.1 MB WinMac.app) drops all bundled title shaders and translates the title's own ray-tracing programs directly into Metal ray queries (optional WINMAC_SHADERS_DIR for custom replacement shaders; saved Hybrid profiles auto-fallback to Hardware rays), integrates #233/#234 Metal ambient/reflection/blend/UAV fixes, fixes water black squares by defaulting WINMAC_METAL_CANONICAL_SPANS off, and marks Known Issues by Apple GPU family (Apple7-Apple10).",
+      "disclaimer": "Official WinMac-only launcher (use Americas Launcher above for multi-port switching across MacBox GDK, WinMac, and BareMetalVI). Unnotarized preview; zero game files, title shaders, keys, or SDKs included."
     }
   ]
 }
