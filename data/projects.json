@@ -955,8 +955,8 @@
     "upstream": "Active community fork of 0xjohnnydev/macbox-gdk (31+ commits ahead · Direct Metal, No D3DMetal)",
     "verification": "Verified",
     "repo_status": "GitHub Live",
-    "reviewed_date": "2026-12-16",
-    "stats_line": "Public fork (★ 352 · main c24bd5b 286/286 & beta 0935a36 292/292 tests) · #2 Global 70.5% Verified · #346/#310/#303/#277/#351/#350/#352 merged · M1 Max #279 -11..16 ms",
+    "reviewed_date": "2026-12-18",
+    "stats_line": "Public fork (★ 358 · main c24bd5b 286/286 & beta 0935a36 292/292 tests) · #2 Global 70.5% Verified · #346/#310/#303/#277/#351/#350/#352 merged · M1 Max #279 -11..16 ms",
     "scoring": {
       "playable": true,
       "story": 0.2,
@@ -1027,7 +1027,7 @@
     "verification": "Verified",
     "repo_status": "GitHub Live",
     "reviewed_date": "2026-12-18",
-    "stats_line": "★ 480 · v0.1.10 (d57e8e6, zero bundled title shaders) · #1 Global 71.0% Verified · M5 Ultra 30.0 med 4K SX (#37/#39) · M5 Pro 29.2 med FG off (#38)",
+    "stats_line": "★ 491 · v0.1.10 (d57e8e6, zero bundled title shaders) · #1 Global 71.0% Verified · M5 Ultra 30.0 med 4K SX (#37/#39) · M5 Pro 29.2 med FG off (#38) · Metal 4 compiler default Apple9/10 (d964b8f/adbb887) · #374 F16_LEAN open",
     "scoring": {
       "playable": true,
       "story": 0.2,
@@ -1161,8 +1161,8 @@
     "upstream": "Clean-room GPL-3.0-or-later macbox-gdk Hybrid Direct Metal lineage (Rosetta 2 + patched CrossOver Wine + direct Metal bridge + native SwiftUI .app; acknowledging 0xjohnnydev/srt54558/neonframes/WinMac in docs/provenance.md)",
     "verification": "Self-reported",
     "repo_status": "Codeberg Live",
-    "reviewed_date": "2026-12-16",
-    "stats_line": "Codeberg (0 ★ · v0.1.4 7610c31) · SwiftUI .dmg · Optional FSR 4.1.2 Lite (M5) & Auto Hardware Defaults · M5 Pro 48G 26 native FPS (1280x720->1080p) · Hybrid Self-reported",
+    "reviewed_date": "2026-12-18",
+    "stats_line": "Codeberg (0 ★ · v0.2.0 7a7b973) · SwiftUI .dmg · Indoors RT & HDR10 XDR · M5 Pro 48G 26 native FPS author vs 2.4 FPS #1 (M5 Pro 24G) · Self-reported",
     "scoring": {
       "playable": true,
       "story": 0.1,
@@ -1171,8 +1171,8 @@
       "stability": 0.1
     },
     "score": 66.7,
-    "milestone": "Playable (26 native FPS · 25-30 range M5 Pro 48G · 1280x720->1080p · v0.1.4 SwiftUI .dmg · Hybrid Self-reported)",
-    "summary": "Clean-room Codeberg port (GPL-3.0-or-later, v0.1.4 / 7610c31, 0 stars on Codeberg) shipping a self-contained SwiftUI .dmg (Rosetta 2 + patched CrossOver Wine + direct Metal bridge + ./fds CLI + DuckDB JSONL logs + FDS_AB in-run A/B). v0.1.4 adds optional FSR 4.1.2 INT8 Lite upscaling on Apple M5 / macOS 26+ with render-scale presets, automatic hardware defaults, hitch-aware frame generation, fewer upload hitches, lower CPU/GPU idle time, and fixes repeated Gatekeeper shader-compiler prompts on top of v0.1.3's zero-fault descriptor tracking, 64-shard guards, SRV top-mip trimming (~4.5 GiB UMA saved), and immutable binary-archive sharding (99.94% hit rate). Author M5 Pro 48 GB driving evidence logs 26 native FPS (39 ms, 1280x720->1080p temporal MetalFX, 7m 53s, FG off; 25-30 FPS README range). Held at 66.7% Self-reported pending independent second-Mac tests and raw ./fds logs.",
+    "milestone": "Playable (26 native FPS author M5 Pro 48G · 2.4 FPS Codeberg #1 M5 Pro 24G · v0.2.0 SwiftUI .dmg · Hybrid Self-reported)",
+    "summary": "Clean-room Codeberg fork of the macbox-gdk / WinMac Rust workspace (GPL-3.0-or-later, v0.2.0 / 7a7b973, 0 stars on Codeberg, 8 fds-* crates + SwiftUI LauncherCore .dmg + FDS_AB in-run A/B + DuckDB JSONL logs). v0.2.0 release notes advertise live Indoors auto-RT (default on Pro/Max/Ultra >=24 GB), live-view mip streaming (-78.6% >100 ms hitches, -60.8% upload traffic, 180->91 ms stalls), lossless color compression without upfront PixelFormatView (33.1->30.5 ms standing GPU), native HDR10 on Apple XDR, in-app update banner, and an FG-first middle-left HUD; however docs/macos.md is not yet updated for v0.2.0 and docs/provenance.md still notes unresolved upstream source/license attribution questions (plus bcpack-tables.bin, 77,982 B). Author M5 Pro 48 GB evidence logs 26 native FPS (39 ms, 1280x720->1080p, 7m 53s, FG off), while the first independent report (Codeberg #1 by MrInjustice, M5 Pro 24 GB, macOS 27.2.1) hit a black screen unless HUD and FDS_METALFX_PREWARM were disabled and measured 2.4 native FPS median outdoors (372 ms frame / 351 ms submit worker idle, RT and FG off) vs 27.4 FPS on WinMac ab1d7f8 on the same Mac. Held at 66.7% Self-reported (and outside #mac-launcher) pending bug resolution, multi-Mac native-FPS logs, clean-room repo wording, and closed provenance.",
     "submetrics": {
       "story": {
         "label": "7m 53s in-world driving (1 Mac)",
@@ -1187,20 +1187,21 @@
         "pct": 87
       },
       "stability": {
-        "label": "v0.1.1 0-rebuild cache · 1 Mac",
+        "label": "v0.2.0 · 2.4 FPS M5 Pro 24G issue #1",
         "pct": 10
       }
     },
     "works": [
-      "Clean-room Codeberg port (GPL-3.0-or-later, v0.1.1 / 9c6b31e) shipping a 298.8 MB self-contained SwiftUI .dmg bundling patched CrossOver Wine, direct Metal bridge, ./fds CLI, DuckDB JSONL telemetry, and FDS_AB in-run A/B switching",
+      "Clean-room Codeberg fork (GPL-3.0-or-later, v0.2.0 / 7a7b973, 300.9 MB SwiftUI .dmg) reusing the macbox-gdk / WinMac Rust workspace layout (8 fds-* crates) with LauncherCore, ./fds CLI, DuckDB JSONL logs, and FDS_AB in-run A/B switching",
       "v0.1.1 adds 256 KiB strip-capped macro-tile detiling (+12-15% under Rosetta 2), 8-lane FNV + 256 B SSE2 page hashing (-21% upload CPU/MiB), DirectStorage SRBF scheduling, plain MTLEvent command-buffer ordering, and zero-rebuild cache preservation",
       "Author-reported M5 Pro 48 GB driving evidence logs 26 native FPS (39 ms frame time, Series S 1280x720->1080p temporal MetalFX, 7m 53s, FG off; 25-30 native FPS README range)",
       "v0.1.2-v0.1.3 add zero-fault descriptor heap tracking (-73% Rosetta write faults, -7.4 ms frame time, -14.0 ms GPU idle), 64-shard memory/write-watch guards (-87-90% lock-wait stalls, -85% >100 ms hitches), SRV top-mip trimming (~4.5 GiB UMA saved), immutable archive sharding (99.94% hit rate), elevated AVRT/XMA audio priority, and safer save/mod validation",
-      "v0.1.4 (7610c31) adds optional FSR 4.1.2 INT8 Lite on Apple M5 / macOS 26+, automatic hardware defaults, hitch-aware FG, fewer upload hitches, and eliminates repeated Gatekeeper shader-compiler prompts"
+      "v0.2.0 (7a7b973) adds Indoors auto-RT, live-view mip streaming (-78.6% >100 ms hitches, 180->91 ms stalls), lossless compression without upfront PixelFormatView (33.1->30.5 ms standing GPU), native HDR10 XDR, and in-app Codeberg update notices (docs/macos.md pending sync; FG-first HUD default)"
     ],
     "blocking": [
       "Held at Self-reported pending independent second-Mac verification, raw ./fds DuckDB JSONL logs, and Codeberg source audit",
-      "Still relies on Rosetta 2 + patched CrossOver Wine for x86-64 guest execution"
+      "Still relies on Rosetta 2 + patched CrossOver Wine for x86-64 guest execution",
+      "Codeberg #1 (MrInjustice, M5 Pro 24 GB, macOS 27.2.1) hits black screen with HUD/prewarm enabled and 2.4 native FPS median outdoors (351 ms submit worker idle) vs 27.4 FPS on WinMac ab1d7f8; docs/provenance.md also lists unresolved attribution items (bcpack-tables.bin, 77,982 B)"
     ]
   },
   {
@@ -1644,7 +1645,7 @@
     "repo_status": "GitHub Live",
     "reviewed_date": "2026-12-18",
     "last_verified_utc": "2026-12-18T07:20:00Z",
-    "stats_line": "★ 35 · 3-Mac Verified 68.1% (#1 Wine + D3DMetal, tip 84679d0) · CrossArch default + FSR 4/HDR10/DualSense/DoF merged · 98m M5 Pro 24.2 avg (#23)",
+    "stats_line": "★ 36 · 3-Mac Verified 68.1% (#1 Wine + D3DMetal, tip 84679d0) · CrossArch default + FSR 4/HDR10/DualSense/DoF merged · 98m M5 Pro 24.2 avg (#23) · b6791c3 CrossArch TEB fix + MetalSharp-Wine-15.0 (no CrossOver) + 7 open PRs incl. #26 DLSSG.OutputReal",
     "scoring": {
       "playable": true,
       "story": 0.15,
@@ -1961,7 +1962,7 @@
     "repo_status": "GitHub Live",
     "reviewed_date": "2026-12-18",
     "last_verified_utc": "2026-12-18T07:20:00Z",
-    "stats_line": "★ 8 · 2-Mac Verified 64.8% (development a91e96b / cfa2683) · M1 Max 32G 19.5 avg 28m & M1 Max 64G 18.4 med / ~20 real (#9) · Fastest Verified M1",
+    "stats_line": "★ 9 · 2-Mac Verified 64.8% (development a91e96b / cfa2683) · M1 Max 32G 19.5 avg 28m & M1 Max 64G 18.4 med / ~20 real (#9) · Fastest Verified M1",
     "scoring": {
       "playable": true,
       "story": 0.05,

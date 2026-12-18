@@ -1,20 +1,20 @@
-METALWATCH-VI WIRE — 2026-12-18T07:20:00Z
+METALWATCH-VI WIRE — 2026-12-18T18:06:10Z
 Dashboard: https://metalwatch-vi.github.io/ (EN · ES · FR · DE · PT)
 Fast Track #1:   WinMac (sahib453) (71.0% · Verified) — Playable (#1 Global · 26.9-27.9 RAYS=1 86m M5 Pro 24G · 15-19 M4 16G · 5h 0-err · 8-12 M2 Pro 16G · Verified)
 Native Metal #1: BareMetalVI (59.7% · Verified) — Playable (10–18 FPS M5 Pro · 11.4–11.9 M4 Pro · 10m rooftop M5 Max · Pure ARM64)
-PC #1 Ceiling:   vodka (92.6% · 28.9 FPS Lab · 0.15 crashes/h · NVIDIA / AMD (Windows D3D12))
-Coverage: 42 Apple Silicon projects (37 open-source, 5 private) · 133 audited M1-M6 Mac benchmarks
+PC #1 Ceiling:   vodka (92.9% · 29.0 FPS Lab · 0.14 crashes/h · NVIDIA / AMD (Windows D3D12))
+Coverage: 42 Apple Silicon projects (37 open-source, 5 private) · 136 audited M1-M6 Mac benchmarks
 
 Latest updates:
-Delta (2026-12-18): ZverDVD M1 Max 62.6% -> 64.8% Verified (2nd Mac PR #9 18.4 med / ~20 real & 28m 19.5 avg) · WinMac v0.1.10 (★ 480, zero title shaders, #233/#234, 71.0% held) · vodka-macos CrossArch default + #13/#16/#18-#21 (68.1% held) · #129-#133 (133 tests) · PC vodka 92.6% #1 overall & larp-amd 89.4%
-* `ZverDVD M1 Max` -> `64.8% Verified` (Fastest Verified M1, `#130-#131`): Independent 2nd-Mac `PR #9` (`h2o-cbr`, M1 Max 64G: `18.4` med / `~20` real world) corroborates author's `28m` `19.5` avg M1 Max 32G run (`cfa2683`, `15.3 GiB`, `0` crashes), lifting `/m1/` Verified ceiling to `18 FPS`.
-* `WinMac v0.1.10` (`★ 480`, `71.0%` `#1` Held) & `vodka-macos` CrossArch Wave (`68.1%` Held): `WinMac v0.1.10` (`7.1 MB` `WinMac.app`) ships zero bundled title shaders, integrates `#233/#234`, and adds `#133` (`M5 Pro 24G` `27.6-29.5` avg on macOS 26); `vodka-macos` `84679d0` defaults to CrossArch on macOS 27+ and merges `#13/#16/#18-#21` (`#129` `3h` SX `20.3` med & `#132` `98m` `24.2` avg).
-* PC `vodka` Retakes `#1` Overall (`92.6%`) & `35` Clean-Room Playbook Leads Queued: PortWatch Lab (`4,514` reports) syncs `vodka v0.7.7` to `92.6%` (`688` testers) and `larp-amd` to `89.4%` (`411` testers); queued `BareMetalVI #1110/#1108`, `WinMac #345/#355/#331/#339/#344`, `ZverDVD 510f2d1`, `vodka-macos #23/#24/#22`, and `AnyPS5-ARM #271-#275`.
+Delta (2026-12-18): FDS v0.2.0 (7a7b973, held 66.7% Self-reported, #136 2.4 FPS M5 Pro 24G) · WinMac ★ 491 Metal 4 default Apple9/10 + #339/#374 (#134-#135, 136 tests) · srt54558 ★ 358 · vodka-macos ★ 36 b6791c3 TEB fix + MetalSharp-Wine-15.0 · ZverDVD ★ 9 · Clipper v3.3.2 · PC vodka 92.9% & larp-amd 89.6%
+* `Florida Driving Sim v0.2.0` (`66.7%` Held) & `Codeberg #1` (`#136`): Release adds Indoors auto-RT, live-view mip streaming, and HDR10 XDR, but independent `M5 Pro 24G` test (`#136`) hit black screen with HUD/prewarm and `2.4` native FPS med outdoors (`351 ms` idle); held outside `#mac-launcher` pending fixes and provenance closure.
+* `WinMac` (`★ 491`, `71.0%` Held) & `vodka-macos` (`★ 36`, `68.1%` Held): `WinMac` defaults Metal 4 compiler on `Apple9/Apple10` (`d964b8f/adbb887`) and adds `#134` (`#339` `28.1/27.5` vs `26.2/26.0`) & `#135` (`#374` `24.1` vs `22.5` crowd); `vodka-macos` merges `b6791c3` CrossArch TEB fix and standalone `MetalSharp-Wine-15.0` option.
+* `Clipper v3.3.2`, PC Ceiling Sync & Queue (`35 -> 40`): Fixed Reddit search/new `raw_json=1`, `t=day`, strict `is-stickied`, and 429 undated guard; PortWatch Lab syncs `vodka` (`92.9%`, `718` testers) and `larp-amd` (`89.6%`, `411` testers); 5 clean-room leads queued.
 
 Earlier updates:
+- [2026-12-18] ZverDVD M1 Max promoted to 64.8% Verified on 2nd-Mac corroboration; WinMac v0.1.10 drops all bundled title shaders; vodka-macos merges CrossArch &...
 - [2026-12-17] PC Ceiling climbs on vodka v0.7.7 (92.3%) and larp-amd (89.2%); WinMac merges Batch G on main; 4 new clean-room Metal/Rosetta leads and #269 correc...
 - [2026-12-16] WinMac v0.1.9 ships native USB/BT DualSense and FG pacing switches; 3 new benchmarks (#126-#128) span M2 Pro 16G to M5 Pro 48G; srt54558 merges #34...
-- [2026-12-16] First Apple M5 Ultra 80c / 256 GB test hits 30.0 med native FPS at Series X 4K Quality (#124); WinMac merges native DualSense; Americas Launcher v3...
 
 JSON API: https://metalwatch-vi.github.io/api/v1/latest.json
 Submit Mac test or private fork: https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new/choose

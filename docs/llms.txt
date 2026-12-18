@@ -8,8 +8,8 @@
 - Side-by-Side Port Comparison: https://metalwatch-vi.github.io/compare/
 - Troubleshooting, Crashes & Archived Repo Successors: https://metalwatch-vi.github.io/fixes/
 - MacBook Air M4 & M5 Thermal Pad Mod Guide (16 GB / 24 GB / 32 GB): https://metalwatch-vi.github.io/air-mod/
-- Last updated (UTC): 2026-12-18T07:20:00Z
-- Tracked Apple Silicon projects: 42 (33 active, 9 archived) | Audited M1–M6 Mac benchmarks: 133
+- Last updated (UTC): 2026-12-18T18:06:10Z
+- Tracked Apple Silicon projects: 42 (33 active, 9 archived) | Audited M1–M6 Mac benchmarks: 136
 - Policy: Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.
 
 ## Key Hardware & RAM Thresholds (Apple Silicon)
@@ -29,7 +29,7 @@
 - MacBox GDK · srt54558 Fork (@1kristijan) — 70.5% (Verified): Playable (25.34 avg opening mission & 19-24 downtown night M4 Pro 24G · Verified · Hybrid Direct Metal) | https://metalwatch-vi.github.io/#proj-srt54558-macbox-gdk
 - MacBox GDK (0xjohnny Direct Metal) — 69.4% (Verified): Playable (20–30 FPS M4 Max · ~22 FPS M5 24G · 50m Retina M5 Max Verified · Hybrid Direct Metal) | https://metalwatch-vi.github.io/#proj-0xjohnny-halfwave-metal
 - vodka-macos (mathiash98) — 68.1% (Verified): Playable (28.07 avg 78m M4 Max · 24.2 98m M5 Pro · 17.5 med SX M4 Pro 24G · 3-Mac Verified · vodka lineage) | https://metalwatch-vi.github.io/#proj-vodka-macos
-- Florida Driving Sim — 66.7% (Self-reported): Playable (26 native FPS · 25-30 range M5 Pro 48G · 1280x720->1080p · v0.1.4 SwiftUI .dmg · Hybrid Self-reported) | https://metalwatch-vi.github.io/#proj-florida-driving-sim
+- Florida Driving Sim — 66.7% (Self-reported): Playable (26 native FPS author M5 Pro 48G · 2.4 FPS Codeberg #1 M5 Pro 24G · v0.2.0 SwiftUI .dmg · Hybrid Self-reported) | https://metalwatch-vi.github.io/#proj-florida-driving-sim
 - MacBox GDK · NeonFrames (Stefan2142) — 66.5% (Self-reported): Playable (25.5-28.3 med M5 Pro 48G · 3.7x fewer hitches · 164-166 ms worst · Hybrid Direct Metal Self-reported) | https://metalwatch-vi.github.io/#proj-neonframes-macbox-gdk
 
 ## Top Native Metal Track (Zero Wine · Direct to Metal / ARM64)
@@ -41,8 +41,8 @@
 - VIa (Mandy-MacOS) — 54.3% (Self-reported): Playable (~2 FPS · 1 Mac self-reported · Native Metal) | https://metalwatch-vi.github.io/#proj-via-mandy-macos
 
 ## PC Ceiling Reference (PortWatch Lab Live Top 2)
-- vodka — 92.6% (28.9 FPS Lab · 0.15 crashes/h · NVIDIA / AMD (Windows D3D12) · GitHub Live (★ 13.49k · v0.7.7) · #1 Overall & #1 Active GitHub PortWatch Lab (92.6%))
-- larp-amd — 89.4% (26.4 FPS Lab · 0.17 crashes/h · AMD / NVIDIA (Windows D3D12) · GitHub HTTP 451 (Dec 16 DMCA · git.gtahub.st mirror live) · #6 overall PortWatch Lab (89.4%))
+- vodka — 92.9% (29.0 FPS Lab · 0.14 crashes/h · NVIDIA / AMD (Windows D3D12) · GitHub Live (★ 13.91k · v0.7.7) · #1 Overall & #1 Active GitHub PortWatch Lab (92.9%))
+- larp-amd — 89.6% (26.7 FPS Lab · 0.18 crashes/h · AMD / NVIDIA (Windows D3D12) · GitHub HTTP 451 (Dec 16 DMCA · git.gtahub.st mirror live) · #5 overall PortWatch Lab (89.6%))
 
 ## Structured Endpoints
 - Sitemap: https://metalwatch-vi.github.io/sitemap.xml

@@ -4,17 +4,17 @@
     "initials": "VK",
     "repo": "skuza-oss/vodka",
     "url": "https://github.com/skuza-oss/vodka",
-    "score": 92.6,
+    "score": 92.9,
     "milestone": "Playable · #1 Overall PortWatch Lab PC",
     "gpu": "NVIDIA / AMD (Windows D3D12)",
-    "fps": "28.9 FPS Lab · 0.15 crashes/h",
-    "status": "GitHub Live (★ 13.49k · v0.7.7) · #1 Overall & #1 Active GitHub PortWatch Lab (92.6%)",
-    "summary": "Leading open-source active-GitHub Windows D3D12 compatibility layer (skuza-oss/vodka, ★ 13.49k, v0.7.7 with Wave 1-3 PGO & 8 GB VRAM fixes) retaking #1 overall on PortWatch Lab at 92.6% (2026-12-18T07:07Z, 4,514 reports) across 688 testers (28.9 native FPS, 0.15 crashes/h; ahead of off-GitHub victory-bogdy at 92.4% across 135 testers / 0.54 crashes/h, while vodka-rdna 92, larp-more-better 34, and DarlingLucia 34 remain below our 100-tester threshold), inspiring 3-Mac Verified mathiash98/vodka-macos.",
+    "fps": "29.0 FPS Lab · 0.14 crashes/h",
+    "status": "GitHub Live (★ 13.91k · v0.7.7) · #1 Overall & #1 Active GitHub PortWatch Lab (92.9%)",
+    "summary": "Leading open-source active-GitHub Windows D3D12 compatibility layer (skuza-oss/vodka, ★ 13.91k, v0.7.7 with Wave 1-3 PGO & 8 GB VRAM fixes) retaking #1 overall on PortWatch Lab at 92.9% (2026-12-18T18:07Z, 4,570 reports) across 718 testers (29.0 native FPS, 0.14 crashes/h; ahead of off-GitHub victory-bogdy at 91.7% across 142 testers / 0.55 crashes/h, while vodka-rdna at 99 testers remains below our 100-tester threshold), inspiring 3-Mac Verified mathiash98/vodka-macos.",
     "submetrics": {
       "story": "70%+",
       "rendering": "87% Lab (RT on)",
-      "perf": "28.9 FPS Lab",
-      "stability": "0.15 crashes/h"
+      "perf": "29.0 FPS Lab",
+      "stability": "0.14 crashes/h"
     }
   },
   {
@@ -22,17 +22,17 @@
     "initials": "LA",
     "repo": "iceboerg00/larp-amd",
     "url": "https://git.gtahub.st/github/iceboerg00--larp-amd",
-    "score": 89.4,
+    "score": 89.6,
     "milestone": "Playable · #2 >=100 PortWatch Lab PC",
     "gpu": "AMD / NVIDIA (Windows D3D12)",
-    "fps": "26.4 FPS Lab · 0.17 crashes/h",
-    "status": "GitHub HTTP 451 (Dec 16 DMCA · git.gtahub.st mirror live) · #6 overall PortWatch Lab (89.4%)",
-    "summary": "Open-source clean-room PC build (iceboerg00/larp-amd; removed from GitHub with HTTP 451 in the Dec 15-16 DMCA wave, read-only mirror live on git.gtahub.st) ranking #6 overall (#2 among >=100-tester builds with a live repo or mirror) on PortWatch Lab at 89.4% (2026-12-18T07:07Z) across 411 testers (26.4 native FPS, 0.17 crashes/h).",
+    "fps": "26.7 FPS Lab · 0.18 crashes/h",
+    "status": "GitHub HTTP 451 (Dec 16 DMCA · git.gtahub.st mirror live) · #5 overall PortWatch Lab (89.6%)",
+    "summary": "Open-source clean-room PC build (iceboerg00/larp-amd; removed from GitHub with HTTP 451 in the Dec 15-16 DMCA wave, read-only mirror live on git.gtahub.st) ranking #5 overall (#2 among >=100-tester builds with a live repo or mirror) on PortWatch Lab at 89.6% (2026-12-18T18:07Z) across 411 testers (26.7 native FPS, 0.18 crashes/h).",
     "submetrics": {
       "story": "70%",
       "rendering": "86% Lab (RT on)",
-      "perf": "26.4 FPS Lab",
-      "stability": "0.17 crashes/h"
+      "perf": "26.7 FPS Lab",
+      "stability": "0.18 crashes/h"
     }
   }
 ]

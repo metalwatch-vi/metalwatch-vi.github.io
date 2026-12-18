@@ -1,6 +1,19 @@
 [
   {
     "date": "2026-12-18",
+    "timestamp": "2026-12-18T18:06:10Z",
+    "tag": "FDS v0.2.0 & Codeberg #1 (#136), WinMac Metal 4 Default + #339/#374 (#134-#135), vodka-macos CrossArch TEB Fix, Clipper v3.3.2 & PC Sync",
+    "delta": "FDS v0.2.0 (7a7b973, held 66.7% Self-reported, #136 2.4 FPS M5 Pro 24G) · WinMac ★ 491 Metal 4 default Apple9/10 + #339/#374 (#134-#135, 136 tests) · srt54558 ★ 358 · vodka-macos ★ 36 b6791c3 TEB fix + MetalSharp-Wine-15.0 · ZverDVD ★ 9 · Clipper v3.3.2 · PC vodka 92.9% & larp-amd 89.6%",
+    "title": "Evening sync: FDS reaches v0.2.0 (held 66.7% after Codeberg #1 2.4 FPS report); WinMac defaults Metal 4 compiler on Apple9/10 with #339/#374 A/B logs; vodka-macos merges CrossArch TEB fix; Clipper v3.3.2",
+    "text": "Updated Florida Driving Sim to v0.2.0 (7a7b973, 300.9 MB SwiftUI .dmg, 8 fds-* crates) while holding it at 66.7% Self-reported and outside #mac-launcher after the first independent report (Codeberg #1 by MrInjustice, M5 Pro 24 GB, logged as #136) hit a black screen unless HUD and FDS_METALFX_PREWARM were disabled and measured 2.4 native FPS median outdoors (351 ms submit worker idle) vs 27.4 FPS on WinMac ab1d7f8 on the same Mac, with docs/macos.md pending sync and unresolved attribution items still listed in docs/provenance.md. sahib453/WinMac (★ 491, 71.0% #1 held) defaulted the Metal 4 pipeline compiler on for Apple9/Apple10 (d964b8f/adbb887) and added author native-FPS A/B tests #339 (28.1/27.5 batch vs 26.2/26.0 main, #134) and #374 (WINMAC_F16_LEAN=1 24.1 vs 22.5 crowd FPS, #135). mathiash98/vodka-macos (★ 36, 68.1% held) merged the CrossArch TEB completion-thread crash fix (b6791c3) and documented standalone MetalSharp-Wine-15.0 setup without CrossOver alongside 7 open PRs incl. #26 (DLSSG.OutputReal). Star bumps for srt54558/macbox-gdk (★ 358, 70.5% held) and ZverDVD_M1_Max (★ 9, 64.8% held). Upgraded tools/metalwatch-clipper.user.js to v3.3.2 fixing Reddit search chronological stop, raw_json=1, t=day, strict is-stickied, 36h age cap, and undated 429 guard. Synced PC Ceiling via PortWatch Lab (18:07Z, 4,570 reports) to vodka 92.9% (718 testers, 29.0 FPS, 0.14 c/h) and larp-amd 89.6% (411 testers, 26.7 FPS, 0.18 c/h). Queued 5 clean-room engineering leads into ops/playbook_queue.md (35 -> 40).",
+    "highlights": [
+      "**`Florida Driving Sim v0.2.0` (`66.7%` Held) & `Codeberg #1` (`#136`):** Release adds Indoors auto-RT, live-view mip streaming, and HDR10 XDR, but independent `M5 Pro 24G` test (`#136`) hit black screen with HUD/prewarm and `2.4` native FPS med outdoors (`351 ms` idle); held outside `#mac-launcher` pending fixes and provenance closure.",
+      "**`WinMac` (`★ 491`, `71.0%` Held) & `vodka-macos` (`★ 36`, `68.1%` Held):** `WinMac` defaults Metal 4 compiler on `Apple9/Apple10` (`d964b8f/adbb887`) and adds `#134` (`#339` `28.1/27.5` vs `26.2/26.0`) & `#135` (`#374` `24.1` vs `22.5` crowd); `vodka-macos` merges `b6791c3` CrossArch TEB fix and standalone `MetalSharp-Wine-15.0` option.",
+      "**`Clipper v3.3.2`, PC Ceiling Sync & Queue (`35 -> 40`):** Fixed Reddit search/new `raw_json=1`, `t=day`, strict `is-stickied`, and 429 undated guard; PortWatch Lab syncs `vodka` (`92.9%`, `718` testers) and `larp-amd` (`89.6%`, `411` testers); 5 clean-room leads queued."
+    ]
+  },
+  {
+    "date": "2026-12-18",
     "timestamp": "2026-12-18T07:20:00Z",
     "tag": "ZverDVD M1 Max Verified (64.8%, 18.4-19.5 FPS), WinMac v0.1.10 (Zero Bundled Shaders), vodka-macos CrossArch Wave, 5 Tests (#129-#133) & PC vodka #1",
     "delta": "ZverDVD M1 Max 62.6% -> 64.8% Verified (2nd Mac PR #9 18.4 med / ~20 real & 28m 19.5 avg) · WinMac v0.1.10 (★ 480, zero title shaders, #233/#234, 71.0% held) · vodka-macos CrossArch default + #13/#16/#18-#21 (68.1% held) · #129-#133 (133 tests) · PC vodka 92.6% #1 overall & larp-amd 89.4%",

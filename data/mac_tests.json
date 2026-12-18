@@ -1993,5 +1993,50 @@
     "source_label": "WinMac #344",
     "source_url": "https://github.com/sahib453/WinMac/issues/344",
     "date": "2026-12-18"
+  },
+  {
+    "family": "m5",
+    "mac": "MacBook Pro M5 Pro",
+    "ram_gb": 24,
+    "project": "WinMac (sahib453)",
+    "track": "hybrid",
+    "profile": "Series S · #339 Batch A/B 300s (d57e8e6 vs 71f3bd3 · RAYS=1 · FSR 4 Balanced 1080p · FG off)",
+    "fps_sort": 28.1,
+    "fps_label": "28.1 / 27.5 batch vs 26.2 / 26.0 main (300s)",
+    "status": "Self-reported",
+    "notes": "Author interleaved bench-native.sh 300 s A/B (WinMac #339 by sahib453, Mac17,9 M5 Pro 24 GB, macOS 27.2.1, RAYS=1, FSR 4 Balanced, 1920x1080 output, WINMAC_METALFX_FG=0): main d57e8e6 scored 26.2 / 26.0 native FPS vs dartersfloss batch 71f3bd3 (GPU page-table patches + deferred forgets on by default) at 28.1 / 27.5 native FPS, 3-6 ms lower GPU time/frame, 0 GPU errors.",
+    "source_label": "WinMac #339",
+    "source_url": "https://github.com/sahib453/WinMac/issues/339",
+    "date": "2026-12-18"
+  },
+  {
+    "family": "m5",
+    "mac": "MacBook Pro M5 Pro",
+    "ram_gb": 24,
+    "project": "WinMac (sahib453)",
+    "track": "hybrid",
+    "profile": "Series S · #374 WINMAC_F16_LEAN=1 A/B (RAYS=1 · FSR 4 Balanced 1080p · FG off)",
+    "fps_sort": 24.1,
+    "fps_label": "24.1 crowd / 41.2 ms GPU (vs 22.5 / 43.9 ms off)",
+    "status": "Self-reported",
+    "notes": "Author A/B test of WINMAC_F16_LEAN=1 (WinMac #374 by sahib453, M5 Pro 24 GB, macOS 27.2.1, RAYS=1, FSR 4 Balanced, 1920x1080 output, FG off): standing GPU time dropped 30.4 -> 27.6 ms (interleaved pair); crowd scene dropped 43.9 -> 41.2 ms and lifted native FPS 22.5 -> 24.1 (separate launches), 0 GPU errors. Apple10 only until Apple7-9 are measured.",
+    "source_label": "WinMac #374",
+    "source_url": "https://github.com/sahib453/WinMac/issues/374",
+    "date": "2026-12-18"
+  },
+  {
+    "family": "m5",
+    "mac": "MacBook Pro M5 Pro",
+    "ram_gb": 24,
+    "project": "Florida Driving Sim",
+    "track": "hybrid",
+    "profile": "Series S · v0.2.0 720p (1120x624) RT off · FG off · Prewarm/HUD off workaround",
+    "fps_sort": 2.4,
+    "fps_label": "2.4 native med outdoors (372 ms frame · 351 ms idle)",
+    "status": "Self-reported",
+    "notes": "First independent report (Codeberg #1 by MrInjustice, 16-inch M5 Pro 20c / 24 GB, macOS 27.2.1, local v0.1.4 and v0.2.0 7a7b973 builds with GPTK 4.0b3, FSR 4 Lite, Series S 1280x720 drawable / 1120x624 internal, RT off, FG off): black window with HUD and FDS_METALFX_PREWARM enabled; disabling both restored image with 0 Metal errors but outdoors stayed at 2.4 native FPS median (~417 ms, 53-frame median 372 ms / 351 ms submit worker idle; HUD showed 4-5 FPS on larger window). Sanity check on the same Mac ran WinMac ab1d7f8 at 27.4 median FPS (different scene/settings).",
+    "source_label": "FDS Codeberg #1",
+    "source_url": "https://codeberg.org/RobinWithoutBatman/florida-driving-sim/issues/1",
+    "date": "2026-12-18"
   }
 ]
