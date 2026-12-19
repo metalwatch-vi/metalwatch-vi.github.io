@@ -30,12 +30,13 @@ HOME = os.path.expanduser("~")
 CACHE_FILE = os.path.join(HOME, ".metalwatch_cache.json")
 TOKEN_FILE = os.path.join(HOME, ".watch_mac_token")
 REQUEST_DELAY = 0.12
-RADAR_VERSION = "2.9.3"
+RADAR_VERSION = "2.9.4"
 
 # Unpromoted Mac watch repos (promoted repos are pulled automatically from data/projects.json)
-# Why: Updated in v2.9.1 — added zzoko/larp-macos; v2.6.0 pruned quitixz (HTTP 451) and renamed froziiik to strongmetal
+# Why: Updated in v2.9.4 — pruned jussisma/VIctory-Metal and added standalone Dhwaj1108/WinMac-16GB & hike05/vodka-macos-m1-patch (v2.9.1 added zzoko/larp-macos; v2.6.0 pruned quitixz HTTP 451 and renamed froziiik to strongmetal)
 EXTRA_MAC_WATCH = (
-    "jussisma/VIctory-Metal",
+    "Dhwaj1108/WinMac-16GB",
+    "hike05/vodka-macos-m1-patch",
     "froziiik/strongmetal",
     "dttdrv/mullion",
     "zzoko/larp-macos",
@@ -88,7 +89,7 @@ KNOWN_404_MIRRORS = [
     "xcl-dev/xcl",  # HTTP 451 on Dec 3; mirror live on git.gtahub.st
 ]
 # Core live Mac repos monitored directly via /forks because GitHub search omits forks by default
-# Why: Updated in v2.9.2: pruned 404 baghdady92usa/larp-macos and added mathiash98/vodka-macos & zzoko/larp-macos (v2.6.0 pruned Dec 3 HTTP 451/404 parents)
+# Why: Updated in v2.9.4: baghdady92usa/larp-macos returns HTTP 451 on GitHub while its live mirror on git.gtahub.st is checked automatically via check_gtahub; v2.9.2 added mathiash98/vodka-macos & zzoko/larp-macos (v2.6.0 pruned Dec 3 HTTP 451/404 parents)
 CORE_MAC_FORK_PARENTS = (
     "0xjohnnydev/macbox-gdk",
     "srt54558/macbox-gdk",

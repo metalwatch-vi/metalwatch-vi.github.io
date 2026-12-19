@@ -694,15 +694,18 @@
       const bestRun = matchTests[0] || null;
       const pref = PAGE_LANG === 'en' ? '' : '../';
       const isFile = window.location && window.location.protocol === 'file:';
-      const recLinks = recs.map(p => `<a class="mc-rec-link" href="#proj-${esc(p.id)}">${esc(p.name)} · ${Number(p.score).toFixed(1)}%</a>`).join('');
-      const guide16Link = (ram === '16' && chip !== 'all')
+      const recLinks = recs.map(p => `<a class="mc-rec-link" href="#proj-${esc(p.id)}" data-umami-event="mc-rec-proj">${esc(p.name)} · ${Number(p.score).toFixed(1)}%</a>`).join('');
+      const guide16Link = (ram === '16')
         ? `<a class="mc-rec-link" href="${pref}16gb/${isFile ? 'index.html' : ''}" data-umami-event="mc-guide-16gb">${esc(t('mc_hub_16gb'))}</a>`
+        : '';
+      const airModLink = (ram === '16' || ['m1', 'm2', 'm3', 'm4', 'm5'].includes(chip))
+        ? `<a class="mc-rec-link" href="${pref}air-mod/${isFile ? 'index.html' : ''}" data-umami-event="mc-air-mod">${esc(t('mc_hub_air_mod'))}</a>`
         : '';
       const compareLink = (chip !== 'all' || ram !== 'all')
         ? `<a class="mc-rec-link" href="${pref}compare/${isFile ? 'index.html' : ''}" data-umami-event="mc-compare">${esc(t('mc_hub_compare'))}</a>`
         : '';
       const runHtml = bestRun ? `<span>· <strong>${esc(t('mc_top_bench'))}</strong> ${esc(bestRun.project)} (${esc(bestRun.fps_label)} · ${esc(bestRun.mac)} ${bestRun.ram_gb} GB)</span>` : '';
-      const recBar = (recLinks || guide16Link || compareLink || runHtml) ? `<div class="mc-rec-row"><span class="mc-rec-lbl">${esc(t('mc_rec_label'))}</span>${recLinks}${guide16Link}${compareLink}${runHtml}</div>` : '';
+      const recBar = (recLinks || guide16Link || airModLink || compareLink || runHtml) ? `<div class="mc-rec-row"><span class="mc-rec-lbl">${esc(t('mc_rec_label'))}</span>${recLinks}${guide16Link}${airModLink}${compareLink}${runHtml}</div>` : '';
       mcVerdictEl.innerHTML = `<div>${esc(bits.join(' '))}</div>${recBar}`;
     }
 

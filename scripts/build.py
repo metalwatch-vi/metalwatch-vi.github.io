@@ -3353,15 +3353,18 @@ APP_JS = r"""
       const bestRun = matchTests[0] || null;
       const pref = PAGE_LANG === 'en' ? '' : '../';
       const isFile = window.location && window.location.protocol === 'file:';
-      const recLinks = recs.map(p => `<a class="mc-rec-link" href="#proj-${esc(p.id)}">${esc(p.name)} · ${Number(p.score).toFixed(1)}%</a>`).join('');
-      const guide16Link = (ram === '16' && chip !== 'all')
+      const recLinks = recs.map(p => `<a class="mc-rec-link" href="#proj-${esc(p.id)}" data-umami-event="mc-rec-proj">${esc(p.name)} · ${Number(p.score).toFixed(1)}%</a>`).join('');
+      const guide16Link = (ram === '16')
         ? `<a class="mc-rec-link" href="${pref}16gb/${isFile ? 'index.html' : ''}" data-umami-event="mc-guide-16gb">${esc(t('mc_hub_16gb'))}</a>`
+        : '';
+      const airModLink = (ram === '16' || ['m1', 'm2', 'm3', 'm4', 'm5'].includes(chip))
+        ? `<a class="mc-rec-link" href="${pref}air-mod/${isFile ? 'index.html' : ''}" data-umami-event="mc-air-mod">${esc(t('mc_hub_air_mod'))}</a>`
         : '';
       const compareLink = (chip !== 'all' || ram !== 'all')
         ? `<a class="mc-rec-link" href="${pref}compare/${isFile ? 'index.html' : ''}" data-umami-event="mc-compare">${esc(t('mc_hub_compare'))}</a>`
         : '';
       const runHtml = bestRun ? `<span>· <strong>${esc(t('mc_top_bench'))}</strong> ${esc(bestRun.project)} (${esc(bestRun.fps_label)} · ${esc(bestRun.mac)} ${bestRun.ram_gb} GB)</span>` : '';
-      const recBar = (recLinks || guide16Link || compareLink || runHtml) ? `<div class="mc-rec-row"><span class="mc-rec-lbl">${esc(t('mc_rec_label'))}</span>${recLinks}${guide16Link}${compareLink}${runHtml}</div>` : '';
+      const recBar = (recLinks || guide16Link || airModLink || compareLink || runHtml) ? `<div class="mc-rec-row"><span class="mc-rec-lbl">${esc(t('mc_rec_label'))}</span>${recLinks}${guide16Link}${airModLink}${compareLink}${runHtml}</div>` : '';
       mcVerdictEl.innerHTML = `<div>${esc(bits.join(' '))}</div>${recBar}`;
     }
 
@@ -4165,7 +4168,16 @@ def render_cards_html(projects, track, t_py, tr_py, ver_key_py):
         is_arch = bool(p.get("archived"))
         start_collapsed = idx >= 3 or is_arch
         card_cls = "race-card is-archived is-filtered-out" if is_arch else "race-card"
-        ext_label = t_py("btn_thread") if p.get("is_private") else t_py("btn_github")
+        p_url_low = str(p.get("url") or "").lower()
+        ext_label = (
+            t_py("btn_thread")
+            if p.get("is_private")
+            else (
+                repo_host_label(p.get("url"))
+                if ("codeberg.org" in p_url_low or "git.gtahub.st" in p_url_low)
+                else t_py("btn_github")
+            )
+        )
         use_gh_av = p.get("use_github_avatar", True) is not False
         owner = github_owner(p.get("repo"), p.get("is_private"), use_gh_av)
         works_li = "".join(f"<li>{html.escape(tr_py(w))}</li>" for w in (p.get("works") or []))
@@ -5303,7 +5315,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
           </select>
           <span class="mc-hint" id="mc-hint" data-i18n="mc_default">{html.escape(t_py("mc_default"))}</span>
           <div class="mc-actions">
-            <a id="mc-hub-link" class="rc-btn" href="{asset_prefix}m4/" style="display:none">Open guide →</a>
+            <a id="mc-hub-link" class="rc-btn" href="{asset_prefix}m4/" style="display:none" data-umami-event="mc-hub-cta">Open guide →</a>
             <button id="mc-copy" class="rc-btn" type="button" data-i18n="mc_copy" data-umami-event="mac-checker-copy">{html.escape(t_py("mc_copy"))}</button>
           </div>
         </div>
@@ -5812,6 +5824,7 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
       <div class="hero-pills" style="margin-bottom:0">
         <a class="hero-cta glow" href="../?chip={chip_key}#mac-tests">Filter Full Dashboard for {up} →</a>
         <a class="hero-cta" href="../compare/" data-umami-event="chip-to-compare" data-umami-event-chip="{up}">Compare {playable_n} Ports →</a>
+        {('<a class="hero-cta" href="../air-mod/" data-umami-event="chip-to-air-mod">Air Thermal Mod →</a>' if chip_key in ("m2", "m4", "m5") else '')}
         <a class="hero-cta" href="../bench/" data-umami-event="open-bench-tool">Analyze Your Log →</a>
         <a class="hero-cta" href="{bench_issue}" target="_blank" rel="noopener noreferrer" data-umami-event="submit-benchmark" data-umami-event-chip="{up}">Submit {up} Benchmark</a>
       </div>
@@ -6202,6 +6215,7 @@ def build_16gb_hub_html(meta, projects, hardware, mac_tests, ecosystem, playbook
       <div class="hero-pills" style="margin-bottom:0">
         <a class="hero-cta glow" href="../?ram=16#mac-tests" data-umami-event="hub-16gb-filter">Filter Full Dashboard for 16 GB →</a>
         <a class="hero-cta" href="../compare/" data-umami-event="hub-16gb-compare">Compare {playable_n} Ports →</a>
+        <a class="hero-cta" href="../air-mod/" data-umami-event="hub-16gb-air-mod">Air Thermal Mod →</a>
         <a class="hero-cta" href="../bench/" data-umami-event="open-bench-tool">Analyze Your Log →</a>
         <a class="hero-cta" href="../playbook/guides/mach-vm-uma/" data-umami-event="hub-16gb-blueprint">Read UMA Memory Blueprint →</a>
         <a class="hero-cta" href="{bench_issue}" target="_blank" rel="noopener noreferrer" data-umami-event="submit-benchmark" data-umami-event-chip="16GB">Submit 16 GB Benchmark</a>
@@ -6605,13 +6619,18 @@ BENCH_JS = """
     const p10FpsStr = firstMatch(raw, /p10\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
     let samplesStr = firstMatch(raw, /samples\\s*[=:]\\s*(\\d+)/i) || firstMatch(raw, /\\bn\\s*=\\s*(\\d+)/i);
     const durStr = firstMatch(raw, /duration\\s*[=:]\\s*([0-9]+\\s*[mh])/i);
-    const gpuMsStr = firstMatch(raw, /(?:gpu_ms|gpu_busy|gpu_union|GPU\\s+busy[^0-9\\n]{0,16})[\\s|:=]+([0-9]+(?:\\.[0-9]+)?)\\s*ms/i)
-      || firstMatch(raw, /(?:gpu_ms|gpu_busy)\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
     const frameMsStr = firstMatch(raw, /(?:Median\\s+frame\\s+time|wall)[\\s|:=]+([0-9]+(?:\\.[0-9]+)?)\\s*ms/i)
       || firstMatch(raw, /(?:frame_ms|cpu_union)\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
+    const frameMs = frameMsStr ? parseFloat(frameMsStr) : null;
+
+    const gpuMsExplicit = firstMatch(raw, /(?:gpu_ms|gpu_busy_ms|gpu_busy|gpu_union|GPU\\s+busy[^0-9\\n]{0,16})[\\s|:=]+([0-9]+(?:\\.[0-9]+)?)\\s*ms/i);
+    const gpuMsUnitless = firstMatch(raw, /\\bgpu_ms\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)(?![0-9.])(?!\\s*%)/i);
+    const gpuBusyUnitless = firstMatch(raw, /\\bgpu_busy\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)(?![0-9.])(?!\\s*%)/i);
+    const gpuBusyCandidate = (gpuBusyUnitless && parseFloat(gpuBusyUnitless) > 1.0 && (!frameMs || parseFloat(gpuBusyUnitless) <= frameMs * 1.35)) ? gpuBusyUnitless : null;
+    const gpuMsRaw = gpuMsExplicit || gpuMsUnitless || gpuBusyCandidate;
+    const gpuMsStr = (gpuMsRaw && parseFloat(gpuMsRaw) >= 2.0) ? gpuMsRaw : null;
 
     const gpuMs = gpuMsStr ? parseFloat(gpuMsStr) : null;
-    const frameMs = frameMsStr ? parseFloat(frameMsStr) : null;
     const msCeiling = (gpuMs || frameMs) ? (1000.0 / Math.max(gpuMs || 0, frameMs || 0)) : null;
 
     let nativeFps = nativeFpsStr ? parseFloat(nativeFpsStr) : (medFpsStr ? parseFloat(medFpsStr) : (avgFpsStr ? parseFloat(avgFpsStr) : null));
@@ -6682,6 +6701,7 @@ BENCH_JS = """
     const hasOom = /OutOfMemory|kIOGPUCommandBufferCallbackErrorOutOfMemory|IOGPUGroupMemory|fMemoryCountedSet|COLD_HEAP_EVICT/i.test(raw);
     const hasCsInvalid = /CS_VALID\\s*=\\s*0|spatial\\s+fallback/i.test(raw);
     const hasCpuWall = /cpu_union|lock_held|enc_cpu|hold_sync|timer_pump/i.test(raw) && (!gpuBusy || !cpuUnion || parseFloat(cpuUnion) > parseFloat(gpuBusy) * 1.25);
+    const hasGapWall = (gpuMs !== null && frameMs !== null && frameMs > gpuMs * 1.25 && (frameMs - gpuMs) >= 5.0);
     const hasUmaCliff = (ram && ram <= 18) || (workSetStr && parseFloat(workSetStr) >= 11.2) || hasOom;
 
     let verdictBadge = { cls: "ok", label: "Healthy GPU-Bound" };
@@ -6695,7 +6715,7 @@ BENCH_JS = """
     } else if (hasCsInvalid) {
       verdictBadge = { cls: "warn", label: "Unsigned Preloader Fallback (CS_VALID=0)" };
       verdictText = "Code-signing validation failed (CS_VALID=0), forcing slower spatial fallback or blocked JIT/metal library paths.";
-    } else if (hasCpuWall) {
+    } else if (hasCpuWall || hasGapWall) {
       verdictBadge = { cls: "warn", label: "CPU-Bound Submit / Lock Wall" };
       verdictText = "CPU thread synchronization (lock_held / enc_cpu / hold_sync) is stalling GPU submission before the GPU is saturated.";
     } else if (hasUmaCliff) {
@@ -6712,7 +6732,7 @@ BENCH_JS = """
     if (meanFpsStr) subParts.push("mean " + meanFpsStr);
     if (samplesStr) subParts.push(samplesStr + " samples");
     if (durStr) subParts.push(durStr);
-    const msTxt = [gpuMs ? ("GPU " + gpuMs + " ms") : "", frameMs ? ("Frame " + frameMs + " ms") : ""].filter(Boolean).join(" / ") || "Not logged";
+    const msTxt = [gpuMs !== null ? ("GPU " + gpuMs + " ms") : "", frameMs !== null ? ("Frame " + frameMs + " ms") : ""].filter(Boolean).join(" / ") || "Not logged";
 
     document.getElementById("bn-card-fps").innerHTML =
       '<div class="bn-card-kicker">1. REAL NATIVE FPS &amp; ANTI-FRAME GEN CHECK</div>' +
@@ -7244,6 +7264,17 @@ def build_bench_html(meta, projects, mac_tests, site_root, css_ver, img_size):
     )
 
 
+def repo_host_label(url):
+    u = str(url or "").lower()
+    if "codeberg.org" in u:
+        return "Codeberg ↗"
+    if "git.gtahub.st" in u:
+        return "git.gtahub.st ↗"
+    if "reddit.com" in u:
+        return "Reddit ↗"
+    return "GitHub ↗"
+
+
 def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver, img_size):
     canonical = f"{site_root}/compare/"
     gh_url = f'https://github.com/{meta["repo_slug"]}'
@@ -7261,6 +7292,11 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
     fast_top = fast_list[0] if fast_list else (playable_active[0] if playable_active else active[0])
     native_top = native_list[0] if native_list else (playable_active[0] if playable_active else active[0])
     winmac = by_id.get("winmac-sahib453") or fast_top
+    macbox = by_id.get("srt54558-macbox-gdk") or fast_top
+    vodka_macos = by_id.get("vodka-macos")
+    winmac_lch = next((l for l in ((ecosystem or {}).get("launchers") or []) if l and l.get("id") == "winmac-launcher-macos"), None)
+    winmac_lch_ver = str((winmac_lch or {}).get("version") or "").strip()
+    winmac_lch_lbl = f"WinMac.app {winmac_lch_ver}".strip() if winmac_lch_ver else "WinMac.app"
     larp = by_id.get("larp-macos")
     neon = by_id.get("neonframes-macbox-gdk")
     zverdvd = by_id.get("zverdvd-m1-max")
@@ -7293,6 +7329,9 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
         "leonida-native": ["leonida"],
         "deya012-macos-metal": ["vivid", "deya012"],
         "via-mandy-macos": ["mandy", "via ("],
+        "vodka-macos": ["vodka-macos ("],
+        "florida-driving-sim": ["florida driving sim"],
+        "troy-fugegate": ["troy (fugegate)"],
     }
 
     def _best_observed(p):
@@ -7303,7 +7342,7 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
             and any(k in str(mt.get("project") or "").lower() for k in kws)
         ]
         if matches:
-            top_mt = max(matches, key=lambda m: float(m.get("fps_sort") or 0))
+            top_mt = max(matches, key=lambda m: (1 if m.get("status") == "Verified" else 0, float(m.get("fps_sort") or 0)))
             return f"{top_mt['fps_label']} on {top_mt['mac']} ({int(top_mt['ram_gb'])} GB)"
         return str(p.get("milestone") or "Playable")
 
@@ -7328,7 +7367,9 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
         return "24 GB+"
 
     def _launcher_cell(p):
-        if p["id"] in ("0xjohnny-halfwave-metal", "srt54558-macbox-gdk", "winmac-sahib453", "baremetalvi"):
+        if p["id"] == "winmac-sahib453":
+            return f'<a class="mt-src" href="../#mac-launcher">Yes ({html.escape(lch_label)} / {html.escape(winmac_lch_lbl)})</a>'
+        if p["id"] in ("0xjohnny-halfwave-metal", "srt54558-macbox-gdk", "baremetalvi", "vodka-macos", "larp-macos"):
             return f'<a class="mt-src" href="../#mac-launcher">Yes ({html.escape(lch_label)})</a>'
         return '<span style="color:var(--text-3)">Manual build</span>'
 
@@ -7343,7 +7384,7 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
             f'<tr>'
             f'<td><div class="cmp-port-cell">'
             f'<a class="hw-chip-name" href="../#proj-{html.escape(p["id"])}" style="text-decoration:none">{html.escape(p["name"])}</a>'
-            f'<a class="mt-src" href="{html.escape(p["url"])}" target="_blank" rel="noopener noreferrer" data-umami-event="compare-outbound" data-umami-event-project="{html.escape(p["id"])}">GitHub ↗</a>'
+            f'<a class="mt-src" href="{html.escape(p["url"])}" target="_blank" rel="noopener noreferrer" data-umami-event="compare-outbound" data-umami-event-project="{html.escape(p["id"])}">{html.escape(repo_host_label(p.get("url")))}</a>'
             f'</div></td>'
             f'<td><div class="cmp-score-cell"><strong class="cmp-score-num">{float(p["score"]):.1f}%</strong>'
             f'<span class="pill {ver_cls} mt-pill">{html.escape(p["verification"])}</span></div></td>'
@@ -7356,37 +7397,41 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
     matrix_html = "".join(matrix_rows)
 
     page_title = f"MacBox GDK vs WinMac vs BareMetalVI: {len(playable_active)} Mac Ports | MetalWatch VI"
+    vodka_desc_bit = f"vodka-macos ({float(vodka_macos['score']):.1f}%), " if vodka_macos else ""
     page_desc = (
-        f"Compare MacBox GDK ({float(fast_top['score']):.1f}%), WinMac ({float(winmac['score']):.1f}% 16 GB), "
-        f"BareMetalVI ({float(native_top['score']):.1f}% Pure ARM64) & {len(playable_active)} Apple Silicon ports (Native FPS only)."
+        f"Compare MacBox GDK ({float(macbox['score']):.1f}%), WinMac ({float(winmac['score']):.1f}% #1 / 16 GB), "
+        f"{vodka_desc_bit}BareMetalVI ({float(native_top['score']):.1f}% Pure ARM64) & {len(playable_active)} Apple Silicon ports (Native FPS only)."
     )
     org_entity = _org_entity(site_root)
 
     larp_txt = _pstat(larp) if larp else "larp-macos"
+    vodka_txt = _pstat(vodka_macos) if vodka_macos else "vodka-macos"
     neon_txt = _pstat(neon) if neon else "NeonFrames"
     spec_m1 = _pstat(zverdvd) if zverdvd else (_pstat(forjavi) if forjavi else "ForjaVI")
 
     faq_items = [
         (
             "What is the best Mac port overall right now?",
-            f"For 24 GB+ Macs seeking maximum speed and stability today, {fast_top['name']} leads the Fast Track at {float(fast_top['score']):.1f}% ({fast_top['verification']}). "
-            f"For 16-18 GB Macs, {winmac['name']} ({float(winmac['score']):.1f}% {winmac['verification']}) is tuned specifically for tight unified memory. "
+            f"{winmac['name']} leads overall and for 16-18 GB Macs at {float(winmac['score']):.1f}% ({winmac['verification']}), with standalone {winmac_lch_lbl}. "
+            f"For 24 GB+ MacBox GDK setups, {macbox['name']} sits at {float(macbox['score']):.1f}% ({macbox['verification']}). "
+            f"For CrossArch testing, check {vodka_txt}. "
             f"For zero-Wine Pure ARM64 execution, {native_top['name']} leads the Native Metal track at {float(native_top['score']):.1f}% ({native_top['verification']}).",
         ),
         (
             "Should I pick Hybrid Direct Metal (MacBox GDK / WinMac) or Pure ARM64 (BareMetalVI)?",
-            f"Pick Hybrid Direct Metal ({fast_top['name']} or {winmac['name']}) if you want playable frame rates and 1-click setup via {lch_label} today. "
+            f"Pick Hybrid Direct Metal ({macbox['name']} or {winmac['name']}) if you want playable frame rates and 1-click setup via {lch_label} today. "
             f"Pick Pure ARM64 ({native_top['name']}) if you want zero Wine and zero Rosetta 2 overhead, lower baseline wired memory (~9.4-9.6 GB), and direct native Metal research.",
         ),
         (
             "Which port should I pick for a 16 GB Mac vs a 32-48+ GB Mac?",
             f"On 16-18 GB Macs, stick to Series S presets with {winmac['name']} (WINMAC_SET=16gb) or Pure ARM64 {native_top['name']} to avoid the ~11.8 GiB UMA swap cliff. "
-            f"On 32-48+ GB Macs, {fast_top['name']}, {larp_txt} (4K HW RT), and {neon_txt} (high-headroom low stutter) unlock higher presets without memory pressure.",
+            f"On 32-48+ GB Macs, {macbox['name']}, {larp_txt} (live on git.gtahub.st, 4K HW RT), {vodka_txt}, and {neon_txt} (high-headroom low stutter) unlock higher presets without memory pressure.",
         ),
         (
             "What is the best runner for Americas Launcher MacOS?",
-            f"For 24 GB+ Macs, pick {fast_top['name']} ({float(fast_top['score']):.1f}% {fast_top['verification']}) inside {lch_label} for 1-click install, save switching, and auto RAM presets. "
-            f"For 16-18 GB Macs, pick {winmac['name']} ({float(winmac['score']):.1f}% {winmac['verification']}) with WINMAC_SET=16gb (20-24 real FPS on base M5 16 GB) and shared save support. "
+            f"For 16-18 GB Macs and #1 overall, pick {winmac['name']} ({float(winmac['score']):.1f}% {winmac['verification']}) with WINMAC_SET=16gb (also available as standalone {winmac_lch_lbl}). "
+            f"For 24 GB+ MacBox GDK, pick {macbox['name']} ({float(macbox['score']):.1f}% {macbox['verification']}). "
+            f"For CrossArch, pick {vodka_txt} (also available via standalone Vodka Launcher); for 4K HW RT, pick {larp_txt} (live on git.gtahub.st). "
             f"For a zero-Wine Pure ARM64 alternative (~9.4-9.6 GB wired RAM), pick {native_top['name']} ({float(native_top['score']):.1f}% {native_top['verification']}).",
         ),
     ]
@@ -7565,16 +7610,16 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
         <article class="pb-card">
           <div class="pb-card-head">
             <h3 class="pb-card-title">1. 24 GB+ Macs (Highest Overall Speed &amp; Stability)</h3>
-            <span class="pb-card-meta">{html.escape(fast_top['verification'])}</span>
+            <span class="pb-card-meta">{html.escape(macbox['verification'])}</span>
           </div>
-          <p class="pb-card-desc"><strong>{html.escape(_pstat(fast_top))}.</strong> Top-ranked Fast Track build with Direct Metal translation and 1-click install via <a href="../#mac-launcher">{html.escape(lch_label)}</a>.</p>
+          <p class="pb-card-desc"><strong>{html.escape(_pstat(macbox))}.</strong>{(f' Also check <strong>{html.escape(_pstat(fast_top))}</strong>.' if fast_top['id'] != macbox['id'] else '')} MacBox GDK Direct Metal translation with 1-click install via <a href="../#mac-launcher">{html.escape(lch_label)}</a>.</p>
         </article>
         <article class="pb-card">
           <div class="pb-card-head">
             <h3 class="pb-card-title">2. 16-18 GB Macs (Tight Unified RAM)</h3>
             <span class="pb-card-meta">{html.escape(winmac['verification'])}</span>
           </div>
-          <p class="pb-card-desc"><strong>{html.escape(_pstat(winmac))}.</strong> Runs <code>WINMAC_SET=16gb</code> for 45 min @ 20-24 real FPS on base M5 16 GB without blur. See the <a href="../16gb/">16 GB Guide</a> or <a href="../#mac-launcher">Americas Launcher</a>.</p>
+          <p class="pb-card-desc"><strong>{html.escape(_pstat(winmac))}.</strong> Runs <code>WINMAC_SET=16gb</code> native Metal governor (and standalone <strong>{html.escape(winmac_lch_lbl)}</strong>) for 45 min @ 20-24 real FPS on base M5 16 GB without blur. See the <a href="../16gb/">16 GB Guide</a> or <a href="../#mac-launcher">Americas Launcher</a>.</p>
         </article>
         <article class="pb-card">
           <div class="pb-card-head">
@@ -7585,10 +7630,10 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
         </article>
         <article class="pb-card">
           <div class="pb-card-head">
-            <h3 class="pb-card-title">4. Specialists (4K HW RT, 48 GB+ Low Stutter, M1 Max)</h3>
+            <h3 class="pb-card-title">4. Specialists (4K HW RT, 48 GB+ Low Stutter, CrossArch, M1 Max)</h3>
             <span class="pb-card-meta">Targeted</span>
           </div>
-          <p class="pb-card-desc"><strong>{html.escape(larp_txt)}</strong> for 4K HW RT (DXR 1.1), <strong>{html.escape(neon_txt)}</strong> for 48 GB+ low stutter (3.7x less), and <strong>{html.escape(spec_m1)}</strong> for M1/M2 Apple7/8 GPUs.</p>
+          <p class="pb-card-desc"><strong>{html.escape(larp_txt)}</strong> (live on <code>git.gtahub.st</code>, 4K HW RT DXR 1.1), <strong>{html.escape(neon_txt)}</strong> (48 GB+ low stutter), <strong>{html.escape(vodka_txt)}</strong> (CrossArch), and <strong>{html.escape(spec_m1)}</strong> (M1/M2 Apple7/8 GPUs).</p>
         </article>
       </div>
     </section>
@@ -7601,17 +7646,24 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
       <div class="pb-grid">
         <article class="pb-card">
           <div class="pb-card-head">
-            <h3 class="pb-card-title">24 GB+ Macs (Default Speed Pick)</h3>
-            <span class="pb-card-meta">{html.escape(fast_top['verification'])}</span>
+            <h3 class="pb-card-title">24 GB+ Macs (MacBox GDK / Fast Track)</h3>
+            <span class="pb-card-meta">{html.escape(macbox['verification'])}</span>
           </div>
-          <p class="pb-card-desc"><strong>{html.escape(_pstat(fast_top))}.</strong> Recommended default runner in <a href="../#mac-launcher">{html.escape(lch_label)}</a> with 1-click install, save switcher, and auto RAM presets.</p>
+          <p class="pb-card-desc"><strong>{html.escape(_pstat(macbox))}.</strong>{(f' Also check <strong>{html.escape(_pstat(fast_top))}</strong>.' if fast_top['id'] != macbox['id'] else '')} Recommended 24 GB+ runner in <a href="../#mac-launcher">{html.escape(lch_label)}</a> with 1-click install, save switcher, and auto RAM presets.</p>
         </article>
         <article class="pb-card">
           <div class="pb-card-head">
-            <h3 class="pb-card-title">16-18 GB Macs (Anti-OOM Pick)</h3>
+            <h3 class="pb-card-title">16-18 GB &amp; #1 Overall (WinMac)</h3>
             <span class="pb-card-meta">{html.escape(winmac['verification'])}</span>
           </div>
-          <p class="pb-card-desc"><strong>{html.escape(_pstat(winmac))}.</strong> Installed via <a href="../#mac-launcher">{html.escape(lch_label)}</a> with <code>WINMAC_SET=16gb</code>, sustaining 20-24 real FPS on base M5 16 GB and a shared save selector.</p>
+          <p class="pb-card-desc"><strong>{html.escape(_pstat(winmac))}.</strong> Installed via <a href="../#mac-launcher">{html.escape(lch_label)}</a> or standalone <strong>{html.escape(winmac_lch_lbl)}</strong> with <code>WINMAC_SET=16gb</code> native Metal governor and a shared save selector.</p>
+        </article>
+        <article class="pb-card">
+          <div class="pb-card-head">
+            <h3 class="pb-card-title">CrossArch &amp; 4K RT Runners (vodka-macos / larp-macos)</h3>
+            <span class="pb-card-meta">Multi-Arch</span>
+          </div>
+          <p class="pb-card-desc"><strong>{html.escape(vodka_txt)}</strong> (3-Mac CrossArch, supported in {html.escape(lch_label)}) and <strong>{html.escape(larp_txt)}</strong> (live mirror on <code>git.gtahub.st</code>, 4K HW RT).</p>
         </article>
         <article class="pb-card">
           <div class="pb-card-head">
@@ -7691,6 +7743,7 @@ def build_fixes_html(meta, projects, mac_tests, ecosystem, playbook, site_root, 
     fast_top = active_fast[0] if active_fast else (playable_active[0] if playable_active else active[0])
     native_top = active_native[0] if active_native else (playable_active[0] if playable_active else active[0])
     winmac = by_id.get("winmac-sahib453") or fast_top
+    macbox = by_id.get("srt54558-macbox-gdk") or fast_top
     archived_projs = sorted([p for p in projects if p.get("archived")], key=lambda x: -float(x.get("score") or 0.0))
 
     launcher = ((ecosystem or {}).get("launchers") or [None])[0]
@@ -7717,10 +7770,10 @@ def build_fixes_html(meta, projects, mac_tests, ecosystem, playbook, site_root, 
             )
         else:
             succ_html = (
-                f'<a class="mt-src" href="../#proj-{html.escape(fast_top["id"])}" data-umami-event="fixes-successor">'
-                f'{html.escape(fast_top["name"])} (24 GB+)</a> · '
+                f'<a class="mt-src" href="../#proj-{html.escape(macbox["id"])}" data-umami-event="fixes-successor">'
+                f'{html.escape(macbox["name"])} (24 GB+ MacBox GDK)</a> · '
                 f'<a class="mt-src" href="../#proj-{html.escape(winmac["id"])}" data-umami-event="fixes-successor">'
-                f'{html.escape(winmac["name"])} (16 GB) →</a>'
+                f'{html.escape(winmac["name"])} (#1 / 16 GB) →</a>'
             )
         archived_rows.append(
             f'<tr>'
@@ -7735,13 +7788,13 @@ def build_fixes_html(meta, projects, mac_tests, ecosystem, playbook, site_root, 
     faq_items = [
         (
             "Why does MacBox GDK or WinMac crash or turn blurry on a 16 GB Mac?",
-            f"16 GB Apple Silicon Macs hit a hard ~11.8 GiB UMA working set cliff under Wine + D3DMetal, causing mip-downscale texture blur or Mach VM OOM crashes. Fix it with {winmac['name']} using WINMAC_SET=16gb and KEPT_MIPS_MB=320 for 20-24 real FPS on base M5 16 GB, or run zero-Wine Pure ARM64 {native_top['name']} at ~9.4 GiB wired memory. See /16gb/ and /playbook/guides/mach-vm-uma/.",
-            f'16 GB Apple Silicon Macs hit a hard <strong>~11.8 GiB UMA working set cliff</strong> under Wine + D3DMetal, causing mip-downscale texture blur or Mach VM OOM crashes. Fix it with <strong>{html.escape(winmac["name"])}</strong> using <code>WINMAC_SET=16gb</code> and <code>KEPT_MIPS_MB=320</code> for 20-24 real FPS on base M5 16 GB, or run zero-Wine Pure ARM64 <strong>{html.escape(native_top["name"])}</strong> at ~9.4 GiB wired memory. See the <a href="../16gb/">16 GB Survival Guide</a> and <a href="../playbook/guides/mach-vm-uma/">Mach VM &amp; UMA Blueprint</a>.',
+            f"16 GB Apple Silicon Macs hit a hard ~11.8 GiB UMA working set cliff under Wine + D3DMetal, causing mip-downscale texture blur or Mach VM OOM crashes. Fix it with {winmac['name']} v0.1.10 using WINMAC_SET=16gb (native Metal memory governor) and optional FSR 4 v4.7 (#133 isDepthReversed fix) plus KEPT_MIPS_MB=320 for 20-24 real FPS on base M5 16 GB, or run zero-Wine Pure ARM64 {native_top['name']} at ~9.4 GiB wired memory. See /16gb/, /air-mod/, and /playbook/guides/mach-vm-uma/.",
+            f'16 GB Apple Silicon Macs hit a hard <strong>~11.8 GiB UMA working set cliff</strong> under Wine + D3DMetal, causing mip-downscale texture blur or Mach VM OOM crashes. Fix it with <strong>{html.escape(winmac["name"])}</strong> v0.1.10 using <code>WINMAC_SET=16gb</code> (native Metal memory governor) and optional FSR 4 v4.7 (<code>#133 isDepthReversed</code> fix) plus <code>KEPT_MIPS_MB=320</code> for 20-24 real FPS on base M5 16 GB, or run zero-Wine Pure ARM64 <strong>{html.escape(native_top["name"])}</strong> at ~9.4 GiB wired memory. See the <a href="../16gb/">16 GB Survival Guide</a>, <a href="../air-mod/">Air Thermal Mod Guide</a>, and <a href="../playbook/guides/mach-vm-uma/">Mach VM &amp; UMA Blueprint</a>.',
         ),
         (
             "How do I fix severe stutter and high kernel CPU usage under Wine on macOS?",
-            f"Severe frame-time spikes and ~74% kernel CPU usage are typically caused by the Wine audio_client_timer thread leak spawning ~4,500 threads. Update to {fast_top['name']} (fixed in #182) and enable HALVES_COALESCE=1 plus WINEMSYNC=1. Validate your frame pacing in /bench/ and review /playbook/guides/cpu-wall-hle-offloads/.",
-            f'Severe frame-time spikes and ~74% kernel CPU usage are typically caused by the Wine <code>audio_client_timer</code> thread leak spawning ~4,500 threads. Update to <strong>{html.escape(fast_top["name"])}</strong> (fixed in <code>#182</code>) and enable <code>HALVES_COALESCE=1</code> plus <code>WINEMSYNC=1</code>. Validate your frame pacing in <a href="../bench/">/bench/</a> and review the <a href="../playbook/guides/cpu-wall-hle-offloads/">CPU Wall &amp; HLE Offloads Blueprint</a>.',
+            f"Severe frame-time spikes and ~74% kernel CPU usage are typically caused by the Wine audio_client_timer thread leak spawning ~4,500 threads. Update to {macbox['name']} (fixed in #182) and enable HALVES_COALESCE=1 plus WINEMSYNC=1. Validate your frame pacing in /bench/ and review /playbook/guides/cpu-wall-hle-offloads/.",
+            f'Severe frame-time spikes and ~74% kernel CPU usage are typically caused by the Wine <code>audio_client_timer</code> thread leak spawning ~4,500 threads. Update to <strong>{html.escape(macbox["name"])}</strong> (fixed in <code>#182</code>) and enable <code>HALVES_COALESCE=1</code> plus <code>WINEMSYNC=1</code>. Validate your frame pacing in <a href="../bench/">/bench/</a> and review the <a href="../playbook/guides/cpu-wall-hle-offloads/">CPU Wall &amp; HLE Offloads Blueprint</a>.',
         ),
         (
             "Why do I get black screens or missing Ray Tracing on M1 and M2 Macs?",
@@ -7755,8 +7808,8 @@ def build_fixes_html(meta, projects, mac_tests, ecosystem, playbook, site_root, 
         ),
         (
             "What happened to archived or taken-down Mac repos like ApplePickerVI, Halfwave50, Native-Victory-macOS, or VIctory-macOS?",
-            f"Early community repositories were archived, consolidated, or became unavailable as maintainers merged efforts into cleaner builds. Active clean-room successors are {fast_top['name']} ({float(fast_top['score']):.1f}% Fast Track, 24 GB+), {winmac['name']} ({float(winmac['score']):.1f}% 16 GB tuned), and {native_top['name']} ({float(native_top['score']):.1f}% Pure ARM64 Native Metal).",
-            f'Early community repositories were archived, consolidated, or became unavailable as maintainers merged efforts into cleaner builds. Active clean-room successors are <a href="../#proj-{html.escape(fast_top["id"])}">{html.escape(fast_top["name"])}</a> ({float(fast_top["score"]):.1f}% Fast Track, 24 GB+), <a href="../#proj-{html.escape(winmac["id"])}">{html.escape(winmac["name"])}</a> ({float(winmac["score"]):.1f}% 16 GB tuned), and <a href="../#proj-{html.escape(native_top["id"])}">{html.escape(native_top["name"])}</a> ({float(native_top["score"]):.1f}% Pure ARM64 Native Metal).',
+            f"Early community repositories were archived, consolidated, or became unavailable as maintainers merged efforts into cleaner builds (and baghdady92usa/larp-macos moved from GitHub HTTP 451 to its live git.gtahub.st mirror). Active clean-room successors are {macbox['name']} ({float(macbox['score']):.1f}% MacBox GDK, 24 GB+), {winmac['name']} ({float(winmac['score']):.1f}% #1 / 16 GB), and {native_top['name']} ({float(native_top['score']):.1f}% Pure ARM64 Native Metal).",
+            f'Early community repositories were archived, consolidated, or became unavailable as maintainers merged efforts into cleaner builds (and <code>baghdady92usa/larp-macos</code> moved from GitHub HTTP 451 to its live <code>git.gtahub.st</code> mirror). Active clean-room successors are <a href="../#proj-{html.escape(macbox["id"])}">{html.escape(macbox["name"])}</a> ({float(macbox["score"]):.1f}% MacBox GDK, 24 GB+), <a href="../#proj-{html.escape(winmac["id"])}">{html.escape(winmac["name"])}</a> ({float(winmac["score"]):.1f}% #1 / 16 GB), and <a href="../#proj-{html.escape(native_top["id"])}">{html.escape(native_top["name"])}</a> ({float(native_top["score"]):.1f}% Pure ARM64 Native Metal).',
         ),
     ]
     faq_blocks = "".join(
@@ -7902,6 +7955,7 @@ def build_fixes_html(meta, projects, mac_tests, ecosystem, playbook, site_root, 
         <a class="hero-cta glow" href="../bench/" data-umami-event="fixes-open-bench">Analyze Your Log in /bench/ →</a>
         <a class="hero-cta" href="../16gb/" data-umami-event="fixes-to-16gb">16 GB Survival Guide →</a>
         <a class="hero-cta" href="../compare/" data-umami-event="fixes-to-compare">Compare Active Ports →</a>
+        <a class="hero-cta" href="../air-mod/" data-umami-event="fixes-to-air-mod">Air Thermal Mod →</a>
       </div>
     </section>
 
@@ -7916,21 +7970,21 @@ def build_fixes_html(meta, projects, mac_tests, ecosystem, playbook, site_root, 
             <h3 class="pb-card-title">1. 16 GB Mac OOM Crash &amp; Blurry Textures</h3>
             <span class="pb-card-meta">~11.8 GiB UMA Cliff</span>
           </div>
-          <p class="pb-card-desc">Wine + D3DMetal world heaps exceed the ~11.8 GiB UMA working set cliff on 16 GB Macs, causing mip-downscale blur or swap stalls. Switch to <strong>{html.escape(winmac['name'])}</strong> (<code>WINMAC_SET=16gb</code>, <code>KEPT_MIPS_MB=320</code>) or Pure ARM64 <strong>{html.escape(native_top['name'])}</strong> (~9.4 GiB wired). Read the <a href="../16gb/">16 GB Guide</a> and <a href="../playbook/guides/mach-vm-uma/">Mach VM &amp; UMA Blueprint</a>.</p>
+          <p class="pb-card-desc">Wine + D3DMetal world heaps exceed the ~11.8 GiB UMA working set cliff on 16 GB Macs, causing mip-downscale blur or swap stalls. Switch to <strong>{html.escape(winmac['name'])}</strong> v0.1.10 (<code>WINMAC_SET=16gb</code> native Metal memory governor, optional FSR 4 v4.7 <code>#133 isDepthReversed</code> fix, <code>KEPT_MIPS_MB=320</code>) or Pure ARM64 <strong>{html.escape(native_top['name'])}</strong> (~9.4 GiB wired). Read the <a href="../16gb/">16 GB Guide</a>, <a href="../air-mod/">Air Thermal Mod</a>, and <a href="../playbook/guides/mach-vm-uma/">Mach VM &amp; UMA Blueprint</a>.</p>
         </article>
         <article class="pb-card">
           <div class="pb-card-head">
             <h3 class="pb-card-title">2. Wine Stutter &amp; audio_client_timer 74% Kernel CPU Leak</h3>
             <span class="pb-card-meta">~4,500 Threads</span>
           </div>
-          <p class="pb-card-desc">Unpatched Wine builds can spawn ~4,500 <code>audio_client_timer</code> threads and burn ~74% kernel CPU. Update to <a href="../#proj-srt54558-macbox-gdk">{html.escape(fast_top['name'])}</a> (fixed in <code>#182</code>), set <code>HALVES_COALESCE=1</code> + <code>WINEMSYNC=1</code>, and review the <a href="../playbook/guides/cpu-wall-hle-offloads/">CPU Wall &amp; HLE Offloads Blueprint</a>.</p>
+          <p class="pb-card-desc">Unpatched Wine builds can spawn ~4,500 <code>audio_client_timer</code> threads and burn ~74% kernel CPU. Update to <a href="../#proj-srt54558-macbox-gdk">{html.escape(macbox['name'])}</a> (fixed in <code>#182</code>), set <code>HALVES_COALESCE=1</code> + <code>WINEMSYNC=1</code>, and review the <a href="../playbook/guides/cpu-wall-hle-offloads/">CPU Wall &amp; HLE Offloads Blueprint</a>.</p>
         </article>
         <article class="pb-card">
           <div class="pb-card-head">
             <h3 class="pb-card-title">3. M1 / M2 Black Screen, Shader Stutter &amp; No HW Ray Tracing</h3>
             <span class="pb-card-meta">Apple7/8 vs Apple9–11</span>
           </div>
-          <p class="pb-card-desc">Per official <code>MTLGPUFamily</code> limits, <strong>M1 (Apple7)</strong> and <strong>M2 (Apple8)</strong> lack hardware Ray Tracing and Mesh Shaders (added on <strong>M3/M4 Apple9</strong>, <strong>M5 Apple10</strong>, <strong>M6 Apple11</strong>). Keep RT off on M1/M2, restart once after first-run shader compilation, and see <a href="../m1/">M1</a>, <a href="../m2/">M2</a>, and <a href="../playbook/guides/shaders-air-agx/">AIR &amp; AGX Shaders</a>.</p>
+          <p class="pb-card-desc">Per official <code>MTLGPUFamily</code> limits, <strong>M1 (Apple7)</strong> and <strong>M2 (Apple8)</strong> lack hardware Ray Tracing and Mesh Shaders (added on <strong>M3/M4 Apple9</strong>, <strong>M5 Apple10</strong>, <strong>M6 Apple11</strong>). Keep RT off on M1/M2, restart once after first-run shader compilation (<code>srt54558</code> preserves warm caches across Metal 3 -&gt; Metal 4), and see <a href="../m1/">M1</a>, <a href="../m2/">M2</a>, and <a href="../playbook/guides/shaders-air-agx/">AIR &amp; AGX Shaders</a>.</p>
         </article>
         <article class="pb-card">
           <div class="pb-card-head">
@@ -8735,7 +8789,7 @@ if(window.location&&window.location.protocol==='file:'){document.querySelectorAl
         </article>
         <article class="am-trick">
           <h3>3. Dial In the Exact VI / Leonida 16 GB Flags</h3>
-          <p>On <strong>{html.escape(winmac['name'])}</strong>, run <code>WINMAC_SET=16gb</code>, <code>RAYS=0</code>, and <code>WINMAC_OUTPUT=1280x720</code> (480p-&gt;720p) to keep memory safely under the ~11.8 GiB working-set cliff. Also test macOS Game Mode ON vs OFF (some M4 testers saw Game Mode trigger premature throttling). See <a href="../16gb/" data-umami-event="air-mod-to-16gb">16 GB Guide</a> and <a href="../bench/" data-umami-event="air-mod-to-bench">/bench/ Log Analyzer</a>.</p>
+          <p>On <strong>{html.escape(winmac['name'])}</strong> v0.1.10, run <code>WINMAC_SET=16gb</code> (native Metal memory governor), <code>RAYS=0</code>, optional FSR 4 v4.7 M1-M6 defaults, and <code>WINMAC_OUTPUT=1280x720</code> (480p-&gt;720p) to keep memory safely under the ~11.8 GiB working-set cliff. Also test macOS Game Mode ON vs OFF (some M4 testers saw Game Mode trigger premature throttling). See <a href="../16gb/" data-umami-event="air-mod-to-16gb">16 GB Guide</a> and <a href="../bench/" data-umami-event="air-mod-to-bench">/bench/ Log Analyzer</a>.</p>
         </article>
         <article class="am-trick">
           <h3>4. Hard Desk Surface (Optional +32% Bonus for 1-Hour Sessions)</h3>
@@ -10640,7 +10694,7 @@ def build_sitemap_xml(meta, site_root, playbook=None):
     url_blocks.append(
         f"  <url>\n"
         f"    <loc>{html.escape(site_root + '/air-mod/')}</loc>\n"
-        f"    <lastmod>2026-12-14</lastmod>\n"
+        f"    <lastmod>{html.escape(meta['last_updated_utc'][:10])}</lastmod>\n"
         f"    <changefreq>weekly</changefreq>\n"
         f"    <priority>0.9</priority>\n"
         f"  </url>"
@@ -10939,6 +10993,8 @@ def build_llms_txt(meta, projects, pc_refs, ps5_tools, mac_tests, site_root, pla
     native_top = sorted((p for p in projects if p["track"] == "native" and not p.get("archived")), key=lambda x: -x["score"])[:6]
     fast_top = sorted((p for p in projects if p["track"] == "fast_track" and not p.get("archived")), key=lambda x: -x["score"])[:6]
     winmac = next((p for p in projects if p["id"] == "winmac-sahib453"), None)
+    macbox = next((p for p in projects if p.get("id") == "srt54558-macbox-gdk" and not p.get("archived")), None)
+    vodka = next((p for p in projects if p.get("id") == "vodka-macos" and not p.get("archived")), None)
     fast_leader = fast_top[0] if fast_top else None
     native_leader = native_top[0] if native_top else None
     lines = [
@@ -10967,8 +11023,11 @@ def build_llms_txt(meta, projects, pc_refs, ps5_tools, mac_tests, site_root, pla
         f"- Best 16-18 GB port: {winmac['name']} ({winmac['score']:.1f}% {winmac['verification']}, WINMAC_SET=16gb) | {site_root}/16gb/" if winmac else f"- Best 16-18 GB port: {site_root}/16gb/",
         f"- Best zero-Wine Pure ARM64 port: {native_leader['name']} ({native_leader['score']:.1f}% {native_leader['verification']}, ~9.4-9.6 GB wired) | {site_root}/compare/" if native_leader else f"- Best zero-Wine Pure ARM64 port: {site_root}/compare/",
         (
-            f"- Americas Launcher MacOS runner pick: {fast_leader['name']} on 24 GB+ Macs, {winmac['name']} on 16-18 GB Macs, or {native_leader['name']} for Pure ARM64 | {site_root}/compare/#americas-launcher"
-            if (fast_leader and winmac and native_leader)
+            f"- Americas Launcher MacOS runner pick: {winmac['name']} (#1 overall / 16-18 GB, also standalone WinMac.app)"
+            + (f", {macbox['name']} (24 GB+ MacBox GDK)" if macbox else "")
+            + (f", {vodka['name']} (CrossArch)" if vodka else "")
+            + f", or {native_leader['name']} (Pure ARM64) | {site_root}/compare/#americas-launcher"
+            if (winmac and native_leader)
             else f"- Americas Launcher MacOS runner pick: {site_root}/compare/#americas-launcher"
         ),
         "",

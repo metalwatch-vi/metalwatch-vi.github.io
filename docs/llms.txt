@@ -22,7 +22,7 @@
 - Best 24 GB+ Fast Track port: WinMac (sahib453) (71.0% Verified) | https://metalwatch-vi.github.io/compare/
 - Best 16-18 GB port: WinMac (sahib453) (71.0% Verified, WINMAC_SET=16gb) | https://metalwatch-vi.github.io/16gb/
 - Best zero-Wine Pure ARM64 port: BareMetalVI (59.7% Verified, ~9.4-9.6 GB wired) | https://metalwatch-vi.github.io/compare/
-- Americas Launcher MacOS runner pick: WinMac (sahib453) on 24 GB+ Macs, WinMac (sahib453) on 16-18 GB Macs, or BareMetalVI for Pure ARM64 | https://metalwatch-vi.github.io/compare/#americas-launcher
+- Americas Launcher MacOS runner pick: WinMac (sahib453) (#1 overall / 16-18 GB, also standalone WinMac.app), MacBox GDK · srt54558 Fork (@1kristijan) (24 GB+ MacBox GDK), vodka-macos (mathiash98) (CrossArch), or BareMetalVI (Pure ARM64) | https://metalwatch-vi.github.io/compare/#americas-launcher
 
 ## Top Fast Track & Hybrid Track (Rosetta 2 + Wine + D3DMetal / Direct Metal)
 - WinMac (sahib453) — 71.0% (Verified): Playable (#1 Global · 26.9-27.9 RAYS=1 86m M5 Pro 24G · 15-19 M4 16G · 5h 0-err · 8-12 M2 Pro 16G · Verified) | https://metalwatch-vi.github.io/#proj-winmac-sahib453

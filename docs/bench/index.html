@@ -589,13 +589,18 @@
     const p10FpsStr = firstMatch(raw, /p10\s*[=:]\s*([0-9]+(?:\.[0-9]+)?)/i);
     let samplesStr = firstMatch(raw, /samples\s*[=:]\s*(\d+)/i) || firstMatch(raw, /\bn\s*=\s*(\d+)/i);
     const durStr = firstMatch(raw, /duration\s*[=:]\s*([0-9]+\s*[mh])/i);
-    const gpuMsStr = firstMatch(raw, /(?:gpu_ms|gpu_busy|gpu_union|GPU\s+busy[^0-9\n]{0,16})[\s|:=]+([0-9]+(?:\.[0-9]+)?)\s*ms/i)
-      || firstMatch(raw, /(?:gpu_ms|gpu_busy)\s*[=:]\s*([0-9]+(?:\.[0-9]+)?)/i);
     const frameMsStr = firstMatch(raw, /(?:Median\s+frame\s+time|wall)[\s|:=]+([0-9]+(?:\.[0-9]+)?)\s*ms/i)
       || firstMatch(raw, /(?:frame_ms|cpu_union)\s*[=:]\s*([0-9]+(?:\.[0-9]+)?)/i);
+    const frameMs = frameMsStr ? parseFloat(frameMsStr) : null;
+
+    const gpuMsExplicit = firstMatch(raw, /(?:gpu_ms|gpu_busy_ms|gpu_busy|gpu_union|GPU\s+busy[^0-9\n]{0,16})[\s|:=]+([0-9]+(?:\.[0-9]+)?)\s*ms/i);
+    const gpuMsUnitless = firstMatch(raw, /\bgpu_ms\s*[=:]\s*([0-9]+(?:\.[0-9]+)?)(?![0-9.])(?!\s*%)/i);
+    const gpuBusyUnitless = firstMatch(raw, /\bgpu_busy\s*[=:]\s*([0-9]+(?:\.[0-9]+)?)(?![0-9.])(?!\s*%)/i);
+    const gpuBusyCandidate = (gpuBusyUnitless && parseFloat(gpuBusyUnitless) > 1.0 && (!frameMs || parseFloat(gpuBusyUnitless) <= frameMs * 1.35)) ? gpuBusyUnitless : null;
+    const gpuMsRaw = gpuMsExplicit || gpuMsUnitless || gpuBusyCandidate;
+    const gpuMsStr = (gpuMsRaw && parseFloat(gpuMsRaw) >= 2.0) ? gpuMsRaw : null;
 
     const gpuMs = gpuMsStr ? parseFloat(gpuMsStr) : null;
-    const frameMs = frameMsStr ? parseFloat(frameMsStr) : null;
     const msCeiling = (gpuMs || frameMs) ? (1000.0 / Math.max(gpuMs || 0, frameMs || 0)) : null;
 
     let nativeFps = nativeFpsStr ? parseFloat(nativeFpsStr) : (medFpsStr ? parseFloat(medFpsStr) : (avgFpsStr ? parseFloat(avgFpsStr) : null));
@@ -666,6 +671,7 @@
     const hasOom = /OutOfMemory|kIOGPUCommandBufferCallbackErrorOutOfMemory|IOGPUGroupMemory|fMemoryCountedSet|COLD_HEAP_EVICT/i.test(raw);
     const hasCsInvalid = /CS_VALID\s*=\s*0|spatial\s+fallback/i.test(raw);
     const hasCpuWall = /cpu_union|lock_held|enc_cpu|hold_sync|timer_pump/i.test(raw) && (!gpuBusy || !cpuUnion || parseFloat(cpuUnion) > parseFloat(gpuBusy) * 1.25);
+    const hasGapWall = (gpuMs !== null && frameMs !== null && frameMs > gpuMs * 1.25 && (frameMs - gpuMs) >= 5.0);
     const hasUmaCliff = (ram && ram <= 18) || (workSetStr && parseFloat(workSetStr) >= 11.2) || hasOom;
 
     let verdictBadge = { cls: "ok", label: "Healthy GPU-Bound" };
@@ -679,7 +685,7 @@
     } else if (hasCsInvalid) {
       verdictBadge = { cls: "warn", label: "Unsigned Preloader Fallback (CS_VALID=0)" };
       verdictText = "Code-signing validation failed (CS_VALID=0), forcing slower spatial fallback or blocked JIT/metal library paths.";
-    } else if (hasCpuWall) {
+    } else if (hasCpuWall || hasGapWall) {
       verdictBadge = { cls: "warn", label: "CPU-Bound Submit / Lock Wall" };
       verdictText = "CPU thread synchronization (lock_held / enc_cpu / hold_sync) is stalling GPU submission before the GPU is saturated.";
     } else if (hasUmaCliff) {
@@ -696,7 +702,7 @@
     if (meanFpsStr) subParts.push("mean " + meanFpsStr);
     if (samplesStr) subParts.push(samplesStr + " samples");
     if (durStr) subParts.push(durStr);
-    const msTxt = [gpuMs ? ("GPU " + gpuMs + " ms") : "", frameMs ? ("Frame " + frameMs + " ms") : ""].filter(Boolean).join(" / ") || "Not logged";
+    const msTxt = [gpuMs !== null ? ("GPU " + gpuMs + " ms") : "", frameMs !== null ? ("Frame " + frameMs + " ms") : ""].filter(Boolean).join(" / ") || "Not logged";
 
     document.getElementById("bn-card-fps").innerHTML =
       '<div class="bn-card-kicker">1. REAL NATIVE FPS &amp; ANTI-FRAME GEN CHECK</div>' +
