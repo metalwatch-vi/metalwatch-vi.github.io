@@ -1,20 +1,20 @@
-METALWATCH-VI WIRE — 2026-12-18T18:06:10Z
+METALWATCH-VI WIRE — 2026-12-19T09:41:54Z
 Dashboard: https://metalwatch-vi.github.io/ (EN · ES · FR · DE · PT)
 Fast Track #1:   WinMac (sahib453) (71.0% · Verified) — Playable (#1 Global · 26.9-27.9 RAYS=1 86m M5 Pro 24G · 15-19 M4 16G · 5h 0-err · 8-12 M2 Pro 16G · Verified)
 Native Metal #1: BareMetalVI (59.7% · Verified) — Playable (10–18 FPS M5 Pro · 11.4–11.9 M4 Pro · 10m rooftop M5 Max · Pure ARM64)
-PC #1 Ceiling:   vodka (92.9% · 29.0 FPS Lab · 0.14 crashes/h · NVIDIA / AMD (Windows D3D12))
-Coverage: 42 Apple Silicon projects (37 open-source, 5 private) · 136 audited M1-M6 Mac benchmarks
+PC #1 Ceiling:   vodka (93.3% · 28.8 FPS Lab · 0.13 crashes/h · NVIDIA / AMD (Windows D3D12))
+Coverage: 43 Apple Silicon projects (38 open-source, 5 private) · 141 audited M1-M6 Mac benchmarks
 
 Latest updates:
-Delta (2026-12-18): FDS v0.2.0 (7a7b973, held 66.7% Self-reported, #136 2.4 FPS M5 Pro 24G) · WinMac ★ 491 Metal 4 default Apple9/10 + #339/#374 (#134-#135, 136 tests) · srt54558 ★ 358 · vodka-macos ★ 36 b6791c3 TEB fix + MetalSharp-Wine-15.0 · ZverDVD ★ 9 · Clipper v3.3.2 · PC vodka 92.9% & larp-amd 89.6%
-* `Florida Driving Sim v0.2.0` (`66.7%` Held) & `Codeberg #1` (`#136`): Release adds Indoors auto-RT, live-view mip streaming, and HDR10 XDR, but independent `M5 Pro 24G` test (`#136`) hit black screen with HUD/prewarm and `2.4` native FPS med outdoors (`351 ms` idle); held outside `#mac-launcher` pending fixes and provenance closure.
-* `WinMac` (`★ 491`, `71.0%` Held) & `vodka-macos` (`★ 36`, `68.1%` Held): `WinMac` defaults Metal 4 compiler on `Apple9/Apple10` (`d964b8f/adbb887`) and adds `#134` (`#339` `28.1/27.5` vs `26.2/26.0`) & `#135` (`#374` `24.1` vs `22.5` crowd); `vodka-macos` merges `b6791c3` CrossArch TEB fix and standalone `MetalSharp-Wine-15.0` option.
-* `Clipper v3.3.2`, PC Ceiling Sync & Queue (`35 -> 40`): Fixed Reddit search/new `raw_json=1`, `t=day`, strict `is-stickied`, and 429 undated guard; PortWatch Lab syncs `vodka` (`92.9%`, `718` testers) and `larp-amd` (`89.6%`, `411` testers); 5 clean-room leads queued.
+Delta (2026-12-19): PC vodka 93.3% (v0.8.1) & vodka-rdna 91.5% (109 testers, replaces larp-amd mirror) · troy-fugegate added (60.4% frozen M1 Max research) · baghdady92usa/larp-macos un-archived on git.gtahub.st · WinMac ★ 502 (0768efa, #381 +20.2%, #241 M5 Ultra 4K) · srt54558 review18 · vodka-macos c610c19 · FDS v0.2.1/v0.2.2 · #137-#141 (141 tests)
+* PC Ceiling Shift (`vodka 93.3%` & `vodka-rdna 91.5%`): `skuza-oss/vodka` (`v0.8.1`, `754` testers) leads active GitHub; `VGLALALA/vodka-rdna` (`109` testers, `31.7 FPS`) replaces the `larp-amd` mirror in slot `#2`.
+* Issues `#41-#43` (`43` projects, `35` active): Logged `BareMetalVI` `#41` (`17.9` med, `6.8 GB` peak) as `#137`, added frozen M1 Max research fork `fugegate/troy` (`60.4%`, `#138`), and un-archived `baghdady92usa/larp-macos` on `git.gtahub.st` (Fast Track `65.5%`).
+* `WinMac` `0768efa`, `srt54558 review18`, `vodka-macos c610c19` & `FDS v0.2.2`: Added verified tests `#139-#141` (`#381` `+20.2%` 1440p, `M5 Ultra` `41m` 4K `29.7` med, `M4 Max` `23.3` med), updated `FDS v0.2.1/v0.2.2`, and queued 6 clean-room Playbook leads.
 
 Earlier updates:
+- [2026-12-18] Evening sync: FDS reaches v0.2.0 (held 66.7% after Codeberg #1 2.4 FPS report); WinMac defaults Metal 4 compiler on Apple9/10 with #339/#374 A/B lo...
 - [2026-12-18] ZverDVD M1 Max promoted to 64.8% Verified on 2nd-Mac corroboration; WinMac v0.1.10 drops all bundled title shaders; vodka-macos merges CrossArch &...
 - [2026-12-17] PC Ceiling climbs on vodka v0.7.7 (92.3%) and larp-amd (89.2%); WinMac merges Batch G on main; 4 new clean-room Metal/Rosetta leads and #269 correc...
-- [2026-12-16] WinMac v0.1.9 ships native USB/BT DualSense and FG pacing switches; 3 new benchmarks (#126-#128) span M2 Pro 16G to M5 Pro 48G; srt54558 merges #34...
 
 JSON API: https://metalwatch-vi.github.io/api/v1/latest.json
 Submit Mac test or private fork: https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new/choose

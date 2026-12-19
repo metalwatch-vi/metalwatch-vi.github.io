@@ -1,5 +1,18 @@
 [
   {
+    "date": "2026-12-19",
+    "timestamp": "2026-12-19T09:41:54Z",
+    "tag": "PC Ceiling Swap (vodka 93.3% & vodka-rdna 91.5%), Issues #41-#43 (Troy Added, larp-macos Un-Archived), WinMac Batch dartersfloss-2 & Tests #137-#141",
+    "delta": "PC vodka 93.3% (v0.8.1) & vodka-rdna 91.5% (109 testers, replaces larp-amd mirror) · troy-fugegate added (60.4% frozen M1 Max research) · baghdady92usa/larp-macos un-archived on git.gtahub.st · WinMac ★ 502 (0768efa, #381 +20.2%, #241 M5 Ultra 4K) · srt54558 review18 · vodka-macos c610c19 · FDS v0.2.1/v0.2.2 · #137-#141 (141 tests)",
+    "title": "PC Ceiling swaps in vodka-rdna (91.5%, 109 testers) alongside vodka v0.8.1 (93.3%); Issues #41-#43 add Troy and un-archive larp-macos on git.gtahub.st; WinMac ships Batch dartersfloss-2 and logs #137-#141",
+    "text": "Synced PortWatch Lab PC Ceiling (2026-12-19T09:37Z, 4,608 testers / 4,766 reports) to skuza-oss/vodka v0.8.1 (93.3%, 754 testers, 28.8 FPS, 0.13 c/h) and promoted active GitHub fork VGLALALA/vodka-rdna (91.5%, 109 testers, 31.7 FPS, 0.14 c/h) to replace the HTTP 451 larp-amd mirror at #2. Processed MetalWatch Issues #41-#43: logged BareMetalVI M5 Pro 24G headless run (#41, 17.9 med / 6.8 GB peak) as #137, added frozen M1 Max research fork fugegate/troy (#42, 60.4% Self-reported, 12.1 avg / 13.3 med RT on) as #138, and un-archived baghdady92usa/larp-macos (#43) live on git.gtahub.st (macos branch 317dda4, held in Fast Track Wine + D3DMetal at 65.5% Self-reported). Refreshed sahib453/WinMac (★ 502, 71.0% held, 0768efa Batch dartersfloss-2 + F16_LEAN default all Apple + NATIVE_F16 default Apple10; tests #139-#141 covering #381 +20.2% 1440p ABBA, M5 Ultra 41m 4K 29.7 med, and M4 Max 36G 23.3 med), srt54558/macbox-gdk (review18: #279/#367/#361/#365, 70.5% held), mathiash98/vodka-macos (★ 38, tip c610c19, 12 commits merged, #24 fixed/closed, barrier-prune hang documented, 68.1% held), Florida Driving Sim (v0.2.1/v0.2.2 M1-M4 & macOS 15-26 fixes, 66.7% held), and BareMetalVI (★ 146, #1023/#1111 profiling, 59.7% held). Queued 6 clean-room leads in ops/playbook_queue.md (40 -> 46).",
+    "highlights": [
+      "**PC Ceiling Shift (`vodka 93.3%` & `vodka-rdna 91.5%`):** `skuza-oss/vodka` (`v0.8.1`, `754` testers) leads active GitHub; `VGLALALA/vodka-rdna` (`109` testers, `31.7 FPS`) replaces the `larp-amd` mirror in slot `#2`.",
+      "**Issues `#41-#43` (`43` projects, `35` active):** Logged `BareMetalVI` `#41` (`17.9` med, `6.8 GB` peak) as `#137`, added frozen M1 Max research fork `fugegate/troy` (`60.4%`, `#138`), and un-archived `baghdady92usa/larp-macos` on `git.gtahub.st` (Fast Track `65.5%`).",
+      "**`WinMac` `0768efa`, `srt54558 review18`, `vodka-macos c610c19` & `FDS v0.2.2`:** Added verified tests `#139-#141` (`#381` `+20.2%` 1440p, `M5 Ultra` `41m` 4K `29.7` med, `M4 Max` `23.3` med), updated `FDS v0.2.1/v0.2.2`, and queued 6 clean-room Playbook leads."
+    ]
+  },
+  {
     "date": "2026-12-18",
     "timestamp": "2026-12-18T18:06:10Z",
     "tag": "FDS v0.2.0 & Codeberg #1 (#136), WinMac Metal 4 Default + #339/#374 (#134-#135), vodka-macos CrossArch TEB Fix, Clipper v3.3.2 & PC Sync",
