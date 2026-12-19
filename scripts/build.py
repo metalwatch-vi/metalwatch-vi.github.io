@@ -6619,15 +6619,31 @@ BENCH_JS = """
     const p10FpsStr = firstMatch(raw, /p10\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
     let samplesStr = firstMatch(raw, /samples\\s*[=:]\\s*(\\d+)/i) || firstMatch(raw, /\\bn\\s*=\\s*(\\d+)/i);
     const durStr = firstMatch(raw, /duration\\s*[=:]\\s*([0-9]+\\s*[mh])/i);
-    const frameMsStr = firstMatch(raw, /(?:Median\\s+frame\\s+time|wall)[\\s|:=]+([0-9]+(?:\\.[0-9]+)?)\\s*ms/i)
-      || firstMatch(raw, /(?:frame_ms|cpu_union)\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
-    const frameMs = frameMsStr ? parseFloat(frameMsStr) : null;
+    const medNum = (arr) => {
+      const a = arr.slice().sort((x, y) => x - y);
+      const k = Math.floor(a.length / 2);
+      return a.length % 2 === 1 ? a[k] : (a[k - 1] + a[k]) / 2;
+    };
+    const sumRe = /metal frame summary[^\\n]*?frame_ms=([0-9]+(?:\\.[0-9]+)?)[^\\n]*?gpu_ms=([0-9]+(?:\\.[0-9]+)?)/gi;
+    const sumPairs = [];
+    let sm;
+    while ((sm = sumRe.exec(raw)) !== null) {
+      sumPairs.push({ f: parseFloat(sm[1]), g: parseFloat(sm[2]) });
+    }
+    const warmPairs = sumPairs.filter((p) => p.g >= 5.0 && p.f < 500.0);
+    const pickPairs = warmPairs.length ? warmPairs : sumPairs;
+    const winGpuMs = firstMatch(raw, /\\bGPU\\s+([0-9]+(?:\\.[0-9]+)?)\\s*ms\\/frame/i);
 
-    const gpuMsExplicit = firstMatch(raw, /(?:gpu_ms|gpu_busy_ms|gpu_busy|gpu_union|GPU\\s+busy[^0-9\\n]{0,16})[\\s|:=]+([0-9]+(?:\\.[0-9]+)?)\\s*ms/i);
+    const frameMsFallback = firstMatch(raw, /(?:Median\\s+frame\\s+time|wall)[\\s|:=]+([0-9]+(?:\\.[0-9]+)?)\\s*ms/i)
+      || firstMatch(raw, /(?:frame_ms|cpu_union)\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
+    const frameMs = pickPairs.length ? Math.round(medNum(pickPairs.map((p) => p.f)) * 10) / 10 : (frameMsFallback ? parseFloat(frameMsFallback) : null);
+    const frameMsStr = frameMs !== null ? String(frameMs) : null;
+
+    const gpuMsExplicit = winGpuMs || firstMatch(raw, /(?:gpu_ms|gpu_busy_ms|gpu_busy|gpu_union|GPU\\s+busy[^0-9\\n]{0,16})[\\s|:=]+([0-9]+(?:\\.[0-9]+)?)\\s*ms/i);
     const gpuMsUnitless = firstMatch(raw, /\\bgpu_ms\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)(?![0-9.])(?!\\s*%)/i);
     const gpuBusyUnitless = firstMatch(raw, /\\bgpu_busy\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)(?![0-9.])(?!\\s*%)/i);
     const gpuBusyCandidate = (gpuBusyUnitless && parseFloat(gpuBusyUnitless) > 1.0 && (!frameMs || parseFloat(gpuBusyUnitless) <= frameMs * 1.35)) ? gpuBusyUnitless : null;
-    const gpuMsRaw = gpuMsExplicit || gpuMsUnitless || gpuBusyCandidate;
+    const gpuMsRaw = winGpuMs || (pickPairs.length ? String(Math.round(medNum(pickPairs.map((p) => p.g)) * 100) / 100) : null) || gpuMsExplicit || gpuMsUnitless || gpuBusyCandidate;
     const gpuMsStr = (gpuMsRaw && parseFloat(gpuMsRaw) >= 2.0) ? gpuMsRaw : null;
 
     const gpuMs = gpuMsStr ? parseFloat(gpuMsStr) : null;

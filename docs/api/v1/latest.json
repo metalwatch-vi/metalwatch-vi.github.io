@@ -11,7 +11,7 @@
     "projects_private": 5,
     "native_track": 16,
     "fast_track": 27,
-    "mac_tests": 141
+    "mac_tests": 142
   },
   "leaders": {
     "native": {
@@ -3094,9 +3094,9 @@
       "fps_sort": 29.7,
       "fps_label": "29.7 med / 28.05 mean (41m · 69.4k 4K frames)",
       "status": "Verified",
-      "notes": "Independent 41-minute endurance marathon (WinMac #241 by wojciechsipak-byte, Mac17,15 M5 Ultra 80c / 256 GB, macOS 27.2, v0.1.10 d964b8f + #357 shader switches + WINMAC_RAY_QUERIES=1 + WINMAC_METAL4_CMD=1, Series X 4K type 6 pure un-interpolated): 29.7 med / 28.05 mean native 4K FPS (65,464 scored frames, 32.71 ms GPU, tail locked 30.00 FPS at 27.3 ms GPU), 0 GPU errors, 0 unmap waits, 0 queue revocations across 626,848 CBs, residency flat at 24.0 GiB.",
-      "source_label": "WinMac #241",
-      "source_url": "https://github.com/sahib453/WinMac/issues/241",
+      "notes": "Independent 41-minute endurance marathon (MetalWatch #46 / WinMac #241 by wojciechsipak-byte, Mac17,15 M5 Ultra 36c CPU / 80c GPU / 256 GB, macOS 27.2 26B118, v0.1.10 d964b8f + #357 shader switches + WINMAC_RAY_QUERIES=1 + WINMAC_METAL4_CMD=1, Series X 3840x2160 -> 5120x2560 5K XDR, type 6 pure un-interpolated, FG inactive): score-bench.sh n=493 min=1.0 p5=20.9 p10=24.5 med=29.7 mean=28.0 (>=20: 97%, >=25: 88%, >=30: 43%); score-window.py 65,464 scored frames = 28.05 mean native FPS, 32.71 ms GPU (tail locked 30.00 FPS at 27.3-27.5 ms GPU, worst_ms=39, hitches=0), 0 GPU errors, 0 unmap waits, 0 queue revocations across 626,848 CBs, device 28.8 / 240.0 GiB, residency flat 24.0 GiB.",
+      "source_label": "MetalWatch #46 / WinMac #241",
+      "source_url": "https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/46",
       "date": "2026-12-19"
     },
     {
@@ -3112,6 +3112,21 @@
       "notes": "Independent Apple9 measurement (WinMac #241 by CodeByTimeo, M4 Max 32c / 36 GB, macOS 27.2.1, origin/main 3e82cf6 + #380/#188/#240/#369/#337/#339 + #357 + #254 SERIAL_COMPUTE=0, Series X 1110x624 -> 1920x1080, RAYS=1, Metal 4, FSR 4.1 lite-rg, native excl. FG): 23.30 med / 23.75 mean native FPS across 8.5m (12,013 frames, 40.4 ms med / 39.9 ms mean GPU, 0 errors, 0 hitches, 0 unmap waits), shaving ~0.9-1.4 ms vs SERIAL_COMPUTE=1.",
       "source_label": "WinMac #241",
       "source_url": "https://github.com/sahib453/WinMac/issues/241",
+      "date": "2026-12-19"
+    },
+    {
+      "family": "m5",
+      "mac": "MacBook Pro M5 Max (40c)",
+      "ram_gb": 128,
+      "project": "WinMac (sahib453)",
+      "track": "hybrid",
+      "profile": "Series X · 1440p Open World + RAYS=1 (v0.1.10 c6392fc · #357 f16 · FG off)",
+      "fps_sort": 27.8,
+      "fps_label": "27.8 med / 27.33 win (31.4 ms GPU · RAYS=1)",
+      "status": "Verified",
+      "notes": "Independent warm-cache open-world daylight run (MetalWatch #44 by wojciechsipak-byte, MacBook Pro Mac17,7 M5 Max 18c CPU / 40c GPU / 128 GB, macOS 27.0.1 26A434, WinMac v0.1.10 c6392fc, Hybrid Wine + Direct Metal, Series X, RAYS=1 native WINMAC_RAY_QUERIES=1, 2560x1440, VIRTUAL_4K_UI=1, type 6 upscaler, FG off, #357 f16 switches; 3.5m / 4,986 frames, following 14m cold-cache #45 at 22.1 FPS): score-bench.sh n=36 min=23.1 p5=24.0 p10=24.2 med=27.8 mean=27.6 (>=20: 100%, >=25: 83%, >=30: 25%); score-window.py 4,118 frames = 27.33 native FPS, 31.41 ms GPU, 0 GPU errors; in-world summaries frame_ms=33.3-37.5, gpu_ms=30.3-31.8, worst_ms=39-53, hitches=0, unmap_waits=0, device 18.3 / 107.5 GiB, residency 13.7 GiB.",
+      "source_label": "MetalWatch #44",
+      "source_url": "https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/44",
       "date": "2026-12-19"
     }
   ],
