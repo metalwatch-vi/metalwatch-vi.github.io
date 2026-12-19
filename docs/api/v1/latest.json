@@ -63,8 +63,8 @@
     }
   },
   "playbook": {
-    "version": "v3.9",
-    "updated_utc": "2026-12-15T11:00:00Z",
+    "version": "v3.10",
+    "updated_utc": "2026-12-19T12:00:00Z",
     "blueprints": [
       {
         "slug": "mach-vm-uma",
@@ -85,27 +85,33 @@
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/rt-bvh-metalfx-denoised.md"
       },
       {
+        "slug": "upscaling-nax-metalfx",
+        "title": "MetalFX 4, FSR 4 INT8 NAX, MTLTensor & HDR10 Reconstruction (v1.0)",
+        "priority": "Critical · #4",
+        "md_url": "https://metalwatch-vi.github.io/playbook/guides/upscaling-nax-metalfx.md"
+      },
+      {
         "slug": "cpu-wall-hle-offloads",
         "title": "Breaking the CPU Wall: Lock-Free Recording, GPU Descriptors & HLE (v1.7)",
-        "priority": "Critical · #4",
+        "priority": "Critical · #5",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/cpu-wall-hle-offloads.md"
       },
       {
         "slug": "tbdr-pass-fusion",
         "title": "TBDR Pass Fusion, Indirect Splits, Tile Limits & Compression (v1.8)",
-        "priority": "High · #5",
+        "priority": "High · #6",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/tbdr-pass-fusion.md"
       },
       {
         "slug": "darwin-io-tdp-runtime",
         "title": "Darwin DirectStorage, Presentation, Fault Recovery & Shared-TDP (v1.8)",
-        "priority": "High · #6",
+        "priority": "High · #7",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime.md"
       },
       {
         "slug": "aot-hw-tso-post-rosetta",
         "title": "Post-Rosetta (macOS 28) Static AOT, HW TSO, Patching & ABI (v1.6)",
-        "priority": "Strategic · #7",
+        "priority": "Strategic · #8",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/aot-hw-tso-post-rosetta.md"
       }
     ]

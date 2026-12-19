@@ -1,6 +1,6 @@
 # TBDR Pass Fusion, Indirect Splits, Tile Limits & Lossless Compression (M1-M6)
 
-> **Blueprint `v1.8` · `Playbook v3.9` · `Schema 2.1` (Updated 2026-12-15):** Hardware tile, mesh, MSAA, ICB, and barrier limits are `apple_docs`/`guest_exact` (Metal Feature Set Tables Oct 23, 2026, Metal 3/4 SDK headers & Tech Talk `111431`, MSL Spec, W3C `gpuweb #5351`, `wgpu`, D3D12 Enhanced Barriers, D3D11.3 15.4.1). Console-port behavior comes from `mac_verified` traces (`srt54558 1166ea8/600936f/76fe144/c412bb596/#31/#59/#114/#162/#166/#211/#250/#252/#269/#280/#307/#321/#329`, `0xjohnny #83`, `MetalX 8d83d80`, `WinMac d217a8a/#37/#158/#164`, `rustory-vi 6dc5e48`, `ForjaVI #13/#14/#16`, `BareMetalVI #8/#1008`, `ZverDVD 71e49fc`, `larp-macos 5e39f95`, `zzoko 0024`, `vodka-macos 11095dc/c1bdbde/42ac17f/#9`, `MetalWatch #25`, `florida-driving-sim v0.1.1`, `vodka b419376`, `larp #5225`). Adjacent evidence (`mac_verified_adjacent`) names its workload (`dttdrv/mullion #514/#538/#554/#559/#560/#583/#584/#590/#625`, `AnyPS5-ARM #248/#250/#257`, `Bloodborne Mac PR #33`, `nxnative`, `MacBox #43`, `KosmicKrisp`, `MoltenVK`, Asahi/Honeykrisp). Unproven Metal behaviors remain `hypothesis`.
+> **Blueprint `v1.9` · `Playbook v3.10` · `Schema 2.1` (Updated 2026-12-19):** Hardware tile, mesh, MSAA, ICB, and barrier limits are `apple_docs`/`guest_exact` (Metal Feature Set Tables Oct 23, 2026, Metal 3/4 SDK headers & Tech Talk `111431`, MSL Spec, W3C `gpuweb #5351`, `wgpu`, D3D12 Enhanced Barriers, D3D11.3 15.4.1). Console-port behavior comes from `mac_verified` traces (`srt54558 1166ea8/600936f/76fe144/c412bb596/#31/#59/#114/#162/#166/#211/#250/#252/#269/#280/#307/#321/#329`, `0xjohnny #83`, `MetalX 8d83d80`, `WinMac d217a8a/#37/#158/#164`, `rustory-vi 6dc5e48`, `ForjaVI #13/#14/#16`, `BareMetalVI #8/#1008`, `ZverDVD 71e49fc`, `larp-macos 5e39f95`, `zzoko 0024`, `vodka-macos 11095dc/c1bdbde/42ac17f/#9`, `MetalWatch #25`, `florida-driving-sim v0.1.1`, `vodka b419376`, `larp #5225`). Adjacent evidence (`mac_verified_adjacent`) names its workload (`dttdrv/mullion #514/#538/#554/#559/#560/#583/#584/#590/#625`, `AnyPS5-ARM #248/#250/#257`, `Bloodborne Mac PR #33`, `nxnative`, `MacBox #43`, `KosmicKrisp`, `MoltenVK`, Asahi/Honeykrisp). Unproven Metal behaviors remain `hypothesis`.
 
 ## 1. TBDR Realities, Hardware Limits & Tile Format Expansion (`Apple 7-11`)
 
@@ -253,6 +253,18 @@ static inline uint pack_rgb9e5_fast(float3 rgb) {
   return (exp_bits << 27) | (q.b << 18) | (q.g << 9) | q.r;
 }
 ```
+
+### v3.10 Encoder Retention, Indirect Hoisting, Mullion ICB & Compression (`MoltenVK #2893/#2841`, `mullion v0.5-alpha.2/#437/#514/#633/#635`, `srt54558 #269/#307`)
+- **`KhronosGroup/MoltenVK #2893` (open proposal, `nivogli/MoltenVK@enshrouded-v19` base `5189f8d` tip `96793f1d`):** Compute encoder retention + concurrent dispatch delivers **`+33%`** on M5 Pro 20c macOS 27.2 (**`27.5 -> 36.6 FPS`**; retention alone `+2.8%`). On M1 Max 24c macOS 27.0: **`21.56 -> 20.71 ms`**, GPU idle **`2.08 -> 1.26 ms` (`-39.4%`)**, compute encoders **`48 -> 9`**. On M4 Pro: **`1,073 -> 701`**.
+- **`KhronosGroup/MoltenVK #2841` (open issue; split PRs `#2897` `f2594b14` & `#2898` `d8572b73`):** `#2897` lifted **`10.97 -> 23.40 FPS`** and `#2898` reached **`30.2-33.7 FPS`** (**`+~1.2 GB` VRAM caveat**). M2 Max saved `~10 ms` via hoist; M5 Pro adaptive cap lifted **`+38-47%`** (hoist alone `+1.9%`).
+- **`dttdrv/mullion` Pass & ICB Updates (`mac_verified_adjacent`):**
+  - `v0.5-alpha.2` (`a83f669`): occupancy-aware dispatch batching (`45 -> 6` splits, **`0.90 -> 0.18 ms/pass`**, `32 -> 36 FPS`, `-3.47 ms`).
+  - `#437`: 4,096-thread lock-pipeline caps M1 Max at `~50%` GPU.
+  - `#514` (`ea3e0cf`): split render passes around fragment-written resources.
+  - `#633` (open, GravityMark M1): observed **`~4,032 MB`** live ICB cap (`672 B` `inheritBuffers=true` / `800 B` `false` -> `nil` poisoning); **NOT an official Apple spec constant**.
+  - `#635`: use per-draw `MTLDepthStencilState` read-only DSV **only when NOT simultaneously sampled as an SRV in the same pass**.
+- **`PixelFormatView`, Mesh Payload Limit & Negative Result:** Reinforce official `PixelFormatView` compression rule (`Apple5+`, `MoltenVK` `VK_KHR_image_format_list`, `Mullion #187`, and **`srt54558 #269`**: do **NOT** drop `ShaderWrite` on Apple9 compute writes!). Pair with **`srt54558 #307` (merged)** splitting fragment UAV render passes. **Official mesh payload limit is `16,384 B` vs `32,768 B` threadgroup memory** (correcting `WinMac #344` misread!). `Mesa 26.3.0`: `kk: use fb fetch and avoid breaking render passes` (pixel-local `(x,y)` only). Negative result (`vodka-macos c610c19` / `#22`): `LARP_BARRIER_PRUNE=1` hung world load on CrossArch D3DMetal 4b4.
+- **Refute Universal `~8 us` Barrier Constant:** Intra-threadgroup barriers are sub-microsecond; device-scope cross-core/L2 drains carry far higher cost depending on occupancy and residency. Do not hardcode `~8 us` as a universal Apple Silicon constant.
 
 ### 1-Hour Validation Suite (4-Arm A/B/B/A + Targeted Edge Probes)
 1. **SDK & Indirect Kick Probe (10 min):** Verify SDK headers (`MTLDispatchThreadgroupsIndirectArguments`, `setColorAttachmentMap:`, `Suspending/Resuming`); measure `0 / 512 / 4,096` zero- vs 1-group indirect/ICB draws (`Apple 9+`).

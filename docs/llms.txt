@@ -71,6 +71,7 @@
 - Zero-Copy Guest Physical Memory, Residency & UMA Budgets (v1.8): https://metalwatch-vi.github.io/playbook/guides/mach-vm-uma.md
 - Wave64->Wave32, MSC/AIR Codegen, RT/BVH & AGX Errata (v1.8): https://metalwatch-vi.github.io/playbook/guides/shaders-air-agx.md
 - Persistent Console BVH Mirroring, HW RT & MetalFX Reconstruction (v1.7): https://metalwatch-vi.github.io/playbook/guides/rt-bvh-metalfx-denoised.md
+- MetalFX 4, FSR 4 INT8 NAX, MTLTensor & HDR10 Reconstruction (v1.0): https://metalwatch-vi.github.io/playbook/guides/upscaling-nax-metalfx.md
 - Breaking the CPU Wall: Lock-Free Recording, GPU Descriptors & HLE (v1.7): https://metalwatch-vi.github.io/playbook/guides/cpu-wall-hle-offloads.md
 - TBDR Pass Fusion, Indirect Splits, Tile Limits & Compression (v1.8): https://metalwatch-vi.github.io/playbook/guides/tbdr-pass-fusion.md
 - Darwin DirectStorage, Presentation, Fault Recovery & Shared-TDP (v1.8): https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime.md

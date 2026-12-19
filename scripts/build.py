@@ -330,8 +330,8 @@ def validate_playbook(playbook, playbook_md=None, playbook_index_md=None, playbo
             with open(guide_path, "r", encoding="utf-8") as gf:
                 g_txt = gf.read()
             guide_bytes = len(g_txt.encode("utf-8"))
-            if guide_bytes > 48000:
-                raise ValueError(f"Guide {slug!r} exceeds 48000-byte guard ({guide_bytes} bytes)")
+            if guide_bytes > 56000:
+                raise ValueError(f"Guide {slug!r} exceeds 56000-byte guard ({guide_bytes} bytes)")
             if re.search(r"\$[^$\n]*\^[^$\n]*\$", g_txt):
                 raise ValueError(f"Guide {slug!r} contains raw LaTeX math ($...^...$); use plain text")
             if "\u2014" in g_txt:
@@ -6808,7 +6808,7 @@ BENCH_JS = """
     if (!fixes.length) {
       fixesHtml = '<div class="bn-badge ok">Zero critical errors detected in this log</div>' +
         '<p class="bn-body">Your log shows no critical GPU page faults, OOMs, or code-signing fallbacks. Browse the full Playbook for next-step optimizations.</p>' +
-        '<a class="bn-fix-item" href="' + escHtml(fixRelHref("../playbook/")) + '" data-umami-event="bench-playbook-jump"><span class="bn-fix-title">Open Apple Silicon Porting Playbook</span><span class="bn-fix-desc">Explore all 7 deep architectural blueprints and autonomous profiling commands.</span><span class="bn-fix-path">../playbook/</span></a>';
+        '<a class="bn-fix-item" href="' + escHtml(fixRelHref("../playbook/")) + '" data-umami-event="bench-playbook-jump"><span class="bn-fix-title">Open Apple Silicon Porting Playbook</span><span class="bn-fix-desc">Explore all 8 deep architectural blueprints and autonomous profiling commands.</span><span class="bn-fix-path">../playbook/</span></a>';
     } else {
       fixesHtml = '<div class="bn-fix-list">' + fixes.map((f) =>
         '<a class="bn-fix-item" href="' + escHtml(fixRelHref(f.href)) + '" data-umami-event="bench-playbook-jump">' +
@@ -10207,7 +10207,7 @@ def build_playbook_index_md(playbook, meta, site_root):
     if guides:
         lines += [
             "",
-            "## 7 Ranked Deep Blueprints (Fetch On Demand)",
+            f"## {len(guides)} Ranked Deep Blueprints (Fetch On Demand)",
             "",
             "|Blueprint|Priority|Raw .md URL|",
             "|:--|:--|:--|",

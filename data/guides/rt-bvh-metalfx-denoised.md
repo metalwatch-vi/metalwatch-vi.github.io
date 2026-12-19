@@ -1,6 +1,6 @@
 # Persistent Console BVH Mirroring, Hardware RT & MetalFX Reconstruction (M1-M6)
 
-> **Blueprint `v1.7` · `Playbook v3.9` · `Schema 2.1` (Updated 2026-12-15):** Metal 3/4 RT descriptors, usage flags, MSL `intersector` rules, and `MetalFX.framework` (`MTLFXTemporalScaler`, `MTLFXTemporalDenoisedScaler`, `MTLFXFrameInterpolator` and `MTL4FX*` variants) are `apple_docs`/`guest_exact` (macOS 15/26/27 SDK headers, Metal-cpp `27.0.1`, Metal Feature Set Tables Oct 23, 2026, MSL Spec Jun 4, 2026, WWDC25/26 MetalFX sessions, DXR/DirectSR, FSR2/3.1, RDNA2 ISA / GPURT). Console baselines come from `mac_verified` traces (`MacBox #53/#114`, `srt54558 #39/#41/#74/#96/#153/#163/#220/#318/#322/#330` & `76fe144/e02ecac`, `MetalWatch #14`, `larp-macos #2/#20/#21`, `WinMac #3/3dda229/#29/#30/#35/#118/#127/#145/#172/42d13ca`, `MetalX 8d83d80/#19`, `dpkn` M3 Max, `denisaraujo` M5 Pro 24 GB, `zzoko 0027`, `vodka ad61e45/d29b40a`, `vodka-macos c854a2e/11095dc/#2`). Adjacent evidence (`mac_verified_adjacent`) names its workload (`dttdrv/mullion #513/#624/v0.5`, `UzenUPoZiTiV4ik v4.6/v4.7`, `pikandchute v4.8.2/v4.8.3/#1`, `Kapoulkine Apr 2025`, `OptiScaler`, `vkd3d-proton`, `DXMT`). `srt#74` (`MTLFXTemporalScaler` BIF0 fault), `WinMac #35` (`62%` 5x GPU cliff), and surgical IR call-site RayQuery lowering remain quarantined.
+> **Blueprint `v1.8` · `Playbook v3.10` · `Schema 2.1` (Updated 2026-12-19):** Metal 3/4 RT descriptors, usage flags, and MSL `intersector` rules are `apple_docs`/`guest_exact` (macOS 15/26/27 SDK headers, Metal-cpp `27.0.1`, Metal Feature Set Tables Oct 23, 2026, MSL Spec Jun 4, 2026, WWDC25/26 Tech Talk 111431, DXR, RDNA2 ISA / GPURT). Console baselines come from `mac_verified` traces (`MacBox #53/#114`, `srt54558 #39/#41/#74/#96/#153/#163/#318/#322/#330` & `76fe144/e02ecac`, `MetalWatch #14`, `larp-macos #20/#21`, `WinMac #187/#202/#230/#274`, `MetalX 8d83d80/#19`, `dpkn` M3 Max, `denisaraujo` M5 Pro 24 GB, `zzoko 0027`, `vodka ad61e45/d29b40a`, `vodka-macos c854a2e/11095dc/#2`). Adjacent evidence (`mac_verified_adjacent`) names its workload (`dttdrv/mullion #513/v0.5`, `Kapoulkine Apr 2025`, `OptiScaler`, `vkd3d-proton`, `DXMT`). For MetalFX 4 upscaling, `MTLFXTemporalDenoisedScaler`, `MTLFXFrameInterpolator`, WWDC26 `MTLTensor`/NAX, FSR 4.1.2 INT8 Lite, and HDR10 reconstruction, see **`upscaling-nax-metalfx.md`**.
 
 ## 1. Persistent Console BVH -> Metal BLAS/TLAS Mirroring (`Apple 9-11`)
 
@@ -56,7 +56,18 @@ B(q) = t_HW(q) + t_SW_remaining(q) + t_merge(q) + t_AS_critical(q) + t_resolve_B
 - **Apple9+ RTU Reorder Stage vs `intersection_query::next()` (`srt54558 #153`):** `Apple 9+` hardware RTU reorders opaque rays automatically; calling `intersection_query::next()` (or setting `FORCE_NON_OPAQUE` `0x2` / `CANDIDATES=1` callbacks) **disables HW reorder and inflates RT scratch**, regressing **`+30..89 ms/frame`** (`77.9-137.6 ms`!). Also avoid `DualBackface` (double-traces full-`tmax` sky misses) and keep async compaction (`writeCompactedSize` / `copyAndCompact`) off the frame `rt_event` critical path.
 
 - **Metal 3 (`MTLAccelerationStructureCommandEncoder`) vs Metal 4 (`MTL4ComputeCommandEncoder`):** `buildAccelerationStructure:descriptor:scratchBuffer:` (`MTL4BufferRange`), `refitAccelerationStructure:descriptor:destination:scratchBuffer:options:` (`MTLAccelerationStructureRefitOptionVertexData = 1<<0`; pass `{0, 0}` if `refitScratchBufferSize == 0`), `writeCompactedAccelerationStructureSize:toBuffer:`, `copyAndCompactAccelerationStructure:toAccelerationStructure:`.
-- **Silicon RT Evolution (`apple_docs`):** `Apple 9` (M3/M4): dedicated HW RT + row-major transforms + address-driven Metal 4 builds + `intersection_function_buffer` (64 B align). `Apple 10` (M5): upgraded RT unit + hardware instance-transform acceleration (`Tech Talk 111431`). `Apple 11` (M6): Compute Forward Progress (enables persistent work-stealing ray-sorting megakernels without deadlock).
+- **Silicon RT Evolution (`apple_docs`, Tech Talk 111431):** `Apple 9` (M3/M4): dedicated HW RT + row-major transforms + address-driven Metal 4 builds + `intersection_function_buffer` (64 B align). `Apple 10` (M5): upgraded RT unit + hardware instance-transform acceleration, **hardware intersection-function indexing (up to `-70%`)**, **AS alignment reduced `16 KiB -> 1 KiB`**, and **`MTLPackedFloat3` (`12 B` vs `16 B` vertex stream, `-25%` raw position bytes)**. `Apple 11` (M6): Compute Forward Progress (enables persistent work-stealing ray-sorting megakernels without deadlock).
+
+### Skipped Ray-Activation & Overlapping Reused Buffer Hazard (WinMac #202)
+- **Root Cause (`mac_verified`, `sahib453/WinMac PR #202`, merged 2026-12-15, M1 Max Apple7 macOS 27.2.1 Wine+Direct Metal):** A skipped ray-activation pass leaves stale hit records across a **`132,096 B`** overlapping reused buffer (`20,931` unexpected words = `6,977` 3-word records in `736x416` internal / `1280x720` output; `0` in 10 control samples at `1120x624`).
+- **Critical Sync Rule:** A **barrier or fence orders memory visibility only** and **cannot substitute for missing producer writes**.
+- **Targeted Fix:** Opt-in **`WINMAC_METAL_INIT_PROBE_RAYS=1`** zeros **only the bound direction range** prior to evaluation (`69/69` paired GPU readbacks clean vs `2/69` stale before; focused unit test confirmed neighboring bytes outside the range are preserved).
+- **Caveat:** Single-M1-Max correctness finding (no FPS gain claim; two broader Wine aliasing test failures remain unresolved).
+
+### v3.10 BLAS Refit Decay, `vodka-macos #2` D3DMetal 4b4 Nuance & Positions Pool Peak
+- **Repeated `refit()` Traversal Decay (`WinMac #187` / open `PR #274`, Apple Doc Correction):** Repeated BLAS `refit()` degrades traversal quality (workload-dependent; **`~1.8x`** slowdown reported in `#187`). When rebuilding static/periodic BLASes where **traversal dominates**, use **`MTLAccelerationStructureUsagePreferFastIntersection`** (NOT `PreferFastBuild`!), reserving `PreferFastBuild` strictly for dynamic per-frame rebuild cost. Open `PR #274` also stops MetalFX/FSR 4 encoding immediately after `AccessRevoked` or a failed temporal CB to avoid `~9.4 s` stall-aborts.
+- **Do NOT Blacklist HW RT on All Apple9 Macs (`vodka-macos #2`, D3DMetal 4.0b4):** The reported 62-96 s D3DMetal 4b4 HW RT crash is **refuted as a universal Apple9 law**: M4 Max ran **`78m / 210m+`** clean on CrossOver 26.3 + GPTK4b4 Metal 4, and M5 Pro CrossArch ran **`3h`** clean on `vodka-macos-expanded`. Always bisect driver/loader combinations instead of applying blanket Apple9 HW RT blacklists.
+- **4K RT Positions Pool Peak (`WinMac #230`, open):** Series X 4K `DRAW_SCALE=1.5` + `CROWD/TRAFFIC=1.25` peaks the Metal RT positions pool at **`492.2 MiB` / `512 MiB`** (`13.4M` triangles, `27.1 GiB` device alloc), leaving minimal headroom without `MTLPackedFloat3` (`12 B` vs `16 B`) or a larger pool on `>=64 GB` Macs.
 
 ### Fastest Opaque `metal::raytracing::intersector` & Mandatory MSL UB Guard (`apple_docs`, MSL Spec Jun 2026)
 ```metal
@@ -79,92 +90,14 @@ Verify winding parity explicitly (`MTLAccelerationStructureInstanceOptionTriangl
 
 ---
 
-## 3. `MTLFXTemporalDenoisedScaler` & `MTL4FXTemporalDenoisedScaler` (`macOS 26/27`, `Apple 9+` Only)
+## 3. Upscaling, MetalFX 4, TensorOps & Frame Generation
 
-### Hardware Floor & Runtime Probing (`apple_docs`, Feature Set Tables Oct 23, 2026)
-- **Classes (`macOS 26.0+`):** `MTLFXTemporalDenoisedScalerDescriptor` -> `newTemporalDenoisedScalerWithDevice:` (`MTLFXTemporalDenoisedScaler`, Metal 3 CB) or `newTemporalDenoisedScalerWithDevice:compiler:` (`MTL4FXTemporalDenoisedScaler`, Metal 4 CB); both conform to `MTLFXTemporalDenoisedScalerBase : MTLFXFrameInterpolatableScaler`.
-- **HARD HARDWARE FLOOR:** Supported **STRICTLY on `Apple 9+` (M3 / M4 / M5 / M6)**; **NOT supported on `M1` (`Apple 7`) or `M2` (`Apple 8`)!** Always probe `+[MTLFXTemporalDenoisedScalerDescriptor supportsDevice:]` and `supportsMetal4FX:`, verify non-`nil` creation, and query `supportedInputContentMinScaleForDevice:` / `MaxScale` (some `Apple 9` configs cap below `3.0x`!).
-- **Initialization & M5 Note:** Set `requiresSynchronousInitialization = YES` during loading screens to avoid early-frame neural pipeline compile stalls. *(Epistemic note: WWDC26 attributed joint Neural Engine + GPU Neural Accelerators to the redesigned **temporal scaler** on M5 Pro/Max without publishing `DenoisedScaler` ms tables or exposing `MTLTensor`; measure exact `DenoisedScaler` ms and history RAM locally on M3/M4/M5.)*
-
-### Complete Zero-Guessing Input Texture & Matrix Contract (`apple_docs`, WWDC25 211 & WWDC26 359)
-
-| Property (`MTLFXTemporalDenoisedScalerBase`) | Recommended Format | Exact Mathematical & Coordinate Contract |
-| :--- | :--- | :--- |
-| `colorTexture` | `RGBA16Float` | **Linear HDR jittered noisy radiance** (pre-tonemap; exact `inputWidth x inputHeight`). |
-| `outputTexture` | `RGBA16Float` | **MUST be `MTLStorageModePrivate` + `outputTextureUsage` (`ShaderWrite`!)**; missing `ShaderWrite` yields silent black output! |
-| `depthTexture` | `Depth32Float` / `R32Float` | Device depth matching projection & `isDepthReversed` (`YES` default: `1.0` near, `0.0` far). |
-| `motionTexture` | `RG16Float` | **Dejittered** `prev_px - curr_px` displacement (upper-left origin; scaled by `motionVectorScaleX/Y`). |
-| `diffuseAlbedoTexture` | `RGBA16Float` / `RGBA8Unorm` | **Linear diffuse reflectance with metalness REMOVED:** `baseColor * (1.0 - metallic)` (metallic tint corrupts denoised metals!). |
-| `specularAlbedoTexture` | `RGBA16Float` / `RGBA8Unorm` | **Noise-free linear specular reflectance WITH Fresnel / `EnvBRDFApprox(F0, roughness, NoV)`**. |
-| `normalTexture` | **`RGBA16Float`** / `RGBA16Snorm` | **World-space unit normals in SIGNED `[-1, +1]`!** Passing `[0, 1]` unorm-packed normals breaks edge-stopping (`n_world = normalize(transpose(R_view) * n_view)`). |
-| `roughnessTexture` | `R16Float` / `R8Unorm` | Linear scalar roughness `[0, 1]` (verify perceptual `r` vs `alpha = r^2` on mirror sphere test). |
-| `specularHitDistanceTexture` *(optional)* | `R16Float` / `R32Float` | Primary specular reflection ray hit distance (`isSpecularHitDistanceTextureEnabled`; prevents glossy parallax ghosting). |
-| **`denoiseStrengthMaskTexture`** *(optional)* | `R8Unorm` | **CRITICAL POLARITY (`apple_docs` verbatim!):** **`0.0` = denoise pixel normally**, **`1.0` = IGNORE pixel (NO denoising!)** (e.g., sky/emissive decals). **Do NOT invert!** |
-| `transparencyOverlayTexture` *(optional)* | `RGBA16Float` / `RGBA8Unorm` | Linear non-negative RGB + `[0, 1]` alpha layer (sky, particles, fog) upscaled & composited **without denoising**. |
-| `reactiveMaskTexture` *(optional)* | `R8Unorm` | `0.0` = normal history; `1.0` = discard history. Usage getter: `reactiveTextureUsage` (macOS 26, deprecated macOS 27) -> **`reactiveMaskTextureUsage`** (macOS 27!). |
-| `exposureTexture` / `preExposure` | **`1x1 R16Float`** / `float` | Texel `(0,0).r` multiplies color (ignored if `isAutoExposureEnabled = YES`); `preExposure` divides color (`C_eval = C_input * E / preExposure`). |
-| `worldToViewMatrix`, `viewToClipMatrix` | `simd_float4x4` | **Column-major, column-vector (`P * V * p`)** unjittered matrices (`Z in [0, 1]`). **MUST TRANSPOSE DirectXMath row-vector matrices!** |
-| **`shouldResetHistory`** | `BOOL` | **CRITICAL NAMING TRAP:** Named **`shouldResetHistory`** (NOT `reset` as on `MTLFXTemporalScalerBase`!). Set `YES` on cuts/teleports/frame 0. |
-
-- **Primary Surface Replacement (WWDC26 359):** On low-roughness mirrors (`roughness < 0.08`), replace `(diffuseAlbedo, normal, roughness)` with the reflected hit's surface properties; on refractive glass, Fresnel-blend reflected and refracted properties.
-- **Pipeline Collapse Strategy (`hypothesis`, Test 7.3):** Console titles often run 3 separate spatial-temporal denoisers (RTGI + reflections + shadows) plus TAA/FSR (`6-12 ms`). Trace `0.25x-0.5x` rays with decorrelated Sobol/blue-noise + NEE/MIS, resolve into one linear HDR `colorTexture` (separating `resolve_ms` from `denoise_upscale_ms`), and run `MTL4FXTemporalDenoisedScaler` once!
+All pure upscaling, denoising, Frame Generation, ML `MTLTensor`/MPP, and HDR10 reconstruction material (formerly Sections 3, 4, 5 and the v3.9 FSR 4.1.2 INT8 Lite subsection) now lives in the dedicated 8th Blueprint: **`upscaling-nax-metalfx.md`** (`/playbook/guides/upscaling-nax-metalfx/`).
+- Covers `MTLFXTemporalDenoisedScaler` / `MTL4FXTemporalDenoisedScaler` input contracts (`Apple 9+`), `MTLFXTemporalScaler` MV sign/Y-flip/jitter/exposure, `MTLFXFrameInterpolator` UI & pacing (`WinMac #197/#240`), Apple Developer Forums `840795` explicit Metal 4 residency (`2.9% -> 100.0%`), WWDC26 FP8 E8M0 `MTLTensor` & `cooperative_tensor` chains, FSR 4.1.2 INT8 Lite (`UzenUPoZiTiV4ik` & `mfxswitch/omniscale #1`), `WinMac #364` residency leak vs `TEMPORAL_CLAMP`, `WinMac #269` `ANERegion -19`, and `vodka-macos #16/#26`.
 
 ---
 
-## 4. Bit-Exact DX12/Console -> `MTLFXTemporalScaler` / `MTL4FXTemporalScaler` Contract
-
-Supported across **`Apple 7-11`** (`M1-M6`, Metal 3 macOS 13+, Metal 4 macOS 26+). Six silent bugs destroy visual quality with zero Metal API errors:
-
-### 1. Motion-Vector Sign & Y-Flip (`motionVectorScaleX`, `motionVectorScaleY`, `apple_docs`)
-With scales `(1, 1)`, MetalFX expects **`(prev_px - curr_px)`** in input-pixel space with **`(0, 0)` upper-left (`+X` right, `+Y` down)**: an object moving down-right by `(+10, +10)` px MUST produce **`(-10, -10)`**. Because NDC has `+Y` UP while framebuffers have `+Y` DOWN, NDC `prev - curr` **requires a NEGATIVE Y scale** (`W = inputContentWidth`, `H = inputContentHeight`):
-
-| Engine / API Motion-Vector Encoding | `motionVectorScaleX` | `motionVectorScaleY` |
-| :--- | :---: | :---: |
-| **Metal / D3D12 NDC (`ndcPrev - ndcCurr`, `+Y` up)** | **`+0.5f * W`** | **`-0.5f * H`** *(negative Y!)* |
-| **Metal / D3D12 NDC (`ndcCurr - ndcPrev`, `+Y` up)** | **`-0.5f * W`** | **`+0.5f * H`** |
-| **Top-Left UV (`uvPrev - uvCurr`, `+V` down)** | **`+1.0f * W`** | **`+1.0f * H`** |
-| **Top-Left UV (`uvCurr - uvPrev`, UE5/Unity velocity)** | **`-1.0f * W`** | **`-1.0f * H`** |
-| **FSR2 / FSR3 / DirectSR Hooked MV** (`prev - curr`) | `+fsrScale.x` | `+fsrScale.y` *(convert if output-res!)* |
-| **Input Pixel Space (`pxPrev - pxCurr`, top-left)** | `+1.0f` | `+1.0f` |
-
-- **Dejittering & macOS 27 Flags:** Remove subpixel jitter from MVs (`d_unjittered = d_jittered + j_curr - j_prev`), OR on **macOS 27+** enable `isJitteredMotionVectorsEnabled = YES` (and `isOutputResolutionMotionVectorsEnabled = YES` if MVs are at output resolution); never apply jitter correction twice!
-
-### 2. Subpixel Jitter (`jitterOffsetX/Y`) & Mandatory Negative Mip Bias (`apple_docs`)
-- Generate Halton `(base 2, base 3)` in `[-0.5, +0.5]` px with phase length `N = ceil(8 * (W_out / W_in)^2)` (never `(0, 0)`).
-- Shifting geometry in Metal pixel space by `(+jx, +jy)` (`+jx` right, `+jy` down) adds `clip.x += (+2*jx/W)*clip.w`, `clip.y += (-2*jy/H)*clip.w` (check `DirectSR` camera jitter `J`: if `J` shifts camera opposite to scene, pass `j = -J`!). Set `jitterOffsetX = +jx`, `jitterOffsetY = +jy` (verify via Oracle 7.1!).
-- **Mandatory Negative Texture Mip Bias:** Without `mipBias = log2(W_render / W_display) - 1.0` (or `log2(W_render / W_display)` with sharpening), upscaled textures look soft/blurry.
-
-### 3-6. Depth, Reactivity, Exposure, Reset, Usage Flags & Fallback
-- **`isDepthReversed`:** Defaults to `YES` (`1.0` near, `0.0` far); explicitly set `NO` for legacy standard-Z titles.
-- **`reactiveMaskTexture` (`macOS 14.4+`, `R8Unorm`):** Populate for water, particles, wind foliage, and decals (`0` = history, `1` = discard history).
-- **Exposure & Reset (`larp-macos #2`, `apple_docs`):** Exact temporal formula is **`(colorTexture / preExposure) * exposureTexture[0,0].r`**; `isAutoExposureEnabled = YES` ignores `exposureTexture`. On pre-exposed linear HDR titles, **auto-exposure (`0x4b`) causes `0/NaN` black-frame episodes (`43/57` black frames)**; `larp-macos #2` sets **`isAutoExposureEnabled = false` (`LARP_DLSS_AUTO_EXPOSURE=0`, exposure `1.0`) -> `0/61` black frames on M6 32 GB & clean on M4 Max**. Note: `colorProcessingMode` exists **only on `MTLFXSpatialScaler`**, NOT `TemporalScaler`. Set **`scaler.reset = YES`** on cuts/teleports (`> 45 deg` / `> 10 m`).
-- **Background Prewarm, Residency, `wine-preloader` Signing, D3DMetal 4.0b4 & `62%` Cliff (`WinMac #3/#29/#30/#35`, `vodka-macos #2`):**
-  - **Utility-Queue Prewarm (`WinMac #29/#30`, M5 32 GB):** Prewarm `MTLFXTemporalScaler` on a background utility queue (`-80%` submit `460-515 -> 62-116 ms`, `-97%` page-ins `3,223 -> 89`, curing the `879-1014 ms` first upscale stall).
-  - **D3DMetal 4.0b4 MetalFX Stall (`vodka-macos #2`, M4 Max, D3DMetal-only):** GPTK 4.0b4 cured 8/8 4.0b3 queue-0 stalls (`78m/210m+` clean) and clears `0xBAD00004` with a zero-byte `nvngx_dlss.dll` next to `nvngx_dlssg.dll`, yet enabling MetalFX on M4 Max re-triggers a silent `N-1` queue-0 fence stall in `~9 s` even with FG off.
-  - **`58% -> 62%` GPU Cliff (`WinMac #35`, M5 Pro 24 GB):** Stepping render scale from `58% -> 62%` (`1120x624 -> 1184x672`) triggers a non-linear 5x GPU cliff (`30-40 -> 212 ms`) with flat `11.6-12.4 GiB` RAM in heavy vegetation scenes (keep Balanced `<= 58%` pending fix).
-  - **Signing, Fence & `MTL4FX` (`apple_docs`, `WinMac #3`):** `outputTexture` MUST be `MTLStorageModePrivate` + `ShaderWrite`. Set `scaler.fence` on untracked/`makeAliasable` targets. CrossOver can launch via an unsigned named link to `wine-preloader` (`CS_VALID=0`), silently downgrading `MTLFXTemporalScaler` to spatial fallback -> **ad-hoc sign `wine-preloader` (`CS_VALID=1`)** (for focus-time `libMoltenVK.dylib` `CS_VALID` loss, see `darwin-io-tdp-runtime.md`). Bind client textures via per-CB `MTLResidencySet` on Metal 4 (`mach-vm-uma.md`). Beware macOS 26.6 `MTL4FX` silent no-op bugs (`FB146436460`/`FB146436741`) and quarantined `srt#74` (`MTLFXTemporalScaler` `BIF0` fault on aliased targets where bilinear runs `27.79 FPS` clean). Fall back to `MTLFXSpatialScaler` ONLY when depth/motion cannot be extracted.
-
----
-
-## 5. `MTLFXFrameInterpolator` / `MTL4FXFrameInterpolator` (`macOS 26+`) Quality & UI Contract
-
-*(For 3-drawable `CAMetalLayer` stalls, `fg_inflight_drawables <= 1`, and `displaySyncEnabled = YES`, see `darwin-io-tdp-runtime.md`.)*
-
-Supported on **`macOS 26.0+`**, **`Apple 5+`** (all `M1-M6`; always probe `supportsDevice:` / `supportsMetal4FX:`). Insert **after tone mapping**, linking the upstream scaler via `descriptor.scaler` (`MTLFXFrameInterpolatableScaler`):
-- **Four Fatal Unit & Parameter Traps (`apple_docs`):**
-  1. **`fieldOfView` is vertical FOV in DEGREES** (NOT radians! Passing radians breaks frustum disocclusion!).
-  2. **`deltaTime` is in SECONDS** (`0.01667f` at 60 FPS, NOT milliseconds!).
-  3. **`nearPlane` & `farPlane` must be finite positive floats** (clamp infinite Reversed-Z far plane to e.g. `10000.0f`; never `INFINITY` or `0.0f`).
-  4. **`shouldResetHistory = YES`** on first valid frame, camera cuts, projection changes, and menu transitions (and bypass FG completely on static full-screen menus!). On macOS 27+, set `requiresPrevColorTexture` if letting MetalFX track `prevColorTexture`, and pass unjittered `worldToViewMatrix`/`viewToClipMatrix`.
-- **Three Valid HUD/UI Separation Modes (NEVER pass HUD-composited `colorTexture` with `uiTexture = nil`!):**
-  1. **Mode A (Best for bridges):** Uncomposited offscreen `uiTexture` with `isUITextureComposited = NO` (ObjC getter `uiTextureComposited`, setter `setIsUITextureComposited:`).
-  2. **Mode B (Pre-composited fallback):** Pass clean `prevColorTexture`/`colorTexture` + HUD-composited `uiTexture` with `isUITextureComposited = YES` (note inferred alpha decomposition can lose fine edge detail).
-  3. **Mode C (Best for native Metal):** Interpolate HUD-free scene (`uiTexture = nil`), then render HUD on **both** interpolated and real frames for native 120 Hz UI crispness.
-- **Base-FPS Floor & Opt-In Optical Flow (`srt54558 #220`):** Gate FG strictly to **`>= 35-40 FPS` native base**; never use FG to mask a `6 FPS` RT bottleneck! For natively rendered titles lacking FidelityFX depth/motion, `srt54558 #220` adds opt-in **`MACBOX_METALFX_FG_FLOW=1`** luma-pyramid optical flow (keep opt-in).
-
----
-
-## 6. Ray-Budget Engineering, SKU Ladder & Fast-Track Interception
+## 4. Ray-Budget Engineering, SKU Ladder & Fast-Track Interception
 
 ### Strict RT Integrity Accounting: Tier A / Tier B / Tier C (`mac_verified` + `apple_docs`)
 Never bundle silent visual-quality cuts into "zero-loss" RT optimizations. Classify every RT intervention strictly:
@@ -198,26 +131,13 @@ Redirect the title's existing temporal/RT boundaries into MetalFX without hardco
 3. **Tier 3: `NVSDK_NGX` SR/RR/FG Shim (`dttdrv/mullion v0.5` `src/nvngx/nvngx_d3d12.cpp` open-source precedent):** Intercepts DLSS SR, **DLSS-RR (`DenoisedUpscale`: color, depth, motion, albedos, normals, roughness, matrices)**, and FG into MetalFX (transpose DX matrices; validate normal signedness; note closed `D3DMetal`/GPTK 4 is a black-box comparator only).
 4. **Tier 4: Structural Render-Graph Interception (`hypothesis`):** For statically linked TAA/denoisers, match pass topology structurally (render-res HDR + Depth + `RG16F` MV + display-res history UAV -> display-res output; or noisy RT + G-buffer guides), validate against motion/depth/exposure changes, and isolate MetalFX in retained CBs so untracked MetalFX textures never race with D3D12 hazards.
 
-### v3.9 FSR 4.1.2 INT8 Lite, MetalFX Neural & HW RT Updates (`WinMac #118/#127/#145/#172`, `srt54558 #318/#322/#330`, `mullion #624`)
-- **HW RT Light Leaks, Multi-Staging TLAS & Per-Job BLAS Scratch (`srt54558 #318/#322/#330`):** `#318` fixes packed index-remap decoding, inactive subgeometry indices, multi-staging TLAS (`>15,420` instances), and all-sites candidate rejection, curing HW RT light leaks and lifting warm M4 Max 128 GB A/B from `28.71` to `29.82` native FPS (`p99` `51.5 -> 38.5 ms`, title compute `-2.2 ms`, `100%` instance match `973/973`, `0` GPU errors). `#322` replaces shared offset-0 BLAS scratch with per-job `256 B`-aligned ranges (`64 MiB` batch cap) to unlock M5 overlap. Diagnostic `#330` notes M5 Pro 48 GB HW RT drops `28.0 -> 19.7` FPS with flat `34.1-34.2 ms` counted GPU time even on single-mask HW ray use, isolating `~15 ms` of uncounted BVH builder overhead pending direct measurement.
-- **FSR 4.1.2 INT8 Lite + MetalFX Neural Contract (`UzenUPoZiTiV4ik v4.6/v4.7`, `pikandchute v4.8.2/v4.8.3/#1`, `WinMac 42d13ca/#172`):** Apple WWDC26 officially documents redesigned neural MetalFX temporal upscaling using Neural Engine + GPU Neural Accelerators on M5 Pro and M5 Max, while empirically M5 `<20c` GPUs and `>2560x1600` fall back to MetalFX V4. `MTLTensorDataType` adds `int8` (macOS 26.0+), `int4` (26.4+), and `metalFloat8e4m3`/`e5m2`/`e2m1` (27.0+) with 32-element row / 128 B offset alignment. Clean-room FSR 4.1.2 INT8 Lite on Apple10/11 NAX `i8mpp` + Reduced-Grid Beta 3 runs at `1.75 ms` (1080p, `23.9 MiB` scratch) and `2.75 ms` (1440p, tier-1080 downshift `-71.4 MiB`) with `RGB10A2Unorm` FastHistory (`-50%` VRAM), verified throughput-neutral on Mac mini M6 32 GB (`WinMac #172`: `25.0` vs `24.9` rendered FPS, `40.9 ms` GPU, `0` fallbacks). Keep zero AMD weights in Git via external download bridge (`WinMac 42d13ca`) or universal `x86_64+arm64` `MFXSwitch` `dlopen`, and enforce ANR render-target-only outputs (`pikandchute v4.8.3`).
-- **Six AGX Metal 4 Laws & Pre-M5 M4 Max SIMD Laws (`pikandchute #1`):** (1) Clamp Inf/NaN in PRE (`-fmetal-math-mode=relaxed`, never `fast`) and `AlignUp(8)` output dims; (2) keep `i8mpp` on M6 (avoid FP8 E4M3 for exact ints `>16`); (3) restrict `28x28` `post_tile` to Apple10 (regresses `+37%` on Apple8 M2 Max: `1.17 -> 1.60 ms`); (4) TG union aliasing (`-63.7%`, `25,888 -> 9,408 B`); (5) `simd_max` atomic collapse (`3.45x`, `-29.4%` at 1440p); (6) cached `MTLResidencySet` + single compute encoder fusion. On real pre-M5 Apple9 M4 Max (`pikandchute #1`), apply selective `simd_fp32_policy` (INT32 epilogues dual-issue with saturated FP pipe; all-FP32 regresses `~2%` on direct CNB) while keeping direct `3x3` on CT64 (Winograd is `11-15%` slower).
-- **2-Slot Scaler LRU, Hitch-Aware FG Bailout & Defensive `depthReversed` (`mullion #624`, `WinMac #145/#118/#127`):** Maintain a 2-slot LRU cache for MetalFX scalers/interpolators across dynamic input texture resizes (`mullion #624`), and bail out of MetalFX FG interpolation + `afterMinimumDuration:` holds on severe hitches (`>2x` EMA and `>80 ms`, `WinMac #145`). On macOS 26 and 27.2.1, private `_MFXTemporalScalingEffectBBR` omits `isDepthReversed` despite the public `MTLFXTemporalScaler.h` getter, throwing `NSInvalidArgumentException`; guard defensively and fail-closed to stock MetalFX if smoke checks fail:
-
-```objc
-static bool read_depth_reversed_safe(id scaler, bool fallback_flag) {
-  if (!scaler) return fallback_flag;
-  if ([scaler respondsToSelector:@selector(isDepthReversed)])
-    return ((BOOL (*)(id, SEL))objc_msgSend)(scaler, @selector(isDepthReversed));
-  if ([scaler respondsToSelector:@selector(depthReversed)])
-    return ((BOOL (*)(id, SEL))objc_msgSend)(scaler, @selector(depthReversed));
-  return fallback_flag;
-}
-```
+### v3.9 HW RT Light Leaks, Multi-Staging TLAS & Per-Job BLAS Scratch (`srt54558 #318/#322/#330`)
+- **`srt54558 #318/#322/#330`:** `#318` fixes packed index-remap decoding, inactive subgeometry indices, multi-staging TLAS (`>15,420` instances), and all-sites candidate rejection, curing HW RT light leaks and lifting warm M4 Max 128 GB A/B from `28.71` to `29.82` native FPS (`p99` `51.5 -> 38.5 ms`, title compute `-2.2 ms`, `100%` instance match `973/973`, `0` GPU errors). `#322` replaces shared offset-0 BLAS scratch with per-job `256 B`-aligned ranges (`64 MiB` batch cap) to unlock M5 overlap. Diagnostic `#330` notes M5 Pro 48 GB HW RT drops `28.0 -> 19.7` FPS with flat `34.1-34.2 ms` counted GPU time even on single-mask HW ray use, isolating `~15 ms` of uncounted BVH builder overhead pending direct measurement.
+- *(FSR 4.1.2 INT8 Lite, AGX Metal 4 laws, 2-slot scaler LRU, hitch-aware FG bailout, and defensive `read_depth_reversed_safe` moved cleanly to **`upscaling-nax-metalfx.md`**.)*
 
 ---
 
-## 7. Ground-Truth Verification Oracles (Zero-Guesswork Suite)
+## 5. Ground-Truth Verification Oracles (Zero-Guesswork Suite)
 
 1. **Oracle A (Automated 60-Second MV & Jitter Sign Self-Test, 15 min):** Render an asymmetric high-frequency checkerboard with disoccluding foreground translating `(+7, +11)` px/frame (expect MV readback `(-7, -11)`), static alternating-jitter check (expect dejittered MV `== 0`), pan+rotate Halton pass, and a frame-60 teleport (`reset` / `shouldResetHistory`). Sweep all **16 sign pairs** `(+-scaleX, +-scaleY) x (+-jitterX, +-jitterY)` with fresh history against unjittered SSAA reference on Temporal, Denoised, and FI independently. Pass: unique winner beats wrong MV signs by `>= +6 dB` PSNR and wrong jitter signs by `>= +2.5 dB`, with `< 0.02` post-teleport residual.
 2. **Oracle B (100k-Ray SW BVH4 vs Metal BLAS Differential Oracle, 15 min):** Trace `100,000` identical deterministic rays (primary + indoor hemisphere GI, including portal, negative-determinant instance, alpha-test foliage, late-loaded cell, skinned mesh) through SW BVH4, mirrored Metal BLAS/TLAS, and a CPU triangle reference. Inject a deliberately omitted cell and flipped winding to verify test sensitivity. Pass: **`< 0.5%` per-ray hit/miss discrepancy** globally and per critical tile, **`max |t_HW - t_SW| < 1e-3`** on unambiguous hits, and `> 99.5%` front-face/material ID parity.
