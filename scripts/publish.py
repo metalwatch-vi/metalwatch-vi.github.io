@@ -118,6 +118,8 @@ def check_anti_dmca():
     if (ROOT / "docs" / "playbook" / "guides").is_dir():
         brand_files.extend((ROOT / "docs" / "playbook" / "guides").rglob("*.md"))
         brand_files.extend((ROOT / "docs" / "playbook" / "guides").rglob("*.html"))
+    if (ROOT / "docs" / "ports").is_dir():
+        brand_files.extend((ROOT / "docs" / "ports").rglob("*.html"))
     meta_path = ROOT / "data" / "meta.json"
     if meta_path.exists():
         meta_data = json.loads(meta_path.read_text(encoding="utf-8"))

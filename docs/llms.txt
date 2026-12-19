@@ -6,6 +6,7 @@
 - Localized editions: https://metalwatch-vi.github.io/ (EN), https://metalwatch-vi.github.io/es/ (ES), https://metalwatch-vi.github.io/fr/ (FR), https://metalwatch-vi.github.io/de/ (DE), https://metalwatch-vi.github.io/pt/ (PT)
 - Dedicated chip guides: https://metalwatch-vi.github.io/16gb/ (16 GB Guide), https://metalwatch-vi.github.io/m1/, https://metalwatch-vi.github.io/m2/, https://metalwatch-vi.github.io/m3/, https://metalwatch-vi.github.io/m4/, https://metalwatch-vi.github.io/m5/, https://metalwatch-vi.github.io/m6/
 - Side-by-Side Port Comparison: https://metalwatch-vi.github.io/compare/
+- Flagship Port Hubs: https://metalwatch-vi.github.io/ports/winmac/ (WinMac), https://metalwatch-vi.github.io/ports/macbox-gdk/ (MacBox GDK), https://metalwatch-vi.github.io/ports/baremetalvi/ (BareMetalVI)
 - Troubleshooting, Crashes & Archived Repo Successors: https://metalwatch-vi.github.io/fixes/
 - MacBook Air M4 & M5 Thermal Pad Mod Guide (16 GB / 24 GB / 32 GB): https://metalwatch-vi.github.io/air-mod/
 - Last updated (UTC): 2026-12-19T09:41:54Z
