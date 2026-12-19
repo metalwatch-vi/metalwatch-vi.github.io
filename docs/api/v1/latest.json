@@ -121,18 +121,18 @@
       {
         "id": "americas-launcher-macos",
         "name": "Americas Launcher MacOS",
-        "version": "v3.5.2",
+        "version": "v3.5.4",
         "repo": "JzM1ckey/AmericasLauncher-MacOS",
         "releases_url": "https://github.com/JzM1ckey/AmericasLauncher-MacOS/releases",
-        "release_date": "2026-12-16"
+        "release_date": "2026-12-19"
       },
       {
         "id": "winmac-launcher-macos",
         "name": "WinMac Launcher (WinMac.app)",
-        "version": "v0.1.10",
+        "version": "v0.1.13",
         "repo": "sahib453/WinMac",
         "releases_url": "https://github.com/sahib453/WinMac/releases",
-        "release_date": "2026-12-18"
+        "release_date": "2026-12-19"
       }
     ]
   },
