@@ -1,6 +1,19 @@
 [
   {
     "date": "2026-12-19",
+    "timestamp": "2026-12-19T22:06:36Z",
+    "tag": "WinMac v0.1.13 (#200 ARM64EC & #381 Defaults), Tests #143-#146, FDS v0.3.0, srt54558 review19, MetalVI #28 & PC Ceiling Sync",
+    "delta": "WinMac ★ 522 v0.1.13 (34.4->38.5 FPS M5 Pro 1080p FG off, #267 M1/M2 fix, shared saves) · #143-#146 (146 tests) · srt54558 review19 (#370) · vodka-macos #35/#32 · FDS v0.3.0 · MetalVI #28 · PC vodka 93.5% & vodka-rdna 92.1%",
+    "title": "Night sync: WinMac v0.1.13 ships #200 ARM64EC and #381 defaults (34.4->38.5 FPS M5 Pro 1080p FG off); 4 new audited tests (#143-#146); FDS v0.3.0, srt54558 review19 & MetalVI #28",
+    "text": "Updated sahib453/WinMac to v0.1.13 (9f4adbb, ★ 522, 71.0% #1 held) adding Config sharing (#390), optional Native ARM64 Wine 12 + CrossArch (#200), #381 defaults via 7973888 lifting M5 Pro 24G 1080p Balanced FSR 4 RAYS=1 FG-off mean 34.4->38.5 FPS, shared Saves folder across Rosetta/ARM64, WINMAC_FRAME_RATE 10-240, Radicle signed mirror fallback, and the #267 M1/M2 start-crash fix confirmed on M2 Max (#428). Appended 4 audited tests (#143-#146, total 146): #143 M5 Ultra 80c ARM64 Wine 4K (29.1 med / 28.8 mean), #144 M5 Max 128 GB 1440p RAYS=1 (30.0 med / 29.56 win), #145 M2 Max 38c 1080p FSR 4 Lite (13.5 avg / 13.7 FG off), and #146 M1 Pro 32 GB kettoke/macvan fixed-camera ABBA (13.30/13.27 vs 10.67/10.63 native mesh, +24.7%, Self-reported). Refreshed srt54558/macbox-gdk review19 (★ 359, main 77be796 / beta af74af3, #355/#357/#358/#369/#370, 70.5% held), mathiash98/vodka-macos (★ 46, ea9df82, open #35/#34, #32 2nd ultrawide Rosetta assert, 68.1% held), Florida Driving Sim v0.3.0 (c0da95a, held 66.7% Self-reported), ZverDVD M1 Max (★ 10, PR #9 docs, 64.8% held), BareMetalVI (#1023 scrieve/kettoke probes, #1115 Steam Link HID, 59.7% held), and MetalVI (★ 20, 42b134f, PR #28 merged, 45.0% held). PortWatch Lab (22:07:13Z, 4,752 testers / 4,911 reports) syncs PC Ceiling to vodka 93.5% (799 testers) and vodka-rdna 92.1% (113 testers); PengVIn (132 testers, 96.9%) remains excluded as Radicle-only. Note: AmericasLauncher mac-3.5.4 and WinMac.app v0.1.13 launcher cards are flagged for a separate ecosystem.json pass.",
+    "highlights": [
+      "**`WinMac v0.1.13` (`★ 522`, `71.0%` Held) & Tests `#143-#146`:** `#381` defaults lift `M5 Pro 24G` `1080p` FG-off mean `34.4->38.5 FPS`; new benchmarks log `M5 Ultra` ARM64 Wine 4K (`29.1 med`), `M5 Max` 1440p (`30.0 med`), `M2 Max` (`13.5 avg`), and `M1 Pro` `macvan` ABBA (`+24.7%`).",
+      "**`srt54558 review19`, `vodka-macos`, `FDS v0.3.0` & `MetalVI #28`:** `srt54558` merges `#355/#357/#358/#369/#370`; `vodka-macos` tracks `#35/#34` and `#32` ultrawide Rosetta assert; `FDS v0.3.0` stays `Self-reported`; `MetalVI` merges `PR #28` (`42b134f`).",
+      "**PC Ceiling (`vodka 93.5%`, `vodka-rdna 92.1%`) & Launcher Follow-Up:** PortWatch Lab (`4,911` reports) excludes Radicle-only `PengVIn` (`132` testers); `AmericasLauncher mac-3.5.4` & `WinMac.app v0.1.13` flagged for separate `ecosystem.json` pass."
+    ]
+  },
+  {
+    "date": "2026-12-19",
     "timestamp": "2026-12-19T09:41:54Z",
     "tag": "PC Ceiling Swap (vodka 93.3% & vodka-rdna 91.5%), Issues #41-#43 (Troy Added, larp-macos Un-Archived), WinMac Batch dartersfloss-2 & Tests #137-#141",
     "delta": "PC vodka 93.3% (v0.8.1) & vodka-rdna 91.5% (109 testers, replaces larp-amd mirror) · troy-fugegate added (60.4% frozen M1 Max research) · baghdady92usa/larp-macos un-archived on git.gtahub.st · WinMac ★ 502 (0768efa, #381 +20.2%, #241 M5 Ultra 4K) · srt54558 review18 · vodka-macos c610c19 · FDS v0.2.1/v0.2.2 · #137-#141 (141 tests)",
