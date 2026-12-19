@@ -7290,13 +7290,6 @@
     "de": "Offenes #236 meldet, dass mmdevapi 1 audio_client_timer-Thread pro freigegebenem Spatial-Stream leakt (1,506 Threads nach 2h); #240 verfolgt den Einbruch auf ~1 FPS bei WINMAC_METAL_DISPLAY_SYNC=0 + MetalFX FG; #273/#356 verfolgen grün/magenta Küsten-Halos bei Nacht",
     "pt": "A issue aberta #236 aponta que mmdevapi vaza 1 thread audio_client_timer por fluxo espacial liberado (1,506 threads após 2h); #240 acompanha a queda para ~1 FPS com WINMAC_METAL_DISPLAY_SYNC=0 + MetalFX FG; #273/#356 acompanham halos noturnos verdes/magenta na linha costeira"
   },
-  "a39752c7cd59": {
-    "en": "Series X ray-translated lighting in v0.1.10 remains untested; runtime still relies on CrossOver Wine + Rosetta 2 + GPTK 4.0 beta 3+ by default pending #200 ARM64EC",
-    "es": "La iluminación con rayos traducidos de Series X en v0.1.10 sigue sin probarse; el runtime aún depende por defecto de CrossOver Wine + Rosetta 2 + GPTK 4.0 beta 3+ a la espera de #200 ARM64EC",
-    "fr": "L'éclairage par rayons traduits de Series X dans v0.1.10 reste non testé ; le runtime s'appuie encore par défaut sur CrossOver Wine + Rosetta 2 + GPTK 4.0 beta 3+ en attendant #200 ARM64EC",
-    "de": "Die strahlenübersetzte Series-X-Beleuchtung in v0.1.10 ist noch ungetestet; die Laufzeit setzt standardmäßig weiter auf CrossOver Wine + Rosetta 2 + GPTK 4.0 beta 3+ bis #200 ARM64EC",
-    "pt": "A iluminação com raios traduzidos do Series X na v0.1.10 segue sem testes; o runtime ainda depende por padrão de CrossOver Wine + Rosetta 2 + GPTK 4.0 beta 3+ aguardando #200 ARM64EC"
-  },
   "713163fe332a": {
     "en": "Direct Metal + MetalFX + native ray queries (RAYS=1)",
     "es": "Direct Metal + MetalFX + ray queries nativos (RAYS=1)",
@@ -8241,5 +8234,11 @@
     "fr": "Sélectionnez votre propre exécutable Series S sous Play, laissez le premier lancement terminer la traduction des shaders (prévoyez une recompilation des shaders et de brèves saccades après la mise à jour vers v0.1.13 pendant la reconstruction des caches), puis quittez et relancez pour la vitesse maximale en cache avec enregistrement bench-logs optionnel.",
     "de": "Wähle deine eigene Series-S-Ausführungsdatei unter Play, lass den ersten Start die Shader-Übersetzung abschließen (nach dem Update auf v0.1.13 sind eine Shader-Neukompilierung und kurze Ruckler während des Cache-Neuaufbaus zu erwarten), beende dann und starte erneut für volle Cache-Geschwindigkeit mit optionaler bench-logs-Aufzeichnung.",
     "pt": "Selecione seu próprio executável do Series S em Play, deixe a primeira inicialização concluir a tradução dos shaders (espere recompilação de shaders e breves engasgos após atualizar para v0.1.13 enquanto os caches são reconstruídos), depois feche e reabra para velocidade total em cache com gravação opcional de bench-logs."
+  },
+  "563711baedae": {
+    "es": "El entorno de ejecución sigue dependiendo de CrossOver Wine + Rosetta 2 + GPTK 4.0 beta 3+ por defecto (la opción #200 Native ARM64 Wine 12 + CrossArch llegó en v0.1.11+); el rendimiento en M1/M2 tras 7973888 sigue sin medirse",
+    "fr": "L’exécutable repose toujours par défaut sur CrossOver Wine + Rosetta 2 + GPTK 4.0 beta 3+ (l’option #200 Native ARM64 Wine 12 + CrossArch est arrivée dans la v0.1.11+) ; les performances M1/M2 après 7973888 restent non mesurées",
+    "de": "Die Laufzeitumgebung nutzt standardmäßig weiterhin CrossOver Wine + Rosetta 2 + GPTK 4.0 Beta 3+ (opt-in #200 Native ARM64 Wine 12 + CrossArch erschien in v0.1.11+); die M1/M2-Leistung nach 7973888 ist weiterhin ungemessen",
+    "pt": "O runtime ainda depende de CrossOver Wine + Rosetta 2 + GPTK 4.0 beta 3+ por padrão (a opção #200 Native ARM64 Wine 12 + CrossArch chegou na v0.1.11+); o desempenho em M1/M2 após 7973888 permanece sem medição"
   }
 }

@@ -1076,7 +1076,7 @@
       "Open #345 tracks a 0xc0000005 read-only page write crash in zlib_rs AVX2 inflate under Rosetta on M4 Max (worked around via WINMAC_DSTORAGE_ZLIB=0); open #355 tracks an NSMutableArray mutation crash in prune_empty_tex_heaps after ~2h49m",
       "Open #269 documents a GPU hang + MPSGraph ANERegion.mm:633 abort at 60% render scale on M5 Max across both FSR 4.1.1 full and FSR 4.1.2 Lite (v0.1.9); open #344 notes 9 mesh shaders hitting Metal's 32,768 B output cap at 33,792-34,816 B",
       "Open #236 flags mmdevapi leaking 1 audio_client_timer thread per released spatial stream (1,506 threads after 2h); open #240 tracks WINMAC_METAL_DISPLAY_SYNC=0 + MetalFX FG collapsing to ~1 FPS; #273/#356 track green/magenta night shoreline halos",
-      "Series X ray-translated lighting in v0.1.10 remains untested; runtime still relies on CrossOver Wine + Rosetta 2 + GPTK 4.0 beta 3+ by default pending #200 ARM64EC"
+      "Runtime still relies on CrossOver Wine + Rosetta 2 + GPTK 4.0 beta 3+ by default (opt-in #200 Native ARM64 Wine 12 + CrossArch shipped in v0.1.11+); M1/M2 performance post-7973888 remains unmeasured"
     ],
     "last_verified_utc": "2026-12-18T07:20:00Z",
     "builds_on_this": [
