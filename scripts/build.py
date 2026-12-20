@@ -11512,7 +11512,8 @@ def build_latest_txt(meta, projects, pc_refs, changelog, mac_tests, site_root):
         if c0.get("delta"):
             lines.append(f"Delta ({c0.get('date', '')}): {c0['delta']}")
         for hl in c0.get("highlights") or []:
-            lines.append(f"* {re.sub(r'\*\*(.+?)\*\*', r'\1', str(hl))}")
+            hl_clean = re.sub(r"\*\*(.+?)\*\*", r"\1", str(hl))
+            lines.append(f"* {hl_clean}")
         lines.append("")
         lines.append("Earlier updates:")
         for c in (changelog or [])[1:4]:
