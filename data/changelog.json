@@ -1,6 +1,21 @@
 [
   {
     "date": "2026-12-20",
+    "timestamp": "2026-12-20T23:25:00Z",
+    "audience": "user",
+    "expires_at": "2026-12-27T23:25:00Z",
+    "tag": "WinMac v0.1.14 (Inline FSR 4 Metal 4 & 16:10), ZverDVD 23.6 Avg M1 Max, vodka-macos ARM64EC, Tests #150-#156 & PC Sync",
+    "delta": "WinMac ★ 544 v0.1.14 (#452/#456/#431, 76m M5 Pro 29.7, M6 24G 23.2 med, M4 Max 16:10 28.88 med) · #150-#156 (156 tests) · ZverDVD 23.6 avg M1 Max · vodka-macos 7b16444 (#36 80m) · AnyPS5-ARM v0.2.44-arm · PC vodka 93.8% & vodka-rdna 92.7%",
+    "title": "WinMac v0.1.14 ships inline Metal 4 FSR 4, 16:10 and face fixes; ZverDVD hits 23.6 avg on M1 Max; 7 new benchmarks (#150-#156)",
+    "text": "Updated sahib453/WinMac to v0.1.14 (77ead6e, ★ 544, 71.0% held), encoding FSR 4 inline on the Metal 4 queue to resolve #452 stalls (40,499 frames on M5 Pro, zero stalls), adding 16:10 outputs (1728x1080 / 2304x1440), merging #456 (face fix), #431 (Apple10 native lodBias), and #450 (FG color guard), and documenting #414 root cause (6ba7583). Appended 7 audited benchmarks (#150-#156, total 156): #150 M5 Pro 24 GB 76m CrossArch (29.7 rendered), #151 Mac mini M6 24 GB 15m (23.2 med), #152 M4 Max 36 GB 16:10 CrossArch (28.88 med / 27.60 mean), #153 M5 Ultra 80c 4K 150% draw scale (30.0 med / 29.3 mean), #154 M5 Max 36 GB 1440p FG off (29.8 med), #155 ZverDVD M1 Max 32 GB 24.8m FG off (23.6 avg, Self-reported), and #156 vodka-macos 80m 3440x1440 CrossArch (24.9 med). Refreshed vodka-macos (★ 53, 7b16444, optional ARM64EC DLL 191501a, M5 Pro 5m playtest 27.5 avg), larp-macos (a89ce59 git.gtahub.st 20-commit push), BareMetalVI (★ 146, #1119 660 s M4 Max closed, #562 nightly green), srt54558 (★ 361, open PRs #373-#375), AnyPS5-ARM v0.2.44-arm (#259/#260/#268-#275/#281), and PortWatch Lab PC Ceiling (vodka 93.8% / 847 testers / v0.9.0-rc.1, vodka-rdna 92.7% / 120 testers).",
+    "highlights": [
+      "**`WinMac v0.1.14` (`★ 544`, `71.0%` Held):** Inline FSR 4 on Metal 4 closes `#452` (`40,499` frames, 0 stalls); adds `16:10` outputs, `#456` face fix, `#431` native `lodBias`, `#450` FG color guard, and `#414` root cause (`6ba7583`).",
+      "**7 New Benchmarks (`#150-#156`, total `156`):** `M5 Pro` 76m CrossArch (`29.7` rendered), `M6 24G` (`23.2 med`), `M4 Max` 16:10 (`28.88 med`), `M5 Ultra` 4K 150% (`30.0 med`), `M5 Max` 1440p FG off (`29.8 med`), `ZverDVD M1 Max` (`23.6 avg`, Self-reported), and `vodka-macos` 80m `3440x1440` (`24.9 med`).",
+      "**Ecosystem & PC Ceiling:** `vodka-macos` (`7b16444`, optional ARM64EC DLL), `larp-macos` (`a89ce59`), `BareMetalVI` (`#1119`/`#562` closed), `srt54558` (`#373-#375`), `AnyPS5-ARM v0.2.44-arm`, and PortWatch Lab (`vodka 93.8%`, `vodka-rdna 92.7%`)."
+    ]
+  },
+  {
+    "date": "2026-12-20",
     "timestamp": "2026-12-20T10:31:50Z",
     "tag": "WinMac d3541b3 (FSR 4 Metal 3 Default & Indirect Clamp), Tests #147-#149, FDS v0.3.1 & PC Ceiling Sync",
     "delta": "WinMac ★ 532 d3541b3 (#452 fixed, 29.5 mean / 30.0 med M5 Pro FG off) · #147-#149 (149 tests) · FDS v0.3.1 (58.0% held) · srt54558 #371/#372 · BareMetalVI #1118 · PC vodka 93.6% & vodka-rdna 92.4%",

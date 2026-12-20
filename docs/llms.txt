@@ -10,8 +10,8 @@
 - Flagship Port Hubs: https://metalwatch-vi.github.io/ports/winmac/ (WinMac), https://metalwatch-vi.github.io/ports/macbox-gdk/ (MacBox GDK), https://metalwatch-vi.github.io/ports/baremetalvi/ (BareMetalVI)
 - Troubleshooting, Crashes & Archived Repo Successors: https://metalwatch-vi.github.io/fixes/
 - MacBook Air M4 & M5 Thermal Pad Mod Guide (16 GB / 24 GB / 32 GB): https://metalwatch-vi.github.io/air-mod/
-- Last updated (UTC): 2026-12-20T10:31:50Z
-- Tracked Apple Silicon projects: 43 (35 active, 8 archived) | Audited M1–M6 Mac benchmarks: 149
+- Last updated (UTC): 2026-12-20T23:25:00Z
+- Tracked Apple Silicon projects: 43 (35 active, 8 archived) | Audited M1–M6 Mac benchmarks: 156
 - Policy: Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.
 
 ## Key Hardware & RAM Thresholds (Apple Silicon)
@@ -43,8 +43,8 @@
 - VIa (Mandy-MacOS) — 53.6% (Self-reported): Playable (~2 FPS · 1 Mac self-reported · Native Metal) | https://metalwatch-vi.github.io/#proj-via-mandy-macos
 
 ## PC Ceiling Reference (PortWatch Lab Live Top 2)
-- vodka — 93.6% (29.4 FPS Lab · 0.22 crashes/h · NVIDIA / AMD (Windows D3D12) · GitHub Live (★ 15.31k · v0.8.1) · #1 Active GitHub PortWatch Lab (93.6%))
-- vodka-rdna — 92.4% (31.8 FPS Lab · 0.12 crashes/h · AMD Radeon RDNA (Windows D3D12) · GitHub Live (★ 638 · v1.4.2 / v1.5.0-pre.2) · #2 Active GitHub >=100 PortWatch Lab (92.4%))
+- vodka — 93.8% (29.7 FPS Lab · 0.22 crashes/h · NVIDIA / AMD (Windows D3D12) · GitHub Live (★ 16.00k · v0.8.1 / v0.9.0-rc.1) · #1 Active GitHub PortWatch Lab (93.8%))
+- vodka-rdna — 92.7% (32.1 FPS Lab · 0.13 crashes/h · AMD Radeon RDNA (Windows D3D12) · GitHub Live (★ 667 · v1.4.2 / v1.5.0-pre.2) · #2 Active GitHub >=100 PortWatch Lab (92.7%))
 
 ## Structured Endpoints
 - Sitemap: https://metalwatch-vi.github.io/sitemap.xml
