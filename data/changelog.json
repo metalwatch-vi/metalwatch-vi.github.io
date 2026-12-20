@@ -1,5 +1,20 @@
 [
   {
+    "date": "2026-12-20",
+    "timestamp": "2026-12-20T10:31:50Z",
+    "tag": "WinMac d3541b3 (FSR 4 Metal 3 Default & Indirect Clamp), Tests #147-#149, FDS v0.3.1 & PC Ceiling Sync",
+    "delta": "WinMac ★ 532 d3541b3 (#452 fixed, 29.5 mean / 30.0 med M5 Pro FG off) · #147-#149 (149 tests) · FDS v0.3.1 (58.0% held) · srt54558 #371/#372 · BareMetalVI #1118 · PC vodka 93.6% & vodka-rdna 92.4%",
+    "title": "WinMac fixes FSR 4 Metal 4 stalls and far-scenery blink; 3 new verified benchmarks (#147-#149); FDS v0.3.1 cuts frame time and DMG size",
+    "text": "Updated sahib453/WinMac to main d3541b3 / 2d54c51 (★ 532, v0.1.13, 71.0% held), defaulting WINMAC_METAL4_CMD=0 when FSR 4 is active to resolve ~4 s stalls (#452; confirmed fixed on M6 16 GB & M5 Pro 24 GB) and restoring WINMAC_METAL_DIRECT_INDIRECT_COMPUTE=0 to stop far-scenery blink on Apple10. Appended 3 audited benchmarks (#147-#149, total 149): #147 M5 Pro 24 GB 300 s FG-off baseline (29.5 mean / 30.0 med, 27.6 ms GPU), #148 M4 Max 36 GB Stage 0 Rosetta vs ARM64 Wine 12 matrix (22.44 med M3 / 22.95 M4 / 21.62 FEX / 20.74 CrossArch), and #149 M5 Pro 24 GB 47m CrossArch endurance (28.2 rendered FPS, 32.6 ms GPU, 0 exceptions). Refreshed Florida Driving Sim v0.3.1 (d00fa54, ★ 1, 58.0% Self-reported held: -4.9 ms median driving frame time, ~20 GB old-cache cleanup, 101 MB .dmg), srt54558 (★ 362, 70.5% held, open #371/#372, #363/#157), BareMetalVI (★ 147, 59.7% held, open #1118/#1117 SRV bounds fix), 0xjohnnydev (★ 384, #2 closed M1 Pro signing note, open #121), Xenora (★ 203, 9.8% held, synthetic-only branch merges), ZverDVD_M1_Max (★ 11, #10 closed unmerged), and PortWatch Lab PC Ceiling (2026-12-20T10:22Z, 4,824 testers / 5,004 reports: vodka 93.6% / 833 testers / 0.22 c/h, vodka-rdna 92.4% / 116 testers / v1.5.0-pre.2).",
+    "highlights": [
+      "**`WinMac d3541b3` (`★ 532`, `71.0%` Held) & Tests `#147-#149`:** `2d54c51` defaults FSR 4 to Metal 3 queue (fixing `#452` stalls); `d3541b3` stops far-scenery blink; new logs cover M5 Pro 300 s FG off (`29.5 mean / 30.0 med`), M4 Max Stage 0 matrix, and 47m M5 Pro CrossArch (`28.2` rendered).",
+      "**`FDS v0.3.1` (`58.0%` Held) & Ecosystem Watches:** Concurrent GPU compute (`-4.9 ms` median driving), `~20 GB` cache cleanup, and `101 MB` `.dmg` (Self-reported); `srt54558` `#371/#372`, `BareMetalVI` `#1118` SRV bounds, `0xjohnnydev` `#2/#121`, `Xenora` synthetic-only merges, `ZverDVD` `#10` closed.",
+      "**PC Ceiling Sync (`vodka 93.6%`, `vodka-rdna 92.4%`):** PortWatch Lab (`4,824` testers / `5,004` reports) keeps Radicle-only `PengVIn` (`148` testers), off-GitHub `victory-bogdy` (`157`), and `<100` `larp-more-better` (`79`) excluded."
+    ],
+    "audience": "user",
+    "expires_at": "2026-12-27T10:31:50Z"
+  },
+  {
     "date": "2026-12-19",
     "timestamp": "2026-12-19T22:06:36Z",
     "tag": "WinMac v0.1.13 (#200 ARM64EC & #381 Defaults), Tests #143-#146, FDS v0.3.0, srt54558 review19, MetalVI #28 & PC Ceiling Sync",
