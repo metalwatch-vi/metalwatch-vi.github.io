@@ -264,16 +264,22 @@
         </div>`;
       }).join('');
 
+      const projectsById = {};
+      DATA.projects.forEach(pr => { if (pr && pr.id) projectsById[pr.id] = pr; });
       const buildsHtml = (Array.isArray(p.builds_on_this) && p.builds_on_this.length)
         ? `<div class="builds-box">
             <div class="builds-head">${esc(t('builds_on_this'))}</div>
-            ${p.builds_on_this.map(b => {
-              const isPriv = String(b.type || '').toLowerCase().includes('private');
+            ${p.builds_on_this.map(ref => {
+              const child = typeof ref === 'string' ? projectsById[ref] : ref;
+              if (!child) return '';
+              const cVerKey = verKey(child.verification);
+              const cVerLabel = cVerKey ? t(cVerKey) : String(child.verification || '');
+              const isPriv = Boolean(child.is_private);
               return `<div class="builds-row">
-                <span class="builds-name">${esc(b.name)}</span>
-                <span class="builds-type ${isPriv ? 'priv' : ''}">${esc(tr(b.type))}</span>
-                <span class="builds-ms">${esc(tr(b.milestone))}</span>
-                <span class="builds-score">${Number(b.score).toFixed(1)}%</span>
+                <span class="builds-name">${esc(child.name)}</span>
+                <span class="builds-type ${isPriv ? 'priv' : ''}">${esc(cVerLabel)}</span>
+                <span class="builds-ms">${esc(tr(child.milestone))}</span>
+                <span class="builds-score">${Number(child.score).toFixed(1)}%</span>
               </div>`;
             }).join('')}
           </div>`
@@ -288,20 +294,27 @@
       let formulaHtml = '';
       const sc = p.scoring || {};
       if (sc.playable) {
-        const story = Number(sc.story || 0);
-        const rendering = Number(sc.rendering || 0);
-        const fpsAvg = Number(sc.fps_avg || 0);
-        const stability = Number(sc.stability || 0);
+        const story = Math.max(0, Math.min(1, Number(sc.story || 0)));
+        const rendering = Math.max(0, Math.min(1, Number(sc.rendering || 0)));
+        const fpsAvg = Math.max(0, Number(sc.fps_avg || 0));
+        const stability = Math.max(0, Math.min(1, Number(sc.stability || 0)));
+        const verRaw = String(p.verification || '');
+        const isSrCap = !p.archived && verRaw === 'Self-reported';
         const sPts = 17.5 * story;
         const rPts = 12.5 * rendering;
-        const pPts = 10.0 * Math.min(fpsAvg / 30.0, 1.0);
+        const pPts = isSrCap ? 0.0 : 10.0 * Math.min(fpsAvg / 30.0, 1.0);
         const stPts = 10.0 * stability;
-        const verRaw = String(p.verification || '');
+        const total = Math.round((50.0 + sPts + rPts + pPts + stPts) * 10) / 10;
         const tag = verRaw === 'Verified'
           ? '[Verified]'
-          : (verRaw === 'Self-reported' ? '[Self-reported single-Mac cap <= 68.9%]' : `[${verRaw}]`);
+          : (verRaw === 'Self-reported'
+            ? (p.archived ? '[Self-reported · archived]' : '[Self-reported cap <= 58.9%]')
+            : `[${verRaw}]`);
         const fpsStr = Number(fpsAvg.toPrecision(12)).toString();
-        const formulaText = `Score Formula: 50.0 Base + ${sPts.toFixed(2)} Story (${Math.round(story * 100)}%) + ${rPts.toFixed(2)} Render (${Math.round(rendering * 100)}%) + ${pPts.toFixed(2)} Perf (${fpsStr}/30 FPS) + ${stPts.toFixed(2)} Stability (${Math.round(stability * 100)}%) = ${Number(p.score).toFixed(1)}% ${tag}`;
+        const perfPart = isSrCap
+          ? '0.0 FPS (unverified)'
+          : `${pPts.toFixed(2)} Perf (${fpsStr}/30 FPS)`;
+        const formulaText = `Score Formula: 50.0 Base + ${sPts.toFixed(2)} Story (${Math.round(story * 100)}%) + ${rPts.toFixed(2)} Render (${Math.round(rendering * 100)}%) + ${perfPart} + ${stPts.toFixed(2)} Stability (${Math.round(stability * 100)}%) = ${total.toFixed(1)}% ${tag}`;
         formulaHtml = `<div class="rc-formula" style="font-family:var(--font-mono);font-size:0.74rem;color:var(--text-3);margin:0 0 10px;padding:7px 10px;border-radius:8px;background:var(--card-2);border:1px solid var(--border)">${esc(formulaText)}</div>`;
       }
 

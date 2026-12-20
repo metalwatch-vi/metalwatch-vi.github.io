@@ -5,6 +5,7 @@ Python 3.9+ stdlib only. Outputs docs/index.html, docs/style.css, docs/app.js, R
 """
 
 import copy
+from datetime import date, datetime, timezone
 import hashlib
 import html
 import json
@@ -59,9 +60,6 @@ def collect_dynamic_strings(projects, pc_refs, ps5_tools, changelog, hardware, m
         for sm in (p.get("submetrics") or {}).values():
             if isinstance(sm, dict):
                 add(sm.get("label"))
-        for b in p.get("builds_on_this") or []:
-            add(b.get("milestone"))
-            add(b.get("type"))
 
     for r in pc_refs:
         add(r.get("milestone"))
@@ -140,16 +138,11 @@ def build_i18n_payload(projects, pc_refs, ps5_tools, changelog, hardware, mac_te
     return {"ui": ui_data, "content": active_content}, needed, missing
 
 
-def compute_portwatch_score(project):
+def score_breakdown(project):
     """
-    Compute the exact PortWatch VI rubric score for a project.
-    Why: Keeps MetalWatch scores mathematically aligned with PortWatch VI and prevents
-    editorial drift or accidental FPS inflation from Frame Generation.
-    - Pre-playable (playable == False): 0.0 to <50.0 along the milestone ladder
-      (0-10 Groundwork weighted: Loader 2.0 + Shader 2.8 + Graphics 3.2 + Proven 2.0;
-       10 Exe runs; 20 First frame; 30 Main menu; 40 In the world).
-    - Post-playable (playable == True, total 50 pts above the 50% base):
-      50.0 + 17.5*story + 12.5*rendering + 10.0*min(fps_avg/30.0, 1.0) + 10.0*stability
+    Compute the exact PortWatch VI rubric breakdown for a project.
+    Returns dict with keys: base, story, rendering, perf, stability, total (rounded 1 decimal).
+    Active (non-archived) Self-reported playable builds get perf = 0.0 (max 58.9%).
     """
     scoring = project.get("scoring") or {}
     if scoring.get("playable") is True:
@@ -157,8 +150,20 @@ def compute_portwatch_score(project):
         rendering = max(0.0, min(1.0, float(scoring.get("rendering", 0.0))))
         fps_avg = max(0.0, float(scoring.get("fps_avg", 0.0)))
         stability = max(0.0, min(1.0, float(scoring.get("stability", 0.0))))
-        raw = 50.0 + 17.5 * story + 12.5 * rendering + 10.0 * min(fps_avg / 30.0, 1.0) + 10.0 * stability
-        return round(raw, 1)
+        is_sr_cap = (not project.get("archived")) and project.get("verification") == "Self-reported"
+        s_pts = 17.5 * story
+        r_pts = 12.5 * rendering
+        p_pts = 0.0 if is_sr_cap else 10.0 * min(fps_avg / 30.0, 1.0)
+        st_pts = 10.0 * stability
+        total = round(50.0 + s_pts + r_pts + p_pts + st_pts, 1)
+        return {
+            "base": 50.0,
+            "story": s_pts,
+            "rendering": r_pts,
+            "perf": p_pts,
+            "stability": st_pts,
+            "total": total,
+        }
 
     gw = scoring.get("groundwork")
     if isinstance(gw, dict):
@@ -168,8 +173,30 @@ def compute_portwatch_score(project):
             + max(0.0, min(1.0, float(gw.get("graphics", 0.0)))) * 3.2
             + max(0.0, min(1.0, float(gw.get("proven", 0.0)))) * 2.0
         )
-        return round(min(10.0, gw_score), 1)
-    return round(float(project.get("score", 0.0)), 1)
+        total = round(min(10.0, gw_score), 1)
+    else:
+        total = round(float(project.get("score", 0.0)), 1)
+    return {
+        "base": total,
+        "story": 0.0,
+        "rendering": 0.0,
+        "perf": 0.0,
+        "stability": 0.0,
+        "total": total,
+    }
+
+
+def compute_portwatch_score(project):
+    """
+    Compute the exact PortWatch VI rubric score for a project via score_breakdown().
+    Why: Keeps MetalWatch scores mathematically aligned with PortWatch VI and prevents
+    editorial drift or accidental FPS inflation from Frame Generation or unverified runs.
+    - Pre-playable (playable == False): 0.0 to <50.0 along the milestone ladder.
+    - Post-playable (playable == True, total 50 pts above the 50% base):
+      50.0 + 17.5*story + 12.5*rendering + perf + 10.0*stability
+      (perf = 0.0 for active Self-reported builds; 10.0*min(fps_avg/30.0, 1.0) otherwise).
+    """
+    return score_breakdown(project)["total"]
 
 
 def validate_project_scores(projects):
@@ -178,7 +205,8 @@ def validate_project_scores(projects):
         scoring = p.get("scoring") or {}
         score = float(p.get("score", -1.0))
         if scoring.get("playable") is True:
-            expected = compute_portwatch_score(p)
+            bd = score_breakdown(p)
+            expected = bd["total"]
             if abs(score - expected) > 0.05:
                 raise ValueError(
                     f"Score mismatch for {p.get('id')}: data has {score}, formula expects {expected}"
@@ -200,6 +228,14 @@ def validate_project_scores(projects):
                     raise ValueError(
                         f"Self-reported ceiling violated for {pid}: stability={stability} > 0.15"
                     )
+                if bd["perf"] != 0.0:
+                    raise ValueError(
+                        f"Self-reported ceiling violated for {pid}: perf={bd['perf']} != 0.0"
+                    )
+                if score > 58.9 + 1e-6:
+                    raise ValueError(
+                        f"Self-reported ceiling violated for {pid}: score={score} > 58.9"
+                    )
         else:
             if not (0.0 <= score < 50.0):
                 raise ValueError(
@@ -207,21 +243,114 @@ def validate_project_scores(projects):
                 )
 
 
+def resolve_builds_on_this(project, by_id):
+    """Resolve builds_on_this project_id string references into live child summaries at build time."""
+    resolved = []
+    for ref in project.get("builds_on_this") or []:
+        if not isinstance(ref, str) or ref not in by_id:
+            raise ValueError(
+                f"Project {project.get('id')} builds_on_this contains invalid project_id {ref!r}"
+            )
+        child = by_id[ref]
+        resolved.append({
+            "project_id": child["id"],
+            "name": child["name"],
+            "score": float(child["score"]),
+            "milestone": child.get("milestone", ""),
+            "verification": child.get("verification", ""),
+        })
+    return resolved
+
+
 def sync_builds_on_this(projects):
-    """Sync child project scores into parent builds_on_this rows so they never drift stale."""
+    """Validate that builds_on_this uses only existing project_id strings (resolved live at build time)."""
     by_id = {p["id"]: p for p in projects if p.get("id")}
-    by_repo = {str(p.get("repo", "")).lower(): p for p in projects if p.get("repo")}
     for p in projects:
-        for b in p.get("builds_on_this") or []:
-            child = by_id.get(b.get("project_id"))
-            if child is None:
-                bname = str(b.get("name", "")).lower()
-                for repo, cand in by_repo.items():
-                    if repo and bname.startswith(repo):
-                        child = cand
-                        break
-            if child is not None:
-                b["score"] = float(child["score"])
+        resolve_builds_on_this(p, by_id)
+
+
+def validate_ssot_integrity(projects, mac_tests, changelog):
+    """Validate SSOT foreign keys, ID uniqueness, enums, summary_short hygiene, and warn on stale active playables."""
+    valid_ticket_states = {"open", "closed", "merged", "unknown"}
+    valid_impact_states = {"active", "mitigated", "resolved", "unknown"}
+    valid_fg_states = {"off", "on_excluded", "unknown"}
+    valid_mt_ver = {"Verified", "Self-reported"}
+    valid_audiences = {"user", "dev"}
+    re_sha = re.compile(r"\b[0-9a-f]{7,}\b", re.I)
+    re_pr = re.compile(r"#\d+")
+
+    proj_ids = set()
+    for idx, p in enumerate(projects):
+        pid = p.get("id")
+        if not isinstance(pid, str) or not pid.strip():
+            raise ValueError(f"SSOT: projects[{idx}] missing/invalid id {pid!r}")
+        if pid in proj_ids:
+            raise ValueError(f"SSOT: duplicate project id {pid!r}")
+        proj_ids.add(pid)
+
+    mt_ids = set()
+    for idx, mt in enumerate(mac_tests):
+        tid = mt.get("id")
+        if not isinstance(tid, str) or not tid.strip():
+            raise ValueError(f"SSOT: mac_tests[{idx}] missing/invalid id {tid!r}")
+        if tid in mt_ids:
+            raise ValueError(f"SSOT: duplicate mac_test id {tid!r}")
+        mt_ids.add(tid)
+
+    today = datetime.now(timezone.utc).date()
+    for p in projects:
+        pid = p["id"]
+        for ref in p.get("builds_on_this") or []:
+            if not isinstance(ref, str) or ref not in proj_ids:
+                raise ValueError(f"SSOT: project {pid} builds_on_this invalid ref {ref!r}")
+        ref_tid = p.get("reference_test_id")
+        if ref_tid is not None and ref_tid not in mt_ids:
+            raise ValueError(f"SSOT: project {pid} reference_test_id {ref_tid!r} missing from mac_tests.json")
+        ss = p.get("summary_short")
+        if not isinstance(ss, str) or not ss.strip():
+            raise ValueError(f"SSOT: project {pid} missing summary_short")
+        if len(ss) > 180:
+            raise ValueError(f"SSOT: project {pid} summary_short exceeds 180 chars ({len(ss)})")
+        if "\u2605" in ss:
+            raise ValueError(f"SSOT: project {pid} summary_short contains star glyph")
+        if re_pr.search(ss):
+            raise ValueError(f"SSOT: project {pid} summary_short contains #PR reference: {ss!r}")
+        if re_sha.search(ss):
+            raise ValueError(f"SSOT: project {pid} summary_short contains 7+ hex SHA: {ss!r}")
+        for b in p.get("blockers") or []:
+            if not isinstance(b, dict):
+                raise ValueError(f"SSOT: project {pid} blocker entry must be an object")
+            if b.get("ticket_state") not in valid_ticket_states:
+                raise ValueError(f"SSOT: project {pid} blocker {b.get('id')} invalid ticket_state {b.get('ticket_state')!r}")
+            if b.get("impact_state") not in valid_impact_states:
+                raise ValueError(f"SSOT: project {pid} blocker {b.get('id')} invalid impact_state {b.get('impact_state')!r}")
+            bsum = b.get("summary")
+            if not isinstance(bsum, str) or len(bsum) > 140:
+                raise ValueError(f"SSOT: project {pid} blocker {b.get('id')} summary missing or >140 chars")
+        if not p.get("archived") and (p.get("scoring") or {}).get("playable") is True:
+            upd = p.get("updated_at")
+            if isinstance(upd, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", upd):
+                age_days = (today - datetime.strptime(upd, "%Y-%m-%d").date()).days
+                if age_days > 14:
+                    print(
+                        f"WARN [SSOT Freshness]: active playable {pid} updated_at={upd} ({age_days} days old > 14).",
+                        file=sys.stderr,
+                    )
+
+    for mt in mac_tests:
+        tid = mt["id"]
+        pid = mt.get("project_id")
+        if pid is not None and pid not in proj_ids:
+            raise ValueError(f"SSOT: mac_test {tid} project_id {pid!r} missing from projects.json")
+        if mt.get("frame_generation") not in valid_fg_states:
+            raise ValueError(f"SSOT: mac_test {tid} invalid frame_generation {mt.get('frame_generation')!r}")
+        if mt.get("verification") not in valid_mt_ver:
+            raise ValueError(f"SSOT: mac_test {tid} invalid verification {mt.get('verification')!r}")
+
+    for idx, c in enumerate(changelog):
+        aud = c.get("audience")
+        if aud not in valid_audiences:
+            raise ValueError(f"SSOT: changelog[{idx}] invalid audience {aud!r}")
 
 
 def validate_playbook(playbook, playbook_md=None, playbook_index_md=None, playbook_delta_md=None):
@@ -406,6 +535,146 @@ def validate_site_coherence(projects, pc_refs, history, i18n_payload, playbook):
         raise ValueError(f"ui.json en.pc_title says Top {m_top.group(1)} != len(pc_refs) ({len(pc_refs)})")
     if "gamingwithhomie/larp" in json.dumps(pc_refs, ensure_ascii=False).lower():
         raise ValueError("Stale repo slug 'gamingwithhomie/larp' in data/pc_refs.json; use 'larpcity/larp'")
+
+
+LAUNCHER_SUPPORTED_PROJECTS = {
+    "americas-launcher-macos": (
+        "winmac-sahib453",
+        "0xjohnny-halfwave-metal",
+        "srt54558-macbox-gdk",
+        "baremetalvi",
+        "vodka-macos",
+        "larp-macos",
+    ),
+    "winmac-launcher-macos": (
+        "winmac-sahib453",
+    ),
+}
+
+
+def get_supported_launchers(project_id, ecosystem=None):
+    """Return launcher dicts supporting project_id from the single shared mapping."""
+    if not project_id:
+        return []
+    by_id = {
+        l["id"]: l
+        for l in ((ecosystem or {}).get("launchers") or [])
+        if isinstance(l, dict) and l.get("id")
+    }
+    supported = []
+    for lid, pids in LAUNCHER_SUPPORTED_PROJECTS.items():
+        if project_id in pids:
+            if lid in by_id:
+                supported.append(by_id[lid])
+            elif ecosystem is None:
+                supported.append({"id": lid, "name": lid, "version": ""})
+    return supported
+
+
+def recommend_port(
+    projects,
+    mac_tests,
+    chip=None,
+    ram_gb=None,
+    track=None,
+    zero_wine=False,
+    require_launcher=False,
+    ecosystem=None,
+    as_of=None,
+):
+    """
+    Single source of truth for Apple Silicon port recommendations (Astra rule).
+    Returns (project, reason_short) or (None, "Insufficient verified evidence for this exact configuration").
+    """
+    chip_norm = str(chip).strip().lower() if chip is not None else None
+    ram_req = int(ram_gb) if ram_gb is not None else None
+    as_of_date = None
+    if as_of is not None:
+        s_as_of = str(as_of).strip()[:10]
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", s_as_of):
+            as_of_date = date.fromisoformat(s_as_of)
+
+    ranked = []
+    for p in (projects or []):
+        if not p or p.get("archived"):
+            continue
+        if p.get("verification") != "Verified":
+            continue
+        sc = p.get("scoring") or {}
+        if sc.get("playable") is not True:
+            continue
+        has_dq_blocker = any(
+            isinstance(b, dict)
+            and b.get("impact_state") == "active"
+            and b.get("severity") == "disqualifying"
+            for b in (p.get("blockers") or [])
+        )
+        if has_dq_blocker:
+            continue
+        if track is not None and p.get("track") != track:
+            continue
+        if zero_wine and p.get("pill_override") != "pill_arm64":
+            continue
+        pid = p.get("id")
+        if require_launcher and not get_supported_launchers(pid, ecosystem=ecosystem):
+            continue
+
+        v_tests = [
+            mt for mt in (mac_tests or [])
+            if mt.get("project_id") == pid
+            and (mt.get("verification") or mt.get("status")) == "Verified"
+        ]
+        if chip_norm is not None or ram_req is not None:
+            matched = []
+            for mt in v_tests:
+                mt_chip = str(mt.get("family") or mt.get("chip") or "").strip().lower()
+                if chip_norm is not None and mt_chip != chip_norm:
+                    continue
+                mt_ram = int(mt.get("ram_gb") or 0)
+                if ram_req is not None and not (0 < mt_ram <= ram_req):
+                    continue
+                matched.append(mt)
+            if not matched:
+                continue
+        else:
+            if not v_tests:
+                continue
+            matched = v_tests
+
+        exact_hw = True if ram_req is None else any(int(mt.get("ram_gb") or 0) == ram_req for mt in matched)
+        hw_rank = 0 if exact_hw else 1
+        stability = float(sc.get("stability") or 0.0)
+        score = float(p.get("score") or 0.0)
+        max_tested_at = max(
+            (str(mt.get("tested_at") or mt.get("date") or "")[:10] for mt in matched),
+            default="",
+        )
+        tested_int = int(re.sub(r"\D", "", max_tested_at)[:8] or "0")
+        fresh_rank = 1
+        if as_of_date is not None and re.fullmatch(r"\d{4}-\d{2}-\d{2}", max_tested_at):
+            delta_days = (as_of_date - date.fromisoformat(max_tested_at)).days
+            if 0 <= delta_days <= 7:
+                fresh_rank = 0
+
+        sort_key = (hw_rank, fresh_rank, -stability, -score, -tested_int, str(pid))
+        ranked.append((sort_key, p, stability, score, max_tested_at, exact_hw))
+
+    if not ranked:
+        return (None, "Insufficient verified evidence for this exact configuration")
+
+    ranked.sort(key=lambda item: item[0])
+    _, winner, stability, score, max_tested_at, exact_hw = ranked[0]
+    hw_parts = []
+    if chip_norm is not None:
+        hw_parts.append(chip_norm.upper())
+    if ram_req is not None:
+        hw_parts.append(f"{ram_req} GB" if exact_hw else f"<={ram_req} GB")
+    hw_label = " ".join(hw_parts)
+    if hw_label:
+        reason = f"Verified on {hw_label} (stability {stability:.2f}, score {score:.1f}%, latest {max_tested_at})"
+    else:
+        reason = f"Verified (stability {stability:.2f}, score {score:.1f}%, latest {max_tested_at})"
+    return (winner, reason)
 
 
 STYLE_CSS = r"""
@@ -2923,16 +3192,22 @@ APP_JS = r"""
         </div>`;
       }).join('');
 
+      const projectsById = {};
+      DATA.projects.forEach(pr => { if (pr && pr.id) projectsById[pr.id] = pr; });
       const buildsHtml = (Array.isArray(p.builds_on_this) && p.builds_on_this.length)
         ? `<div class="builds-box">
             <div class="builds-head">${esc(t('builds_on_this'))}</div>
-            ${p.builds_on_this.map(b => {
-              const isPriv = String(b.type || '').toLowerCase().includes('private');
+            ${p.builds_on_this.map(ref => {
+              const child = typeof ref === 'string' ? projectsById[ref] : ref;
+              if (!child) return '';
+              const cVerKey = verKey(child.verification);
+              const cVerLabel = cVerKey ? t(cVerKey) : String(child.verification || '');
+              const isPriv = Boolean(child.is_private);
               return `<div class="builds-row">
-                <span class="builds-name">${esc(b.name)}</span>
-                <span class="builds-type ${isPriv ? 'priv' : ''}">${esc(tr(b.type))}</span>
-                <span class="builds-ms">${esc(tr(b.milestone))}</span>
-                <span class="builds-score">${Number(b.score).toFixed(1)}%</span>
+                <span class="builds-name">${esc(child.name)}</span>
+                <span class="builds-type ${isPriv ? 'priv' : ''}">${esc(cVerLabel)}</span>
+                <span class="builds-ms">${esc(tr(child.milestone))}</span>
+                <span class="builds-score">${Number(child.score).toFixed(1)}%</span>
               </div>`;
             }).join('')}
           </div>`
@@ -2947,20 +3222,27 @@ APP_JS = r"""
       let formulaHtml = '';
       const sc = p.scoring || {};
       if (sc.playable) {
-        const story = Number(sc.story || 0);
-        const rendering = Number(sc.rendering || 0);
-        const fpsAvg = Number(sc.fps_avg || 0);
-        const stability = Number(sc.stability || 0);
+        const story = Math.max(0, Math.min(1, Number(sc.story || 0)));
+        const rendering = Math.max(0, Math.min(1, Number(sc.rendering || 0)));
+        const fpsAvg = Math.max(0, Number(sc.fps_avg || 0));
+        const stability = Math.max(0, Math.min(1, Number(sc.stability || 0)));
+        const verRaw = String(p.verification || '');
+        const isSrCap = !p.archived && verRaw === 'Self-reported';
         const sPts = 17.5 * story;
         const rPts = 12.5 * rendering;
-        const pPts = 10.0 * Math.min(fpsAvg / 30.0, 1.0);
+        const pPts = isSrCap ? 0.0 : 10.0 * Math.min(fpsAvg / 30.0, 1.0);
         const stPts = 10.0 * stability;
-        const verRaw = String(p.verification || '');
+        const total = Math.round((50.0 + sPts + rPts + pPts + stPts) * 10) / 10;
         const tag = verRaw === 'Verified'
           ? '[Verified]'
-          : (verRaw === 'Self-reported' ? '[Self-reported single-Mac cap <= 68.9%]' : `[${verRaw}]`);
+          : (verRaw === 'Self-reported'
+            ? (p.archived ? '[Self-reported · archived]' : '[Self-reported cap <= 58.9%]')
+            : `[${verRaw}]`);
         const fpsStr = Number(fpsAvg.toPrecision(12)).toString();
-        const formulaText = `Score Formula: 50.0 Base + ${sPts.toFixed(2)} Story (${Math.round(story * 100)}%) + ${rPts.toFixed(2)} Render (${Math.round(rendering * 100)}%) + ${pPts.toFixed(2)} Perf (${fpsStr}/30 FPS) + ${stPts.toFixed(2)} Stability (${Math.round(stability * 100)}%) = ${Number(p.score).toFixed(1)}% ${tag}`;
+        const perfPart = isSrCap
+          ? '0.0 FPS (unverified)'
+          : `${pPts.toFixed(2)} Perf (${fpsStr}/30 FPS)`;
+        const formulaText = `Score Formula: 50.0 Base + ${sPts.toFixed(2)} Story (${Math.round(story * 100)}%) + ${rPts.toFixed(2)} Render (${Math.round(rendering * 100)}%) + ${perfPart} + ${stPts.toFixed(2)} Stability (${Math.round(stability * 100)}%) = ${total.toFixed(1)}% ${tag}`;
         formulaHtml = `<div class="rc-formula" style="font-family:var(--font-mono);font-size:0.74rem;color:var(--text-3);margin:0 0 10px;padding:7px 10px;border-radius:8px;background:var(--card-2);border:1px solid var(--border)">${esc(formulaText)}</div>`;
       }
 
@@ -4093,6 +4375,7 @@ def render_cards_html(projects, track, t_py, tr_py, ver_key_py):
         t_py("ms_in_world"),
         t_py("ms_playable"),
     ]
+    by_id = {pr["id"]: pr for pr in projects if pr.get("id")}
     out = []
     for idx, p in enumerate(items):
         score = float(p["score"])
@@ -4150,18 +4433,23 @@ def render_cards_html(projects, track, t_py, tr_py, ver_key_py):
             f'<div class="sm-track"><div class="sm-fill" style="width:{float(obj.get("pct", 0)):.0f}%" data-width="{float(obj.get("pct", 0)):.0f}%"></div></div></div>'
             for lbl, obj in sm_rows
         )
-        builds_list = p.get("builds_on_this") or []
-        if builds_list:
-            b_rows = "".join(
-                f'<div class="builds-row">'
-                f'<span class="builds-name">{html.escape(b["name"])}</span>'
-                f'<span class="builds-type {"priv" if "private" in str(b.get("type", "")).lower() else ""}">{html.escape(tr_py(b.get("type", "")))}</span>'
-                f'<span class="builds-ms">{html.escape(tr_py(b.get("milestone", "")))}</span>'
-                f'<span class="builds-score">{float(b.get("score", 0)):.1f}%</span>'
-                f'</div>'
-                for b in builds_list
-            )
-            builds_html = f'<div class="builds-box"><div class="builds-head">{html.escape(t_py("builds_on_this"))}</div>{b_rows}</div>'
+        builds_resolved = resolve_builds_on_this(p, by_id)
+        if builds_resolved:
+            b_rows_list = []
+            for b in builds_resolved:
+                child = by_id[b["project_id"]]
+                b_vk = ver_key_py(b["verification"])
+                b_ver_label = t_py(b_vk) if b_vk else str(b["verification"])
+                priv_cls = "priv" if child.get("is_private") else ""
+                b_rows_list.append(
+                    f'<div class="builds-row">'
+                    f'<span class="builds-name">{html.escape(b["name"])}</span>'
+                    f'<span class="builds-type {priv_cls}">{html.escape(b_ver_label)}</span>'
+                    f'<span class="builds-ms">{html.escape(tr_py(b["milestone"]))}</span>'
+                    f'<span class="builds-score">{b["score"]:.1f}%</span>'
+                    f'</div>'
+                )
+            builds_html = f'<div class="builds-box"><div class="builds-head">{html.escape(t_py("builds_on_this"))}</div>{"".join(b_rows_list)}</div>'
         else:
             builds_html = ""
 
@@ -4184,25 +4472,28 @@ def render_cards_html(projects, track, t_py, tr_py, ver_key_py):
         block_li = "".join(f"<li>{html.escape(tr_py(b))}</li>" for b in (p.get("blocking") or []))
         sc = p.get("scoring") or {}
         if sc.get("playable"):
+            bd = score_breakdown(p)
             story_v = float(sc.get("story") or 0)
             rend_v = float(sc.get("rendering") or 0)
             fps_v = float(sc.get("fps_avg") or 0)
             stab_v = float(sc.get("stability") or 0)
-            s_pts = 17.5 * story_v
-            r_pts = 12.5 * rend_v
-            p_pts = 10.0 * min(fps_v / 30.0, 1.0)
-            st_pts = 10.0 * stab_v
             ver_raw = str(p.get("verification") or "")
+            is_sr_cap = (not is_arch) and ver_raw == "Self-reported"
             if ver_raw == "Verified":
                 tag = "[Verified]"
             elif ver_raw == "Self-reported":
-                tag = "[Self-reported single-Mac cap <= 68.9%]"
+                tag = "[Self-reported · archived]" if is_arch else "[Self-reported cap <= 58.9%]"
             else:
                 tag = f"[{ver_raw}]"
+            perf_part = (
+                "0.0 FPS (unverified)"
+                if is_sr_cap
+                else f"{bd['perf']:.2f} Perf ({fps_v:g}/30 FPS)"
+            )
             formula_txt = (
-                f"Score Formula: 50.0 Base + {s_pts:.2f} Story ({int(round(story_v * 100))}%) + "
-                f"{r_pts:.2f} Render ({int(round(rend_v * 100))}%) + {p_pts:.2f} Perf ({fps_v:g}/30 FPS) + "
-                f"{st_pts:.2f} Stability ({int(round(stab_v * 100))}%) = {score:.1f}% {tag}"
+                f"Score Formula: 50.0 Base + {bd['story']:.2f} Story ({int(round(story_v * 100))}%) + "
+                f"{bd['rendering']:.2f} Render ({int(round(rend_v * 100))}%) + {perf_part} + "
+                f"{bd['stability']:.2f} Stability ({int(round(stab_v * 100))}%) = {bd['total']:.1f}% {tag}"
             )
             formula_html = (
                 '<div class="rc-formula" style="font-family:var(--font-mono);font-size:0.74rem;color:var(--text-3);'
@@ -4512,13 +4803,6 @@ def localize_payload_data(projects, pc_refs, ps5_tools, changelog, hardware, mac
             for sm_obj in p["submetrics"].values():
                 if isinstance(sm_obj, dict) and "label" in sm_obj:
                     sm_obj["label"] = tr_py(sm_obj["label"])
-        if isinstance(p.get("builds_on_this"), list):
-            for b in p["builds_on_this"]:
-                if isinstance(b, dict):
-                    if "type" in b:
-                        b["type"] = tr_py(b["type"])
-                    if "milestone" in b:
-                        b["milestone"] = tr_py(b["milestone"])
 
     loc_pc_refs = copy.deepcopy(pc_refs)
     for r in loc_pc_refs:
@@ -5033,7 +5317,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
             <a class="hero-cta" href="{gh_url}" target="_blank" rel="noopener noreferrer" data-i18n="cta_star">{html.escape(t_py("cta_star"))}</a>
           </div>
           <h1 class="hero-title">
-            <span data-i18n="hero_line1">{html.escape(t_py("hero_line1"))}</span><br><span data-i18n="hero_line2">{html.escape(t_py("hero_line2"))}</span><span class="hero-verdict" id="hero-verdict" data-i18n="{verdict_key}">{html.escape(t_py(verdict_key))}</span>
+            <span data-i18n="hero_line1">{html.escape(t_py("hero_line1"))}</span> <br><span data-i18n="hero_line2">{html.escape(t_py("hero_line2"))}</span> <span class="hero-verdict" id="hero-verdict" data-i18n="{verdict_key}">{html.escape(t_py(verdict_key))}</span>
           </h1>
           <p class="hero-sub" data-i18n="hero_tagline">{html.escape(t_py("hero_tagline"))}</p>
         </div>
@@ -5531,11 +5815,11 @@ CHIP_PROFILES = {
         "hw_rt": True,
         "mesh": True,
         "arch": "Apple9 GPU · Hardware Ray Tracing + Mesh Shaders · Dynamic Caching · Wave32",
-        "ram_guidance": "M3 is the architectural cutoff for HW RT, Mesh Shaders, and Dynamic Caching. 18 GB systems hit swap in the 3D world while 36-48+ GB provides clean headroom ({tests_n} audited M3 runs led by {best_run}). Active stacks include {fast_leader}, WinMac with Apple 9 fixes, ScarlettMac Direct Metal Preview, MetalX, and Pure ARM64 {native_leader}.",
+        "ram_guidance": "M3 is the architectural cutoff for HW RT, Mesh Shaders, and Dynamic Caching. 18 GB systems hit swap in the 3D world while 36-48+ GB provides clean headroom ({tests_n} audited M3 runs led by {best_run}). Active stacks include {fast_pair_m3}, ScarlettMac Direct Metal Preview, MetalX, and Pure ARM64 {native_leader}.",
         "faq": [
             ("Why is Apple M3 an important cutoff for Apple Silicon ports?", "M3 (Apple9) is the first Apple Silicon generation with hardware-accelerated Ray Tracing, hardware Mesh Shaders, and Dynamic Caching alongside Wave32 SIMD, unlocking cleaner console mesh and RT passes than M1/M2."),
             ("Can an 18 GB M3 Pro run the 3D world?", "Yes, tuned Series S runs such as {best_16_run} reach the 3D world on 16-18 GB Macs, though swap limits frame rate compared to 36-48+ GB M3 Pro/Max configurations."),
-            ("Which active stacks perform best on M3 Pro, M3 Max, and M3 Ultra?", "Across {tests_n} audited M3 runs led by {best_run}, active options include {fast_leader}, WinMac with Apple 9 fixes, ScarlettMac Direct Metal Preview, MetalX, and Pure ARM64 {native_leader}."),
+            ("Which active stacks perform best on M3 Pro, M3 Max, and M3 Ultra?", "Across {tests_n} audited M3 runs led by {best_run}, active options include {fast_pair_m3}, ScarlettMac Direct Metal Preview, MetalX, and Pure ARM64 {native_leader}."),
         ],
     },
     "m4": {
@@ -5544,11 +5828,11 @@ CHIP_PROFILES = {
         "hw_rt": True,
         "mesh": True,
         "arch": "Apple9+ GPU · Hardware Ray Tracing + Mesh Shaders · High Memory Bandwidth · Wave32",
-        "ram_guidance": "16 GB M4 runs tuned Series S builds ({best_16_run}), while 24-128 GB M4 Pro/Max delivers strong memory-bandwidth headroom ({tests_n} audited M4 runs led by {best_run}). Fast Track is led by {fast_leader}, WinMac, and larp-macos 4K HW RT, with Pure ARM64 led by {native_leader}.",
+        "ram_guidance": "16 GB M4 runs tuned Series S builds ({best_16_run}), while 24-128 GB M4 Pro/Max delivers strong memory-bandwidth headroom ({tests_n} audited M4 runs led by {best_run}). Fast Track is led by {fast_pair_comma}, and larp-macos 4K HW RT, with Pure ARM64 led by {native_leader}.",
         "faq": [
             ("Does VI / Leonida run on a 16 GB Apple M4 Mac?", "Yes on Series S: tuned 16 GB builds (best 16 GB run: {best_16_run}) avoid out-of-memory crashes on 16 GB unified memory."),
             ("What FPS do M4 Pro and M4 Max achieve?", "Across {tests_n} audited M4 runs led by {best_run}, 24-128 GB M4 Pro and M4 Max configurations sustain higher native frame rates without swap bottlenecks."),
-            ("Which active stack is best on Apple M4 right now?", "Fast Track is led by {fast_leader}, WinMac, and larp-macos 4K HW RT on 24-128 GB M4 Pro/Max, while Pure ARM64 is led by {native_leader}."),
+            ("Which active stack is best on Apple M4 right now?", "Fast Track is led by {fast_pair_comma}, and larp-macos 4K HW RT on 24-128 GB M4 Pro/Max, while Pure ARM64 is led by {native_leader}."),
         ],
     },
     "m5": {
@@ -5557,9 +5841,9 @@ CHIP_PROFILES = {
         "hw_rt": True,
         "mesh": True,
         "arch": "Apple10 GPU · Gen 3 Hardware Ray Tracing + Mesh Shaders · Wave32",
-        "ram_guidance": "16 GB M5 handles tuned Series S runs ({best_16_run}), 24 GB is the practical floor, and 48-128 GB M5 Pro/Max unlocks full Series X headroom ({tests_n} audited M5 runs led by {best_run}). Fast Track is led by {fast_leader} and WinMac, with Pure ARM64 led by {native_leader}.",
+        "ram_guidance": "16 GB M5 handles tuned Series S runs ({best_16_run}), 24 GB is the practical floor, and 48-128 GB M5 Pro/Max unlocks full Series X headroom ({tests_n} audited M5 runs led by {best_run}). Fast Track is led by {fast_pair_and}, with Pure ARM64 led by {native_leader}.",
         "faq": [
-            ("What is the fastest audited performance on Apple M5 / M5 Pro / M5 Max?", "Across {tests_n} audited M5 runs led by {best_run}, Fast Track builds led by {fast_leader} and WinMac deliver the highest native frame rates on Apple10 GPUs."),
+            ("What is the fastest audited performance on Apple M5 / M5 Pro / M5 Max?", "Across {tests_n} audited M5 runs led by {best_run}, Fast Track builds led by {fast_pair_and} deliver the highest native frame rates on Apple10 GPUs."),
             ("How do Pure ARM64 (zero Wine / zero Rosetta) ports run on M5?", "Pure ARM64 builds led by {native_leader} eliminate Wine and Rosetta 2 translation overhead on M5 Pro and M5 Max."),
             ("Is 16 GB or 24 GB enough on an M5 Mac?", "16 GB works for tuned Series S runs ({best_16_run}), 24 GB serves as the practical floor, and 48-128 GB provides full Series X headroom for extended sessions."),
         ],
@@ -5588,7 +5872,16 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
     img_w, img_h = img_size
     analytics_tag = build_analytics_tag(meta)
 
+    proj_by_id = {p["id"]: p for p in projects if p and p.get("id")}
     chip_tests = [r for r in mac_tests if str(r.get("family", "")).lower() == chip_key]
+    chip_tests.sort(
+        key=lambda r: (
+            1 if (r.get("project_id") in proj_by_id and proj_by_id[r["project_id"]].get("archived")) else 0,
+            0 if r.get("status") == "Verified" else 1,
+            -float(r.get("fps_sort") or 0.0),
+            -int(re.sub(r"\D", "", str(r.get("tested_at") or r.get("date") or ""))[:8] or "0"),
+        )
+    )
     verified_tests = [r for r in chip_tests if r.get("status") == "Verified" and float(r.get("fps_sort") or 0.0) > 0]
     title_pool = verified_tests if verified_tests else chip_tests
     best_fps = max((float(r.get("fps_sort") or 0.0) for r in title_pool), default=0.0)
@@ -5603,17 +5896,46 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
     chip_hw = [h for h in hardware if pat.search(str(h.get("name", ""))) or h.get("group") == "console"]
 
     playable_n = sum(1 for p in projects if not p.get("archived") and float(p.get("score") or 0) >= 50)
-    native_top = sorted((p for p in projects if p["track"] == "native" and not p.get("archived")), key=lambda x: -float(x["score"]))[:4]
-    fast_top = sorted((p for p in projects if p["track"] == "fast_track" and not p.get("archived")), key=lambda x: -float(x["score"]))[:4]
+    native_top = sorted(
+        (p for p in projects if p["track"] == "native" and not p.get("archived")),
+        key=lambda x: (0 if x.get("verification") == "Verified" else 1, -float(x["score"]), x["id"]),
+    )[:4]
+    fast_top = sorted(
+        (p for p in projects if p["track"] == "fast_track" and not p.get("archived")),
+        key=lambda x: (0 if x.get("verification") == "Verified" else 1, -float(x["score"]), x["id"]),
+    )[:4]
 
     fast_leader = f"{fast_top[0]['name']} ({fast_top[0]['score']:.1f}% {fast_top[0]['verification']})" if fast_top else "MacBox GDK lineage"
     native_leader = f"{native_top[0]['name']} ({native_top[0]['score']:.1f}% {native_top[0]['verification']})" if native_top else "BareMetalVI"
+    fast_second = (
+        f"{fast_top[1]['name']} ({fast_top[1]['score']:.1f}% {fast_top[1]['verification']})"
+        if len(fast_top) > 1 and fast_top[1]["id"] != fast_top[0]["id"]
+        else ""
+    )
+    winmac_is_leader = bool(fast_top and fast_top[0]["id"] == "winmac-sahib453")
+    if winmac_is_leader:
+        fast_pair_m3 = f"{fast_leader} (with Apple 9 fixes), {fast_second}" if fast_second else f"{fast_leader} (with Apple 9 fixes)"
+        fast_pair_comma = f"{fast_leader}, {fast_second}" if fast_second else fast_leader
+        fast_pair_and = f"{fast_leader} and {fast_second}" if fast_second else fast_leader
+    else:
+        fast_pair_m3 = f"{fast_leader}, WinMac with Apple 9 fixes"
+        fast_pair_comma = f"{fast_leader}, WinMac"
+        fast_pair_and = f"{fast_leader} and WinMac"
     best_test = max(title_pool, key=lambda r: float(r.get("fps_sort") or 0.0), default=None)
     best_run = f"{best_test['project']} ({best_test['fps_label']} on {best_test['mac']} {int(best_test['ram_gb'])} GB)" if best_test else f"early {up} community testing"
     tests_16 = [r for r in chip_tests if int(r.get("ram_gb") or 0) <= 18 and float(r.get("fps_sort") or 0.0) > 0]
     best_16 = max(tests_16, key=lambda r: float(r.get("fps_sort") or 0.0), default=None)
     best_16_run = f"{best_16['project']} ({best_16['fps_label']} on {best_16['mac']} {int(best_16['ram_gb'])} GB)" if best_16 else "WinMac (WINMAC_SET=16gb) or zero-Wine Native Metal builds (BareMetalVI / VIvid)"
-    ctx = {"tests_n": len(chip_tests), "fast_leader": fast_leader, "native_leader": native_leader, "best_run": best_run, "best_16_run": best_16_run}
+    ctx = {
+        "tests_n": len(chip_tests),
+        "fast_leader": fast_leader,
+        "native_leader": native_leader,
+        "fast_pair_m3": fast_pair_m3,
+        "fast_pair_comma": fast_pair_comma,
+        "fast_pair_and": fast_pair_and,
+        "best_run": best_run,
+        "best_16_run": best_16_run,
+    }
     ram_guidance = prof["ram_guidance"].format(**ctx)
     faq_items = [(q.format(**ctx), a.format(**ctx)) for q, a in prof["faq"]]
 
@@ -5917,9 +6239,12 @@ def build_16gb_hub_html(meta, projects, hardware, mac_tests, ecosystem, playbook
         if best_16 else "tuned Series S community builds"
     )
 
+    as_of_day = str(meta.get("last_updated_utc") or "")[:10]
     by_id = {p["id"]: p for p in projects if not p.get("archived")}
-    winmac = by_id.get("winmac-sahib453")
-    baremetal = by_id.get("baremetalvi")
+    rec_16, rec_16_reason = recommend_port(projects, mac_tests, ram_gb=16, as_of=as_of_day)
+    rec_arm64_16, _ = recommend_port(projects, mac_tests, ram_gb=16, zero_wine=True, as_of=as_of_day)
+    primary_16 = rec_16 or by_id.get("winmac-sahib453")
+    arm64_16 = rec_arm64_16 or by_id.get("baremetalvi")
     vivid = by_id.get("deya012-macos-metal")
     vine = by_id.get("vine-macos")
     srt = by_id.get("srt54558-macbox-gdk")
@@ -5931,11 +6256,21 @@ def build_16gb_hub_html(meta, projects, hardware, mac_tests, ecosystem, playbook
             return fallback_name
         return f"{p['name']} ({float(p['score']):.1f}% {p['verification']})"
 
-    winmac_txt = _proj_stat(winmac, "WinMac")
-    baremetal_txt = _proj_stat(baremetal, "BareMetalVI")
+    primary_16_txt = _proj_stat(primary_16, "Insufficient verified evidence for 16 GB")
+    arm64_16_txt = _proj_stat(arm64_16, "BareMetalVI")
     vivid_txt = _proj_stat(vivid, "VIvid")
     vine_txt = _proj_stat(vine, "VIne")
     srt_txt = _proj_stat(srt, "MacBox GDK (srt54558)")
+    primary_16_flag = (
+        "Uses <code>WINMAC_SET=16gb</code> with built-in Series S memory tuning to keep textures sharp and avoid D3DMetal heap bloat."
+        if primary_16 and primary_16.get("id") == "winmac-sahib453"
+        else f"Selected via unified Verified rubric ({html.escape(rec_16_reason)})."
+    )
+    primary_16_faq_flag = (
+        " with WINMAC_SET=16gb"
+        if primary_16 and primary_16.get("id") == "winmac-sahib453"
+        else ""
+    )
 
     page_title = f"16 GB Mac VI Guide: {len(tests_16)} Real Benchmarks & OOM Fix | MetalWatch VI"
     page_desc = (
@@ -5974,10 +6309,10 @@ def build_16gb_hub_html(meta, projects, hardware, mac_tests, ecosystem, playbook
         <article class="pb-card">
           <div class="pb-card-head">
             <h3 class="pb-card-title">1. Fastest Native FPS (Hybrid Direct Metal)</h3>
-            <span class="pb-card-meta">{html.escape(winmac['verification'] if winmac else 'Active')}</span>
+            <span class="pb-card-meta">{html.escape(primary_16['verification'] if primary_16 else 'Active')}</span>
           </div>
-          <div class="pb-card-impact">{html.escape(winmac_txt)}</div>
-          <p class="pb-card-body">Uses <code>WINMAC_SET=16gb</code> with built-in Series S memory tuning to keep textures sharp and avoid D3DMetal heap bloat.{launcher_note}</p>
+          <div class="pb-card-impact">{html.escape(primary_16_txt)}</div>
+          <p class="pb-card-body">{primary_16_flag}{launcher_note}</p>
           <div class="pb-card-caveat">Best overall playability today on 16-18 GB Apple Silicon Macs when paired with Series S profiles.</div>
         </article>
         <article class="pb-card">
@@ -5985,7 +6320,7 @@ def build_16gb_hub_html(meta, projects, hardware, mac_tests, ecosystem, playbook
             <h3 class="pb-card-title">2. Lowest Wired RAM / Zero Wine (Pure ARM64 Native Metal)</h3>
             <span class="pb-card-meta">Zero Wine</span>
           </div>
-          <div class="pb-card-impact">{html.escape(baremetal_txt)} &amp; {html.escape(vivid_txt)}</div>
+          <div class="pb-card-impact">{html.escape(arm64_16_txt)} &amp; {html.escape(vivid_txt)}</div>
           <p class="pb-card-body">Eliminates Wine, CrossOver, and D3DMetal completely. BareMetalVI holds ~9.4 GB wired on M1 16 GB, while VIvid fits in ~12.3 GB on M4 16 GB.</p>
           <div class="pb-card-caveat">Lowest memory footprint under macOS UMA limits, ideal for studying zero-Wine native Metal ceilings.</div>
         </article>
@@ -6044,8 +6379,8 @@ def build_16gb_hub_html(meta, projects, hardware, mac_tests, ecosystem, playbook
         ),
         (
             "Which port works best on a 16 GB or 18 GB Mac right now?",
-            f"For highest native FPS today, {winmac_txt} with WINMAC_SET=16gb leads on 16-18 GB Macs. "
-            f"For lowest wired RAM without Wine, {baremetal_txt} (~9.4 GB wired on M1 16 GB) and {vivid_txt} (~12.3 GB on M4 16 GB) lead.{launcher_faq_bit}",
+            f"For highest native FPS today, {primary_16_txt}{primary_16_faq_flag} leads on 16-18 GB Macs. "
+            f"For lowest wired RAM without Wine, {arm64_16_txt} (~9.4 GB wired on M1 16 GB) and {vivid_txt} (~12.3 GB on M4 16 GB) lead.{launcher_faq_bit}",
         ),
         (
             "Why do 16 GB Macs slow down or OOM after 30-45 minutes or mission transitions?",
@@ -6546,7 +6881,7 @@ BENCH_JS = """
 
   function detectRam(raw) {
     if (elRam.value !== "auto") return parseInt(elRam.value, 10);
-    const m = raw.match(/(?:RAM|memsize|memory)\\s*[:=]?\\s*(\\d{2,3})\\s*GB/i) || raw.match(/\\b(16|18|24|32|36|48|64|96|128)\\s*GB\\b/i);
+    const m = raw.match(/(?:RAM|memsize|memory)\\s*[:=]?\\s*(\\d{2,3})\\s*GB/i) || raw.match(/\\b(16|18|24|32|36|48|64|96|128|256)\\s*GB\\b/i);
     if (m) return parseInt(m[1], 10);
     const mBytes = raw.match(/(?:hw\\.memsize|memsize)\\s*[:=]?\\s*(\\d{10,12})\\b/i);
     if (mBytes) return Math.round(parseInt(mBytes[1], 10) / 1073741824);
@@ -6557,23 +6892,34 @@ BENCH_JS = """
     if (elPort.value !== "auto") return elPort.value;
     if (/winmac|score-bench\\.sh|WINMAC_SET/i.test(raw)) return "WinMac (sahib453)";
     if (/baremetalvi|tools\\/macos\\/bench\\.sh/i.test(raw)) return "BareMetalVI";
-    if (/neonframes/i.test(raw)) return "MacBox GDK (NeonFrames)";
-    if (/0xjohnny/i.test(raw)) return "MacBox GDK (0xjohnny)";
-    if (/macbox|MACBOX_METAL_STATS|profile-harness\\.sh|srt54558/i.test(raw)) return "MacBox GDK (srt54558)";
+    if (/neonframes/i.test(raw)) return "MacBox GDK · NeonFrames (Stefan2142)";
+    if (/0xjohnny/i.test(raw)) return "MacBox GDK (0xjohnny Direct Metal)";
+    if (/vodka-macos|\\bvodka\\b/i.test(raw)) return "vodka-macos (mathiash98)";
+    if (/florida[\\s-]*driving[\\s-]*sim/i.test(raw)) return "Florida Driving Sim";
+    if (/3r1[\\s-]*(?:metalbridge|graphics)/i.test(raw)) return "3r1 MetalBridge (ex 3r1 Graphics)";
+    if (/\\bmixvi\\b|mixviteam/i.test(raw)) return "mixVI (mixVITeam)";
+    if (/\\bvine\\b|vine-macos|eleshvaishnav/i.test(raw)) return "VIne (EleshVaishnav)";
+    if (/\\btroy\\b|fugegate/i.test(raw)) return "Troy (fugegate)";
+    if (/\\bvivid\\b|deya012/i.test(raw)) return "VIvid (Deya012 Native Metal · 16 GB)";
+    if (/shitisix/i.test(raw)) return "shitisix Native-Victory (ARM64)";
+    if (/leonida[\\s-]*native|lakshansivakumar/i.test(raw)) return "Leonida Native (LakshanSivakumar)";
+    if (/arnaldocarpi|mar[eé]\\s*\\(/i.test(raw)) return "Maré (arnaldocarpi)";
+    if (/mandy-macos|via\\s*\\(mandy/i.test(raw)) return "VIa (Mandy-MacOS)";
     if (/larp-macos|baghdady92usa/i.test(raw)) return "larp-macos (baghdady92usa)";
-    if (/scarlettmac|fps-report\\.py/i.test(raw)) return "ScarlettMac (Direct Metal Preview)";
-    if (/zverdvd/i.test(raw)) return "ZverDVD M1 Max";
-    if (/forjavi/i.test(raw)) return "ForjaVI";
-    if (/metalx/i.test(raw)) return "MetalX";
+    if (/scarlettmac|fps-report\\.py/i.test(raw)) return "ScarlettMac";
+    if (/zverdvd/i.test(raw)) return "ZverDVD M1 Max (Animacustoms)";
+    if (/forjavi/i.test(raw)) return "ForjaVI (devkingsos)";
+    if (/metalx/i.test(raw)) return "MetalX (saltignefer / @Jolymmiels)";
     if (/rustory/i.test(raw)) return "Rustory VI";
+    if (/macbox|MACBOX_METAL_STATS|profile-harness\\.sh|srt54558/i.test(raw)) return "MacBox GDK · srt54558 Fork (@1kristijan)";
     return "Other / Unspecified";
   }
 
   function mapTrackOption(port) {
-    if (/BareMetalVI|Rustory/i.test(port)) return TRACK_OPTIONS.pure_arm64;
-    if (/VIvid|Mandy/i.test(port)) return TRACK_OPTIONS.native_rosetta;
-    if (/WinMac|MacBox|ForjaVI|MetalX/i.test(port)) return TRACK_OPTIONS.hybrid;
-    if (/larp-macos|ScarlettMac|ZverDVD/i.test(port)) return TRACK_OPTIONS.fast_track;
+    if (/BareMetalVI|Rustory|shitisix/i.test(port)) return TRACK_OPTIONS.pure_arm64;
+    if (/VIvid|Mandy|Leonida Native|Mar[eé]/i.test(port)) return TRACK_OPTIONS.native_rosetta;
+    if (/WinMac|MacBox|ForjaVI|MetalX|Florida Driving Sim|mixVI|VIne|Troy|ScarlettMac|ZverDVD/i.test(port)) return TRACK_OPTIONS.hybrid;
+    if (/vodka-macos|larp-macos|3r1/i.test(port)) return TRACK_OPTIONS.fast_track;
     return TRACK_OPTIONS.hybrid;
   }
 
@@ -6929,6 +7275,19 @@ def build_bench_html(meta, projects, mac_tests, site_root, css_ver, img_size):
     ]
     bench_refs_json = json.dumps(bench_refs, ensure_ascii=False).replace("</", "<\\/")
 
+    bench_port_projects = sorted(
+        [p for p in projects if not p.get("archived") and (p.get("scoring") or {}).get("playable")],
+        key=lambda p: (0 if p.get("verification") == "Verified" else 1, -float(p.get("score") or 0.0), p["id"]),
+    )
+    port_options = ['<option value="auto">Auto-detect</option>']
+    for p in bench_port_projects:
+        p_name_esc = html.escape(p["name"])
+        port_options.append(f'<option value="{p_name_esc}">{p_name_esc}</option>')
+    if not any(p["id"] == "rustory-vi" for p in bench_port_projects):
+        port_options.append('<option value="Rustory VI">Rustory VI</option>')
+    port_options.append('<option value="Other">Other</option>')
+    port_options_html = "\n              ".join(port_options)
+
     faq_items = [
         (
             "Does this tool upload my log or need game files?",
@@ -7165,24 +7524,13 @@ def build_bench_html(meta, projects, mac_tests, site_root, css_ver, img_size):
               <option value="64">64 GB</option>
               <option value="96">96 GB</option>
               <option value="128">128 GB</option>
+              <option value="256">256 GB</option>
             </select>
           </div>
           <div class="bn-field">
             <label for="bn-port">Port / Project</label>
             <select id="bn-port" class="sort-select">
-              <option value="auto">Auto-detect</option>
-              <option value="WinMac (sahib453)">WinMac (sahib453)</option>
-              <option value="MacBox GDK (srt54558)">MacBox GDK (srt54558)</option>
-              <option value="MacBox GDK (0xjohnny)">MacBox GDK (0xjohnny)</option>
-              <option value="MacBox GDK (NeonFrames)">MacBox GDK (NeonFrames)</option>
-              <option value="BareMetalVI">BareMetalVI</option>
-              <option value="larp-macos (baghdady92usa)">larp-macos (baghdady92usa)</option>
-              <option value="ScarlettMac (Direct Metal Preview)">ScarlettMac (Direct Metal Preview)</option>
-              <option value="ZverDVD M1 Max">ZverDVD M1 Max</option>
-              <option value="ForjaVI">ForjaVI</option>
-              <option value="MetalX">MetalX</option>
-              <option value="Rustory VI">Rustory VI</option>
-              <option value="Other">Other</option>
+              {port_options_html}
             </select>
           </div>
           <div class="bn-field">
@@ -7282,6 +7630,8 @@ def build_bench_html(meta, projects, mac_tests, site_root, css_ver, img_size):
 
 def repo_host_label(url):
     u = str(url or "").lower()
+    if "metalwatch-vi/metalwatch-vi.github.io/issues/" in u:
+        return "Issue ↗"
     if "codeberg.org" in u:
         return "Codeberg ↗"
     if "git.gtahub.st" in u:
@@ -7301,14 +7651,34 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
     by_id = {p["id"]: p for p in active}
     playable_active = sorted(
         [p for p in active if (p.get("scoring") or {}).get("playable")],
-        key=lambda x: -float(x["score"]),
+        key=lambda x: (0 if x.get("verification") == "Verified" else 1, -float(x["score"]), x["id"]),
     )
-    fast_list = sorted((p for p in playable_active if p["track"] == "fast_track"), key=lambda x: -float(x["score"]))
-    native_list = sorted((p for p in playable_active if p["track"] == "native"), key=lambda x: -float(x["score"]))
+    fast_list = [p for p in playable_active if p["track"] == "fast_track"]
+    native_list = [p for p in playable_active if p["track"] == "native"]
     fast_top = fast_list[0] if fast_list else (playable_active[0] if playable_active else active[0])
     native_top = native_list[0] if native_list else (playable_active[0] if playable_active else active[0])
-    winmac = by_id.get("winmac-sahib453") or fast_top
-    macbox = by_id.get("srt54558-macbox-gdk") or fast_top
+
+    as_of_day = str(meta.get("last_updated_utc") or "")[:10]
+    rec_24, rec_24_reason = recommend_port(projects, mac_tests, ram_gb=24, track="fast_track", as_of=as_of_day)
+    rec_16, rec_16_reason = recommend_port(projects, mac_tests, ram_gb=16, as_of=as_of_day)
+    rec_arm64, rec_arm64_reason = recommend_port(projects, mac_tests, zero_wine=True, as_of=as_of_day)
+    rec_24_lch, rec_24_lch_reason = recommend_port(projects, mac_tests, ram_gb=24, track="fast_track", require_launcher=True, ecosystem=ecosystem, as_of=as_of_day)
+    rec_16_lch, _ = recommend_port(projects, mac_tests, ram_gb=16, require_launcher=True, ecosystem=ecosystem, as_of=as_of_day)
+    rec_arm64_lch, _ = recommend_port(projects, mac_tests, zero_wine=True, require_launcher=True, ecosystem=ecosystem, as_of=as_of_day)
+
+    pick_24 = rec_24 or fast_top
+    pick_16 = rec_16 or fast_top
+    pick_arm64 = rec_arm64 or native_top
+    lch_24 = rec_24_lch or pick_24
+    lch_16 = rec_16_lch or pick_16
+    lch_arm64 = rec_arm64_lch or pick_arm64
+    alt_24 = next((p for p in fast_list if p["id"] != pick_24["id"]), None)
+    alt_lch_24 = next((p for p in fast_list if p["id"] != lch_24["id"]), None)
+
+    def _pick_date_html(reason_str):
+        m = re.search(r"latest\s+(\d{4}-\d{2}-\d{2})", str(reason_str or ""))
+        return f" Verified test: <code>{m.group(1)}</code>." if m else ""
+
     vodka_macos = by_id.get("vodka-macos")
     winmac_lch = next((l for l in ((ecosystem or {}).get("launchers") or []) if l and l.get("id") == "winmac-launcher-macos"), None)
     winmac_lch_ver = str((winmac_lch or {}).get("version") or "").strip()
@@ -7323,39 +7693,14 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
 
     def _pstat(p):
         if not p:
-            return "Active build"
+            return "Insufficient verified evidence for this exact configuration"
         return f"{p['name']} ({float(p['score']):.1f}% {p['verification']})"
 
-    # Match audited mac_tests entries cleanly per project
-    _MT_KEYWORDS = {
-        "srt54558-macbox-gdk": ["srt54558"],
-        "0xjohnny-halfwave-metal": ["0xjohnny", "halfwave"],
-        "winmac-sahib453": ["winmac", "sahib453"],
-        "neonframes-macbox-gdk": ["neonframes", "stefan2142"],
-        "larp-macos": ["larp-macos", "baghdady"],
-        "3r1-graphics-macos": ["3r1"],
-        "scarlettmac": ["scarlettmac"],
-        "zverdvd-m1-max": ["zverdvd", "animacustoms"],
-        "metalx-saltignefer": ["metalx", "saltignefer"],
-        "forjavi": ["forjavi"],
-        "baremetalvi": ["baremetalvi"],
-        "vine-macos": ["vine"],
-        "shitisix-native-victory": ["shitisix", "native-victory"],
-        "arnaldocarpi-native-port": ["arnaldocarpi", "mare"],
-        "leonida-native": ["leonida"],
-        "deya012-macos-metal": ["vivid", "deya012"],
-        "via-mandy-macos": ["mandy", "via ("],
-        "vodka-macos": ["vodka-macos ("],
-        "florida-driving-sim": ["florida driving sim"],
-        "troy-fugegate": ["troy (fugegate)"],
-    }
-
     def _best_observed(p):
-        kws = _MT_KEYWORDS.get(p["id"], [p["id"].split("-")[0].lower()])
         matches = [
             mt for mt in (mac_tests or [])
-            if float(mt.get("fps_sort") or 0) > 0
-            and any(k in str(mt.get("project") or "").lower() for k in kws)
+            if mt.get("project_id") == p["id"]
+            and float(mt.get("fps_sort") or 0) > 0
         ]
         if matches:
             top_mt = max(matches, key=lambda m: (1 if m.get("status") == "Verified" else 0, float(m.get("fps_sort") or 0)))
@@ -7383,11 +7728,20 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
         return "24 GB+"
 
     def _launcher_cell(p):
-        if p["id"] == "winmac-sahib453":
-            return f'<a class="mt-src" href="../#mac-launcher">Yes ({html.escape(lch_label)} / {html.escape(winmac_lch_lbl)})</a>'
-        if p["id"] in ("0xjohnny-halfwave-metal", "srt54558-macbox-gdk", "baremetalvi", "vodka-macos", "larp-macos"):
-            return f'<a class="mt-src" href="../#mac-launcher">Yes ({html.escape(lch_label)})</a>'
-        return '<span style="color:var(--text-3)">Manual build</span>'
+        supported = get_supported_launchers(p["id"], ecosystem=ecosystem)
+        if not supported:
+            return '<span style="color:var(--text-3)">Manual build</span>'
+        labels = []
+        for lch in supported:
+            lid = lch.get("id")
+            if lid == "americas-launcher-macos":
+                labels.append(lch_label)
+            elif lid == "winmac-launcher-macos":
+                labels.append(winmac_lch_lbl)
+            else:
+                ver = str(lch.get("version") or "").strip()
+                labels.append(f"{lch.get('name') or lid} {ver}".strip())
+        return f'<a class="mt-src" href="../#mac-launcher">Yes ({html.escape(" / ".join(labels))})</a>'
 
     PORT_HUB_BY_PID = {
         "winmac-sahib453": "winmac",
@@ -7428,9 +7782,13 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
 
     page_title = f"MacBox GDK vs WinMac vs BareMetalVI: {len(playable_active)} Mac Ports | MetalWatch VI"
     vodka_desc_bit = f"vodka-macos ({float(vodka_macos['score']):.1f}%), " if vodka_macos else ""
+    if pick_24["id"] == pick_16["id"]:
+        pick_desc_lead = f"{pick_24['name']} ({float(pick_24['score']):.1f}% 24 GB+ & 16 GB pick)"
+    else:
+        pick_desc_lead = f"{pick_24['name']} ({float(pick_24['score']):.1f}% 24 GB+ pick), {pick_16['name']} ({float(pick_16['score']):.1f}% 16 GB)"
     page_desc = (
-        f"Compare MacBox GDK ({float(macbox['score']):.1f}%), WinMac ({float(winmac['score']):.1f}% #1 / 16 GB), "
-        f"{vodka_desc_bit}BareMetalVI ({float(native_top['score']):.1f}% Pure ARM64) & {len(playable_active)} Apple Silicon ports (Native FPS only)."
+        f"Compare {pick_desc_lead}, "
+        f"{vodka_desc_bit}{pick_arm64['name']} ({float(pick_arm64['score']):.1f}% Pure ARM64) & {len(playable_active)} Apple Silicon ports (Native FPS only)."
     )
     org_entity = _org_entity(site_root)
 
@@ -7439,30 +7797,53 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
     neon_txt = _pstat(neon) if neon else "NeonFrames"
     spec_m1 = _pstat(zverdvd) if zverdvd else (_pstat(forjavi) if forjavi else "ForjaVI")
 
+    pick_16_flag = " with WINMAC_SET=16gb" if pick_16["id"] == "winmac-sahib453" else ""
+    pick_16_lch_extra = f", with standalone {winmac_lch_lbl}" if pick_16["id"] == "winmac-sahib453" else ""
+    pick_16_card_detail = (
+        f'Runs <code>WINMAC_SET=16gb</code> native Metal governor (and standalone <strong>{html.escape(winmac_lch_lbl)}</strong>) for 45 min @ 20-24 real FPS on base M5 16 GB without blur.'
+        if pick_16["id"] == "winmac-sahib453"
+        else f'Selected by the unified Verified rubric ({html.escape(rec_16_reason)}).'
+    )
+    lch_16_card_detail = (
+        f'Installed via <a href="../#mac-launcher">{html.escape(lch_label)}</a> or standalone <strong>{html.escape(winmac_lch_lbl)}</strong> with <code>WINMAC_SET=16gb</code> native Metal governor and a shared save selector.'
+        if lch_16["id"] == "winmac-sahib453"
+        else f'Installed via <a href="../#mac-launcher">{html.escape(lch_label)}</a> with shared prefix save switching.'
+    )
+    pick_arm64_detail = (
+        "Reopened <code>main+beta</code> Pure ARM64 + Direct Metal build with zero Wine or GPTK required and ~9.4-9.6 GB wired footprint."
+        if pick_arm64["id"] == "baremetalvi"
+        else f"Zero-Wine Pure ARM64 + Direct Metal build ({html.escape(rec_arm64_reason)})."
+    )
+    lch_arm64_detail = (
+        "Standalone <code>main+beta</code> runner with zero Wine or Rosetta 2 and ~9.4-9.6 GB wired RAM."
+        if lch_arm64["id"] == "baremetalvi"
+        else "Standalone zero-Wine Pure ARM64 runner."
+    )
+
     faq_items = [
         (
             "What is the best Mac port overall right now?",
-            f"{winmac['name']} leads overall and for 16-18 GB Macs at {float(winmac['score']):.1f}% ({winmac['verification']}), with standalone {winmac_lch_lbl}. "
-            f"For 24 GB+ MacBox GDK setups, {macbox['name']} sits at {float(macbox['score']):.1f}% ({macbox['verification']}). "
+            f"For 24 GB+ Fast Track setups, {pick_24['name']} leads on Verified stability at {float(pick_24['score']):.1f}% ({pick_24['verification']}). "
+            f"For 16-18 GB Macs, {pick_16['name']} leads at {float(pick_16['score']):.1f}% ({pick_16['verification']}){pick_16_lch_extra}. "
             f"For CrossArch testing, check {vodka_txt}. "
-            f"For zero-Wine Pure ARM64 execution, {native_top['name']} leads the Native Metal track at {float(native_top['score']):.1f}% ({native_top['verification']}).",
+            f"For zero-Wine Pure ARM64 execution, {pick_arm64['name']} leads at {float(pick_arm64['score']):.1f}% ({pick_arm64['verification']}).",
         ),
         (
             "Should I pick Hybrid Direct Metal (MacBox GDK / WinMac) or Pure ARM64 (BareMetalVI)?",
-            f"Pick Hybrid Direct Metal ({macbox['name']} or {winmac['name']}) if you want playable frame rates and 1-click setup via {lch_label} today. "
-            f"Pick Pure ARM64 ({native_top['name']}) if you want zero Wine and zero Rosetta 2 overhead, lower baseline wired memory (~9.4-9.6 GB), and direct native Metal research.",
+            f"Pick Hybrid Direct Metal ({pick_24['name']} or {pick_16['name']}) if you want playable frame rates and 1-click setup via {lch_label} today. "
+            f"Pick Pure ARM64 ({pick_arm64['name']}) if you want zero Wine and zero Rosetta 2 overhead, lower baseline wired memory (~9.4-9.6 GB), and direct native Metal research.",
         ),
         (
             "Which port should I pick for a 16 GB Mac vs a 32-48+ GB Mac?",
-            f"On 16-18 GB Macs, stick to Series S presets with {winmac['name']} (WINMAC_SET=16gb) or Pure ARM64 {native_top['name']} to avoid the ~11.8 GiB UMA swap cliff. "
-            f"On 32-48+ GB Macs, {macbox['name']}, {larp_txt} (live on git.gtahub.st, 4K HW RT), {vodka_txt}, and {neon_txt} (high-headroom low stutter) unlock higher presets without memory pressure.",
+            f"On 16-18 GB Macs, stick to Series S presets with {pick_16['name']}{pick_16_flag} or Pure ARM64 {pick_arm64['name']} to avoid the ~11.8 GiB UMA swap cliff. "
+            f"On 32-48+ GB Macs, {pick_24['name']}, {larp_txt} (live on git.gtahub.st, 4K HW RT), {vodka_txt}, and {neon_txt} (high-headroom low stutter) unlock higher presets without memory pressure.",
         ),
         (
             "What is the best runner for Americas Launcher MacOS?",
-            f"For 16-18 GB Macs and #1 overall, pick {winmac['name']} ({float(winmac['score']):.1f}% {winmac['verification']}) with WINMAC_SET=16gb (also available as standalone {winmac_lch_lbl}). "
-            f"For 24 GB+ MacBox GDK, pick {macbox['name']} ({float(macbox['score']):.1f}% {macbox['verification']}). "
+            f"For 24 GB+ Fast Track, pick {lch_24['name']} ({float(lch_24['score']):.1f}% {lch_24['verification']}). "
+            f"For 16-18 GB Macs, pick {lch_16['name']} ({float(lch_16['score']):.1f}% {lch_16['verification']}){pick_16_flag}{pick_16_lch_extra}. "
             f"For CrossArch, pick {vodka_txt} (also available via standalone Vodka Launcher); for 4K HW RT, pick {larp_txt} (live on git.gtahub.st). "
-            f"For a zero-Wine Pure ARM64 alternative (~9.4-9.6 GB wired RAM), pick {native_top['name']} ({float(native_top['score']):.1f}% {native_top['verification']}).",
+            f"For a zero-Wine Pure ARM64 alternative (~9.4-9.6 GB wired RAM), pick {lch_arm64['name']} ({float(lch_arm64['score']):.1f}% {lch_arm64['verification']}).",
         ),
     ]
     faq_blocks = "".join(
@@ -7643,23 +8024,23 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
         <article class="pb-card">
           <div class="pb-card-head">
             <h3 class="pb-card-title">1. 24 GB+ Macs (Highest Overall Speed &amp; Stability)</h3>
-            <span class="pb-card-meta">{html.escape(macbox['verification'])}</span>
+            <span class="pb-card-meta">{html.escape(pick_24['verification'])}</span>
           </div>
-          <p class="pb-card-desc"><strong>{html.escape(_pstat(macbox))}.</strong>{(f' Also check <strong>{html.escape(_pstat(fast_top))}</strong>.' if fast_top['id'] != macbox['id'] else '')} MacBox GDK Direct Metal translation with 1-click install via <a href="../#mac-launcher">{html.escape(lch_label)}</a>.</p>
+          <p class="pb-card-desc"><strong>{html.escape(_pstat(pick_24))}.</strong>{(f' Also check <strong>{html.escape(_pstat(alt_24))}</strong>.' if alt_24 else '')}{_pick_date_html(rec_24_reason)} 1-click install via <a href="../#mac-launcher">{html.escape(lch_label)}</a>.</p>
         </article>
         <article class="pb-card">
           <div class="pb-card-head">
             <h3 class="pb-card-title">2. 16-18 GB Macs (Tight Unified RAM)</h3>
-            <span class="pb-card-meta">{html.escape(winmac['verification'])}</span>
+            <span class="pb-card-meta">{html.escape(pick_16['verification'])}</span>
           </div>
-          <p class="pb-card-desc"><strong>{html.escape(_pstat(winmac))}.</strong> Runs <code>WINMAC_SET=16gb</code> native Metal governor (and standalone <strong>{html.escape(winmac_lch_lbl)}</strong>) for 45 min @ 20-24 real FPS on base M5 16 GB without blur. See the <a href="../16gb/">16 GB Guide</a> or <a href="../#mac-launcher">Americas Launcher</a>.</p>
+          <p class="pb-card-desc"><strong>{html.escape(_pstat(pick_16))}.</strong> {pick_16_card_detail}{_pick_date_html(rec_16_reason)} See the <a href="../16gb/">16 GB Guide</a> or <a href="../#mac-launcher">Americas Launcher</a>.</p>
         </article>
         <article class="pb-card">
           <div class="pb-card-head">
             <h3 class="pb-card-title">3. Zero-Wine / Pure ARM64 (No Rosetta, Lowest Overhead)</h3>
-            <span class="pb-card-meta">{html.escape(native_top['verification'])}</span>
+            <span class="pb-card-meta">{html.escape(pick_arm64['verification'])}</span>
           </div>
-          <p class="pb-card-desc"><strong>{html.escape(_pstat(native_top))}.</strong> Reopened <code>main+beta</code> Pure ARM64 + Direct Metal build with zero Wine or GPTK required and ~9.4-9.6 GB wired footprint.</p>
+          <p class="pb-card-desc"><strong>{html.escape(_pstat(pick_arm64))}.</strong> {pick_arm64_detail}{_pick_date_html(rec_arm64_reason)}</p>
         </article>
         <article class="pb-card">
           <div class="pb-card-head">
@@ -7679,17 +8060,17 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
       <div class="pb-grid">
         <article class="pb-card">
           <div class="pb-card-head">
-            <h3 class="pb-card-title">24 GB+ Macs (MacBox GDK / Fast Track)</h3>
-            <span class="pb-card-meta">{html.escape(macbox['verification'])}</span>
+            <h3 class="pb-card-title">24 GB+ Macs (Fast Track)</h3>
+            <span class="pb-card-meta">{html.escape(lch_24['verification'])}</span>
           </div>
-          <p class="pb-card-desc"><strong>{html.escape(_pstat(macbox))}.</strong>{(f' Also check <strong>{html.escape(_pstat(fast_top))}</strong>.' if fast_top['id'] != macbox['id'] else '')} Recommended 24 GB+ runner in <a href="../#mac-launcher">{html.escape(lch_label)}</a> with 1-click install, save switcher, and auto RAM presets.</p>
+          <p class="pb-card-desc"><strong>{html.escape(_pstat(lch_24))}.</strong>{(f' Also check <strong>{html.escape(_pstat(alt_lch_24))}</strong>.' if alt_lch_24 else '')}{_pick_date_html(rec_24_lch_reason)} Recommended 24 GB+ runner in <a href="../#mac-launcher">{html.escape(lch_label)}</a> with 1-click install, save switcher, and auto RAM presets.</p>
         </article>
         <article class="pb-card">
           <div class="pb-card-head">
-            <h3 class="pb-card-title">16-18 GB &amp; #1 Overall (WinMac)</h3>
-            <span class="pb-card-meta">{html.escape(winmac['verification'])}</span>
+            <h3 class="pb-card-title">16-18 GB Macs</h3>
+            <span class="pb-card-meta">{html.escape(lch_16['verification'])}</span>
           </div>
-          <p class="pb-card-desc"><strong>{html.escape(_pstat(winmac))}.</strong> Installed via <a href="../#mac-launcher">{html.escape(lch_label)}</a> or standalone <strong>{html.escape(winmac_lch_lbl)}</strong> with <code>WINMAC_SET=16gb</code> native Metal governor and a shared save selector.</p>
+          <p class="pb-card-desc"><strong>{html.escape(_pstat(lch_16))}.</strong> {lch_16_card_detail}</p>
         </article>
         <article class="pb-card">
           <div class="pb-card-head">
@@ -7701,9 +8082,9 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
         <article class="pb-card">
           <div class="pb-card-head">
             <h3 class="pb-card-title">Zero-Wine Pure ARM64 Alternative</h3>
-            <span class="pb-card-meta">{html.escape(native_top['verification'])}</span>
+            <span class="pb-card-meta">{html.escape(lch_arm64['verification'])}</span>
           </div>
-          <p class="pb-card-desc"><strong>{html.escape(_pstat(native_top))}.</strong> Standalone <code>main+beta</code> runner with zero Wine or Rosetta 2 and ~9.4-9.6 GB wired RAM.</p>
+          <p class="pb-card-desc"><strong>{html.escape(_pstat(lch_arm64))}.</strong> {lch_arm64_detail}</p>
         </article>
       </div>
     </section>
@@ -7776,6 +8157,7 @@ def build_fixes_html(meta, projects, mac_tests, ecosystem, playbook, site_root, 
     fast_top = active_fast[0] if active_fast else (playable_active[0] if playable_active else active[0])
     native_top = active_native[0] if active_native else (playable_active[0] if playable_active else active[0])
     winmac = by_id.get("winmac-sahib453") or fast_top
+    winmac_ver_txt = str(winmac.get("version") or "").strip() or "latest"
     macbox = by_id.get("srt54558-macbox-gdk") or fast_top
     archived_projs = sorted([p for p in projects if p.get("archived")], key=lambda x: -float(x.get("score") or 0.0))
 
@@ -7787,7 +8169,7 @@ def build_fixes_html(meta, projects, mac_tests, ecosystem, playbook, site_root, 
     page_title = "Mac Crash, 16 GB OOM, Stutter & Save Fixes | MetalWatch VI"
     page_desc = (
         "Fix Apple Silicon (M1-M6) crashes, 16 GB OOM blur, Wine audio_client_timer 74% CPU stutter, "
-        "fake Frame Gen FPS, Americas Launcher saves & archived 451 repos."
+        "fake Frame Gen FPS, Americas Launcher saves & HTTP 451 archived repos."
     )
     org_entity = _org_entity(site_root)
 
@@ -7821,8 +8203,8 @@ def build_fixes_html(meta, projects, mac_tests, ecosystem, playbook, site_root, 
     faq_items = [
         (
             "Why does MacBox GDK or WinMac crash or turn blurry on a 16 GB Mac?",
-            f"16 GB Apple Silicon Macs hit a hard ~11.8 GiB UMA working set cliff under Wine + D3DMetal, causing mip-downscale texture blur or Mach VM OOM crashes. Fix it with {winmac['name']} v0.1.10+ using WINMAC_SET=16gb (native Metal memory governor) and optional FSR 4 v4.7 (#133 isDepthReversed fix) plus KEPT_MIPS_MB=320 for 20-24 real FPS on base M5 16 GB, or run zero-Wine Pure ARM64 {native_top['name']} at ~9.4 GiB wired memory. See /16gb/, /air-mod/, and /playbook/guides/mach-vm-uma/.",
-            f'16 GB Apple Silicon Macs hit a hard <strong>~11.8 GiB UMA working set cliff</strong> under Wine + D3DMetal, causing mip-downscale texture blur or Mach VM OOM crashes. Fix it with <strong>{html.escape(winmac["name"])}</strong> v0.1.10+ using <code>WINMAC_SET=16gb</code> (native Metal memory governor) and optional FSR 4 v4.7 (<code>#133 isDepthReversed</code> fix) plus <code>KEPT_MIPS_MB=320</code> for 20-24 real FPS on base M5 16 GB, or run zero-Wine Pure ARM64 <strong>{html.escape(native_top["name"])}</strong> at ~9.4 GiB wired memory. See the <a href="../16gb/">16 GB Survival Guide</a>, <a href="../air-mod/">Air Thermal Mod Guide</a>, and <a href="../playbook/guides/mach-vm-uma/">Mach VM &amp; UMA Blueprint</a>.',
+            f"16 GB Apple Silicon Macs hit a hard ~11.8 GiB UMA working set cliff under Wine + D3DMetal, causing mip-downscale texture blur or Mach VM OOM crashes. Fix it with {winmac['name']} {winmac_ver_txt} using WINMAC_SET=16gb (native Metal memory governor) and optional FSR 4 v4.7 (#133 isDepthReversed fix) plus KEPT_MIPS_MB=320 for 20-24 real FPS on base M5 16 GB, or run zero-Wine Pure ARM64 {native_top['name']} at ~9.4 GiB wired memory. See /16gb/, /air-mod/, and /playbook/guides/mach-vm-uma/.",
+            f'16 GB Apple Silicon Macs hit a hard <strong>~11.8 GiB UMA working set cliff</strong> under Wine + D3DMetal, causing mip-downscale texture blur or Mach VM OOM crashes. Fix it with <strong>{html.escape(winmac["name"])}</strong> {html.escape(winmac_ver_txt)} using <code>WINMAC_SET=16gb</code> (native Metal memory governor) and optional FSR 4 v4.7 (<code>#133 isDepthReversed</code> fix) plus <code>KEPT_MIPS_MB=320</code> for 20-24 real FPS on base M5 16 GB, or run zero-Wine Pure ARM64 <strong>{html.escape(native_top["name"])}</strong> at ~9.4 GiB wired memory. See the <a href="../16gb/">16 GB Survival Guide</a>, <a href="../air-mod/">Air Thermal Mod Guide</a>, and <a href="../playbook/guides/mach-vm-uma/">Mach VM &amp; UMA Blueprint</a>.',
         ),
         (
             "How do I fix severe stutter and high kernel CPU usage under Wine on macOS?",
@@ -8003,7 +8385,7 @@ def build_fixes_html(meta, projects, mac_tests, ecosystem, playbook, site_root, 
             <h3 class="pb-card-title">1. 16 GB Mac OOM Crash &amp; Blurry Textures</h3>
             <span class="pb-card-meta">~11.8 GiB UMA Cliff</span>
           </div>
-          <p class="pb-card-desc">Wine + D3DMetal world heaps exceed the ~11.8 GiB UMA working set cliff on 16 GB Macs, causing mip-downscale blur or swap stalls. Switch to <strong>{html.escape(winmac['name'])}</strong> v0.1.10+ (<code>WINMAC_SET=16gb</code> native Metal memory governor, optional FSR 4 v4.7 <code>#133 isDepthReversed</code> fix, <code>KEPT_MIPS_MB=320</code>) or Pure ARM64 <strong>{html.escape(native_top['name'])}</strong> (~9.4 GiB wired). Read the <a href="../16gb/">16 GB Guide</a>, <a href="../air-mod/">Air Thermal Mod</a>, and <a href="../playbook/guides/mach-vm-uma/">Mach VM &amp; UMA Blueprint</a>.</p>
+          <p class="pb-card-desc">Wine + D3DMetal world heaps exceed the ~11.8 GiB UMA working set cliff on 16 GB Macs, causing mip-downscale blur or swap stalls. Switch to <strong>{html.escape(winmac['name'])}</strong> {html.escape(winmac_ver_txt)} (<code>WINMAC_SET=16gb</code> native Metal memory governor, optional FSR 4 v4.7 <code>#133 isDepthReversed</code> fix, <code>KEPT_MIPS_MB=320</code>) or Pure ARM64 <strong>{html.escape(native_top['name'])}</strong> (~9.4 GiB wired). Read the <a href="../16gb/">16 GB Guide</a>, <a href="../air-mod/">Air Thermal Mod</a>, and <a href="../playbook/guides/mach-vm-uma/">Mach VM &amp; UMA Blueprint</a>.</p>
         </article>
         <article class="pb-card">
           <div class="pb-card-head">
@@ -8108,7 +8490,12 @@ def build_air_mod_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
     fast_top = active_fast[0] if active_fast else (playable_active[0] if playable_active else active[0])
     native_top = active_native[0] if active_native else (playable_active[0] if playable_active else active[0])
     winmac = by_id.get("winmac-sahib453") or fast_top
+    winmac_ver_txt = str(winmac.get("version") or "").strip() or "latest"
     total_tests = len(mac_tests)
+    mt_by_id = {m.get("id"): m for m in (mac_tests or []) if isinstance(m, dict) and m.get("id")}
+    mt_121 = mt_by_id.get("mt-121") or {}
+    mt_121_ref = str(mt_121.get("build_ref") or "v0.1.7")
+    mt_121_fps = f"{float(mt_121['fps_median']):.1f}" if mt_121.get("fps_median") is not None else "15.8"
 
     page_title = "MacBook Air M4 & M5 Thermal Pad Mod (16 GB / 24 GB): $10 Upgrade, Up to 3x Longer Peak GPU | MetalWatch VI"
     page_desc = (
@@ -8166,8 +8553,8 @@ def build_air_mod_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
         ),
         (
             "How much real FPS and wattage improvement do I get in VI / Leonida and heavy games?",
-            f"Pad-only mods triple peak GPU run time (~5 min to ~15 min, Max Tech) and lift M5 13-inch early sustained wattage from ~7 W to ~12 W (+71% watts, +21.7% Cinebench 2026). With light airflow or an open desk stand, M4/M5 Airs hold 19-22.5 W (+32% sustained on M5 15-inch), closing much of the gap between a stock fanless Air (~8-10 FPS on test #23) and an actively cooled M4 10c 16 GB Mac mini (15.8-19.0 real FPS on {winmac['name']} #42).",
-            f'Pad-only mods triple peak GPU run time (~5 min to ~15 min, Max Tech) and lift M5 13-inch early sustained wattage from ~7 W to ~12 W (+71% watts, +21.7% Cinebench 2026). With light airflow or an open desk stand, M4/M5 Airs hold 19-22.5 W (+32% sustained on M5 15-inch), closing much of the gap between a stock fanless Air (~8-10 FPS on test <code>#23</code>) and an actively cooled M4 10c 16 GB Mac mini (15.8-19.0 real FPS on <strong>{html.escape(winmac["name"])}</strong> <code>#42</code>).',
+            f"Pad-only mods triple peak GPU run time (~5 min to ~15 min, Max Tech) and lift M5 13-inch early sustained wattage from ~7 W to ~12 W (+71% watts, +21.7% Cinebench 2026). With light airflow or an open desk stand, M4/M5 Airs hold 19-22.5 W (+32% sustained on M5 15-inch). On fanless M5 Air 16 GB, audited tests show both sides honestly: earlier Self-reported MetalWatch #23 logged ~8-10 native FPS (~100 ms, commit/res unspecified), while newer Verified mt-121 (WinMac #201, {mt_121_ref}) logged {mt_121_fps} med real FPS (14-20 range, 330 s A/B, 0 leaks), versus 15.8-19.0 real FPS on an actively cooled M4 10c 16 GB Mac mini ({winmac['name']} #42).",
+            f'Pad-only mods triple peak GPU run time (~5 min to ~15 min, Max Tech) and lift M5 13-inch early sustained wattage from ~7 W to ~12 W (+71% watts, +21.7% Cinebench 2026). With light airflow or an open desk stand, M4/M5 Airs hold 19-22.5 W (+32% sustained on M5 15-inch). On fanless M5 Air 16 GB, audited tests show both sides honestly: earlier Self-reported <code>#23</code> (<code>mt-105</code>) logged ~8-10 native FPS (~100 ms, commit/res unspecified), while newer Verified <code>mt-121</code> (WinMac <code>#201</code>, {html.escape(mt_121_ref)}) logged {html.escape(mt_121_fps)} med real FPS (14-20 range, 330 s A/B, 0 leaks), versus 15.8-19.0 real FPS on an actively cooled M4 10c 16 GB Mac mini (<strong>{html.escape(winmac["name"])}</strong> <code>#42</code>).',
         ),
         (
             "Does the thermal pad mod overheat or damage the MacBook Air battery?",
@@ -8414,16 +8801,20 @@ def build_air_mod_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
   <rect x="456" y="16" width="408" height="238" rx="10" fill="#111827" stroke="#8b5cf6" stroke-opacity="0.45"/>
   <text x="472" y="42" fill="#f3f4f6" font-family="Inter,sans-serif" font-size="13" font-weight="700">MetalWatch-VI Audited 16 GB Proof (Real FPS)</text>
 
-  <text x="472" y="84" fill="#fca5a5" font-family="Inter,sans-serif" font-size="11.5" font-weight="600">Air M5 16 GB (Stock Fanless #23)</text>
-  <rect x="472" y="94" width="100" height="24" rx="5" fill="#7f1d1d" stroke="#ef4444"/>
-  <text x="582" y="110" fill="#fecaca" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">~8-10 FPS (8-9 W cap)</text>
+  <text x="472" y="74" fill="#fca5a5" font-family="Inter,sans-serif" font-size="11" font-weight="600">Air M5 16 GB (Self-rep. #23, earlier)</text>
+  <rect x="472" y="82" width="100" height="20" rx="5" fill="#7f1d1d" stroke="#ef4444"/>
+  <text x="582" y="96" fill="#fecaca" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="700">~8-10 FPS (~100 ms)</text>
 
-  <text x="472" y="154" fill="#6ee7b7" font-family="Inter,sans-serif" font-size="11.5" font-weight="600">Mac mini M4 10c 16 GB (Active #113)</text>
-  <rect x="472" y="164" width="200" height="24" rx="5" fill="#065f46" stroke="#10b981"/>
-  <text x="682" y="180" fill="#a7f3d0" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">15.8-19.0 FPS (0 err)</text>
+  <text x="472" y="128" fill="#93c5fd" font-family="Inter,sans-serif" font-size="11" font-weight="600">Air M5 16 GB (Verified #201, {html.escape(mt_121_ref)})</text>
+  <rect x="472" y="136" width="166" height="20" rx="5" fill="#1e3a8a" stroke="#3b82f6"/>
+  <text x="648" y="150" fill="#bfdbfe" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="700">{html.escape(mt_121_fps)} med (14-20, 0 leaks)</text>
 
-  <text x="472" y="218" fill="#9ca3af" font-family="Inter,sans-serif" font-size="10.5">Same Apple Silicon 16 GB GPU class; bridging the air gap</text>
-  <text x="472" y="234" fill="#9ca3af" font-family="Inter,sans-serif" font-size="10.5">removes the artificial passive throttle ceiling.</text>
+  <text x="472" y="182" fill="#6ee7b7" font-family="Inter,sans-serif" font-size="11" font-weight="600">Mac mini M4 10c 16 GB (Verified #42)</text>
+  <rect x="472" y="190" width="200" height="20" rx="5" fill="#065f46" stroke="#10b981"/>
+  <text x="682" y="204" fill="#a7f3d0" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="700">15.8-19.0 FPS (0 err)</text>
+
+  <text x="472" y="232" fill="#9ca3af" font-family="Inter,sans-serif" font-size="10">Newer WinMac builds narrowed the short-run gap, while</text>
+  <text x="472" y="246" fill="#9ca3af" font-family="Inter,sans-serif" font-size="10">passive cooling still caps long sustained wattage.</text>
 </svg>"""
 
     svg_4 = """<svg viewBox="0 0 880 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Thermal pad thermal resistance comparison chart">
@@ -8672,7 +9063,7 @@ if(window.location&&window.location.protocol==='file:'){document.querySelectorAl
       </div>
       <div class="am-callout">
         <div class="am-callout-title">Why This Matters Specifically for VI / Leonida on 16 GB &amp; 24 GB Airs</div>
-        <p>Our own {total_tests} audited Mac benchmarks show the gap in black and white: an actively cooled Mac mini M4 10c / 16 GB holds 15.8-19.0 real FPS at 480p-&gt;720p (52 ms GPU, 0 errors on <strong>{html.escape(winmac['name'])}</strong> <code>#42</code>), while a fanless MacBook Air M5 16 GB drops to ~8-10 real FPS once its passive 8-9 W ceiling saturates (<code>#23</code>). Bridging the internal air gap is the single highest-ROI hardware upgrade you can make on a fanless M4 or M5 Air.</p>
+        <p>Our own {total_tests} audited Mac benchmarks show the full picture without cherry-picking: an actively cooled Mac mini M4 10c / 16 GB holds 15.8-19.0 real FPS at 480p-&gt;720p (52 ms GPU, 0 errors on <strong>{html.escape(winmac['name'])}</strong> <code>#42</code>). On a fanless MacBook Air M5 16 GB, an earlier Self-reported run via Americas Launcher v2.2.6 dropped to ~8-10 real FPS (~100 ms, commit and resolution unspecified, <code>#23</code> / <code>mt-105</code>), whereas a newer Verified 330 s A/B run on <strong>{html.escape(winmac['name'])}</strong> {html.escape(mt_121_ref)} reached {html.escape(mt_121_fps)} median real FPS (15.7 with governor ON, 14-20 range, 0 leaks, <code>mt-121</code> / WinMac <code>#201</code>). Newer WinMac optimizations help short runs substantially, while bridging the internal air gap still lifts the passive 8-9 W ceiling for long sustained sessions.</p>
       </div>
     </section>
 
@@ -8704,7 +9095,7 @@ if(window.location&&window.location.protocol==='file:'){document.querySelectorAl
             <span class="am-svg-tag">METALWATCH-VI + LAB</span>
           </div>
           <div class="am-svg-wrap">{svg_3}</div>
-          <div class="am-svg-foot">Notebookcheck M4/M5 sustained lab reviews (8-9 W vs 29-30 W MBP) paired with MetalWatch-VI audited benchmarks #23 &amp; #113.</div>
+          <div class="am-svg-foot">Notebookcheck M4/M5 sustained lab reviews (8-9 W vs 29-30 W MBP) paired with MetalWatch-VI benchmarks mt-105 (#23, Self-reported), mt-121 (WinMac #201, Verified), and mt-113 (WinMac #42, Verified).</div>
         </article>
       </div>
     </section>
@@ -8822,7 +9213,7 @@ if(window.location&&window.location.protocol==='file:'){document.querySelectorAl
         </article>
         <article class="am-trick">
           <h3>3. Dial In the Exact VI / Leonida 16 GB Flags</h3>
-          <p>On <strong>{html.escape(winmac['name'])}</strong> v0.1.10+, run <code>WINMAC_SET=16gb</code> (native Metal memory governor), <code>RAYS=0</code>, optional FSR 4 v4.7 M1-M6 defaults, and <code>WINMAC_OUTPUT=1280x720</code> (480p-&gt;720p) to keep memory safely under the ~11.8 GiB working-set cliff. Also test macOS Game Mode ON vs OFF (some M4 testers saw Game Mode trigger premature throttling). See <a href="../16gb/" data-umami-event="air-mod-to-16gb">16 GB Guide</a> and <a href="../bench/" data-umami-event="air-mod-to-bench">/bench/ Log Analyzer</a>.</p>
+          <p>On <strong>{html.escape(winmac['name'])}</strong> {html.escape(winmac_ver_txt)}, run <code>WINMAC_SET=16gb</code> (native Metal memory governor), <code>RAYS=0</code>, optional FSR 4 v4.7 M1-M6 defaults, and <code>WINMAC_OUTPUT=1280x720</code> (480p-&gt;720p) to keep memory safely under the ~11.8 GiB working-set cliff. Also test macOS Game Mode ON vs OFF (some M4 testers saw Game Mode trigger premature throttling). See <a href="../16gb/" data-umami-event="air-mod-to-16gb">16 GB Guide</a> and <a href="../bench/" data-umami-event="air-mod-to-bench">/bench/ Log Analyzer</a>.</p>
         </article>
         <article class="am-trick">
           <h3>4. Hard Desk Surface (Optional +32% Bonus for 1-Hour Sessions)</h3>
@@ -8887,7 +9278,6 @@ FLAGSHIP_PORT_HUBS = (
         "title_name": "WinMac (sahib453)",
         "h1": "WinMac (sahib453): Apple Silicon Benchmarks, Setup & Compatibility",
         "project_ids": ("winmac-sahib453",),
-        "bench_keywords": ("winmac", "sahib453"),
         "stack_label": "Hybrid Direct Metal (Rosetta 2 + Wine + native Metal backend, zero D3DMetal)",
         "ram_guidance": "16 GB tuned minimum (WINMAC_SET=16gb native Metal governor) · 24 GB+ comfortable Series S · 32-48+ GB Series X and 4K RT.",
         "launcher_note": "Supported via Americas Launcher MacOS (1-click) AND the official standalone WinMac.app SwiftUI launcher (zero bundled title shaders, native Metal ray queries).",
@@ -8901,7 +9291,6 @@ FLAGSHIP_PORT_HUBS = (
         "title_name": "MacBox GDK (srt54558 / 0xjohnny / NeonFrames)",
         "h1": "MacBox GDK: srt54558 vs 0xjohnny vs NeonFrames on Apple Silicon",
         "project_ids": ("srt54558-macbox-gdk", "0xjohnny-halfwave-metal", "neonframes-macbox-gdk"),
-        "bench_keywords": ("macbox", "srt54558", "0xjohnny", "neonframes", "stefan2142"),
         "stack_label": "Hybrid Direct Metal (Rosetta 2 + Wine + Direct Metal backend, no D3DMetal)",
         "ram_guidance": "24 GB+ recommended for srt54558 and 0xjohnny · 48 GB+ recommended for NeonFrames low-stutter fork (16 GB Macs should check WinMac or BareMetalVI).",
         "launcher_note": "srt54558 and 0xjohnny install in 1 click via Americas Launcher MacOS with built-in prefix save switching alongside WinMac.",
@@ -8915,7 +9304,6 @@ FLAGSHIP_PORT_HUBS = (
         "title_name": "BareMetalVI (Pure ARM64)",
         "h1": "BareMetalVI: Pure ARM64 + Direct Metal Benchmarks & Guide (Zero Wine)",
         "project_ids": ("baremetalvi",),
-        "bench_keywords": ("baremetalvi",),
         "stack_label": "Pure ARM64 + Direct Metal (Zero Wine, Zero Rosetta 2, Zero D3DMetal / GPTK)",
         "ram_guidance": "16 GB compatible (~9.4-9.6 GB baseline wired footprint, lowest unified RAM overhead across tracked ports).",
         "launcher_note": "Available as a zero-Wine standalone runner inside Americas Launcher MacOS as well as direct repo builds (main + beta flow).",
@@ -8941,16 +9329,16 @@ def build_port_hub_html(hub, meta, projects, mac_tests, ecosystem, playbook, sit
     p_score = float(primary.get("score") or 0.0)
     p_ver = str(primary.get("verification") or "Unverified")
 
-    kws = tuple(k.lower() for k in hub["bench_keywords"])
+    hub_pid_set = set(hub["project_ids"])
     hub_tests = [
         r for r in (mac_tests or [])
-        if any(k in str(r.get("project") or "").lower() for k in kws)
+        if r.get("project_id") in hub_pid_set
     ]
     hub_tests.sort(
         key=lambda r: (
             0 if r.get("status") == "Verified" else 1,
             -float(r.get("fps_sort") or 0.0),
-            -int(str(r.get("date") or "0").replace("-", "")[:8] or 0),
+            -int(re.sub(r"\D", "", str(r.get("tested_at") or r.get("date") or ""))[:8] or "0"),
         )
     )
     verified_tests = [r for r in hub_tests if r.get("status") == "Verified" and float(r.get("fps_sort") or 0.0) > 0]
@@ -8991,13 +9379,12 @@ def build_port_hub_html(hub, meta, projects, mac_tests, ecosystem, playbook, sit
     def _score_formula(p):
         sc = p.get("scoring") or {}
         if sc.get("playable") is True:
-            story = max(0.0, min(1.0, float(sc.get("story", 0.0))))
-            rendering = max(0.0, min(1.0, float(sc.get("rendering", 0.0))))
-            fps_avg = max(0.0, float(sc.get("fps_avg", 0.0)))
-            stability = max(0.0, min(1.0, float(sc.get("stability", 0.0))))
+            bd = score_breakdown(p)
+            is_sr_cap = (not p.get("archived")) and p.get("verification") == "Self-reported"
+            perf_part = "0.0 FPS (unverified)" if is_sr_cap else f"{bd['perf']:.2f} FPS"
             return (
-                f"50.0 Base + {17.5 * story:.1f} Story + {12.5 * rendering:.1f} Rendering "
-                f"+ {10.0 * min(fps_avg / 30.0, 1.0):.1f} FPS + {10.0 * stability:.1f} Stability"
+                f"50.0 Base + {bd['story']:.2f} Story + {bd['rendering']:.2f} Rendering "
+                f"+ {perf_part} + {bd['stability']:.2f} Stability = {bd['total']:.1f}%"
             )
         return str(p.get("milestone") or "Tracked pre-playable build")
 
@@ -9033,6 +9420,16 @@ def build_port_hub_html(hub, meta, projects, mac_tests, ecosystem, playbook, sit
             f'</div>'
             f'</article>'
         )
+    tracked_lch_card_txt = (
+        f"Tracked launcher versions: {americas_lbl} · {winmac_lbl}."
+        if slug == "winmac"
+        else f"Tracked launcher version: {americas_lbl}."
+    )
+    tracked_lch_faq_txt = (
+        f"Tracked launcher versions: {americas_lbl} and {winmac_lbl}."
+        if slug == "winmac"
+        else f"Tracked launcher version: {americas_lbl}."
+    )
     launcher_card = (
         f'<article class="pb-card">'
         f'<div class="pb-card-head">'
@@ -9041,7 +9438,7 @@ def build_port_hub_html(hub, meta, projects, mac_tests, ecosystem, playbook, sit
         f'</div>'
         f'<p class="pb-card-desc"><strong>RAM guidance:</strong> {html.escape(hub["ram_guidance"])}</p>'
         f'<p class="pb-card-desc"><strong>Launcher support:</strong> {html.escape(hub["launcher_note"])}</p>'
-        f'<p class="pb-card-desc" style="font-size:0.82rem;color:var(--text-3)">Tracked launcher versions: {html.escape(americas_lbl)} · {html.escape(winmac_lbl)}.</p>'
+        f'<p class="pb-card-desc" style="font-size:0.82rem;color:var(--text-3)">{html.escape(tracked_lch_card_txt)}</p>'
         f'<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:10px;font-size:0.84rem">'
         f'<a class="mt-src" href="../../#mac-launcher">Launcher Guide →</a>'
         f'<a class="mt-src" href="../../16gb/" data-umami-event="port-hub-16gb" data-umami-event-hub="{slug}">16 GB Guide →</a>'
@@ -9054,6 +9451,15 @@ def build_port_hub_html(hub, meta, projects, mac_tests, ecosystem, playbook, sit
     for ck in CHIP_HUBS:
         fam_runs = [r for r in hub_tests if str(r.get("family") or "").lower() == ck]
         if not fam_runs:
+            chip_rows_list.append(
+                f'<tr>'
+                f'<td><a class="hw-chip-name" href="../../{ck}/" style="text-decoration:none">Apple {ck.upper()} →</a></td>'
+                f'<td class="num-cell">0</td>'
+                f'<td class="num-cell">0</td>'
+                f'<td class="mt-fps"><div style="color:var(--text-3)">0 audited runs</div></td>'
+                f'<td style="color:var(--text-3)">No audited runs yet</td>'
+                f'</tr>'
+            )
             continue
         fam_verified = [r for r in fam_runs if r.get("status") == "Verified" and float(r.get("fps_sort") or 0.0) > 0]
         fam_best = fam_verified[0] if fam_verified else max(fam_runs, key=lambda r: float(r.get("fps_sort") or 0.0))
@@ -9130,7 +9536,7 @@ def build_port_hub_html(hub, meta, projects, mac_tests, ecosystem, playbook, sit
         ),
         (
             f"How do I install {hub['short']} and what are the closest alternatives?",
-            f"{hub['launcher_note']} Tracked launcher versions: {americas_lbl} and {winmac_lbl}. "
+            f"{hub['launcher_note']} {tracked_lch_faq_txt} "
             f"Compare sibling flagship hubs: {other_hubs_txt}.",
         ),
     ]
@@ -9394,6 +9800,7 @@ def build_404_html(meta, css_ver):
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>404 — Page Not Found | MetalWatch VI</title>
+  <meta name="description" content="Page not found on MetalWatch VI. Jump back to the Apple Silicon VI compatibility tracker, benchmarks, port comparison, fixes, or MacBook Air thermal mod guide.">
   <meta name="robots" content="noindex, follow">
   <meta name="theme-color" content="#0a0a10">
   <meta name="application-name" content="MetalWatch VI">
@@ -9413,27 +9820,29 @@ def build_404_html(meta, css_ver):
       <h1 class="giant-pct" style="margin:6px auto 12px">404</h1>
       <p class="rc-summary" style="margin-bottom:22px">This MetalWatch-VI URL does not exist. Jump to any localized Apple Silicon tracker edition or audited benchmark section:</p>
       <div class="hero-pills" style="justify-content:center;margin-bottom:14px">
-        <a class="hero-cta glow" href="/">English (/)</a>
-        <a class="hero-cta" href="/es/">Español (/es/)</a>
-        <a class="hero-cta" href="/fr/">Français (/fr/)</a>
-        <a class="hero-cta" href="/de/">Deutsch (/de/)</a>
-        <a class="hero-cta" href="/pt/">Português (/pt/)</a>
+        <a class="hero-cta glow" href="/" data-umami-event="404-recovery">English (/)</a>
+        <a class="hero-cta" href="/es/" data-umami-event="404-recovery">Español (/es/)</a>
+        <a class="hero-cta" href="/fr/" data-umami-event="404-recovery">Français (/fr/)</a>
+        <a class="hero-cta" href="/de/" data-umami-event="404-recovery">Deutsch (/de/)</a>
+        <a class="hero-cta" href="/pt/" data-umami-event="404-recovery">Português (/pt/)</a>
       </div>
       <div class="hero-pills" style="justify-content:center;margin-bottom:0">
-        <a class="pinned-chip" href="/#native-race">Native Metal Race</a>
-        <a class="pinned-chip" href="/#mac-tests">Tested on Mac (M1–M6)</a>
-        <a class="pinned-chip" href="/compare/">Compare Ports</a>
-        <a class="pinned-chip" href="/16gb/">16 GB Guide</a>
-        <a class="pinned-chip" href="/m1/">M1</a>
-        <a class="pinned-chip" href="/m2/">M2</a>
-        <a class="pinned-chip" href="/m3/">M3</a>
-        <a class="pinned-chip" href="/m4/">M4</a>
-        <a class="pinned-chip" href="/m5/">M5</a>
-        <a class="pinned-chip" href="/m6/">M6</a>
-        <a class="pinned-chip" href="/playbook/">Playbook</a>
-        <a class="pinned-chip" href="/bench/">Log Analyzer</a>
-        <a class="pinned-chip" href="/#hardware">Hardware Matrix</a>
-        <a class="pinned-chip" href="{gh_url}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a class="pinned-chip" href="/#native-race" data-umami-event="404-recovery">Native Metal Race</a>
+        <a class="pinned-chip" href="/#mac-tests" data-umami-event="404-recovery">Tested on Mac (M1–M6)</a>
+        <a class="pinned-chip" href="/compare/" data-umami-event="404-recovery">Compare Ports</a>
+        <a class="pinned-chip" href="/16gb/" data-umami-event="404-recovery">16 GB Guide</a>
+        <a class="pinned-chip" href="/fixes/" data-umami-event="404-recovery">Fixes</a>
+        <a class="pinned-chip" href="/air-mod/" data-umami-event="404-recovery">Air Mod</a>
+        <a class="pinned-chip" href="/m1/" data-umami-event="404-recovery">M1</a>
+        <a class="pinned-chip" href="/m2/" data-umami-event="404-recovery">M2</a>
+        <a class="pinned-chip" href="/m3/" data-umami-event="404-recovery">M3</a>
+        <a class="pinned-chip" href="/m4/" data-umami-event="404-recovery">M4</a>
+        <a class="pinned-chip" href="/m5/" data-umami-event="404-recovery">M5</a>
+        <a class="pinned-chip" href="/m6/" data-umami-event="404-recovery">M6</a>
+        <a class="pinned-chip" href="/playbook/" data-umami-event="404-recovery">Playbook</a>
+        <a class="pinned-chip" href="/bench/" data-umami-event="404-recovery">Log Analyzer</a>
+        <a class="pinned-chip" href="/#hardware" data-umami-event="404-recovery">Hardware Matrix</a>
+        <a class="pinned-chip" href="{gh_url}" target="_blank" rel="noopener noreferrer" data-umami-event="404-recovery">GitHub ↗</a>
       </div>
     </div>
   </main>
@@ -11183,9 +11592,20 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
 
 
 def build_sitemap_xml(meta, site_root, playbook=None):
-    lastmod = html.escape(meta["last_updated_utc"])
-    pb_lastmod = html.escape(((playbook or {}).get("meta") or {}).get("updated_utc") or meta["last_updated_utc"])
-    bench_lastmod = html.escape(max("2026-12-11", pb_lastmod[:10]))
+    def _norm_lastmod(raw, fallback):
+        s = str(raw or "").strip()
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", s):
+            return s
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", s):
+            return f"{s}T00:00:00Z"
+        return fallback
+
+    lastmod_raw = _norm_lastmod(meta["last_updated_utc"], str(meta["last_updated_utc"]))
+    pb_lastmod_raw = _norm_lastmod(((playbook or {}).get("meta") or {}).get("updated_utc"), lastmod_raw)
+    bench_lastmod_raw = pb_lastmod_raw if pb_lastmod_raw >= "2026-12-11T00:00:00Z" else "2026-12-11T00:00:00Z"
+    lastmod = html.escape(lastmod_raw)
+    pb_lastmod = html.escape(pb_lastmod_raw)
+    bench_lastmod = html.escape(bench_lastmod_raw)
     alt_links = "\n".join(
         [
             f'    <xhtml:link rel="alternate" hreflang="{lc}" href="{html.escape(lang_canonical_url(site_root, lc))}"/>'
@@ -11209,7 +11629,7 @@ def build_sitemap_xml(meta, site_root, playbook=None):
     url_blocks.append(
         f"  <url>\n"
         f"    <loc>{html.escape(site_root + '/compare/')}</loc>\n"
-        f"    <lastmod>{html.escape(meta['last_updated_utc'][:10])}</lastmod>\n"
+        f"    <lastmod>{lastmod}</lastmod>\n"
         f"    <changefreq>daily</changefreq>\n"
         f"    <priority>0.9</priority>\n"
         f"  </url>"
@@ -11217,7 +11637,7 @@ def build_sitemap_xml(meta, site_root, playbook=None):
     url_blocks.append(
         f"  <url>\n"
         f"    <loc>{html.escape(site_root + '/16gb/')}</loc>\n"
-        f"    <lastmod>{html.escape(meta['last_updated_utc'][:10])}</lastmod>\n"
+        f"    <lastmod>{lastmod}</lastmod>\n"
         f"    <changefreq>daily</changefreq>\n"
         f"    <priority>0.9</priority>\n"
         f"  </url>"
@@ -11225,7 +11645,7 @@ def build_sitemap_xml(meta, site_root, playbook=None):
     url_blocks.append(
         f"  <url>\n"
         f"    <loc>{html.escape(site_root + '/fixes/')}</loc>\n"
-        f"    <lastmod>{html.escape(meta['last_updated_utc'][:10])}</lastmod>\n"
+        f"    <lastmod>{lastmod}</lastmod>\n"
         f"    <changefreq>weekly</changefreq>\n"
         f"    <priority>0.9</priority>\n"
         f"  </url>"
@@ -11233,7 +11653,7 @@ def build_sitemap_xml(meta, site_root, playbook=None):
     url_blocks.append(
         f"  <url>\n"
         f"    <loc>{html.escape(site_root + '/air-mod/')}</loc>\n"
-        f"    <lastmod>{html.escape(meta['last_updated_utc'][:10])}</lastmod>\n"
+        f"    <lastmod>{lastmod}</lastmod>\n"
         f"    <changefreq>weekly</changefreq>\n"
         f"    <priority>0.9</priority>\n"
         f"  </url>"
@@ -11242,7 +11662,7 @@ def build_sitemap_xml(meta, site_root, playbook=None):
         url_blocks.append(
             f"  <url>\n"
             f"    <loc>{html.escape(site_root + '/ports/' + hub['slug'] + '/')}</loc>\n"
-            f"    <lastmod>{html.escape(meta['last_updated_utc'][:10])}</lastmod>\n"
+            f"    <lastmod>{lastmod}</lastmod>\n"
             f"    <changefreq>daily</changefreq>\n"
             f"    <priority>0.9</priority>\n"
             f"  </url>"
@@ -11273,7 +11693,7 @@ def build_sitemap_xml(meta, site_root, playbook=None):
         f"  </url>"
     )
     for g in ((playbook or {}).get("guides") or []):
-        g_lastmod = html.escape(g.get("updated_utc") or pb_lastmod)
+        g_lastmod = html.escape(_norm_lastmod(g.get("updated_utc"), pb_lastmod_raw))
         url_blocks.append(
             f"  <url>\n"
             f"    <loc>{html.escape(site_root + '/playbook/guides/' + g['slug'] + '/')}</loc>\n"
@@ -11407,6 +11827,7 @@ def build_api_latest_json(meta, projects, pc_refs, ps5_tools, changelog, mac_tes
     pub_count = sum(1 for p in projects if not p.get("is_private"))
     priv_count = len(projects) - pub_count
 
+    by_id = {pr["id"]: pr for pr in projects if pr.get("id")}
     proj_out = []
     for p in sorted(projects, key=lambda x: -float(x["score"])):
         proj_out.append({
@@ -11426,6 +11847,7 @@ def build_api_latest_json(meta, projects, pc_refs, ps5_tools, changelog, mac_tes
             "playable": bool((p.get("scoring") or {}).get("playable")),
             "milestone": p["milestone"],
             "reviewed_date": p.get("reviewed_date") or "",
+            "builds_on_this": resolve_builds_on_this(p, by_id),
             "permalink": f"{site_root}/#proj-{p['id']}",
             "badge_url": f"{site_root}/badges/{p['id']}.svg",
         })
@@ -11536,16 +11958,56 @@ def build_latest_txt(meta, projects, pc_refs, changelog, mac_tests, site_root):
     return "\n".join(lines) + "\n"
 
 
-def build_llms_txt(meta, projects, pc_refs, ps5_tools, mac_tests, site_root, playbook=None):
+def build_llms_txt(meta, projects, pc_refs, ps5_tools, mac_tests, site_root, playbook=None, ecosystem=None):
     active_count = sum(1 for p in projects if not p.get("archived"))
     archived_count = len(projects) - active_count
-    native_top = sorted((p for p in projects if p["track"] == "native" and not p.get("archived")), key=lambda x: -x["score"])[:6]
-    fast_top = sorted((p for p in projects if p["track"] == "fast_track" and not p.get("archived")), key=lambda x: -x["score"])[:6]
-    winmac = next((p for p in projects if p["id"] == "winmac-sahib453"), None)
-    macbox = next((p for p in projects if p.get("id") == "srt54558-macbox-gdk" and not p.get("archived")), None)
+    native_top = sorted(
+        (p for p in projects if p["track"] == "native" and not p.get("archived")),
+        key=lambda x: (0 if x.get("verification") == "Verified" else 1, -float(x["score"]), x["id"]),
+    )[:6]
+    fast_top = sorted(
+        (p for p in projects if p["track"] == "fast_track" and not p.get("archived")),
+        key=lambda x: (0 if x.get("verification") == "Verified" else 1, -float(x["score"]), x["id"]),
+    )[:6]
+    as_of_day = str(meta.get("last_updated_utc") or "")[:10]
+    rec_24, rec_24_reason = recommend_port(projects, mac_tests, ram_gb=24, track="fast_track", as_of=as_of_day)
+    rec_16, rec_16_reason = recommend_port(projects, mac_tests, ram_gb=16, as_of=as_of_day)
+    rec_arm64, rec_arm64_reason = recommend_port(projects, mac_tests, zero_wine=True, as_of=as_of_day)
+    lch_24, _ = recommend_port(projects, mac_tests, ram_gb=24, track="fast_track", require_launcher=True, ecosystem=ecosystem, as_of=as_of_day)
+    lch_16, _ = recommend_port(projects, mac_tests, ram_gb=16, require_launcher=True, ecosystem=ecosystem, as_of=as_of_day)
+    lch_arm64, _ = recommend_port(projects, mac_tests, zero_wine=True, require_launcher=True, ecosystem=ecosystem, as_of=as_of_day)
     vodka = next((p for p in projects if p.get("id") == "vodka-macos" and not p.get("archived")), None)
-    fast_leader = fast_top[0] if fast_top else None
-    native_leader = native_top[0] if native_top else None
+
+    rec_24_line = (
+        f"- Best 24 GB+ Fast Track port: {rec_24['name']} ({rec_24['score']:.1f}% {rec_24['verification']}, {rec_24_reason}) | {site_root}/compare/"
+        if rec_24 else f"- Best 24 GB+ Fast Track port: {rec_24_reason} | {site_root}/compare/"
+    )
+    if rec_16:
+        r16_extra = ", WINMAC_SET=16gb" if rec_16["id"] == "winmac-sahib453" else f", {rec_16_reason}"
+        rec_16_line = f"- Best 16-18 GB port: {rec_16['name']} ({rec_16['score']:.1f}% {rec_16['verification']}{r16_extra}) | {site_root}/16gb/"
+    else:
+        rec_16_line = f"- Best 16-18 GB port: {rec_16_reason} | {site_root}/16gb/"
+    if rec_arm64:
+        rarm_extra = ", ~9.4-9.6 GB wired" if rec_arm64["id"] == "baremetalvi" else f", {rec_arm64_reason}"
+        rec_arm64_line = f"- Best zero-Wine Pure ARM64 port: {rec_arm64['name']} ({rec_arm64['score']:.1f}% {rec_arm64['verification']}{rarm_extra}) | {site_root}/compare/"
+    else:
+        rec_arm64_line = f"- Best zero-Wine Pure ARM64 port: {rec_arm64_reason} | {site_root}/compare/"
+
+    lch_parts = []
+    if lch_24:
+        lch_parts.append(f"{lch_24['name']} (24 GB+ Fast Track)")
+    if lch_16:
+        lch_16_note = "16-18 GB, also standalone WinMac.app" if lch_16["id"] == "winmac-sahib453" else "16-18 GB"
+        lch_parts.append(f"{lch_16['name']} ({lch_16_note})")
+    if vodka and get_supported_launchers(vodka["id"], ecosystem=ecosystem):
+        lch_parts.append(f"{vodka['name']} (CrossArch)")
+    if lch_arm64:
+        lch_parts.append(f"{lch_arm64['name']} (Pure ARM64)")
+    lch_line = (
+        f"- Americas Launcher MacOS runner pick: {', '.join(lch_parts)} | {site_root}/compare/#americas-launcher"
+        if lch_parts
+        else f"- Americas Launcher MacOS runner pick: {site_root}/compare/#americas-launcher"
+    )
     lines = [
         "# MetalWatch-VI",
         "",
@@ -11555,6 +12017,7 @@ def build_llms_txt(meta, projects, pc_refs, ps5_tools, mac_tests, site_root, pla
         f"- Localized editions: {site_root}/ (EN), {site_root}/es/ (ES), {site_root}/fr/ (FR), {site_root}/de/ (DE), {site_root}/pt/ (PT)",
         f"- Dedicated chip guides: {site_root}/16gb/ (16 GB Guide), {', '.join(f'{site_root}/{ck}/' for ck in CHIP_HUBS)}",
         f"- Side-by-Side Port Comparison: {site_root}/compare/",
+        f"- Apple Silicon Log Analyzer (Anti-FG & Playbook Matcher): {site_root}/bench/",
         f"- Flagship Port Hubs: {site_root}/ports/winmac/ (WinMac), {site_root}/ports/macbox-gdk/ (MacBox GDK), {site_root}/ports/baremetalvi/ (BareMetalVI)",
         f"- Troubleshooting, Crashes & Archived Repo Successors: {site_root}/fixes/",
         f"- MacBook Air M4 & M5 Thermal Pad Mod Guide (16 GB / 24 GB / 32 GB): {site_root}/air-mod/",
@@ -11569,17 +12032,10 @@ def build_llms_txt(meta, projects, pc_refs, ps5_tools, mac_tests, site_root, pla
         "- M3/M4/M5/M6 cutoff: hardware Ray Tracing and hardware Mesh Shaders (absent on M1/M2); all Apple GPUs use Wave32 vs console RDNA2 Wave64.",
         "",
         "## Quick Port & Launcher Decision Matrix",
-        f"- Best 24 GB+ Fast Track port: {fast_leader['name']} ({fast_leader['score']:.1f}% {fast_leader['verification']}) | {site_root}/compare/" if fast_leader else f"- Best 24 GB+ Fast Track port: {site_root}/compare/",
-        f"- Best 16-18 GB port: {winmac['name']} ({winmac['score']:.1f}% {winmac['verification']}, WINMAC_SET=16gb) | {site_root}/16gb/" if winmac else f"- Best 16-18 GB port: {site_root}/16gb/",
-        f"- Best zero-Wine Pure ARM64 port: {native_leader['name']} ({native_leader['score']:.1f}% {native_leader['verification']}, ~9.4-9.6 GB wired) | {site_root}/compare/" if native_leader else f"- Best zero-Wine Pure ARM64 port: {site_root}/compare/",
-        (
-            f"- Americas Launcher MacOS runner pick: {winmac['name']} (#1 overall / 16-18 GB, also standalone WinMac.app)"
-            + (f", {macbox['name']} (24 GB+ MacBox GDK)" if macbox else "")
-            + (f", {vodka['name']} (CrossArch)" if vodka else "")
-            + f", or {native_leader['name']} (Pure ARM64) | {site_root}/compare/#americas-launcher"
-            if (winmac and native_leader)
-            else f"- Americas Launcher MacOS runner pick: {site_root}/compare/#americas-launcher"
-        ),
+        rec_24_line,
+        rec_16_line,
+        rec_arm64_line,
+        lch_line,
         "",
         "## Top Fast Track & Hybrid Track (Rosetta 2 + Wine + D3DMetal / Direct Metal)",
     ]
@@ -11743,6 +12199,7 @@ def main():
     history = load_json("history.json")
     hardware = load_json("hardware.json")
     mac_tests = load_json("mac_tests.json")
+    validate_ssot_integrity(projects, mac_tests, changelog)
     ecosystem = load_json("ecosystem.json") if os.path.exists(os.path.join(DATA_DIR, "ecosystem.json")) else {"launchers": []}
     playbook = load_json("playbook.json")
     validate_playbook(playbook)
@@ -11832,7 +12289,7 @@ def main():
     with open(os.path.join(DOCS_DIR, "feed.xml"), "w", encoding="utf-8") as f:
         f.write(build_atom_feed(meta, changelog, site_root))
     with open(os.path.join(DOCS_DIR, "llms.txt"), "w", encoding="utf-8") as f:
-        f.write(build_llms_txt(meta, projects, pc_refs, ps5_tools, mac_tests, site_root, playbook=playbook))
+        f.write(build_llms_txt(meta, projects, pc_refs, ps5_tools, mac_tests, site_root, playbook=playbook, ecosystem=ecosystem))
     with open(os.path.join(DOCS_DIR, "latest.txt"), "w", encoding="utf-8") as f:
         f.write(build_latest_txt(meta, projects, pc_refs, changelog, mac_tests, site_root))
     api_dir = os.path.join(DOCS_DIR, "api", "v1")

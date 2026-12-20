@@ -210,6 +210,7 @@
               <option value="64">64 GB</option>
               <option value="96">96 GB</option>
               <option value="128">128 GB</option>
+              <option value="256">256 GB</option>
             </select>
           </div>
           <div class="bn-field">
@@ -217,15 +218,26 @@
             <select id="bn-port" class="sort-select">
               <option value="auto">Auto-detect</option>
               <option value="WinMac (sahib453)">WinMac (sahib453)</option>
-              <option value="MacBox GDK (srt54558)">MacBox GDK (srt54558)</option>
-              <option value="MacBox GDK (0xjohnny)">MacBox GDK (0xjohnny)</option>
-              <option value="MacBox GDK (NeonFrames)">MacBox GDK (NeonFrames)</option>
+              <option value="MacBox GDK · srt54558 Fork (@1kristijan)">MacBox GDK · srt54558 Fork (@1kristijan)</option>
+              <option value="MacBox GDK (0xjohnny Direct Metal)">MacBox GDK (0xjohnny Direct Metal)</option>
+              <option value="vodka-macos (mathiash98)">vodka-macos (mathiash98)</option>
+              <option value="ZverDVD M1 Max (Animacustoms)">ZverDVD M1 Max (Animacustoms)</option>
+              <option value="3r1 MetalBridge (ex 3r1 Graphics)">3r1 MetalBridge (ex 3r1 Graphics)</option>
+              <option value="ForjaVI (devkingsos)">ForjaVI (devkingsos)</option>
               <option value="BareMetalVI">BareMetalVI</option>
+              <option value="VIvid (Deya012 Native Metal · 16 GB)">VIvid (Deya012 Native Metal · 16 GB)</option>
               <option value="larp-macos (baghdady92usa)">larp-macos (baghdady92usa)</option>
-              <option value="ScarlettMac (Direct Metal Preview)">ScarlettMac (Direct Metal Preview)</option>
-              <option value="ZverDVD M1 Max">ZverDVD M1 Max</option>
-              <option value="ForjaVI">ForjaVI</option>
-              <option value="MetalX">MetalX</option>
+              <option value="MacBox GDK · NeonFrames (Stefan2142)">MacBox GDK · NeonFrames (Stefan2142)</option>
+              <option value="Florida Driving Sim">Florida Driving Sim</option>
+              <option value="mixVI (mixVITeam)">mixVI (mixVITeam)</option>
+              <option value="ScarlettMac">ScarlettMac</option>
+              <option value="VIne (EleshVaishnav)">VIne (EleshVaishnav)</option>
+              <option value="MetalX (saltignefer / @Jolymmiels)">MetalX (saltignefer / @Jolymmiels)</option>
+              <option value="Troy (fugegate)">Troy (fugegate)</option>
+              <option value="shitisix Native-Victory (ARM64)">shitisix Native-Victory (ARM64)</option>
+              <option value="Leonida Native (LakshanSivakumar)">Leonida Native (LakshanSivakumar)</option>
+              <option value="Maré (arnaldocarpi)">Maré (arnaldocarpi)</option>
+              <option value="VIa (Mandy-MacOS)">VIa (Mandy-MacOS)</option>
               <option value="Rustory VI">Rustory VI</option>
               <option value="Other">Other</option>
             </select>
@@ -516,7 +528,7 @@
 
   function detectRam(raw) {
     if (elRam.value !== "auto") return parseInt(elRam.value, 10);
-    const m = raw.match(/(?:RAM|memsize|memory)\s*[:=]?\s*(\d{2,3})\s*GB/i) || raw.match(/\b(16|18|24|32|36|48|64|96|128)\s*GB\b/i);
+    const m = raw.match(/(?:RAM|memsize|memory)\s*[:=]?\s*(\d{2,3})\s*GB/i) || raw.match(/\b(16|18|24|32|36|48|64|96|128|256)\s*GB\b/i);
     if (m) return parseInt(m[1], 10);
     const mBytes = raw.match(/(?:hw\.memsize|memsize)\s*[:=]?\s*(\d{10,12})\b/i);
     if (mBytes) return Math.round(parseInt(mBytes[1], 10) / 1073741824);
@@ -527,23 +539,34 @@
     if (elPort.value !== "auto") return elPort.value;
     if (/winmac|score-bench\.sh|WINMAC_SET/i.test(raw)) return "WinMac (sahib453)";
     if (/baremetalvi|tools\/macos\/bench\.sh/i.test(raw)) return "BareMetalVI";
-    if (/neonframes/i.test(raw)) return "MacBox GDK (NeonFrames)";
-    if (/0xjohnny/i.test(raw)) return "MacBox GDK (0xjohnny)";
-    if (/macbox|MACBOX_METAL_STATS|profile-harness\.sh|srt54558/i.test(raw)) return "MacBox GDK (srt54558)";
+    if (/neonframes/i.test(raw)) return "MacBox GDK · NeonFrames (Stefan2142)";
+    if (/0xjohnny/i.test(raw)) return "MacBox GDK (0xjohnny Direct Metal)";
+    if (/vodka-macos|\bvodka\b/i.test(raw)) return "vodka-macos (mathiash98)";
+    if (/florida[\s-]*driving[\s-]*sim/i.test(raw)) return "Florida Driving Sim";
+    if (/3r1[\s-]*(?:metalbridge|graphics)/i.test(raw)) return "3r1 MetalBridge (ex 3r1 Graphics)";
+    if (/\bmixvi\b|mixviteam/i.test(raw)) return "mixVI (mixVITeam)";
+    if (/\bvine\b|vine-macos|eleshvaishnav/i.test(raw)) return "VIne (EleshVaishnav)";
+    if (/\btroy\b|fugegate/i.test(raw)) return "Troy (fugegate)";
+    if (/\bvivid\b|deya012/i.test(raw)) return "VIvid (Deya012 Native Metal · 16 GB)";
+    if (/shitisix/i.test(raw)) return "shitisix Native-Victory (ARM64)";
+    if (/leonida[\s-]*native|lakshansivakumar/i.test(raw)) return "Leonida Native (LakshanSivakumar)";
+    if (/arnaldocarpi|mar[eé]\s*\(/i.test(raw)) return "Maré (arnaldocarpi)";
+    if (/mandy-macos|via\s*\(mandy/i.test(raw)) return "VIa (Mandy-MacOS)";
     if (/larp-macos|baghdady92usa/i.test(raw)) return "larp-macos (baghdady92usa)";
-    if (/scarlettmac|fps-report\.py/i.test(raw)) return "ScarlettMac (Direct Metal Preview)";
-    if (/zverdvd/i.test(raw)) return "ZverDVD M1 Max";
-    if (/forjavi/i.test(raw)) return "ForjaVI";
-    if (/metalx/i.test(raw)) return "MetalX";
+    if (/scarlettmac|fps-report\.py/i.test(raw)) return "ScarlettMac";
+    if (/zverdvd/i.test(raw)) return "ZverDVD M1 Max (Animacustoms)";
+    if (/forjavi/i.test(raw)) return "ForjaVI (devkingsos)";
+    if (/metalx/i.test(raw)) return "MetalX (saltignefer / @Jolymmiels)";
     if (/rustory/i.test(raw)) return "Rustory VI";
+    if (/macbox|MACBOX_METAL_STATS|profile-harness\.sh|srt54558/i.test(raw)) return "MacBox GDK · srt54558 Fork (@1kristijan)";
     return "Other / Unspecified";
   }
 
   function mapTrackOption(port) {
-    if (/BareMetalVI|Rustory/i.test(port)) return TRACK_OPTIONS.pure_arm64;
-    if (/VIvid|Mandy/i.test(port)) return TRACK_OPTIONS.native_rosetta;
-    if (/WinMac|MacBox|ForjaVI|MetalX/i.test(port)) return TRACK_OPTIONS.hybrid;
-    if (/larp-macos|ScarlettMac|ZverDVD/i.test(port)) return TRACK_OPTIONS.fast_track;
+    if (/BareMetalVI|Rustory|shitisix/i.test(port)) return TRACK_OPTIONS.pure_arm64;
+    if (/VIvid|Mandy|Leonida Native|Mar[eé]/i.test(port)) return TRACK_OPTIONS.native_rosetta;
+    if (/WinMac|MacBox|ForjaVI|MetalX|Florida Driving Sim|mixVI|VIne|Troy|ScarlettMac|ZverDVD/i.test(port)) return TRACK_OPTIONS.hybrid;
+    if (/vodka-macos|larp-macos|3r1/i.test(port)) return TRACK_OPTIONS.fast_track;
     return TRACK_OPTIONS.hybrid;
   }
 

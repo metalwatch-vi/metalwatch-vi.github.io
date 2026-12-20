@@ -10,7 +10,9 @@
       "**`WinMac v0.1.13` (`★ 522`, `71.0%` Held) & Tests `#143-#146`:** `#381` defaults lift `M5 Pro 24G` `1080p` FG-off mean `34.4->38.5 FPS`; new benchmarks log `M5 Ultra` ARM64 Wine 4K (`29.1 med`), `M5 Max` 1440p (`30.0 med`), `M2 Max` (`13.5 avg`), and `M1 Pro` `macvan` ABBA (`+24.7%`).",
       "**`srt54558 review19`, `vodka-macos`, `FDS v0.3.0` & `MetalVI #28`:** `srt54558` merges `#355/#357/#358/#369/#370`; `vodka-macos` tracks `#35/#34` and `#32` ultrawide Rosetta assert; `FDS v0.3.0` stays `Self-reported`; `MetalVI` merges `PR #28` (`42b134f`).",
       "**PC Ceiling (`vodka 93.5%`, `vodka-rdna 92.1%`) & Launcher Follow-Up:** PortWatch Lab (`4,911` reports) excludes Radicle-only `PengVIn` (`132` testers); `AmericasLauncher mac-3.5.4` & `WinMac.app v0.1.13` flagged for separate `ecosystem.json` pass."
-    ]
+    ],
+    "audience": "dev",
+    "expires_at": "2026-12-26T22:06:36Z"
   },
   {
     "date": "2026-12-19",
@@ -23,7 +25,9 @@
       "**PC Ceiling Shift (`vodka 93.3%` & `vodka-rdna 91.5%`):** `skuza-oss/vodka` (`v0.8.1`, `754` testers) leads active GitHub; `VGLALALA/vodka-rdna` (`109` testers, `31.7 FPS`) replaces the `larp-amd` mirror in slot `#2`.",
       "**Issues `#41-#43` (`43` projects, `35` active):** Logged `BareMetalVI` `#41` (`17.9` med, `6.8 GB` peak) as `#137`, added frozen M1 Max research fork `fugegate/troy` (`60.4%`, `#138`), and un-archived `baghdady92usa/larp-macos` on `git.gtahub.st` (Fast Track `65.5%`).",
       "**`WinMac` `0768efa`, `srt54558 review18`, `vodka-macos c610c19` & `FDS v0.2.2`:** Added verified tests `#139-#141` (`#381` `+20.2%` 1440p, `M5 Ultra` `41m` 4K `29.7` med, `M4 Max` `23.3` med), updated `FDS v0.2.1/v0.2.2`, and queued 6 clean-room Playbook leads."
-    ]
+    ],
+    "audience": "user",
+    "expires_at": "2026-12-26T09:41:54Z"
   },
   {
     "date": "2026-12-18",
@@ -36,7 +40,9 @@
       "**`Florida Driving Sim v0.2.0` (`66.7%` Held) & `Codeberg #1` (`#136`):** Release adds Indoors auto-RT, live-view mip streaming, and HDR10 XDR, but independent `M5 Pro 24G` test (`#136`) hit black screen with HUD/prewarm and `2.4` native FPS med outdoors (`351 ms` idle); held outside `#mac-launcher` pending fixes and provenance closure.",
       "**`WinMac` (`★ 491`, `71.0%` Held) & `vodka-macos` (`★ 36`, `68.1%` Held):** `WinMac` defaults Metal 4 compiler on `Apple9/Apple10` (`d964b8f/adbb887`) and adds `#134` (`#339` `28.1/27.5` vs `26.2/26.0`) & `#135` (`#374` `24.1` vs `22.5` crowd); `vodka-macos` merges `b6791c3` CrossArch TEB fix and standalone `MetalSharp-Wine-15.0` option.",
       "**`Clipper v3.3.2`, PC Ceiling Sync & Queue (`35 -> 40`):** Fixed Reddit search/new `raw_json=1`, `t=day`, strict `is-stickied`, and 429 undated guard; PortWatch Lab syncs `vodka` (`92.9%`, `718` testers) and `larp-amd` (`89.6%`, `411` testers); 5 clean-room leads queued."
-    ]
+    ],
+    "audience": "dev",
+    "expires_at": "2026-12-25T18:06:10Z"
   },
   {
     "date": "2026-12-18",
@@ -49,7 +55,9 @@
       "**`ZverDVD M1 Max` -> `64.8% Verified` (Fastest Verified M1, `#130-#131`):** Independent 2nd-Mac `PR #9` (`h2o-cbr`, M1 Max 64G: `18.4` med / `~20` real world) corroborates author's `28m` `19.5` avg M1 Max 32G run (`cfa2683`, `15.3 GiB`, `0` crashes), lifting `/m1/` Verified ceiling to `18 FPS`.",
       "**`WinMac v0.1.10` (`★ 480`, `71.0%` `#1` Held) & `vodka-macos` CrossArch Wave (`68.1%` Held):** `WinMac v0.1.10` (`7.1 MB` `WinMac.app`) ships zero bundled title shaders, integrates `#233/#234`, and adds `#133` (`M5 Pro 24G` `27.6-29.5` avg on macOS 26); `vodka-macos` `84679d0` defaults to CrossArch on macOS 27+ and merges `#13/#16/#18-#21` (`#129` `3h` SX `20.3` med & `#132` `98m` `24.2` avg).",
       "**PC `vodka` Retakes `#1` Overall (`92.6%`) & `35` Clean-Room Playbook Leads Queued:** PortWatch Lab (`4,514` reports) syncs `vodka v0.7.7` to `92.6%` (`688` testers) and `larp-amd` to `89.4%` (`411` testers); queued `BareMetalVI #1110/#1108`, `WinMac #345/#355/#331/#339/#344`, `ZverDVD 510f2d1`, `vodka-macos #23/#24/#22`, and `AnyPS5-ARM #271-#275`."
-    ]
+    ],
+    "audience": "dev",
+    "expires_at": "2026-12-25T07:20:00Z"
   },
   {
     "date": "2026-12-17",
@@ -62,7 +70,9 @@
       "**PC Ceiling Sync (`vodka v0.7.7` `92.3%` & `larp-amd` `89.2%`):** PortWatch Lab (`4,115` testers) lifts `skuza-oss/vodka` (`★ 12.75k`, `v0.7.7` Wave 1-3 PGO & 8 GB VRAM fixes) to `92.3%` (`28.3 FPS`, `620` testers) and `larp-amd` (`git.gtahub.st` mirror) to `89.2%` (`25.9 FPS`, `406` testers).",
       "**`WinMac` `Batch G` on `main` (`c12b068`, `★ 466`, `71.0%` Held):** Merges `#283` (radial stick curves, PS5 rumble split, `controls.ini` hot-reload), `#284` (Metal SDR PNG Photo Mode), `#285` (stability hardening & mod loader), and `#286` (`F11` Metal Perf Advisor); all `128` audited Mac tests and project scores hold steady.",
       "**`Playbook v3.10` Queue Hardening (`26` Leads):** Corrected `WinMac #269` (hang + ANE abort also occurs on FSR 4 Lite at `60%` render scale); queued `WinMac #274/#276/#267`, `srt54558 #362`, `vodka-macos #16` (`D3DMetal` HDR10 `pow(0)` NaN), and `mullion #636-#639` (`<=16 GB` budget contraction & Metal 4 teardown safety)."
-    ]
+    ],
+    "audience": "dev",
+    "expires_at": "2026-12-24T11:10:00Z"
   },
   {
     "date": "2026-12-16",
@@ -75,7 +85,9 @@
       "**`WinMac v0.1.9` (`★ 453`, `71.0%` `#1` Held) & `#126-#128` (`128` Tests):** Adds opt-in native DualSense (`#225`), FG pacing/projection switches, `#262` Dynamic LPT, and `#257` Apple8 fix; new tests log `M5 Pro 48G` `29.15 med` FG off (`#38`), first `Base M5 24G` `20.9 med` (`#268`), `mixVI` `M2 Pro 16G` `12.59 med` (`#95`, `Self-reported`), and `M5 Ultra` `626004c` (`#39`).",
       "**`srt54558` (`★ 352`, `70.5%` Held) Merge Wave (`286/286` main / `292/292` beta):** Merges `#346/#347` completion-handler waits, `#310` external fullscreen fix, `#303`, `#324`, `#277`, `#351` (532 flags), and `#350/#352` USB Xbox + DualSense rumble; open `#279` saves `11.3-16.2 ms` on M1 Max Apple7.",
       "**PC Ceiling Sync & `Playbook v3.10` Queue (`22` Leads):** PortWatch Lab syncs `vodka` (`91.1%`, `592` testers) & `larp-amd` (`88.9%`, `405` testers); queued `WinMac #269` FSR 4.1.1 full ANE crash, `srt54558 #359` P10 teardown wedge, and `mullion #633` `~4,032 MB` Metal ICB ceiling."
-    ]
+    ],
+    "audience": "user",
+    "expires_at": "2026-12-23T23:45:00Z"
   },
   {
     "date": "2026-12-16",
@@ -88,7 +100,9 @@
       "**First M5 Ultra 80c / 256 GB 4K Series X Test (`#124`, `30.0` med) & M4 Max `1080p` (`#125`):** `WinMac #230` / `MetalWatch #37` holds `30.0` med / `29.0` mean native FPS over `41m` at `3840x2160` Quality + `RAYS=1` (`FG` idle, `0` errors), lifting `/m5/` Verified ceiling to `30 FPS`; `WinMac #244` logs `18.8` med native `1080p` `RAYS=compute` on M4 Max.",
       "**`WinMac` Native DualSense (`#225`), `Americas Launcher v3.5.2`, `FDS v0.1.4` & `ZverDVD`:** `WinMac` (`★ 437`) merges USB/BT DualSense haptics + `#229` cuts real `16 GB` M6 `buf_heaps` peaks (`p10` `17.7 -> 20.1-21.2`); `Americas Launcher v3.5.2` adds DualSense tab & FSR 4 M1-M6 defaults; Codeberg `FDS v0.1.4` adds optional M5 FSR 4 Lite; `ZverDVD` `c9e89f5` segments pipeline archives.",
       "**Dec 15-16 GitHub DMCA Wave (`67c2cd4`) & PC Ceiling Sync:** `iceboerg00/larp-amd` (HTTP 451 -> `git.gtahub.st` mirror live), `larpcity/larp`, `VIctory-xmem`, `ReVIctory`, `Darner`, `victory-bogdy`, and watchlist `claytonblythe/Native-Victory-macOS` removed from GitHub; PC Ceiling syncs `vodka` (`90.5%`, `527` testers) & `larp-amd` (`89.4%`, `400` testers); 5 leads queued for Playbook `v3.10`."
-    ]
+    ],
+    "audience": "user",
+    "expires_at": "2026-12-23T09:25:00Z"
   },
   {
     "date": "2026-12-15",
@@ -101,7 +115,9 @@
       "**`WinMac v0.1.8` (`★ 419`, `71.0%` `#1` Held) & `#119-#123` (`M2..M6`):** `FSR 4 v4.7` now defaults on `M1-M6` once installed (`#133` fixed, `lite-rg`/`full-rg`), `WINMAC_SET=16gb` enables the Metal governor, and new verified tests log `M6 16G` `23.9 med` (`49m`), `M5 Pro 24G` `28.2/27.9 avg`, `M5 Air 16G` `15.8 med`, `M2 Pro 16G` `9.77 med` FG off, plus `M5 Max 48G` `39.8/32.2` cap-40 hook (`Self-reported`).",
       "**`srt54558` (`★ 349`, `70.5%` Held) & `Americas Launcher v3.5.1` (`★ 61`):** `srt54558` merges native SwiftUI `MacBox Launcher` (`#337`) on `main` and lands `#307`/`#308`/`#312` (`281/281` tests) on `beta 1138797`; `Americas Launcher v3.5.1` adopts `mathiash98/vodka-macos`, native macOS styling, and WinMac Wine-prefix shader cache clearing.",
       "**`Florida Driving Sim v0.1.3`, `ScarlettMac`, PC Ceiling & Queue:** Codeberg `v0.1.3` cuts Rosetta descriptor faults and top-mip UMA (`66.7%` held); `ScarlettMac` wraps `WinMac v0.1.6` (`26.76 FPS` M3 Max Balanced walk, `63.8%` held); PC Ceiling syncs `vodka` (`93.0%`) & `larp-amd` (`91.2%`); 8 verified leads (incl. `#36` / `WinMac #202`) queued for Playbook `v3.10`."
-    ]
+    ],
+    "audience": "user",
+    "expires_at": "2026-12-22T21:55:00Z"
   },
   {
     "date": "2026-12-15",
@@ -114,7 +130,9 @@
       "**5 New Patterns & 4 Calibrations:** `FSR 4.1.2 INT8 Lite` + `MFXSwitch` (`1.75 ms` 1080p / `2.75 ms` 1440p; `M6` `25.0 vs 24.9 FPS` neutral), compute-only MSC `nobounds` (`-1.52..1.71 ms` GPU `M4 Pro`) + native `fptrunc` RNE (`+15.3%` FPS `M5 Pro`), `WinMac #136` `ARM64EC CrossArch` (`+10.2%` FPS, `-33.6%` submit CPU), `Metal 4` shared-vertex archive prebuild + `registryID` reboot fix, `3x3` conservative raster + `RGB9E5` (`-33.4%`) + `32x` scratch skip, and `8-lane` `ContentHash` + adaptive `WASAPI` + exact VRR pacing.",
       "**Oct 2026 `Apple10`/`Apple11` Laws, 3 Traps & 1 Dead End:** Added `MTLTensorDataType` (`int8`/`int4`/`fp8` `32`-elem/`128 B` alignment), `Apple11` vertex `INF/NAN` + Compute Forward Progress, `_MFXTemporalScalingEffectBBR` `isDepthReversed` trap, `#321`/`#338`/`#1097` async/watch/descriptor traps, `FB25478288` Metal 4 `.unspecialized` trap, and `WINMAC_METAL_RESERVE_WORKER=1` starvation dead end (`4 -> 187` misses).",
       "**7 Upgraded Deep Blueprints & Drained Queue:** Updated all 7 `data/guides/*.md` (`mach-vm-uma` `v1.8`, `shaders-air-agx` `v1.8`, `rt-bvh-metalfx-denoised` `v1.7`, `cpu-wall-hle-offloads` `v1.7`, `tbdr-pass-fusion` `v1.8`, `darwin-io-tdp-runtime` `v1.8`, `aot-hw-tso-post-rosetta` `v1.6`) and drained `ops/playbook_queue.md` to 3 open trackers."
-    ]
+    ],
+    "audience": "dev",
+    "expires_at": "2026-12-22T11:00:00Z"
   },
   {
     "date": "2026-12-15",
@@ -127,7 +145,9 @@
       "**2 New Fast Track Ports (`Self-reported`):** `RobinWithoutBatman/florida-driving-sim` on Codeberg (`66.7%`, `v0.1.1`, `26` native FPS `M5 Pro 48 GB`, `298.8 MB` `.dmg`) and `mixVITeam/mixVI` (`61.2%`, `★ 7`, `12.11` med native `M4 16 GB`, `28,163/28,164` Metal 4 PSOs).",
       "**`WinMac v0.1.6` (`★ 375`, `71.0%` `#1` Held) & `#114-#118` (`M1..M6`):** Adds editable `controls.ini` + `WINMAC_KEYMAP=xbox`; new tests span `M1 16G` (`5-10 FPS`), `M1 Max 32G` (`13.5 med`), `M4 16G` (`12.11 med`), `M5 Pro 48G` (`26 FPS`), and `M6 32G` (`25.0 med` FSR 4 Lite vs `24.9` MetalFX).",
       "**Launchers, `srt54558`, `vodka-macos` & PC Ceiling:** `Americas Launcher v3.4.0` (`★ 60`, Game Screen & `WinMac-16GB`); `srt54558` (`★ 347`) confirms `#312` `30 s` stall fix; `vodka-macos` (`★ 15`) merges `#9/#10/#4`; PC Ceiling syncs `vodka v0.7.5` (`93.3%`, `882` testers) & `larp-amd` (`91.0%`, `701` testers)."
-    ]
+    ],
+    "audience": "user",
+    "expires_at": "2026-12-22T08:45:00Z"
   },
   {
     "date": "2026-12-14",
@@ -140,7 +160,9 @@
       "**`sahib453/WinMac v0.1.5` (`★ 338`, `WinMac.app v0.1.5`, `71.0%` `#1` Held):** Adds `1`-click optional **FSR 4.1.2 INT8 Lite** on `Apple10` M5/M6 GPUs (`1080p`, FG-compatible, external `30 MB` bridge, `0` weights in Git), in-app SHA-256 **Update & Restart**, `ba9a910` release cache preservation (`#52`), `6228e31` audio mixer priority (`#49/#50`), and `47ee61d` async MetalFX prewarm (`#29`).",
       "**`Americas Launcher MacOS v3.2.1` (`★ 59`) & `vodka-macos` CrossArch:** Launcher `v3.1.0-v3.2.1` adds `larp-macos` + `Vodka macOS` CrossOver runners, dedicated Game Settings window, Series S/X slider, Uninstall, and macOS 27 Liquid Glass UI; `mathiash98/vodka-macos` (`★ 14`, `68.1%` held) adds opt-in CrossArch ARM64 Wine and PR `#9` conservative rasterization emulation.",
       "**PC Ceiling Sync & `Playbook v3.9` Queue:** PortWatch Lab (`8,911` testers) updates `vodka v0.7.3` (`93.6%`, `34.0 FPS`, `818` testers) and restores `LarpCity` (`90.6%`, `1,518` testers) above `larp-amd` (`90.2%`); `Xenora` holds `9.8%` pending a 5-10 line log on `PR #28`; queued FSR 4.1.2/MFXSwitch + `srt54558 #329` (`21 us/sync`) + `BareMetalVI #1098`."
-    ]
+    ],
+    "audience": "user",
+    "expires_at": "2026-12-21T19:50:00Z"
   },
   {
     "date": "2026-12-14",
@@ -153,7 +175,9 @@
       "**`sahib453/WinMac v0.1.2` (`★ 303`, `WinMac.app v0.1.2`, `71.0%` `#1` Held) & Benchmark `#113` (`M4 16 GB`):** Merges `#37` (FG tearing fix, P3 `sRGB`, `K_RESOLVE`, default batch cache), `#24/#30/#33/#36/#40`; new independent Mac mini M4 `10c / 16 GB` test (`WinMac #42`, `RAYS=0`, real FPS excl. FG) logs `15.8-19.0` med (`480p->720p`, `52 ms`) and `15.1` (`624p->1080p`, `65 ms`) with `0` GPU errors.",
       "**`Americas Launcher MacOS v3.0.4` (`★ 59`) & `WinMac.app v0.1.2`:** Americas Launcher `mac-3.0.4` adds per-runner WinMac `Lighting` (`RAYS` auto/manual) plus `v3.0.3` source-update fix; `ZverDVD_M1_Max` (`ee04345`, `#8`) fixes ~25m OOM leak (`62.6%` held); `Xenora` (`★ 202`) holds `9.8%` pending `PR #28` clarification on `draws=0`.",
       "**PC Ceiling Sync & Playbook Queue:** PortWatch Lab (`8,794` testers) lifts `vodka v0.7.1` to `93.6%` (`33.2 FPS`, `755` testers) and brings clean-room `iceboerg00/larp-amd` (`90.9%`, `683` testers) to `#2` qualifying ahead of `LarpCity` (`90.5%`, `1,509` testers); queued `mullion #621-#626`, `srt54558 #318-#326`, and `WinMac #37-#46`."
-    ]
+    ],
+    "audience": "user",
+    "expires_at": "2026-12-21T09:45:00Z"
   },
   {
     "date": "2026-12-14",
@@ -166,7 +190,9 @@
       "**New `#1` Global `sahib453/WinMac` (`71.0%` Verified, `★ 274`, `v0.1.1`):** Independent M5 Pro `24 GB` benchmark (`#111`, `WinMac #35`, `RAYS=1` HW RT, Balanced `58%`) averages `26.9-27.9` native FPS over `86 min` with `0` GPU errors (while isolating a `62%`/Quality cliff fix upcoming); `srt54558/macbox-gdk` (`★ 336`, `aeadfef`) holds `70.5%` Verified (`#2`) amid active stabilization PRs (`#285/#307/#312/#317`).",
       "**`mathiash98/vodka-macos` Upgraded to `68.1%` Verified (`#4` Global, `#1` Wine + D3DMetal):** Corroborated across `3` independent Macs (`#110` MetalWatch `#25` M4 Pro `24 GB` Series X `17.5` med / `17.7` avg; `#112` M4 Max `128 GB` `78m` `28.07` avg + `210m+` Series X; `#107` M5 Pro `48 GB` `23.14` avg `48m`) with `#6` `LARP_RGB32_RAW=1`.",
       "**`Americas Launcher MacOS v3.0.2`, PC Ceiling & Playbook Queue:** Launcher `v3.0.2` (`★ 58`) ships `v3.0` dark sidebar UI, RT button, and auto `16 GB` `srt54558` patch (`~10.5 GB` GPU on M1 Pro `16 GB`, `0` OOM); PC Ceiling syncs `vodka` (`93.3%`, `704` testers) and `LarpCity` (`#2`, `90.4%`, `1,500` testers); queued `#26/#27` and `srt54558 #312` AGX cross-VA cache findings."
-    ]
+    ],
+    "audience": "user",
+    "expires_at": "2026-12-21T00:30:00Z"
   },
   {
     "date": "2026-12-13",
@@ -178,7 +204,9 @@
     "highlights": [
       "**`WinMac.app v0.1.1` Added to `#mac-launcher`:** Official standalone native SwiftUI launcher (`10.9 MB` prebuilt zip, `GPL-3.0`) rendered as a second non-scored `.launcher-box` card with clean-room geometric SVG icon below `Americas Launcher MacOS v2.2.6` (`★ 52`).",
       "**`sahib453/WinMac v0.1.1` (`d08a11c`, `★ 229`, `69.1%` Verified Held):** Syncs `1f59afa` M5 Metal descriptor/RT/mip-band improvements, bundled Metal Hardware RT (`RAYS=1`, `64` tracing shaders) + `8` compute helpers (`RAYS=compute`), merged PC KBM default (`#21`), `16:9` letterboxing (`#22`), and Balanced `58%` default render scale (`WINMAC_UPSCALER_MODE=quality` for `1280x720`)."
-    ]
+    ],
+    "audience": "user",
+    "expires_at": "2026-12-20T12:45:00Z"
   },
   {
     "date": "2026-12-13",
@@ -191,7 +219,9 @@
       "**`mathiash98/vodka-macos` Promoted (`66.3%` Self-reported, `#107`) & `larp-macos` Archived (`404`):** First public Mac fork of `skuza-oss/vodka` (`tip 797182d`) logs `23.14` native FPS over `48 min` (`23.57` over `9m 19s`, HW Metal RT, `0` crashes) on M5 Pro `48 GB`; `baghdady92usa/larp-macos` archived after GitHub returned HTTP `404` (`2026-12-13`, cause unknown, no mirror).",
       "**`109` Audited Mac Tests (`#108` ScarlettMac & `#109` WinMac M2 Pro 16G):** `ScarlettMac` `d39973f` averages `30.20` native FPS Prologue FG off (`853x480->720p`, `26.60` corridor, `63.8%` unchanged); `WinMac #28` logs `8-12` native FPS (`78 ms`, `720p`) on M2 Pro `16 GB` (`69.1%` unchanged); `ZverDVD #7/#8` corroborates `11-13` FPS on a 2nd M1 Max (`62.6%` unchanged).",
       "**`srt54558` `aeadfef` (`70.5%`), `BareMetalVI` (`59.7%`) & PC Ceiling (`vodka v0.7.0`):** `srt54558` merges `#272` ARM64EC CrossArchitecture, `#273/#274` Metal 4, reverts `#256` `agx_fast_valu` to opt-in (`0`), and bisects `#278/#285` heap-chunking stalls; `vodka v0.7.0` holds `#1` PortWatch Lab (`93.8%`, `551` testers, `0.11` crashes/h) above `LarpCity` (`90.3%`, `1,475` testers)."
-    ]
+    ],
+    "audience": "user",
+    "expires_at": "2026-12-20T08:45:00Z"
   },
   {
     "date": "2026-12-12",
@@ -204,7 +234,9 @@
       "**`106` Audited Mac Tests (`+2` Self-reported, All Mac Scores Held):** `#105` (`WinMac` via `Americas Launcher v2.2.6` on fanless `16 GB` M5 MacBook Air: `~8-10` native FPS / `~100 ms` up to `1h` open-world driving); `#106` (`srt54558/macbox-gdk` `c9f07c0` on `16 GB` M2 MacBook Air: `3-5` native FPS in-game + `213/213` Metal suite pass).",
       "**`srt54558/macbox-gdk` `c93319a` (`★ 319`, `70.5%` Verified) & `larp-macos` `c97f36c` (`65.5%`):** `srt54558` merges `#153` HW RayQuery (`PreferFastIntersection` TLAS fix + `24 GB` M5 Pro caveats), `#252` typed-buffer barrier cut, `#207` `<=36 GiB` balanced default, Game Mode, and DualSense; `larp-macos` lands `cca07f5` `4 GiB` UMA kept-mip hitch win (`-18%` re-reads) and `c79fcf3` D3DMetal fake-AMD fix.",
       "**`WinMac` (`★ 204`, `69.1%`), PC Ceiling (`93.8%`) & `KytyPS5` (`#2781`):** `WinMac` restores `#19` workspace tests alongside open KBM PR `#21`; `skuza-oss/vodka` `v0.6.3` reaches `93.8%` (`458` testers) above `LarpCity` (`90.3%`, `1,458` testers); `KytyPS5` `#2781` adds PC-only narration HLE (`0` Mac boot)."
-    ]
+    ],
+    "audience": "user",
+    "expires_at": "2026-12-19T19:35:00Z"
   },
   {
     "date": "2026-12-12",
@@ -217,7 +249,9 @@
       "**`srt54558/macbox-gdk` `6a9cabd` (`★ 303`, `70.5%` Verified) & `WinMac` `2bacf6f` (`★ 186`, `69.1%` Verified):** `srt54558` merges `217` beta commits to `main` (HW RayQuery `#153`, off-heap GPU textures `#176`, `MTLSharedEvent` `#114`, `MSL_MAX_REDUCIBLE_BLOCKS=16` `#170`, `HALVES_COALESCE=1`, ARM64EC ABI `#184/#185`); `WinMac` merges `8` PRs (`WINEMSYNC=1`, thin LTO + `mimalloc`, Apple 10 bounds skip, per-thread buffer cache, `2x` XMA2 LUT).",
       "**`104` Audited Mac Tests (`VIne` `58.7%` & `ZverDVD v0.1.0` `62.6%`):** `EleshVaishnav/VIne` (`97adea8 / 0e4488c`, Issue `#22`) logs `4.79` med / `4.65` avg over `600` frames on base M5 16 GB (`-56.3%` host CPU prep); `Animacustoms/ZverDVD_M1_Max` (`v0.1.0`, `d10add1 / 9dabe448`) voids earlier 720p standing numbers and sets a `13.7` avg FPS (`73.0 ms`) warm 1080p free-play baseline on M1 Max 32 GB.",
       "**Ecosystem & PC Ceiling:** `Americas Launcher MacOS` ships `v2.2.6` (Save-folder runner picker + experimental `maxritter/palmera` runner); `PC Ceiling` promotes `skuza-oss/vodka` (`#1` Lab `93.2%`, `347` testers) above `LarpCity` (`90.3%`, `1,438` testers)."
-    ]
+    ],
+    "audience": "user",
+    "expires_at": "2026-12-19T08:31:00Z"
   },
   {
     "date": "2026-12-11",
@@ -230,7 +264,9 @@
       "**`BareMetalVI` Beta `8e1e47f` (`59.7%` Verified, `main 7ba2198` unchanged):** Merges `#1075` (`BAREMETAL_FENCE_OFFLOCK`), `#1087` (opt-in parallel render and guest command encoding), `#1082` (`BAREMETAL_FRAME_PACE_TARGET`), `#1088` (`BAREMETAL_REMIRROR_FAST`), and `#1079-#1081` (launcher presets, save-loader, app icon); `#1066` closed after `#1073` verified clean in `10/10` frames.",
       "**`WinMac` `d9749ae` (`★ 132`, `69.1%`) & `srt54558` (`★ 278`, `70.5%`):** `WinMac` refreshes only active shadow buffers (`d9749ae`); `srt54558` triages `71` open PRs (`#172`, `59` merge cleanly in sequence), logs a `72-min` `0`-page-fault M5 Pro 24 GB session with `#108+#113-#115` (`#94`, FG on, non-native FPS excluded), and isolates crowded-scene stalls from emulated 64-bit image atomics under native Metal (`#165`, `MACBOX_ATOMIC_LOCKS=0`).",
       "**`0xjohnnydev` (`★ 359`, `69.4%`), `NeonFrames` (`★ 23`, `66.5%`) & `PortWatch Lab` (`7,569` testers):** `0xjohnnydev` notes open PR `#83` (`MACBOX_METAL_SERIAL_COMPUTE=direct`) and `#120` multi-Mac crash triage; `LarpCity` (`★ 15.76k`, `v1.3.1` `e04f8f0` + `#2004`) holds `#1` Lab (`90.5%`, `1,396` testers), `larp-amd` (`★ 3.04k`) at `88.7%` (`642` testers). All scores unchanged."
-    ]
+    ],
+    "audience": "dev",
+    "expires_at": "2026-12-18T08:08:00Z"
   },
   {
     "date": "2026-12-11",
@@ -243,7 +279,9 @@
       "**102 Audited Mac Benchmarks (`+2` Verified, All Scores Unchanged):** `srt54558/macbox-gdk` (`101846b`, `★ 275`, `70.5%` Verified) adds an independent M3 Max 36 GB baseline (`22.13` day / `20.9-21.4` night, `+3%` to `22.79-22.91` with `-60%` `guard_waits_ms` under `#109`); `BareMetalVI` (`beta f0e6f58a`, `★ 133`, `59.7%` Verified) adds M4 Max 64 GB `bench.sh` (`14.4-15.1` default / `15.4-15.9` with `#1082` `BAREMETAL_FRAME_PACE_TARGET=16`).",
       "**`srt54558` `#153` HW RayQuery & `#147` Direct MSL:** Draft `#153` on M4 10c 24 GB isolates a `+25.5 ms` `PreferFastBuild` TLAS trap, dropping total GPU to `39.5-41.5 ms` (`-15%` to `-18%` vs SW BVH4, `0` errors); `#147` caps `emit_reducible_region` at `16` blocks (`-7.56 ms` GPU, `-67.7%` hitches on M5 Max); `#158` profiles descriptor-heap write faults (`14-16 ms` GPU idle).",
       "**`larp-macos` `#2` Merged & Ecosystem:** `baghdady92usa/larp-macos` (`04b897e` on `cc87ef84`, `65.5%`) merges `#2` (`LARP_DLSS_AUTO_EXPOSURE=0` default, `43/57 -> 0/61` black frames on M6 32 GB); `WinMac` reaches `★ 125` (`#8` shader ops); `NeonFrames` reaches `★ 19` (`#2` `$HOMEBREW_PREFIX`); `5` new Playbook v3.5 leads queued."
-    ]
+    ],
+    "audience": "user",
+    "expires_at": "2026-12-18T02:15:00Z"
   },
   {
     "date": "2026-12-10",
@@ -256,7 +294,9 @@
       "**`WinMac` (`66.5% -> 69.1%` Verified) & `ScarlettMac` (`56.7% -> 63.8%` Self-reported):** `sahib453/WinMac` (`3dda229`, `★ 117`) earns Verified status on `#7` base M5 16 GB (`20-24` real FPS for `~45 min`, `0` errors), `#4` M5 Pro 48 GB (`23.5` / `23.6` avg Series S/X, `0` errors), and `#3` `wine-preloader` MetalFX Temporal signing; `ScarlettMac` (`cb7f6fa`) debuts Direct Metal Preview at `27.8` med FG off Prologue (`M3 Max 48 GB`).",
       "**`BareMetalVI` Reopened (`59.7%` Verified) & `srt54558` (`70.5%` Verified):** `BareMetalVI` reopens with `main` (`7ba2198`) + `beta` (`31a771d`) PR flow (`40-PR` batch `94.1 -> 79.7 ms` house frame time, `#1073` body-flicker fix); `srt54558` (`101846b`, `★ 271`) logs `50.4 min` / `432,178 CBs` `0`-error full-RT on M5 Max 64 GB (`#113-#115`) and `8.16` real FPS on M1 Max 64 GB (`#100`).",
       "**Ecosystem & Milestone (`100` Mac Tests):** `Americas Launcher MacOS` ships `v2.2.4` (removes Mriya, recommends WinMac for `16-18 GB`), `larp-macos` (`35291db`) gets 2nd-Mac M6 32 GB repro (`#1/#2` MetalFX auto-exposure fix), and `data/mac_tests.json` reaches `100` audited Apple Silicon benchmarks."
-    ]
+    ],
+    "audience": "user",
+    "expires_at": "2026-12-17T21:55:00Z"
   },
   {
     "date": "2026-12-10",
@@ -269,7 +309,9 @@
       "**`larp-macos` (`62.5% -> 65.5%` Self-reported):** Ad-hoc signed Wine loader unlocks 4K MetalFX + HW Metal RT DXR 1.1 for 93m + 26m open-world play at `15.5` / `15.2` med native FPS (`0` GPU errors, `0` `>32 KiB` mesh refusals, `1,433` tests; `#94`).",
       "**`Rustory VI` (`35.0% -> 45.0%` In the world) & `BareMetalVI` (`59.7%`):** Pure ARM64 `6dc5e48` logs `8.1-10.8 FPS` over `420 s` headless (`9.12` med save, `0` GPU errors; `#95`), while `BareMetalVI #1019` breaks `6.0 FPS` on M1 Max (`6.2-8.1` in-game, `8.7` overall; `#96`).",
       "**Fast Track & Ecosystem:** `srt54558/macbox-gdk` unifies `main` and `beta` at `98dbcb7` (`ad5a9a3` P0/P1 merge + open PR `#89` ARM64 Wine 12 + FEX), `WinMac` merges Apple 9 M3 fix (`#1`) and `-160 MiB/min` heap leak fix (`e405bf2`), `AnyPS5-ARM` merges `#247/#248/#250`, and `Americas Launcher MacOS` ships `v2.2.1`."
-    ]
+    ],
+    "audience": "user",
+    "expires_at": "2026-12-17T11:45:00Z"
   },
   {
     "date": "2026-12-09",
@@ -282,7 +324,9 @@
       "**50-100% Methodology & Fairness Guard:** Published exact track ladders, Self-reported single-Mac ceilings (`story <= 0.10`, `render <= 0.45`, `stability <= 0.15`, max `68.9%`) enforced in `scripts/build.py`, and anti-hardware-bias FPS parity for A/B forks.",
       "**Rubric Alignments:** `NeonFrames` calibrated `67.7% -> 66.5%` (matches upstream `23.0` FPS tier per its own A/B runs while retaining its `3.7x` hitch-reduction highlight), `VIne` calibrated `59.1% -> 58.5%` (aligning Self-reported rendering to the `0.45` ceiling), and `BetterXen` calibrated `40.0% -> 35.0%` (World load with black 3D output per author's `#887`/`#901` and README `Stage: Picture`, matching `baremetal-native` and `rustory-vi`).",
       "**Zoomable Clustered Progress Bars:** Upgraded dual-track bars with true-X `+N` clickable cluster popovers, a distinct amber `PC #1` ceiling flag, and a 1-click `50-100% Zoom` toggle."
-    ]
+    ],
+    "audience": "dev",
+    "expires_at": "2026-12-16T20:30:00Z"
   },
   {
     "date": "2026-12-09",
@@ -295,7 +339,9 @@
       "**Promoted: `Stefan2142/macbox-gdk-neonframes` (`67.7%` Self-reported, Fast Track · Hybrid Direct Metal):** Clean-room GPL-3.0 fork (`7dfef3d`, `docs/provenance.md`) of `0xjohnnydev/macbox-gdk` adds opt-in lazy residency removals, per-frame release/eviction caps, unnamed-texture upload skips, view-level write watches, and an in-memory DirectStorage decoded cache (`+2-3 GiB` RAM): **25.5-28.3 median native title FPS** on M5 Pro 20c / 48 GB (`#91`), cutting `>=100 ms` hitch time **3.7x** (`0.3-0.5%` vs `1.2%` upstream `#92` / `1.8%` srt54558 `#93`) and worst frame to **164-166 ms** (vs `311-368 ms`).",
       "**`srt54558/macbox-gdk` (`70.5%` Verified, `★ 241`) & `0xjohnnydev/macbox-gdk` (`69.4%` Verified, `★ 353`):** `srt54558` merges PR `#50` (SW BVH4 MemCache, coalesced read-miss, batched Metal runtime, symmetric 2x FG pacing, `10676ac` MSL size cap verified on base M5 / 32 GB) and PRs `#51-#59` into `beta` (incl. `#59` 16 GB writable depth copy skip); open `#121` investigates a cross-RAM (`18 GB` & `48 GB`) Metal GPU page fault + macOS hang on `beta`.",
       "**Ecosystem & Diagnostics:** `sahib453/WinMac` (`03ecaba`, `★ 10`, holds `66.5%`) reviews PR `#1` isolating Apple 9 (M3 Max) black 3D world defaults; `BareMetalVI` (`★ 129`, holds `59.7%`) logs `#1017` (`-13.5 ms/f` M1 CPU), `#1018` (`-1.65 GiB` host texture copies), and `#500` (`19,722` watched textures); `Xenora` (`★ 198`, holds `9.8%`) merges `#3094`; `AnyPS5-ARM` (`★ 102`, holds `10.0%`) merges `#246/#254` (still `0` macOS `PPSA38500` boot)."
-    ]
+    ],
+    "audience": "user",
+    "expires_at": "2026-12-16T19:25:00Z"
   },
   {
     "date": "2026-12-09",
@@ -308,7 +354,9 @@
       "**Promoted: `sahib453/WinMac` (`66.5%` Self-reported, Fast Track · Hybrid Direct Metal):** Clean-room GPL-3.0 workspace (`d217a8a`, `cargo xtask` policy CI) logs **24.6-26.6 mean / 24.8-27.1 median native title FPS** across 11 x 300 s runs on M5 Pro 24 GB (`#90`), backed by a 32 MiB pager arena (`13.2 -> 11.1 GiB` wired), detached residency sets (`>100 ms` frames `140 -> 18`), 4 MiB striped watch locks, alias RT sharing (`-1.0 GiB`), and process-scoped App Nap disable; awaiting 2nd-Mac `WINMAC_METALFX_FG=0` verification.",
       "**`srt54558/macbox-gdk` crosses `70.5%` Verified (`#13` Dec 9):** `hhh1680` on M4 Pro 16c / 24 GB (`beta db8079ed`, `720p` Series S, `FG off`) logs **25.34 native FPS avg** over a 2-min open-water opening-mission window (`28.60` peak min, `14.7 ms` GPU, `24.6-25.96` interior mission gameplay, `0` OOM/CB errors/exceptions, `#89`); `beta` tip `06fd5e5` actively lands watch heap-tail sync regression and FG hold cap fixes.",
       "**`saltignefer/MetalX` `#18/#19` precision updates (`62.6%`, `#87/#88`):** Author `@Jolymmiels` clarifies M3 Max 30c / 36 GB (`macOS 27.3`, `FG off`) intro-cutscene scope (`14-20 s`, `0` faults, `0` swapouts): **19.4 mean / 21.7 p50** SS (`49%` async compute overlap, `18.0` ctrl) and **13.5 mean / 14.9 p50** 1440p HW RT with `VICTORY_RT_XBOX_DECODE=0` vs **9.3 mean / 11.1 p50** (`94.69 ms/f` GPU) with full Xbox BVH decode (`VICTORY_RT_XBOX_DECODE=1`)."
-    ]
+    ],
+    "audience": "user",
+    "expires_at": "2026-12-16T19:15:00Z"
   },
   {
     "date": "2026-12-09",
@@ -321,7 +369,9 @@
       "**Promoted: `saltignefer/MetalX` (`62.6%` Self-reported, Fast Track · Hybrid Direct Metal):** Brand-new 27.8 MB Rust/Obj-C/Metal runtime (`8d83d80`, `@Jolymmiels`) more than doubles our audited M3 benchmark ceiling at **18.0 mean / 18.9 p50 native FPS** (Series S 720p -> 1080p MetalFX Temporal, FG off, `#87`) and **13.5-14.1 mean / 14.9-15.9 p50** at **1440p with native Metal Hardware RT** (`VICTORY_RT=native`, `#88`), with async compute overlap (up to 46%) and bundled macOS launcher scripts.",
       "**`srt54558/macbox-gdk` `beta` field check (holds `69.7%`):** `@1kristijan` and M5 Pro 24 GB tester `@0xmindyield` confirm `beta` resolves indoor visuals/textures but currently drops FPS ~30-40% vs `main` (root cause isolated, fix WIP); 16 GB Macs (`M1 Pro`, `M5`, `M6`) remain blocked under memory pressure.",
       "**Editorial filter:** Discarded viral unverified X claims (`@RayanSMX` 60 FPS M4 Max / PS4 Claude AI clickbait; zero repo or build ID)."
-    ]
+    ],
+    "audience": "user",
+    "expires_at": "2026-12-16T16:54:00Z"
   },
   {
     "date": "2026-12-09",
@@ -335,7 +385,9 @@
       "**`srt54558/macbox-gdk` `beta` wave (`f94e236`, `★ 230`, holds `69.7%`):** Merges 25 upstream + 22 fork PRs onto `beta`, including `#41` SW BVH4/HW RT indoor GI (confirmed by `cmyk3` on M4 Pro 48 GB in `0xjohnnydev #115`), `#46` `MACBOX_UNIX_WATCH=0` fixing dark windowless rooms, `#47` dropping the 64-VGPR `paired_exact()` cap that striped light edges, and `fa67d6d` 16 GB memory optimizations; open `0xjohnnydev #120` tracks 10-25m null-object crashes on Series S.",
       "**`baghdady92usa/larp-macos` (`daf897f`, `★ 7`, holds `62.5%`):** Restores per-stage Metal loop limit over `2^14` (`3ffaceb`), guards against overlapping Wine exits (`7873ab5`), isolates dark foliage squares to 6 tiled shadow programs (`f7e0c69`), and probes D3DMetal depth-format buffer views (`8c64c87`).",
       "**PC Ceiling & Watchlist:** `larpcity/larp` merges `v1.3.0` into `main` (`★ 13.19k`, `#1` PortWatch Lab `89.2%`); `ForjaVI` PR `#20` diagnoses `mimalloc v3` startup aborts on Wine 9 M2 Max 32 GB; `Stefan2142/macbox-gdk-neonframes` and `Davdadev/macbox-gdk` added to watchlist (`AnyPS5` Windows hits 2.4-2.6 s/frame, still `0` macOS `PPSA38500` boot)."
-    ]
+    ],
+    "audience": "user",
+    "expires_at": "2026-12-16T12:18:43Z"
   },
   {
     "date": "2026-12-08",
@@ -349,7 +401,9 @@
       "**baghdady92usa/larp-macos (holds 62.5%, ★ 4, tip 7ff7ed1):** 50 new commits wire MetalFX upscaling (b2680f5), secondary sampler LOD bias (0546a2b), and a signed Wine loader unlocking all ray families (1a13073/c119616); MetalFX FG (dfcf460) excluded from native FPS.",
       "**0xjohnnydev/macbox-gdk (holds 69.4%, ★ 333):** #114 identifies the 16/32 MiB translate_root_view window behind over-lit/black interiors; PRs #108-#113 target Apple 10 bit 32 NaN-to-zero, fragment format packing variants, and scoped Enhanced Barriers.",
       "**BareMetalVI #8 & AnyPS5-ARM #246:** Standalone Metal compute tests on M2/M2 Pro 16 GB prove ~16 KiB/thread private shader scratch adds +2.4/+4.8/+7.4 GB per live MTLCommandQueue invisible to currentAllocatedSize; AnyPS5-ARM opens 7 perf(agc) PRs (still 0 macOS PPSA38500 boot)."
-    ]
+    ],
+    "audience": "user",
+    "expires_at": "2026-12-15T23:15:00Z"
   },
   {
     "date": "2026-12-08",
@@ -363,7 +417,9 @@
       "**`srt54558/macbox-gdk` open-city test `#82` (holds `67.7%`, ★ 119):** `b7739ae` logs **~18.3 native FPS driving / ~22–26 on foot** (`~12.1 GiB` resident) on M4 Pro 24 GB with water & buoyancy fixed (`1166ea8`), FG stall fixes (`b58d4e1`), and empirical M4 Pro A/B showing Metal HW RT still neutral-to-slower than software BVH4.",
       "**M1 breakthroughs (`#83` & `#84`):** `Animacustoms/ForjaVI_Aleksey_M1Max` (`ForjaVI #16`) jumps **~7.9 -> 15.26 FPS (1.93x)** on M1 Max 32 GB; `AmericasLauncher-MacOS v2.0.16` 16 GB patch runs MacBox GDK **~23 min at ~10 FPS** (bank to boat, `0` GPU errors) on a **16 GB M1 Pro**.",
       "**MacBox GDK `#106` & BareMetalVI community fixes:** `MACBOX_METAL_BOUNDS_SHADERS` (`#106`) fixes `#67` night green RT flood on M4 Max; `froziiik/main` ports 5 BareMetalVI community fixes (`#866/#1005/#1007/#1008/#1009`); `AnyPS5-ARM` merges `#244` (still `0` macOS `PPSA38500` boot)."
-    ]
+    ],
+    "audience": "user",
+    "expires_at": "2026-12-15T11:10:00Z"
   },
   {
     "date": "2026-12-07",
@@ -377,7 +433,9 @@
       "**Promoted: `srt54558/macbox-gdk` (`67.7%` Verified, ★ 104):** 31+ commits ahead of MacBox GDK with `SIGSEGV+mprotect` write-watch and `live_slots > 0` RT guards; multi-Mac verified on M4 Pro 24 GB (`19.9` intro `#79`, `8-10` gameplay) & 16 GB M4 Air world entry.",
       "**MacBox GDK `#98` & `#75` breakthroughs:** 2nd small `MTLResidencySet` for wraps (`#98`) fixed 24 GB M4 Pro stutter (`@filiph07`); clearing Apple 7 flag `0x100` (`#75`) restored 3D rendering on M1 Ultra 128 GB.",
       "**BareMetalVI, VIvid `#80` & PS5 Watch:** BareMetalVI `#1011` fixed null-CBV GPU faults (`71fedfb0`) + `#1009` `-27 ms` M1 shader wins; VIvid verified on 3rd Mac (`#80`, M5 Pro 48 GB); AnyPS5-ARM merged `#238` (2,481 commits) & `#242` HTILE GPU check (`#229` VA overlap blocks `PPSA38500`)."
-    ]
+    ],
+    "audience": "user",
+    "expires_at": "2026-12-14T22:15:00Z"
   },
   {
     "date": "2026-12-07",
@@ -390,7 +448,9 @@
       "**Playbook v3.1 Hub-and-Spoke (Schema 2.1):** 5 canonical Deep Blueprints (`/playbook/guides/` — Mach VM UMA, DirectStorage & Shared-TDP, TBDR Pass Fusion, Shaders/AIR/AGX, Post-Rosetta HW TSO), `mac_verified_adjacent` tier, 30 patterns, 29 traps, 24 errata & 35 dead ends.",
       "**Mac Test #79 (MetalWatch #13):** Independent M4 Pro 16c / 24 GB (`macOS 27.2.1`) run on `srt54558/macbox-gdk` (`4585e0e1`, ★ 103, 31 commits ahead) hit **19.93 native FPS** (50.2 ms, 95 s intro, 720p MetalFX spatial, 11.4 GiB Metal, 10+ min 0 OOM).",
       "**Watchlist momentum:** `srt54558/macbox-gdk` linked under MacBox GDK (`builds_on_this`); added `Animacustoms/ForjaVI_Aleksey_M1Max` (M1 Max 32 GB optimization fork following `ForjaVI #13/#14`)."
-    ]
+    ],
+    "audience": "dev",
+    "expires_at": "2026-12-14T21:15:00Z"
   },
   {
     "date": "6 Dec 22:40",
@@ -405,7 +465,9 @@
       "**3r1-Native-Metal V48.0 full GPL-3.0 source (45.0%):** PRs `#6/#7/#8` (`94455e2`) publish the native engine (`674` shader / `1,696` synthetic tests, `99.21%` catalog, `195/195` geometry conversions, single local `3.49` HUD FPS / `269.4 ms` / `16.38 GB` sample; public gameplay still unverified).",
       "**VIa, BareMetalVI & Xenora:** VIa (`★ 77`, `7e7f9dd`) ships `half` pixel/mesh (`144fa84`), HW-route skins (`cbc63fc`) & buffer-copy fix; BareMetalVI (`★ 120`) logs `AnastasisKon` patches on `36930a8` (`#914` `199->47` shaders, `#951`, `#968`, `#953/#949/#528`); Xenora (`1fce920`) merges `#2896`/`#2970`/`#2987`/`#2992`/`#2957` (synthetic only).",
       "**Mullion v0.5, PC v1.2.0/HWRT & Playbook v2.0:** `dttdrv/mullion v0.5` brings D3D12 FL 12_2 / SM 6.8 on Metal 4; **CNF** hits `★ 5.5k` `v1.2.0` (`36.8/49` RX 9070 XT, `22.8` RTX 3070 Ti), **VIctory-xmem** merges `#240–#399`, **ReVIctory** merges `#80` HWRT & `#146`, **AnyPS5-ARM** merges `#237`, PS5 Private logs `~9.9/12.8` RTX 5090, and **Playbook v2.0** launches."
-    ]
+    ],
+    "audience": "user",
+    "expires_at": "2026-12-13T22:40:00Z"
   },
   {
     "date": "6 Dec 10:15",
@@ -419,7 +481,9 @@
       "**MacBox GDK (69.4%, ★ 265, `5558f45`) PR wave `#76–#86`:** `#83` direct-compute (`22.8–23.8` vs `18.9–21.0 FPS`), `#80` halves-order, `#81` FMin/FMax, `#85` Mach audio, `#86` read-only archive, `#68` HWRT M4 Max prototype (`13` shaders), `#71` clearing `#67` night RT tint (`M5 24 GB`), and `#84` eviction quota (`~1 GB` cold `spans_root`).",
       "**Mandy-MacOS (`★ 71`, `32a71a6` / `0e483d5`):** defaults allocator `malloc-trim` and `fmix32` descriptor tables; **Xenora (`841c665`)** merges `#2952` (D3D11 DXBC->Metal) & `#2954` (X3DAudio) and opens `#2957` (DXIL->Metal, synthetic fixtures only); **BareMetalVI** reaches **★ 118**.",
       "**Hardware & PC Ceiling:** M5 (10c) verdict updated to **VIne 4.10 FPS**, M5 Pro (20c) to **BareMetalVI 10–18 FPS ARM64 (24 GB)**; **CNF (`larp`)** adds **★ 3.5k / v1.1.6** (85 hand-patched shaders), **VIctory-xmem** notes merged `#363`, **ReVIctory** notes merged `#178` & `985d218`."
-    ]
+    ],
+    "audience": "user",
+    "expires_at": "2026-12-13T10:15:00Z"
   },
   {
     "date": "6 Dec 01:55",
@@ -434,7 +498,9 @@
       "**MacBox GDK holds #1 at 69.4% (★ 249):** merges live audio (`#56`), GPU idle-gap logging (`#49`), and FG HUD counter (`#61`), while tracking M1 Max regressions (`#73–#75`) and sand clamp fix (`#66`).",
       "**3r1-MetalBridge (64.1%)** logs **8.77 FPS** on M1 Max (`Wave 15.1.7`, short sample) but notes **fresh builds blocked** by pinned upstream HTTP 451 (`#51/#52`); **AnyPS5-ARM** merges 2x native `f16` on MoltenVK (`#234`, still `0` Mac `PPSA38500` boot).",
       "**PC Ceiling & Playbook v1.2:** open-sourced **CNF (`larp`)** enters PC #1 at **90.5%** (`87.1%` Lab), **Darner** moves to live `git.gtahub.st/TrustNo1/Darner`, **foxhound** hits GitHub 404 (mirror live), and `/playbook/` + `/playbook.md` reach `v1.2`."
-    ]
+    ],
+    "audience": "user",
+    "expires_at": "2026-12-13T01:55:00Z"
   },
   {
     "date": "4 Dec 08:40",
@@ -449,7 +515,9 @@
       "**VIne joins Fast Track Hybrid at 59.0% (Issue #6):** clean-room `VICTORY_HOST=metal` continuation (`686ca62`) logs **3.5–3.9 FPS** on base M5 16 GB with **~974 MB lower VRAM** than D3DMetal.",
       "**ForjaVI climbs to 61.3%:** Recommended v2 (`a7c80fc`) boosts M2 Pro 32 GB averages from 8.5 to **9.9 native FPS** (`104 ms`, `0% <5 FPS` over ~11 min).",
       "**3r1-MetalBridge** (renamed from `3r1-Graphics-macOS`, 64.1%) merges Waves 13–14.1 (`7–8 FPS` M1 Max 1080p); **BareMetalVI** (58.8%) logs **6.5 FPS** headless on M3 Pro 36 GB (#996); **BetterXen** (30.0%) pivots to **Mullion** unified memory (`5.6 GB`)."
-    ]
+    ],
+    "audience": "user",
+    "expires_at": "2026-12-11T08:40:00Z"
   },
   {
     "date": "3 Dec 12:20",
@@ -464,7 +532,9 @@
       "**BareMetalVI freezes code at 58.8% (#1 Native):** core team closed PRs to reset on a stable base (c040a32, Issues open for logs); new Verified M5 Max 64 GB run logs **8–10 FPS** over 9 min (#991).",
       "**BetterXen climbs to 30.0%:** console compute shader translation (#812) and gameplay opcodes (#821/#830) land on main, reaching unattended gameplay intro UI on 16 GB Macs.",
       "**VIctory-macOS (62.6%)** formally merges #919 (`VICTORY_HOST=metal`) plus #1155–#1164; **PC Ceiling** refreshed to live leaders (`VIctory-xmem`, `Darner`, `ReVIctory`, `mandy`)."
-    ]
+    ],
+    "audience": "user",
+    "expires_at": "2026-12-10T12:20:00Z"
   },
   {
     "date": "3 Dec 10:42",
@@ -478,136 +548,178 @@
       "**ForjaVI joins at 60.8%** (Hybrid Direct Metal, Issue #8): **8.5 native FPS** (122 ms) over 14 min open-world city/cafe on M2 Pro 32 GB with M2 Apple8/exposure fixes.",
       "**gdkrt-macos (ex 64bitmango)** pivots to a native Metal bridge at **61.4%** (24–30 FPS M5 Pro self-reported, capped conservatively pending frametime logs).",
       "**3r1-Graphics-macOS** merges Waves 11–12 (**35.9–41.3 FPS** M5 Pro 64 GB opt-in, single tester) and recalibrates to **64.1%**; **Deya012** renames to **VIvid (Deya012/VIvid)**."
-    ]
+    ],
+    "audience": "user",
+    "expires_at": "2026-12-10T10:42:00Z"
   },
   {
     "date": "2 Dec 09:19",
     "timestamp": "2026-12-02T09:19:30Z",
     "tag": "Native Metal",
     "title": "BareMetalVI removes Rosetta 2 (#838, 58.8%); 3r1-Graphics-macOS (65.0%) & shitisix (54.6%) promoted to Playable; Dec 1 DMCA HTTP 451 wave",
-    "text": "Major Native Metal and Fast Track shifts alongside a Dec 1 DMCA HTTP 451 wave on GitHub: (1) BareMetalVI/BareMetalVI rises to 58.8% after merging PR #838 (ef37a6c, removing Rosetta 2 completely so ARM64 AOT + direct Metal is the sole macOS path) and reporting ~10–11 FPS on M5 Pro 48 GB (#681 + open testing PR #824, 9–10 FPS outdoors / 15 FPS indoors); (2) fabriziodee/3r1-Graphics-macOS is promoted to Playable at 65.0% (Verified) after merging opt-in --macos-perf Waves 7–10 (D3DMetal 4.0b3, 30.25–34.1 FPS M5 Pro single-reporter; M1 Max ~8 FPS; M6 32 GB 36m); (3) shitisix/native-victory-macos is promoted to Playable at 54.6% (Self-reported, 4.2–4.3 FPS GPU-bound pure ARM64 AOT with controller + audio on M5 Max, RT off); (4) fabriziodee/3r1-Native-Metal moves from Fast Track to Native Metal at 45.0% after V42.2.1–V42.5 pivoted to an ARM64 AOT host + direct Metal via BareMetalVI (2.0–5.9 HUD FPS, ~5m M1 Max 32 GB); (5) 0xjohnnydev/VIctory-macOS-halfwave50 (66.9%) and Deya012/VIvid (renamed) (54.8%) are upgraded to Verified (M6 32 GB 23 FPS median by Pumpinator; M4 16 GB ~14m / 3,776 frames by Stefa008); (6) Dec 1 GitHub HTTP 451 (DMCA) takedowns hit 0xjohnnydev/VIctory-macOS-halfwave50 (interim successor 0xjohnnydev/macbox-gdk), halfwave50/VIctory-macOS-halfwave50, Ahmet-Dedeler/VIctory, AeroUp/victory-mac, and VIctory-NVIDIA (mirror live, relocated to Codeberg TrustNo1-Coder/Darner), while ottco-dev/ApplePickerVI returned HTTP 404 (cause unknown)."
+    "text": "Major Native Metal and Fast Track shifts alongside a Dec 1 DMCA HTTP 451 wave on GitHub: (1) BareMetalVI/BareMetalVI rises to 58.8% after merging PR #838 (ef37a6c, removing Rosetta 2 completely so ARM64 AOT + direct Metal is the sole macOS path) and reporting ~10–11 FPS on M5 Pro 48 GB (#681 + open testing PR #824, 9–10 FPS outdoors / 15 FPS indoors); (2) fabriziodee/3r1-Graphics-macOS is promoted to Playable at 65.0% (Verified) after merging opt-in --macos-perf Waves 7–10 (D3DMetal 4.0b3, 30.25–34.1 FPS M5 Pro single-reporter; M1 Max ~8 FPS; M6 32 GB 36m); (3) shitisix/native-victory-macos is promoted to Playable at 54.6% (Self-reported, 4.2–4.3 FPS GPU-bound pure ARM64 AOT with controller + audio on M5 Max, RT off); (4) fabriziodee/3r1-Native-Metal moves from Fast Track to Native Metal at 45.0% after V42.2.1–V42.5 pivoted to an ARM64 AOT host + direct Metal via BareMetalVI (2.0–5.9 HUD FPS, ~5m M1 Max 32 GB); (5) 0xjohnnydev/VIctory-macOS-halfwave50 (66.9%) and Deya012/VIvid (renamed) (54.8%) are upgraded to Verified (M6 32 GB 23 FPS median by Pumpinator; M4 16 GB ~14m / 3,776 frames by Stefa008); (6) Dec 1 GitHub HTTP 451 (DMCA) takedowns hit 0xjohnnydev/VIctory-macOS-halfwave50 (interim successor 0xjohnnydev/macbox-gdk), halfwave50/VIctory-macOS-halfwave50, Ahmet-Dedeler/VIctory, AeroUp/victory-mac, and VIctory-NVIDIA (mirror live, relocated to Codeberg TrustNo1-Coder/Darner), while ottco-dev/ApplePickerVI returned HTTP 404 (cause unknown).",
+    "audience": "user",
+    "expires_at": "2026-12-09T09:19:30Z"
   },
   {
     "date": "1 Dec 10:45",
     "timestamp": "2026-12-01T10:45:48Z",
     "tag": "Fast Track",
     "title": "0xjohnny Direct Metal takes #1 at 66.9% (~30 FPS M5 Pro 64G); ApplePickerVI joins at 63.5% (10-15 FPS 24G); first M6 32 GB 36m world test",
-    "text": "Direct-to-Metal hybrid backends broke the Apple Silicon performance ceiling overnight: (1) 0xjohnnydev/VIctory-macOS-halfwave50 (★ 54) enters Fast Track with the Hybrid · Wine + Direct Metal (No D3DMetal) badge as the new overall Apple Silicon leader at 66.9% (Self-reported: replaces D3DMetal with VICTORY_GPU=metal via Wine unix-call bridge, demonstrating walking and boat-chase footage at ~30 FPS on M5 Pro 64 GB and reproduced on M4 Max 64 GB; scored conservatively at 20 FPS avg pending raw frametime logs); (2) ottco-dev/ApplePickerVI enters as its own Hybrid Direct Metal card at 63.5% after merging johnnyfranks's VICTORY_GPU=metal backend with 24 GB mip-drop memory control (146ad3a), measuring 7-19 FPS (mostly 10-15 FPS, 65-95 ms/frame, 8-min world run) on an M5 Pro 24 GB while an independent M4 16 GB test (#12) hit OOM at world entry; (3) Pumpinator logged the first audited Apple M6 32 GB world runs in 3r1-Graphics-macOS #22 (36 min without watchdog and 30 min freeze-free into story with WINEMSYNC=0 on D3DMetal 4.0b3 overlay #33). Elsewhere: BareMetalVI (56.9%, ★ 53) updated its README to open-world walking/driving, faster-than-Rosetta ARM64 AOT (#674), 184 ms (~5.4 FPS) M5 Max measurement (#609/#653), and MetalFX PR #687; Ahmet mac-newbase (64.0%) enabled the title's own indirect light on D3DMetal via CPU BVH unpacking (606972f) and hit 6.70 FPS (+14.54%) on M5 Max; shitisix (45.0%) reached ~4 FPS GPU-bound pure ARM64 AOT on M5 Max; VIctory-macOS (62.4%) merged #996/#977/#978/#981; and MetalVI (45.0%) merged #24/#26 and opened #27 for the M4 Max 64 GB wired-memory leak."
+    "text": "Direct-to-Metal hybrid backends broke the Apple Silicon performance ceiling overnight: (1) 0xjohnnydev/VIctory-macOS-halfwave50 (★ 54) enters Fast Track with the Hybrid · Wine + Direct Metal (No D3DMetal) badge as the new overall Apple Silicon leader at 66.9% (Self-reported: replaces D3DMetal with VICTORY_GPU=metal via Wine unix-call bridge, demonstrating walking and boat-chase footage at ~30 FPS on M5 Pro 64 GB and reproduced on M4 Max 64 GB; scored conservatively at 20 FPS avg pending raw frametime logs); (2) ottco-dev/ApplePickerVI enters as its own Hybrid Direct Metal card at 63.5% after merging johnnyfranks's VICTORY_GPU=metal backend with 24 GB mip-drop memory control (146ad3a), measuring 7-19 FPS (mostly 10-15 FPS, 65-95 ms/frame, 8-min world run) on an M5 Pro 24 GB while an independent M4 16 GB test (#12) hit OOM at world entry; (3) Pumpinator logged the first audited Apple M6 32 GB world runs in 3r1-Graphics-macOS #22 (36 min without watchdog and 30 min freeze-free into story with WINEMSYNC=0 on D3DMetal 4.0b3 overlay #33). Elsewhere: BareMetalVI (56.9%, ★ 53) updated its README to open-world walking/driving, faster-than-Rosetta ARM64 AOT (#674), 184 ms (~5.4 FPS) M5 Max measurement (#609/#653), and MetalFX PR #687; Ahmet mac-newbase (64.0%) enabled the title's own indirect light on D3DMetal via CPU BVH unpacking (606972f) and hit 6.70 FPS (+14.54%) on M5 Max; shitisix (45.0%) reached ~4 FPS GPU-bound pure ARM64 AOT on M5 Max; VIctory-macOS (62.4%) merged #996/#977/#978/#981; and MetalVI (45.0%) merged #24/#26 and opened #27 for the M4 Max 64 GB wired-memory leak.",
+    "audience": "user",
+    "expires_at": "2026-12-08T10:45:48Z"
   },
   {
     "date": "30 Nov 22:48",
     "timestamp": "2026-11-30T22:48:08Z",
     "tag": "Native Metal",
     "title": "4 new Mac projects join (3r1 Native Metal 42.5%, AeroUp victory-mac 30.0%, florida_boot 20.0%, MetVL 12.0%); 3r1 V5 Verified & AnyPS5-ARM added",
-    "text": "Four newly discovered Apple Silicon projects enter the board (bringing the total to 29 Mac projects and 42 M1-M6 benchmarks): (1) fabriziodee/3r1-Native-Metal joins Fast Track with the Hybrid · Wine + Direct Metal badge at 42.5% (Self-reported: ARM64 native Metal UMA service + IOSurface zero-copy bridge running 3.3-4.1 native FPS in-world on M1 Max 32 GB while D3DMetal shadow work remains active, 5d3576a); (2) AeroUp/victory-mac enters Fast Track at 30.0% (Self-reported: WineHQ 11.0 + MoltenVK 1.4.2 translating 26,503/26,503 RDNA2 shaders to SPIR-V on M3 Pro 18 GB, reaching interactive first-run controller UI and 4K YUV intro decode without D3DMetal, 69ae030); (3) florida_boot (@JasonBotterill) enters Native Metal at 20.0% (Private / Unlisted: native ARM64 + Metal decompilation on a base M5 24 GB reaching loading-screen artwork and studio logo); and (4) cloverfield11/MetVL joins Native Metal at 12.0% (Wine-free Rosetta 2 Mach-O + CAMetalLayer host running 20+ title threads on a 16 GB M5 MacBook Air with monitorx/mwaitx hotpatches, picture still black). Among existing projects, 3r1 Graphics macOS (45.0%) is upgraded to Verified after yomariano reproduced world entry on an M5 Pro 64 GB (0.6-7.9 FPS, fixing a D3DMetal 3.0 fence hang in #30) and Pumpinator validated setup on an Apple M6 32 GB (#22/#29); BareMetalVI (56.9%, now on main) added a verified M2 Ultra 64 GB 300 s A/B run (#613); VIctory-macOS (62.4%) opened PR #919 (VICTORY_HOST=metal own D3D12 on winemetal, ~138 ms / ~7.2 FPS on M5 Max and 332 ms / ~3.0 FPS on M5 Pro 24 GB #221) plus #910 (MetalHost); Deya012 (54.8%) made native ARM64 its primary path (4496975); and AnyTogether/AnyPS5-ARM joins PS5 Dump Watch at 10.0% (documenting zachshallbetter's M4 Pro PPSA38500 relinker dry-run #27523)."
+    "text": "Four newly discovered Apple Silicon projects enter the board (bringing the total to 29 Mac projects and 42 M1-M6 benchmarks): (1) fabriziodee/3r1-Native-Metal joins Fast Track with the Hybrid · Wine + Direct Metal badge at 42.5% (Self-reported: ARM64 native Metal UMA service + IOSurface zero-copy bridge running 3.3-4.1 native FPS in-world on M1 Max 32 GB while D3DMetal shadow work remains active, 5d3576a); (2) AeroUp/victory-mac enters Fast Track at 30.0% (Self-reported: WineHQ 11.0 + MoltenVK 1.4.2 translating 26,503/26,503 RDNA2 shaders to SPIR-V on M3 Pro 18 GB, reaching interactive first-run controller UI and 4K YUV intro decode without D3DMetal, 69ae030); (3) florida_boot (@JasonBotterill) enters Native Metal at 20.0% (Private / Unlisted: native ARM64 + Metal decompilation on a base M5 24 GB reaching loading-screen artwork and studio logo); and (4) cloverfield11/MetVL joins Native Metal at 12.0% (Wine-free Rosetta 2 Mach-O + CAMetalLayer host running 20+ title threads on a 16 GB M5 MacBook Air with monitorx/mwaitx hotpatches, picture still black). Among existing projects, 3r1 Graphics macOS (45.0%) is upgraded to Verified after yomariano reproduced world entry on an M5 Pro 64 GB (0.6-7.9 FPS, fixing a D3DMetal 3.0 fence hang in #30) and Pumpinator validated setup on an Apple M6 32 GB (#22/#29); BareMetalVI (56.9%, now on main) added a verified M2 Ultra 64 GB 300 s A/B run (#613); VIctory-macOS (62.4%) opened PR #919 (VICTORY_HOST=metal own D3D12 on winemetal, ~138 ms / ~7.2 FPS on M5 Max and 332 ms / ~3.0 FPS on M5 Pro 24 GB #221) plus #910 (MetalHost); Deya012 (54.8%) made native ARM64 its primary path (4496975); and AnyTogether/AnyPS5-ARM joins PS5 Dump Watch at 10.0% (documenting zachshallbetter's M4 Pro PPSA38500 relinker dry-run #27523).",
+    "audience": "user",
+    "expires_at": "2026-12-07T22:48:08Z"
   },
   {
     "date": "30 Nov 17:56",
     "timestamp": "2026-11-30T17:56:00Z",
     "tag": "Native Metal",
     "title": "BareMetalVI leads Native Metal at 56.9% (ARM64 parity); Native-Victory 404 (mirror live); Halfwave M5 Pro 5.1-5.4 FPS (#4) & M5 16G 3.4 FPS",
-    "text": "BareMetalVI/BareMetalVI takes the Verified #1 spot in the Native Metal Race at 56.9% (~4.3 FPS across 240 s M5 Pro 48 GB runs, 99% shaders translated, save-load fixed; weights recalibrated from initial 57.4% to story 0.05 and rendering 0.25 for cross-track consistency) and reported ARM64 recompilation reaching parity with Rosetta (#464) alongside zero-copy texture PR #521. LakshanSivakumar/Native-Victory-macOS now returns GitHub HTTP 404 (cause unknown, 0 DMCA notices; read-only mirror live on git.gtahub.st). In Fast Track, Halfwave (64.2%) added a verified M5 Pro 24 GB Series X benchmark via Issue #4 (5.1-5.4 native FPS, 185-198 ms on 80b586d1 vs 191-195 ms on main-mac a8aecd4b, 7 crash-free runs; contributor fork ottco-dev/ApplePickerVI noted while canonical card name awaits upstream confirmation on #5), VIctory-macOS (62.4%) hit 3.4 FPS (295 ms) on a 16 GB M5 MacBook Air (#904) and merged HostExecution (#866), ScarlettMac Native merged #76 (6 compute shaders), BetterXen merged #749, and Xenora installed a hosted textured Metal renderer (49e3e5f)."
+    "text": "BareMetalVI/BareMetalVI takes the Verified #1 spot in the Native Metal Race at 56.9% (~4.3 FPS across 240 s M5 Pro 48 GB runs, 99% shaders translated, save-load fixed; weights recalibrated from initial 57.4% to story 0.05 and rendering 0.25 for cross-track consistency) and reported ARM64 recompilation reaching parity with Rosetta (#464) alongside zero-copy texture PR #521. LakshanSivakumar/Native-Victory-macOS now returns GitHub HTTP 404 (cause unknown, 0 DMCA notices; read-only mirror live on git.gtahub.st). In Fast Track, Halfwave (64.2%) added a verified M5 Pro 24 GB Series X benchmark via Issue #4 (5.1-5.4 native FPS, 185-198 ms on 80b586d1 vs 191-195 ms on main-mac a8aecd4b, 7 crash-free runs; contributor fork ottco-dev/ApplePickerVI noted while canonical card name awaits upstream confirmation on #5), VIctory-macOS (62.4%) hit 3.4 FPS (295 ms) on a 16 GB M5 MacBook Air (#904) and merged HostExecution (#866), ScarlettMac Native merged #76 (6 compute shaders), BetterXen merged #749, and Xenora installed a hosted textured Metal renderer (49e3e5f).",
+    "audience": "user",
+    "expires_at": "2026-12-07T17:56:00Z"
   },
   {
     "date": "30 Nov 09:10",
     "timestamp": "2026-11-30T09:10:00Z",
     "tag": "Native Metal",
     "title": "Rustory VI (35.0% Native) & PigBun Victory (40.0% Hybrid) promoted; MetalVI Verified (2 Macs), BetterXen 25.0%",
-    "text": "Promoted two new Apple Silicon runtimes: starsix55/rustory-vi enters Native Metal at 35.0% (Self-reported: zero-Wine Rust + Metal runtime reporting 20–30 FPS menus and prologue scene load with incomplete 3D world, a735066) and PigBun-AI/PigBun-Victory-Macos enters Fast Track with the Hybrid · Wine + Direct Metal (No D3DMetal) badge at 40.0% (Self-reported: foundation release drawing prologue room/doorway frames with HUD, 87918ec). Aoody743/MetalVI (45.0%) is upgraded to Verified (2 Macs) after an independent M1 Max 32 GB confirmation reached the 3D prologue before ~25.5 GB wired OOM (#23), while all 25,758/25,758 corpus shaders now translate and l3-native Wine-free work is underway. MacosPorters/betterxen rises to 25.0% after advancing from Boot to Picture (#723/#724) and merging gfx10-translate (1,535/4,331 target shaders). Added 4 hardware reports to #mac-tests (including VIctory-macOS #829 11–12 FPS M4 Max 128 GB Series S and Ahmet vs main M1 Max 32 GB A/B #771), while VIctory-macOS #221/#835 custom D3D12-on-Metal reached world load on M5 Pro (headless), shitisix measured a 283 ms (~3.5 FPS) ARM64 AOT Series X frame budget, and dazacode/vilauncher shipped v2.0."
+    "text": "Promoted two new Apple Silicon runtimes: starsix55/rustory-vi enters Native Metal at 35.0% (Self-reported: zero-Wine Rust + Metal runtime reporting 20–30 FPS menus and prologue scene load with incomplete 3D world, a735066) and PigBun-AI/PigBun-Victory-Macos enters Fast Track with the Hybrid · Wine + Direct Metal (No D3DMetal) badge at 40.0% (Self-reported: foundation release drawing prologue room/doorway frames with HUD, 87918ec). Aoody743/MetalVI (45.0%) is upgraded to Verified (2 Macs) after an independent M1 Max 32 GB confirmation reached the 3D prologue before ~25.5 GB wired OOM (#23), while all 25,758/25,758 corpus shaders now translate and l3-native Wine-free work is underway. MacosPorters/betterxen rises to 25.0% after advancing from Boot to Picture (#723/#724) and merging gfx10-translate (1,535/4,331 target shaders). Added 4 hardware reports to #mac-tests (including VIctory-macOS #829 11–12 FPS M4 Max 128 GB Series S and Ahmet vs main M1 Max 32 GB A/B #771), while VIctory-macOS #221/#835 custom D3D12-on-Metal reached world load on M5 Pro (headless), shitisix measured a 283 ms (~3.5 FPS) ARM64 AOT Series X frame budget, and dazacode/vilauncher shipped v2.0.",
+    "audience": "user",
+    "expires_at": "2026-12-07T09:10:00Z"
   },
   {
     "date": "30 Nov 01:50",
     "timestamp": "2026-11-30T01:50:00Z",
     "tag": "Native Metal",
     "title": "BetterXen (22.0% M5 32 GB first frame) & Mangrove (22.0% pure ARM64 static recomp) join; VIctory-macOS merges M4 Max 128 GB 11–12 FPS report",
-    "text": "BetterXen (MacosPorters/betterxen) enters Fast Track at 22.0% after merging 20+ PRs (#691–#713): an independent non-VIctory layer (ARM64 Rust launcher + C++20 PE32+ shims) that now boots the retail build to its first visible screen and accepts GameInput controller input on an Apple M5 32 GB (#697, #704, #708). Mangrove (PerceptionSilent5111, r/macgaming Update 2, 414↑) enters the Native Metal Race at 22.0% (Private / Unlisted): a from-scratch pure ARM64 + Metal static recompilation (no Rosetta 2, no Wine) demonstrating intro video/text and working audio. VIctory-macOS (62.4%) merged two M4 Max 128 GB reports into its official README (#850, including 11–12 FPS prologue world at 720p Series S #829) and tuned its 24 GB Mac preset (-14 ms/frame, #831), while ScarlettMac Native (42.5%) merged single-pass heap mirroring (~19% faster world frames, #74) and stencil RT views (#67)."
+    "text": "BetterXen (MacosPorters/betterxen) enters Fast Track at 22.0% after merging 20+ PRs (#691–#713): an independent non-VIctory layer (ARM64 Rust launcher + C++20 PE32+ shims) that now boots the retail build to its first visible screen and accepts GameInput controller input on an Apple M5 32 GB (#697, #704, #708). Mangrove (PerceptionSilent5111, r/macgaming Update 2, 414↑) enters the Native Metal Race at 22.0% (Private / Unlisted): a from-scratch pure ARM64 + Metal static recompilation (no Rosetta 2, no Wine) demonstrating intro video/text and working audio. VIctory-macOS (62.4%) merged two M4 Max 128 GB reports into its official README (#850, including 11–12 FPS prologue world at 720p Series S #829) and tuned its 24 GB Mac preset (-14 ms/frame, #831), while ScarlettMac Native (42.5%) merged single-pass heap mirroring (~19% faster world frames, #74) and stencil RT views (#67).",
+    "audience": "user",
+    "expires_at": "2026-12-07T01:50:00Z"
   },
   {
     "date": "30 Nov 01:10",
     "timestamp": "2026-11-30T01:10:00Z",
     "tag": "Native Metal",
     "title": "Deya012 Native Metal hits 54.8% (16 GB M4 playable prologue), shitisix AOT ARM64 & 3r1 Graphics V5 join at 45.0%, Solarthis goes public at 45.0%",
-    "text": "Deep GitHub discovery after fixing the >5-OR search limit surfaced four public Apple Silicon repositories: (1) Deya012/VIvid (renamed) enters the Native Metal Race at 54.8% (Self-reported): a public continuation fork of Native-Victory-macOS running the prologue prison yard with player control at 2–3 native FPS (720p) on a 16 GB Apple M4 over 30-minute runs with zero OOM (~12.3 GB RAM), plus an experimental pure ARM64 path holding a 7-min world run. (2) shitisix/native-victory-macos joins Native Metal at 45.0% (★ 3), recompiling x86-64 to ARM64 ahead-of-time (AOT) by default and running in the 3D world at 2.6–3.8 native FPS. (3) Solarthis/victory-macos-m5 is now a public GitHub repo and rises from 40.0% to 45.0%, documenting 4–5 native FPS heavy-frame medians (185–259 ms) across story, intro, and free roam saves on a 24 GB MacBook Pro M5. (4) fabriziodee/3r1-Graphics-macOS (Graphics V5) joins Fast Track at 45.0% (★ 3), logging a 7.2 native FPS median over a 29m 44s boat scene telemetry span on M1 Max 32 GB."
+    "text": "Deep GitHub discovery after fixing the >5-OR search limit surfaced four public Apple Silicon repositories: (1) Deya012/VIvid (renamed) enters the Native Metal Race at 54.8% (Self-reported): a public continuation fork of Native-Victory-macOS running the prologue prison yard with player control at 2–3 native FPS (720p) on a 16 GB Apple M4 over 30-minute runs with zero OOM (~12.3 GB RAM), plus an experimental pure ARM64 path holding a 7-min world run. (2) shitisix/native-victory-macos joins Native Metal at 45.0% (★ 3), recompiling x86-64 to ARM64 ahead-of-time (AOT) by default and running in the 3D world at 2.6–3.8 native FPS. (3) Solarthis/victory-macos-m5 is now a public GitHub repo and rises from 40.0% to 45.0%, documenting 4–5 native FPS heavy-frame medians (185–259 ms) across story, intro, and free roam saves on a 24 GB MacBook Pro M5. (4) fabriziodee/3r1-Graphics-macOS (Graphics V5) joins Fast Track at 45.0% (★ 3), logging a 7.2 native FPS median over a 29m 44s boat scene telemetry span on M1 Max 32 GB.",
+    "audience": "user",
+    "expires_at": "2026-12-07T01:10:00Z"
   },
   {
     "date": "30 Nov 00:25",
     "timestamp": "2026-11-30T00:25:00Z",
     "tag": "Native Metal",
     "title": "Added Ahmet VIctory mac-newbase (64.0%), MetalVI Hybrid Direct Metal (45.0%, zero D3DMetal), and ScarlettMac Native (42.5%)",
-    "text": "Three public Apple Silicon repositories join the board after deep source and README audits: (1) Ahmet-Dedeler/VIctory (mac-newbase) enters Fast Track at 64.0% (Verified), achieving 5.7–7.7 native FPS median (6–8 FPS, peaks ~10 FPS) in the open world on M5 Max 64 GB via mach_vm_remap zero-copy (VICTORY_ALIAS=1), rbtree wineserver views, and 21 >32 KiB Metal mesh fixes (reproduced on M1 Max 32 GB in #771). (2) Aoody743/MetalVI enters at 45.0% with a new Hybrid · Wine + Direct Metal (No D3DMetal) badge: it turns off D3DMetal by default, rendering straight to Metal via a custom victorymetal unixlib, in-process Metal Shader Converter (24/24 >32 KiB mesh shaders fit), and zero-copy newBufferWithBytesNoCopy spans (~0.8 FPS lit 3D world on M1 Max 64 GB). (3) AeroUp/scarlettmac-native joins the Native Metal Race at 42.5% (zero Wine, Rust + Rosetta + MetalFX), completing 21-min windowed 3D opening runs on 18 GB M3 Pro (12–13 GB flat swap) and 4–5 FPS on 36 GB Macs."
+    "text": "Three public Apple Silicon repositories join the board after deep source and README audits: (1) Ahmet-Dedeler/VIctory (mac-newbase) enters Fast Track at 64.0% (Verified), achieving 5.7–7.7 native FPS median (6–8 FPS, peaks ~10 FPS) in the open world on M5 Max 64 GB via mach_vm_remap zero-copy (VICTORY_ALIAS=1), rbtree wineserver views, and 21 >32 KiB Metal mesh fixes (reproduced on M1 Max 32 GB in #771). (2) Aoody743/MetalVI enters at 45.0% with a new Hybrid · Wine + Direct Metal (No D3DMetal) badge: it turns off D3DMetal by default, rendering straight to Metal via a custom victorymetal unixlib, in-process Metal Shader Converter (24/24 >32 KiB mesh shaders fit), and zero-copy newBufferWithBytesNoCopy spans (~0.8 FPS lit 3D world on M1 Max 64 GB). (3) AeroUp/scarlettmac-native joins the Native Metal Race at 42.5% (zero Wine, Rust + Rosetta + MetalFX), completing 21-min windowed 3D opening runs on 18 GB M3 Pro (12–13 GB flat swap) and 4–5 FPS on 36 GB Macs.",
+    "audience": "user",
+    "expires_at": "2026-12-07T00:25:00Z"
   },
   {
     "date": "29 Nov 23:10",
     "timestamp": "2026-11-29T23:10:00Z",
     "tag": "Native Metal",
     "title": "Leonida Native (55.5%) & BareMetal (35.0%) join Native Metal; Halfwave hits 64.2% (15m boat), VIctory-macOS 62.4% (past prison + Metal PRs)",
-    "text": "Two private Native Metal runtimes join via GitHub submissions: LakshanSivakumar's Leonida Native enters at 55.5% (Issue #3, M5 Pro 48 GB, ~4 native FPS walkable prologue + 10+ min runs with Xbox/DS4/DualSense, white-world past-prison save at 5.9 FPS) and prex-xo's BareMetal enters at 35.0% (Issue #2, M5 Pro 24 GB, 4–6 FPS world loop on Rosetta 2 + experimental pure ARM64 path, picture still black). In Fast Track, Halfwave rises to 64.2% (15 Macs including M4 Max 128 GB DualSense #21 and a 15-min crash-free boat drive at 3–4 FPS on M4 Pro #23) and VIctory-macOS rises to 62.4% (pawn shop robbery & river chase past prison on M1 Max 32 GB #662, 17-min flat-swap M1 Pro 16 GB #781, plus open PRs #832–#835 targeting D3D12 directly on Metal without D3DMetal)."
+    "text": "Two private Native Metal runtimes join via GitHub submissions: LakshanSivakumar's Leonida Native enters at 55.5% (Issue #3, M5 Pro 48 GB, ~4 native FPS walkable prologue + 10+ min runs with Xbox/DS4/DualSense, white-world past-prison save at 5.9 FPS) and prex-xo's BareMetal enters at 35.0% (Issue #2, M5 Pro 24 GB, 4–6 FPS world loop on Rosetta 2 + experimental pure ARM64 path, picture still black). In Fast Track, Halfwave rises to 64.2% (15 Macs including M4 Max 128 GB DualSense #21 and a 15-min crash-free boat drive at 3–4 FPS on M4 Pro #23) and VIctory-macOS rises to 62.4% (pawn shop robbery & river chase past prison on M1 Max 32 GB #662, 17-min flat-swap M1 Pro 16 GB #781, plus open PRs #832–#835 targeting D3D12 directly on Metal without D3DMetal).",
+    "audience": "user",
+    "expires_at": "2026-12-06T23:10:00Z"
   },
   {
     "date": "29 Nov 09:15",
     "timestamp": "2026-11-29T09:15:00Z",
     "tag": "Native Metal",
     "title": "Maré (arnaldocarpi) promoted to 55.8% Native Metal (private/self-reported), Halfwave adds SDL2 controllers, VIctory-macOS merges #723/#772",
-    "text": "Maré (arnaldocarpi, Issue #1) moves to 55.8% in the Native Metal Race (Private / Unlisted, Self-reported) after reporting prologue cell controls at 6.3–7.0 native FPS (MetalFX temporal, 134–160 ms, 200–240 s runs) on a 64 GB M1 Max via a Rosetta 2 host + separate GFX10-to-Metal GPU process; rendering and stability remain conservative pending logs or multi-Mac reproduction. Halfwave (63.7%) merged SDL2 Xbox/PlayStation controller support (PR #20, cfed0d1) and expanded its matrix to 14 Macs. VIctory-macOS (61.5%) merged ordered CPU title copies (#723) and aspect-ratio preservation (#772), while Ahmet-Dedeler shared D3DMetal 4.0b3 RT tier 1.1 (#765) and Wine+Rosetta TLS (-23% frame time, #764) benchmarks on M5 Max. Sanitized an upstream PC reference string for strict policy compliance."
+    "text": "Maré (arnaldocarpi, Issue #1) moves to 55.8% in the Native Metal Race (Private / Unlisted, Self-reported) after reporting prologue cell controls at 6.3–7.0 native FPS (MetalFX temporal, 134–160 ms, 200–240 s runs) on a 64 GB M1 Max via a Rosetta 2 host + separate GFX10-to-Metal GPU process; rendering and stability remain conservative pending logs or multi-Mac reproduction. Halfwave (63.7%) merged SDL2 Xbox/PlayStation controller support (PR #20, cfed0d1) and expanded its matrix to 14 Macs. VIctory-macOS (61.5%) merged ordered CPU title copies (#723) and aspect-ratio preservation (#772), while Ahmet-Dedeler shared D3DMetal 4.0b3 RT tier 1.1 (#765) and Wine+Rosetta TLS (-23% frame time, #764) benchmarks on M5 Max. Sanitized an upstream PC reference string for strict policy compliance.",
+    "audience": "user",
+    "expires_at": "2026-12-06T09:15:00Z"
   },
   {
     "date": "29 Nov 08:05",
     "timestamp": "2026-11-29T08:05:00Z",
     "tag": "Fast Track",
     "title": "MacBox jumps to 40.0% on Halfwave engine, Halfwave hits 63.7% (M1 Pro 16 GB 2+ FPS), VIctory-macOS lands async compute",
-    "text": "MacBox (40.0%, up from 25.0%) replaced its legacy XCL backend with a pinned Halfwave Wine/D3DMetal engine and rendered the 3D prison prologue corridor on M5 Max 64 GB (35064f5; severe geometry artifacts remain, FPS unmeasured). Halfwave rises to 63.7% (94c6b0f): PR #19 enabled VICTORY_VIEW_INLINE=all by default, tripling 16 GB M1 Pro runs to 2.0–2.2 FPS (15 min) while restoring TV/phone DSP audio and deep interview-room shadows. VIctory-macOS (61.5%) merged async compute (#759), memory-pressure release (#754), default ray skip (#763), and HostCommands refactors (#766/#768), with M2 Air 16 GB reaching 1–2 FPS (#140). xcl-mac (27.0%) shipped 30 FPS intro/setup video (run15-planes), and Xenora (9.8%) passed XTRE Metal session tests (#1525)."
+    "text": "MacBox (40.0%, up from 25.0%) replaced its legacy XCL backend with a pinned Halfwave Wine/D3DMetal engine and rendered the 3D prison prologue corridor on M5 Max 64 GB (35064f5; severe geometry artifacts remain, FPS unmeasured). Halfwave rises to 63.7% (94c6b0f): PR #19 enabled VICTORY_VIEW_INLINE=all by default, tripling 16 GB M1 Pro runs to 2.0–2.2 FPS (15 min) while restoring TV/phone DSP audio and deep interview-room shadows. VIctory-macOS (61.5%) merged async compute (#759), memory-pressure release (#754), default ray skip (#763), and HostCommands refactors (#766/#768), with M2 Air 16 GB reaching 1–2 FPS (#140). xcl-mac (27.0%) shipped 30 FPS intro/setup video (run15-planes), and Xenora (9.8%) passed XTRE Metal session tests (#1525).",
+    "audience": "user",
+    "expires_at": "2026-12-06T08:05:00Z"
   },
   {
     "date": "28 Nov 19:45",
     "timestamp": "2026-11-28T19:45:16Z",
     "tag": "Fast Track",
     "title": "Multi-Mac Fast Track telemetry, Native-Victory 934 s world run, and MetalFX PR — scores held",
-    "text": "Verified 13-Mac Halfwave matrix (4.1 FPS M5 Pro 24 GB, 2.0 FPS 9-min boat run M4 Pro), VIctory-macOS #704/#707/#708 merges plus single-reporter Series S pawn shop progression (#662), ScarlettMac UI blending (#22), Native-Victory M4 Max 128 GB 934 s world run (#614) and MetalFX SR PR (#636), and avatarmanz 404 mirror persistence. No scores changed."
+    "text": "Verified 13-Mac Halfwave matrix (4.1 FPS M5 Pro 24 GB, 2.0 FPS 9-min boat run M4 Pro), VIctory-macOS #704/#707/#708 merges plus single-reporter Series S pawn shop progression (#662), ScarlettMac UI blending (#22), Native-Victory M4 Max 128 GB 934 s world run (#614) and MetalFX SR PR (#636), and avatarmanz 404 mirror persistence. No scores changed.",
+    "audience": "user",
+    "expires_at": "2026-12-05T19:45:16Z"
   },
   {
     "date": "28 Nov 13:55",
     "timestamp": "2026-11-28T13:55:00Z",
     "tag": "Native Metal",
     "title": "VIa (ProjectLeonida/Mandy-MacOS) becomes first Native Metal build past 50% (54.3%, self-reported)",
-    "text": "Added ProjectLeonida/Mandy-MacOS (VIa) to the Native Metal Race at 54.3% (Self-reported): zero Wine, zero CrossOver, and zero D3DMetal via a direct d3d12_metal backend (~29,000 Metal shaders; FEXCore ARM64 reaches WinMain). On a single M4 Pro 24 GB (2f4d6c0), it reaches lit open world, HUD, audio, and keyboard/controller input at 1.8–3 FPS for 1–3 min using 12–13.5 GiB RAM (~6.7 GiB wired GPU). Pending independent multi-Mac verification. Upstream ProjectLeonida/mandy (3.1k★) added to radar watch."
+    "text": "Added ProjectLeonida/Mandy-MacOS (VIa) to the Native Metal Race at 54.3% (Self-reported): zero Wine, zero CrossOver, and zero D3DMetal via a direct d3d12_metal backend (~29,000 Metal shaders; FEXCore ARM64 reaches WinMain). On a single M4 Pro 24 GB (2f4d6c0), it reaches lit open world, HUD, audio, and keyboard/controller input at 1.8–3 FPS for 1–3 min using 12–13.5 GiB RAM (~6.7 GiB wired GPU). Pending independent multi-Mac verification. Upstream ProjectLeonida/mandy (3.1k★) added to radar watch.",
+    "audience": "user",
+    "expires_at": "2026-12-05T13:55:00Z"
   },
   {
     "date": "28 Nov 10:18",
     "timestamp": "2026-11-28T10:18:00Z",
     "tag": "Fast Track",
     "title": "Halfwave goes public at 63.0%, VIctory-macOS hits 61.5%, and Native-Victory moves dev private",
-    "text": "Halfwave (halfwave50/VIctory-macOS-halfwave50) is now a public GitHub repo and leads Apple Silicon at 63.0%: verified across 13 Macs (M1 Pro–M5 Pro) with saved games, free roam, water/reflections, 69/69 Metal checks, 2.0 FPS 9-min boat play and 3.1–3.4 FPS cell on M4 Pro 48 GB (6.1 FPS in draft PR #8 on M5 Pro 24 GB). VIctory-macOS climbs to 61.5% on a major main merge wave (#655, #668–#670, #675, #680; 3.4 FPS M4 Pro #131, 6 FPS M1 Max 32 GB #662). ScarlettMac rises to 56.7% with BVH + Wave64 merged (#15, #20) and #5 closed. Native-Victory-macOS holds 45.0%: draft #437 reached ~3.0 FPS clean lit world on M5 Max, while LakshanSivakumar moved active dev private (#578; public repo stays live). PS5 private PC builds reached 15 FPS boat gameplay (death4two, RTX 5090), while Metaspero joins PS5 Mac ARM64 Watch."
+    "text": "Halfwave (halfwave50/VIctory-macOS-halfwave50) is now a public GitHub repo and leads Apple Silicon at 63.0%: verified across 13 Macs (M1 Pro–M5 Pro) with saved games, free roam, water/reflections, 69/69 Metal checks, 2.0 FPS 9-min boat play and 3.1–3.4 FPS cell on M4 Pro 48 GB (6.1 FPS in draft PR #8 on M5 Pro 24 GB). VIctory-macOS climbs to 61.5% on a major main merge wave (#655, #668–#670, #675, #680; 3.4 FPS M4 Pro #131, 6 FPS M1 Max 32 GB #662). ScarlettMac rises to 56.7% with BVH + Wave64 merged (#15, #20) and #5 closed. Native-Victory-macOS holds 45.0%: draft #437 reached ~3.0 FPS clean lit world on M5 Max, while LakshanSivakumar moved active dev private (#578; public repo stays live). PS5 private PC builds reached 15 FPS boat gameplay (death4two, RTX 5090), while Metaspero joins PS5 Mac ARM64 Watch.",
+    "audience": "user",
+    "expires_at": "2026-12-05T10:18:00Z"
   },
   {
     "date": "28 Nov 00:31",
     "timestamp": "2026-11-28T00:31:33Z",
     "tag": "Native Metal",
     "title": "Native lit world lands on main, VIctory-macOS Wave64 merge wave, and Belobug GitHub 404",
-    "text": "No scores changed. Native-Victory-macOS merged preview graphics fixes to main (86cefd22) with Wave64 mesh v_readfirstlane (#518) and indirect draw caps (#459), reaching lit world frames across M3 Pro/M4 Max/M5 Pro/M5 Max but remaining unstable (#521, #522). VIctory-macOS merged Wave64 lighting fixes (#589, #591, #606) and D3DMetal GPU timing cuts (#646). ScarlettMac logged ~3 FPS on a 128 GB Mac (#16), isolating buffer-copy overhead over RAM paging. KytyPS5 logged unverified-host PPSA38500 setup/logo reports (#2600, #2601), and Belobug/VIctory-Belobug-AMD returned GitHub HTTP 404 (mirror live on git.gtahub.st)."
+    "text": "No scores changed. Native-Victory-macOS merged preview graphics fixes to main (86cefd22) with Wave64 mesh v_readfirstlane (#518) and indirect draw caps (#459), reaching lit world frames across M3 Pro/M4 Max/M5 Pro/M5 Max but remaining unstable (#521, #522). VIctory-macOS merged Wave64 lighting fixes (#589, #591, #606) and D3DMetal GPU timing cuts (#646). ScarlettMac logged ~3 FPS on a 128 GB Mac (#16), isolating buffer-copy overhead over RAM paging. KytyPS5 logged unverified-host PPSA38500 setup/logo reports (#2600, #2601), and Belobug/VIctory-Belobug-AMD returned GitHub HTTP 404 (mirror live on git.gtahub.st).",
+    "audience": "user",
+    "expires_at": "2026-12-05T00:31:33Z"
   },
   {
     "date": "27 Nov 16:08",
     "tag": "Native Metal",
-    "text": "Native-Victory-macOS reaches 45%: 3D world now renders a real (still dark) picture in long windowed runs (4cf84c8), texture-range dedup (#359) lands, and MetalFX spike (#381) opens."
+    "text": "Native-Victory-macOS reaches 45%: 3D world now renders a real (still dark) picture in long windowed runs (4cf84c8), texture-range dedup (#359) lands, and MetalFX spike (#381) opens.",
+    "audience": "user",
+    "expires_at": "2026-12-04T16:08:00Z"
   },
   {
     "date": "27 Nov 16:12",
     "tag": "Fast Track",
-    "text": "VIctory-macOS crosses 60.1%: M1 Max 32 GB reaches playable prologue cell (#50), M5 Pro hits 431 ms/frame (~2.3 FPS, #584), and halfwave50 #578 + #552 merge."
+    "text": "VIctory-macOS crosses 60.1%: M1 Max 32 GB reaches playable prologue cell (#50), M5 Pro hits 431 ms/frame (~2.3 FPS, #584), and halfwave50 #578 + #552 merge.",
+    "audience": "user",
+    "expires_at": "2026-12-04T16:12:00Z"
   },
   {
     "date": "27 Nov 16:18",
     "tag": "PC Ceiling",
-    "text": "trustno1-coder/VIctory-NVIDIA jumps to #2 overall on PortWatch at 90.0% (20 FPS avg), behind Belobug (91.3%) and ahead of CGBJ (89.6%) and NotNozy (87.1%)."
+    "text": "trustno1-coder/VIctory-NVIDIA jumps to #2 overall on PortWatch at 90.0% (20 FPS avg), behind Belobug (91.3%) and ahead of CGBJ (89.6%) and NotNozy (87.1%).",
+    "audience": "user",
+    "expires_at": "2026-12-04T16:18:00Z"
   },
   {
     "date": "27 Nov 16:30",
     "tag": "Native ARM64",
-    "text": "Xenora hits 9.8%: merges scheduled multi-threaded Win32 synthetic guest fixture rendering native Metal frames (#991), VirtualQuery/VirtualProtect (#989) and CMPXCHG8B/16B (#993)."
+    "text": "Xenora hits 9.8%: merges scheduled multi-threaded Win32 synthetic guest fixture rendering native Metal frames (#991), VirtualQuery/VirtualProtect (#989) and CMPXCHG8B/16B (#993).",
+    "audience": "dev",
+    "expires_at": "2026-12-04T16:30:00Z"
   },
   {
     "date": "27 Nov 13:21",
     "tag": "Native Metal",
-    "text": "Native-Victory-macOS lands the lighting pass on main (60baf130) with integer SV_Target outputs; boot/menus confirmed fixed on M3 Max and M3 Pro 18 GB reaches prologue audio."
+    "text": "Native-Victory-macOS lands the lighting pass on main (60baf130) with integer SV_Target outputs; boot/menus confirmed fixed on M3 Max and M3 Pro 18 GB reaches prologue audio.",
+    "audience": "user",
+    "expires_at": "2026-12-04T13:21:00Z"
   }
 ]

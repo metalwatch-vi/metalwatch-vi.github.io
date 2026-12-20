@@ -6,6 +6,7 @@
 - Localized editions: https://metalwatch-vi.github.io/ (EN), https://metalwatch-vi.github.io/es/ (ES), https://metalwatch-vi.github.io/fr/ (FR), https://metalwatch-vi.github.io/de/ (DE), https://metalwatch-vi.github.io/pt/ (PT)
 - Dedicated chip guides: https://metalwatch-vi.github.io/16gb/ (16 GB Guide), https://metalwatch-vi.github.io/m1/, https://metalwatch-vi.github.io/m2/, https://metalwatch-vi.github.io/m3/, https://metalwatch-vi.github.io/m4/, https://metalwatch-vi.github.io/m5/, https://metalwatch-vi.github.io/m6/
 - Side-by-Side Port Comparison: https://metalwatch-vi.github.io/compare/
+- Apple Silicon Log Analyzer (Anti-FG & Playbook Matcher): https://metalwatch-vi.github.io/bench/
 - Flagship Port Hubs: https://metalwatch-vi.github.io/ports/winmac/ (WinMac), https://metalwatch-vi.github.io/ports/macbox-gdk/ (MacBox GDK), https://metalwatch-vi.github.io/ports/baremetalvi/ (BareMetalVI)
 - Troubleshooting, Crashes & Archived Repo Successors: https://metalwatch-vi.github.io/fixes/
 - MacBook Air M4 & M5 Thermal Pad Mod Guide (16 GB / 24 GB / 32 GB): https://metalwatch-vi.github.io/air-mod/
@@ -20,26 +21,26 @@
 - M3/M4/M5/M6 cutoff: hardware Ray Tracing and hardware Mesh Shaders (absent on M1/M2); all Apple GPUs use Wave32 vs console RDNA2 Wave64.
 
 ## Quick Port & Launcher Decision Matrix
-- Best 24 GB+ Fast Track port: WinMac (sahib453) (71.0% Verified) | https://metalwatch-vi.github.io/compare/
+- Best 24 GB+ Fast Track port: WinMac (sahib453) (71.0% Verified, Verified on 24 GB (stability 0.35, score 71.0%, latest 2026-12-18)) | https://metalwatch-vi.github.io/compare/
 - Best 16-18 GB port: WinMac (sahib453) (71.0% Verified, WINMAC_SET=16gb) | https://metalwatch-vi.github.io/16gb/
 - Best zero-Wine Pure ARM64 port: BareMetalVI (59.7% Verified, ~9.4-9.6 GB wired) | https://metalwatch-vi.github.io/compare/
-- Americas Launcher MacOS runner pick: WinMac (sahib453) (#1 overall / 16-18 GB, also standalone WinMac.app), MacBox GDK · srt54558 Fork (@1kristijan) (24 GB+ MacBox GDK), vodka-macos (mathiash98) (CrossArch), or BareMetalVI (Pure ARM64) | https://metalwatch-vi.github.io/compare/#americas-launcher
+- Americas Launcher MacOS runner pick: WinMac (sahib453) (24 GB+ Fast Track), WinMac (sahib453) (16-18 GB, also standalone WinMac.app), vodka-macos (mathiash98) (CrossArch), BareMetalVI (Pure ARM64) | https://metalwatch-vi.github.io/compare/#americas-launcher
 
 ## Top Fast Track & Hybrid Track (Rosetta 2 + Wine + D3DMetal / Direct Metal)
 - WinMac (sahib453) — 71.0% (Verified): Playable (#1 Global · 34.4->38.5 FPS M5 Pro 1080p FG off · M5 Ultra 4K 29.1 med ARM64 · M5 Max 1440p 30.0 med · Verified) | https://metalwatch-vi.github.io/#proj-winmac-sahib453
 - MacBox GDK · srt54558 Fork (@1kristijan) — 70.5% (Verified): Playable (25.34 avg opening mission & 19-24 downtown night M4 Pro 24G · Verified · Hybrid Direct Metal) | https://metalwatch-vi.github.io/#proj-srt54558-macbox-gdk
 - MacBox GDK (0xjohnny Direct Metal) — 69.4% (Verified): Playable (20–30 FPS M4 Max · ~22 FPS M5 24G · 50m Retina M5 Max Verified · Hybrid Direct Metal) | https://metalwatch-vi.github.io/#proj-0xjohnny-halfwave-metal
 - vodka-macos (mathiash98) — 68.1% (Verified): Playable (28.07 avg 78m M4 Max · 24.2 98m M5 Pro · 17.5 med SX M4 Pro 24G · 3-Mac Verified · vodka lineage) | https://metalwatch-vi.github.io/#proj-vodka-macos
-- Florida Driving Sim — 66.7% (Self-reported): Playable (26 native FPS author M5 Pro 48G · 2.4 FPS #1 M5 Pro 24G · v0.3.0 SwiftUI .dmg · Self-reported) | https://metalwatch-vi.github.io/#proj-florida-driving-sim
-- MacBox GDK · NeonFrames (Stefan2142) — 66.5% (Self-reported): Playable (25.5-28.3 med M5 Pro 48G · 3.7x fewer hitches · 164-166 ms worst · Hybrid Direct Metal Self-reported) | https://metalwatch-vi.github.io/#proj-neonframes-macbox-gdk
+- ZverDVD M1 Max (Animacustoms) — 64.8% (Verified): Playable (19.5 avg 28m M1 Max 32G · 18.4 med / ~20 real M1 Max 64G · 2-Mac Verified · Fastest M1) | https://metalwatch-vi.github.io/#proj-zverdvd-m1-max
+- 3r1 MetalBridge (ex 3r1 Graphics) — 64.1% (Verified): Playable (35.9–41.3 FPS M5 Pro 64G opt-in · M6 32G 36m · M1 Max ~8 FPS) | https://metalwatch-vi.github.io/#proj-3r1-graphics-macos
 
 ## Top Native Metal Track (Zero Wine · Direct to Metal / ARM64)
 - BareMetalVI — 59.7% (Verified): Playable (10–18 FPS M5 Pro · 11.4–11.9 M4 Pro · 10m rooftop M5 Max · Pure ARM64) | https://metalwatch-vi.github.io/#proj-baremetalvi
-- shitisix Native-Victory (ARM64) — 58.4% (Self-reported): Playable (13.4 FPS cell / 10.5 corridor · M5 Max 128 GB · Pure ARM64 AOT + Direct Metal) | https://metalwatch-vi.github.io/#proj-shitisix-native-victory
-- Maré (arnaldocarpi) — 55.8% (Self-reported): Playable (~6.5 FPS · 1 Mac self-reported · Native Metal) | https://metalwatch-vi.github.io/#proj-arnaldocarpi-native-port
-- Leonida Native (LakshanSivakumar) — 55.5% (Self-reported): Playable (~4 FPS prologue + saves · 1 Mac self-reported · Native Metal) | https://metalwatch-vi.github.io/#proj-leonida-native
 - VIvid (Deya012 Native Metal · 16 GB) — 54.8% (Verified): Playable (2–3 FPS on 16 GB M4 · 30m no-OOM · Native Metal) | https://metalwatch-vi.github.io/#proj-deya012-macos-metal
-- VIa (Mandy-MacOS) — 54.3% (Self-reported): Playable (~2 FPS · 1 Mac self-reported · Native Metal) | https://metalwatch-vi.github.io/#proj-via-mandy-macos
+- shitisix Native-Victory (ARM64) — 54.4% (Self-reported): Playable (13.4 FPS cell / 10.5 corridor · M5 Max 128 GB · Pure ARM64 AOT + Direct Metal) | https://metalwatch-vi.github.io/#proj-shitisix-native-victory
+- Leonida Native (LakshanSivakumar) — 54.1% (Self-reported): Playable (~4 FPS prologue + saves · 1 Mac self-reported · Native Metal) | https://metalwatch-vi.github.io/#proj-leonida-native
+- Maré (arnaldocarpi) — 53.6% (Self-reported): Playable (~6.5 FPS · 1 Mac self-reported · Native Metal) | https://metalwatch-vi.github.io/#proj-arnaldocarpi-native-port
+- VIa (Mandy-MacOS) — 53.6% (Self-reported): Playable (~2 FPS · 1 Mac self-reported · Native Metal) | https://metalwatch-vi.github.io/#proj-via-mandy-macos
 
 ## PC Ceiling Reference (PortWatch Lab Live Top 2)
 - vodka — 93.5% (29.3 FPS Lab · 0.13 crashes/h · NVIDIA / AMD (Windows D3D12) · GitHub Live (★ 14.94k · v0.8.1) · #1 Active GitHub PortWatch Lab (93.5%))

@@ -14,6 +14,7 @@ Usage:
   python3 scripts/publish.py "Custom commit message"
 """
 
+import html
 import json
 import os
 import re
@@ -252,6 +253,83 @@ def check_site_integrity():
         sys.exit(4)
     jsc_status = f"jsc=OK ({js_checked} scripts)" if jsc_path.is_file() else "jsc=SKIP (non-macOS)"
     print(f"Integrity Gate OK ({len(html_files)} HTML pages, {len(sitemap_urls)} sitemap URLs, {jsc_status}, 0 broken links, 0 JSON-LD/XML/JS errors).")
+    for rel_sz, target_kb in (("index.html", 120), ("playbook/index.html", 180)):
+        sz_path = docs_dir / rel_sz
+        if sz_path.is_file():
+            raw_b = sz_path.stat().st_size
+            print(f"INFO [Weight]: docs/{rel_sz} = {raw_b:,} B ({raw_b / 1024:.1f} KB; Phase 3 target <= {target_kb} KB)")
+
+
+def check_recommendations_parity():
+    """Verify docs/llms.txt and docs/compare/index.html #pick match recommend_port() in scripts/build.py."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import build as mw_build
+
+    meta = json.loads((ROOT / "data" / "meta.json").read_text(encoding="utf-8"))
+    as_of_day = str(meta.get("last_updated_utc") or "")[:10]
+    projects = json.loads((ROOT / "data" / "projects.json").read_text(encoding="utf-8"))
+    mac_tests = json.loads((ROOT / "data" / "mac_tests.json").read_text(encoding="utf-8"))
+
+    checks = (
+        ("24 GB+", "- Best 24 GB+ Fast Track port:", 0, mw_build.recommend_port(projects, mac_tests, ram_gb=24, track="fast_track", as_of=as_of_day)),
+        ("16 GB", "- Best 16-18 GB port:", 1, mw_build.recommend_port(projects, mac_tests, ram_gb=16, as_of=as_of_day)),
+        ("Pure ARM64", "- Best zero-Wine Pure ARM64 port:", 2, mw_build.recommend_port(projects, mac_tests, zero_wine=True, as_of=as_of_day)),
+    )
+
+    errors = []
+    llms_path = ROOT / "docs" / "llms.txt"
+    compare_path = ROOT / "docs" / "compare" / "index.html"
+    if not llms_path.is_file():
+        errors.append("docs/llms.txt missing")
+        llms_lines = []
+    else:
+        llms_lines = llms_path.read_text(encoding="utf-8").splitlines()
+
+    pick_cards = []
+    if not compare_path.is_file():
+        errors.append("docs/compare/index.html missing")
+    else:
+        cmp_html = compare_path.read_text(encoding="utf-8")
+        m_pick = re.search(r'<section\b[^>]*id=["\']pick["\'][^>]*>(.*?)</section>', cmp_html, re.I | re.S)
+        if not m_pick:
+            errors.append("docs/compare/index.html missing #pick section")
+        else:
+            pick_cards = [
+                html.unescape(re.sub(r"<[^>]+>", " ", card))
+                for card in re.findall(r'<article\b[^>]*class=["\'][^"\']*\bpb-card\b[^"\']*["\'][^>]*>(.*?)</article>', m_pick.group(1), re.I | re.S)
+            ]
+
+    summary = []
+    for label, prefix, card_idx, (winner, reason) in checks:
+        expected = winner["name"] if winner else reason
+        summary.append(f"{label}={expected}")
+        llms_line = next((ln for ln in llms_lines if ln.startswith(prefix)), None)
+        if llms_line is None:
+            errors.append(f"docs/llms.txt missing line starting with {prefix!r}")
+        elif expected not in llms_line:
+            errors.append(f"docs/llms.txt {label} mismatch: expected {expected!r} in {llms_line!r}")
+
+        if card_idx >= len(pick_cards):
+            errors.append(f"docs/compare/index.html #pick missing card #{card_idx + 1} for {label}")
+        elif expected not in pick_cards[card_idx]:
+            errors.append(f"docs/compare/index.html #pick card #{card_idx + 1} ({label}) missing expected winner {expected!r}")
+
+    if errors:
+        print("ABORT [Recommendations Parity]:", file=sys.stderr)
+        for e in errors:
+            print("  -", e, file=sys.stderr)
+        sys.exit(6)
+    print(f"Recommendations Parity OK ({', '.join(summary)}).")
+
+
+def check_ssot_integrity():
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import build as mw_build
+    projects = json.loads((ROOT / "data" / "projects.json").read_text(encoding="utf-8"))
+    mac_tests = json.loads((ROOT / "data" / "mac_tests.json").read_text(encoding="utf-8"))
+    changelog = json.loads((ROOT / "data" / "changelog.json").read_text(encoding="utf-8"))
+    mw_build.validate_project_scores(projects)
+    mw_build.validate_ssot_integrity(projects, mac_tests, changelog)
 
 
 def check_history_coherence():
@@ -316,6 +394,8 @@ def main():
             sys.exit(1)
         check_anti_dmca()
         check_site_integrity()
+        check_recommendations_parity()
+        check_ssot_integrity()
         check_history_coherence()
         print("CHECK OK -- All read-only gates passed.")
         return

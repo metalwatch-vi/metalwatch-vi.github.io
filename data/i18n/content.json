@@ -132,34 +132,6 @@
     "de": "Langfristiges Architekturprojekt; Monate hinter VIctory-Forks bei echter Spielgrafik",
     "pt": "Projeto de arquitetura a longo prazo; meses atrás dos forks de VIctory em visuais reais"
   },
-  "a4a930683d86": {
-    "en": "Playable",
-    "es": "Jugable",
-    "fr": "Jouable",
-    "de": "Spielbar",
-    "pt": "Jogável"
-  },
-  "784cc4136109": {
-    "en": "Private / Unlisted",
-    "es": "Privado / No listado",
-    "fr": "Privé / Non listé",
-    "de": "Privat / Ungelistet",
-    "pt": "Privado / Não listado"
-  },
-  "0e154ea5ff65": {
-    "en": "Public fork",
-    "es": "Fork público",
-    "fr": "Fork public",
-    "de": "Öffentlicher Fork",
-    "pt": "Fork público"
-  },
-  "5698699cca15": {
-    "en": "In the world",
-    "es": "En el mundo",
-    "fr": "Dans le monde",
-    "de": "In der Welt",
-    "pt": "No mundo"
-  },
   "b380eed1b0da": {
     "en": "Menus / Loading",
     "es": "Menús / Carga",
@@ -2330,27 +2302,6 @@
     "de": "0,6–7,9 FPS (Welteintritt)",
     "pt": "0,6–7,9 FPS (entrada no mundo)"
   },
-  "bcf71e3c6949": {
-    "en": "Hybrid Direct Metal fork",
-    "es": "Fork Híbrido Metal Directo",
-    "fr": "Fork Hybride Metal Direct",
-    "de": "Hybrid Direct Metal Fork",
-    "pt": "Fork Híbrido Metal Direto"
-  },
-  "f594138c0145": {
-    "en": "Playable (10–15 FPS 24G)",
-    "es": "Jugable (10–15 FPS 24G)",
-    "fr": "Jouable (10–15 FPS 24G)",
-    "de": "Spielbar (10–15 FPS 24G)",
-    "pt": "Jogável (10–15 FPS 24G)"
-  },
-  "6350eabb1432": {
-    "en": "Pinned engine fork",
-    "es": "Fork de motor fijado",
-    "fr": "Fork moteur figé",
-    "de": "Gepinnter Engine-Fork",
-    "pt": "Fork de motor fixado"
-  },
   "01b98f0df576": {
     "en": "Public macOS engineering branch (mac-newbase, 606972f) by Ahmet-Dedeler built on avatarmanz/VIctory-7900XTX with mach_vm_remap zero-copy (VICTORY_ALIAS=1) and rbtree wineserver patches. On 1 Dec (606972f, #765), got the title's own indirect light running on D3DMetal (Series X) without host ray tracing by unpacking static bottom-level structures on the CPU (from TuxBox #536/#596), added live runtime tuning (VICTORY_LIVE, VICTORY_AMBIENT_FLOOR_FOLLOW) and hang stack dumps (VICTORY_HANG_WATCH), and logged 5.85 -> 6.70 FPS (+14.54% across 23 matched pairs) in Jason's house on M5 Max alongside 5.7-7.7 FPS open-world medians (reproduced at ~2.4 FPS on M1 Max 32 GB #771).",
     "es": "Rama pública de ingeniería macOS (mac-newbase, 606972f) de Ahmet-Dedeler construida sobre avatarmanz/VIctory-7900XTX con copia cero mach_vm_remap (VICTORY_ALIAS=1) y parches rbtree en wineserver. El 1 dic (606972f, #765) logró ejecutar la luz indirecta propia del título en D3DMetal (Series X) sin ray tracing del host desempaquetando estructuras estáticas de nivel inferior en CPU (de TuxBox #536/#596), añadió ajuste en vivo en ejecución (VICTORY_LIVE, VICTORY_AMBIENT_FLOOR_FOLLOW) y volcados de pila ante cuelgues (VICTORY_HANG_WATCH), y registró 5,85 -> 6,70 FPS (+14,54% en 23 pares emparejados) en la casa de Jason en M5 Max junto a medianas de 5,7-7,7 FPS en mundo abierto (reproducido a ~2,4 FPS en M1 Max 32 GB #771).",
@@ -2533,13 +2484,6 @@
     "de": "30–36m Welt (kein Freeze)",
     "pt": "30–36m mundo (sem travar)"
   },
-  "32361b03bccd": {
-    "en": "V42 ARM64 AOT + direct Metal",
-    "es": "V42 ARM64 AOT + Metal directo",
-    "fr": "V42 ARM64 AOT + Metal direct",
-    "de": "V42 ARM64 AOT + Direct Metal",
-    "pt": "V42 ARM64 AOT + Metal direto"
-  },
   "4ec7a7d3a559": {
     "en": "Independent 2nd-Mac verification on Issue #2 (Stefa008, M4 16 GB, macOS 27.2.1, 78d3241): reached 3D cutscene at ~9m and ran ~14m (~3,776 frames) with no watchdog exit",
     "es": "Verificación independiente en un segundo Mac en Issue #2 (Stefa008, M4 16 GB, macOS 27.2.1, 78d3241): alcanzó la cinemática 3D en ~9m y corrió ~14m (~3.776 frames) sin salida por watchdog",
@@ -2609,13 +2553,6 @@
     "fr": "M6 36m · M5 Pro 25m · M1 Max 29m",
     "de": "M6 36m · M5 Pro 25m · M1 Max 29m",
     "pt": "M6 36m · M5 Pro 25m · M1 Max 29m"
-  },
-  "3d99f3bdbbfb": {
-    "en": "Sibling Native Metal runtime",
-    "es": "Runtime hermano Native Metal",
-    "fr": "Runtime frère Native Metal",
-    "de": "Verwandte Native-Metal-Runtime",
-    "pt": "Runtime irmão Native Metal"
   },
   "997ee0652a2d": {
     "en": "In the world (2.0–5.9 HUD FPS · V42 ARM64 AOT + Direct Metal · M1 Max 32 GB)",
@@ -2778,20 +2715,6 @@
     "de": "Private native ARM64- und Apple-Metal-Dekompilation/Runtime (florida_boot) von @JasonBotterill (kein Wine, kein D3DMetal), demonstriert am 29.–30. Nov. auf einem Basis-Apple-M5 mit 24 GB Unified Memory und von TweakTown bestätigt. Terminal-Logs zeigen 1.114 C-Runtime-Initialisierer bis WinMain, bevor ein natives macOS-Fenster mit Lade-Artwork und Studio-Logo öffnet. Am 3. Dez. meldete der Autor 60% der Titelfunktionen reverse-engineered; der Score bleibt bei 20.0% (Erstes Bild) bis Menü-Interaktion, 3D-Welt-Rendering, FPS-Telemetrie oder öffentlicher Quellcode vorliegen.",
     "pt": "Descompilação/runtime privado nativo ARM64 e Apple Metal (florida_boot) por @JasonBotterill (zero Wine, zero D3DMetal), demonstrado em 29–30 nov em um Apple M5 base com 24 GB de memória unificada e corroborado pelo TweakTown. Logs de terminal mostram 1.114 inicializadores C executando até WinMain antes de abrir uma janela nativa do macOS alternando artes de carregamento e o logo do estúdio. Em 3 dez, o autor reportou ter alcançado 60% das funções do título com engenharia reversa; a pontuação segue em 20.0% (Primeiro frame) aguardando interação de menu, renderização 3D do mundo, telemetria de FPS ou código-fonte público."
   },
-  "0432482b30fd": {
-    "en": "Clean-room Hybrid successor",
-    "es": "Sucesor Hybrid clean-room",
-    "fr": "Successeur Hybrid clean-room",
-    "de": "Clean-Room-Hybrid-Nachfolger",
-    "pt": "Sucessor Hybrid clean-room"
-  },
-  "0049e638b044": {
-    "en": "Playable (8.5 FPS M2 Pro 32G)",
-    "es": "Jugable (8.5 FPS M2 Pro 32G)",
-    "fr": "Jouable (8.5 FPS M2 Pro 32G)",
-    "de": "Spielbar (8.5 FPS M2 Pro 32G)",
-    "pt": "Jogável (8.5 FPS M2 Pro 32G)"
-  },
   "349dce603fc4": {
     "en": "Playable (3.4–12 FPS open world · Metal route 4.1 FPS M1 Max · multi-Mac)",
     "es": "Jugable (3.4–12 FPS mundo abierto · ruta Metal 4.1 FPS M1 Max · multi-Mac)",
@@ -2854,20 +2777,6 @@
     "fr": "4.1 FPS M1 Max Metal · 3.4 M5 16G · 11–12 pic",
     "de": "4.1 FPS M1 Max Metal · 3.4 M5 16G · 11–12 Peak",
     "pt": "4.1 FPS M1 Max Metal · 3.4 M5 16G · 11–12 pico"
-  },
-  "e93d33b0d527": {
-    "en": "Public fork (HTTP 451)",
-    "es": "Fork público (HTTP 451)",
-    "fr": "Fork public (HTTP 451)",
-    "de": "Öffentlicher Fork (HTTP 451)",
-    "pt": "Fork público (HTTP 451)"
-  },
-  "0c1a6ebb2fc6": {
-    "en": "Public fork (paused)",
-    "es": "Fork público (pausado)",
-    "fr": "Fork public (en pause)",
-    "de": "Öffentlicher Fork (pausiert)",
-    "pt": "Fork público (pausado)"
   },
   "7bfb58bf3dbb": {
     "en": "Playable (24–30 FPS M5 Pro self-rep · Hybrid Direct Metal)",
@@ -3086,13 +2995,6 @@
     "de": "35.9–41.3 FPS (Waves 10–12)",
     "pt": "35.9–41.3 FPS (Ondas 10–12)"
   },
-  "e799975a8b0c": {
-    "en": "Public successor (code frozen)",
-    "es": "Sucesor público (código congelado)",
-    "fr": "Successeur public (code gelé)",
-    "de": "Öffentlicher Nachfolger (Code eingefroren)",
-    "pt": "Sucessor público (código congelado)"
-  },
   "466df9614b18": {
     "en": "Playable (13.4 FPS cell / 10.5 corridor · M5 Max 128 GB · Pure ARM64 AOT + Direct Metal)",
     "es": "Jugable (13.4 FPS celda / 10.5 pasillo · M5 Max 128 GB · ARM64 AOT puro + Metal directo)",
@@ -3162,13 +3064,6 @@
     "fr": "15m sans crash · fuite ~2 Go/m (>40 Go)",
     "de": "15m absturzfrei · ~2 GB/m Leak (>40 GB)",
     "pt": "15m sem travar · vazamento ~2 GB/m (>40 GB)"
-  },
-  "de5806456115": {
-    "en": "Playable (23–30 FPS Verified)",
-    "es": "Jugable (23–30 FPS verificado)",
-    "fr": "Jouable (23–30 FPS vérifié)",
-    "de": "Spielbar (23–30 FPS verifiziert)",
-    "pt": "Jogável (23–30 FPS verificado)"
   },
   "8c85d15e4175": {
     "en": "24–30 FPS M5 Pro headline is a single-reporter README summary without raw frametime logs or second-Mac verification yet (capped conservatively at 18.0 FPS avg)",
@@ -3435,27 +3330,6 @@
     "fr": "Le dépôt GitHub upstream a renvoyé HTTP 451 (retrait DMCA, 2026-12-03 ; sans miroir git.gtahub.st). La suite active de VICTORY_HOST=metal continue dans EleshVaishnav/VIne",
     "de": "Das Upstream-GitHub-Repository gab HTTP 451 zurück (DMCA-Takedown, 2026-12-03; kein git.gtahub.st-Mirror). Die aktive Fortsetzung von VICTORY_HOST=metal läuft in EleshVaishnav/VIne",
     "pt": "O repositório GitHub upstream retornou HTTP 451 (remoção DMCA, 2026-12-03; sem mirror no git.gtahub.st). A continuação ativa de VICTORY_HOST=metal segue em EleshVaishnav/VIne"
-  },
-  "c1c443cf8d97": {
-    "en": "Hybrid Direct Metal fork (HTTP 404)",
-    "es": "Fork Hybrid Direct Metal (HTTP 404)",
-    "fr": "Fork Hybrid Direct Metal (HTTP 404)",
-    "de": "Hybrid-Direct-Metal-Fork (HTTP 404)",
-    "pt": "Fork Hybrid Direct Metal (HTTP 404)"
-  },
-  "7453cda3cee3": {
-    "en": "Playable (3.5–3.9 FPS M5 16G)",
-    "es": "Jugable (3.5–3.9 FPS M5 16G)",
-    "fr": "Jouable (3.5–3.9 FPS M5 16 Go)",
-    "de": "Spielbar (3.5–3.9 FPS M5 16G)",
-    "pt": "Jogável (3.5–3.9 FPS M5 16G)"
-  },
-  "4aca5e37170b": {
-    "en": "Clean-room VICTORY_HOST=metal fork",
-    "es": "Fork clean-room VICTORY_HOST=metal",
-    "fr": "Fork clean-room VICTORY_HOST=metal",
-    "de": "Clean-Room-Fork VICTORY_HOST=metal",
-    "pt": "Fork clean-room VICTORY_HOST=metal"
   },
   "8676ce91e7bc": {
     "en": "GitHub repository returned HTTP 404 (cause unknown, observed 2026-12-04T08:25Z; no git.gtahub.st mirror)",
@@ -4444,13 +4318,6 @@
     "de": "Offene PRs #19 (Static-Sampler-Table-Binding in der Compute-Fixture) und #20 (mimalloc-v2-Fallback für Wine-9-Startabbrüche auf M2 Max 32 GB) warten noch auf den Merge",
     "pt": "Seguem pendentes de merge os PRs abertos #19 (binding de tabela de samplers estáticos na fixture compute) e #20 (fallback mimalloc v2 para falhas de arranque no Wine 9 no M2 Max 32 GB)"
   },
-  "10e4e37c72fd": {
-    "en": "Public fork · M1 Max 32 GB",
-    "es": "Fork público · M1 Max 32 GB",
-    "fr": "Fork public · M1 Max 32 Go",
-    "de": "Öffentlicher Fork · M1 Max 32 GB",
-    "pt": "Fork público · M1 Max 32 GB"
-  },
   "82bbb8333517": {
     "en": "Issue #5 reports a pre-menu startup breakpoint on M3 Max (macOS 27.2.1, CrossOver Wine 11.0 + D3DMetal, Stage 6.4); low recent commit velocity compared to VIctory-macOS and ScarlettMac",
     "es": "El Issue #5 reporta un breakpoint de arranque antes del menú en M3 Max (macOS 27.2.1, CrossOver Wine 11.0 + D3DMetal, Stage 6.4); baja velocidad reciente de commits frente a VIctory-macOS y ScarlettMac",
@@ -4590,13 +4457,6 @@
     "fr": "**Filtre éditorial :** Rejet des annonces virales non vérifiées sur X (`@RayanSMX` clickbait 60 FPS M4 Max / PS4 Claude AI ; aucun dépôt ni build ID).",
     "de": "**Redaktionsfilter:** Unverifizierte virale X-Behauptungen verworfen (`@RayanSMX` 60 FPS M4 Max / PS4 Claude AI Clickbait; weder Repo noch Build-ID).",
     "pt": "**Filtro editorial:** Descartadas alegações virais sem verificação no X (`@RayanSMX` clickbait 60 FPS M4 Max / PS4 Claude AI; sem repositório ou build ID)."
-  },
-  "ecb29a54f96e": {
-    "en": "Playable (25.34 avg opening mission & 19-24 downtown night M4 Pro 24G · Verified)",
-    "es": "Jugable (25.34 prom. misión inicial y 19-24 centro noche M4 Pro 24G · Verificado)",
-    "fr": "Jouable (25.34 moy. mission d'ouverture et 19-24 centre-ville nuit M4 Pro 24 Go · Vérifié)",
-    "de": "Spielbar (25.34 Ø Eröffnungsmission & 19-24 Downtown Nacht M4 Pro 24G · Verifiziert)",
-    "pt": "Jogável (25.34 méd. missão inicial e 19-24 centro noite M4 Pro 24G · Verificado)"
   },
   "7d962a33d72f": {
     "en": "Playable (25.34 avg opening mission & 19-24 downtown night M4 Pro 24G · Verified · Hybrid Direct Metal)",
@@ -4779,13 +4639,6 @@
     "fr": "Vérifié multi-Mac : base de conduite en monde ouvert sur M5 Pro 20c / 48 Go (#92 : 25.7-26.4 FPS natifs médians du titre sur 10.5 min en 5558f45, 34.6-35.3 ms GPU) ; stack M4 Pro 24 Go (filiph07 sur 5558f45 + #53/#71/#79/#80/#83/#87/#93) relève 11.4 FPS avec BVH/RT actif (50.4 ms GPU, 0 OOM/12, éclairage indirect propre) ; session 50m Retina 3K Series X (11.68 FPS médian) sur M5 Max 64 Go (#40), ~1h sur M5 Max 48 Go (#46), ~22 FPS sur M5 24 Go (#46), 20–30 FPS sur M4 Max 128 Go (#8 fermé), 23 FPS sur M6 32 Go (f42960ce), et le patch 16 Go d'AmericasLauncher v2.0.16 tient ~23m à ~10 FPS sur M1 Pro 16 Go (0 erreur GPU)",
     "de": "Multi-Mac-verifiziert: M5 Pro 20c / 48 GB Open-World-Fahrbasis (#92: 25.7-26.4 Median-Native-Title-FPS über 10.5 Min auf 5558f45, 34.6-35.3 ms GPU); M4 Pro 24 GB Test-Stack (filiph07 auf 5558f45 + #53/#71/#79/#80/#83/#87/#93) misst 11.4 FPS mit aktiviertem BVH/RT (50.4 ms GPU, 0 OOM/12, saubere indirekte Beleuchtung); 50m Retina 3K Series-X-Session (11.68 FPS Median) auf M5 Max 64 GB (#40), ~1h auf M5 Max 48 GB (#46), ~22 FPS auf M5 24 GB (#46), 20–30 FPS auf M4 Max 128 GB (#8 geschlossen), 23 FPS auf M6 32 GB (f42960ce) und der 16-GB-Patch von AmericasLauncher v2.0.16 erreicht ~23m bei ~10 FPS auf einem 16-GB-M1-Pro (0 GPU-Fehler)",
     "pt": "Verificado multi-Mac: linha de base de direção em mundo aberto no M5 Pro 20c / 48 GB (#92: 25.7-26.4 FPS nativos medianos do título em 10.5 min no 5558f45, 34.6-35.3 ms GPU); stack M4 Pro 24 GB (filiph07 em 5558f45 + #53/#71/#79/#80/#83/#87/#93) registra 11.4 FPS com BVH/RT ligado (50.4 ms GPU, 0 OOM/12, iluminação de rebote limpa); sessão 50m Retina 3K Series X (11.68 FPS mediano) no M5 Max 64 GB (#40), ~1h no M5 Max 48 GB (#46), ~22 FPS no M5 24 GB (#46), 20–30 FPS no M4 Max 128 GB (#8 fechado), 23 FPS no M6 32 GB (f42960ce) e o patch 16 GB do AmericasLauncher v2.0.16 registra ~23m a ~10 FPS em um M1 Pro 16 GB (0 erros GPU)"
-  },
-  "7d18890bdd3e": {
-    "en": "Playable (25.5-28.3 med M5 Pro 48G · 3.7x fewer hitches · Self-reported)",
-    "es": "Jugable (25.5-28.3 med M5 Pro 48G · 3.7x menos tirones · Autoinformado)",
-    "fr": "Jouable (25.5-28.3 méd M5 Pro 48G · 3.7x moins de saccades · Auto-déclaré)",
-    "de": "Spielbar (25.5-28.3 Med M5 Pro 48G · 3.7x weniger Ruckler · Selbstgemeldet)",
-    "pt": "Jogável (25.5-28.3 med M5 Pro 48G · 3.7x menos engasgos · Autorrelatado)"
   },
   "52315fd35804": {
     "en": "Multi-Mac Verified on M4 Pro 24 GB (19.93 native FPS intro 10+ min 0 OOM in MetalWatch #13), corroborated by independent M4 Pro 24 GB, M4 Pro 48 GB (~30 Series S), and M5 Pro 20c / 48 GB (Stefan2142 #93 on main 332cf60: 25.1 med native title FPS, 33.7 ms GPU, 311 ms worst); upstream author 0xjohnny publicly endorsed the fork on Dec 8",
@@ -5109,20 +4962,6 @@
     "de": "**Rubrik-Angleichungen:** `NeonFrames` kalibriert `67.7% -> 66.5%` (übernimmt Upstreams `23.0`-FPS-Stufe gemäß eigener A/B-Läufe bei Beibehaltung der `3.7x` geringeren Ruckler), `VIne` kalibriert `59.1% -> 58.5%` (Self-reported-Rendering auf `0.45`-Deckel angepasst) und `BetterXen` kalibriert `40.0% -> 35.0%` (Welt geladen mit schwarzer 3D-Ausgabe laut `#887`/`#901` und README `Stage: Picture` des Autors, entsprechend `baremetal-native` und `rustory-vi`).",
     "pt": "**Alinhamentos de Rubrica:** `NeonFrames` calibrado `67.7% -> 66.5%` (iguala o nível `23.0` FPS do upstream conforme seus próprios testes A/B mantendo o destaque de `3.7x` menos engasgos), `VIne` calibrado `59.1% -> 58.5%` (alinhando renderização Self-reported ao teto de `0.45`) e `BetterXen` calibrado `40.0% -> 35.0%` (carga do mundo com saída 3D preta conforme `#887`/`#901` e README `Stage: Picture` do autor, equiparando-se a `baremetal-native` e `rustory-vi`)."
   },
-  "0581e4aa14f5": {
-    "en": "In the world (9.1-10.8 FPS headless)",
-    "es": "En el mundo (9.1-10.8 FPS headless)",
-    "fr": "Dans le monde (9.1-10.8 FPS headless)",
-    "de": "In der Welt (9.1-10.8 FPS Headless)",
-    "pt": "No mundo (9.1-10.8 FPS headless)"
-  },
-  "1ca7324450c3": {
-    "en": "Pure ARM64 AOT + --max-fps",
-    "es": "ARM64 puro AOT + --max-fps",
-    "fr": "ARM64 pur AOT + --max-fps",
-    "de": "Reines ARM64 AOT + --max-fps",
-    "pt": "ARM64 puro AOT + --max-fps"
-  },
   "7d67fea48888": {
     "en": "In the world (8.1-10.8 FPS 420s headless · 9.12 med save · Pure ARM64 AOT + Direct Metal Self-reported)",
     "es": "En el mundo (8.1-10.8 FPS 420s headless · 9.12 med save · ARM64 puro AOT + Metal directo Auto-reportado)",
@@ -5192,20 +5031,6 @@
     "fr": "420s 0 erreur GPU · 12.1 Gio pic (headless)",
     "de": "420s 0 GPU-Fehler · 12.1 GiB Peak (Headless)",
     "pt": "420s 0 erros de GPU · 12.1 GiB pico (headless)"
-  },
-  "3e45168c98ab": {
-    "en": "Public fork · main/beta 98dbcb7",
-    "es": "Fork público · main/beta 98dbcb7",
-    "fr": "Fork public · main/beta 98dbcb7",
-    "de": "Öffentlicher Fork · main/beta 98dbcb7",
-    "pt": "Fork público · main/beta 98dbcb7"
-  },
-  "06f4b58143d5": {
-    "en": "Public fork · main e5ecd7c",
-    "es": "Fork público · main e5ecd7c",
-    "fr": "Fork public · main e5ecd7c",
-    "de": "Öffentlicher Fork · main e5ecd7c",
-    "pt": "Fork público · main e5ecd7c"
   },
   "1743292c2066": {
     "en": "Main and beta unified at 98dbcb7 (136 synthetic Metal tests), merging ad5a9a3 (#73 LICM guard, #63 ComputeWave GPU ranges, #78 Apple 9 --fast-ir nan fix for M3 black world, #79 18 GB low-ram, #64 M5 Max MTLBinaryArchive rescue, #66 64 MiB shared buffer heaps -67% res_commit / -41% detile, #91 bucket-aware 16 MiB staging chunks ~6x faster burst detile / -38.5% >150 ms hitches) plus 12 merged PRs (#60, #67-#69, #71, #83, #87, #92, #95, #96), RT compression (d172af1), BVH4 ty<6 guard (3bbaf35), and MACBOX_HALVES_GROUP_SKIP (d63a566)",
@@ -5461,12 +5286,6 @@
     "fr": "PRs fusionnés #3092 (abaissement entier/AVX tier-2 Hyperion + TLB mémoire rapide en ligne fermant #3023), #3095 (pool de threads SMP APC), #3103 (Phoenix V77-D Infinity : Cabinet FCI/FDI, PE PSO, lifting de boucles shader), #3104 (parité app/CLI Swift), #3099 (PHOENIX V76 REFORGED), #3098 (V76-D OVERDRIVE), #3097 (codecs fermant #3084) et #3094 (fixtures DXIL SM 6.5/6.6 fermant #3020) ; PR ouverte #3105 (Phoenix V75)",
     "de": "Gemergte PR #3092 (Hyperion Tier-2 Integer/AVX Lowering + Inline Fast-Memory TLB schließt #3023), #3095 (SMP APC Threadpool), #3103 (Phoenix V77-D Infinity: Cabinet FCI/FDI, PE PSO, Loop-Shader-Lifting), #3104 (Swift App/CLI-Parität), #3099 (PHOENIX V76 REFORGED), #3098 (V76-D OVERDRIVE), #3097 (Codecs schließt #3084) und #3094 (DXIL SM 6.5/6.6 Fixtures schließt #3020); offene PR #3105 (Phoenix V75)",
     "pt": "PRs mesclados #3092 (lowering de inteiros/AVX tier-2 Hyperion + TLB rápido inline fechando #3023), #3095 (pool de threads SMP APC), #3103 (Phoenix V77-D Infinity: Cabinet FCI/FDI, PE PSO, lifting de loops de shader), #3104 (paridade Swift app/CLI), #3099 (PHOENIX V76 REFORGED), #3098 (V76-D OVERDRIVE), #3097 (codecs fechando #3084) e #3094 (fixtures DXIL SM 6.5/6.6 fechando #3020); PR aberto #3105 (Phoenix V75)"
-  },
-  "4d5ae4cb521e": {
-    "es": "Renderizador WinMac fijado",
-    "fr": "Moteur de rendu WinMac épinglé",
-    "de": "Gepinnter WinMac-Renderer",
-    "pt": "Renderizador WinMac fixado"
   },
   "535d0653ddbf": {
     "es": "La caché decodificada DirectStorage en memoria eleva el consumo pico en +2-3 GiB (25.5-29.7 GiB proceso / 26.3-27.8 GiB wired); el autor confirmó el 10 dic que la compilación actual no cabe en 24 GB de RAM (PR abierto #1 de Huasi420 ajusta recomprobación hot-page 64 -> 360)",
@@ -5883,13 +5702,6 @@
     "de": "Main dbd8a4e (★ 97) ergänzt T#-Tabellen-Scan, Pixel-Miss-Ring-Instrumentierung und DirectStorage-Write-Hooks zusätzlich zu copy_buffer-Lifetime (ed51778), Fatal-Signal-Backtrace (fe09b9b), Dual-Lane-CS-Stores (b8ff3a1), 3-GiB-T#-Textur-Fill-Budget (89edf14), Half-Pixel-Inputs / Half4-Mesh-Outputs (144fa84) und Standard-HW-Route-Fahrzeugskins (cbc63fc)",
     "pt": "Main dbd8a4e (★ 97) adiciona varredura de tabela T#, instrumentação pixel miss-ring e hooks de escrita DirectStorage sobre tempo de vida copy_buffer (ed51778), backtrace de sinal fatal (fe09b9b), stores CS dual-lane (b8ff3a1), orçamento de preenchimento de texturas T# de 3 GiB (89edf14), entradas half pixel / saídas mesh half4 (144fa84) e skins de veículos em rota HW padrão (cbc63fc)"
   },
-  "d7d89fe33674": {
-    "en": "Playable (13.7 avg 1080p free play · 73.0 ms · M1 Max 32G Self-reported)",
-    "es": "Jugable (13.7 prom. 1080p juego libre · 73.0 ms · M1 Max 32G Autoinformado)",
-    "fr": "Jouable (13.7 moy. 1080p jeu libre · 73.0 ms · M1 Max 32G Auto-déclaré)",
-    "de": "Spielbar (13.7 Schnitt 1080p Free Play · 73.0 ms · M1 Max 32G Selbstgemeldet)",
-    "pt": "Jogável (13.7 média 1080p jogo livre · 73.0 ms · M1 Max 32G Autodeclarado)"
-  },
   "9919a5d28f30": {
     "en": "Playable (4.79 med / 4.65 avg 600f on base M5 16 GB · -56.3% host CPU prep · Hybrid Direct Metal)",
     "es": "Jugable (4.79 med / 4.65 prom 600f en M5 base 16 GB · -56.3% prep CPU host · Hybrid Direct Metal)",
@@ -6148,13 +5960,6 @@
     "fr": "Bissecté #278/#254/#286 découpage de tas physique 32 MiB (4c0c59c) provoquant des gels de soumission GPU de ~30-32.8 s sur M3/M4/M5 Max (contournement MACBOX_METAL_PHYS_CHUNK_MB=0 dans #285); #256 agx_fast_valu repassé en opt-in (0) dans 834036e après régression compute de +22.63 ms sur M4 Pro (21.2 -> 14.0 FPS); #280 ouvert sur défaut de barrière fragment-UAV intra-passe sous MACBOX_METAL4_CMD=1 et Metal 3 ARM64 natif",
     "de": "Bisektiert #278/#254/#286 32-MiB-Physical-Heap-Chunking (4c0c59c) mit ~30-32.8 s GPU-Submit-Stalls auf M3/M4/M5 Max (Stopgap MACBOX_METAL_PHYS_CHUNK_MB=0 in #285); #256 agx_fast_valu in 834036e auf Opt-in (0) zurückgesetzt nach +22.63 ms M4 Pro Compute-Regression (21.2 -> 14.0 FPS); offenes #280 In-Pass-Fragment-UAV-Barrier-Problem unter MACBOX_METAL4_CMD=1 und nativem ARM64 Metal 3",
     "pt": "Bissectado #278/#254/#286 chunking de heap físico de 32 MiB (4c0c59c) causando travamentos de envio de GPU de ~30-32.8 s em M3/M4/M5 Max (contorno MACBOX_METAL_PHYS_CHUNK_MB=0 em #285); #256 agx_fast_valu revertido para opt-in (0) em 834036e após regressão compute de +22.63 ms no M4 Pro (21.2 -> 14.0 FPS); aberto #280 defeito de barreira fragment-UAV intra-passe em MACBOX_METAL4_CMD=1 e Metal 3 ARM64 nativo"
-  },
-  "35f3cdb765d8": {
-    "en": "Prologue 30.20 avg FG off 853x480->720p (M3 Max 48G)",
-    "es": "Prólogo 30.20 med FG off 853x480->720p (M3 Max 48G)",
-    "fr": "Prologue 30.20 moy FG off 853x480->720p (M3 Max 48G)",
-    "de": "Prolog 30.20 Schnitt FG off 853x480->720p (M3 Max 48G)",
-    "pt": "Prólogo 30.20 méd FG off 853x480->720p (M3 Max 48G)"
   },
   "824ffc5ee5a6": {
     "en": "GitHub returned HTTP 404 on 2026-12-13 (cause unknown; zero public repos remain on the account, no git.gtahub.st mirror; historical c97f36c measurements preserved; active Wine + D3DMetal successor is mathiash98/vodka-macos alongside watchlist zzoko/larp-macos)",
