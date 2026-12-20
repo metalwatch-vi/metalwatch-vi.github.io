@@ -3,8 +3,8 @@
 __pycache__/
 .DS_Store
 *.tmp
+/.venv/
+*.command
 /tools/metalwatch-clipper.user.js
-/ops/PROMPT_PLAYBOOK_DELTA.md
-/ops/PLAYBOOK_V3_STATE.md
-/ops/GUIA_MODO_FALLBACK.txt
-ops/SEO_PLAYBOOK.md
+/ops/
+/data/private_watch.json

@@ -1,0 +1,31 @@
+name: Validate Site and Clean-Room Gates
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Verify no private ops or venv tracked
+        run: |
+          bad=$(git ls-files | grep -E '^(ops/|\.venv/|data/private_watch\.json$)' || true)
+          if [ -n "$bad" ]; then echo "Forbidden tracked files:" && echo "$bad" && exit 1; fi
+      - name: Syntax, i18n and deterministic rebuild
+        run: |
+          python3 -m py_compile scripts/build.py scripts/radar.py scripts/indexnow.py scripts/publish.py
+          miss=$(python3 scripts/build.py --i18n-missing)
+          if [ -n "$miss" ]; then echo "$miss" && exit 1; fi
+          python3 scripts/build.py
+          git diff --exit-code -- docs README.md
+      - name: Anti-DMCA, integrity and history checks
+        run: python3 scripts/publish.py --check

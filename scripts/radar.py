@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MetalWatch-VI real-time radar v2.9.1 (100% Python 3.9+ stdlib, zero external deps; post-Dec 3 DMCA, Radicle/Mullion & github/dmca contents watch).
+MetalWatch-VI real-time radar v2.9.4 (100% Python 3.9+ stdlib, zero external deps; post-Dec 3 DMCA, Radicle/Mullion & github/dmca contents watch).
 Reads tracked repos from data/*.json, fetches GitHub (ETag 304, prioritized Apple Silicon
 benchmarks, ETag-cached README delta diffs, non-default branch push fallback, GraphQL Discussions,
 code dorks, doesleonidaboot index, github/dmca), PortWatch live
@@ -2289,7 +2289,7 @@ def load_playbook_queue_section():
 
 
 def build_briefing_text(prompt_txt, memory_txt, health_md, top4_md, snap_lines, delta_sections):
-    """Assemble briefing_ia.md with ops/PROMPT_EDITOR.md first, right before ops/MEMORY.md."""
+    """Assemble briefing_ia.md with ops/PROMPT_EDITOR.md (or ops/WORKFLOW.md fallback) first, right before ops/MEMORY.md."""
     return "\n\n---\n\n".join(filter(None, [
         prompt_txt.strip(),
         memory_txt.strip(),
@@ -2723,6 +2723,8 @@ def main():
         snap_lines.append(f"- PC `{r['name']}` ({r['repo']}) · {r['score']}% · {r['fps']}")
 
     prompt_path = os.path.join(OPS_DIR, "PROMPT_EDITOR.md")
+    if not os.path.exists(prompt_path):
+        prompt_path = os.path.join(OPS_DIR, "WORKFLOW.md")
     prompt_txt = open(prompt_path, "r", encoding="utf-8").read().strip() if os.path.exists(prompt_path) else ""
     memory_path = os.path.join(OPS_DIR, "MEMORY.md")
     memory_txt = open(memory_path, "r", encoding="utf-8").read().strip() if os.path.exists(memory_path) else ""

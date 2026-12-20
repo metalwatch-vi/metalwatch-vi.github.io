@@ -11977,9 +11977,9 @@ def main():
     print(f"Build OK: {', '.join(built_pages)}, docs/404.html, docs/style.css, docs/app.js, docs/data-*.js ({len(SUPPORTED_LANGS)} files), docs/robots.txt, docs/sitemap.xml, docs/feed.xml, docs/llms.txt, docs/latest.txt, docs/api/v1/latest.json, docs/badges/ ({len(badges)} SVGs), docs/{indexnow_key}.txt, README.md")
     mem_file = os.path.join(ROOT, "ops", "MEMORY.md")
     if os.path.exists(mem_file):
-        mem_lines = sum(1 for _ in open(mem_file, "r", encoding="utf-8"))
-        if mem_lines > 100:
-            print(f"WARN: ops/MEMORY.md has {mem_lines} lines (>100 anti-snowball target); consolidate superseded bullets.")
+        mem_bytes = os.path.getsize(mem_file)
+        if mem_bytes > 8192:
+            print(f"WARN: ops/MEMORY.md has {mem_bytes} bytes (>8192 B anti-snowball target); consolidate superseded bullets.")
     print(f"i18n coverage: {pct:.0f}% ({covered_dyn}/{total_dyn} dynamic strings, {len(missing_dyn)} dynamic + {len(missing_ui)} UI missing across EN/ES/FR/DE/PT)")
 
 

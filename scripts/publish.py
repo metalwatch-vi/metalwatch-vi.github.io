@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """
 MetalWatch-VI 1-command publisher (Python 3.9+ stdlib only).
-Runs i18n check, full SSG build, syntax verification, Anti-DMCA link tripwire,
-MEMORY.md line check, clean staging (never staging briefing_ia.md / radar_latest.md),
+Runs i18n check, full SSG build, syntax verification, Anti-DMCA link/brand tripwire,
+site integrity gate, ops/ UTF-8 byte budget warnings, history coherence check,
+clean staging guards (never staging ops/, .venv/, private_watch.json, or temp files),
 auto-commit message from data/meta.json + changelog.json, and git push.
 
 Usage:
+  python3 scripts/publish.py --check
   python3 scripts/publish.py --dry-run
+  python3 scripts/publish.py --dry-run --allow-stale
   python3 scripts/publish.py
   python3 scripts/publish.py "Custom commit message"
 """
@@ -22,22 +25,18 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TRACKED_PATHS = [
-    ".gitignore",
-    ".github",
-    "README.md",
-    "data",
-    "docs",
-    "ops/MEMORY.md",
-    "ops/PROMPT_EDITOR.md",
-    "ops/WORKFLOW.md",
-    "ops/inbox.md",
-    "ops/playbook_queue.md",
-    "ops/runs",
-    "scripts",
-    "tools",
-]
+TRACKED_PATHS = [".gitignore", ".github", "LICENSE", "README.md", "data", "docs", "scripts", "tools"]
 FORBIDDEN_TEMP = {"briefing_ia.md", "radar_latest.md"}
+FORBIDDEN_PREFIXES = ("ops/", ".venv/", "data/private_watch.json")
+FORBIDDEN_EXTS = (".exe", ".dll", ".pkg", ".dmg", ".so", ".dylib", ".bin", ".key", ".pem", ".env", ".pyc", ".command")
+FORBIDDEN_NAMES = {".DS_Store"}
+DOCS_SCAN_EXTS = (".html", ".js", ".json", ".md", ".txt", ".xml", ".svg", ".css")
+OPS_BYTE_BUDGETS = (
+    ("ops/WORKFLOW.md", 8192),
+    ("ops/MEMORY.md", 8192),
+    ("ops/playbook_queue.md", 8192),
+    ("ops/inbox.md", 16384),
+)
 RE_FORBIDDEN_DISTRIBUTION = re.compile(
     r"(magnet:\?|fitgirl-repacks\.site|dodi-repacks|1337x\.|rutracker\.org|"
     r"mega\.nz/|pixeldrain\.com/|gofile\.io/|mediafire\.com/|1fichier\.com/|"
@@ -64,99 +63,45 @@ def run(cmd, capture=False, check=True):
 
 
 def check_anti_dmca():
-    scan_files = [
-        ROOT / "README.md",
-        ROOT / "docs" / "latest.txt",
-        ROOT / "docs" / "llms.txt",
-        ROOT / "docs" / "api" / "v1" / "latest.json",
-        ROOT / "docs" / "playbook.json",
-        ROOT / "docs" / "playbook.md",
-        ROOT / "docs" / "playbook" / "index.md",
-        ROOT / "docs" / "playbook" / "delta.md",
-        ROOT / "docs" / "fixes" / "index.html",
-        ROOT / "docs" / "air-mod" / "index.html",
-        ROOT / "docs" / "feed.xml",
-        ROOT / "ops" / "playbook_queue.md",
-    ]
-    scan_files.extend((ROOT / "data").glob("*.json"))
-    scan_files.extend((ROOT / "data" / "i18n").glob("*.json"))
-    scan_files.extend((ROOT / "docs").rglob("*.html"))
-    scan_files.extend((ROOT / "docs").glob("data-*.js"))
-    if (ROOT / "data" / "guides").is_dir():
-        scan_files.extend((ROOT / "data" / "guides").rglob("*.md"))
-    if (ROOT / "docs" / "playbook" / "guides").is_dir():
-        scan_files.extend((ROOT / "docs" / "playbook" / "guides").rglob("*.md"))
-    brand_files = [
-        ROOT / "data" / "projects.json",
-        ROOT / "data" / "mac_tests.json",
-        ROOT / "data" / "pc_refs.json",
-        ROOT / "data" / "hardware.json",
-        ROOT / "data" / "ps5_tools.json",
-        ROOT / "data" / "ecosystem.json",
-        ROOT / "data" / "meta.json",
-        ROOT / "data" / "i18n" / "ui.json",
-        ROOT / "data" / "playbook.json",
-        ROOT / "docs" / "playbook.json",
-        ROOT / "docs" / "playbook.md",
-        ROOT / "docs" / "playbook" / "index.md",
-        ROOT / "docs" / "playbook" / "delta.md",
-        ROOT / "docs" / "latest.txt",
-        ROOT / "docs" / "llms.txt",
-        ROOT / "docs" / "16gb" / "index.html",
-        ROOT / "docs" / "bench" / "index.html",
-        ROOT / "docs" / "compare" / "index.html",
-        ROOT / "docs" / "fixes" / "index.html",
-        ROOT / "docs" / "air-mod" / "index.html",
-        ROOT / "docs" / "playbook" / "index.html",
-        ROOT / "docs" / "api" / "v1" / "latest.json",
-        *(ROOT / "docs" / f"m{i}" / "index.html" for i in range(1, 7)),
-        ROOT / "ops" / "playbook_queue.md",
-    ]
-    brand_files.extend((ROOT / "docs").glob("data-*.js"))
-    if (ROOT / "data" / "guides").is_dir():
-        brand_files.extend((ROOT / "data" / "guides").rglob("*.md"))
-    if (ROOT / "docs" / "playbook" / "guides").is_dir():
-        brand_files.extend((ROOT / "docs" / "playbook" / "guides").rglob("*.md"))
-        brand_files.extend((ROOT / "docs" / "playbook" / "guides").rglob("*.html"))
-    if (ROOT / "docs" / "ports").is_dir():
-        brand_files.extend((ROOT / "docs" / "ports").rglob("*.html"))
-    meta_path = ROOT / "data" / "meta.json"
-    if meta_path.exists():
-        meta_data = json.loads(meta_path.read_text(encoding="utf-8"))
-        latest_audit_rel = meta_data.get("latest_audit")
-        if latest_audit_rel:
-            latest_audit_path = ROOT / latest_audit_rel
-            if latest_audit_path.exists():
-                scan_files.append(latest_audit_path)
-                brand_files.append(latest_audit_path)
-    if (ROOT / "ops" / "runs").is_dir():
-        for audit_path in sorted((ROOT / "ops" / "runs").glob("*.md"))[-3:]:
-            scan_files.append(audit_path)
-            brand_files.append(audit_path)
-    scan_files = list(dict.fromkeys(scan_files))
-    brand_files = list(dict.fromkeys(brand_files))
+    candidates = []
+    readme = ROOT / "README.md"
+    if readme.is_file():
+        candidates.append(readme)
+    for p in (ROOT / "data").glob("*.json"):
+        if p.name == "private_watch.json":
+            continue
+        if p.is_file():
+            candidates.append(p)
+    i18n_dir = ROOT / "data" / "i18n"
+    if i18n_dir.is_dir():
+        for p in i18n_dir.glob("*.json"):
+            if p.is_file():
+                candidates.append(p)
+    guides_dir = ROOT / "data" / "guides"
+    if guides_dir.is_dir():
+        for p in guides_dir.rglob("*.md"):
+            if p.is_file():
+                candidates.append(p)
+    docs_dir = ROOT / "docs"
+    if docs_dir.is_dir():
+        for p in docs_dir.rglob("*"):
+            if p.is_file() and p.suffix.lower() in DOCS_SCAN_EXTS:
+                candidates.append(p)
+
+    by_rel = {p.relative_to(ROOT).as_posix(): p for p in candidates}
+    scan_files = [by_rel[k] for k in sorted(by_rel)]
+
     hits = []
     for p in scan_files:
-        if not p.exists():
-            continue
+        rel = p.relative_to(ROOT).as_posix()
         txt = p.read_text(encoding="utf-8", errors="ignore")
-        m = RE_FORBIDDEN_DISTRIBUTION.search(txt)
-        if m:
-            hits.append(f"{p.relative_to(ROOT)}: forbidden link '{m.group(0)}'")
-    for p in brand_files:
-        if not p.exists():
-            continue
-        txt = p.read_text(encoding="utf-8", errors="ignore")
-        m = RE_FORBIDDEN_BRAND.search(txt)
-        if m:
-            hits.append(f"{p.relative_to(ROOT)}: forbidden brand '{m.group(0)}'")
-    cl_path = ROOT / "data" / "changelog.json"
-    if cl_path.exists():
-        cl_data = json.loads(cl_path.read_text(encoding="utf-8"))
-        if cl_data:
-            m = RE_FORBIDDEN_BRAND.search(json.dumps(cl_data[0], ensure_ascii=False))
-            if m:
-                hits.append(f"data/changelog.json[0]: forbidden brand '{m.group(0)}'")
+        m_dist = RE_FORBIDDEN_DISTRIBUTION.search(txt)
+        if m_dist:
+            hits.append(f"{rel}: forbidden link '{m_dist.group(0)}'")
+        m_brand = RE_FORBIDDEN_BRAND.search(txt)
+        if m_brand:
+            hits.append(f"{rel}: forbidden brand '{m_brand.group(0)}'")
+
     if hits:
         print("ABORT [Anti-DMCA Tripwire]: forbidden link or brand detected:", file=sys.stderr)
         for h in hits:
@@ -209,7 +154,7 @@ def check_site_integrity():
         except json.JSONDecodeError as exc:
             errors.append(f"docs/{json_rel}: JSON parse error: {exc}")
 
-    # 4. Scan all docs/**/*.html files for JSON-LD and relative href/src links
+    # 4. Scan all docs/**/*.html files for JSON-LD, relative href/src links, and <img> width/height
     html_files = sorted(docs_dir.rglob("*.html"))
     re_jsonld = re.compile(r'<script\b[^>]*type=["\']application/ld\+json["\'][^>]*>(.*?)</script>', re.I | re.S)
     re_script = re.compile(r'<script\b[^>]*>.*?</script>', re.I | re.S)
@@ -250,16 +195,12 @@ def check_site_integrity():
             if not resolved.is_file():
                 errors.append(f"{rel_hp}: broken internal link '{val}'")
 
-    # 5. Verify docs/index.html has 0 <img> tags missing width= or height=
-    idx_path = docs_dir / "index.html"
-    if idx_path.exists():
-        idx_txt = idx_path.read_text(encoding="utf-8", errors="ignore")
-        for idx, m in enumerate(re.finditer(r'<img\b[^>]*>', idx_txt, re.I), 1):
+        for idx, m in enumerate(re.finditer(r'<img\b[^>]*>', clean_html, re.I), 1):
             tag = m.group(0)
             if not re.search(r'\bwidth\s*=', tag, re.I) or not re.search(r'\bheight\s*=', tag, re.I):
-                errors.append(f"docs/index.html: <img> #{idx} missing width= or height=: {tag[:80]}")
+                errors.append(f"{rel_hp}: <img> #{idx} missing width= or height=: {tag[:80]}")
 
-    # 6. Verify JavaScript syntax via macOS JavaScriptCore (jsc) if available
+    # 5. Verify JavaScript syntax via macOS JavaScriptCore (jsc) if available
     jsc_path = Path("/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc")
     js_checked = 0
     if jsc_path.is_file():
@@ -309,20 +250,80 @@ def check_site_integrity():
         for e in errors:
             print("  -", e, file=sys.stderr)
         sys.exit(4)
-    print(f"Integrity Gate OK ({len(html_files)} HTML pages, {len(sitemap_urls)} sitemap URLs, {js_checked} JS scripts verified, 0 broken links, 0 JSON-LD/XML/JS errors).")
+    jsc_status = f"jsc=OK ({js_checked} scripts)" if jsc_path.is_file() else "jsc=SKIP (non-macOS)"
+    print(f"Integrity Gate OK ({len(html_files)} HTML pages, {len(sitemap_urls)} sitemap URLs, {jsc_status}, 0 broken links, 0 JSON-LD/XML/JS errors).")
+
+
+def check_history_coherence():
+    projects = json.loads((ROOT / "data" / "projects.json").read_text(encoding="utf-8"))
+    history = json.loads((ROOT / "data" / "history.json").read_text(encoding="utf-8"))
+    max_native = max((float(p["score"]) for p in projects if p.get("track") == "native" and not p.get("archived")), default=0.0)
+    max_fast = max((float(p["score"]) for p in projects if p.get("track") == "fast_track" and not p.get("archived")), default=0.0)
+    if not history or abs(float(history[-1]["native"]) - max_native) > 0.05 or abs(float(history[-1]["fast"]) - max_fast) > 0.05:
+        print("ABORT [Freshness Gate]: data/history.json last entry does not match live track leaders in data/projects.json.", file=sys.stderr)
+        sys.exit(3)
+
+
+def warn_ops_sizes():
+    for rel, limit in OPS_BYTE_BUDGETS:
+        p = ROOT / rel
+        if p.exists():
+            size_b = len(p.read_bytes())
+            if size_b > limit:
+                print(f"WARN: {rel} is {size_b} B (>{limit} B UTF-8 budget).")
+
+
+def is_allowed_tracked_path(rel_path):
+    for tp in TRACKED_PATHS:
+        tp_norm = tp.rstrip("/")
+        if rel_path == tp_norm or rel_path.startswith(tp_norm + "/"):
+            return True
+    return False
+
+
+def find_staging_violations(staged_files):
+    violations = []
+    for rel in staged_files:
+        name = Path(rel).name
+        ext = Path(rel).suffix.lower()
+        if rel in FORBIDDEN_TEMP:
+            violations.append(f"{rel}: forbidden temp file")
+        elif rel.startswith(FORBIDDEN_PREFIXES):
+            violations.append(f"{rel}: forbidden prefix")
+        elif name in FORBIDDEN_NAMES:
+            violations.append(f"{rel}: forbidden filename")
+        elif ext in FORBIDDEN_EXTS or name.lower() in FORBIDDEN_EXTS:
+            violations.append(f"{rel}: forbidden extension")
+        elif not is_allowed_tracked_path(rel):
+            violations.append(f"{rel}: outside TRACKED_PATHS")
+    return violations
 
 
 def main():
     args = sys.argv[1:]
+    check_only = "--check" in args
     dry_run = "--dry-run" in args
     allow_stale = "--allow-stale" in args
-    msg_args = [a for a in args if a not in ("--dry-run", "--allow-stale")]
+    msg_args = [a for a in args if a not in ("--check", "--dry-run", "--allow-stale")]
     custom_msg = " ".join(msg_args).strip()
+
+    if check_only:
+        run([sys.executable, "-m", "py_compile", "scripts/build.py", "scripts/radar.py", "scripts/indexnow.py", "scripts/publish.py"])
+        miss = run([sys.executable, "scripts/build.py", "--i18n-missing"], capture=True)
+        if miss.stdout.strip():
+            print("ABORT: missing i18n translations (run Antigravity incremental i18n first):", file=sys.stderr)
+            print(miss.stdout.strip(), file=sys.stderr)
+            sys.exit(1)
+        check_anti_dmca()
+        check_site_integrity()
+        check_history_coherence()
+        print("CHECK OK -- All read-only gates passed.")
+        return
 
     # 1. Verify 0 missing i18n translations
     miss = run([sys.executable, "scripts/build.py", "--i18n-missing"], capture=True)
     if miss.stdout.strip():
-        print("ABORT: missing i18n translations (run Antigravity Hydrogen Medium first):", file=sys.stderr)
+        print("ABORT: missing i18n translations (run Antigravity incremental i18n first):", file=sys.stderr)
         print(miss.stdout.strip(), file=sys.stderr)
         sys.exit(1)
 
@@ -330,20 +331,16 @@ def main():
     run([sys.executable, "scripts/build.py"])
     run([sys.executable, "-m", "py_compile", "scripts/build.py", "scripts/radar.py", "scripts/indexnow.py", "scripts/publish.py"])
 
-    # 3. Anti-DMCA distribution tripwire, Integrity Gate & MEMORY.md hygiene check
+    # 3. Anti-DMCA distribution/brand tripwire, Integrity Gate & ops/ byte budget warnings
     check_anti_dmca()
     check_site_integrity()
-    mem_path = ROOT / "ops" / "MEMORY.md"
-    if mem_path.exists():
-        mem_lines = len(mem_path.read_text(encoding="utf-8").splitlines())
-        if mem_lines > 100:
-            print(f"WARN: ops/MEMORY.md has {mem_lines} lines (>100 target).")
+    warn_ops_sizes()
 
     # 4. Build default commit message from meta.json + latest changelog title
     meta = json.loads((ROOT / "data" / "meta.json").read_text(encoding="utf-8"))
     changelog = json.loads((ROOT / "data" / "changelog.json").read_text(encoding="utf-8"))
 
-    # Why: prevent recycling stale commit titles and sparklines when meta.json advances without changelog/history (as happened in c96dc1f)
+    # Why: prevent recycling stale commit titles when meta.json advances without changelog.json
     if not allow_stale:
         meta_dt = datetime.fromisoformat(str(meta["last_updated_utc"]).replace("Z", "+00:00"))
         if not changelog:
@@ -354,13 +351,8 @@ def main():
             print("ABORT [Freshness Gate]: data/changelog.json is older than data/meta.json (update changelog.json or pass --allow-stale).", file=sys.stderr)
             sys.exit(3)
 
-        projects = json.loads((ROOT / "data" / "projects.json").read_text(encoding="utf-8"))
-        history = json.loads((ROOT / "data" / "history.json").read_text(encoding="utf-8"))
-        max_native = max((float(p["score"]) for p in projects if p.get("track") == "native"), default=0.0)
-        max_fast = max((float(p["score"]) for p in projects if p.get("track") == "fast_track"), default=0.0)
-        if not history or abs(float(history[-1]["native"]) - max_native) > 0.05 or abs(float(history[-1]["fast"]) - max_fast) > 0.05:
-            print("ABORT [Freshness Gate]: data/history.json last entry does not match live track leaders in data/projects.json.", file=sys.stderr)
-            sys.exit(3)
+    # Always verify history.json[-1] matches active leaders in projects.json (even with --allow-stale)
+    check_history_coherence()
 
     ts = str(meta.get("last_updated_utc") or "")[:16].replace("T", " ") + "Z"
     latest_title = str((changelog[0].get("title") if changelog else "") or "snapshot update").strip()
@@ -370,19 +362,37 @@ def main():
 
     if dry_run:
         st = run(["git", "status", "-s"], capture=True)
-        print("DRY RUN OK — All gates passed.")
+        print("DRY RUN OK -- All gates passed.")
         print("Commit message:", commit_msg)
         print(st.stdout.strip() or "(working tree clean)")
         return
 
-    # 5. Stage only safe tracked paths (never staging briefing_ia.md or radar_latest.md)
+    # 5. Refuse unexpected pre-staged files before running git add
+    pre_staged = run(["git", "-c", "core.quotepath=false", "diff", "--cached", "--name-only"], capture=True)
+    pre_files = [ln.strip() for ln in pre_staged.stdout.splitlines() if ln.strip()]
+    if pre_files:
+        print("ABORT [Staging Gate]: unexpected pre-staged files detected before git add:", file=sys.stderr)
+        for pf in pre_files:
+            print("  -", pf, file=sys.stderr)
+        sys.exit(5)
+
+    # 6. Stage only safe tracked paths (never staging briefing_ia.md or radar_latest.md)
     existing_paths = [p for p in TRACKED_PATHS if (ROOT / p).exists()]
     run(["git", "add", "--"] + existing_paths)
     for forbidden in FORBIDDEN_TEMP:
         run(["git", "reset", "-q", "HEAD", "--", forbidden], check=False)
 
-    diff_check = run(["git", "diff", "--cached", "--quiet"], check=False)
-    if diff_check.returncode == 0:
+    # 7. Verify staged file list contains zero forbidden or out-of-scope entries
+    post_staged = run(["git", "-c", "core.quotepath=false", "diff", "--cached", "--name-only"], capture=True)
+    staged_files = [ln.strip() for ln in post_staged.stdout.splitlines() if ln.strip()]
+    violations = find_staging_violations(staged_files)
+    if violations:
+        print("ABORT [Staging Gate]: forbidden or out-of-scope files staged:", file=sys.stderr)
+        for v in violations:
+            print("  -", v, file=sys.stderr)
+        sys.exit(5)
+
+    if not staged_files:
         print("Nothing to publish (no staged changes).")
         return
 
