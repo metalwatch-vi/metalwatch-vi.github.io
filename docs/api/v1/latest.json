@@ -63,8 +63,8 @@
     }
   },
   "playbook": {
-    "version": "v3.10",
-    "updated_utc": "2026-12-19T12:00:00Z",
+    "version": "v3.11",
+    "updated_utc": "2026-12-21T00:45:00Z",
     "blueprints": [
       {
         "slug": "mach-vm-uma",
@@ -129,10 +129,10 @@
       {
         "id": "winmac-launcher-macos",
         "name": "WinMac Launcher (WinMac.app)",
-        "version": "v0.1.13",
+        "version": "v0.1.14",
         "repo": "sahib453/WinMac",
         "releases_url": "https://github.com/sahib453/WinMac/releases",
-        "release_date": "2026-12-19"
+        "release_date": "2026-12-20"
       }
     ]
   },
@@ -5958,9 +5958,9 @@
       "mirror_url": "",
       "badge": "PS5 Mac Relinker Watch",
       "score": 10.0,
-      "milestone": "v0.2.44-arm · #259 512 GiB macOS guest arena & #260-#281 merged · #229 VA overlap",
+      "milestone": "v0.2.44-arm (#274/#275) · Post-tag main merges #256/#259/#271/#273/#281 · #229 VA overlap",
       "stack": "C++ · ELF-to-Mach-O Relinker + Rosetta 2 / exp. native-arm64 + MoltenVK",
-      "summary": "Apple Silicon macOS fork of boykopovar/AnyPS5 (v0.2.44-arm, 2026-12-20T18:29:46Z) that relinks PS5 ELFs into native Mach-O .app bundles with compute-emulated mesh shaders on MoltenVK and develops a Rosetta-free native-arm64 AOT branch. Dec 20 release v0.2.44-arm merges PR #259 (512 GiB macOS guest arena for Rosetta+ARM64 shared VA), #260, #268, #269, #270, #271, #273, #275, and #281 (open #280 upstream sync), joining earlier Dec 10 merges (#246-#254). Other PS5 titles run on M3/M4/M5, but open #229 (PPSA38500 fixed-mapping VA overlap crash on macOS) blocks boot; still 0 macOS PPSA38500 boot."
+      "summary": "Apple Silicon macOS fork of boykopovar/AnyPS5 (v0.2.44-arm, dd7be42, 2026-12-20T18:29:46Z) that relinks PS5 ELFs into native Mach-O .app bundles with compute-emulated mesh shaders on MoltenVK and develops a Rosetta-free native-arm64 AOT branch. Among the audited PRs, tag v0.2.44-arm includes #274 (0a0396f) and #275 (bc730e4) only. Subsequent main commits merged post-v0.2.44-arm for the next release include #256 (6d6b2a2), #259 (0f98186, >=512 GiB macOS guest arena above XNU 64-448 GiB GPU carveout), #271 (a9c349a, mip clamp), #273 (390daee, 64 MiB stack & vec4 OpPhi), and #281 (1ed438f), alongside open #280 upstream sync and earlier Dec 10 merges (#246-#254). Other PS5 titles run on M3/M4/M5, but open #229 (PPSA38500 fixed-mapping VA overlap crash on macOS) blocks boot; still 0 macOS PPSA38500 boot."
     },
     {
       "name": "Metaspero",
@@ -5988,6 +5988,21 @@
     }
   ],
   "recent_changelog": [
+    {
+      "date": "2026-12-21",
+      "timestamp": "2026-12-21T00:45:00Z",
+      "audience": "user",
+      "expires_at": "2026-12-28T00:45:00Z",
+      "tag": "Playbook v3.11 Delta, AnyPS5-ARM v0.2.44-arm PR Fix & Launcher Sync (WinMac v0.1.14 / 544★, Americas 67★)",
+      "delta": "Playbook v3.11 (+2 pattern packs, +1 hypothesis, +1 trap, +1 erratum, +1 dead end) · ps5_tools v0.2.44-arm attribution fix · WinMac.app v0.1.14 (544 stars) & AmericasLauncher (67 stars)",
+      "title": "Playbook v3.11 lands across 6 engineering blueprints; AnyPS5-ARM v0.2.44-arm attribution corrected; launcher cards synced",
+      "text": "Promoted Playbook v3.11 across 6 engineering blueprints (mach-vm-uma v1.10, shaders-air-agx v1.10, upscaling-nax-metalfx v1.1, tbdr-pass-fusion v1.10, darwin-io-tdp-runtime v1.10, aot-hw-tso-post-rosetta v1.8) adding 2 compact pattern packs, 1 hypothesis, 1 trap, 1 compiler erratum, and 1 dead end alongside v3.10 corrections (WinMac #381 merged 2026-12-19 with ablation + 17a3118, BareMetalVI #1085 =heap retraction, WinMac #482 Apple10 lodBias gate, and XNU 64-448 GiB GPU carveout correction). Fixed AnyPS5-ARM v0.2.44-arm PR attribution in data/ps5_tools.json (#274/#275 in tag; #256/#259/#271/#273/#281 merged post-tag on main). Synced data/ecosystem.json launcher cards to WinMac.app v0.1.14 (2026-12-20, 544 stars) and Americas Launcher mac-3.5.4 (67 stars).",
+      "highlights": [
+        "**Playbook `v3.11`:** 2 compact pattern packs (inline Metal 4 FSR 4, residency lifetime & write-watch locks, 100 ms PSO wait, MoltenVK giant SPIR-V & mip clamp, PSO dedup, D3DMetal perspective recovery, Apple7/8 mesh pull & refresh-aware FG pacing), 1 hypothesis, 1 trap, 1 erratum (`#1118`), and 1 dead end (`#321` & `v3.11` discards).",
+        "**Corrections & `ps5_tools.json`:** `WinMac #381` marked merged (`2026-12-19`) with ablation + `17a3118`, XNU `64-448 GiB` GPU carveout corrected, `RESIDENCY_SETS=heap` retracted, and `AnyPS5-ARM v0.2.44-arm` attribution fixed (`#274/#275` in tag; `#256/#259/#271/#273/#281` post-tag).",
+        "**Launcher Sync:** `WinMac.app` updated to `v0.1.14` (`544` stars, inline Metal 4 FSR 4, 16:10, `#431`, `#450`, `#456`, `5a3113f`, `17a3118`) and `Americas Launcher` refreshed to `67` stars."
+      ]
+    },
     {
       "date": "2026-12-20",
       "timestamp": "2026-12-20T23:25:00Z",
@@ -6092,21 +6107,6 @@
       ],
       "audience": "dev",
       "expires_at": "2026-12-24T11:10:00Z"
-    },
-    {
-      "date": "2026-12-16",
-      "timestamp": "2026-12-16T23:45:00Z",
-      "tag": "WinMac v0.1.9 (Native DualSense & FG Pacing), 3 Audited Tests (#126-#128), srt54558 292/292 Beta & Playbook Queue",
-      "delta": "WinMac v0.1.9 (★ 453, DualSense #225, FG switches, #262 Dynamic LPT, #257 Apple8 fix) · #126 M5 Pro 48G 29.2 med FG off (#38) · #127 Base M5 24G 20.9 med (#268) · #128 mixVI M2 Pro 16G 12.6 med (#95) · #124 M5 Ultra 626004c (#39) · srt54558 main 286/286 & beta 292/292 (#346/#310/#350/#352) · PC vodka 91.1% & larp-amd 88.9%",
-      "title": "WinMac v0.1.9 ships native USB/BT DualSense and FG pacing switches; 3 new benchmarks (#126-#128) span M2 Pro 16G to M5 Pro 48G; srt54558 merges #346/#310/#350/#352",
-      "text": "sahib453/WinMac releases v0.1.9 (★ 453, 11.7 MB WinMac.app, 71.0% #1 held) bundling opt-in native USB/Bluetooth DualSense support (#225), opt-in MetalFX FG pacing/projection switches (FG_SPACING, FG_PROJECT, FG_EDGE, FG_TILED), and WINMAC_WAIT_FOR_CULL=1, followed on main (7af1993) by #262 (opt-in Dynamic LPT scheduler + 4-way Lighting split), #257 (Apple8 M2 indirect compute fault fix), #179, #113, and f847f49 (fixing #250's Apple9 M4 Max FG_SPACING regression). Added 3 audited benchmarks (#126-#128, total 128 M1-M6 tests) and expanded #124: #126 logs M5 Pro 48 GB v0.1.9 warm driving FG off (MetalWatch #38 by TrigsC: 29.15 med / 28.2 avg, 33.8 ms GPU, 0 errors); #127 logs the first 24 GB base M5 10c report (WinMac #268: 20.9 med Balanced / 19.0 Quality FG off, 0 errors across 10 runs); #128 logs co-author froziiik's mixVI fd61658 M2 Pro 16 GB 7m drive (12.59 med native, 97.7% GPU util, 9.5 GiB cap, Self-reported kept at 61.2% awaiting external 2nd-Mac test); and #124 adds MetalWatch #39 / WinMac #230 M5 Ultra 626004c data (28.8 native FPS; 27.2 med at 1.5x draw scale). srt54558/macbox-gdk (★ 352, 70.5% held) passes 286/286 tests on main c24bd5b and 292/292 on beta 0935a36 after merging #346/#347, #310 (external display fullscreen fix), #303, #324, #277, #351, and #350/#352 (USB Xbox & DualSense rumble). PC Ceiling syncs PortWatch Lab (23:22Z, 4,023 testers) to vodka 91.1% (592 testers) and larp-amd 88.9% (405 testers, gtahub mirror; noting off-GitHub victory-bogdy at 93.1% / 115 testers); queued 6 clean-room engineering leads (WinMac #269/#250/#257, srt54558 #279 M1 Max & #359 P10 root cause, mullion #633 ~4 GB ICB ceiling & #635 DSV pass preservation, BareMetalVI #1103) for Playbook v3.10.",
-      "highlights": [
-        "**`WinMac v0.1.9` (`★ 453`, `71.0%` `#1` Held) & `#126-#128` (`128` Tests):** Adds opt-in native DualSense (`#225`), FG pacing/projection switches, `#262` Dynamic LPT, and `#257` Apple8 fix; new tests log `M5 Pro 48G` `29.15 med` FG off (`#38`), first `Base M5 24G` `20.9 med` (`#268`), `mixVI` `M2 Pro 16G` `12.59 med` (`#95`, `Self-reported`), and `M5 Ultra` `626004c` (`#39`).",
-        "**`srt54558` (`★ 352`, `70.5%` Held) Merge Wave (`286/286` main / `292/292` beta):** Merges `#346/#347` completion-handler waits, `#310` external fullscreen fix, `#303`, `#324`, `#277`, `#351` (532 flags), and `#350/#352` USB Xbox + DualSense rumble; open `#279` saves `11.3-16.2 ms` on M1 Max Apple7.",
-        "**PC Ceiling Sync & `Playbook v3.10` Queue (`22` Leads):** PortWatch Lab syncs `vodka` (`91.1%`, `592` testers) & `larp-amd` (`88.9%`, `405` testers); queued `WinMac #269` FSR 4.1.1 full ANE crash, `srt54558 #359` P10 teardown wedge, and `mullion #633` `~4,032 MB` Metal ICB ceiling."
-      ],
-      "audience": "user",
-      "expires_at": "2026-12-23T23:45:00Z"
     }
   ]
 }

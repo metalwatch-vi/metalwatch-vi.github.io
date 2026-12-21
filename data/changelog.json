@@ -1,5 +1,20 @@
 [
   {
+    "date": "2026-12-21",
+    "timestamp": "2026-12-21T00:45:00Z",
+    "audience": "user",
+    "expires_at": "2026-12-28T00:45:00Z",
+    "tag": "Playbook v3.11 Delta, AnyPS5-ARM v0.2.44-arm PR Fix & Launcher Sync (WinMac v0.1.14 / 544★, Americas 67★)",
+    "delta": "Playbook v3.11 (+2 pattern packs, +1 hypothesis, +1 trap, +1 erratum, +1 dead end) · ps5_tools v0.2.44-arm attribution fix · WinMac.app v0.1.14 (544 stars) & AmericasLauncher (67 stars)",
+    "title": "Playbook v3.11 lands across 6 engineering blueprints; AnyPS5-ARM v0.2.44-arm attribution corrected; launcher cards synced",
+    "text": "Promoted Playbook v3.11 across 6 engineering blueprints (mach-vm-uma v1.10, shaders-air-agx v1.10, upscaling-nax-metalfx v1.1, tbdr-pass-fusion v1.10, darwin-io-tdp-runtime v1.10, aot-hw-tso-post-rosetta v1.8) adding 2 compact pattern packs, 1 hypothesis, 1 trap, 1 compiler erratum, and 1 dead end alongside v3.10 corrections (WinMac #381 merged 2026-12-19 with ablation + 17a3118, BareMetalVI #1085 =heap retraction, WinMac #482 Apple10 lodBias gate, and XNU 64-448 GiB GPU carveout correction). Fixed AnyPS5-ARM v0.2.44-arm PR attribution in data/ps5_tools.json (#274/#275 in tag; #256/#259/#271/#273/#281 merged post-tag on main). Synced data/ecosystem.json launcher cards to WinMac.app v0.1.14 (2026-12-20, 544 stars) and Americas Launcher mac-3.5.4 (67 stars).",
+    "highlights": [
+      "**Playbook `v3.11`:** 2 compact pattern packs (inline Metal 4 FSR 4, residency lifetime & write-watch locks, 100 ms PSO wait, MoltenVK giant SPIR-V & mip clamp, PSO dedup, D3DMetal perspective recovery, Apple7/8 mesh pull & refresh-aware FG pacing), 1 hypothesis, 1 trap, 1 erratum (`#1118`), and 1 dead end (`#321` & `v3.11` discards).",
+      "**Corrections & `ps5_tools.json`:** `WinMac #381` marked merged (`2026-12-19`) with ablation + `17a3118`, XNU `64-448 GiB` GPU carveout corrected, `RESIDENCY_SETS=heap` retracted, and `AnyPS5-ARM v0.2.44-arm` attribution fixed (`#274/#275` in tag; `#256/#259/#271/#273/#281` post-tag).",
+      "**Launcher Sync:** `WinMac.app` updated to `v0.1.14` (`544` stars, inline Metal 4 FSR 4, 16:10, `#431`, `#450`, `#456`, `5a3113f`, `17a3118`) and `Americas Launcher` refreshed to `67` stars."
+    ]
+  },
+  {
     "date": "2026-12-20",
     "timestamp": "2026-12-20T23:25:00Z",
     "audience": "user",

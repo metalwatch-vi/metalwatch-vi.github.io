@@ -262,6 +262,12 @@ Hardcoding `hw.perflevel0` = P-cores and `hw.perflevel1` = E-cores **breaks on M
 - **Default Secondary `pthread` Stack (`Triumviratus #9`):** Secondary macOS pthreads default to **`512 KiB`**; allocate explicit larger stacks for deep shader/MoltenVK translation workers.
 - **Quarantined Port-Specific Observations:** Wine loader `codesign` RT-fault elimination (`larp-macos`) and `CAShapeLayer zPosition=0` external-display fullscreen ordering (`srt54558 #310`) remain strictly **port-specific observations**, NOT general Darwin laws.
 
+### v3.11 Compute PSO `100 ms` Budget, Monotonic Fence Recovery & CoreAudio Rebind
+- **Cold Compute PSO Wait (`WinMac #456 + 5a3113f`, merged v0.1.14):** `WINMAC_COMPUTE_WAIT_MS=1000` dropped cold cache to `~1 FPS` for `45 s`. Fixed to `100 ms` dedicated `push_front` budget ignoring `<1 ms` Wine ticks (pass 32 `TABLES`: `0` gain).
+- **Monotonic Queue Recovery (`larp-macos e337809 + 8383aee`):** Use monotonic `Instant` across `1 s` device checks and a single `AtomicBool` cleared under lock before publishing queues. Keep watchdog mechanics separate from degraded CPU fence signaling.
+- **InnocentVictim & Fault-Log Filter (`WinMac #241/#463`):** Never permanently disable upscalers on `kIOGPUCommandBufferCallbackErrorInnocentVictim` (`0x5`); filter `iogpu=4` from fault-log caps.
+- **CoreAudio Output Rebind (`srt54558 #355`, merged):** Register listener before taking snapshot and perform exclusive swap (live Bluetooth handoff unverified by maintainer).
+
 ### Four-Part 1-Hour Validation Protocol
 
 1. **Storage Tier & `MTLIO` Sweep (15 min):** Per volume (internal base/Pro/external USB4), test `256 KiB / 1 MiB / 4 MiB` x `QD 1/2/4/8` with 1 shared `fd` (`F_NOCACHE`, 16 KiB aligned) vs misaligned perturbation vs `MTLIOCommandQueue` on raw/compatible assets. Record GB/s, CPU %, p99 asset-ready latency, and `vm_stat` UBC growth. Select lowest QD that meets streaming deadlines under live render load.

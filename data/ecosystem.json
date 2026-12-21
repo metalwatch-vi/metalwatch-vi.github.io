@@ -12,7 +12,7 @@
       "release_tag": "mac-3.5.4",
       "release_date": "2026-12-19",
       "license": "GPL-3.0",
-      "stars": 64,
+      "stars": 67,
       "platforms": "Apple Silicon (M1-M6) · macOS 15+",
       "ui_stack": "Native macOS .app (Avalonia)",
       "tagline": "The easiest multi-runner way to try VI on Mac without Terminal: v3.5.3-v3.5.4 add pseudo-terminal Vodka macOS setup and CrossOver 26.3 / Preview 27 loader layout fixes, building on v3.5.2's WinMac FSR 4 Lite M1-M6 default, native USB/Bluetooth DualSense tab, auto-switching input prompts, per-runner Clear cache, full-size Game Screen, 3-tab Saves, and 1-click installs for WinMac, MacBox GDK, srt54558, BareMetalVI, larp-macos, and Vodka macOS (mathiash98/vodka-macos).",
@@ -49,19 +49,19 @@
       "repo": "sahib453/WinMac",
       "url": "https://github.com/sahib453/WinMac",
       "releases_url": "https://github.com/sahib453/WinMac/releases",
-      "version": "v0.1.13",
-      "release_tag": "v0.1.13",
-      "release_date": "2026-12-19",
+      "version": "v0.1.14",
+      "release_tag": "v0.1.14",
+      "release_date": "2026-12-20",
       "license": "GPL-3.0",
-      "stars": 522,
+      "stars": 544,
       "platforms": "Apple Silicon (M1-M6) · macOS 15+",
       "ui_stack": "Native SwiftUI .app",
-      "tagline": "Official standalone native SwiftUI launcher shipped directly with WinMac: guides Rosetta 2, Xcode CLT, Homebrew, GPTK, and optional experimental Native ARM64 Wine 12 + CrossArch setup; v0.1.13 enables #381 Series X RT performance switches across all Apple families, WINMAC_FRAME_RATE (10-240), shared Saves, signed Radicle mirror fallback, native Metal ray queries with zero bundled title shaders, DualSense, FSR 4 v4.7, 16 GB Metal governor, and SHA-256 auto-updates without Terminal.",
+      "tagline": "Official standalone native SwiftUI launcher shipped directly with WinMac: guides Rosetta 2, Xcode CLT, Homebrew, GPTK, and optional experimental Native ARM64 Wine 12 + CrossArch setup; v0.1.14 ships inline Metal 4 FSR 4 resolving #452 stalls, 16:10/ultrawide outputs (#351/#426/#427), Apple10 native lodBias (#431), #450 FG UI-split guards, #456 face fix with 100 ms compute PSO wait (5a3113f), and targeted compute barriers default on (17a3118), with shared Saves, DualSense, 16 GB governor, and SHA-256 auto-updates without Terminal.",
       "steps": [
         {
           "num": "01",
           "title": "Download & Extract Folder",
-          "desc": "Grab WinMac-v0.1.13-macOS-arm64.zip (SHA-256 verified, with signed Radicle mirror fallback when GitHub fails), unzip to a writable folder, read START HERE.txt, and keep WinMac.app beside setup.sh. Saves live in one shared ~/Library/Application Support/WinMac/Saves folder across Rosetta 2 and Native ARM64 Wine. After installing once, future updates run in-app via WinMac -> Check for Updates (Update & Restart)."
+          "desc": "Grab WinMac-v0.1.14-macOS-arm64.zip (SHA-256 verified, with signed Radicle mirror fallback when GitHub fails), unzip to a writable folder, read START HERE.txt, and keep WinMac.app beside setup.sh. Saves live in one shared ~/Library/Application Support/WinMac/Saves folder across Rosetta 2 and Native ARM64 Wine. After installing once, future updates run in-app via WinMac -> Check for Updates (Update & Restart)."
         },
         {
           "num": "02",
@@ -70,16 +70,16 @@
         },
         {
           "num": "03",
-          "title": "Zero-Shader RT, #381 Defaults, Frame Rate & Controls",
-          "desc": "v0.1.13 enables #381 Series X RT performance switches by default across all Apple families, adds WINMAC_FRAME_RATE (10-240 preserving game speed), and pairs with v0.1.11's shared Configs page (winmac.sahib.win) and live F10 keys. Pick No rays, Hardware rays (translating the title's own ray programs to Metal ray queries with zero bundled title shaders; optional WINMAC_SHADERS_DIR), or Compute rays; install optional FSR 4 v4.7 (M1-M6 default), set WINMAC_SET=16gb for the Metal memory governor, and toggle opt-in native DualSense (#225)."
+          "title": "Inline Metal 4 FSR 4, 16:10, Apple10 lodBias & Controls",
+          "desc": "v0.1.14 runs FSR 4 inline on Metal 4 (closing #452 stalls), adds 16:10/ultrawide outputs (#351/#426/#427), Apple10 native lodBias (#431), #450 FG UI-split guards, targeted compute barriers default on (17a3118), WINMAC_FRAME_RATE (10-240), and shared Configs (winmac.sahib.win). Pick No rays, Hardware rays (zero bundled title shaders; optional WINMAC_SHADERS_DIR), or Compute rays; install optional FSR 4 v4.7, set WINMAC_SET=16gb for the Metal governor, and toggle opt-in native DualSense (#225)."
         },
         {
           "num": "04",
           "title": "First-Run Shader Warmup & Logs",
-          "desc": "Select your own Series S executable under Play, let the first start finish translating shaders (expect a shader recompile and brief stutter after updating to v0.1.13 while caches rebuild), then quit and relaunch for full cached speed with optional bench-logs recording."
+          "desc": "Select your own Series S executable under Play, let the first start finish translating shaders (v0.1.14 caps cold compute PSO waits at 100 ms via 5a3113f so caches warm smoothly), then quit and relaunch for full cached speed with optional bench-logs recording."
         }
       ],
-      "latest_release_note": "v0.1.13 enables #381 Series X RT performance switches by default across all Apple families (34.4 -> 38.5 mean native FPS on M5 Pro 24 GB 1080p Balanced FSR 4 RAYS=1 FG off; M1/M2 unmeasured yet), adds WINMAC_FRAME_RATE (10-240 preserving game speed), one shared Saves folder for Rosetta 2 and Native ARM64 Wine, signed Radicle mirror fallback, ARM64 loader download timeout/retry, and Buy Me a Coffee, building on v0.1.11's shared Configs page (#390, winmac.sahib.win), optional Native ARM64 Wine 12 + CrossArch (#200), and #267 M1/M2 fix.",
+      "latest_release_note": "v0.1.14 encodes FSR 4 inline on the Metal 4 queue (resolving #452 stalls, 40,499 frames on M5 Pro with zero stalls), adds 16:10 and ultrawide output support (#351/#426/#427), Apple10 native lodBias (#431), #450 FG UI-split selective guards, #456 face rendering fix with 100 ms compute PSO wait budget (5a3113f), and targeted compute barriers default on (17a3118).",
       "disclaimer": "Official WinMac-only launcher (use Americas Launcher above for multi-port switching across MacBox GDK, WinMac, and BareMetalVI). Unnotarized preview; zero game files, title shaders, keys, or SDKs included."
     }
   ]

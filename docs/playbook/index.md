@@ -1,6 +1,6 @@
-# MetalWatch-VI Playbook Router (v3.10)
+# MetalWatch-VI Playbook Router (v3.11)
 
-- **Updated:** `2026-12-19T12:00:00Z` | **Schema:** `v2.1` | **Clean-Room Only:** Zero game files, binaries, keys, or RVAs.
+- **Updated:** `2026-12-21T00:45:00Z` | **Schema:** `v2.1` | **Clean-Room Only:** Zero game files, binaries, keys, or RVAs.
 - **Delta:** https://metalwatch-vi.github.io/playbook/delta.md | **Core Hub:** https://metalwatch-vi.github.io/playbook.md | **JSON:** https://metalwatch-vi.github.io/playbook.json | **HTML:** https://metalwatch-vi.github.io/playbook/
 
 ## Official MTLGPUFamily Mapping (Metal Feature Set Tables Oct 23, 2026)
