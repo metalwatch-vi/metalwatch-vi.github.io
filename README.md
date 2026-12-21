@@ -2,7 +2,7 @@
 
 > **Every serious attempt to run, translate or recompile the leaked Xbox Series and PS5 builds on Apple Silicon, separating Native Metal / ARM64 from Fast-Track Wine.**
 
-> **Official Live Web App & Benchmarks:** [https://metalwatch-vi.github.io/](https://metalwatch-vi.github.io/) — use the live web tracker for interactive chip filtering, native FPS benchmarks, and hubs: [Compare Ports](https://metalwatch-vi.github.io/compare/) · [16 GB Guide](https://metalwatch-vi.github.io/16gb/) · [Mac Fixes & Archived Repos](https://metalwatch-vi.github.io/fixes/) · [Log Analyzer (/bench/)](https://metalwatch-vi.github.io/bench/) · [Porting Playbook](https://metalwatch-vi.github.io/playbook/).
+> **Official Live Web App & Benchmarks:** [https://metalwatch-vi.github.io/](https://metalwatch-vi.github.io/) - use the live web tracker for interactive chip filtering, native FPS benchmarks, and hubs: [Compare Ports](https://metalwatch-vi.github.io/compare/) · [16 GB Guide](https://metalwatch-vi.github.io/16gb/) · [Mac Fixes & Archived Repos](https://metalwatch-vi.github.io/fixes/) · [Log Analyzer (/bench/)](https://metalwatch-vi.github.io/bench/) · [Porting Playbook](https://metalwatch-vi.github.io/playbook/).
 
 > [!IMPORTANT]
 > **Apple Silicon Porting Playbook (v3.11): For Mac Graphics Devs & AI Coding Agents**
@@ -16,7 +16,7 @@
 - **Direct sections:** [Fast Track](https://metalwatch-vi.github.io/#fast-race) · [Native Metal](https://metalwatch-vi.github.io/#native-race) · [160 Mac Benchmarks](https://metalwatch-vi.github.io/#mac-tests) · [Hardware Matrix](https://metalwatch-vi.github.io/#hardware) · [Scoring](https://metalwatch-vi.github.io/#scoring) · [FAQ](https://metalwatch-vi.github.io/#faq) · [Atom Feed](https://metalwatch-vi.github.io/feed.xml) · [llms.txt](https://metalwatch-vi.github.io/llms.txt)
 - **Last updated (UTC):** `2026-12-21T10:00:00Z`
 - **Audit log:** `data/changelog.json`
-- **Policy:** Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.
+- **Policy:** Independent technical tracker. Zero game files, binaries, title shaders, screenshots, videos, or game download links. Public open-source metadata and user-reported hardware observations only.
 
 ## Apple Silicon Unified RAM & GPU Floors
 
@@ -106,4 +106,4 @@ Embed an auto-updating MetalWatch-VI SVG status badge in your repository README 
 - **Summary badges:** `badges/native-leader.svg` · `badges/fast-leader.svg` · `badges/benchmarks.svg`
 - **Static JSON API (bots, launchers & trackers):** [`api/v1/latest.json`](https://metalwatch-vi.github.io/api/v1/latest.json)
 - **Plain-text briefing wire (10-line summary):** [`latest.txt`](https://metalwatch-vi.github.io/latest.txt)
-- **Private / Unlisted Mac fork?** [Register or update via GitHub Issue](https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new?template=private_fork.yml) — no public code required.
+- **Private / Unlisted Mac fork?** [Register or update via GitHub Issue](https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new?template=private_fork.yml) - no public code required.

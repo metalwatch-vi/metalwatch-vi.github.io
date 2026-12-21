@@ -5,7 +5,7 @@ Python 3.9+ stdlib only. Outputs docs/index.html, docs/style.css, docs/app.js, R
 """
 
 import copy
-from datetime import date, datetime, timezone
+from datetime import date, datetime
 import hashlib
 import html
 import json
@@ -21,7 +21,6 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(ROOT, "data")
 I18N_DIR = os.path.join(DATA_DIR, "i18n")
 DOCS_DIR = os.path.join(ROOT, "docs")
-os.makedirs(DOCS_DIR, exist_ok=True)
 SUPPORTED_LANGS = ("en", "es", "fr", "de", "pt")
 
 
@@ -269,7 +268,7 @@ def sync_builds_on_this(projects):
         resolve_builds_on_this(p, by_id)
 
 
-def validate_ssot_integrity(projects, mac_tests, changelog):
+def validate_ssot_integrity(projects, mac_tests, changelog, meta, warn_stale=True):
     """Validate SSOT foreign keys, ID uniqueness, enums, summary_short hygiene, and warn on stale active playables."""
     valid_ticket_states = {"open", "closed", "merged", "unknown"}
     valid_impact_states = {"active", "mitigated", "resolved", "unknown"}
@@ -297,7 +296,7 @@ def validate_ssot_integrity(projects, mac_tests, changelog):
             raise ValueError(f"SSOT: duplicate mac_test id {tid!r}")
         mt_ids.add(tid)
 
-    today = datetime.now(timezone.utc).date()
+    today = date.fromisoformat(str(meta["last_updated_utc"])[:10])
     for p in projects:
         pid = p["id"]
         for ref in p.get("builds_on_this") or []:
@@ -331,7 +330,7 @@ def validate_ssot_integrity(projects, mac_tests, changelog):
             upd = p.get("updated_at")
             if isinstance(upd, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", upd):
                 age_days = (today - datetime.strptime(upd, "%Y-%m-%d").date()).days
-                if age_days > 14:
+                if warn_stale and age_days > 14:
                     print(
                         f"WARN [SSOT Freshness]: active playable {pid} updated_at={upd} ({age_days} days old > 14).",
                         file=sys.stderr,
@@ -353,7 +352,7 @@ def validate_ssot_integrity(projects, mac_tests, changelog):
             raise ValueError(f"SSOT: changelog[{idx}] invalid audience {aud!r}")
 
 
-def validate_playbook(playbook, playbook_md=None, playbook_index_md=None, playbook_delta_md=None):
+def validate_playbook(playbook, playbook_md=None, playbook_index_md=None, playbook_delta_md=None, catalogs=None):
     """Enforce Schema v2.0/v2.1 invariants, epistemic separation, zero dangling IDs, guides, and .md byte budgets."""
     if playbook.get("schema_version") not in {"2.0", "2.1"}:
         raise ValueError(f"Playbook schema_version must be '2.0' or '2.1', got {playbook.get('schema_version')!r}")
@@ -446,7 +445,7 @@ def validate_playbook(playbook, playbook_md=None, playbook_index_md=None, playbo
                 raise ValueError(f"Playbook guides[{idx}] has invalid slug {slug!r}")
             if slug in guide_slugs:
                 raise ValueError(f"Duplicate guide slug {slug!r}")
-            for req_str in ("title", "priority", "summary", "updated_utc"):
+            for req_str in ("title", "version", "priority", "summary", "updated_utc"):
                 if not isinstance(g.get(req_str), str) or not g.get(req_str).strip():
                     raise ValueError(f"Guide {slug!r} missing/invalid {req_str!r}")
             for req_list in ("chips", "stacks", "related_ids"):
@@ -458,6 +457,13 @@ def validate_playbook(playbook, playbook_md=None, playbook_index_md=None, playbo
                 raise ValueError(f"Guide {slug!r} missing source file data/guides/{slug}.md")
             with open(guide_path, "r", encoding="utf-8") as gf:
                 g_txt = gf.read()
+            version = g["version"]
+            if not re.fullmatch(r"v\d+(?:\.\d+)+", version) or not g["title"].endswith(f" ({version})"):
+                raise ValueError(f"Guide {slug!r} title must end with ({version})")
+            expected = f"> **Blueprint `{version}` · `Playbook {pb_ver}` · "
+            header = g_txt.splitlines()
+            if len(header) < 3 or not header[2].startswith(expected):
+                raise ValueError(f"Guide {slug!r} line 3 must start with {expected!r}")
             guide_bytes = len(g_txt.encode("utf-8"))
             if guide_bytes > 56000:
                 raise ValueError(f"Guide {slug!r} exceeds 56000-byte guard ({guide_bytes} bytes)")
@@ -490,10 +496,19 @@ def validate_playbook(playbook, playbook_md=None, playbook_index_md=None, playbo
     if dangling:
         raise ValueError(f"Dangling playbook ID references: {dangling[:10]}")
 
+    if catalogs is not None:
+        for filename, (_, sections) in PLAYBOOK_CATALOGS.items():
+            body = catalogs.get(filename, "")
+            # Only dedicated entries count. Cross-references cannot hide a missing record.
+            headings = re.findall(r"^### (\S+)$", body, re.M)
+            expected_ids = [item["id"] for section in sections for item in playbook[section]]
+            if sorted(headings) != sorted(expected_ids):
+                missing = sorted(set(expected_ids) - set(headings))
+                raise ValueError(f"playbook/catalog/{filename} IDs mismatch (missing {missing}, check for duplicates or extra IDs)")
     if playbook_md is not None:
         md_bytes = len(playbook_md.encode("utf-8"))
-        if md_bytes > 145000:
-            raise ValueError(f"playbook.md exceeds 145000-byte anti-snowball guard ({md_bytes} bytes)")
+        if md_bytes > 65000:
+            raise ValueError(f"playbook.md exceeds 65000-byte anti-snowball guard ({md_bytes} bytes)")
     if playbook_index_md is not None:
         idx_bytes = len(playbook_index_md.encode("utf-8"))
         if idx_bytes > 8500:
@@ -571,6 +586,39 @@ def get_supported_launchers(project_id, ecosystem=None):
     return supported
 
 
+# Serialized into app.js so the checker and the build share the same boundaries.
+RAM_BUCKETS = {"16": (8, 18), "24": (20, 28), "32": (30, 40), "48": (48, None)}
+
+
+def matches_ram_bucket(gb, tier):
+    if tier == "all":
+        return True
+    bounds = RAM_BUCKETS.get(str(tier))
+    if not bounds or gb is None:
+        return False
+    low, high = bounds
+    size = float(gb)
+    return low <= size and (high is None or size <= high)
+
+
+def is_regression(run):
+    return run.get("is_regression") is True or any(
+        "regression" in str(run.get(field) or "").lower() for field in ("scene", "fps_label")
+    )
+
+
+def eligible_project(project):
+    return (
+        project and not project.get("archived")
+        and project.get("verification") == "Verified"
+        and (project.get("scoring") or {}).get("playable") is True
+        and not any(
+            b.get("impact_state") == "active" and b.get("severity") == "disqualifying"
+            for b in project.get("blockers") or []
+        )
+    )
+
+
 def recommend_port(
     projects,
     mac_tests,
@@ -588,6 +636,8 @@ def recommend_port(
     """
     chip_norm = str(chip).strip().lower() if chip is not None else None
     ram_req = int(ram_gb) if ram_gb is not None else None
+    if chip_norm == "m1" and ram_req == 24:
+        return (None, "Insufficient verified evidence for this exact configuration (no 24 GB M1)")
     as_of_date = None
     if as_of is not None:
         s_as_of = str(as_of).strip()[:10]
@@ -596,21 +646,9 @@ def recommend_port(
 
     ranked = []
     for p in (projects or []):
-        if not p or p.get("archived"):
+        if not eligible_project(p):
             continue
-        if p.get("verification") != "Verified":
-            continue
-        sc = p.get("scoring") or {}
-        if sc.get("playable") is not True:
-            continue
-        has_dq_blocker = any(
-            isinstance(b, dict)
-            and b.get("impact_state") == "active"
-            and b.get("severity") == "disqualifying"
-            for b in (p.get("blockers") or [])
-        )
-        if has_dq_blocker:
-            continue
+        sc = p["scoring"]
         if track is not None and p.get("track") != track:
             continue
         if zero_wine and p.get("pill_override") != "pill_arm64":
@@ -623,26 +661,19 @@ def recommend_port(
             mt for mt in (mac_tests or [])
             if mt.get("project_id") == pid
             and (mt.get("verification") or mt.get("status")) == "Verified"
+            and not is_regression(mt)
+            and (chip_norm is None or str(mt.get("family") or mt.get("chip") or "").strip().lower() == chip_norm)
         ]
-        if chip_norm is not None or ram_req is not None:
-            matched = []
-            for mt in v_tests:
-                mt_chip = str(mt.get("family") or mt.get("chip") or "").strip().lower()
-                if chip_norm is not None and mt_chip != chip_norm:
-                    continue
-                mt_ram = int(mt.get("ram_gb") or 0)
-                if ram_req is not None and not (0 < mt_ram <= ram_req):
-                    continue
-                matched.append(mt)
+        # Only the winning tier may supply freshness and the displayed test date.
+        matched = v_tests
+        hw_rank = 0
+        if ram_req is not None:
+            matched = [mt for mt in v_tests if matches_ram_bucket(mt.get("ram_gb"), ram_req)]
             if not matched:
-                continue
-        else:
-            if not v_tests:
-                continue
-            matched = v_tests
-
-        exact_hw = True if ram_req is None else any(int(mt.get("ram_gb") or 0) == ram_req for mt in matched)
-        hw_rank = 0 if exact_hw else 1
+                hw_rank = 1
+                matched = [mt for mt in v_tests if 0 < int(mt.get("ram_gb") or 0) <= ram_req]
+        if not matched:
+            continue
         stability = float(sc.get("stability") or 0.0)
         score = float(p.get("score") or 0.0)
         max_tested_at = max(
@@ -657,18 +688,22 @@ def recommend_port(
                 fresh_rank = 0
 
         sort_key = (hw_rank, fresh_rank, -stability, -score, -tested_int, str(pid))
-        ranked.append((sort_key, p, stability, score, max_tested_at, exact_hw))
+        ranked.append((sort_key, p, stability, score, max_tested_at))
 
     if not ranked:
         return (None, "Insufficient verified evidence for this exact configuration")
 
     ranked.sort(key=lambda item: item[0])
-    _, winner, stability, score, max_tested_at, exact_hw = ranked[0]
+    best_key, winner, stability, score, max_tested_at = ranked[0]
     hw_parts = []
     if chip_norm is not None:
         hw_parts.append(chip_norm.upper())
     if ram_req is not None:
-        hw_parts.append(f"{ram_req} GB" if exact_hw else f"<={ram_req} GB")
+        if best_key[0] == 1:
+            hw_parts.append(f"<={ram_req} GB (fallback outside requested tier)")
+        else:
+            low, high = RAM_BUCKETS[str(ram_req)]
+            hw_parts.append(f"{low}-{high} GB tier" if high else f"{low}+ GB tier")
     hw_label = " ".join(hw_parts)
     if hw_label:
         reason = f"Verified on {hw_label} (stability {stability:.2f}, score {score:.1f}%, latest {max_tested_at})"
@@ -687,11 +722,12 @@ STYLE_CSS = r"""
   --border: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.14);
   --text: #f4f4f8;
-  --text-2: #a5a5bc;
-  --text-3: #8b8ba3;
-  --purple: #8b5cf6;
-  --pink: #ec4899;
-  --coral: #f43f5e;
+  --text-2: #b4b4c9;
+  --text-3: #9191ab;
+  --purple: #a78bfa;
+  --pink: #f472b6;
+  --on-pink: #0a0a10;
+  --coral: #fb7185;
   --orange: #fb923c;
   --gold: #facc15;
   --green: #34d399;
@@ -712,8 +748,17 @@ STYLE_CSS = r"""
   --border: rgba(15, 15, 25, 0.10);
   --border-strong: rgba(15, 15, 25, 0.18);
   --text: #111118;
-  --text-2: #4b4b60;
-  --text-3: #5b5b72;
+  --text-2: #434357;
+  --text-3: #57576e;
+  --purple: #6d28d9;
+  --pink: #be185d;
+  --on-pink: #ffffff;
+  --coral: #be123c;
+  --orange: #9a3412;
+  --gold: #854d0e;
+  --green: #047857;
+  --red: #b91c1c;
+  --blue: #1d4ed8;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -730,7 +775,7 @@ body {
 }
 a { color: inherit; text-decoration: none; }
 :focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; border-radius: 6px; }
-.skip-link { position: fixed; top: -64px; left: 12px; z-index: 200; padding: 10px 14px; border-radius: 10px; background: var(--pink); color: #fff; font-weight: 800; font-size: 0.84rem; transition: top .15s; }
+.skip-link { position: fixed; top: -64px; left: 12px; z-index: 200; padding: 10px 14px; border-radius: 10px; background: var(--pink); color: var(--on-pink); font-weight: 800; font-size: 0.84rem; transition: top .15s; }
 .skip-link:focus { top: 12px; }
 .inline-code { font-family: var(--font-mono); font-size: 0.86em; padding: 1px 5px; border-radius: 5px; background: rgba(255,255,255,0.08); color: var(--text); }
 [data-theme="light"] .inline-code { background: rgba(15,15,25,0.08); }
@@ -780,8 +825,10 @@ a { color: inherit; text-decoration: none; }
   color: transparent;
   font-weight: 900;
 }
-.nav-links { display: flex; align-items: center; gap: 16px; font-size: 0.86rem; color: var(--text-2); }
+.nav-links { display: flex; min-width: 0; overflow-x: auto; scrollbar-width: none; align-items: center; gap: 16px; font-size: 0.86rem; color: var(--text-2); }
+.nav-links::-webkit-scrollbar { display: none; }
 .nav-links a { white-space: nowrap; }
+.nav-links a:focus-visible { outline-offset: -2px; }
 .nav-links a:hover { color: var(--text); }
 .topbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .live-pill {
@@ -1272,7 +1319,7 @@ a.pinned-chip:hover {
 }
 .bar-mode-btn.is-active {
   background: var(--pink);
-  color: #ffffff;
+  color: var(--on-pink);
 }
 .bar-views-wrap[data-active-view="full"] .bar-view-zoom { display: none; }
 .bar-views-wrap[data-active-view="zoom"] .bar-view-full { display: none; }
@@ -1433,7 +1480,7 @@ a.pinned-chip:hover {
   font-family: var(--font-mono);
   font-size: 0.74rem;
   font-weight: 800;
-  color: #db2777;
+  color: var(--pink);
   flex-shrink: 0;
 }
 .pin-pop-title { font-weight: 800; font-size: 0.86rem; line-height: 1.25; color: #111118; }
@@ -1750,15 +1797,16 @@ a.pinned-chip:hover {
 .pill.verified { background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.35); color: #34d399; }
 .pill.warn { background: rgba(234,179,8,0.12); border-color: rgba(234,179,8,0.34); color: #fde047; }
 .pill.private { background: rgba(168,85,247,0.16); border-color: rgba(168,85,247,0.42); color: #d8b4fe; }
-.pill.link { background: rgba(236,72,153,0.10); border-color: rgba(236,72,153,0.30); color: #f472b6; }
+.pill.link { background: rgba(236,72,153,0.10); border-color: rgba(236,72,153,0.30); color: var(--pink); }
+.pill.link:hover { text-decoration: underline; }
 [data-theme="light"] .pill.arm64 { color: #0369a1; }
 [data-theme="light"] .pill.native { color: #be185d; }
 [data-theme="light"] .pill.hybrid { color: #6d28d9; }
-[data-theme="light"] .pill.fast { color: #c2410c; }
+[data-theme="light"] .pill.fast { color: var(--orange); }
 [data-theme="light"] .pill.archived { color: #b91c1c; }
 [data-theme="light"] .pill.xbox, [data-theme="light"] .pill.verified { color: #047857; }
 [data-theme="light"] .pill.ps5 { color: #1d4ed8; }
-[data-theme="light"] .pill.warn { color: #a16207; }
+[data-theme="light"] .pill.warn { color: var(--gold); }
 [data-theme="light"] .pill.private { color: #7e22ce; }
 .race-card.is-archived { opacity: 0.76; border-style: dashed; }
 .race-card.is-filtered-out { display: none; }
@@ -2193,6 +2241,7 @@ tr.mt-extra.is-collapsed { display: none; }
 }
 .mc-verdict-txt { flex: 1 1 320px; display: flex; flex-direction: column; gap: 7px; }
 .mc-rec-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.79rem; color: var(--text-2); }
+.mc-warning { color: var(--red); }
 .mc-rec-lbl { font-weight: 700; color: var(--text); }
 .mc-rec-link { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(236,72,153,0.4); background: rgba(236,72,153,0.1); color: var(--text); font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700; }
 .mc-rec-link:hover { border-color: var(--pink); background: rgba(236,72,153,0.2); }
@@ -2439,7 +2488,7 @@ tr.mt-extra.is-collapsed { display: none; }
   [data-theme="light"] .mobile-nav { border-top-color: rgba(15, 15, 25, 0.06); }
   [data-theme="light"] .mobile-nav a { background: rgba(15, 15, 25, 0.04); }
   .mobile-nav .nav-pb { font-size: 0.84rem; font-weight: 800; border-color: rgba(236, 72, 153, 0.45); background: rgba(236, 72, 153, 0.12); }
-  [data-theme="light"] .mobile-nav .nav-pb { color: #db2777 !important; border-color: rgba(219, 39, 119, 0.35); background: rgba(219, 39, 119, 0.09); }
+  [data-theme="light"] .mobile-nav .nav-pb { color: var(--pink) !important; border-color: rgba(219, 39, 119, 0.35); background: rgba(219, 39, 119, 0.09); }
   .section-block, .dashed-box, .launcher-box, .ticker-bar, .race-card { scroll-margin-top: 110px; }
 }
 @media (max-width: 1020px) {
@@ -2640,7 +2689,7 @@ tr.mt-extra.is-collapsed { display: none; }
 .nav-pb { color: var(--pink) !important; font-weight: 800; }
 .nav-links .nav-pb { font-size: 0.96rem; letter-spacing: -0.01em; padding: 3px 9px; border-radius: 999px; background: rgba(236, 72, 153, 0.12); border: 1px solid rgba(236, 72, 153, 0.36); }
 .nav-links .nav-pb:hover { background: rgba(236, 72, 153, 0.22); border-color: rgba(236, 72, 153, 0.65); }
-[data-theme="light"] .nav-links .nav-pb { color: #db2777 !important; background: rgba(219, 39, 119, 0.09); border-color: rgba(219, 39, 119, 0.30); }
+[data-theme="light"] .nav-links .nav-pb { color: var(--pink) !important; background: rgba(219, 39, 119, 0.09); border-color: rgba(219, 39, 119, 0.30); }
 
 .pb-agent-box {
   margin-top: 18px;
@@ -2925,8 +2974,37 @@ ul.guide-toc-list code { font-family: var(--font-mono); font-size: 0.88em; backg
 }
 """
 
-APP_JS = r"""
-(function () {
+# Reuse the same directory handling in the tracker, guides and standalone hubs.
+FILE_LINKS_JS = r"""
+  function localHref(href) {
+    if (location.protocol !== 'file:' || /^(?:[a-z][a-z0-9+.-]*:|\/|#|\?)/i.test(href)) return href;
+    return href.replace(/^([^?#]*\/)(?=[?#]|$)/, '$1index.html');
+  }
+  if (location.protocol === 'file:') {
+    document.querySelectorAll('a[href]').forEach(a => {
+      const href = a.getAttribute('href');
+      const path = localHref(href);
+      if (path !== href) a.setAttribute('href', path);
+    });
+  }
+"""
+
+NOTE_TOGGLE_JS = r"""
+  function toggleNote(e) {
+    const note = e.target.closest('.mt-note-txt');
+    if (!note) return;
+    if (e.type === 'keydown') {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      if (e.repeat) return;
+    }
+    note.setAttribute('aria-expanded', String(note.classList.toggle('is-expanded')));
+  }
+  document.addEventListener('click', toggleNote);
+  document.addEventListener('keydown', toggleNote);
+"""
+
+APP_JS = "(function () {\n" + FILE_LINKS_JS + NOTE_TOGGLE_JS + r"""
   const DATA = window.METALWATCH_DATA;
 
   // 2-layer i18n: static UI keys live in DATA.i18n.ui; dynamic data strings are hash-cached
@@ -3003,7 +3081,8 @@ APP_JS = r"""
 
   // Theme toggle (Dark default like PortWatch live)
   const root = document.documentElement;
-  const savedTheme = localStorage.getItem('mw-theme') || 'dark';
+  let savedTheme = 'dark';
+  try { savedTheme = localStorage.getItem('mw-theme') || 'dark'; } catch (_) {}
   if (savedTheme === 'light') root.setAttribute('data-theme', 'light');
   const themeBtn = document.getElementById('theme-toggle');
   function syncThemeBtn() {
@@ -3016,7 +3095,7 @@ APP_JS = r"""
     const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
     if (next === 'light') root.setAttribute('data-theme', 'light');
     else root.removeAttribute('data-theme');
-    localStorage.setItem('mw-theme', next);
+    try { localStorage.setItem('mw-theme', next); } catch (_) {}
     syncThemeBtn();
   });
 
@@ -3174,15 +3253,19 @@ APP_JS = r"""
       const verClass = p.verification === 'Verified' ? 'verified' : 'warn';
       const vk = verKey(p.verification);
       const verLabel = vk ? t(vk) : p.verification;
+      const hub = DATA.port_hubs[p.id];
+      const hubPill = hub
+        ? `<a class="pill link" href="${localHref((PAGE_LANG === 'en' ? '' : '../') + 'ports/' + hub + '/')}">${esc(t('pill_port_hub'))}</a>`
+        : '';
       const mirrorPill = p.mirror_url ? `<a class="pill link" href="${esc(p.mirror_url)}" target="_blank" rel="noopener">${esc(t('pill_mirror'))}</a>` : '';
       const sm = p.submetrics || {};
       const firstMetricLabel = sm.story ? t('sm_story') : t('sm_progress');
-      const firstMetricObj = sm.story || sm.progress || { label: '—', pct: 0 };
+      const firstMetricObj = sm.story || sm.progress || { label: '-', pct: 0 };
       const smHtml = [
         [firstMetricLabel, firstMetricObj],
-        [t('sm_rendering'), sm.rendering || { label: '—', pct: 0 }],
-        [t('sm_performance'), sm.performance || { label: '—', pct: 0 }],
-        [t('sm_stability'), sm.stability || { label: '—', pct: 0 }],
+        [t('sm_rendering'), sm.rendering || { label: '-', pct: 0 }],
+        [t('sm_performance'), sm.performance || { label: '-', pct: 0 }],
+        [t('sm_stability'), sm.stability || { label: '-', pct: 0 }],
       ].map(([label, obj]) => {
         const pct = Number(obj.pct || 0);
         return `
@@ -3270,7 +3353,7 @@ APP_JS = r"""
             ${dumpBadge}
             <span class="pill">${esc(p.upstream)}</span>
             <span class="pill ${verClass}">${esc(verLabel)}</span>
-            ${mirrorPill}
+            ${mirrorPill}${hubPill}
           </div>
           <p class="rc-summary">${esc(tr(p.summary))}</p>
           ${buildsHtml}
@@ -3499,18 +3582,37 @@ APP_JS = r"""
   let mtExpanded = false;
   const MT_PREVIEW_LIMIT = 8;
 
+  const ramBuckets = """ + json.dumps(RAM_BUCKETS) + r""";
+  function matchesRamBucket(gb, tier) {
+    if (tier === 'all') return true;
+    const bounds = ramBuckets[tier];
+    return !!bounds && gb >= bounds[0] && (bounds[1] === null || gb <= bounds[1]);
+  }
+
+  function isRegression(run) {
+    return run.is_regression === true || /regression/i.test(run.scene || '') || /regression/i.test(run.fps_label || '');
+  }
+
+  function compareRuns(a, b) {
+    return Number(b.status === 'Verified') - Number(a.status === 'Verified')
+      || Number(isRegression(a)) - Number(isRegression(b))
+      || Number(b.fps_sort || 0) - Number(a.fps_sort || 0)
+      || String(b.date || '').localeCompare(String(a.date || ''));
+  }
+
+  function matchingMacTests() {
+    return (DATA.mac_tests || []).filter(r => {
+      const gb = Number(r.ram_gb || 0);
+      return (mtFamily === 'all' || r.family === mtFamily) && matchesRamBucket(gb, mtRamTier);
+    });
+  }
+
   function renderMacTests() {
     const tbody = document.getElementById('mt-tbody');
     const moreWrap = document.getElementById('mt-more-wrap');
     const moreBtn = document.getElementById('mt-more-btn');
     if (!tbody) return;
-    let rows = (DATA.mac_tests || []).slice();
-    if (mtFamily !== 'all') rows = rows.filter(r => r.family === mtFamily);
-    if (mtRamTier !== 'all') {
-      const cap = mtRamTier === '16' ? 18 : (mtRamTier === '24' ? 24 : (mtRamTier === '32' ? 36 : 999));
-      if (cap < 999) rows = rows.filter(r => Number(r.ram_gb || 0) <= cap);
-      else rows = rows.filter(r => Number(r.ram_gb || 0) >= 48);
-    }
+    let rows = matchingMacTests();
     if (mtTrack !== 'all') rows = rows.filter(r => mtTrack === 'fast_track' ? (r.track === 'fast_track' || r.track === 'hybrid') : r.track === mtTrack);
     if (mtQuery) {
       rows = rows.filter(r => ((r.mac || '') + ' ' + (r.project || '') + ' ' + (r.profile || '') + ' ' + (r.fps_label || '') + ' ' + (r.notes || '') + ' ' + (r.status || '') + ' ' + (r.source_label || '')).toLowerCase().includes(mtQuery));
@@ -3546,7 +3648,7 @@ APP_JS = r"""
         <td>${stackPill}</td>
         <td class="mt-fps"><div>${esc(tr(r.fps_label))}</div><div class="mt-prof">${esc(r.profile)}</div></td>
         <td>${statusPill}</td>
-        <td class="mt-notes"><div class="mt-note-txt" title="Click to expand/collapse">${esc(tr(r.notes))}</div></td>
+        <td class="mt-notes"><div class="mt-note-txt" role="button" tabindex="0" aria-expanded="false" title="${esc(t('mt_note_toggle'))}">${esc(tr(r.notes))}</div></td>
         <td><a class="mt-src" href="${esc(r.source_url)}" target="_blank" rel="noopener noreferrer">${esc(r.source_label)} ↗</a></td>
       </tr>`;
     }).join('');
@@ -3602,63 +3704,51 @@ APP_JS = r"""
       if (mcHintEl) mcHintEl.style.display = 'none';
       if (mcVerdictRowEl) mcVerdictRowEl.style.display = 'flex';
       const bits = [];
-      if (ram === '16') bits.push(t('mc_v_16'));
-      else if (ram === '24') bits.push(t('mc_v_24'));
-      else if (ram === '32') bits.push(t('mc_v_32'));
-      else if (ram === '48') bits.push(t('mc_v_48'));
+      if (chip === 'm1' && ram === '24') bits.push(t('mc_m1_ram'));
+      else if (ram !== 'all') bits.push(t('mc_v_' + ram));
       if (chip !== 'all') {
-        const up = chip.toUpperCase();
         const gk = (chip === 'm1' || chip === 'm2') ? 'mc_gpu_old' : 'mc_gpu_new';
-        bits.push(t(gk).replace('{chip}', up));
-        if (chip === 'm6') bits.push(t('mc_m6_note'));
+        bits.push(t(gk).replace('{chip}', chip.toUpperCase()));
       }
-      const activeProjs = (DATA.projects || []).filter(p => !p.archived);
-      const byId = Object.fromEntries(activeProjs.map(p => [p.id, p]));
-      const topFast = activeProjs.filter(p => p.track === 'fast_track').sort((a, b) => b.score - a.score);
-      const topNative = activeProjs.filter(p => p.track === 'native').sort((a, b) => b.score - a.score);
-      let recIds = [];
-      if (ram === '16') recIds = ['winmac-sahib453', 'baremetalvi', 'deya012-macos-metal'];
-      else if (chip === 'm1') recIds = ['zverdvd-m1-max', 'forjavi', 'baremetalvi'];
-      else if (chip === 'm2') recIds = ['forjavi', 'winmac-sahib453', 'baremetalvi'];
-      else if (chip === 'm3') recIds = ['srt54558-macbox-gdk', 'winmac-sahib453', 'scarlettmac'];
-      else recIds = [topFast[0] && topFast[0].id, topNative[0] && topNative[0].id, topFast[1] && topFast[1].id].filter(Boolean);
-      const recs = recIds.map(id => byId[id]).filter(Boolean).slice(0, 2);
-      const matchTests = (DATA.mac_tests || []).filter(r => {
-        if (chip !== 'all' && String(r.family || '').toLowerCase() !== chip) return false;
-        const gb = Number(r.ram_gb || 0);
-        if (ram === '16') return gb <= 18;
-        if (ram === '24') return gb >= 20 && gb <= 28;
-        if (ram === '32') return gb >= 30 && gb <= 40;
-        if (ram === '48') return gb >= 48;
-        return true;
-      }).filter(r => Number(r.fps_sort || 0) > 0).sort((a, b) => Number(b.fps_sort) - Number(a.fps_sort));
-      const bestRun = matchTests[0] || null;
+      const matchTests = matchingMacTests().sort(compareRuns);
+      const verified = matchTests.filter(r => r.status === 'Verified');
+      const usable = verified.filter(r => !isRegression(r));
+      const bestRun = usable[0];
+      const eligible = new Set(DATA.eligible_projects);
+      const byId = new Map(DATA.projects.map(p => [p.id, p]));
+      const recs = [];
+      for (const run of usable) {
+        const project = byId.get(run.project_id);
+        if (!project || !eligible.has(project.id) || recs.includes(project)) continue;
+        recs.push(project);
+        if (recs.length === 2) break;
+      }
       const pref = PAGE_LANG === 'en' ? '' : '../';
-      const isFile = window.location && window.location.protocol === 'file:';
+      const link = (path, label, event) =>
+        `<a class="mc-rec-link" href="${localHref(pref + path)}" data-umami-event="${event}">${esc(t(label))}</a>`;
+      const links = [link('compare/', 'mc_hub_compare', 'mc-compare')];
+      if (!bestRun) links.push(link('bench/', 'nav_bench', 'mc-bench'));
+      if (ram === '16') links.push(link('16gb/', 'mc_hub_16gb', 'mc-guide-16gb'));
+      if (ram === '16' || ['m1', 'm2', 'm3', 'm4', 'm5'].includes(chip)) {
+        links.push(link('air-mod/', 'mc_hub_air_mod', 'mc-air-mod'));
+      }
+      const result = bestRun
+        ? `<strong>${esc(t('mc_top_bench'))}</strong> · ${esc(bestRun.project)} · ${esc(bestRun.fps_label)} (${esc(bestRun.mac)} ${Number(bestRun.ram_gb)} GB · ${esc(bestRun.date)})`
+        : `<strong>${esc(t(verified.length ? 'mc_regression_only' : 'mc_no_verified'))}</strong>`;
       const recLinks = recs.map(p => `<a class="mc-rec-link" href="#proj-${esc(p.id)}" data-umami-event="mc-rec-proj">${esc(p.name)} · ${Number(p.score).toFixed(1)}%</a>`).join('');
-      const guide16Link = (ram === '16')
-        ? `<a class="mc-rec-link" href="${pref}16gb/${isFile ? 'index.html' : ''}" data-umami-event="mc-guide-16gb">${esc(t('mc_hub_16gb'))}</a>`
-        : '';
-      const airModLink = (ram === '16' || ['m1', 'm2', 'm3', 'm4', 'm5'].includes(chip))
-        ? `<a class="mc-rec-link" href="${pref}air-mod/${isFile ? 'index.html' : ''}" data-umami-event="mc-air-mod">${esc(t('mc_hub_air_mod'))}</a>`
-        : '';
-      const compareLink = (chip !== 'all' || ram !== 'all')
-        ? `<a class="mc-rec-link" href="${pref}compare/${isFile ? 'index.html' : ''}" data-umami-event="mc-compare">${esc(t('mc_hub_compare'))}</a>`
-        : '';
-      const runHtml = bestRun ? `<span>· <strong>${esc(t('mc_top_bench'))}</strong> ${esc(bestRun.project)} (${esc(bestRun.fps_label)} · ${esc(bestRun.mac)} ${bestRun.ram_gb} GB)</span>` : '';
-      const recBar = (recLinks || guide16Link || airModLink || compareLink || runHtml) ? `<div class="mc-rec-row"><span class="mc-rec-lbl">${esc(t('mc_rec_label'))}</span>${recLinks}${guide16Link}${airModLink}${compareLink}${runHtml}</div>` : '';
-      mcVerdictEl.innerHTML = `<div>${esc(bits.join(' '))}</div>${recBar}`;
+      const recBar = recs.length ? `<div class="mc-rec-row"><span class="mc-rec-lbl">${esc(t('mc_rec_label'))}</span>${recLinks}</div>` : '';
+      const warning = ram === '16' ? `<strong class="mc-warning">${esc(t('mc_air_warning'))}</strong>` : '';
+      mcVerdictEl.innerHTML = `<div>${result}</div>${warning}<div>${esc(bits.join(' '))}</div>${recBar}<div class="mc-rec-row">${links.join('')}</div>`;
     }
 
     if (mcHubLinkEl) {
       const pref = PAGE_LANG === 'en' ? '' : '../';
-      const isFile = window.location && window.location.protocol === 'file:';
       if (['m1', 'm2', 'm3', 'm4', 'm5', 'm6'].includes(chip)) {
-        mcHubLinkEl.href = pref + chip + '/' + (isFile ? 'index.html' : '');
+        mcHubLinkEl.href = localHref(pref + chip + '/');
         mcHubLinkEl.textContent = t('mc_hub_cta').replace('{chip}', chip.toUpperCase());
         mcHubLinkEl.style.display = 'inline-flex';
       } else if (chip === 'all' && ram === '16') {
-        mcHubLinkEl.href = pref + '16gb/' + (isFile ? 'index.html' : '');
+        mcHubLinkEl.href = localHref(pref + '16gb/');
         mcHubLinkEl.textContent = t('mc_hub_16gb');
         mcHubLinkEl.style.display = 'inline-flex';
       } else {
@@ -3971,14 +4061,6 @@ APP_JS = r"""
   const langBtn = document.getElementById('lang-btn');
   const langMenu = document.getElementById('lang-menu');
 
-  // Offline file:// compatibility: append index.html to relative folder links only on file://
-  if (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:') {
-    document.querySelectorAll('.lang-opt[href], a.brand[href], .mc-hub-pill[href], .nav-pb[href], .pb-teaser-link[href], a[href$="bench/"]').forEach(a => {
-      const h = a.getAttribute('href');
-      if (h && h.endsWith('/')) a.setAttribute('href', h + 'index.html');
-    });
-  }
-
   function closeLangMenu() {
     if (!langMenu || !langBtn) return;
     langMenu.classList.remove('is-open');
@@ -4007,10 +4089,6 @@ APP_JS = r"""
       if (e.key === 'Escape') closeLangMenu();
     });
   }
-  document.addEventListener('click', (e) => {
-    const n = e.target.closest('.mt-note-txt');
-    if (n) n.classList.toggle('is-expanded');
-  });
 })();
 """
 
@@ -4360,7 +4438,7 @@ def render_inline_bold(text):
     return re.sub(r"`([^`]+)`", r'<code class="inline-code">\1</code>', out)
 
 
-def render_cards_html(projects, track, t_py, tr_py, ver_key_py):
+def render_cards_html(projects, track, t_py, tr_py, ver_key_py, asset_prefix=""):
     active_items = sorted((p for p in projects if p["track"] == track and not p.get("archived")), key=lambda x: -float(x["score"]))
     archived_items = sorted((p for p in projects if p["track"] == track and p.get("archived")), key=lambda x: -float(x["score"]))
     items = active_items + archived_items
@@ -4413,6 +4491,11 @@ def render_cards_html(projects, track, t_py, tr_py, ver_key_py):
         ver_cls = "verified" if p.get("verification") == "Verified" else "warn"
         vk = ver_key_py(p.get("verification"))
         ver_label = t_py(vk) if vk else str(p.get("verification", ""))
+        hub = PORT_HUB_BY_PID.get(p["id"])
+        hub_pill = (
+            f'<a class="pill link" href="{asset_prefix}ports/{hub}/">{html.escape(t_py("pill_port_hub"))}</a>'
+            if hub else ""
+        )
         mirror_pill = (
             f'<a class="pill link" href="{html.escape(p["mirror_url"])}" target="_blank" rel="noopener noreferrer">{html.escape(t_py("pill_mirror"))}</a>'
             if p.get("mirror_url")
@@ -4420,16 +4503,16 @@ def render_cards_html(projects, track, t_py, tr_py, ver_key_py):
         )
         sm = p.get("submetrics") or {}
         first_lbl = t_py("sm_story") if sm.get("story") else t_py("sm_progress")
-        first_obj = sm.get("story") or sm.get("progress") or {"label": "—", "pct": 0}
+        first_obj = sm.get("story") or sm.get("progress") or {"label": "-", "pct": 0}
         sm_rows = [
             (first_lbl, first_obj),
-            (t_py("sm_rendering"), sm.get("rendering") or {"label": "—", "pct": 0}),
-            (t_py("sm_performance"), sm.get("performance") or {"label": "—", "pct": 0}),
-            (t_py("sm_stability"), sm.get("stability") or {"label": "—", "pct": 0}),
+            (t_py("sm_rendering"), sm.get("rendering") or {"label": "-", "pct": 0}),
+            (t_py("sm_performance"), sm.get("performance") or {"label": "-", "pct": 0}),
+            (t_py("sm_stability"), sm.get("stability") or {"label": "-", "pct": 0}),
         ]
         sm_html = "".join(
             f'<div><div class="sm-head"><span class="sm-name">{html.escape(lbl)}</span>'
-            f'<span class="sm-val">{html.escape(tr_py(obj.get("label", "—")))}</span></div>'
+            f'<span class="sm-val">{html.escape(tr_py(obj.get("label", "-")))}</span></div>'
             f'<div class="sm-track"><div class="sm-fill" style="width:{float(obj.get("pct", 0)):.0f}%" data-width="{float(obj.get("pct", 0)):.0f}%"></div></div></div>'
             for lbl, obj in sm_rows
         )
@@ -4517,7 +4600,7 @@ def render_cards_html(projects, track, t_py, tr_py, ver_key_py):
             f'<div class="rc-body-indent">'
             f'<div class="pill-row">{track_badge}{arch_badge}{priv_badge}{dump_badge}'
             f'<span class="pill">{html.escape(p["upstream"])}</span>'
-            f'<span class="pill {ver_cls}">{html.escape(ver_label)}</span>{mirror_pill}</div>'
+            f'<span class="pill {ver_cls}">{html.escape(ver_label)}</span>{mirror_pill}{hub_pill}</div>'
             f'<p class="rc-summary">{html.escape(tr_py(p["summary"]))}</p>'
             f'{builds_html}'
             f'<div class="seg6-bar">{segs}</div>'
@@ -4565,7 +4648,7 @@ def render_mac_tests_html(mac_tests, t_py, tr_py, preview_limit=8):
             f'<td>{stack_pill}</td>'
             f'<td class="mt-fps"><div>{html.escape(tr_py(r["fps_label"]))}</div><div class="mt-prof">{html.escape(r["profile"])}</div></td>'
             f'<td>{status_pill}</td>'
-            f'<td class="mt-notes"><div class="mt-note-txt" title="Click to expand/collapse">{html.escape(tr_py(r["notes"]))}</div></td>'
+            f'<td class="mt-notes"><div class="mt-note-txt" role="button" tabindex="0" aria-expanded="false" title="{html.escape(t_py("mt_note_toggle"))}">{html.escape(tr_py(r["notes"]))}</div></td>'
             f'<td><a class="mt-src" href="{html.escape(r["source_url"])}" target="_blank" rel="noopener noreferrer">{html.escape(r["source_label"])} ↗</a></td>'
             f'</tr>'
         )
@@ -4725,7 +4808,7 @@ def build_jsonld(meta, projects, mac_tests, lang, site_root, canonical_url, page
             {
                 "@type": "Dataset",
                 "@id": f"{canonical_url}#mac-tests-dataset",
-                "name": f"MetalWatch VI — {t_py('mt_title')}",
+                "name": f"MetalWatch VI - {t_py('mt_title')}",
                 "description": t_py("mt_sub"),
                 "url": f"{canonical_url}#mac-tests",
                 "image": f"{site_root}/assets/miami-night.jpg",
@@ -4786,6 +4869,8 @@ def localize_payload_data(projects, pc_refs, ps5_tools, changelog, hardware, mac
         {"date": c.get("date", ""), "text": tr_py(c.get("text", ""))}
         for c in (changelog or [])[:12]
     ]
+    # Mark regressions before translating the fields used for detection.
+    mac_tests = [dict(m, is_regression=True) if is_regression(m) else m for m in mac_tests]
     if lang == "en":
         return projects, pc_refs, ps5_tools, slim_changelog, hardware, mac_tests
 
@@ -4835,6 +4920,11 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
     site_root = meta["site_url"].rstrip("/")
     canonical_url = lang_canonical_url(site_root, lang)
     asset_prefix = "" if lang == "en" else "../"
+    updated = datetime.fromisoformat(meta["last_updated_utc"].replace("Z", "+00:00"))
+    released = datetime.fromisoformat(meta["dump_released_utc"].replace("Z", "+00:00"))
+    days, remainder = divmod(max(0, int((updated - released).total_seconds())), 86400)
+    hours, remainder = divmod(remainder, 3600)
+    minutes, seconds = divmod(remainder, 60)
     img_w, img_h = img_size
     css_v = css_ver or text_hash(STYLE_CSS.replace("__HERO_BG_FILE__", hero_bg_file))[:8]
     gsc = str(meta.get("google_site_verification") or "").strip()
@@ -4853,10 +4943,11 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
     pb_ver = (playbook or {}).get("meta", {}).get("version", "v3.2")
     pb_schema = (playbook or {}).get("schema_version", "2.1")
     guides_n = len((playbook or {}).get("guides") or [])
-    pb_teaser_title = (
-        f"Shared Bottlenecks, {guides_n} Deep Blueprints, Verified Patterns, Traps &amp; /playbook.json"
-        if guides_n > 0 else
-        "Shared Bottlenecks, Verified Patterns, Traps &amp; /playbook.json"
+    pb = playbook or {}
+    pb_teaser_desc = t_py("pb_teaser_desc").format(
+        guides=guides_n, catalogs=len(PLAYBOOK_CATALOGS), patterns=len(pb.get("patterns", [])),
+        traps=len(pb.get("traps", [])), errata=len(pb.get("compiler_errata", [])),
+        dead=len(pb.get("dead_ends", [])), hypotheses=len(pb.get("hypotheses", [])),
     )
 
     seo_fmt = dict(
@@ -5035,8 +5126,8 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         for c in (changelog[1:] if len(changelog) > 1 else [])
     )
 
-    native_cards_html = render_cards_html(projects, "native", t_py, tr_py, ver_key_py)
-    fast_cards_html = render_cards_html(projects, "fast_track", t_py, tr_py, ver_key_py)
+    native_cards_html = render_cards_html(projects, "native", t_py, tr_py, ver_key_py, asset_prefix)
+    fast_cards_html = render_cards_html(projects, "fast_track", t_py, tr_py, ver_key_py, asset_prefix)
     mt_rows_html, mt_needs_more, mt_more_txt = render_mac_tests_html(mac_tests, t_py, tr_py, preview_limit=8)
     hw_rows_html = render_hardware_html(hardware, tr_py, tr_hw_py)
     faq_html = render_faq_html(t_py)
@@ -5144,6 +5235,18 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         for item in ps5_tools
     )
 
+    nav_links = [
+        (f"{asset_prefix}compare/", "nav_compare"),
+        (f"{asset_prefix}16gb/", "nav_16gb"),
+        (f"{asset_prefix}fixes/", "nav_fixes"),
+        ("#mac-tests", "nav_mac_tests"),
+        (f"{asset_prefix}bench/", "nav_bench"),
+    ]
+    nav_html = "".join(
+        f'<a href="{href}" data-i18n="{key}">{html.escape(t_py(key))}</a>'
+        for href, key in nav_links
+    ) + f'<a href="{asset_prefix}playbook/" class="nav-pb">Playbook</a>'
+
     lang_menu_html = "".join(
         f'<a class="lang-opt {"active" if lc == lang else ""}" role="menuitem" '
         f'href="{html.escape(lang_relative_href(lang, lc))}" hreflang="{lc}" lang="{lc}" data-lang="{lc}" data-umami-event="lang-switch" data-umami-event-lang="{lc}">'
@@ -5160,6 +5263,8 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
             "page_lang": lang,
             "meta": meta,
             "projects": loc_projects,
+            "eligible_projects": [p["id"] for p in projects if eligible_project(p)],
+            "port_hubs": PORT_HUB_BY_PID,
             "pc_refs": loc_pc_refs,
             "ps5_tools": loc_ps5_tools,
             "changelog": slim_changelog,
@@ -5272,15 +5377,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
           <span>MetalWatch <span class="brand-vi">VI</span></span>
         </a>
         <nav class="nav-links" aria-label="Primary">
-          <a href="{asset_prefix}playbook/" class="nav-pb">Playbook</a>
-          <a href="#fast-race" data-i18n="nav_fast">{html.escape(t_py("nav_fast"))}</a>
-          <a href="#native-race" data-i18n="nav_native">{html.escape(t_py("nav_native"))}</a>
-          <a href="#mac-tests" data-i18n="nav_mac_tests">{html.escape(t_py("nav_mac_tests"))}</a>
-          <a href="#pc-ceiling" data-i18n="nav_pc_ps5">{html.escape(t_py("nav_pc_ps5"))}</a>
-          <a href="#hardware" data-i18n="nav_hardware">{html.escape(t_py("nav_hardware"))}</a>
-          <a href="#scoring" data-i18n="nav_scoring">{html.escape(t_py("nav_scoring"))}</a>
-          <a href="#faq" data-i18n="nav_faq">{html.escape(t_py("nav_faq"))}</a>
-          <a href="#changelog" data-i18n="nav_log">{html.escape(t_py("nav_log"))}</a>
+          {nav_html}
         </nav>
       </div>
       <div class="topbar-right">
@@ -5293,15 +5390,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
       </div>
     </div>
     <nav class="mobile-nav" aria-label="Quick sections">
-      <a href="{asset_prefix}playbook/" class="nav-pb">Playbook</a>
-      <a href="#fast-race" data-i18n="nav_fast">{html.escape(t_py("nav_fast"))}</a>
-      <a href="#native-race" data-i18n="nav_native">{html.escape(t_py("nav_native"))}</a>
-      <a href="#mac-tests" data-i18n="nav_mac_tests">{html.escape(t_py("nav_mac_tests"))}</a>
-      <a href="#pc-ceiling" data-i18n="nav_pc_ps5">{html.escape(t_py("nav_pc_ps5"))}</a>
-      <a href="#hardware" data-i18n="nav_hardware">{html.escape(t_py("nav_hardware"))}</a>
-      <a href="#scoring" data-i18n="nav_scoring">{html.escape(t_py("nav_scoring"))}</a>
-      <a href="#faq" data-i18n="nav_faq">{html.escape(t_py("nav_faq"))}</a>
-      <a href="#changelog" data-i18n="nav_log">{html.escape(t_py("nav_log"))}</a>
+      {nav_html}
     </nav>
   </header>
 
@@ -5326,13 +5415,13 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
           <div class="timer-card" data-nosnippet>
             <div class="kicker-row"><span class="kicker-dot"></span><span data-i18n="timer_kicker">{html.escape(t_py("timer_kicker"))}</span></div>
             <div class="countdown">
-              <div class="cd-unit"><span class="cd-num" id="cd-d">03</span><span class="cd-lbl" data-i18n="cd_days">{html.escape(t_py("cd_days"))}</span></div>
+              <div class="cd-unit"><span class="cd-num" id="cd-d">{days:02d}</span><span class="cd-lbl" data-i18n="cd_days">{html.escape(t_py("cd_days"))}</span></div>
               <span class="cd-sep">:</span>
-              <div class="cd-unit"><span class="cd-num" id="cd-h">00</span><span class="cd-lbl" data-i18n="cd_hours">{html.escape(t_py("cd_hours"))}</span></div>
+              <div class="cd-unit"><span class="cd-num" id="cd-h">{hours:02d}</span><span class="cd-lbl" data-i18n="cd_hours">{html.escape(t_py("cd_hours"))}</span></div>
               <span class="cd-sep">:</span>
-              <div class="cd-unit"><span class="cd-num" id="cd-m">00</span><span class="cd-lbl" data-i18n="cd_min">{html.escape(t_py("cd_min"))}</span></div>
+              <div class="cd-unit"><span class="cd-num" id="cd-m">{minutes:02d}</span><span class="cd-lbl" data-i18n="cd_min">{html.escape(t_py("cd_min"))}</span></div>
               <span class="cd-sep">:</span>
-              <div class="cd-unit"><span class="cd-num" id="cd-s">00</span><span class="cd-lbl" data-i18n="cd_sec">{html.escape(t_py("cd_sec"))}</span></div>
+              <div class="cd-unit"><span class="cd-num" id="cd-s">{seconds:02d}</span><span class="cd-lbl" data-i18n="cd_sec">{html.escape(t_py("cd_sec"))}</span></div>
             </div>
             <p class="timer-note" data-i18n="timer_note">{html.escape(t_py("timer_note"))}</p>
             <div class="timer-foot" data-i18n="timer_foot">{html.escape(t_py("timer_foot"))}</div>
@@ -5592,10 +5681,10 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
           <span class="mc-lbl" data-i18n="mc_label">{html.escape(t_py("mc_label"))}</span>
           <select id="mc-ram" class="sort-select" aria-label="Unified memory">
             <option value="all" data-i18n="mc_ram_all">{html.escape(t_py("mc_ram_all"))}</option>
-            <option value="16">16–18 GB RAM</option>
-            <option value="24">24 GB RAM</option>
-            <option value="32">32–36 GB RAM</option>
-            <option value="48">48–128 GB RAM</option>
+            <option value="16">8–18 GB</option>
+            <option value="24">20–28 GB</option>
+            <option value="32">30–40 GB</option>
+            <option value="48">48+ GB</option>
           </select>
           <span class="mc-hint" id="mc-hint" data-i18n="mc_default">{html.escape(t_py("mc_default"))}</span>
           <div class="mc-actions">
@@ -5604,7 +5693,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
           </div>
         </div>
         <div class="mc-verdict-row" id="mc-verdict-row" style="display:none">
-          <div class="mc-verdict-txt" id="mc-verdict"></div>
+          <div class="mc-verdict-txt" id="mc-verdict" aria-live="polite"></div>
         </div>
       </div>
 
@@ -5691,12 +5780,12 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
       <div class="pb-teaser">
         <div class="pb-teaser-main">
           <div class="pb-teaser-kicker">APPLE SILICON PORTING PLAYBOOK · {html.escape(pb_ver)} (SCHEMA v{html.escape(pb_schema)} · EN)</div>
-          <div class="pb-teaser-title">{pb_teaser_title}</div>
-          <div class="pb-teaser-desc">{html.escape(f"{pb_ver}: {len((playbook or {}).get('patterns', []))} Mac-verified & clean-room patterns (Tier 0-3), {len((playbook or {}).get('hypotheses', []))} quarantined PC->Mac hypotheses with 1h tests, {len((playbook or {}).get('traps', []))} Darwin/Metal traps, {len((playbook or {}).get('compiler_errata', []))} compiler errata & {len((playbook or {}).get('dead_ends', []))} dead ends" + (f" + {guides_n} deep blueprints" if guides_n > 0 else "") + " — feed /playbook.md or /playbook.json straight into Claude Code, Antigravity, or Codex.")}</div>
+          <div class="pb-teaser-title">{html.escape(t_py("pb_teaser_title"))}</div>
+          <div class="pb-teaser-desc">{html.escape(pb_teaser_desc)}</div>
         </div>
         <div class="pb-teaser-actions">
-          <a class="hero-cta glow pb-teaser-link" href="{asset_prefix}playbook/">Open Playbook →</a>
-          <a class="hero-cta" href="{asset_prefix}playbook.md" target="_blank" rel="noopener noreferrer" data-umami-event="playbook-raw-md">Raw .md ↗</a>
+          <a class="hero-cta glow pb-teaser-link" href="{asset_prefix}playbook/">{html.escape(t_py("pb_open"))}</a>
+          <a class="hero-cta" href="{asset_prefix}playbook.md" target="_blank" rel="noopener noreferrer" data-umami-event="playbook-raw-md">{html.escape(t_py("pb_raw"))}</a>
           <a class="hero-cta" href="{asset_prefix}playbook.json" target="_blank" rel="noopener noreferrer" data-umami-event="playbook-raw-json">JSON ↗</a>
         </div>
       </div>
@@ -5781,6 +5870,11 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
     return html_out, data_js_text
 
 
+AIR_16_WARNING = (
+    "On the 16 GB M5 Air, stay on v0.1.13 with WINMAC_SET=16gb. "
+    "WinMac v0.1.14 has a memory regression (#492, +833 MiB wrapped, 14.4 to 8.8 avg FPS)."
+)
+
 CHIP_HUBS = ("m1", "m2", "m3", "m4", "m5", "m6")
 CHIP_PROFILES = {
     "m1": {
@@ -5793,7 +5887,7 @@ CHIP_PROFILES = {
         "faq": [
             ("Can Apple M1 / M1 Pro / M1 Max run VI / Leonida console builds?", "Yes, with memory caveats: 16 GB M1 Macs sit at a tight Series S limit (best audited 16 GB run: {best_16_run}), while 32-64 GB M1 Max configurations avoid heavy swap across {tests_n} audited M1 runs led by {best_run}."),
             ("What hardware limitations affect Apple M1 GPUs?", "M1 (Apple7) GPUs lack hardware Ray Tracing and hardware Mesh Shaders, and execute 32-lane SIMD (Wave32) compared to RDNA2 Wave64 on Xbox Series and PS5, increasing shader translation overhead."),
-            ("Which active stack works best on M1 Macs right now?", "Active Apple7 options include ForjaVI, ZverDVD M1 Max, 3r1-MetalBridge, MacBox GDK ({fast_leader}), and Pure ARM64 {native_leader} without Wine or Rosetta 2 overhead."),
+            ("Which active stack works best on M1 Macs right now?", "Active Apple7 options include ForjaVI, ZverDVD M1 Max, 3r1-MetalBridge, {fast_leader}, and Pure ARM64 {native_leader} without Wine or Rosetta 2 overhead."),
         ],
     },
     "m2": {
@@ -5850,15 +5944,15 @@ CHIP_PROFILES = {
     },
     "m6": {
         "short": "M6",
-        "title": "Apple M6 / M6 Pro / M6 Max",
+        "title": "Apple M6",
         "hw_rt": True,
         "mesh": True,
         "arch": "2nm Apple Silicon GPU · Hardware Ray Tracing + Mesh Shaders · Wave32",
-        "ram_guidance": "{tests_n} audited M6 runs are led by {best_run}; 24-32 GB+ unified RAM is recommended to avoid swap pressure. Active stacks include {fast_leader}, 3r1-MetalBridge, larp-macos, and Pure ARM64 {native_leader}.",
+        "ram_guidance": "{tests_n} audited M6 runs are led by {best_run}; 24-32 GB+ unified RAM is recommended to avoid swap pressure. Verified M6 tests cover {fast_leader}, MacBox GDK and 3r1-MetalBridge.",
         "faq": [
             ("Does VI / Leonida run on Apple M6 Macs?", "Yes: {tests_n} audited Apple M6 runs are tracked and currently led by {best_run}."),
             ("How much unified RAM should an Apple M6 Mac have?", "16 GB remains a tight Series S floor; 24-32 GB+ unified RAM avoids swap pressure and sustains smooth native FPS on M6."),
-            ("Which active stack is best on Apple M6 right now?", "Active M6 options include {fast_leader}, 3r1-MetalBridge, larp-macos, and Pure ARM64 {native_leader}."),
+            ("Which active stack is best on Apple M6 right now?", "Verified M6 tests cover {fast_leader}, MacBox GDK and 3r1-MetalBridge."),
         ],
     },
 }
@@ -5882,7 +5976,7 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
             -int(re.sub(r"\D", "", str(r.get("tested_at") or r.get("date") or ""))[:8] or "0"),
         )
     )
-    verified_tests = [r for r in chip_tests if r.get("status") == "Verified" and float(r.get("fps_sort") or 0.0) > 0]
+    verified_tests = [r for r in chip_tests if r.get("status") == "Verified" and not is_regression(r) and float(r.get("fps_sort") or 0.0) > 0]
     title_pool = verified_tests if verified_tests else chip_tests
     best_fps = max((float(r.get("fps_sort") or 0.0) for r in title_pool), default=0.0)
     best_fps_txt = (
@@ -5896,47 +5990,40 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
     chip_hw = [h for h in hardware if pat.search(str(h.get("name", ""))) or h.get("group") == "console"]
 
     playable_n = sum(1 for p in projects if not p.get("archived") and float(p.get("score") or 0) >= 50)
-    native_top = sorted(
-        (p for p in projects if p["track"] == "native" and not p.get("archived")),
-        key=lambda x: (0 if x.get("verification") == "Verified" else 1, -float(x["score"]), x["id"]),
-    )[:4]
-    fast_top = sorted(
-        (p for p in projects if p["track"] == "fast_track" and not p.get("archived")),
-        key=lambda x: (0 if x.get("verification") == "Verified" else 1, -float(x["score"]), x["id"]),
-    )[:4]
+    tested_ids = {r["project_id"] for r in verified_tests}
+    tested = sorted((p for p in projects if p["id"] in tested_ids and eligible_project(p)),
+                    key=lambda p: (-float(p["score"]), p["id"]))
+    native_top = [p for p in tested if p["track"] == "native"][:4]
+    fast_top = [p for p in tested if p["track"] == "fast_track"][:4]
 
-    fast_leader = f"{fast_top[0]['name']} ({fast_top[0]['score']:.1f}% {fast_top[0]['verification']})" if fast_top else "MacBox GDK lineage"
-    native_leader = f"{native_top[0]['name']} ({native_top[0]['score']:.1f}% {native_top[0]['verification']})" if native_top else "BareMetalVI"
-    fast_second = (
-        f"{fast_top[1]['name']} ({fast_top[1]['score']:.1f}% {fast_top[1]['verification']})"
-        if len(fast_top) > 1 and fast_top[1]["id"] != fast_top[0]["id"]
-        else ""
-    )
-    winmac_is_leader = bool(fast_top and fast_top[0]["id"] == "winmac-sahib453")
-    if winmac_is_leader:
-        fast_pair_m3 = f"{fast_leader} (with Apple 9 fixes), {fast_second}" if fast_second else f"{fast_leader} (with Apple 9 fixes)"
-        fast_pair_comma = f"{fast_leader}, {fast_second}" if fast_second else fast_leader
-        fast_pair_and = f"{fast_leader} and {fast_second}" if fast_second else fast_leader
-    else:
-        fast_pair_m3 = f"{fast_leader}, WinMac with Apple 9 fixes"
-        fast_pair_comma = f"{fast_leader}, WinMac"
-        fast_pair_and = f"{fast_leader} and WinMac"
+    def project_label(p):
+        return f"{p['name']} ({p['score']:.1f}% {p['verification']})"
+
+    fast_labels = [project_label(p) for p in fast_top[:2]]
+    fast_leader = fast_labels[0] if fast_labels else "no verified Fast Track port"
+    native_leader = project_label(native_top[0]) if native_top else "no verified native port"
+    fast_pair_comma = ", ".join(fast_labels)
+    fast_pair_and = " and ".join(fast_labels)
     best_test = max(title_pool, key=lambda r: float(r.get("fps_sort") or 0.0), default=None)
     best_run = f"{best_test['project']} ({best_test['fps_label']} on {best_test['mac']} {int(best_test['ram_gb'])} GB)" if best_test else f"early {up} community testing"
-    tests_16 = [r for r in chip_tests if int(r.get("ram_gb") or 0) <= 18 and float(r.get("fps_sort") or 0.0) > 0]
-    best_16 = max(tests_16, key=lambda r: float(r.get("fps_sort") or 0.0), default=None)
-    best_16_run = f"{best_16['project']} ({best_16['fps_label']} on {best_16['mac']} {int(best_16['ram_gb'])} GB)" if best_16 else "WinMac (WINMAC_SET=16gb) or zero-Wine Native Metal builds (BareMetalVI / VIvid)"
+    tests_16 = [r for r in chip_tests if matches_ram_bucket(r.get("ram_gb"), "16") and not is_regression(r) and float(r.get("fps_sort") or 0.0) > 0]
+    best_16 = max((r for r in tests_16 if r["status"] == "Verified"), key=lambda r: float(r.get("fps_sort") or 0.0), default=None)
+    best_16_run = f"{best_16['project']} ({best_16['fps_label']} on {best_16['mac']} {int(best_16['ram_gb'])} GB)" if best_16 else "no Verified run yet"
+    if best_16 and best_16.get("build_ref"):
+        best_16_run += f" · build {best_16['build_ref']}"
     ctx = {
         "tests_n": len(chip_tests),
         "fast_leader": fast_leader,
         "native_leader": native_leader,
-        "fast_pair_m3": fast_pair_m3,
+        "fast_pair_m3": fast_pair_comma,
         "fast_pair_comma": fast_pair_comma,
         "fast_pair_and": fast_pair_and,
         "best_run": best_run,
         "best_16_run": best_16_run,
     }
     ram_guidance = prof["ram_guidance"].format(**ctx)
+    if chip_key == "m5":
+        ram_guidance += " " + AIR_16_WARNING
     faq_items = [(q.format(**ctx), a.format(**ctx)) for q, a in prof["faq"]]
 
     page_title = (
@@ -5946,7 +6033,7 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
     )
     page_desc = (
         f"Can your {prof['title']} run VI? {len(chip_tests)} Mac tests ({best_fps_txt}, no Frame Gen): "
-        f"MacBox GDK, WinMac & BareMetalVI, 16 vs 24 GB+ RAM."
+        "compare tested ports, RAM and stability."
     )
     org_entity = _org_entity(site_root)
 
@@ -5960,13 +6047,13 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
             f'{"Native Metal" if r["track"] == "native" else ("Wine + Direct Metal" if r["track"] == "hybrid" else "Wine + D3DMetal")}</span></td>'
             f'<td class="mt-fps"><div>{html.escape(r["fps_label"])}</div><div class="mt-prof">{html.escape(r["profile"])}</div></td>'
             f'<td><span class="pill {"verified" if r["status"] == "Verified" else "warn"} mt-pill">{html.escape(r["status"])}</span></td>'
-            f'<td class="mt-notes"><div class="mt-note-txt" title="Click to expand/collapse">{html.escape(r["notes"])}</div></td>'
+            f'<td class="mt-notes"><div class="mt-note-txt" role="button" tabindex="0" aria-expanded="false" title="Click to expand/collapse">{html.escape(r["notes"])}</div></td>'
             f'<td><a class="mt-src" href="{html.escape(r["source_url"])}" target="_blank" rel="noopener noreferrer" data-umami-event="chip-bench-source" data-umami-event-chip="{up}">{html.escape(r["source_label"])} ↗</a></td>'
             f'</tr>'
             for r in chip_tests
         )
     else:
-        mt_rows = f'<tr><td colspan="8" style="text-align:center;padding:22px;color:var(--text-3)">No audited {up} benchmarks published yet — submit yours via GitHub.</td></tr>'
+        mt_rows = f'<tr><td colspan="8" style="text-align:center;padding:22px;color:var(--text-3)">No audited {up} benchmarks published yet - submit yours via GitHub.</td></tr>'
 
     hw_rows = "".join(
         f'<tr class="{"console-row" if h.get("group") == "console" else ""}">'
@@ -6035,7 +6122,7 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
                 {
                     "@type": "Dataset",
                     "@id": f"{canonical}#dataset",
-                    "name": f"MetalWatch VI — Apple {up} Audited Mac Benchmarks",
+                    "name": f"MetalWatch VI - Apple {up} Audited Mac Benchmarks",
                     "description": page_desc,
                     "url": canonical,
                     "image": f"{site_root}/assets/miami-night.jpg",
@@ -6187,7 +6274,7 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
     <section class="section-block" id="stacks">
       <div class="sec-head"><div>
         <div class="micro-kicker">LEADING COMPATIBILITY LAYERS FOR APPLE {up}</div>
-        <h2 class="sec-title">Top Native Metal &amp; Fast Track Builds</h2>
+        <h2 class="sec-title">Active ports with verified {up} tests</h2>
       </div></div>
       <div class="mini-grid">{mini_proj_cards(fast_top + native_top)}</div>
     </section>
@@ -6214,7 +6301,7 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
       </div>
     </div>
   </footer>
-  <script>document.addEventListener('click',function(e){{var n=e.target.closest('.mt-note-txt');if(n)n.classList.toggle('is-expanded');}});</script>
+  <script>{FILE_LINKS_JS}{NOTE_TOGGLE_JS}</script>
 </body>
 </html>
 """
@@ -6228,11 +6315,11 @@ def build_16gb_hub_html(meta, projects, hardware, mac_tests, ecosystem, playbook
     analytics_tag = build_analytics_tag(meta)
 
     tests_16 = sorted(
-        [r for r in mac_tests if int(r.get("ram_gb") or 0) <= 18],
+        [r for r in mac_tests if matches_ram_bucket(r.get("ram_gb"), "16")],
         key=lambda r: (-float(r.get("fps_sort") or 0.0), str(r.get("date") or "")),
         reverse=False,
     )
-    best_16 = tests_16[0] if tests_16 else None
+    best_16 = next((r for r in tests_16 if r["status"] == "Verified" and not is_regression(r)), None)
     best_fps = float(best_16.get("fps_sort") or 0.0) if best_16 else 0.0
     best_16_txt = (
         f"{best_16['project']} ({best_16['fps_label']} on {best_16['mac']} {int(best_16['ram_gb'])} GB)"
@@ -6243,7 +6330,7 @@ def build_16gb_hub_html(meta, projects, hardware, mac_tests, ecosystem, playbook
     by_id = {p["id"]: p for p in projects if not p.get("archived")}
     rec_16, rec_16_reason = recommend_port(projects, mac_tests, ram_gb=16, as_of=as_of_day)
     rec_arm64_16, _ = recommend_port(projects, mac_tests, ram_gb=16, zero_wine=True, as_of=as_of_day)
-    primary_16 = rec_16 or by_id.get("winmac-sahib453")
+    primary_16 = rec_16
     arm64_16 = rec_arm64_16 or by_id.get("baremetalvi")
     vivid = by_id.get("deya012-macos-metal")
     vine = by_id.get("vine-macos")
@@ -6262,12 +6349,12 @@ def build_16gb_hub_html(meta, projects, hardware, mac_tests, ecosystem, playbook
     vine_txt = _proj_stat(vine, "VIne")
     srt_txt = _proj_stat(srt, "MacBox GDK (srt54558)")
     primary_16_flag = (
-        "Uses <code>WINMAC_SET=16gb</code> with built-in Series S memory tuning to keep textures sharp and avoid D3DMetal heap bloat."
+        f'Use <code>WINMAC_SET=16gb</code> for Series S memory tuning. <strong>{html.escape(AIR_16_WARNING)}</strong>'
         if primary_16 and primary_16.get("id") == "winmac-sahib453"
         else f"Selected via unified Verified rubric ({html.escape(rec_16_reason)})."
     )
     primary_16_faq_flag = (
-        " with WINMAC_SET=16gb"
+        " with WINMAC_SET=16gb (use v0.1.13 on M5 Air 16 GB due to #492)"
         if primary_16 and primary_16.get("id") == "winmac-sahib453"
         else ""
     )
@@ -6290,7 +6377,7 @@ def build_16gb_hub_html(meta, projects, hardware, mac_tests, ecosystem, playbook
             f'{"Native Metal" if r["track"] == "native" else ("Wine + Direct Metal" if r["track"] == "hybrid" else "Wine + D3DMetal")}</span></td>'
             f'<td class="mt-fps"><div>{html.escape(r["fps_label"])}</div><div class="mt-prof">{html.escape(r["profile"])}</div></td>'
             f'<td><span class="pill {"verified" if r["status"] == "Verified" else "warn"} mt-pill">{html.escape(r["status"])}</span></td>'
-            f'<td class="mt-notes"><div class="mt-note-txt" title="Click to expand/collapse">{html.escape(r["notes"])}</div></td>'
+            f'<td class="mt-notes"><div class="mt-note-txt" role="button" tabindex="0" aria-expanded="false" title="Click to expand/collapse">{html.escape(r["notes"])}</div></td>'
             f'<td><a class="mt-src" href="{html.escape(r["source_url"])}" target="_blank" rel="noopener noreferrer" data-umami-event="hub-16gb-source">{html.escape(r["source_label"])} ↗</a></td>'
             f'</tr>'
             for r in tests_16
@@ -6611,7 +6698,7 @@ def build_16gb_hub_html(meta, projects, hardware, mac_tests, ecosystem, playbook
       </div>
     </div>
   </footer>
-  <script>document.addEventListener('click',function(e){{var n=e.target.closest('.mt-note-txt');if(n)n.classList.toggle('is-expanded');}});if(window.location&&window.location.protocol==='file:'){{document.querySelectorAll('a[href$="/"]').forEach(function(a){{var h=a.getAttribute('href');if(h&&h.indexOf('://')===-1)a.setAttribute('href',h+'index.html');}});}}</script>
+  <script>{FILE_LINKS_JS}{NOTE_TOGGLE_JS}</script>
 </body>
 </html>
 """
@@ -6738,13 +6825,6 @@ BENCH_JS = """
 
   function escHtml(s) {
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  }
-
-  function fixRelHref(h) {
-    if (window.location && window.location.protocol === "file:" && h && h.endsWith("/")) {
-      return h + "index.html";
-    }
-    return h;
   }
 
   function copyText(txt, btn, origLabel) {
@@ -7170,10 +7250,10 @@ BENCH_JS = """
     if (!fixes.length) {
       fixesHtml = '<div class="bn-badge ok">Zero critical errors detected in this log</div>' +
         '<p class="bn-body">Your log shows no critical GPU page faults, OOMs, or code-signing fallbacks. Browse the full Playbook for next-step optimizations.</p>' +
-        '<a class="bn-fix-item" href="' + escHtml(fixRelHref("../playbook/")) + '" data-umami-event="bench-playbook-jump"><span class="bn-fix-title">Open Apple Silicon Porting Playbook</span><span class="bn-fix-desc">Explore all 8 deep architectural blueprints and autonomous profiling commands.</span><span class="bn-fix-path">../playbook/</span></a>';
+        '<a class="bn-fix-item" href="' + escHtml(localHref("../playbook/")) + '" data-umami-event="bench-playbook-jump"><span class="bn-fix-title">Open Apple Silicon Porting Playbook</span><span class="bn-fix-desc">Explore all 8 deep architectural blueprints and autonomous profiling commands.</span><span class="bn-fix-path">../playbook/</span></a>';
     } else {
       fixesHtml = '<div class="bn-fix-list">' + fixes.map((f) =>
-        '<a class="bn-fix-item" href="' + escHtml(fixRelHref(f.href)) + '" data-umami-event="bench-playbook-jump">' +
+        '<a class="bn-fix-item" href="' + escHtml(localHref(f.href)) + '" data-umami-event="bench-playbook-jump">' +
           '<span class="bn-fix-title">' + escHtml(f.title) + '</span>' +
           '<span class="bn-fix-desc">' + escHtml(f.desc) + '</span>' +
           '<span class="bn-fix-path">' + escHtml(f.href) + '</span>' +
@@ -7613,7 +7693,7 @@ def build_bench_html(meta, projects, mac_tests, site_root, css_ver, img_size):
       </div>
     </div>
   </footer>
-  <script>if(window.location&&window.location.protocol==='file:'){{document.querySelectorAll('a[href$="/"]').forEach(function(a){{var h=a.getAttribute('href');if(h&&h.indexOf('://')===-1)a.setAttribute('href',h+'index.html');}});}}</script>
+  <script>{FILE_LINKS_JS}</script>
   <script>__BENCH_JS__</script>
 </body>
 </html>
@@ -7639,6 +7719,16 @@ def repo_host_label(url):
     if "reddit.com" in u:
         return "Reddit ↗"
     return "GitHub ↗"
+
+
+def fast_track_choices(pick_24, pick_16, alt_24):
+    """Use a distinct Fast Track alternative when both RAM tiers agree."""
+    other = pick_16 if pick_16 and pick_16.get("track") == "fast_track" else None
+    if not other or other["id"] == pick_24["id"]:
+        other = alt_24
+    if other and other["id"] != pick_24["id"] and other["name"] != pick_24["name"]:
+        return f"{pick_24['name']} or {other['name']}"
+    return pick_24["name"]
 
 
 def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver, img_size):
@@ -7672,12 +7762,14 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
     lch_24 = rec_24_lch or pick_24
     lch_16 = rec_16_lch or pick_16
     lch_arm64 = rec_arm64_lch or pick_arm64
-    alt_24 = next((p for p in fast_list if p["id"] != pick_24["id"]), None)
-    alt_lch_24 = next((p for p in fast_list if p["id"] != lch_24["id"]), None)
+    alt_24 = next((p for p in fast_list if eligible_project(p) and p["id"] != pick_24["id"]), None)
+    alt_lch_24 = next((p for p in fast_list if eligible_project(p) and p["id"] != lch_24["id"]
+                       and get_supported_launchers(p["id"], ecosystem=ecosystem)), None)
+    hybrid_choices = fast_track_choices(pick_24, pick_16, alt_24)
 
     def _pick_date_html(reason_str):
         m = re.search(r"latest\s+(\d{4}-\d{2}-\d{2})", str(reason_str or ""))
-        return f" Verified test: <code>{m.group(1)}</code>." if m else ""
+        return f" Latest qualifying test for this RAM tier or track: <code>{m.group(1)}</code>." if m else ""
 
     vodka_macos = by_id.get("vodka-macos")
     winmac_lch = next((l for l in ((ecosystem or {}).get("launchers") or []) if l and l.get("id") == "winmac-launcher-macos"), None)
@@ -7698,14 +7790,33 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
 
     def _best_observed(p):
         matches = [
-            mt for mt in (mac_tests or [])
-            if mt.get("project_id") == p["id"]
-            and float(mt.get("fps_sort") or 0) > 0
+            mt for mt in mac_tests
+            if mt.get("project_id") == p["id"] and not is_regression(mt)
         ]
-        if matches:
-            top_mt = max(matches, key=lambda m: (1 if m.get("status") == "Verified" else 0, float(m.get("fps_sort") or 0)))
-            return f"{top_mt['fps_label']} on {top_mt['mac']} ({int(top_mt['ram_gb'])} GB)"
-        return str(p.get("milestone") or "Playable")
+        if not matches:
+            return str(p.get("milestone") or "Playable")
+
+        # A reference may document stability without a numeric FPS (e.g. mt-054).
+        reference = next((m for m in matches if m["id"] == p.get("reference_test_id")), None)
+        verified = [m for m in matches if m["verification"] == "Verified"]
+
+        def recency(m):
+            return (m.get("tested_at") or m["date"], float(m.get("fps_sort") or 0))
+
+        chosen = reference
+        if p.get("verification") == "Verified" and verified:
+            latest = max(verified, key=recency)
+            if not reference or reference not in verified or (
+                recency(latest) > recency(reference) and recency(latest)[1] >= recency(reference)[1]
+            ):
+                chosen = latest
+        if not chosen:
+            chosen = max(verified or matches, key=recency)
+        build = f" · {chosen['build_ref']}" if chosen.get("build_ref") else ""
+        return (
+            f"{chosen['fps_label']} on {chosen['mac']} ({chosen['ram_gb']} GB)"
+            f" · {chosen['verification']} · {chosen['id']}{build}"
+        )
 
     def _exec_stack(p):
         po = p.get("pill_override")
@@ -7743,21 +7854,11 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
                 labels.append(f"{lch.get('name') or lid} {ver}".strip())
         return f'<a class="mt-src" href="../#mac-launcher">Yes ({html.escape(" / ".join(labels))})</a>'
 
-    PORT_HUB_BY_PID = {
-        "winmac-sahib453": "winmac",
-        "srt54558-macbox-gdk": "macbox-gdk",
-        "0xjohnny-halfwave-metal": "macbox-gdk",
-        "neonframes-macbox-gdk": "macbox-gdk",
-        "baremetalvi": "baremetalvi",
-    }
-
     matrix_rows = []
     for p in playable_active:
         stack_lbl, stack_cls = _exec_stack(p)
         ver_cls = "verified" if p.get("verification") == "Verified" else "warn"
         obs_txt = _best_observed(p)
-        ms_txt = str(p.get("milestone") or "")
-        obs_sub = f'<div class="mt-prof">{html.escape(ms_txt)}</div>' if obs_txt != ms_txt else ""
         hub_slug = PORT_HUB_BY_PID.get(p["id"])
         hub_link = (
             f'<a class="mt-src" href="../ports/{hub_slug}/" data-umami-event="compare-to-port-hub" data-umami-event-hub="{hub_slug}">Deep Hub →</a>'
@@ -7774,7 +7875,7 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
             f'<span class="pill {ver_cls} mt-pill">{html.escape(p["verification"])}</span></div></td>'
             f'<td><span class="pill {stack_cls} mt-pill">{html.escape(stack_lbl)}</span></td>'
             f'<td class="num-cell">{html.escape(_ram_floor(p))}</td>'
-            f'<td class="mt-fps"><div>{html.escape(obs_txt)}</div>{obs_sub}</td>'
+            f'<td class="mt-fps"><div>{html.escape(obs_txt)}</div></td>'
             f'<td>{_launcher_cell(p)}</td>'
             f'</tr>'
         )
@@ -7798,14 +7899,16 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
     spec_m1 = _pstat(zverdvd) if zverdvd else (_pstat(forjavi) if forjavi else "ForjaVI")
 
     pick_16_flag = " with WINMAC_SET=16gb" if pick_16["id"] == "winmac-sahib453" else ""
-    pick_16_lch_extra = f", with standalone {winmac_lch_lbl}" if pick_16["id"] == "winmac-sahib453" else ""
+    pick_16_warning = f"{AIR_16_WARNING} " if pick_16["id"] == "winmac-sahib453" else ""
     pick_16_card_detail = (
-        f'Runs <code>WINMAC_SET=16gb</code> native Metal governor (and standalone <strong>{html.escape(winmac_lch_lbl)}</strong>) for 45 min @ 20-24 real FPS on base M5 16 GB without blur.'
+        'Build <code>3dda229</code> sustained 20-24 native FPS for 45 min on a base M5 with 16 GB '
+        '(full run 14.0 mean / 16.3 median). '
+        f'<strong>{html.escape(AIR_16_WARNING)}</strong>'
         if pick_16["id"] == "winmac-sahib453"
         else f'Selected by the unified Verified rubric ({html.escape(rec_16_reason)}).'
     )
     lch_16_card_detail = (
-        f'Installed via <a href="../#mac-launcher">{html.escape(lch_label)}</a> or standalone <strong>{html.escape(winmac_lch_lbl)}</strong> with <code>WINMAC_SET=16gb</code> native Metal governor and a shared save selector.'
+        f'Available via <a href="../#mac-launcher">{html.escape(lch_label)}</a> or standalone WinMac.app. {html.escape(AIR_16_WARNING)}'
         if lch_16["id"] == "winmac-sahib453"
         else f'Installed via <a href="../#mac-launcher">{html.escape(lch_label)}</a> with shared prefix save switching.'
     )
@@ -7824,24 +7927,24 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
         (
             "What is the best Mac port overall right now?",
             f"For 24 GB+ Fast Track setups, {pick_24['name']} leads on Verified stability at {float(pick_24['score']):.1f}% ({pick_24['verification']}). "
-            f"For 16-18 GB Macs, {pick_16['name']} leads at {float(pick_16['score']):.1f}% ({pick_16['verification']}){pick_16_lch_extra}. "
+            f"For 16-18 GB Macs, {pick_16['name']} leads at {float(pick_16['score']):.1f}% ({pick_16['verification']}). {pick_16_warning}"
             f"For CrossArch testing, check {vodka_txt}. "
             f"For zero-Wine Pure ARM64 execution, {pick_arm64['name']} leads at {float(pick_arm64['score']):.1f}% ({pick_arm64['verification']}).",
         ),
         (
             "Should I pick Hybrid Direct Metal (MacBox GDK / WinMac) or Pure ARM64 (BareMetalVI)?",
-            f"Pick Hybrid Direct Metal ({pick_24['name']} or {pick_16['name']}) if you want playable frame rates and 1-click setup via {lch_label} today. "
+            f"Pick Hybrid Direct Metal ({hybrid_choices}) if you want playable frame rates and 1-click setup via {lch_label} today. "
             f"Pick Pure ARM64 ({pick_arm64['name']}) if you want zero Wine and zero Rosetta 2 overhead, lower baseline wired memory (~9.4-9.6 GB), and direct native Metal research.",
         ),
         (
             "Which port should I pick for a 16 GB Mac vs a 32-48+ GB Mac?",
-            f"On 16-18 GB Macs, stick to Series S presets with {pick_16['name']}{pick_16_flag} or Pure ARM64 {pick_arm64['name']} to avoid the ~11.8 GiB UMA swap cliff. "
+            f"On 16-18 GB Macs, stick to Series S presets with {pick_16['name']}{pick_16_flag} or Pure ARM64 {pick_arm64['name']} to limit swap. {pick_16_warning}"
             f"On 32-48+ GB Macs, {pick_24['name']}, {larp_txt} (live on git.gtahub.st, 4K HW RT), {vodka_txt}, and {neon_txt} (high-headroom low stutter) unlock higher presets without memory pressure.",
         ),
         (
             "What is the best runner for Americas Launcher MacOS?",
             f"For 24 GB+ Fast Track, pick {lch_24['name']} ({float(lch_24['score']):.1f}% {lch_24['verification']}). "
-            f"For 16-18 GB Macs, pick {lch_16['name']} ({float(lch_16['score']):.1f}% {lch_16['verification']}){pick_16_flag}{pick_16_lch_extra}. "
+            f"For 16-18 GB Macs, pick {lch_16['name']} ({float(lch_16['score']):.1f}% {lch_16['verification']}){pick_16_flag}. {pick_16_warning}"
             f"For CrossArch, pick {vodka_txt} (also available via standalone Vodka Launcher); for 4K HW RT, pick {larp_txt} (live on git.gtahub.st). "
             f"For a zero-Wine Pure ARM64 alternative (~9.4-9.6 GB wired RAM), pick {lch_arm64['name']} ({float(lch_arm64['score']):.1f}% {lch_arm64['verification']}).",
         ),
@@ -8133,7 +8236,7 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
       </div>
     </div>
   </footer>
-  <script>if(window.location&&window.location.protocol==='file:'){{document.querySelectorAll('a[href$="/"]').forEach(function(a){{var h=a.getAttribute('href');if(h&&h.indexOf('://')===-1)a.setAttribute('href',h+'index.html');}});}}</script>
+  <script>{FILE_LINKS_JS}</script>
 </body>
 </html>
 """
@@ -8157,7 +8260,6 @@ def build_fixes_html(meta, projects, mac_tests, ecosystem, playbook, site_root, 
     fast_top = active_fast[0] if active_fast else (playable_active[0] if playable_active else active[0])
     native_top = active_native[0] if active_native else (playable_active[0] if playable_active else active[0])
     winmac = by_id.get("winmac-sahib453") or fast_top
-    winmac_ver_txt = str(winmac.get("version") or "").strip() or "latest"
     macbox = by_id.get("srt54558-macbox-gdk") or fast_top
     archived_projs = sorted([p for p in projects if p.get("archived")], key=lambda x: -float(x.get("score") or 0.0))
 
@@ -8203,8 +8305,8 @@ def build_fixes_html(meta, projects, mac_tests, ecosystem, playbook, site_root, 
     faq_items = [
         (
             "Why does MacBox GDK or WinMac crash or turn blurry on a 16 GB Mac?",
-            f"16 GB Apple Silicon Macs hit a hard ~11.8 GiB UMA working set cliff under Wine + D3DMetal, causing mip-downscale texture blur or Mach VM OOM crashes. Fix it with {winmac['name']} {winmac_ver_txt} using WINMAC_SET=16gb (native Metal memory governor) and optional FSR 4 v4.7 (#133 isDepthReversed fix) plus KEPT_MIPS_MB=320 for 20-24 real FPS on base M5 16 GB, or run zero-Wine Pure ARM64 {native_top['name']} at ~9.4 GiB wired memory. See /16gb/, /air-mod/, and /playbook/guides/mach-vm-uma/.",
-            f'16 GB Apple Silicon Macs hit a hard <strong>~11.8 GiB UMA working set cliff</strong> under Wine + D3DMetal, causing mip-downscale texture blur or Mach VM OOM crashes. Fix it with <strong>{html.escape(winmac["name"])}</strong> {html.escape(winmac_ver_txt)} using <code>WINMAC_SET=16gb</code> (native Metal memory governor) and optional FSR 4 v4.7 (<code>#133 isDepthReversed</code> fix) plus <code>KEPT_MIPS_MB=320</code> for 20-24 real FPS on base M5 16 GB, or run zero-Wine Pure ARM64 <strong>{html.escape(native_top["name"])}</strong> at ~9.4 GiB wired memory. See the <a href="../16gb/">16 GB Survival Guide</a>, <a href="../air-mod/">Air Thermal Mod Guide</a>, and <a href="../playbook/guides/mach-vm-uma/">Mach VM &amp; UMA Blueprint</a>.',
+            f"16 GB Apple Silicon Macs hit a hard ~11.8 GiB UMA working set cliff under Wine + D3DMetal, causing mip-downscale texture blur or Mach VM OOM crashes. {AIR_16_WARNING} For other 16 GB Macs, test the WinMac Series S memory preset, or run zero-Wine Pure ARM64 {native_top['name']} at ~9.4 GiB wired memory. See /16gb/, /air-mod/, and /playbook/guides/mach-vm-uma/.",
+            f'16 GB Apple Silicon Macs hit a hard <strong>~11.8 GiB UMA working set cliff</strong> under Wine + D3DMetal, causing mip-downscale texture blur or Mach VM OOM crashes. <strong>{html.escape(AIR_16_WARNING)}</strong> For other 16 GB Macs, test the WinMac Series S memory preset, or run zero-Wine Pure ARM64 <strong>{html.escape(native_top["name"])}</strong> at ~9.4 GiB wired memory. See the <a href="../16gb/">16 GB Survival Guide</a>, <a href="../air-mod/">Air Thermal Mod Guide</a>, and <a href="../playbook/guides/mach-vm-uma/">Mach VM &amp; UMA Blueprint</a>.',
         ),
         (
             "How do I fix severe stutter and high kernel CPU usage under Wine on macOS?",
@@ -8385,7 +8487,7 @@ def build_fixes_html(meta, projects, mac_tests, ecosystem, playbook, site_root, 
             <h3 class="pb-card-title">1. 16 GB Mac OOM Crash &amp; Blurry Textures</h3>
             <span class="pb-card-meta">~11.8 GiB UMA Cliff</span>
           </div>
-          <p class="pb-card-desc">Wine + D3DMetal world heaps exceed the ~11.8 GiB UMA working set cliff on 16 GB Macs, causing mip-downscale blur or swap stalls. Switch to <strong>{html.escape(winmac['name'])}</strong> {html.escape(winmac_ver_txt)} (<code>WINMAC_SET=16gb</code> native Metal memory governor, optional FSR 4 v4.7 <code>#133 isDepthReversed</code> fix, <code>KEPT_MIPS_MB=320</code>) or Pure ARM64 <strong>{html.escape(native_top['name'])}</strong> (~9.4 GiB wired). Read the <a href="../16gb/">16 GB Guide</a>, <a href="../air-mod/">Air Thermal Mod</a>, and <a href="../playbook/guides/mach-vm-uma/">Mach VM &amp; UMA Blueprint</a>.</p>
+          <p class="pb-card-desc">Wine + D3DMetal world heaps exceed the ~11.8 GiB UMA working set cliff on 16 GB Macs, causing mip-downscale blur or swap stalls. <strong>{html.escape(AIR_16_WARNING)}</strong> Other options include {html.escape(winmac['name'])} (<code>WINMAC_SET=16gb</code> native Metal memory governor, optional FSR 4 v4.7 <code>#133 isDepthReversed</code> fix, <code>KEPT_MIPS_MB=320</code>) or Pure ARM64 <strong>{html.escape(native_top['name'])}</strong> (~9.4 GiB wired). Read the <a href="../16gb/">16 GB Guide</a>, <a href="../air-mod/">Air Thermal Mod</a>, and <a href="../playbook/guides/mach-vm-uma/">Mach VM &amp; UMA Blueprint</a>.</p>
         </article>
         <article class="pb-card">
           <div class="pb-card-head">
@@ -8467,7 +8569,7 @@ def build_fixes_html(meta, projects, mac_tests, ecosystem, playbook, site_root, 
       </div>
     </div>
   </footer>
-  <script>if(window.location&&window.location.protocol==='file:'){{document.querySelectorAll('a[href$="/"]').forEach(function(a){{var h=a.getAttribute('href');if(h&&h.indexOf('://')===-1)a.setAttribute('href',h+'index.html');}});}}</script>
+  <script>{FILE_LINKS_JS}</script>
 </body>
 </html>
 """
@@ -8490,17 +8592,16 @@ def build_air_mod_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
     fast_top = active_fast[0] if active_fast else (playable_active[0] if playable_active else active[0])
     native_top = active_native[0] if active_native else (playable_active[0] if playable_active else active[0])
     winmac = by_id.get("winmac-sahib453") or fast_top
-    winmac_ver_txt = str(winmac.get("version") or "").strip() or "latest"
     total_tests = len(mac_tests)
     mt_by_id = {m.get("id"): m for m in (mac_tests or []) if isinstance(m, dict) and m.get("id")}
     mt_121 = mt_by_id.get("mt-121") or {}
     mt_121_ref = str(mt_121.get("build_ref") or "v0.1.7")
     mt_121_fps = f"{float(mt_121['fps_median']):.1f}" if mt_121.get("fps_median") is not None else "15.8"
 
-    page_title = "MacBook Air M4 & M5 Thermal Pad Mod (16 GB / 24 GB): $10 Upgrade, Up to 3x Longer Peak GPU | MetalWatch VI"
+    page_title = "MacBook Air M4 and M5 Thermal Pad Mod | MetalWatch VI"
     page_desc = (
-        "Stick one $10 1.0 mm Arctic TP-3 thermal pad inside your M4 or M5 MacBook Air (16/24/32 GB) in 10 minutes. "
-        "Up to 3x longer peak GPU, -29 C gaming temps, SVG placement maps & pad comparison chart."
+        "Compare thermal pads for the M4 and M5 MacBook Air. Check placement diagrams, "
+        "reported temperature changes and the risks of modifying the case."
     )
     org_entity = _org_entity(site_root)
     primary_img = _primary_image_obj(site_root, img_size, page_title)
@@ -8543,13 +8644,13 @@ def build_air_mod_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
     faq_items = [
         (
             "Does the thermal pad mod fit 16 GB, 24 GB, and 32 GB MacBook Air M4 & M5 identically?",
-            "Yes. Unified Memory (16 GB, 24 GB, 32 GB) sits directly on the Apple Silicon package. Internal layout, bottom cover clearance, and the 1.0 mm pad thickness are 100% identical across all RAM tiers for M4 (A3240/A3241) and M5 (A3449/A3448). Note that no 18 GB MacBook Air exists; 18 GB was M3 Pro only.",
-            "Yes. Unified Memory (16 GB, 24 GB, 32 GB) sits directly on the Apple Silicon package. Internal layout, bottom cover clearance, and the <strong>1.0 mm pad thickness</strong> are 100% identical across all RAM tiers for M4 (A3240/A3241) and M5 (A3449/A3448). (Note: no 18 GB MacBook Air exists; 18 GB was M3 Pro only.)",
+            "Check your specific model. Unified Memory (16 GB, 24 GB, 32 GB) sits directly on the Apple Silicon package. Internal layout, bottom cover clearance, and the 1.0 mm pad thickness are expected to be similar across RAM tiers for M4 (A3240/A3241) and M5 (A3449/A3448). Note that no 18 GB MacBook Air exists; 18 GB was M3 Pro only.",
+            "Check your specific model. Unified Memory (16 GB, 24 GB, 32 GB) sits directly on the Apple Silicon package. Internal layout, bottom cover clearance, and the <strong>1.0 mm pad thickness</strong> are expected to be similar across RAM tiers for M4 (A3240/A3241) and M5 (A3449/A3448). (Note: no 18 GB MacBook Air exists; 18 GB was M3 Pro only.)",
         ),
         (
             "Should I buy 1.0 mm or 1.5 mm thermal pads for M4 and M5 MacBook Air?",
-            "Buy 1.0 mm soft pads such as Arctic TP-3 (55 Shore 00) for M4 and M5 MacBook Airs. 1.0 mm compresses cleanly with zero bottom-lid bulge or hinge bow, while stiff 1.5 mm to 2.0 mm pads can stress the thin bottom plate and perimeter clips.",
-            "Buy <strong>1.0 mm soft pads</strong> such as <strong>Arctic TP-3</strong> (55 Shore 00) for M4 and M5 MacBook Airs. A 1.0 mm sheet bridges the gap cleanly with zero bottom-lid bulge or hinge bow, whereas stiff 1.5-2.0 mm pads can stress the thin bottom plate and perimeter clips.",
+            "Buy 1.0 mm soft pads such as Arctic TP-3 (55 Shore 00) for M4 and M5 MacBook Airs. The goal is minimal cover pressure with a soft 1.0 mm pad. Stiff 1.5 mm to 2.0 mm pads can stress the thin bottom plate and perimeter clips.",
+            "Buy <strong>1.0 mm soft pads</strong> such as <strong>Arctic TP-3</strong> (55 Shore 00) for M4 and M5 MacBook Airs. The goal is minimal cover pressure with a soft 1.0 mm pad. Stiff 1.5-2.0 mm pads can stress the thin bottom plate and perimeter clips.",
         ),
         (
             "How much real FPS and wattage improvement do I get in VI / Leonida and heavy games?",
@@ -8568,8 +8669,8 @@ def build_air_mod_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
         ),
         (
             "Is the mod reversible, and does opening the bottom lid void my warranty?",
-            "Yes, the mod is 100% reversible with zero glue or soldering. In the US (Magnuson-Moss) and EU (2-3 year statutory warranty), opening a laptop does not automatically void statutory rights unless you cause physical damage, though AppleCare+ technicians can deny coverage if they see aftermarket pads or residue inside. Before sending your Mac in for service, warm the pad slightly, peel it off gently, and wipe any silicone sheen from the bare aluminum lid only (never scrub the black graphite tape with IPA).",
-            "Yes, the mod is 100% reversible with zero glue or soldering. In the US (Magnuson-Moss) and EU (2-3 year statutory warranty), opening a laptop does not automatically void statutory rights unless you cause physical damage, though AppleCare+ technicians can flag aftermarket pads or residue inside. Before service, peel the pad off gently when warm and wipe any silicone sheen off the <strong>bare aluminum lid only</strong> (never scrub the black graphite tape with IPA).",
+            "The pad can usually be removed without glue or soldering, but removal may leave residue. Check the service terms for your Mac before opening it.",
+            "The pad can usually be removed without glue or soldering, but removal may leave residue. Check the service terms for your Mac before opening it.",
         ),
     ]
 
@@ -8925,7 +9026,7 @@ def build_air_mod_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
     });
   });
 })();
-if(window.location&&window.location.protocol==='file:'){document.querySelectorAll('a[href$="/"]').forEach(function(a){var h=a.getAttribute('href');if(h&&h.indexOf('://')===-1)a.setAttribute('href',h+'index.html');});}
+""" + FILE_LINKS_JS + """
 </script>"""
 
     steps_html = "".join(
@@ -9028,11 +9129,11 @@ if(window.location&&window.location.protocol==='file:'){document.querySelectorAl
       <div class="hub-crumb"><a href="../">MetalWatch VI</a> / MacBook Air Thermal Pad Mod</div>
       <div class="micro-kicker">APPLE SILICON HARDWARE BOOST · M4 &amp; M5 (16 GB / 24 GB / 32 GB) · UPDATED <time datetime="{html.escape(meta['last_updated_utc'])}">{html.escape(meta['last_updated_utc'])}</time></div>
       <h1 class="hub-h1">Unlock Your MacBook Air M4 &amp; M5: The $10 Thermal Pad Mod for VI / Leonida</h1>
-      <p class="rc-summary" style="margin-bottom:16px">Your fanless M4 or M5 MacBook Air carries the exact same Apple Silicon GPU architecture as an actively cooled Mac mini or MacBook Pro, yet Apple leaves a 1.0-1.5 mm insulating air gap between the chip shield and the aluminum bottom lid. One soft 1.0 mm thermal pad bridges that gap in 10 minutes, turns your entire aluminum shell into a passive heatsink, and keeps your clocks high with zero bulky fans or permanent mods.</p>
+      <p class="rc-summary" style="margin-bottom:16px">Your fanless M4 or M5 MacBook Air carries the exact same Apple Silicon GPU architecture as an actively cooled Mac mini or MacBook Pro, yet Apple leaves a 1.0-1.5 mm insulating air gap between the chip shield and the aluminum bottom lid. A soft 1.0 mm pad can move heat into the bottom cover. The fit and sustained performance vary by model and workload.</p>
       <div class="pill-row">
         <span class="pill native">M4 &amp; M5 (13&quot; &amp; 15&quot;)</span>
-        <span class="pill verified">Identical Fit: 16 GB, 24 GB &amp; 32 GB</span>
-        <span class="pill">100% Reversible</span>
+        <span class="pill verified">16 GB, 24 GB &amp; 32 GB</span>
+        <span class="pill">Reversible DIY mod</span>
         <span class="pill">~$10-$12 USD</span>
       </div>
       <div class="am-kpi-grid">
@@ -9105,7 +9206,7 @@ if(window.location&&window.location.protocol==='file:'){document.querySelectorAl
         <div class="micro-kicker">EXACT FITMENT BY MODEL</div>
         <h2 class="sec-title">Pick Your MacBook Air (16 GB, 24 GB &amp; 32 GB Fit Identically)</h2>
       </div></div>
-      <p class="am-note">Unified Memory (16 GB, 24 GB, 32 GB) sits directly on the Apple Silicon package. Internal layout, bottom cover clearance, and exact pad thickness are 100% identical across all RAM tiers for a given generation. (Note: no 18 GB MacBook Air exists; 18 GB was M3 Pro only.)</p>
+      <p class="am-note">Unified Memory (16 GB, 24 GB, 32 GB) sits directly on the Apple Silicon package. Internal layout, bottom cover clearance, and exact pad thickness are expected to be similar across RAM tiers for a given generation. (Note: no 18 GB MacBook Air exists; 18 GB was M3 Pro only.)</p>
       <div class="am-tabs" role="tablist" aria-label="MacBook Air generation selector">
         <button class="am-tab active" type="button" role="tab" aria-selected="true" data-target="am-panel-m45" data-umami-event="air-mod-model-tab">M4 &amp; M5 (13&quot; &amp; 15&quot; · Best ROI)</button>
         <button class="am-tab" type="button" role="tab" aria-selected="false" data-target="am-panel-m23" data-umami-event="air-mod-model-tab">M2 &amp; M3 (13&quot; &amp; 15&quot;)</button>
@@ -9115,7 +9216,7 @@ if(window.location&&window.location.protocol==='file:'){document.querySelectorAl
       <div class="am-panel" id="am-panel-m45" role="tabpanel">
         <div class="am-spec-grid">
           <div class="am-spec-item"><div class="am-spec-k">Models Covered</div><div class="am-spec-v">M4 13&quot; (A3240) / 15&quot; (A3241) and M5 13&quot; (A3449) / 15&quot; (A3448), all 16 / 24 / 32 GB</div></div>
-          <div class="am-spec-item"><div class="am-spec-k">Exact Pad Thickness</div><div class="am-spec-v"><strong>ALWAYS use 1.0 mm (never 1.5 mm)</strong> on M4/M5/M2/M3 for zero lid bow and zero board stress. Only the older 2020 M1 wedge (A2337) uses 1.5 mm + 3.0 mm.</div></div>
+          <div class="am-spec-item"><div class="am-spec-k">Exact Pad Thickness</div><div class="am-spec-v">On M2-M5, aim for <strong>minimal cover pressure with a soft 1.0 mm pad</strong>. Check the fit before closing the case. Only the older 2020 M1 wedge (A2337) uses 1.5 mm + 3.0 mm.</div></div>
           <div class="am-spec-item"><div class="am-spec-k">Screws &amp; Clips</div><div class="am-spec-v">4x Pentalobe P5 (2 short near hinge, 2 long at front) + side snap clips + 4 rear slide hooks</div></div>
           <div class="am-spec-item"><div class="am-spec-k">Why Best ROI</div><div class="am-spec-v">Hardware Mesh Shaders + RT (Apple9/Apple10), 120-153.6 GB/s RAM bandwidth, and huge headroom trapped behind the 8-9 W passive cap.</div></div>
         </div>
@@ -9131,7 +9232,7 @@ if(window.location&&window.location.protocol==='file:'){document.querySelectorAl
       <div class="am-panel" id="am-panel-m23" role="tabpanel" hidden="hidden">
         <div class="am-spec-grid">
           <div class="am-spec-item"><div class="am-spec-k">Models Covered</div><div class="am-spec-v">M2 (A2681 / A2941) and M3 (A3113 / A3114), 16 GB / 24 GB</div></div>
-          <div class="am-spec-item"><div class="am-spec-k">Exact Pad Thickness</div><div class="am-spec-v"><strong>ALWAYS use 1.0 mm (never 1.5 mm)</strong> on M4/M5/M2/M3 for zero lid bow and zero board stress. Only the older 2020 M1 wedge (A2337) uses 1.5 mm + 3.0 mm.</div></div>
+          <div class="am-spec-item"><div class="am-spec-k">Exact Pad Thickness</div><div class="am-spec-v">On M2-M5, aim for <strong>minimal cover pressure with a soft 1.0 mm pad</strong>. Check the fit before closing the case. Only the older 2020 M1 wedge (A2337) uses 1.5 mm + 3.0 mm.</div></div>
           <div class="am-spec-item"><div class="am-spec-k">Screws &amp; Clips</div><div class="am-spec-v">4x Pentalobe P5 (2 short rear, 2 long front) + rear slide hooks (same flat-slab chassis as M4/M5)</div></div>
           <div class="am-spec-item"><div class="am-spec-k">VI / Leonida Note</div><div class="am-spec-v">M3 supports HW RT/Mesh (Apple9) but trails M4/M5 bandwidth (102.4 GB/s); M2 (Apple8) runs Series S RT-off only. Thermal mod still cuts throttle spikes sharply.</div></div>
         </div>
@@ -9167,7 +9268,7 @@ if(window.location&&window.location.protocol==='file:'){document.querySelectorAl
         <article class="am-shop-card">
           <h3>The Pad (Pick 1 Only)</h3>
           <ul>
-            <li><strong>#1 Recommended (95% of M4/M5 Airs): Arctic TP-3 (1.0 mm, 100x100 mm sheet, ~$10-$12 USD)</strong> - Very soft (55 Shore 00, compresses cleanly with zero lid bow), electrically non-conductive (7.6 kV/mm), proven across M4 &amp; M5 tests. One 100x100 mm sheet is more than enough.</li>
+            <li><strong>Arctic TP-3 (1.0 mm, 100x100 mm sheet, ~$10-$12 USD)</strong> - Very soft (55 Shore 00, designed to compress under the cover), electrically non-conductive (7.6 kV/mm), proven across M4 &amp; M5 tests. One 100x100 mm sheet is more than enough.</li>
             <li><strong>Backup if out of stock:</strong> <strong>Gelid GP-Extreme (1.0 mm)</strong> or <strong>Thermalright Extreme Odyssey (1.0 mm)</strong> (both ~$10-$15 USD, non-conductive).</li>
           </ul>
         </article>
@@ -9213,7 +9314,7 @@ if(window.location&&window.location.protocol==='file:'){document.querySelectorAl
         </article>
         <article class="am-trick">
           <h3>3. Dial In the Exact VI / Leonida 16 GB Flags</h3>
-          <p>On <strong>{html.escape(winmac['name'])}</strong> {html.escape(winmac_ver_txt)}, run <code>WINMAC_SET=16gb</code> (native Metal memory governor), <code>RAYS=0</code>, optional FSR 4 v4.7 M1-M6 defaults, and <code>WINMAC_OUTPUT=1280x720</code> (480p-&gt;720p) to keep memory safely under the ~11.8 GiB working-set cliff. Also test macOS Game Mode ON vs OFF (some M4 testers saw Game Mode trigger premature throttling). See <a href="../16gb/" data-umami-event="air-mod-to-16gb">16 GB Guide</a> and <a href="../bench/" data-umami-event="air-mod-to-bench">/bench/ Log Analyzer</a>.</p>
+          <p><strong>{html.escape(AIR_16_WARNING)}</strong> For other 16 GB models, test {html.escape(winmac['name'])} with <code>WINMAC_SET=16gb</code> (native Metal memory governor), <code>RAYS=0</code>, optional FSR 4 v4.7 M1-M6 defaults, and <code>WINMAC_OUTPUT=1280x720</code> (480p-&gt;720p) and check usage against the ~11.8 GiB working set. Also test macOS Game Mode ON vs OFF (some M4 testers saw Game Mode trigger premature throttling). See <a href="../16gb/" data-umami-event="air-mod-to-16gb">16 GB Guide</a> and <a href="../bench/" data-umami-event="air-mod-to-bench">/bench/ Log Analyzer</a>.</p>
         </article>
         <article class="am-trick">
           <h3>4. Hard Desk Surface (Optional +32% Bonus for 1-Hour Sessions)</h3>
@@ -9279,7 +9380,7 @@ FLAGSHIP_PORT_HUBS = (
         "h1": "WinMac (sahib453): Apple Silicon Benchmarks, Setup & Compatibility",
         "project_ids": ("winmac-sahib453",),
         "stack_label": "Hybrid Direct Metal (Rosetta 2 + Wine + native Metal backend, zero D3DMetal)",
-        "ram_guidance": "16 GB tuned minimum (WINMAC_SET=16gb native Metal governor) · 24 GB+ comfortable Series S · 32-48+ GB Series X and 4K RT.",
+        "ram_guidance": "16 GB tuned minimum · 24 GB+ Series S · 32-48+ GB Series X and 4K RT. " + AIR_16_WARNING,
         "launcher_note": "Supported via Americas Launcher MacOS (1-click) AND the official standalone WinMac.app SwiftUI launcher (zero bundled title shaders, native Metal ray queries).",
         "blueprints": ("mach-vm-uma", "shaders-air-agx", "rt-bvh-metalfx-denoised", "tbdr-pass-fusion"),
         "keywords": ["WinMac", "sahib453/WinMac", "WinMac.app", "WINMAC_SET=16gb", "Apple Silicon", "macOS", "Native Metal", "Direct Metal", "Native FPS"],
@@ -9314,6 +9415,9 @@ FLAGSHIP_PORT_HUBS = (
 )
 
 
+PORT_HUB_BY_PID = {pid: hub["slug"] for hub in FLAGSHIP_PORT_HUBS for pid in hub["project_ids"]}
+
+
 def build_port_hub_html(hub, meta, projects, mac_tests, ecosystem, playbook, site_root, css_ver, img_size):
     slug = hub["slug"]
     canonical = f"{site_root}/ports/{slug}/"
@@ -9341,12 +9445,10 @@ def build_port_hub_html(hub, meta, projects, mac_tests, ecosystem, playbook, sit
             -int(re.sub(r"\D", "", str(r.get("tested_at") or r.get("date") or ""))[:8] or "0"),
         )
     )
-    verified_tests = [r for r in hub_tests if r.get("status") == "Verified" and float(r.get("fps_sort") or 0.0) > 0]
-    best_mt = verified_tests[0] if verified_tests else (
-        max(hub_tests, key=lambda r: float(r.get("fps_sort") or 0.0), default=None)
-    )
-    tests_16 = [r for r in hub_tests if int(r.get("ram_gb") or 0) <= 18]
-    best_16 = tests_16[0] if tests_16 else None
+    verified_tests = [r for r in hub_tests if r.get("status") == "Verified"]
+    best_mt = next((r for r in hub_tests if not is_regression(r) and r.get("fps_sort")), None)
+    tests_16 = [r for r in hub_tests if matches_ram_bucket(r.get("ram_gb"), "16")]
+    best_16 = next((r for r in tests_16 if r["status"] == "Verified" and not is_regression(r)), None)
 
     launchers = (ecosystem or {}).get("launchers") or []
     americas_lch = next((l for l in launchers if l and l.get("id") == "americas-launcher-macos"), None)
@@ -9356,12 +9458,7 @@ def build_port_hub_html(hub, meta, projects, mac_tests, ecosystem, playbook, sit
     americas_lbl = f"Americas Launcher MacOS {americas_ver}".strip() if americas_ver else "Americas Launcher MacOS"
     winmac_lbl = f"WinMac.app {winmac_ver}".strip() if winmac_ver else "WinMac.app"
 
-    if slug == "winmac":
-        page_title = f"WinMac (sahib453): {p_score:.1f}% {p_ver}, Benchmarks & Setup | MetalWatch VI"
-    elif slug == "macbox-gdk":
-        page_title = f"MacBox GDK (srt54558 / 0xjohnny / NeonFrames): {p_score:.1f}% | MetalWatch VI"
-    else:
-        page_title = f"BareMetalVI (Pure ARM64): {p_score:.1f}% {p_ver} & Benchmarks | MetalWatch VI"
+    page_title = f"{hub['short']} Benchmarks and Setup for Mac | MetalWatch VI"
 
     best_mt_txt = (
         f"{best_mt['fps_label']} on {best_mt['mac']} ({int(best_mt['ram_gb'])} GB, {best_mt['status']})"
@@ -9372,8 +9469,8 @@ def build_port_hub_html(hub, meta, projects, mac_tests, ecosystem, playbook, sit
         if best_16 else "no audited <=18 GB runs logged yet"
     )
     page_desc = (
-        f"{hub['title_name']}: live {p_score:.1f}% {p_ver} score, {len(hub_tests)} audited Apple Silicon benchmarks "
-        f"({len(verified_tests)} Verified), best native FPS {best_mt_txt}, RAM floor & setup."
+        f"Explore {len(hub_tests)} {hub['short']} benchmarks on Apple Silicon. "
+        f"Compare native FPS, RAM requirements, setup options and the {p_score:.1f}% {p_ver} score."
     )
 
     def _score_formula(p):
@@ -9461,8 +9558,8 @@ def build_port_hub_html(hub, meta, projects, mac_tests, ecosystem, playbook, sit
                 f'</tr>'
             )
             continue
-        fam_verified = [r for r in fam_runs if r.get("status") == "Verified" and float(r.get("fps_sort") or 0.0) > 0]
-        fam_best = fam_verified[0] if fam_verified else max(fam_runs, key=lambda r: float(r.get("fps_sort") or 0.0))
+        fam_verified = [r for r in fam_runs if r.get("status") == "Verified"]
+        fam_best = next((r for r in fam_runs if not is_regression(r)), fam_runs[0])
         fam_ver_cls = "verified" if fam_best.get("status") == "Verified" else "warn"
         chip_rows_list.append(
             f'<tr>'
@@ -9487,13 +9584,13 @@ def build_port_hub_html(hub, meta, projects, mac_tests, ecosystem, playbook, sit
             f'{"Native Metal" if r["track"] == "native" else ("Wine + Direct Metal" if r["track"] == "hybrid" else "Wine + D3DMetal")}</span></td>'
             f'<td class="mt-fps"><div>{html.escape(r["fps_label"])}</div><div class="mt-prof">{html.escape(r["profile"])}</div></td>'
             f'<td><span class="pill {"verified" if r["status"] == "Verified" else "warn"} mt-pill">{html.escape(r["status"])}</span></td>'
-            f'<td class="mt-notes"><div class="mt-note-txt" title="Click to expand/collapse">{html.escape(r["notes"])}</div></td>'
+            f'<td class="mt-notes"><div class="mt-note-txt" role="button" tabindex="0" aria-expanded="false" title="Click to expand/collapse">{html.escape(r["notes"])}</div></td>'
             f'<td><a class="mt-src" href="{html.escape(r["source_url"])}" target="_blank" rel="noopener noreferrer" data-umami-event="port-hub-outbound" data-umami-event-hub="{slug}">{html.escape(r["source_label"])} ↗</a></td>'
             f'</tr>'
             for r in hub_tests
         )
     else:
-        mt_rows = f'<tr><td colspan="8" style="text-align:center;padding:22px;color:var(--text-3)">No audited {html.escape(hub["short"])} benchmarks published yet — submit yours via GitHub.</td></tr>'
+        mt_rows = f'<tr><td colspan="8" style="text-align:center;padding:22px;color:var(--text-3)">No audited {html.escape(hub["short"])} benchmarks published yet - submit yours via GitHub.</td></tr>'
 
     guides_raw = (playbook or {}).get("guides") or []
     guides_by_slug = {}
@@ -9591,7 +9688,7 @@ def build_port_hub_html(hub, meta, projects, mac_tests, ecosystem, playbook, sit
                 {
                     "@type": "Dataset",
                     "@id": f"{canonical}#dataset",
-                    "name": f"MetalWatch VI — {hub['title_name']} Audited Apple Silicon Benchmarks",
+                    "name": f"MetalWatch VI - {hub['title_name']} Audited Apple Silicon Benchmarks",
                     "description": page_desc,
                     "url": canonical,
                     "image": f"{site_root}/assets/miami-night.jpg",
@@ -9785,8 +9882,7 @@ def build_port_hub_html(hub, meta, projects, mac_tests, ecosystem, playbook, sit
       </div>
     </div>
   </footer>
-  <script>document.addEventListener('click',function(e){{var n=e.target.closest('.mt-note-txt');if(n)n.classList.toggle('is-expanded');}});</script>
-  <script>if(window.location&&window.location.protocol==='file:'){{document.querySelectorAll('a[href$="/"]').forEach(function(a){{var h=a.getAttribute('href');if(h&&h.indexOf('://')===-1)a.setAttribute('href',h+'index.html');}});}}</script>
+  <script>{FILE_LINKS_JS}{NOTE_TOGGLE_JS}</script>
 </body>
 </html>
 """
@@ -9799,18 +9895,20 @@ def build_404_html(meta, css_ver):
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>404 — Page Not Found | MetalWatch VI</title>
+  <base href="./">
+  <script>if (/^https?:$/.test(location.protocol)) document.querySelector('base').href = '/';</script>
+  <title>404 - Page Not Found | MetalWatch VI</title>
   <meta name="description" content="Page not found on MetalWatch VI. Jump back to the Apple Silicon VI compatibility tracker, benchmarks, port comparison, fixes, or MacBook Air thermal mod guide.">
   <meta name="robots" content="noindex, follow">
   <meta name="theme-color" content="#0a0a10">
   <meta name="application-name" content="MetalWatch VI">
-  <link rel="icon" href="/favicon.ico?v=2" sizes="48x48">
-  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=2">
-  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png?v=2">
-  <link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png?v=2">
-  <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png?v=2">
-  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=2">
-  <link rel="stylesheet" href="/style.css?v={css_ver}">
+  <link rel="icon" href="./favicon.ico?v=2" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg?v=2">
+  <link rel="icon" type="image/png" sizes="48x48" href="./assets/favicon-48.png?v=2">
+  <link rel="icon" type="image/png" sizes="96x96" href="./assets/favicon-96.png?v=2">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/favicon-192.png?v=2">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=2">
+  <link rel="stylesheet" href="./style.css?v={css_ver}">
   <script>try{{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}}catch(_){{}}</script>{build_analytics_tag(meta)}
 </head>
 <body>
@@ -9820,32 +9918,33 @@ def build_404_html(meta, css_ver):
       <h1 class="giant-pct" style="margin:6px auto 12px">404</h1>
       <p class="rc-summary" style="margin-bottom:22px">This MetalWatch-VI URL does not exist. Jump to any localized Apple Silicon tracker edition or audited benchmark section:</p>
       <div class="hero-pills" style="justify-content:center;margin-bottom:14px">
-        <a class="hero-cta glow" href="/" data-umami-event="404-recovery">English (/)</a>
-        <a class="hero-cta" href="/es/" data-umami-event="404-recovery">Español (/es/)</a>
-        <a class="hero-cta" href="/fr/" data-umami-event="404-recovery">Français (/fr/)</a>
-        <a class="hero-cta" href="/de/" data-umami-event="404-recovery">Deutsch (/de/)</a>
-        <a class="hero-cta" href="/pt/" data-umami-event="404-recovery">Português (/pt/)</a>
+        <a class="hero-cta glow" href="./" data-umami-event="404-recovery">English (/)</a>
+        <a class="hero-cta" href="./es/" data-umami-event="404-recovery">Español (/es/)</a>
+        <a class="hero-cta" href="./fr/" data-umami-event="404-recovery">Français (/fr/)</a>
+        <a class="hero-cta" href="./de/" data-umami-event="404-recovery">Deutsch (/de/)</a>
+        <a class="hero-cta" href="./pt/" data-umami-event="404-recovery">Português (/pt/)</a>
       </div>
       <div class="hero-pills" style="justify-content:center;margin-bottom:0">
-        <a class="pinned-chip" href="/#native-race" data-umami-event="404-recovery">Native Metal Race</a>
-        <a class="pinned-chip" href="/#mac-tests" data-umami-event="404-recovery">Tested on Mac (M1–M6)</a>
-        <a class="pinned-chip" href="/compare/" data-umami-event="404-recovery">Compare Ports</a>
-        <a class="pinned-chip" href="/16gb/" data-umami-event="404-recovery">16 GB Guide</a>
-        <a class="pinned-chip" href="/fixes/" data-umami-event="404-recovery">Fixes</a>
-        <a class="pinned-chip" href="/air-mod/" data-umami-event="404-recovery">Air Mod</a>
-        <a class="pinned-chip" href="/m1/" data-umami-event="404-recovery">M1</a>
-        <a class="pinned-chip" href="/m2/" data-umami-event="404-recovery">M2</a>
-        <a class="pinned-chip" href="/m3/" data-umami-event="404-recovery">M3</a>
-        <a class="pinned-chip" href="/m4/" data-umami-event="404-recovery">M4</a>
-        <a class="pinned-chip" href="/m5/" data-umami-event="404-recovery">M5</a>
-        <a class="pinned-chip" href="/m6/" data-umami-event="404-recovery">M6</a>
-        <a class="pinned-chip" href="/playbook/" data-umami-event="404-recovery">Playbook</a>
-        <a class="pinned-chip" href="/bench/" data-umami-event="404-recovery">Log Analyzer</a>
-        <a class="pinned-chip" href="/#hardware" data-umami-event="404-recovery">Hardware Matrix</a>
+        <a class="pinned-chip" href="./#native-race" data-umami-event="404-recovery">Native Metal Race</a>
+        <a class="pinned-chip" href="./#mac-tests" data-umami-event="404-recovery">Tested on Mac (M1–M6)</a>
+        <a class="pinned-chip" href="./compare/" data-umami-event="404-recovery">Compare Ports</a>
+        <a class="pinned-chip" href="./16gb/" data-umami-event="404-recovery">16 GB Guide</a>
+        <a class="pinned-chip" href="./fixes/" data-umami-event="404-recovery">Fixes</a>
+        <a class="pinned-chip" href="./air-mod/" data-umami-event="404-recovery">Air Mod</a>
+        <a class="pinned-chip" href="./m1/" data-umami-event="404-recovery">M1</a>
+        <a class="pinned-chip" href="./m2/" data-umami-event="404-recovery">M2</a>
+        <a class="pinned-chip" href="./m3/" data-umami-event="404-recovery">M3</a>
+        <a class="pinned-chip" href="./m4/" data-umami-event="404-recovery">M4</a>
+        <a class="pinned-chip" href="./m5/" data-umami-event="404-recovery">M5</a>
+        <a class="pinned-chip" href="./m6/" data-umami-event="404-recovery">M6</a>
+        <a class="pinned-chip" href="./playbook/" data-umami-event="404-recovery">Playbook</a>
+        <a class="pinned-chip" href="./bench/" data-umami-event="404-recovery">Log Analyzer</a>
+        <a class="pinned-chip" href="./#hardware" data-umami-event="404-recovery">Hardware Matrix</a>
         <a class="pinned-chip" href="{gh_url}" target="_blank" rel="noopener noreferrer" data-umami-event="404-recovery">GitHub ↗</a>
       </div>
     </div>
   </main>
+  <script>{FILE_LINKS_JS}</script>
 </body>
 </html>
 """
@@ -9853,7 +9952,7 @@ def build_404_html(meta, css_ver):
 
 def build_robots_txt(site_root):
     return (
-        "# MetalWatch-VI — Open technical compatibility tracker\n"
+        "# MetalWatch-VI - Open technical compatibility tracker\n"
         "User-agent: *\n"
         "Allow: /\n\n"
         "User-agent: Googlebot\n"
@@ -10070,6 +10169,32 @@ def render_guide_markdown(md_text):
             i += 1
 
     return "\n".join(out), toc_entries
+
+
+PLAYBOOK_COPY_JS = r"""
+    async function copyTxt(txt, btn, orig) {
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(txt);
+        copied = true;
+      } catch (_) {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        document.body.appendChild(ta);
+        try {
+          ta.select();
+          copied = document.execCommand('copy');
+        } catch (_) {
+          // A local page can have both clipboard mechanisms disabled.
+        } finally {
+          ta.remove();
+          btn.focus({ preventScroll: true });
+        }
+      }
+      btn.textContent = copied ? 'Copied ✓' : 'Copy blocked';
+      setTimeout(() => { btn.textContent = orig; }, 1800);
+    }
+"""
 
 
 def build_guide_html(guide, md_text, all_guides, playbook, meta, site_root, css_ver, img_size):
@@ -10310,20 +10435,7 @@ def build_guide_html(guide, md_text, all_guides, playbook, meta, site_root, css_
         }}
       }} catch (_) {{}}
     }}
-    function copyTxt(txt, btn, orig) {{
-      const done = () => {{ btn.textContent = 'Copied ✓'; setTimeout(() => {{ btn.textContent = orig; }}, 1500); }};
-      if (navigator.clipboard && navigator.clipboard.writeText) {{
-        navigator.clipboard.writeText(txt).then(done).catch(() => {{
-          const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
-          try {{ document.execCommand('copy'); }} catch (_) {{}}
-          document.body.removeChild(ta); done();
-        }});
-      }} else {{
-        const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
-        try {{ document.execCommand('copy'); }} catch (_) {{}}
-        document.body.removeChild(ta); done();
-      }}
-    }}
+{PLAYBOOK_COPY_JS}
     const mdBtn = document.getElementById('pb-copy-md');
     if (mdBtn) {{
       const orig = mdBtn.textContent;
@@ -10357,12 +10469,7 @@ def build_guide_html(guide, md_text, all_guides, playbook, meta, site_root, css_
         syncIcon();
       }});
     }}
-    if (window.location && window.location.protocol === 'file:') {{
-      document.querySelectorAll('a[href="../../"], a[href="../../../"], a[href^="../"]').forEach(a => {{
-        const h = a.getAttribute('href');
-        if (h && h.endsWith('/')) a.setAttribute('href', h + 'index.html');
-      }});
-    }}
+{FILE_LINKS_JS}
   }})();
   </script>
 </body>
@@ -10370,281 +10477,182 @@ def build_guide_html(guide, md_text, all_guides, playbook, meta, site_root, css_
 """
 
 
+PLAYBOOK_CATALOGS = {
+    "patterns.md": ("Patterns", ("patterns",)),
+    "traps-errata.md": ("Traps, compiler errata and guest quirks", ("traps", "compiler_errata", "guest_quirks")),
+    "dead-ends.md": ("Dead ends", ("dead_ends",)),
+    "hypotheses.md": ("Hypotheses for validation", ("hypotheses",)),
+}
+
+
+def build_playbook_catalogs(playbook):
+    """Render every field, including empty lists, in source order under a stable ID heading."""
+    catalogs = {}
+    for filename, (title, sections) in PLAYBOOK_CATALOGS.items():
+        lines = [
+            f"# {title} | MetalWatch VI {playbook['meta']['version']}", "",
+            "[Router](../index.md) · [Core](../../playbook.md) · [Source data](../../playbook.json)", "",
+        ]
+        if "hypotheses" in sections:
+            lines += ["These hypotheses require validation on Apple Silicon before use.", ""]
+        for section in sections:
+            items = playbook[section]
+            lines += [f"## {section.replace('_', ' ').capitalize()} ({len(items)})", ""]
+            for item in items:
+                lines += [f"### {item['id']}", ""]
+                for field, value in item.items():
+                    if field == "id":
+                        continue
+                    label = f"- **{field}**"
+                    if field == "guide" and value:
+                        lines.append(f"{label} [{value}](../guides/{value}.md)")
+                    elif isinstance(value, list) and value:
+                        lines.append(label)
+                        for part in value:
+                            if isinstance(part, dict):
+                                # Both donor labels and URLs, or conflict IDs and reasons.
+                                fields = [f"**{k}** <{v}>" if k == "url" else f"**{k}** {v}" for k, v in part.items()]
+                                lines.append("  - " + " · ".join(fields))
+                            elif field in {"symbols_or_flags", "related_ids", "requires", "instead_see"}:
+                                lines.append(f"  - `{part}`")
+                            else:
+                                lines.append(f"  - {part}")
+                    else:
+                        lines.append(f"{label} {value}")
+                lines.append("")
+        catalogs[filename] = "\n".join(lines)
+    return catalogs
+
+
+GPU_FAMILY_TABLE = [
+    "## MTLGPUFamily mapping (Metal Feature Set Tables, Oct 23, 2026)", "",
+    "|Family|Apple Silicon|Hardware and compiler gates|",
+    "|:--|:--|:--|",
+    "|`Apple7`|M1|No HW RT, no mesh ICB, 1,024 mesh TGs, no 64-bit atomics, no compute forward progress|",
+    "|`Apple8`|M2|macOS 64-bit ulong min/max (buffers+RG32Uint), Placement Sparse, 1,024 mesh TGs|",
+    "|`Apple9`|M3 / M4|HW RT + RTU reorder, Mesh ICB, Dynamic Caching 1.0, full `atomic_ulong` + RG32Uint|",
+    "|`Apple10`|M5|Universal Texture Compression (`ShaderWrite`), 3rd-gen RT, NAX `tensor_ops`, cube atomics|",
+    "|`Apple11`|M6|Compute Forward Progress (safe spinlocks), FP32 denormals, vertex INF/NaN preserved|",
+]
+
+
+def md_row(*cells):
+    return "|" + "|".join(str(cell).replace("|", r"\|").replace("\n", " ") for cell in cells) + "|"
+
+
+def playbook_routes(playbook, site_root, compact=False):
+    """Share routes between the entry points. Use relative links for local Markdown readers."""
+    prefix = "" if compact else "playbook/"
+    lines = ["## Symptom routing", "", "|Symptom|Blueprint|Key IDs|", "|:--|:--|:--|"]
+    for row in playbook["meta"]["routing_table"]:
+        slug = row.get("guide")
+        guide = f"[{slug}]({prefix}guides/{slug}.md)" if slug else ("[Core](../playbook.md)" if compact else "Core")
+        ids = row["ids"][:5] if compact else row["ids"]
+        lines.append(md_row(row["symptom"], guide, ", ".join(ids)))
+
+    guides = playbook["guides"]
+    lines += ["", f"## Deep blueprints ({len(guides)})", "", "|Blueprint|Priority|Markdown|", "|:--|:--|:--|"]
+    for g in guides:
+        path = f"guides/{g['slug']}.md"
+        lines.append(md_row(f"[{g['title']}]({prefix}{path})", g["priority"], f"{site_root}/playbook/{path}"))
+
+    lines += ["", f"## Catalogs ({len(PLAYBOOK_CATALOGS)})", "", "|Catalog|Entries|Markdown|", "|:--|--:|:--|"]
+    for filename, (title, sections) in PLAYBOOK_CATALOGS.items():
+        count = sum(len(playbook[s]) for s in sections)
+        path = f"catalog/{filename}"
+        lines.append(md_row(f"[{title}]({prefix}{path})", count, f"{site_root}/playbook/{path}"))
+    return lines
+
+
 def build_playbook_md(playbook, meta, site_root):
     pm = playbook["meta"]
-
-    def cc(chips):
-        return "M1-M6" if len(chips) == 6 else ",".join(chips)
-
-    def cos(os_list):
-        if os_list == ["macOS 15", "macOS 26", "macOS 27"]:
-            return "15-27"
-        return ",".join(o.replace("macOS ", "") for o in os_list)
-
-    def cs(stacks):
-        mp = {
-            "Pure ARM64 + Metal": "ARM64",
-            "Hybrid Wine + Direct Metal": "Hybrid",
-            "Wine + D3DMetal / Mullion": "D3DMetal/Mullion",
-            "Wine + D3D12/D3DMetal": "D3D12",
-            "MoltenVK / KosmicKrisp": "MVK/KK",
-        }
-        return "/".join(mp.get(x, x) for x in (stacks or []))
-
     lines = [
-        f"# MetalWatch-VI — {pm['title']}",
+        f"# MetalWatch-VI - {pm['title']} ({pm['version']})", "",
+        f"> {pm['subtitle']}", "",
+        f"Updated {pm['updated_utc']} · Schema v{playbook['schema_version']} · "
+        "[Router](playbook/index.md) · [Changes](playbook/delta.md) · [Complete JSON](playbook.json)",
         "",
-        f"> {pm['subtitle']}",
+        f"[Browse online]({site_root}/playbook/) · [Submit a correction](https://github.com/{meta['repo_slug']}/issues/new?template=playbook_tip.yml)",
         "",
-        f"- **HTML:** {site_root}/playbook/ | **Raw .md:** {site_root}/playbook.md | **JSON:** {site_root}/playbook.json",
-        f"- **Updated:** `{pm['updated_utc']}` ({pm['version']}) | **Submit Trick:** https://github.com/{meta['repo_slug']}/issues/new?template=playbook_tip.yml",
-        f"- **Policy:** Clean-room metadata, public benchmarks & hardware specs only. Zero game files, binaries, keys, or RVAs.",
-        "- **Legend:** `Mac-Ver`=Mac-Verified | `Mac-Adj`=Mac-Verified (Adjacent) | `AppleDocs`=Apple Docs | `Guest`=Guest-Exact | OS=`macOS`",
-        "",
-        "## Symptom -> ID Routing Table",
-        "",
-        "|Symptom|IDs|",
-        "|:--|:--|",
+        meta["disclaimer"], "",
+        "## Agent Quick-Start", "",
     ]
-    for row in pm.get("routing_table", []):
-        ids_cell = ", ".join(row.get("ids", []))
-        if row.get("guide"):
-            ids_cell += f" | Guide: /playbook/guides/{row['guide']}.md"
-        lines.append(f"|{row['symptom']}|{ids_cell}|")
+    lines.extend(f"{i}. {rule}" for i, rule in enumerate(pm["agent_quickstart"], 1))
+    lines += ["", *GPU_FAMILY_TABLE, "", *playbook_routes(playbook, site_root)]
 
-    guides = playbook.get("guides") or []
-    if guides:
-        lines += [
-            "",
-            "## Deep Architectural Blueprints (Fetch On Demand)",
-            "",
-            "|Blueprint|Priority|Raw .md URL|",
-            "|:--|:--|:--|",
-        ]
-        for g in guides:
-            lines.append(f"|**{g['title']}**|{g['priority']}|/playbook/guides/{g['slug']}.md|")
-
-    lines += ["", "## Agent Quick-Start Protocol", ""]
-    for idx, rule in enumerate(pm["agent_quickstart"], 1):
-        lines.append(f"{idx}. {rule}")
-
-    patterns = playbook["patterns"]
-    active_pats = [p for p in patterns if p.get("lifecycle") != "baseline"]
-    baseline_pats = [p for p in patterns if p.get("lifecycle") == "baseline"]
-    ev_labels = {"mac_verified": "Mac-Ver", "mac_verified_adjacent": "Mac-Adj", "apple_docs": "AppleDocs", "guest_exact": "Guest"}
-
-    lines += ["", f"## 1. Verified Apple Silicon Patterns ({len(patterns)})", ""]
-    for tier_num, tier_label in (
-        (0, "### Tier 0 — Critical Cliffs, Crashes, Parity & 2-4x Wins"),
-        (1, "### Tier 1 — High-ROI Perf, Memory & Correctness"),
-        (3, "### Tier 3 — Auxiliary Offload"),
-    ):
-        t_pats = [p for p in active_pats if p.get("tier") == tier_num]
-        if not t_pats:
-            continue
-        lines += [tier_label, ""]
-        for p in t_pats:
-            raw_flags = p.get("symbols_or_flags", [])
-            flags = f"`{raw_flags[0]}`" if len(raw_flags) == 1 else ", ".join(raw_flags)
-            ev = ev_labels.get(p["evidence"], p["evidence"])
-            chips = cc(p.get("applies_to_chips", []))
-            stacks = cs(p.get("applies_to_stacks"))
-            hdr = f"#### {p['id']} — {p['title']} [{ev}|{p['effort']}|{chips}|{stacks}]"
-            if flags:
-                hdr += f" | {flags}"
-            lines += [
-                hdr,
-                f"- Impact: {p['impact_measured']}",
-                f"- Mech: {p['mechanism']}",
-            ]
-            if p.get("caveats"):
-                lines.append(f"- Caveats: {'; '.join(p['caveats'])}")
-            if p.get("do_not_combine_with"):
-                dnc = "; ".join(f"{d['id']} ({d['reason']})" for d in p["do_not_combine_with"])
-                lines.append(f"- DNC: {dnc}")
-            tail = []
-            if p.get("donors"):
-                tail.append("Src: " + "; ".join(d["label"] for d in p["donors"]))
-            if p.get("related_ids"):
-                tail.append("Rel: " + ", ".join(p["related_ids"]))
-            if p.get("guide"):
-                tail.append(f"Guide: /playbook/guides/{p['guide']}.md")
-            if tail:
-                lines.append("- " + " | ".join(tail))
-        lines.append("")
-
-    if baseline_pats:
-        lines += ["**Baseline:** " + "; ".join(f"`{p['id']}` ({p['title']})" for p in baseline_pats), ""]
-
-    lines += [f"## 2. Open Bottleneck Tracker ({len(playbook['bottlenecks'])} Slim 3-Track Walls)", ""]
-    for tk, heading in (
-        ("shared", "### A. Shared GPU / Metal / UMA"),
-        ("native", "### B. Native Metal / Pure ARM64"),
-        ("fast_track", "### C. Fast Track / Hybrid Wine & PS5"),
-    ):
-        lines += [
-            heading,
-            "",
-            "|ID|Wall|Attack Pointer|IDs|",
-            "|:--|:--|:--|:--|",
-        ]
-        for b in playbook["bottlenecks"]:
-            if b["track"] != tk:
-                continue
-            lids = ", ".join(b.get("linked_ids", []))
-            lines.append(
-                f"|`{b['id']}` ({b['status']}·{b['effort']})|{b['measured_wall']}|{b['attack_summary']} (*{b['est_impact']}*)|{lids}|"
-            )
-        lines.append("")
-
-    traps = playbook["traps"]
-    errata = playbook["compiler_errata"]
-    guest_quirks = playbook["guest_quirks"]
-    lines += [
-        "",
-        "## 3. Darwin Traps, Compiler Errata & Guest Quirks",
-        "",
-        f"### 3A. {len(traps)} Darwin & Metal Runtime Traps",
-        "",
-    ]
-    for tr in traps:
-        lines.append(
-            f"- {tr['id']} [{tr['severity'][0]}·{tr['category']}|{cc(tr['applies_to_chips'])}|{cos(tr['applies_to_os'])}] **{tr['title']}**: {tr['symptom']} Fix: {tr['fix']}"
-        )
+    def pattern_link(pid):
+        return f"[{pid}](playbook/catalog/patterns.md#{pid})"
 
     lines += [
-        "",
-        f"### 3B. {len(errata)} Apple Metal / RDNA2 Compiler Errata",
-        "",
-        "|ID|Code|Scope|Bug|Workaround|",
+        "", "## 1. Tier 0 critical patterns", "",
+        "Check the [full patterns catalog](playbook/catalog/patterns.md) for scope, prerequisites, flags, sources and caveats.", "",
+        "|Pattern|Evidence|Measured impact|", "|:--|:--|:--|",
+    ]
+    for p in playbook["patterns"]:
+        if p["tier"] == 0:
+            lines.append(md_row(f"{pattern_link(p['id'])} · {p['title']}", p["evidence"], p["impact_measured"]))
+
+    # Include conflicts across all tiers, even when only one endpoint is summarized here.
+    targets = {item["id"]: filename for filename, (_, sections) in PLAYBOOK_CATALOGS.items()
+               for section in sections for item in playbook[section]}
+    lines += ["", "### DO NOT COMBINE", "", "|Pattern|Conflict|Reason|", "|:--|:--|:--|"]
+    for p in playbook["patterns"]:
+        for edge in p.get("do_not_combine_with", []):
+            rid = edge["id"]
+            target = f"[{rid}](playbook/catalog/{targets[rid]}#{rid})" if rid in targets else rid
+            lines.append(md_row(pattern_link(p["id"]), target, edge["reason"]))
+
+    lines += [
+        "", f"## 2. Open bottlenecks ({len(playbook['bottlenecks'])})", "",
+        "|ID and track|Scope|Measured wall|Approach and estimated impact|Related IDs|",
         "|:--|:--|:--|:--|:--|",
     ]
-    for er in errata:
-        lines.append(
-            f"|`{er['id']}`|`{er['code']}`|{cc(er['applies_to_chips'])} ({cos(er['applies_to_os'])})|{er['bug']}|{er['workaround']}|"
-        )
+    for b in playbook["bottlenecks"]:
+        label = f"`{b['id']}` · {b['track']} · {b['status']} · {b['effort']}"
+        scope = f"{b['name']} ({', '.join(b['affected_chips'])}) · {', '.join(b['affected_repos'])}"
+        approach = f"{b['attack_summary']} *{b['est_impact']}*"
+        if b.get("guide"):
+            approach += f" [Blueprint](playbook/guides/{b['guide']}.md)"
+        lines.append(md_row(label, scope, b["measured_wall"], approach, ", ".join(b["linked_ids"])))
 
     lines += [
-        "",
-        f"### 3C. {len(guest_quirks)} Xbox 1.0.2.1 Clean-Room Guest Quirks",
-        "",
-        "|ID|Symbol|Symptom|Clean-Room Fix|",
-        "|:--|:--|:--|:--|",
-    ]
-    for gq in guest_quirks:
-        lines.append(f"|`{gq['id']}`|`{gq['symbol']}`|{gq['symptom']}|{gq['clean_room_fix']}|")
-
-    lines += [
-        "",
-        "## 4. Apple7 (M1) -> Apple11 (M6) Silicon Limits",
-        "",
-        "|ID|Feature|M1|M2|M3/M4|M5|M6|Impact|",
-        "|:--|:--|:--:|:--:|:--:|:--:|:--:|:--|",
+        "", "## 3. Traps, compiler errata and guest quirks", "",
+        "Check the [symptoms, fixes and workarounds](playbook/catalog/traps-errata.md) before changing a driver or runtime.", "",
+        "## 4. Silicon limits", "",
+        "|ID|Feature|M1|M2|M3/M4|M5|M6|Impact|", "|:--|:--|:--|:--|:--|:--|:--|:--|",
     ]
     for lim in playbook["apple_limits"]:
-        lines.append(
-            f"|`{lim['id']}`|**{lim['feature']}**|{lim['m1']}|{lim['m2']}|{lim['m34']}|{lim['m5']}|{lim['m6']}|{lim['impact']}|"
-        )
-
-    lines += ["", f"## 5. Verified Dead Ends ({len(playbook['dead_ends'])})", ""]
-    for nr in playbook["dead_ends"]:
-        instead = f" See: {', '.join(nr['instead_see'])}" if nr.get("instead_see") else ""
-        lines.append(
-            f"- {nr['id']} **{nr['title']}** ({nr['source']}): {nr['outcome']} Lesson: {nr['lesson']}{instead}"
-        )
-
-    hyps = playbook["hypotheses"]
-    lines += ["", f"## 6. Quarantined PC->Mac Hypotheses & Moonshots ({len(hyps)} — A/B Required)", ""]
-    for h_tier, h_heading in (
-        (2, "### Tier 2 — PC->Mac Hypotheses `[PC-Proven / Mac-Untested]`"),
-        (3, "### Tier 3 — Apple Silicon Moonshots `[Moonshot Hypothesis]`"),
-    ):
-        tier_hyps = [h for h in hyps if h.get("tier") == h_tier]
-        if not tier_hyps:
-            continue
-        lines += [h_heading, ""]
-        for h in tier_hyps:
-            mech_line = f"- Mech: {h['metal_mechanism']}"
-            if h.get("mac_caveats"):
-                mech_line += f" | Caveats: {'; '.join(h['mac_caveats'])}"
-            if h.get("guide"):
-                mech_line += f" | Guide: /playbook/guides/{h['guide']}.md"
-            lines += [
-                f"#### {h['id']} — {h['title']} [{h['effort']}|{cc(h['applies_to_chips'])}]",
-                f"- Anchor: {h['pc_or_engine_anchor']} | Exp: {h['expected_mac_impact']}",
-                mech_line,
-                f"- Test1h: {h['validation_test_1h']}",
-            ]
-        lines.append("")
+        lines.append(md_row(*(lim[k] for k in ("id", "feature", "m1", "m2", "m34", "m5", "m6", "impact"))))
 
     lines += [
-        "## 7. Architecture Ceilings & Diagnostics",
-        "",
-        "|ID|Stack|30 FPS Today|16 GB|Long-Term|Joint ROI|",
-        "|:--|:--|:--|:--|:--|:--|",
+        "", "## 5. Dead ends", "",
+        "Review [failed experiments and alternatives](playbook/catalog/dead-ends.md) before repeating a test.", "",
+        "## 6. Hypotheses", "",
+        "Run the [one-hour validation tests](playbook/catalog/hypotheses.md) before treating a hypothesis as verified.", "",
+        "## 7. Architecture ceilings and diagnostics", "",
+        "|ID|Stack and examples|30 FPS today|16 GB|Long term|Joint ROI|", "|:--|:--|:--|:--|:--|:--|",
     ]
     for ar in playbook["architectures"]:
-        lines.append(
-            f"|`{ar['id']}`|**{ar['stack']}** ({ar['examples']})|{ar['today_30fps']}|{ar['ram_16gb']}|{ar['ceiling']}|{ar['joint_roi']}|"
-        )
-
-    cli_diags = [dg for dg in playbook["diagnostics"] if dg.get("kind") in ("cli_command", "env_var")]
-    rec_diags = [dg for dg in playbook["diagnostics"] if dg.get("kind") == "instrumentation_recipe"]
-    lines += ["", "### Runnable CLI & Env Vars", ""]
-    for dg in cli_diags:
-        lines.append(f"- **`{dg['id']}` ({dg['tool']}):** `{dg['cmd_or_pattern']}` — {dg['use']}")
-    lines += ["", "### Instrumentation Recipes", ""]
-    for dg in rec_diags:
-        lines.append(f"- **`{dg['id']}` ({dg['tool']}):** {dg['cmd_or_pattern']} — {dg['use']}")
-    lines.append("")
-    return "\n".join(lines)
+        lines.append(md_row(ar["id"], f"{ar['stack']} ({ar['examples']})", ar["today_30fps"],
+                            ar["ram_16gb"], ar["ceiling"], ar["joint_roi"]))
+    lines += ["", "### Diagnostics", ""]
+    for dg in playbook["diagnostics"]:
+        lines.append(f"- **{dg['id']}** ({dg['tool']}, {dg['kind']}) · `{dg['cmd_or_pattern']}` · {dg['use']}")
+    return "\n".join(lines) + "\n"
 
 
 def build_playbook_index_md(playbook, meta, site_root):
     pm = playbook["meta"]
     lines = [
-        f"# MetalWatch-VI Playbook Router ({pm['version']})",
-        "",
-        f"- **Updated:** `{pm['updated_utc']}` | **Schema:** `v{playbook.get('schema_version', '2.1')}` | **Clean-Room Only:** Zero game files, binaries, keys, or RVAs.",
-        f"- **Delta:** {site_root}/playbook/delta.md | **Core Hub:** {site_root}/playbook.md | **JSON:** {site_root}/playbook.json | **HTML:** {site_root}/playbook/",
-        "",
-        "## Official MTLGPUFamily Mapping (Metal Feature Set Tables Oct 23, 2026)",
-        "",
-        "|Family|Apple Silicon|Key Hardware / Compiler Gates|",
-        "|:--|:--|:--|",
-        "|`Apple7`|M1|No HW RT, no mesh ICB, 1,024 mesh TGs, no 64-bit atomics, no compute forward progress|",
-        "|`Apple8`|M2|macOS 64-bit ulong min/max (buffers+RG32Uint), Placement Sparse, 1,024 mesh TGs|",
-        "|`Apple9`|M3 / M4|HW RT + RTU reorder, Mesh ICB, Dynamic Caching 1.0, full `atomic_ulong` + RG32Uint|",
-        "|`Apple10`|M5|Universal Texture Compression (`ShaderWrite`), 3rd-gen RT, NAX `tensor_ops`, cube atomics|",
-        "|`Apple11`|M6|Compute Forward Progress (safe spinlocks), FP32 denormals, vertex INF/NaN preserved|",
-        "",
-        "## Symptom -> Blueprint & ID Routing",
-        "",
-        "|Symptom|Guide (.md)|Key IDs|",
-        "|:--|:--|:--|",
+        f"# MetalWatch-VI Playbook Router ({pm['version']})", "",
+        f"Updated {pm['updated_utc']} · Schema v{playbook['schema_version']} · Clean-room metadata only.", "",
+        f"[Changes](delta.md) · [Core](../playbook.md) · [JSON](../playbook.json) · [Online]({site_root}/playbook/)", "",
+        f"Start with {site_root}/playbook.md for full routing and conflicts. Load individual catalogs or blueprints as needed.", "",
+        *GPU_FAMILY_TABLE, "", *playbook_routes(playbook, site_root, compact=True),
+        "", "## Agent Quick-Start", "",
     ]
-    for row in pm.get("routing_table", []):
-        g = f"/playbook/guides/{row['guide']}.md" if row.get("guide") else "/playbook.md"
-        ids_cell = ", ".join((row.get("ids") or [])[:5])
-        lines.append(f"|{row['symptom']}|{g}|{ids_cell}|")
-
-    guides = playbook.get("guides") or []
-    if guides:
-        lines += [
-            "",
-            f"## {len(guides)} Ranked Deep Blueprints (Fetch On Demand)",
-            "",
-            "|Blueprint|Priority|Raw .md URL|",
-            "|:--|:--|:--|",
-        ]
-        for g in guides:
-            lines.append(f"|**{g['title']}**|{g['priority']}|{site_root}/playbook/guides/{g['slug']}.md|")
-
-    lines += ["", "## Agent Quick-Start (5 Rules)", ""]
-    for idx, rule in enumerate((pm.get("agent_quickstart") or [])[:5], 1):
-        lines.append(f"{idx}. {rule}")
-    lines.append("")
-    return "\n".join(lines)
+    lines.extend(f"{i}. {rule}" for i, rule in enumerate(pm["agent_quickstart"][:5], 1))
+    return "\n".join(lines) + "\n"
 
 
 def build_playbook_delta_md(playbook, meta, site_root):
@@ -10675,7 +10683,7 @@ def build_playbook_delta_md(playbook, meta, site_root):
     return "\n".join(lines)
 
 
-def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_size):
+def build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, img_size):
     pm = playbook["meta"]
     canonical = f"{site_root}/playbook/"
     raw_md_url = f"{site_root}/playbook.md"
@@ -10683,12 +10691,16 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
     raw_index_url = f"{site_root}/playbook/index.md"
     raw_delta_url = f"{site_root}/playbook/delta.md"
     curl_cmd = f"curl -sL {raw_index_url}"
+    catalog_links = "".join(
+        f'<a class="mc-hub-pill" href="catalog/{filename}">{html.escape(label)} ↗</a>'
+        for filename, (label, _) in PLAYBOOK_CATALOGS.items()
+    )
     slugs_list = ", ".join(g["slug"] for g in (playbook.get("guides") or []))
     agents_snippet = (
         "## Apple Silicon / Metal Porting Reference (MetalWatch-VI)\n"
         "Before modifying Metal rendering, UMA residency, shader lowering, Rosetta/FEX, or MetalFX code on Apple Silicon:\n"
-        f"1. Pull the ~5 KB router first: `curl -sL {raw_index_url}` (or `{raw_delta_url}` for {pm['version']} changes if already cached).\n"
-        f"2. Fetch ONLY the matching Deep Blueprint (`{site_root}/playbook/guides/<slug>.md`: {slugs_list}) or full Core Hub (`{raw_md_url}` / `{raw_json_url}`) on demand.\n"
+        f"1. Open the router first with `curl -sL {raw_index_url}` (or `{raw_delta_url}` for {pm['version']} changes if already cached).\n"
+        f"2. Use the matching catalog at `{site_root}/playbook/catalog/<name>.md`, Deep Blueprint (`{site_root}/playbook/guides/<slug>.md`: {slugs_list}) or core overview (`{raw_md_url}` / `{raw_json_url}`) on demand.\n"
         "3. Respect the 4-tier evidence ladder, exact MTLGPUFamily gates (Apple7=M1, Apple8=M2, Apple9=M3/M4, Apple10=M5, Apple11=M6), 1-hour A/B tests before shipping hypotheses, and listed traps/dead ends.\n"
     )
     gh_url = f'https://github.com/{meta["repo_slug"]}'
@@ -10811,9 +10823,10 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
     baseline_pats = [p for p in patterns if p.get("lifecycle") == "baseline"]
     tier_blocks = []
     for t_num, t_title, t_open in (
-        (0, "Tier 0 — Critical Cliffs, Crashes, Parity & 2–4x Wins", " open"),
-        (1, "Tier 1 — High-ROI Performance, Memory & Correctness", ""),
-        (3, "Tier 3 — Auxiliary Offload", ""),
+        (0, "Tier 0 - Critical Cliffs, Crashes, Parity & 2–4x Wins", " open"),
+        (1, "Tier 1 - High-ROI Performance, Memory & Correctness", ""),
+        (2, "Tier 2 - Runtime and peripheral patterns", ""),
+        (3, "Tier 3 - Auxiliary Offload", ""),
     ):
         tp = [p for p in active_pats if p["tier"] == t_num]
         if not tp:
@@ -10980,8 +10993,8 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
 
     hyp_blocks = []
     for ht_num, ht_title, ht_open in (
-        (2, "Tier 2 — Quarantined PC -> Mac Hypotheses (PC-Proven · Mac-Untested)", " open"),
-        (3, "Tier 3 — Apple Silicon Moonshots (Requires Full Prototype & 1h A/B)", ""),
+        (2, "Tier 2 - Quarantined PC -> Mac Hypotheses (PC-Proven · Mac-Untested)", " open"),
+        (3, "Tier 3 - Apple Silicon Moonshots (Requires Full Prototype & 1h A/B)", ""),
     ):
         th = [h for h in hypotheses if h.get("tier") == ht_num]
         if not th:
@@ -11155,13 +11168,10 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
         <nav class="nav-links" aria-label="Playbook sections">
           <a href="../">← Tracker</a>
           {('<a href="#blueprints">Blueprints</a>' if guides else '')}
-          <a href="#quick-wins">Quick Wins</a>
-          <a href="#bottlenecks">3-Track Matrix</a>
-          <a href="#traps">Traps &amp; Errata</a>
-          <a href="#limits">M1–M6 Limits</a>
+          <a href="#quick-wins">Patterns</a>
+          <a href="#bottlenecks">Bottlenecks</a>
+          <a href="#traps">Traps</a>
           <a href="#dead-ends">Dead Ends</a>
-          <a href="#hypotheses">Hypotheses</a>
-          <a href="#architectures">Architectures</a>
         </nav>
       </div>
       <div class="topbar-right">
@@ -11202,13 +11212,13 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
 
       <div class="pb-agent-box" id="agent-box" data-nosnippet>
         <div class="pb-agent-head">
-          <span class="pb-agent-kicker">{f"SCHEMA v{html.escape(pb_schema)} HUB-AND-SPOKE · /playbook.md, /playbook.json &amp; {guides_n} DEEP BLUEPRINTS" if guides_n > 0 else f"SCHEMA v{html.escape(pb_schema)} HUB-AND-SPOKE · /playbook.md &amp; /playbook.json"}</span>
+          <span class="pb-agent-kicker">SCHEMA v{html.escape(pb_schema)} · {len(PLAYBOOK_CATALOGS)} CATALOGS · {guides_n} DEEP BLUEPRINTS</span>
           <span class="pill verified">Zero Game Files · Clean-Room Only</span>
         </div>
         <h2 class="pb-agent-title">{html.escape(pm["agent_headline"])}</h2>
         <p class="pb-agent-pitch">{html.escape(pm["agent_pitch"])}</p>
         <div class="pb-agent-actions">
-          <button type="button" id="pb-copy-md" class="hero-cta glow" style="cursor:pointer" data-umami-event="playbook-copy-md">Copy Full Playbook for AI Agent (.md)</button>
+          <button type="button" id="pb-copy-md" class="hero-cta glow" style="cursor:pointer" data-umami-event="playbook-copy-md">Copy Playbook overview (.md)</button>
           <button type="button" id="pb-copy-agents" class="hero-cta" style="cursor:pointer" data-umami-event="playbook-copy-agents">Copy AGENTS.md Snippet</button>
           <button type="button" id="pb-copy-curl" class="hero-cta" style="cursor:pointer" data-umami-event="playbook-copy-curl">Copy curl command</button>
           <a class="hero-cta" href="index.md" target="_blank" rel="noopener noreferrer" data-umami-event="playbook-raw-index">Router /index.md ↗</a>
@@ -11217,6 +11227,7 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
           <a class="hero-cta" href="../playbook.json" target="_blank" rel="noopener noreferrer" data-umami-event="playbook-raw-json">Open /playbook.json ↗</a>
           <a class="hero-cta" href="{html.escape(tip_issue)}" target="_blank" rel="noopener noreferrer" data-umami-event="playbook-submit-tip">Submit Trick / Feedback ↗</a>
         </div>
+        <div class="mc-hubs" aria-label="Markdown catalogs">{catalog_links}</div>
         <div class="pb-cmd-strip" aria-label="curl command">{html.escape(curl_cmd)}</div>
         <details class="pb-qs" open>
           <summary><span>What's New in {html.escape(pm["version"])} ({html.escape(pm["updated_utc"][:10])})</span><span style="font-family:var(--font-mono);color:var(--pink)">+</span></summary>
@@ -11351,7 +11362,7 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
     <section class="section-block" id="dead-ends">
       <div class="sec-head"><div>
         <div class="micro-kicker">BLOCK 5 · VERIFIED NEGATIVE RESULTS</div>
-        <h2 class="sec-title">{dead_n} Dead Ends — Save Yourself 2 Days</h2>
+        <h2 class="sec-title">{dead_n} Dead Ends - Save Yourself 2 Days</h2>
         <p class="sec-sub">Approaches already benchmarked on Apple Silicon or PC donors that recorded regressions, corruption, or zero gain. Follow Instead see links.</p>
       </div></div>
       <div class="pb-grid">{neg_cards}</div>
@@ -11399,6 +11410,7 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
       </div>
     </div>
   </footer>
+  <template id="pb-offline-md">{html.escape(playbook_index_md)}</template>
   <script>
   (function(){{
     function mwTrack(name, props) {{
@@ -11409,28 +11421,15 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
         }}
       }} catch (_) {{}}
     }}
-    function copyTxt(txt, btn, orig) {{
-      const done = () => {{ btn.textContent = 'Copied ✓'; setTimeout(() => {{ btn.textContent = orig; }}, 1500); }};
-      if (navigator.clipboard && navigator.clipboard.writeText) {{
-        navigator.clipboard.writeText(txt).then(done).catch(() => {{
-          const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
-          try {{ document.execCommand('copy'); }} catch (_) {{}}
-          document.body.removeChild(ta); done();
-        }});
-      }} else {{
-        const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
-        try {{ document.execCommand('copy'); }} catch (_) {{}}
-        document.body.removeChild(ta); done();
-      }}
-    }}
+{PLAYBOOK_COPY_JS}
     const mdBtn = document.getElementById('pb-copy-md');
     if (mdBtn) {{
+      const offline = window.location.protocol === 'file:';
+      if (offline) mdBtn.textContent = 'Copy offline router (.md)';
       const orig = mdBtn.textContent;
       mdBtn.addEventListener('click', () => {{
-        if (window.location && window.location.protocol === 'file:') {{
-          window.open('../playbook.md', '_blank', 'noopener');
-          mdBtn.textContent = 'Opened playbook.md ↗';
-          setTimeout(() => {{ mdBtn.textContent = orig; }}, 1800);
+        if (offline) {{
+          copyTxt(document.getElementById('pb-offline-md').content.textContent, mdBtn, orig);
           return;
         }}
         mdBtn.textContent = 'Fetching .md...';
@@ -11578,12 +11577,7 @@ def build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_siz
         syncIcon();
       }});
     }}
-    if (window.location && window.location.protocol === 'file:') {{
-      document.querySelectorAll('a[href="../"], a[href^="../m"], a[href^="guides/"]').forEach(a => {{
-        const h = a.getAttribute('href');
-        if (h && h.endsWith('/')) a.setAttribute('href', h + 'index.html');
-      }});
-    }}
+{FILE_LINKS_JS}
   }})();
   </script>
 </body>
@@ -11733,7 +11727,7 @@ def build_atom_feed(meta, changelog, site_root):
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<feed xmlns="http://www.w3.org/2005/Atom">\n'
         f"  <id>{html.escape(site_root)}/</id>\n"
-        "  <title>MetalWatch VI — Apple Silicon Compatibility Changelog</title>\n"
+        "  <title>MetalWatch VI - Apple Silicon Compatibility Changelog</title>\n"
         f"  <subtitle>{html.escape(meta['tagline'])}</subtitle>\n"
         f"  <updated>{updated}</updated>\n"
         f'  <link rel="self" type="application/atom+xml" href="{html.escape(site_root)}/feed.xml"/>\n'
@@ -11920,10 +11914,10 @@ def build_latest_txt(meta, projects, pc_refs, changelog, mac_tests, site_root):
     gh_url = f"https://github.com/{meta['repo_slug']}"
 
     lines = [
-        f"METALWATCH-VI WIRE — {meta['last_updated_utc']}",
+        f"METALWATCH-VI WIRE - {meta['last_updated_utc']}",
         f"Dashboard: {site_root}/ (EN · ES · FR · DE · PT)",
-        f"Fast Track #1:   {fast_best['name']} ({fast_best['score']:.1f}% · {fast_best['verification']}) — {fast_best['milestone']}",
-        f"Native Metal #1: {native_best['name']} ({native_best['score']:.1f}% · {native_best['verification']}) — {native_best['milestone']}",
+        f"Fast Track #1:   {fast_best['name']} ({fast_best['score']:.1f}% · {fast_best['verification']}) - {fast_best['milestone']}",
+        f"Native Metal #1: {native_best['name']} ({native_best['score']:.1f}% · {native_best['verification']}) - {native_best['milestone']}",
         f"PC #1 Ceiling:   {pc_top['name']} ({pc_top['score']:.1f}% · {pc_top['fps']} · {pc_top['gpu']})",
         f"Coverage: {len(projects)} Apple Silicon projects ({pub_n} open-source, {priv_n} private) · {len(mac_tests)} audited M1-M6 Mac benchmarks",
         "",
@@ -11993,21 +11987,27 @@ def build_llms_txt(meta, projects, pc_refs, ps5_tools, mac_tests, site_root, pla
     else:
         rec_arm64_line = f"- Best zero-Wine Pure ARM64 port: {rec_arm64_reason} | {site_root}/compare/"
 
-    lch_parts = []
-    if lch_24:
-        lch_parts.append(f"{lch_24['name']} (24 GB+ Fast Track)")
-    if lch_16:
-        lch_16_note = "16-18 GB, also standalone WinMac.app" if lch_16["id"] == "winmac-sahib453" else "16-18 GB"
-        lch_parts.append(f"{lch_16['name']} ({lch_16_note})")
+    launcher_choices = {}
+
+    def add_runner(project, use):
+        if project:
+            launcher_choices.setdefault(project["name"], []).append(use)
+
+    add_runner(lch_24, "24 GB+ Fast Track")
+    add_runner(lch_16, "16-18 GB")
     if vodka and get_supported_launchers(vodka["id"], ecosystem=ecosystem):
-        lch_parts.append(f"{vodka['name']} (CrossArch)")
-    if lch_arm64:
-        lch_parts.append(f"{lch_arm64['name']} (Pure ARM64)")
+        add_runner(vodka, "CrossArch")
+    add_runner(lch_arm64, "Pure ARM64")
+    lch_parts = [f"{name} ({', '.join(uses)})" for name, uses in launcher_choices.items()]
     lch_line = (
         f"- Americas Launcher MacOS runner pick: {', '.join(lch_parts)} | {site_root}/compare/#americas-launcher"
         if lch_parts
         else f"- Americas Launcher MacOS runner pick: {site_root}/compare/#americas-launcher"
     )
+    hybrid_lines = []
+    if rec_24:
+        alt_24 = next((p for p in fast_top if eligible_project(p) and p["id"] != rec_24["id"]), None)
+        hybrid_lines.append(f"- Fast Track options: {fast_track_choices(rec_24, rec_16, alt_24)} | {site_root}/compare/")
     lines = [
         "# MetalWatch-VI",
         "",
@@ -12026,7 +12026,8 @@ def build_llms_txt(meta, projects, pc_refs, ps5_tools, mac_tests, site_root, pla
         f"- Policy: {meta['disclaimer']}",
         "",
         "## Key Hardware & RAM Thresholds (Apple Silicon)",
-        "- 16 GB unified RAM: tight Series S floor (Wine+D3DMetal heap ~17-18 GB triggers swap unless tuned; Verified WinMac with WINMAC_SET=16gb sustains 45 min at 20-24 real FPS on base M5 16 GB, BareMetalVI Pure ARM64 sustains 25 min at 9.4 GB wired, and VIvid fits ~12.3 GB).",
+        "- 16 GB unified RAM: tight Series S floor (Wine+D3DMetal heap ~17-18 GB triggers swap unless tuned; Verified WinMac build 3dda229 with WINMAC_SET=16gb sustained 45 min at 20-24 real FPS on base M5 16 GB, BareMetalVI Pure ARM64 sustains 25 min at 9.4 GB wired, and VIvid fits ~12.3 GB).",
+        f"- {AIR_16_WARNING}",
         "- 24 GB unified RAM: practical testing floor for Series S.",
         "- 32–48+ GB unified RAM: comfortable headroom for Series S and Series X.",
         "- M3/M4/M5/M6 cutoff: hardware Ray Tracing and hardware Mesh Shaders (absent on M1/M2); all Apple GPUs use Wave32 vs console RDNA2 Wave64.",
@@ -12035,31 +12036,32 @@ def build_llms_txt(meta, projects, pc_refs, ps5_tools, mac_tests, site_root, pla
         rec_24_line,
         rec_16_line,
         rec_arm64_line,
+        *hybrid_lines,
         lch_line,
         "",
         "## Top Fast Track & Hybrid Track (Rosetta 2 + Wine + D3DMetal / Direct Metal)",
     ]
     for p in fast_top:
-        lines.append(f"- {p['name']} — {p['score']:.1f}% ({p['verification']}): {p['milestone']} | {site_root}/#proj-{p['id']}")
+        lines.append(f"- {p['name']} - {p['score']:.1f}% ({p['verification']}): {p['milestone']} | {site_root}/#proj-{p['id']}")
     lines += [
         "",
         "## Top Native Metal Track (Zero Wine · Direct to Metal / ARM64)",
     ]
     for p in native_top:
-        lines.append(f"- {p['name']} — {p['score']:.1f}% ({p['verification']}): {p['milestone']} | {site_root}/#proj-{p['id']}")
+        lines.append(f"- {p['name']} - {p['score']:.1f}% ({p['verification']}): {p['milestone']} | {site_root}/#proj-{p['id']}")
     lines += [
         "",
         f"## PC Ceiling Reference (PortWatch Lab Live Top {len(pc_refs)})",
     ]
     for r in pc_refs[:4]:
-        lines.append(f"- {r['name']} — {r['score']:.1f}% ({r['fps']} · {r['gpu']} · {r['status']})")
+        lines.append(f"- {r['name']} - {r['score']:.1f}% ({r['fps']} · {r['gpu']} · {r['status']})")
     lines += [
         "",
         "## Structured Endpoints",
         f"- Sitemap: {site_root}/sitemap.xml",
         f"- JSON API (v1): {site_root}/api/v1/latest.json",
         f"- Apple Silicon Porting Playbook (HTML): {site_root}/playbook/",
-        f"- AI Agent Playbook Router (~5 KB): {site_root}/playbook/index.md",
+        f"- AI Agent Playbook Router: {site_root}/playbook/index.md",
         f"- AI Agent Playbook Delta (Changelog): {site_root}/playbook/delta.md",
         f"- AI Agent Playbook Dossier (Raw Markdown): {site_root}/playbook.md",
         f"- AI Agent Playbook Structured JSON: {site_root}/playbook.json",
@@ -12076,10 +12078,15 @@ def build_llms_txt(meta, projects, pc_refs, ps5_tools, mac_tests, site_root, pla
     lines += [
         "",
         "## AI Coding Agent Drop-in (AGENTS.md / CLAUDE.md)",
-        f"- Fetch `{site_root}/playbook/index.md` (~5 KB router) first (or `{site_root}/playbook/delta.md` for recent changes), then `{site_root}/playbook.md` for core Apple Silicon porting rules, verified constants, and quarantined hypotheses.",
+        f"- Fetch `{site_root}/playbook/index.md` first (or `{site_root}/playbook/delta.md` for recent changes), then `{site_root}/playbook.md` for the core rules, hardware limits and catalog links.",
         f"- Load `{site_root}/playbook/guides/<slug>.md` on demand when working on a specific subsystem (UMA, AIR/AGX shaders, RT/BVH, HLE/CPU, TBDR, Darwin I/O, or AOT).",
         "",
     ]
+    if playbook:
+        lines += ["## Playbook catalogs"]
+        for filename, (title, _) in PLAYBOOK_CATALOGS.items():
+            lines.append(f"- {title}: {site_root}/playbook/catalog/{filename}")
+        lines.append("")
     guides = (playbook or {}).get("guides") or []
     if guides:
         lines += ["## Deep Architectural Blueprints (On-Demand Raw Markdown)"]
@@ -12108,7 +12115,7 @@ def build_readme(meta, projects, pc_refs, ps5_tools, mac_tests=None, playbook=No
         "",
         f"> **{meta['tagline']}**",
         "",
-        f"> **Official Live Web App & Benchmarks:** [{site_root}/]({site_root}/) — use the live web tracker for interactive chip filtering, native FPS benchmarks, and hubs: [Compare Ports]({site_root}/compare/) · [16 GB Guide]({site_root}/16gb/) · [Mac Fixes & Archived Repos]({site_root}/fixes/) · [Log Analyzer (/bench/)]({site_root}/bench/) · [Porting Playbook]({site_root}/playbook/).",
+        f"> **Official Live Web App & Benchmarks:** [{site_root}/]({site_root}/) - use the live web tracker for interactive chip filtering, native FPS benchmarks, and hubs: [Compare Ports]({site_root}/compare/) · [16 GB Guide]({site_root}/16gb/) · [Mac Fixes & Archived Repos]({site_root}/fixes/) · [Log Analyzer (/bench/)]({site_root}/bench/) · [Porting Playbook]({site_root}/playbook/).",
         "",
         "> [!IMPORTANT]",
         f"> **Apple Silicon Porting Playbook ({pb_ver}): For Mac Graphics Devs & AI Coding Agents**",
@@ -12179,7 +12186,7 @@ def build_readme(meta, projects, pc_refs, ps5_tools, mac_tests=None, playbook=No
         f"- **Summary badges:** `badges/native-leader.svg` · `badges/fast-leader.svg` · `badges/benchmarks.svg`",
         f"- **Static JSON API (bots, launchers & trackers):** [`api/v1/latest.json`]({site_root}/api/v1/latest.json)",
         f"- **Plain-text briefing wire (10-line summary):** [`latest.txt`]({site_root}/latest.txt)",
-        f"- **Private / Unlisted Mac fork?** [Register or update via GitHub Issue](https://github.com/{meta['repo_slug']}/issues/new?template=private_fork.yml) — no public code required.",
+        f"- **Private / Unlisted Mac fork?** [Register or update via GitHub Issue](https://github.com/{meta['repo_slug']}/issues/new?template=private_fork.yml) - no public code required.",
         "",
     ]
     return "\n".join(lines)
@@ -12199,7 +12206,7 @@ def main():
     history = load_json("history.json")
     hardware = load_json("hardware.json")
     mac_tests = load_json("mac_tests.json")
-    validate_ssot_integrity(projects, mac_tests, changelog)
+    validate_ssot_integrity(projects, mac_tests, changelog, meta, warn_stale=not (print_missing or prune_i18n))
     ecosystem = load_json("ecosystem.json") if os.path.exists(os.path.join(DATA_DIR, "ecosystem.json")) else {"launchers": []}
     playbook = load_json("playbook.json")
     validate_playbook(playbook)
@@ -12247,6 +12254,7 @@ def main():
                 tmp_path = tmp_f.name
                 json.dump(pruned, tmp_f, indent=2, ensure_ascii=False)
                 tmp_f.write("\n")
+            os.chmod(tmp_path, os.stat(content_path).st_mode & 0o777)
             os.replace(tmp_path, content_path)
         except Exception:
             if tmp_path and os.path.exists(tmp_path):
@@ -12259,6 +12267,7 @@ def main():
         )
         return
 
+    os.makedirs(DOCS_DIR, exist_ok=True)
     # Persist a stable IndexNow key in data/meta.json only if missing
     indexnow_key = str(meta.get("indexnow_key") or "").strip()
     if not indexnow_key:
@@ -12375,7 +12384,8 @@ def main():
     playbook_md = build_playbook_md(playbook, meta, site_root)
     playbook_index_md = build_playbook_index_md(playbook, meta, site_root)
     playbook_delta_md = build_playbook_delta_md(playbook, meta, site_root)
-    validate_playbook(playbook, playbook_md, playbook_index_md, playbook_delta_md)
+    catalogs = build_playbook_catalogs(playbook)
+    validate_playbook(playbook, playbook_md, playbook_index_md, playbook_delta_md, catalogs)
     with open(os.path.join(DOCS_DIR, "playbook.md"), "w", encoding="utf-8") as f:
         f.write(playbook_md)
     with open(os.path.join(DOCS_DIR, "playbook.json"), "w", encoding="utf-8") as f:
@@ -12383,9 +12393,16 @@ def main():
         f.write("\n")
     pb_dir = os.path.join(DOCS_DIR, "playbook")
     os.makedirs(pb_dir, exist_ok=True)
+    catalog_dir = os.path.join(pb_dir, "catalog")
+    os.makedirs(catalog_dir, exist_ok=True)
+    for filename, catalog in catalogs.items():
+        path = os.path.join(catalog_dir, filename)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(catalog)
+        built_pages.append(os.path.relpath(path, ROOT))
     pb_file = os.path.join(pb_dir, "index.html")
     with open(pb_file, "w", encoding="utf-8") as f:
-        f.write(build_playbook_html(playbook, playbook_md, meta, site_root, css_ver, img_size))
+        f.write(build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, img_size))
     pb_index_md_file = os.path.join(pb_dir, "index.md")
     with open(pb_index_md_file, "w", encoding="utf-8") as f:
         f.write(playbook_index_md)

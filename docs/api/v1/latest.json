@@ -4,7 +4,7 @@
   "site_url": "https://metalwatch-vi.github.io/",
   "last_updated_utc": "2026-12-21T10:00:00Z",
   "portwatch_synced_utc": "2026-12-21T09:37:08Z",
-  "policy": "Independent technical tracker. Zero game files, binaries, shaders, screenshots, videos, or download links. Public open-source metadata and user-reported hardware observations only.",
+  "policy": "Independent technical tracker. Zero game files, binaries, title shaders, screenshots, videos, or game download links. Public open-source metadata and user-reported hardware observations only.",
   "counts": {
     "projects_total": 43,
     "projects_public": 38,
@@ -68,49 +68,49 @@
     "blueprints": [
       {
         "slug": "mach-vm-uma",
-        "title": "Zero-Copy Guest Physical Memory, Residency & UMA Budgets (v1.8)",
+        "title": "Zero-Copy Guest Physical Memory, Residency & UMA Budgets (v1.10)",
         "priority": "Critical · #1",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/mach-vm-uma.md"
       },
       {
         "slug": "shaders-air-agx",
-        "title": "Wave64->Wave32, MSC/AIR Codegen, RT/BVH & AGX Errata (v1.8)",
+        "title": "Wave64->Wave32, MSC/AIR Codegen, RT/BVH & AGX Errata (v1.10)",
         "priority": "Critical · #2",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/shaders-air-agx.md"
       },
       {
         "slug": "rt-bvh-metalfx-denoised",
-        "title": "Persistent Console BVH Mirroring, HW RT & MetalFX Reconstruction (v1.7)",
+        "title": "Persistent Console BVH Mirroring, HW RT & MetalFX Reconstruction (v1.8)",
         "priority": "Critical · #3",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/rt-bvh-metalfx-denoised.md"
       },
       {
         "slug": "upscaling-nax-metalfx",
-        "title": "MetalFX 4, FSR 4 INT8 NAX, MTLTensor & HDR10 Reconstruction (v1.0)",
+        "title": "MetalFX 4, FSR 4 INT8 NAX, MTLTensor & HDR10 Reconstruction (v1.1)",
         "priority": "Critical · #4",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/upscaling-nax-metalfx.md"
       },
       {
         "slug": "cpu-wall-hle-offloads",
-        "title": "Breaking the CPU Wall: Lock-Free Recording, GPU Descriptors & HLE (v1.7)",
+        "title": "Breaking the CPU Wall: Lock-Free Recording, GPU Descriptors & HLE (v1.8)",
         "priority": "Critical · #5",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/cpu-wall-hle-offloads.md"
       },
       {
         "slug": "tbdr-pass-fusion",
-        "title": "TBDR Pass Fusion, Indirect Splits, Tile Limits & Compression (v1.8)",
+        "title": "TBDR Pass Fusion, Indirect Splits, Tile Limits & Compression (v1.10)",
         "priority": "High · #6",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/tbdr-pass-fusion.md"
       },
       {
         "slug": "darwin-io-tdp-runtime",
-        "title": "Darwin DirectStorage, Presentation, Fault Recovery & Shared-TDP (v1.8)",
+        "title": "Darwin DirectStorage, Presentation, Fault Recovery & Shared-TDP (v1.10)",
         "priority": "High · #7",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime.md"
       },
       {
         "slug": "aot-hw-tso-post-rosetta",
-        "title": "Post-Rosetta (macOS 28) Static AOT, HW TSO, Patching & ABI (v1.6)",
+        "title": "Post-Rosetta (macOS 28) Static AOT, HW TSO, Patching & ABI (v1.8)",
         "priority": "Strategic · #8",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/aot-hw-tso-post-rosetta.md"
       }
@@ -5986,7 +5986,7 @@
       "fps_sort": 8.8,
       "fps_label": "8.8 mean (vs 14.4 v0.1.13 · +833 MiB reg · FG excl.)",
       "status": "Verified",
-      "notes": "Independent 16 GB regression report by farhanakhtar0x66 (WinMac #492, MacBook Air 13 M5 Apple10 16 GB, macOS 27.3, CrossArch ARM64, WINMAC_SET=16gb, RAYS=1, RT_REFIT=0, MTL4_CMD=0, KEPT_MIPS_MB=0, crowd/traffic/draw_scale 0.5, 20 FPS cap, FG excluded): v0.1.14 (77ead6e + #336/#465/#466, 1008x624->1728x1080, ~20m) dropped to 8.8 mean rendered FPS (7-9 FPS, upload_ms 9.6) with governor memory pinned at 12.44 GiB median / 12.65 max (+2.3-2.9 GiB over 11.84 GiB working set; wrapped/physical 8,471/2,566 MiB) versus 14.4 mean rendered FPS (~90m, 11.47 GiB median, 7,638/2,281 MiB, upload_ms 6.6) on v0.1.13 + same PRs (+833 MiB wrapped memory regression).",
+      "notes": "Independent 16 GB regression report by farhanakhtar0x66 (WinMac #492, MacBook Air 13 M5 Apple10 16 GB, macOS 27.3, CrossArch ARM64, WINMAC_SET=16gb, RAYS=1, RT_REFIT=0, MTL4_CMD=0, KEPT_MIPS_MB=0, crowd/traffic/draw_scale 0.5, 20 FPS cap, FG excluded): v0.1.14 (77ead6e + #336/#465/#466, 1008x624->1728x1080, ~20m) dropped to 8.8 mean rendered FPS (7-9 FPS, upload_ms 9.6) versus 14.4 mean rendered FPS (~90 min, 11.47 GiB median, upload_ms 6.6, v0.1.13 + same PRs). Governor use was 12.44 GiB median / 12.65 max (+0.60 / +0.81 GiB above the 11.84 GiB working set). The separate governor headroom log reported 2.3-2.9 GiB over its internal threshold. Wrapped memory was 8,471 vs 7,638 MiB = +833 MiB (physical 2,566 vs 2,281 MiB).",
       "source_label": "WinMac #492",
       "source_url": "https://github.com/sahib453/WinMac/issues/492",
       "date": "2026-12-21",

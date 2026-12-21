@@ -6,8 +6,8 @@
     "version": "v3.11",
     "updated_utc": "2026-12-21T00:45:00Z",
     "cadence": "Versioned Schema v2.1 micro-updates on verified breakthroughs/corrections + weekly Deep Research delta across Apple Metal docs, KosmicKrisp, nxnative, Mullion, MoltenVK, DXMT, and tracked Mac & clean-room donor repos.",
-    "agent_headline": "Living AI Agent Dossier: Schema v2.1 Hub-and-Spoke (/playbook/index.md, /playbook/delta.md, /playbook.md & 8 /playbook/guides/)",
-    "agent_pitch": "Every Mac-verified pattern, quarantined PC-to-Mac hypothesis, Darwin memory bomb, Apple Metal compiler erratum, guest ISA quirk, Apple7-Apple11 hardware limit, and negative result is structured in Schema v2.1 at /playbook.json and rendered for humans and agents at /playbook/, /playbook.md, and 8 ranked /playbook/guides/ blueprints.",
+    "agent_headline": "Apple Silicon porting reference for coding agents (Schema v2.1)",
+    "agent_pitch": "Start with the symptom router at /playbook/index.md. The overview in /playbook.md links to four detailed catalogs and eight engineering guides. Use /playbook.json for the complete structured data and /playbook/delta.md for recent changes.",
     "whats_new": [
       "v3.11: +2 compact pattern packs, +1 hyp, +1 trap, +1 erratum, +1 dead end (details in 6 updated guides) + #381 merged, XNU 64-448 GiB, #1085 =heap retracted, Apple10 lodBias gate.",
       "v3.10 (8th Blueprint: upscaling-nax-metalfx): Added 5 patterns, 3 traps, and 1 dead end. Consolidates MetalFX 4 / FSR 4 INT8 NAX / WWDC26 FP8 E8M0 MTLTensor / HDR10 pacing into upscaling-nax-metalfx.md; MoltenVK #2893 (+33% M5 Pro) & #2841 hoist; MoltenVK #2890 Wire/Unwire fix (3.4x), nxnative lazy 4 MiB sparse, WinMac #229/#364 leak; WinMac #381 (+20.2% M5 Pro) & #202 overlapping ray-activation buffer; dappermint WINEMSYNC=1 (4.36-4.80x) & DualSense USB ch3-4; vodka-macos b6791c3 CrossArch TEB & WinMac #200 SDK<13 x18 abort.",
@@ -283,7 +283,7 @@
   "guides": [
     {
       "slug": "mach-vm-uma",
-      "title": "Zero-Copy Guest Physical Memory, Residency & UMA Budgets (v1.8)",
+      "title": "Zero-Copy Guest Physical Memory, Residency & UMA Budgets (v1.10)",
       "seo_title": "Apple Silicon UMA, MTLResidencySet & 16 GB OOM Fix | MetalWatch VI",
       "seo_description": "Fix 16 GB Mac OOM & LUT NaNs on Apple Silicon (M1-M6): Mach VM slabs, dual MTLResidencySet, writable-heap isolation, Metal 4 sparse ordering & UMA caps.",
       "seo_keywords": [
@@ -337,7 +337,7 @@
     },
     {
       "slug": "shaders-air-agx",
-      "title": "Wave64->Wave32, MSC/AIR Codegen, RT/BVH & AGX Errata (v1.8)",
+      "title": "Wave64->Wave32, MSC/AIR Codegen, RT/BVH & AGX Errata (v1.10)",
       "seo_title": "Apple Silicon Metal Shaders: Wave32 & AGX Compiler | MetalWatch VI",
       "seo_description": "Optimize DXIL-to-Metal AIR shaders on Apple Silicon M1-M6: Wave64-to-Wave32 emulation, MSC/AGX VGPR pressure, UAV fences, mesh shaders & M4 Max errata.",
       "seo_keywords": [
@@ -399,7 +399,7 @@
     },
     {
       "slug": "rt-bvh-metalfx-denoised",
-      "title": "Persistent Console BVH Mirroring, HW RT & MetalFX Reconstruction (v1.7)",
+      "title": "Persistent Console BVH Mirroring, HW RT & MetalFX Reconstruction (v1.8)",
       "seo_title": "Metal HW Ray Tracing, BVH & MetalFX Temporal Guide | MetalWatch VI",
       "seo_description": "Metal hardware RayQuery & BVH on M3-M6 Apple Silicon: PreferFastIntersection TLAS (-25.5 ms), 64 MiB BLAS compaction, multi-Mac limits & MetalFX temporal.",
       "seo_keywords": [
@@ -446,7 +446,7 @@
     },
     {
       "slug": "upscaling-nax-metalfx",
-      "title": "MetalFX 4, FSR 4 INT8 NAX, MTLTensor & HDR10 Reconstruction (v1.0)",
+      "title": "MetalFX 4, FSR 4 INT8 NAX, MTLTensor & HDR10 Reconstruction (v1.1)",
       "seo_title": "MetalFX 4, FSR 4 NAX & WWDC26 MTLTensor Guide | MetalWatch VI",
       "seo_description": "Optimize Apple Silicon upscaling & FG (M1-M6): WWDC26 FP8 E8M0 MTLTensor, cooperative_tensor chains, MetalFX 4 residency, FSR 4 INT8 & HDR10 pacing.",
       "seo_keywords": [
@@ -489,7 +489,7 @@
     },
     {
       "slug": "cpu-wall-hle-offloads",
-      "title": "Breaking the CPU Wall: Lock-Free Recording, GPU Descriptors & HLE (v1.7)",
+      "title": "Breaking the CPU Wall: Lock-Free Recording, GPU Descriptors & HLE (v1.8)",
       "seo_title": "Apple Silicon Metal CPU Wall & Frame Stutter Fix | MetalWatch VI",
       "seo_description": "Cut Darwin CPU walls: WINEMSYNC=1, P/E-core QoS, per-thread mirror caches, 16-shard zlib decode, sync_named span caches, DirectStorage pread.",
       "seo_keywords": [
@@ -539,7 +539,7 @@
     },
     {
       "slug": "tbdr-pass-fusion",
-      "title": "TBDR Pass Fusion, Indirect Splits, Tile Limits & Compression (v1.8)",
+      "title": "TBDR Pass Fusion, Indirect Splits, Tile Limits & Compression (v1.10)",
       "seo_title": "Apple GPU TBDR Pass Fusion & Metal 4 Barrier Guide | MetalWatch VI",
       "seo_description": "Apple Silicon TBDR guide: Memoryless RTs, minimal MTLTextureUsage, ICBs, 4K->720p HUD compositing, in-pass UAV barrier traps, 16px alignment.",
       "seo_keywords": [
@@ -592,7 +592,7 @@
     },
     {
       "slug": "darwin-io-tdp-runtime",
-      "title": "Darwin DirectStorage, Presentation, Fault Recovery & Shared-TDP (v1.8)",
+      "title": "Darwin DirectStorage, Presentation, Fault Recovery & Shared-TDP (v1.10)",
       "seo_title": "macOS DirectStorage IO, CAMetalLayer Stalls & TDP | MetalWatch VI",
       "seo_description": "Shared-TDP budgets on Apple Silicon: F_NOCACHE I/O, PSO warmup balance, runtime_options caching, MTL4Compiler migration, Instruments encoder traces.",
       "seo_keywords": [
@@ -643,7 +643,7 @@
     },
     {
       "slug": "aot-hw-tso-post-rosetta",
-      "title": "Post-Rosetta (macOS 28) Static AOT, HW TSO, Patching & ABI (v1.6)",
+      "title": "Post-Rosetta (macOS 28) Static AOT, HW TSO, Patching & ABI (v1.8)",
       "seo_title": "Post-Rosetta 2 (macOS 28): ARM64 AOT & Apple HW TSO | MetalWatch VI",
       "seo_description": "Post-Rosetta ARM64 Wine 12 + ARM64EC CrossArchitecture & FEX HW TSO: mandatory ntdll patches, Apple9+ ordering, Metal 3 barrier parity.",
       "seo_keywords": [
@@ -8467,9 +8467,9 @@
     {
       "id": "arch-hybrid-wine-direct-metal",
       "stack": "Hybrid Wine + Direct Metal (Unix-Call Bridge)",
-      "examples": "MacBox GDK, ForjaVI, MetalVI",
-      "today_30fps": "1st - MacBox 20-30 FPS (M4 Max), 23 (M6), 11.4 RT (M4 Pro 24G), ~22 (M5 24G).",
-      "ram_16gb": "Hard - Wine world heap ~17-18 GB; 24 GB practical floor unless 5.6 GB textures cut.",
+      "examples": "WinMac, ZverDVD, MacBox GDK, ForjaVI, MetalVI",
+      "today_30fps": "1st - WinMac 30.0 med / 29.5 mean FG off (M5 Pro 24 GB), 30.0 med / 29.3 mean 4K (M5 Ultra). ZverDVD 18.4 med (M1 Max 64 GB). MacBox 20-30 FPS (M4 Max), 23 (M6), 11.4 RT (M4 Pro 24G), ~22 (M5 24G).",
+      "ram_16gb": "Tuned Series S only. On M5 Air 16 GB, stay on WinMac v0.1.13 with WINMAC_SET=16gb (#492 regression on v0.1.14).",
       "ceiling": "High near-term; Rosetta 2 deprecation (macOS 28) is main multi-year risk.",
       "joint_roi": "Land watch.rs alias compaction (#58), guarded bvh_lanes (+40% RT), MACBOX_HALVES_ORDER=1, decoupled Retina/MetalFX scaling, + shared shader lowering."
     },
@@ -8477,7 +8477,7 @@
       "id": "arch-hybrid-wine-d3d12-dll",
       "stack": "Hybrid Wine + D3D12-on-Metal DLLs",
       "examples": "VIne (victory-d3d12 + winemetal); open-source reference: 3Shain/dxmt (airconv DXIL->AIR + src/d3d12 WIP)",
-      "today_30fps": "4th - VIne 4.10 FPS (M5 16G); Mandy ~2 FPS; VIa 1-3m wired stop.",
+      "today_30fps": "4th - VIne 4.83 med / 4.75 avg (M5 16G); Mandy ~2 FPS; VIa 1-3m wired stop.",
       "ram_16gb": "Moderate - VIa 12-13.5 GiB; VIne ~974 MB < D3DMetal on M5 16G.",
       "ceiling": "High on M3+ (HWRT/Mesh) if Win32->Metal stays thin & avoids D3D12->Metal copy.",
       "joint_roi": "Drop D3D12->Metal serialization, add 32 KiB mesh splits & residency budgets (pat-residency-cliff)."
@@ -8485,8 +8485,8 @@
     {
       "id": "arch-wine-d3dmetal-mullion",
       "stack": "Wine + D3DMetal 4 / Wine + Mullion",
-      "examples": "3r1-MetalBridge (D3DMetal 4), BetterXen + dttdrv/mullion v0.5, Mach9/Protium (ARM64 + FEX + KosmicKrisp)",
-      "today_30fps": "2nd (Conditional) - 3r1 30.25-41.3 FPS (n=1, 540p); Mullion/BetterXen 3D WIP.",
+      "examples": "vodka-macos, larp-macos, 3r1-MetalBridge (D3DMetal 4), BetterXen + dttdrv/mullion v0.5, Mach9/Protium (ARM64 + FEX + KosmicKrisp)",
+      "today_30fps": "2nd (Conditional) - vodka-macos 24.9 med at 3440x1440 (M5 Pro 48 GB), larp-macos 15.5 med 4K (M4 Max). 3r1 30.25-41.3 FPS (n=1, 540p); Mullion/BetterXen 3D WIP.",
       "ram_16gb": "Split - D3DMetal (~17-18 GB) heaviest; Mullion unified mem (5.6 GB intro) promising.",
       "ceiling": "Split - Closed D3DMetal misses mach_vm_remap aliases; Mullion + Metal 4 scales better.",
       "joint_roi": "Contribute to dttdrv/mullion v0.5 (D3D12 FL 12_2, SM 6.8, Metal 4, DLSS->MetalFX, mesh-shader conservative rasterizer), KosmicKrisp (Vulkan 1.4), & macOS 27 cross-arch+FEX."

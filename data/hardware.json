@@ -95,7 +95,7 @@
     "hw_rt": "No",
     "mesh": "No",
     "simd": "Wave32",
-    "verdict": "400 GB/s BW, no HW RT/Mesh; ZverDVD M1 Max 14.73 med 720p (1h+ 0-err), ForjaVI Verified 8.7 FPS, BareMetalVI 6.2-8.1 in-game (#1019)"
+    "verdict": "ZverDVD M1 Max 18.4 med / ~20 world Verified (64 GB), 23.6 avg on one 32 GB Mac. ForjaVI 8.7 FPS Verified, BareMetalVI 6.2-8.1 in-game (#1019)."
   },
   {
     "name": "Apple M1 Ultra (64c)",
@@ -179,7 +179,7 @@
     "hw_rt": "Yes",
     "mesh": "Yes",
     "simd": "Wave32",
-    "verdict": "Exceeds Series X TFLOPS; ScarlettMac Direct Metal Preview 27.8 med FG-off Prologue (48 GB), MetalX 19.4/21.7 FPS (36 GB), WinMac ~26 FPS (32 GB #1)"
+    "verdict": "MacBox GDK (srt54558) 22.13 FPS by day Verified (36 GB). Self-reported runs include ScarlettMac v0.2.0 at 37.46 avg in the Prologue (48 GB, FG off) and MetalX at 19.4 mean / 21.7 med (36 GB)."
   },
   {
     "name": "Apple M4 (10c)",
@@ -207,7 +207,7 @@
     "hw_rt": "Yes",
     "mesh": "Yes",
     "simd": "Wave32",
-    "verdict": "Sweet-spot floor (24-48 GB): #1 srt54558 25.34 FPS opening mission & 19-24 downtown night (24 GB); BareMetalVI 11.4-11.9 FPS Pure ARM64"
+    "verdict": "WinMac leads Fast Track. Runner-up srt54558 reached 25.34 FPS in the opening mission and 19-24 downtown at night (24 GB). BareMetalVI 11.4-11.9 FPS Pure ARM64."
   },
   {
     "name": "Apple M4 Max (40c)",
@@ -235,7 +235,7 @@
     "hw_rt": "Yes (Gen 3)",
     "mesh": "Yes",
     "simd": "Wave32",
-    "verdict": "16 GB runs Verified WinMac 45m at 20-24 real FPS (#7, WINMAC_SET=16gb); 24 GB hits ~22 FPS on MacBox GDK"
+    "verdict": "WinMac build 3dda229 reached 20-24 native FPS for 45 min on 16 GB. On M5 Air 16 GB, stay on v0.1.13 with WINMAC_SET=16gb (#492). MacBox GDK reached ~22 FPS on 24 GB."
   },
   {
     "name": "Apple M5 Pro (20c)",
@@ -249,7 +249,7 @@
     "hw_rt": "Yes (Gen 3)",
     "mesh": "Yes",
     "simd": "Wave32",
-    "verdict": "Workhorse: WinMac 24.8-27.1 med (24 GB) & 23.6 SX (48 GB), NeonFrames 25.5-28.3 med (48 GB), BareMetalVI 10-18 FPS ARM64"
+    "verdict": "WinMac 29.5 mean / 30.0 med FG off (24 GB, 76m CrossArch 29.7), vodka-macos 24.9 med 3440x1440 (48 GB), NeonFrames 25.5-28.3 med (48 GB), BareMetalVI 10-18 FPS ARM64."
   },
   {
     "name": "Apple M5 Max (40c)",
@@ -277,7 +277,7 @@
     "hw_rt": "Yes (Gen 3)",
     "mesh": "Yes",
     "simd": "Wave32",
-    "verdict": "2x PS5 Pro TFLOPS & 1.2 TB/s BW; software-bound only"
+    "verdict": "30.0 med / 29.3 mean 4K Series X + RAYS=1 (150% draw, WinMac #241/#230, 0 errors)."
   },
   {
     "name": "Apple M6 (12c)",
@@ -291,6 +291,6 @@
     "hw_rt": "Yes",
     "mesh": "Yes",
     "simd": "Wave32",
-    "verdict": "2nm chip; 32 GB verified 23 FPS warm median (MacBox), 36m crash-free (3r1-MetalBridge), and larp-macos in-world (#1/#2)"
+    "verdict": "WinMac 23.9 med (16 GB #214) & 25.0 med FSR 4 (32 GB). MacBox 23 FPS warm median and 3r1-MetalBridge 36m crash-free (32 GB)."
   }
 ]

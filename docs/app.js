@@ -1,4 +1,30 @@
 (function () {
+
+  function localHref(href) {
+    if (location.protocol !== 'file:' || /^(?:[a-z][a-z0-9+.-]*:|\/|#|\?)/i.test(href)) return href;
+    return href.replace(/^([^?#]*\/)(?=[?#]|$)/, '$1index.html');
+  }
+  if (location.protocol === 'file:') {
+    document.querySelectorAll('a[href]').forEach(a => {
+      const href = a.getAttribute('href');
+      const path = localHref(href);
+      if (path !== href) a.setAttribute('href', path);
+    });
+  }
+
+  function toggleNote(e) {
+    const note = e.target.closest('.mt-note-txt');
+    if (!note) return;
+    if (e.type === 'keydown') {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      if (e.repeat) return;
+    }
+    note.setAttribute('aria-expanded', String(note.classList.toggle('is-expanded')));
+  }
+  document.addEventListener('click', toggleNote);
+  document.addEventListener('keydown', toggleNote);
+
   const DATA = window.METALWATCH_DATA;
 
   // 2-layer i18n: static UI keys live in DATA.i18n.ui; dynamic data strings are hash-cached
@@ -75,7 +101,8 @@
 
   // Theme toggle (Dark default like PortWatch live)
   const root = document.documentElement;
-  const savedTheme = localStorage.getItem('mw-theme') || 'dark';
+  let savedTheme = 'dark';
+  try { savedTheme = localStorage.getItem('mw-theme') || 'dark'; } catch (_) {}
   if (savedTheme === 'light') root.setAttribute('data-theme', 'light');
   const themeBtn = document.getElementById('theme-toggle');
   function syncThemeBtn() {
@@ -88,7 +115,7 @@
     const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
     if (next === 'light') root.setAttribute('data-theme', 'light');
     else root.removeAttribute('data-theme');
-    localStorage.setItem('mw-theme', next);
+    try { localStorage.setItem('mw-theme', next); } catch (_) {}
     syncThemeBtn();
   });
 
@@ -246,15 +273,19 @@
       const verClass = p.verification === 'Verified' ? 'verified' : 'warn';
       const vk = verKey(p.verification);
       const verLabel = vk ? t(vk) : p.verification;
+      const hub = DATA.port_hubs[p.id];
+      const hubPill = hub
+        ? `<a class="pill link" href="${localHref((PAGE_LANG === 'en' ? '' : '../') + 'ports/' + hub + '/')}">${esc(t('pill_port_hub'))}</a>`
+        : '';
       const mirrorPill = p.mirror_url ? `<a class="pill link" href="${esc(p.mirror_url)}" target="_blank" rel="noopener">${esc(t('pill_mirror'))}</a>` : '';
       const sm = p.submetrics || {};
       const firstMetricLabel = sm.story ? t('sm_story') : t('sm_progress');
-      const firstMetricObj = sm.story || sm.progress || { label: '—', pct: 0 };
+      const firstMetricObj = sm.story || sm.progress || { label: '-', pct: 0 };
       const smHtml = [
         [firstMetricLabel, firstMetricObj],
-        [t('sm_rendering'), sm.rendering || { label: '—', pct: 0 }],
-        [t('sm_performance'), sm.performance || { label: '—', pct: 0 }],
-        [t('sm_stability'), sm.stability || { label: '—', pct: 0 }],
+        [t('sm_rendering'), sm.rendering || { label: '-', pct: 0 }],
+        [t('sm_performance'), sm.performance || { label: '-', pct: 0 }],
+        [t('sm_stability'), sm.stability || { label: '-', pct: 0 }],
       ].map(([label, obj]) => {
         const pct = Number(obj.pct || 0);
         return `
@@ -342,7 +373,7 @@
             ${dumpBadge}
             <span class="pill">${esc(p.upstream)}</span>
             <span class="pill ${verClass}">${esc(verLabel)}</span>
-            ${mirrorPill}
+            ${mirrorPill}${hubPill}
           </div>
           <p class="rc-summary">${esc(tr(p.summary))}</p>
           ${buildsHtml}
@@ -571,18 +602,37 @@
   let mtExpanded = false;
   const MT_PREVIEW_LIMIT = 8;
 
+  const ramBuckets = {"16": [8, 18], "24": [20, 28], "32": [30, 40], "48": [48, null]};
+  function matchesRamBucket(gb, tier) {
+    if (tier === 'all') return true;
+    const bounds = ramBuckets[tier];
+    return !!bounds && gb >= bounds[0] && (bounds[1] === null || gb <= bounds[1]);
+  }
+
+  function isRegression(run) {
+    return run.is_regression === true || /regression/i.test(run.scene || '') || /regression/i.test(run.fps_label || '');
+  }
+
+  function compareRuns(a, b) {
+    return Number(b.status === 'Verified') - Number(a.status === 'Verified')
+      || Number(isRegression(a)) - Number(isRegression(b))
+      || Number(b.fps_sort || 0) - Number(a.fps_sort || 0)
+      || String(b.date || '').localeCompare(String(a.date || ''));
+  }
+
+  function matchingMacTests() {
+    return (DATA.mac_tests || []).filter(r => {
+      const gb = Number(r.ram_gb || 0);
+      return (mtFamily === 'all' || r.family === mtFamily) && matchesRamBucket(gb, mtRamTier);
+    });
+  }
+
   function renderMacTests() {
     const tbody = document.getElementById('mt-tbody');
     const moreWrap = document.getElementById('mt-more-wrap');
     const moreBtn = document.getElementById('mt-more-btn');
     if (!tbody) return;
-    let rows = (DATA.mac_tests || []).slice();
-    if (mtFamily !== 'all') rows = rows.filter(r => r.family === mtFamily);
-    if (mtRamTier !== 'all') {
-      const cap = mtRamTier === '16' ? 18 : (mtRamTier === '24' ? 24 : (mtRamTier === '32' ? 36 : 999));
-      if (cap < 999) rows = rows.filter(r => Number(r.ram_gb || 0) <= cap);
-      else rows = rows.filter(r => Number(r.ram_gb || 0) >= 48);
-    }
+    let rows = matchingMacTests();
     if (mtTrack !== 'all') rows = rows.filter(r => mtTrack === 'fast_track' ? (r.track === 'fast_track' || r.track === 'hybrid') : r.track === mtTrack);
     if (mtQuery) {
       rows = rows.filter(r => ((r.mac || '') + ' ' + (r.project || '') + ' ' + (r.profile || '') + ' ' + (r.fps_label || '') + ' ' + (r.notes || '') + ' ' + (r.status || '') + ' ' + (r.source_label || '')).toLowerCase().includes(mtQuery));
@@ -618,7 +668,7 @@
         <td>${stackPill}</td>
         <td class="mt-fps"><div>${esc(tr(r.fps_label))}</div><div class="mt-prof">${esc(r.profile)}</div></td>
         <td>${statusPill}</td>
-        <td class="mt-notes"><div class="mt-note-txt" title="Click to expand/collapse">${esc(tr(r.notes))}</div></td>
+        <td class="mt-notes"><div class="mt-note-txt" role="button" tabindex="0" aria-expanded="false" title="${esc(t('mt_note_toggle'))}">${esc(tr(r.notes))}</div></td>
         <td><a class="mt-src" href="${esc(r.source_url)}" target="_blank" rel="noopener noreferrer">${esc(r.source_label)} ↗</a></td>
       </tr>`;
     }).join('');
@@ -674,63 +724,51 @@
       if (mcHintEl) mcHintEl.style.display = 'none';
       if (mcVerdictRowEl) mcVerdictRowEl.style.display = 'flex';
       const bits = [];
-      if (ram === '16') bits.push(t('mc_v_16'));
-      else if (ram === '24') bits.push(t('mc_v_24'));
-      else if (ram === '32') bits.push(t('mc_v_32'));
-      else if (ram === '48') bits.push(t('mc_v_48'));
+      if (chip === 'm1' && ram === '24') bits.push(t('mc_m1_ram'));
+      else if (ram !== 'all') bits.push(t('mc_v_' + ram));
       if (chip !== 'all') {
-        const up = chip.toUpperCase();
         const gk = (chip === 'm1' || chip === 'm2') ? 'mc_gpu_old' : 'mc_gpu_new';
-        bits.push(t(gk).replace('{chip}', up));
-        if (chip === 'm6') bits.push(t('mc_m6_note'));
+        bits.push(t(gk).replace('{chip}', chip.toUpperCase()));
       }
-      const activeProjs = (DATA.projects || []).filter(p => !p.archived);
-      const byId = Object.fromEntries(activeProjs.map(p => [p.id, p]));
-      const topFast = activeProjs.filter(p => p.track === 'fast_track').sort((a, b) => b.score - a.score);
-      const topNative = activeProjs.filter(p => p.track === 'native').sort((a, b) => b.score - a.score);
-      let recIds = [];
-      if (ram === '16') recIds = ['winmac-sahib453', 'baremetalvi', 'deya012-macos-metal'];
-      else if (chip === 'm1') recIds = ['zverdvd-m1-max', 'forjavi', 'baremetalvi'];
-      else if (chip === 'm2') recIds = ['forjavi', 'winmac-sahib453', 'baremetalvi'];
-      else if (chip === 'm3') recIds = ['srt54558-macbox-gdk', 'winmac-sahib453', 'scarlettmac'];
-      else recIds = [topFast[0] && topFast[0].id, topNative[0] && topNative[0].id, topFast[1] && topFast[1].id].filter(Boolean);
-      const recs = recIds.map(id => byId[id]).filter(Boolean).slice(0, 2);
-      const matchTests = (DATA.mac_tests || []).filter(r => {
-        if (chip !== 'all' && String(r.family || '').toLowerCase() !== chip) return false;
-        const gb = Number(r.ram_gb || 0);
-        if (ram === '16') return gb <= 18;
-        if (ram === '24') return gb >= 20 && gb <= 28;
-        if (ram === '32') return gb >= 30 && gb <= 40;
-        if (ram === '48') return gb >= 48;
-        return true;
-      }).filter(r => Number(r.fps_sort || 0) > 0).sort((a, b) => Number(b.fps_sort) - Number(a.fps_sort));
-      const bestRun = matchTests[0] || null;
+      const matchTests = matchingMacTests().sort(compareRuns);
+      const verified = matchTests.filter(r => r.status === 'Verified');
+      const usable = verified.filter(r => !isRegression(r));
+      const bestRun = usable[0];
+      const eligible = new Set(DATA.eligible_projects);
+      const byId = new Map(DATA.projects.map(p => [p.id, p]));
+      const recs = [];
+      for (const run of usable) {
+        const project = byId.get(run.project_id);
+        if (!project || !eligible.has(project.id) || recs.includes(project)) continue;
+        recs.push(project);
+        if (recs.length === 2) break;
+      }
       const pref = PAGE_LANG === 'en' ? '' : '../';
-      const isFile = window.location && window.location.protocol === 'file:';
+      const link = (path, label, event) =>
+        `<a class="mc-rec-link" href="${localHref(pref + path)}" data-umami-event="${event}">${esc(t(label))}</a>`;
+      const links = [link('compare/', 'mc_hub_compare', 'mc-compare')];
+      if (!bestRun) links.push(link('bench/', 'nav_bench', 'mc-bench'));
+      if (ram === '16') links.push(link('16gb/', 'mc_hub_16gb', 'mc-guide-16gb'));
+      if (ram === '16' || ['m1', 'm2', 'm3', 'm4', 'm5'].includes(chip)) {
+        links.push(link('air-mod/', 'mc_hub_air_mod', 'mc-air-mod'));
+      }
+      const result = bestRun
+        ? `<strong>${esc(t('mc_top_bench'))}</strong> · ${esc(bestRun.project)} · ${esc(bestRun.fps_label)} (${esc(bestRun.mac)} ${Number(bestRun.ram_gb)} GB · ${esc(bestRun.date)})`
+        : `<strong>${esc(t(verified.length ? 'mc_regression_only' : 'mc_no_verified'))}</strong>`;
       const recLinks = recs.map(p => `<a class="mc-rec-link" href="#proj-${esc(p.id)}" data-umami-event="mc-rec-proj">${esc(p.name)} · ${Number(p.score).toFixed(1)}%</a>`).join('');
-      const guide16Link = (ram === '16')
-        ? `<a class="mc-rec-link" href="${pref}16gb/${isFile ? 'index.html' : ''}" data-umami-event="mc-guide-16gb">${esc(t('mc_hub_16gb'))}</a>`
-        : '';
-      const airModLink = (ram === '16' || ['m1', 'm2', 'm3', 'm4', 'm5'].includes(chip))
-        ? `<a class="mc-rec-link" href="${pref}air-mod/${isFile ? 'index.html' : ''}" data-umami-event="mc-air-mod">${esc(t('mc_hub_air_mod'))}</a>`
-        : '';
-      const compareLink = (chip !== 'all' || ram !== 'all')
-        ? `<a class="mc-rec-link" href="${pref}compare/${isFile ? 'index.html' : ''}" data-umami-event="mc-compare">${esc(t('mc_hub_compare'))}</a>`
-        : '';
-      const runHtml = bestRun ? `<span>· <strong>${esc(t('mc_top_bench'))}</strong> ${esc(bestRun.project)} (${esc(bestRun.fps_label)} · ${esc(bestRun.mac)} ${bestRun.ram_gb} GB)</span>` : '';
-      const recBar = (recLinks || guide16Link || airModLink || compareLink || runHtml) ? `<div class="mc-rec-row"><span class="mc-rec-lbl">${esc(t('mc_rec_label'))}</span>${recLinks}${guide16Link}${airModLink}${compareLink}${runHtml}</div>` : '';
-      mcVerdictEl.innerHTML = `<div>${esc(bits.join(' '))}</div>${recBar}`;
+      const recBar = recs.length ? `<div class="mc-rec-row"><span class="mc-rec-lbl">${esc(t('mc_rec_label'))}</span>${recLinks}</div>` : '';
+      const warning = ram === '16' ? `<strong class="mc-warning">${esc(t('mc_air_warning'))}</strong>` : '';
+      mcVerdictEl.innerHTML = `<div>${result}</div>${warning}<div>${esc(bits.join(' '))}</div>${recBar}<div class="mc-rec-row">${links.join('')}</div>`;
     }
 
     if (mcHubLinkEl) {
       const pref = PAGE_LANG === 'en' ? '' : '../';
-      const isFile = window.location && window.location.protocol === 'file:';
       if (['m1', 'm2', 'm3', 'm4', 'm5', 'm6'].includes(chip)) {
-        mcHubLinkEl.href = pref + chip + '/' + (isFile ? 'index.html' : '');
+        mcHubLinkEl.href = localHref(pref + chip + '/');
         mcHubLinkEl.textContent = t('mc_hub_cta').replace('{chip}', chip.toUpperCase());
         mcHubLinkEl.style.display = 'inline-flex';
       } else if (chip === 'all' && ram === '16') {
-        mcHubLinkEl.href = pref + '16gb/' + (isFile ? 'index.html' : '');
+        mcHubLinkEl.href = localHref(pref + '16gb/');
         mcHubLinkEl.textContent = t('mc_hub_16gb');
         mcHubLinkEl.style.display = 'inline-flex';
       } else {
@@ -1043,14 +1081,6 @@
   const langBtn = document.getElementById('lang-btn');
   const langMenu = document.getElementById('lang-menu');
 
-  // Offline file:// compatibility: append index.html to relative folder links only on file://
-  if (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:') {
-    document.querySelectorAll('.lang-opt[href], a.brand[href], .mc-hub-pill[href], .nav-pb[href], .pb-teaser-link[href], a[href$="bench/"]').forEach(a => {
-      const h = a.getAttribute('href');
-      if (h && h.endsWith('/')) a.setAttribute('href', h + 'index.html');
-    });
-  }
-
   function closeLangMenu() {
     if (!langMenu || !langBtn) return;
     langMenu.classList.remove('is-open');
@@ -1079,8 +1109,4 @@
       if (e.key === 'Escape') closeLangMenu();
     });
   }
-  document.addEventListener('click', (e) => {
-    const n = e.target.closest('.mt-note-txt');
-    if (n) n.classList.toggle('is-expanded');
-  });
 })();

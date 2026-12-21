@@ -1,7 +1,7 @@
-METALWATCH-VI WIRE — 2026-12-21T10:00:00Z
+METALWATCH-VI WIRE - 2026-12-21T10:00:00Z
 Dashboard: https://metalwatch-vi.github.io/ (EN · ES · FR · DE · PT)
-Fast Track #1:   WinMac (sahib453) (71.0% · Verified) — Playable (#1 Global · 34.4->38.5 FPS M5 Pro 1080p FG off · M5 Ultra 4K 29.1 med ARM64 · M5 Max 1440p 30.0 med · Verified)
-Native Metal #1: BareMetalVI (59.7% · Verified) — Playable (10–18 FPS M5 Pro · 11.4–11.9 M4 Pro · 10m rooftop M5 Max · Pure ARM64)
+Fast Track #1:   WinMac (sahib453) (71.0% · Verified) - Playable (#1 Global · 34.4->38.5 FPS M5 Pro 1080p FG off · M5 Ultra 4K 29.1 med ARM64 · M5 Max 1440p 30.0 med · Verified)
+Native Metal #1: BareMetalVI (59.7% · Verified) - Playable (10–18 FPS M5 Pro · 11.4–11.9 M4 Pro · 10m rooftop M5 Max · Pure ARM64)
 PC #1 Ceiling:   vodka (94.1% · 30.3 FPS Lab · 0.21 crashes/h · NVIDIA / AMD (Windows D3D12))
 Coverage: 43 Apple Silicon projects (38 open-source, 5 private) · 160 audited M1-M6 Mac benchmarks
 

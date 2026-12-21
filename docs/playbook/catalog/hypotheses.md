@@ -1,0 +1,823 @@
+# Hypotheses for validation | MetalWatch VI v3.11
+
+[Router](../index.md) · [Core](../../playbook.md) · [Source data](../../playbook.json)
+
+These hypotheses require validation on Apple Silicon before use.
+
+## Hypotheses (21)
+
+### hyp-readers-opt-ir
+
+- **title** O(N) Readers::of + 6-pass IR cleanup (opt.rs; see shaders-air-agx)
+- **tier** 2
+- **domain** Shaders & MSL
+- **evidence** pc_verified_mac_untested
+- **effort** Medium
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+  - MoltenVK / KosmicKrisp
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **symbols_or_flags**
+  - `Readers::of`
+  - `DEAD/FOLD/REUSE/FACTS/LOADS/FIXED`
+  - `LARP_F16_NATIVE`
+- **donors**
+  - **label** larpcity/larp (opt.rs) · **url** <https://github.com/larpcity/larp>
+- **pc_or_engine_anchor** larpcity #2233/#1769: -39% Wave32 xlat (201.8->122.9 s, 8-job -46% on 19,077 shaders).
+- **expected_mac_impact** -30-55% cold xlat CPU ms & leaner MSL/AIR (details in shaders-air-agx).
+- **metal_mechanism** O(N) Readers::of + DEAD/FOLD/REUSE/FACTS/LOADS/FIXED, zero-alloc InstSet GVN, flat post-doms,
+- **mac_caveats**
+  - Never promote title SRVs to FIXED in buffer-writing shaders.
+- **validation_test_1h** ~26k shader xlat+compile A/B M4/M5 + 1h parity.
+- **related_ids**
+  - `bn-native-leaks-cold-pso`
+  - `bn-shared-wave64-hwrt-ir`
+  - `hyp-wave64-simd32-stack`
+  - `err-typed-uint-null-views`
+- **guide** [shaders-air-agx](../guides/shaders-air-agx.md)
+- **last_verified_utc** 2026-12-09T18:30:00Z
+
+### hyp-wave64-simd32-stack
+
+- **title** wave_local SIMD32 prover + symbolic whole-wave wave.rs + loop-aware made.rs/alike.rs
+- **tier** 2
+- **domain** Shaders & MSL
+- **evidence** pc_verified_mac_untested
+- **effort** Medium-High
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **symbols_or_flags**
+  - `wave_local`
+  - `scalar_made`
+  - `lds_left_out`
+- **donors**
+  - **label** larpcity/larp (lanes.rs, wave.rs, made.rs, alike.rs) · **url** <https://github.com/larpcity/larp>
+- **pc_or_engine_anchor** Collapses Wave64 LDS emu -> Wave32 on larp.
+- **expected_mac_impact** Lower compute/RT GPU ms via native simd_* ops.
+- **metal_mechanism** wave_local (scalar_made/lds_left_out/half_atoms) + loop-aware made.rs/alike.rs + wave.rs -> simd_* + Rule::LanePairs.
+- **mac_caveats**
+  - Keep pat-wave64-halves if incomplete; guard ballots (err-kk-wa3-ballot).
+- **validation_test_1h** 371+ shaders + 1h M4 Max/M5 Pro world+RT A/B: GPU ms & popping.
+- **related_ids**
+  - `pat-wave64-halves`
+  - `bn-shared-wave64-hwrt-ir`
+  - `err-kk-wa3-ballot`
+  - `err-made-partial-one-round-f64`
+  - `err-split-join-descriptor`
+- **last_verified_utc** 2026-12-13T10:00:00Z
+
+### hyp-unspill-deadwave
+
+- **title** SGPR-spill web virtualization (ir.rs::unspill) & dead-wave-safe s_cbranch_execz stripping
+- **tier** 2
+- **domain** Shaders & MSL
+- **evidence** pc_verified_mac_untested
+- **effort** Medium
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **symbols_or_flags**
+  - `ir.rs::unspill`
+  - `site_pairs`
+  - `s_cbranch_execz`
+- **donors**
+  - **label** larpcity/larp (ir.rs) · **url** <https://github.com/larpcity/larp>
+- **pc_or_engine_anchor** SGPR-spill virtualization & proven-safe s_cbranch_execz stripping in larp.
+- **expected_mac_impact** Prevents EXEC==0 2.0 s GPU watchdog hangs & cuts register pressure.
+- **metal_mechanism** ir.rs::unspill + site_pairs; strip s_cbranch_execz only when stalls/ways/unfit rule out EXEC==0 loops.
+- **mac_caveats**
+  - Unsafe stripping trips 2.0 s GPU watchdog; verify M1/M2 spills (err-kk-wa19-spill).
+- **validation_test_1h** 1h heavy compute/RT stress on M1/M2 & M4/M5 confirming 0 watchdog resets.
+- **related_ids**
+  - `bn-shared-wave64-hwrt-ir`
+  - `err-kk-wa19-spill`
+  - `err-loop-header-barrier`
+- **last_verified_utc** 2026-12-06T21:30:00Z
+
+### hyp-pso-warm-cullfirst
+
+- **title** Prewarm-drop graphics PSOs + LARP_WARM=used + compute-first + quad dedup + cullfirst.rs
+- **tier** 2
+- **domain** Scheduling & Locking
+- **evidence** pc_verified_mac_untested
+- **effort** Low-Med
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - BareMetalVI
+  - StrongMetal
+  - VIvid
+  - MacBox GDK
+  - ForjaVI
+  - VIne
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **symbols_or_flags**
+  - `LARP_WARM=used`
+  - `MTLPipelineOptionFailOnBinaryArchiveMiss`
+  - `cullfirst.rs`
+- **donors**
+  - **label** larpcity/larp (pipeline/make.rs, blobs.rs, cullfirst.rs) · **url** <https://github.com/larpcity/larp>
+- **pc_or_engine_anchor** -11.7 GB RAM (~95k idle PSOs), -43-47 s boot, quad dedup 6,924->451 on PC.
+- **expected_mac_impact** -3 to -11 GB PSO RAM on 16-24 GB & faster warm boot.
+- **metal_mechanism** Cull-first + deferred compile, 1-by-1 catalog (#1240), per-key Flight mutex (#687), skip blocking quad variants (#1640).
+- **mac_caveats**
+  - Filter vertex-only PSOs; NEVER use os_proc_available_memory on macOS.
+- **validation_test_1h** 1h cold/warm boot 16 GB M4/M5: resident RAM, boot s, 0 DoF/foliage loss.
+- **related_ids**
+  - `bn-shared-residency-cliff`
+  - `bn-native-leaks-cold-pso`
+  - `pat-evict-offlock-reaper`
+  - `trap-vertex-archive`
+  - `trap-usb-archive`
+  - `dead-quad-targetset-prewarm`
+- **last_verified_utc** 2026-12-13T10:00:00Z
+
+### hyp-descriptor-lock-shatter
+
+- **title** 128 B published-span cache, versioned heap_buffers & root-view dirty bitmask
+- **tier** 2
+- **domain** Command Encoding & Indirect
+- **evidence** pc_verified_mac_untested
+- **effort** Medium-High
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **symbols_or_flags**
+  - `align(128)`
+  - `heap_buffers`
+  - `root-view dirty bitmask`
+- **donors**
+  - **label** larpcity/larp (host.rs, stage.rs) · **url** <https://github.com/larpcity/larp>
+- **pc_or_engine_anchor** Shatters descriptor lock & 12.5k-draw CPU wall in larp host.rs & stage.rs.
+- **expected_mac_impact** Cuts 32+ ms/f descriptor & CPU draw-wall cost.
+- **metal_mechanism** Published-span cache (versioned heap_buffers), root-view dirty bitmask, VB/IB dedup, align(128) seqlocks.
+- **mac_caveats**
+  - 16k x 128 B = 2 MiB locks can hurt low-contention cache.
+- **validation_test_1h** 1h A/B BareMetalVI/VIne: descriptor ms, 0 GPU faults, clean epoch reclaim.
+- **related_ids**
+  - `bn-native-title-lock`
+  - `trap-mtl4-unretained`
+  - `trap-cacheline-128`
+  - `hyp-mtl4-allocator-fillclose`
+- **guide** [cpu-wall-hle-offloads](../guides/cpu-wall-hle-offloads.md)
+- **last_verified_utc** 2026-12-13T10:00:00Z
+
+### hyp-mtl4-allocator-fillclose
+
+- **title** Per-thread frame-leased MTL4Alloc Taken/Lease pooling + close-time transient fills
+- **tier** 2
+- **domain** Command Encoding & Indirect
+- **evidence** pc_verified_mac_untested
+- **effort** Medium
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+  - Wine + D3DMetal / Mullion
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **symbols_or_flags**
+  - `MTL4CommandAllocator`
+  - `allocators.rs`
+  - `Taken/Lease`
+- **donors**
+  - **label** larpcity/larp (allocators.rs, fillclose.rs) · **url** <https://github.com/larpcity/larp>
+  - **label** LukeOkk/SteamARM (Patch 01 MTL4 allocator) · **url** <https://github.com/LukeOkk/SteamARM>
+- **pc_or_engine_anchor** allocators.rs Taken/Lease + fillclose.rs close-time fills.
+- **expected_mac_impact** -20+ GB Metal 4 allocator bloat & -50..85 ms submit CPU.
+- **metal_mechanism** Frame-lease MTL4Alloc/thread (drop empty CBs, reset post-GPU) + close-time fills.
+- **mac_caveats**
+  - Avoid CB over-splitting (57->92 CBs clocked M1 Max down, #1000); MTL4CB does not retain.
+- **validation_test_1h** 1h A/B BareMetalVI/Mullion: allocator MB, CBs/f, GPU MHz & submit ms.
+- **related_ids**
+  - `bn-native-title-lock`
+  - `bn-shared-metal4-cbs-indirect`
+  - `trap-mtl4-unretained`
+  - `dead-cb-oversplit-4gb-cap`
+- **last_verified_utc** 2026-12-13T10:00:00Z
+
+### hyp-tiled-poolheap-alias
+
+- **title** Physical-page-overlap tiled heap aliasing + wcslots 768 B sub-alloc & CardTilesFixed
+- **tier** 2
+- **domain** Memory & Residency
+- **evidence** pc_verified_mac_untested
+- **effort** Medium
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - BareMetalVI
+  - StrongMetal
+  - MacBox GDK
+  - ForjaVI
+  - MetalVI
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **symbols_or_flags**
+  - `poolheap.rs::lay_out`
+  - `MTLHeapTypePlacement`
+  - `makeAliasable`
+  - `MTL4VisibilityOptionResourceAlias`
+  - `LARP_KEPT_ORDER`
+  - `LARP_CAP_GUARD`
+  - `LARP_TEX_BEFORE_LOCK`
+  - `LARP_KEPT_MIPS_MB=1024`
+- **donors**
+  - **label** larpcity/larp (poolheap.rs::lay_out) · **url** <https://github.com/larpcity/larp>
+- **pc_or_engine_anchor** larp poolheap.rs (-63.9% alias RAM, 1,072->387 MiB); larp #4495 wcslots (768 B in 4 MiB shared buffers) + CardTilesFixed immovable RT heaps + 256x4KiB stripe locks.
+- **expected_mac_impact** -0.5 to -1.2 GiB transient RAM on 16-24 GB keeping TBDR; safe UMA alternative to hazardous 32 MiB physical-heap chunking (4c0c59c).
+- **metal_mechanism** 4 MiB/2 MiB heaps + makeAliasable + 64 KiB Rosetta align; wcslots 768 B in contiguous 4 MiB shared buffers; vodka-macos 11ad162 shared upload buffers (-0.82 ms submit prep, 40.9 MB/f).
+- **mac_caveats**
+  - Exclude persistent Depth/Stencil; NEVER use size64 sparse RTs (LARP_ALIAS_TILED=0); 11ad162 FPS moved 26.72->26.02 in uncontrolled draw-count run (needs controlled A/B).
+- **validation_test_1h** 1h 16-24 GB driving A/B: pool wired MB, submit prep ms, draw-matched FPS & 0 alias glitches.
+- **related_ids**
+  - `bn-shared-aliased-uma`
+  - `trap-depth-mtlheap`
+  - `dead-linear-rt-aliasing`
+  - `err-kk-wa8-rosetta-heap`
+- **last_verified_utc** 2026-12-13T10:00:00Z
+
+### hyp-band-step
+
+- **title** Startup engine streaming band step -1/-2 (cardmem.rs) vs backend mip-drop
+- **tier** 2
+- **domain** Memory & Residency
+- **evidence** pc_verified_mac_untested
+- **effort** Low-Med
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - MacBox GDK
+  - ForjaVI
+  - VIne
+  - BareMetalVI
+  - VIvid
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **symbols_or_flags**
+  - `cardmem.rs::ask_texture_drop`
+  - `stream_band`
+- **donors**
+  - **label** larpcity/larp (cardmem.rs::ask_texture_drop) · **url** <https://github.com/larpcity/larp>
+- **pc_or_engine_anchor** ~75% less nearby streamed-texture RAM per band step in cardmem.rs (0 mip corruption).
+- **expected_mac_impact** 2-4 GB texture relief on 16-24 GB below ~13.7 GiB cliff.
+- **metal_mechanism** Step title texture streaming band down 1-2 levels at startup so engine manages views coherently.
+- **mac_caveats**
+  - NEVER shrink stream budget dynamically at runtime (10k+ retries/frame)
+- **validation_test_1h** 1h 16 GB M4/M5 driving A/B tracking wired peak, retries/frame & 0 corrupt mips.
+- **related_ids**
+  - `bn-shared-residency-cliff`
+  - `dead-naive-mip-drop`
+  - `pat-residency-cliff`
+- **last_verified_utc** 2026-12-06T21:30:00Z
+
+### hyp-movrel-waterfall
+
+- **title** Single-block M0 VGPR waterfall collapse (see shaders-air-agx)
+- **tier** 2
+- **domain** Shaders & MSL
+- **evidence** pc_verified_mac_untested
+- **effort** Medium
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **symbols_or_flags**
+  - `resource.rs::waterfall`
+  - `v_movrels_b32`
+- **donors**
+  - **label** larpcity/larp (waterfall, opt.rs #780) · **url** <https://github.com/larpcity/larp>
+- **pc_or_engine_anchor** Collapses M0-relative VGPR waterfalls pre-MSL.
+- **expected_mac_impact** Drops per-lane serialization in dynamic-indexed shaders (details in shaders-air-agx).
+- **metal_mechanism** Convert M0-relative VGPR indexing to log2(N) binary select trees.
+- **mac_caveats**
+  - Audit loop side effects; watch M1/M2 spills (err-kk-wa19-spill).
+- **validation_test_1h** 1h foliage/compute A/B M1/M2 & M4/M5: GPU ms & 0 spills.
+- **related_ids**
+  - `bn-shared-wave64-hwrt-ir`
+  - `err-kk-wa19-spill`
+- **guide** [shaders-air-agx](../guides/shaders-air-agx.md)
+- **last_verified_utc** 2026-12-09T18:30:00Z
+
+### hyp-indirect-watchdog-clamp
+
+- **title** Reactive compute clamp (indirect.rs::guard()) + barrier widening
+- **tier** 2
+- **domain** Command Encoding & Indirect
+- **evidence** pc_verified_mac_untested
+- **effort** Low-Med
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **symbols_or_flags**
+  - `indirect.rs::guard()`
+  - `barriers.rs::Read::widen`
+  - `ExecuteIndirect`
+- **donors**
+  - **label** larpcity/larp (indirect.rs, barriers.rs) · **url** <https://github.com/larpcity/larp>
+  - **label** MacBox GDK #66 (preserve (n,0,0) mesh records) · **url** <https://github.com/0xjohnnydev/macbox-gdk/issues/66>
+- **pc_or_engine_anchor** Zeroes draws >=1<<23 & mesh >65535 on PC.
+- **expected_mac_impact** Stops corrupt indirect counts tripping 2s GPU watchdog w/o black sand.
+- **metal_mechanism** Compute pass pre-clamping indirect counts <=MAX_PER_CMD / <=65535; split oversized multi-draw ICBs.
+- **mac_caveats**
+  - Keep valid (n,0,0) mesh (err-indirect-mesh-clamp); M1/M2 max 1,024 groups.
+- **validation_test_1h** 1h near-camera sand + world A/B M4 Max/M5 Pro: 0 watchdog kills.
+- **related_ids**
+  - `err-indirect-mesh-clamp`
+  - `dead-clamp-mesh-65535`
+  - `lim-mesh-threadgroups`
+- **last_verified_utc** 2026-12-13T10:00:00Z
+
+### hyp-destinations-bitmask
+
+- **title** 32-bucket bitmask index + mutex-free heaps + 8 GiB F_NOCACHE ring (see darwin-io-tdp-runtime)
+- **tier** 2
+- **domain** Formats & Storage
+- **evidence** pc_verified_mac_untested
+- **effort** Low-Med
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **symbols_or_flags**
+  - `destinations.rs`
+  - `heaps.rs`
+  - `F_NOCACHE`
+- **donors**
+  - **label** larpcity/larp (destinations.rs, heaps.rs, store.rs) · **url** <https://github.com/larpcity/larp>
+- **pc_or_engine_anchor** 32-bucket bitmask + mutex-free CreateHeap + F_NOCACHE ring cache.
+- **expected_mac_impact** Cuts watch/prune ms & repeat BCPack decodes (details in darwin-io-tdp-runtime).
+- **metal_mechanism** 32-bucket interval bitmask + mutex-free heaps in @autoreleasepool + <=8 GiB F_NOCACHE ring.
+- **mac_caveats**
+  - Cap <=8 GiB F_NOCACHE; avoid dead-dstorage-same-hash.
+- **validation_test_1h** 1h driving A/B 16-24 GB M4/M5: watch/prune ms, heap stalls, SSD writes & p99.
+- **related_ids**
+  - `bn-ft-watch-bcpack`
+  - `bn-shared-aliased-uma`
+  - `dead-unthrottled-span-prune`
+  - `dead-dstorage-same-hash`
+  - `pat-bcpack-tables`
+- **last_verified_utc** 2026-12-06T21:30:00Z
+
+### hyp-root-indexed-residency
+
+- **title** Draw-time CPU bindless resolution (RootIndexedView) feeding exact LRU marks
+- **tier** 3
+- **domain** Memory & Residency
+- **evidence** hypothesis
+- **effort** High
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **symbols_or_flags**
+  - `RootIndexedView`
+  - `useResidencySet:`
+  - `Store::trim`
+- **donors**
+  - **label** BareMetalVI #8 (live bindless eviction trap) · **url** <https://github.com/BareMetalVI/BareMetalVI/issues/8>
+  - **label** larpcity/larp (Store::trim) · **url** <https://github.com/larpcity/larp>
+- **pc_or_engine_anchor** Fixes BareMetalVI #8 (live bindless eviction) & residency cliff.
+- **expected_mac_impact** Safe 16-24 GB eviction w/ 0 killed bindless textures & tighter per-CB residency.
+- **metal_mechanism** Resolve bindless indices CPU-side at draw/dispatch for Store::trim marks & <=32/CB useResidencySet.
+- **mac_caveats**
+  - Retain indirect descriptor tables conservatively; hard cap <=32 sets/CB.
+- **validation_test_1h** 1h driving 16 GB M4/M5: 0 evicted live bindless textures.
+- **related_ids**
+  - `dead-blind-eviction-quotas`
+  - `pat-evict-offlock-reaper`
+  - `pat-residency-cliff`
+- **last_verified_utc** 2026-12-13T10:00:00Z
+
+### hyp-fnconst-colour-guard
+
+- **title** Per-MRT MTLFunctionConstantValues Colour Guard saturating HDR +/-Inf & NaN
+- **tier** 3
+- **domain** Shaders & MSL
+- **evidence** hypothesis
+- **effort** Low-Med
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+  - MoltenVK / KosmicKrisp
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+  - PS5 (PPSA38500)
+- **symbols_or_flags**
+  - `MTLFunctionConstantValues`
+  - `RG11B10Float`
+  - `RGBA16Float`
+- **donors**
+  - **label** Apple Feature Tables (M1-M5 FP32 Inf/NaN) · **url** <https://developer.apple.com/metal/Metal-Feature-Set-Tables.pdf>
+- **pc_or_engine_anchor** Stops M1-M5 HDR +/-Inf & NaN exports from poisoning MetalFX Temporal history.
+- **expected_mac_impact** Eliminates MetalFX temporal black-box / NaN blooms.
+- **metal_mechanism** Bind specialization constant per MRT to clamp RG11B10Float/RGBA16Float finite bounds.
+- **mac_caveats**
+  - Zero-overhead when disabled via function constants.
+- **validation_test_1h** 1h HDR + MetalFX Temporal run: 0 NaN blooms, neutral FPS.
+- **related_ids**
+  - `lim-fp32-denorm-inf-nan`
+  - `pat-hdr-edr-compose`
+  - `dead-legacy-finite`
+- **last_verified_utc** 2026-12-13T10:00:00Z
+
+### hyp-rrdecode-metalfx-denoised
+
+- **title** G-buffer decode compute pass (rrdecode.rs) -> Apple MTLFXTemporalDenoisedScaler
+- **tier** 3
+- **domain** Display & HDR
+- **evidence** hypothesis
+- **effort** High
+- **applies_to_chips**
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **symbols_or_flags**
+  - `rrdecode.rs`
+  - `MTLFXTemporalDenoisedScaler`
+  - `MTL4FXTemporalDenoisedScaler`
+- **donors**
+  - **label** larpcity/larp (rrdecode.rs) · **url** <https://github.com/larpcity/larp>
+  - **label** WWDC26-356 (MTLFXTemporalDenoisedScaler) · **url** <https://developer.apple.com/videos/play/wwdc2026/356/>
+- **pc_or_engine_anchor** Offline G-buffer decode -> denoiser on PC.
+- **expected_mac_impact** Offloads SW RT denoising to MetalFX / M5 Neural Accelerators.
+- **metal_mechanism** Decode normal/roughness/albedo (rrdecode.rs), wire camera/jitter/MV to MTLFXTemporalDenoisedScaler / MTL4FXTemporalDenoisedScaler.
+- **mac_caveats**
+  - Measure public MetalFX/MTL4 ML FIRST before private ANE (5.271 ms p99,
+- **validation_test_1h** 1h RT camera-pan A/B M4 Max/M5 Pro: GPU ms & ghosting.
+- **related_ids**
+  - `pat-retina-metalfx`
+  - `diag-metalfx-hud`
+  - `pat-hwrt-tlas-fast-intersect`
+- **last_verified_utc** 2026-12-11T09:00:00Z
+
+### hyp-posfetch-a10-vertexpull
+
+- **title** Apple10+ position-fetch / vertex-pulling vs attribute-stage bandwidth
+- **tier** 3
+- **domain** Ray Tracing
+- **evidence** hypothesis
+- **effort** Medium
+- **applies_to_chips**
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **symbols_or_flags**
+  - `posfetch.rs`
+  - `perPrimitiveDataBuffer`
+  - `GetAttributeAtVertex`
+- **donors**
+  - **label** larpcity/larp (posfetch.rs) · **url** <https://github.com/larpcity/larp>
+  - **label** Apple Feature Tables (Apple10) · **url** <https://developer.apple.com/metal/Metal-Feature-Set-Tables.pdf>
+- **pc_or_engine_anchor** Reduces vertex attribute traffic on TBDR.
+- **expected_mac_impact** Lower vertex-fetch bandwidth on Apple9/10.
+- **metal_mechanism** Gate vertex-pulling or Metal 3.1+ position fetch on Apple9/10+.
+- **mac_caveats**
+  - Check err-selective-bounds-attrvertex on Apple7-9.
+- **validation_test_1h** 1h A/B vertex-bound scene on M4/M5: GPU ms & geometry parity.
+- **guide** [rt-bvh-metalfx-denoised](../guides/rt-bvh-metalfx-denoised.md)
+- **related_ids**
+  - `pat-hwrt-tlas-fast-intersect`
+  - `lim-depth-bounds-vertex-pull`
+  - `diag-posfetch-accounting`
+  - `diag-passes-between-draws`
+- **last_verified_utc** 2026-12-13T10:00:00Z
+
+### hyp-gpu-guest-descriptors
+
+- **title** GPU-side guest descriptor heap + MTL4ArgTable bindless
+- **tier** 2
+- **domain** Command Encoding & Indirect
+- **evidence** hypothesis
+- **effort** High
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **symbols_or_flags**
+  - `translate_guest_compact`
+  - `compute_dependencies.rs`
+  - `compute_hazards.rs`
+- **donors**
+  - **label** BareMetalVI (36930a809: #46, #681, #14, #909) · **url** <https://github.com/BareMetalVI/BareMetalVI>
+- **pc_or_engine_anchor** Moves guest descriptor walks off CPU onto GPU compute.
+- **expected_mac_impact** Eliminates CPU descriptor-table lock contention on 12k+ draw frames.
+- **metal_mechanism** Map guest descriptor tables into GPU-visible buffers + MTL4ArgTable snapshots.
+- **mac_caveats**
+  - Requires strict GPU/CPU write-epoch sync; test on Metal 3 vs Metal 4.
+- **validation_test_1h** 1h A/B descriptor CPU ms & 0 GPU page faults.
+- **related_ids**
+  - `bn-native-title-lock`
+  - `hyp-descriptor-lock-shatter`
+  - `pat-serial-compute-direct`
+  - `dead-global-fragment-fence`
+- **last_verified_utc** 2026-12-13T10:00:00Z
+
+### hyp-arm64-fpcr-ah-aot
+
+- **title** ARM64 AOT FEAT_AFP (FPCR.AH) hardware NaN parity, LRCPC2 (-mcpu) & second compute queue (BAREMETAL_SIDE_QUEUE)
+- **tier** 3
+- **domain** Guest ISA & CPU
+- **evidence** hypothesis
+- **effort** Medium-High
+- **applies_to_chips**
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **symbols_or_flags**
+  - `BAREMETAL_LIFT_FPCR_AH=1`
+  - `hw.optional.arm.FEAT_AFP`
+  - `BAREMETAL_LIFT_HOST_CPU=1`
+- **donors**
+  - **label** BareMetalVI (#904, #906, #745) · **url** <https://github.com/BareMetalVI/BareMetalVI>
+- **pc_or_engine_anchor** Diff-tested vs Rosetta 2 in BareMetalVI (#904/#906); live-world A/B pending.
+- **expected_mac_impact** Cuts nanfix_* overhead on M2+, LRCPC2 insns, & compute overlap on
+- **metal_mechanism** Set FPCR.AH (bit 1) on M2+ guest entry; -mcpu=apple-m4 for ldapur/stlur; optional side MTLCommandQueue via SharedEvents.
+- **mac_caveats**
+  - M1 lacks FEAT_AFP (sysctl gate); #912 TSO=relaxed gave +0.2 FPS vs NEON +18%.
+- **validation_test_1h** BAREMETAL_LIFT_FPCR_AH=check (0 mismatches) + 1h M2/M5 A/B.
+- **related_ids**
+  - `pat-arm64-neon-helpers`
+  - `bn-native-title-lock`
+  - `trap-wine-qos-eperm-spin`
+- **guide** [aot-hw-tso-post-rosetta](../guides/aot-hw-tso-post-rosetta.md)
+- **last_verified_utc** 2026-12-11T09:00:00Z
+
+### hyp-post-rosetta-hwtso-twotrack
+
+- **title** Post-Rosetta Two-Track: Native ARM64 Wine 12 + FEX-Emu (Apple9+) & CrossArchitecture ARM64EC
+- **tier** 3
+- **domain** Guest ISA & CPU
+- **evidence** hypothesis
+- **effort** High
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+  - PS5 (PPSA38500)
+- **symbols_or_flags**
+  - `thread_set_x86_64_compat`
+  - `posix_spawnattr_set_4k_page_size_np`
+  - `-Wl,-x86_64_layout_emulation`
+- **donors**
+  - **label** srt54558 PR #89 (OPEN) · **url** <https://github.com/srt54558/macbox-gdk/pull/89>
+  - **label** Broyojo/hadron #11 & Wine 12 · **url** <https://gitlab.winehq.org/wine/wine/-/wikis/MacOS-Building/ARM64-Provisioning-Profiles>
+- **pc_or_engine_anchor** athei/mach9 + FEX HW TSO (1.79x vs SW TSO); Wine 12 ARM64EC CrossArchitecture.
+- **expected_mac_impact** WinMac #136 M4 Max 64 GB A/B proved +10.2% median FPS (25.90->28.55), -33.6% submit CPU, -65.9% CPU-to-GPU gap (pat-arm64ec-crossarch-wine12-metal4); remaining scope: 16 GB/M1-M2 scaling and ARM64 recording-worker thunks (5->8 threads).
+- **metal_mechanism** Track 1: Wine 12 + FEX on Apple9+ (no AFP).
+- **mac_caveats**
+  - Requires <Apple9 SW TSO fallback; verify barrier parity vs Rosetta (srt54558 #280).
+- **validation_test_1h** 1h native ARM64 vs Rosetta 2 A/B on M4/M5: submit CPU ms, barrier parity & native FPS.
+- **related_ids**
+  - `bn-native-title-lock`
+  - `pat-arm64-neon-helpers`
+  - `hyp-arm64-fpcr-ah-aot`
+  - `pat-arm64ec-crossarch-wine12-metal4`
+- **guide** [aot-hw-tso-post-rosetta](../guides/aot-hw-tso-post-rosetta.md)
+- **last_verified_utc** 2026-12-15T11:00:00Z
+
+### hyp-direct-air-and-nax-frontier
+
+- **title** Direct DXIL->AIR Bitcode (Bypassing MSC) & M5/M6 Apple10/11 NAX Matrix-Tile Probe
+- **tier** 3
+- **domain** Shaders & MSL
+- **evidence** hypothesis
+- **effort** High
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - MoltenVK / KosmicKrisp
+  - Wine + D3DMetal / Mullion
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+  - PS5 (PPSA38500)
+- **symbols_or_flags**
+  - `newLibraryWithData:`
+  - `MTLB 88B`
+  - `airbc+airkit`
+- **donors**
+  - **label** 3Shain/dxmt (src/airconv/) · **url** <https://github.com/3Shain/dxmt>
+  - **label** xenios-jp/spirv2air & tmc/apple v0.6.21 · **url** <https://github.com/xenios-jp/spirv2air>
+- **pc_or_engine_anchor** dxmt Direct AIR + Apple10/11 NAX matrix tiles (2x-4x throughput vs Metal 3).
+- **expected_mac_impact** Cuts MSC compile stalls & unlocks M5/M6 NAX tile ops; ANE stays off critical path.
+- **metal_mechanism** Emit versioned LLVM AIR bitcode directly or via Metal 4 MTL4Compiler; probe NAX matmul/denoiser tiles on Apple10/11.
+- **mac_caveats**
+  - Private ANE limited to static audio/M2-M4 R&D; Direct AIR risks undocumented Apple bitcode drift.
+- **validation_test_1h** 1h M5 Pro/M6 compile-time & NAX microbenchmark vs MSC 4.0.
+- **related_ids**
+  - `pat-cold-msl40-builtins`
+  - `pat-apple-gpu-codegen-hygiene`
+  - `hyp-rrdecode-metalfx-denoised`
+- **guide** [shaders-air-agx](../guides/shaders-air-agx.md)
+- **last_verified_utc** 2026-12-13T10:00:00Z
+
+### hyp-callsite-rayquery-and-32x1-coalesce
+
+- **title** Call-site RayQuery lowering, 32x1x1 coalescing (WinMac #20) & sync_named Arc<[BindingSpan]> (BareMetalVI #1023)
+- **tier** 2
+- **domain** Ray Tracing & Compute
+- **evidence** hypothesis
+- **effort** High
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Hybrid Wine + Direct Metal
+  - Pure ARM64 + Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **symbols_or_flags**
+  - `BAREMETAL_MIMALLOC=1`
+  - `WINMAC_METAL_GPU_TIMES=1`
+  - `MTL4CounterHeap`
+- **donors**
+  - **label** WinMac #20 (OPEN) · **url** <https://github.com/sahib453/WinMac/issues/20>
+  - **label** BareMetalVI #1084 (OPEN) · **url** <https://github.com/BareMetalVI/BareMetalVI/pull/1084>
+  - **label** srt54558 e02ecac · **url** <https://github.com/srt54558/macbox-gdk/commit/e02ecac>
+- **pc_or_engine_anchor** WinMac list/metal.rs:2233 batches only clamp while emitting 37k-43k/5s 32x1x1 dispatches individually (~11-14.6 us each); BareMetalVI 8e1e47f sync_named = 11.20/12.93 ms (86.6%) of hold_sync; larp #5227 folds 172 LDS barriers (-0.37 ms). WinMac #20 identified the 32x1x1 micro-dispatch pass as character skinning (40k/5s in dense scenes; cascaded shadow and gather compute passes dominate low-ped M1 Max scenes), coalescing PR pending.
+- **expected_mac_impact** Coalesce compatible 32x1x1 dispatches + capture immutable Arc<[BindingSpan]> in sync_named (pin_names/refresh_pool_aliases already hashed/bucketed) to cut M3 Pro 438-564 ms & M4 Max hold_sync.
+- **metal_mechanism** Batch consecutive compatible PSOs w/ disjoint outputs & zero hazards; capture closed-list Arc<[BindingSpan]> outside TITLE, revalidate map/heap/write epochs on publish (keep dmb ishst); test BareMetalVI wide_loops.rs SHADER_WIDE_LOOP_EXITS.
+- **mac_caveats**
+  - larp #5227 local-wave 0.53 ms changes semantics (pending parity); call-site RayQuery requires Apple9+ fallback.
+- **validation_test_1h** 1h M3 Pro 18 GB (WinMac #20) + M4 Max (BareMetalVI #1023): dispatch count, sync_named ms, 0 image drift.
+- **related_ids**
+  - `pat-hwrt-tlas-fast-intersect`
+  - `trap-baremetal-valuewait-stall`
+  - `pat-perthread-mirror-xma-lut`
+- **guide** [rt-bvh-metalfx-denoised](../guides/rt-bvh-metalfx-denoised.md)
+- **last_verified_utc** 2026-12-15T11:00:00Z
+
+### hyp-v311-gs634-441-388
+
+- **title** v3.11 Watches: mullion #634 GS pack, WinMac #441/#388/#422, #1123 & 191501a
+- **tier** 2
+- **domain** TBDR & UMA
+- **evidence** hypothesis
+- **effort** Med
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Direct Metal
+  - D3DMetal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **symbols_or_flags**
+  - `POINTLIST`
+- **donors**
+  - **label** mullion #634 / WinMac #441 · **url** <https://github.com/dttdrv/mullion/pull/634>
+- **pc_or_engine_anchor** Open PRs: GS warp pack, placement FG overlap, Apple9 K_DRAIN.
+- **expected_mac_impact** #634 M1 71.73->2.44 ms (29.4x); #441 0 err M5 Ultra 4K/Max 1440p.
+- **metal_mechanism** #634 separate popcount revert; #441 3304f78 RG16Float/Depth32Float* exempt; #388 vs M4 barrierAfterQueueStages:; #422/b4bf0b2 pre-Apple9 TLAS; #1123 SamplerHeap words; vodka-macos 191501a arch.h.
+- **mac_caveats**
+  - All open PRs or A/B pending.
+- **validation_test_1h** 1h isolated A/B per PR before merging.
+- **related_ids** []
+- **guide** [tbdr-pass-fusion](../guides/tbdr-pass-fusion.md)
+- **last_verified_utc** 2026-12-21T00:45:00Z

@@ -25,8 +25,13 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta
 from pathlib import Path
 
+if __package__:
+    from . import build as mw_build
+else:
+    import build as mw_build
+
 ROOT = Path(__file__).resolve().parent.parent
-TRACKED_PATHS = [".gitignore", ".github", "LICENSE", "README.md", "data", "docs", "scripts", "tools"]
+TRACKED_PATHS = [".gitignore", ".github", "LICENSE", "README.md", "data", "docs", "scripts", "tests", "tools"]
 FORBIDDEN_TEMP = {"briefing_ia.md", "radar_latest.md"}
 FORBIDDEN_PREFIXES = ("ops/", ".venv/", "data/private_watch.json")
 FORBIDDEN_EXTS = (".exe", ".dll", ".pkg", ".dmg", ".so", ".dylib", ".bin", ".key", ".pem", ".env", ".pyc", ".command")
@@ -262,8 +267,6 @@ def check_site_integrity():
 
 def check_recommendations_parity():
     """Verify docs/llms.txt and docs/compare/index.html #pick match recommend_port() in scripts/build.py."""
-    sys.path.insert(0, str(ROOT / "scripts"))
-    import build as mw_build
 
     meta = json.loads((ROOT / "data" / "meta.json").read_text(encoding="utf-8"))
     as_of_day = str(meta.get("last_updated_utc") or "")[:10]
@@ -323,13 +326,11 @@ def check_recommendations_parity():
 
 
 def check_ssot_integrity():
-    sys.path.insert(0, str(ROOT / "scripts"))
-    import build as mw_build
     projects = json.loads((ROOT / "data" / "projects.json").read_text(encoding="utf-8"))
     mac_tests = json.loads((ROOT / "data" / "mac_tests.json").read_text(encoding="utf-8"))
     changelog = json.loads((ROOT / "data" / "changelog.json").read_text(encoding="utf-8"))
     mw_build.validate_project_scores(projects)
-    mw_build.validate_ssot_integrity(projects, mac_tests, changelog)
+    mw_build.validate_ssot_integrity(projects, mac_tests, changelog, mw_build.load_json("meta.json"))
 
 
 def check_history_coherence():
@@ -377,6 +378,124 @@ def find_staging_violations(staged_files):
     return violations
 
 
+def contrast_ratio(fg, bg):
+    """WCAG relative luminance for opaque six-digit sRGB tokens."""
+    def luminance(color):
+        if not re.fullmatch(r"#[0-9a-fA-F]{6}", color):
+            raise ValueError(f"Expected a six-digit CSS color, got {color!r}")
+        channels = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        r, g, b = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in channels]
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+    dark, light = sorted((luminance(fg), luminance(bg)))
+    return (light + 0.05) / (dark + 0.05)
+
+
+def verify_contrast(css):
+    def declarations(selector):
+        blocks = re.findall(r"(?m)^\s*" + re.escape(selector) + r"\s*\{([^{}]*)\}", css)
+        return {key.strip(): value.strip() for block in blocks for rule in block.split(";")
+                if ":" in rule for key, value in [rule.split(":", 1)]}
+
+    accents = ("purple", "pink", "coral", "orange", "gold", "green", "red", "blue")
+    foregrounds = ("text", "text-2", "text-3") + accents
+    surfaces = ("bg", "bg-2", "card", "card-2", "card-hover")
+    active = ".bar-mode-btn.is-active"
+    minima = {}
+    for theme, selector in (("dark", ":root"), ("light", '[data-theme="light"]')):
+        tokens = declarations(selector)
+        missing = [key for key in foregrounds + surfaces if "--" + key not in tokens]
+        if missing:
+            raise ValueError(f"{theme} missing color tokens {missing}")
+        pairs = {
+            f"--{fg} on --{bg}": contrast_ratio(tokens["--" + fg], tokens["--" + bg])
+            for fg in foregrounds for bg in surfaces
+        }
+        button = declarations(active)
+        button.update(declarations(f"{selector} {active}"))
+
+        def resolve(prop):
+            value = button.get(prop, "")
+            match = re.fullmatch(r"var\((--[\w-]+)\)", value)
+            return tokens.get(match.group(1), "") if match else value
+
+        pairs[active] = contrast_ratio(resolve("color"), resolve("background"))
+        for label, ratio in pairs.items():
+            if ratio < 4.5:
+                raise ValueError(f"{theme} {label} contrast {ratio:.4f}:1 below 4.5:1")
+        minima[theme] = min(pairs.values())
+    return minima
+
+
+def duplicate_recommendation(text):
+    # Match the entire repeated phrase, including parenthesized owners and multi-word names.
+    plain = html.unescape(re.sub(r"<[^>]*>", " ", text))
+    plain = " ".join(plain.split())
+    match = re.search(r"(?<![\w-])([\w@][\w .@/()+·-]{0,119}?) or \1(?![\w-])", plain, re.I)
+    return match.group(0) if match else None
+
+
+def check_wave1_contracts():
+    docs = ROOT / "docs"
+    try:
+        for path in [ROOT / "data/i18n/ui.json", *docs.rglob("*.html")]:
+            raw = path.read_text(encoding="utf-8")
+            if "\u2014" in html.unescape(raw) or r"\u2014" in raw:
+                raise ValueError(f"{path.relative_to(ROOT)} contains U+2014")
+        for path in (docs / "compare/index.html", docs / "llms.txt"):
+            duplicate = duplicate_recommendation(path.read_text(encoding="utf-8"))
+            if duplicate:
+                raise ValueError(f"{path.relative_to(ROOT)} repeats a recommendation: {duplicate}")
+
+        minima = verify_contrast((docs / "style.css").read_text(encoding="utf-8"))
+        playbook = mw_build.load_json("playbook.json")
+        catalogs = {
+            filename: (docs / "playbook/catalog" / filename).read_text(encoding="utf-8")
+            for filename in mw_build.PLAYBOOK_CATALOGS
+        }
+        core = (docs / "playbook.md").read_text(encoding="utf-8")
+        router = (docs / "playbook/index.md").read_text(encoding="utf-8")
+        mw_build.validate_playbook(playbook, core, router, catalogs=catalogs)
+        for filename, expected in mw_build.build_playbook_catalogs(playbook).items():
+            if catalogs[filename] != expected:
+                raise ValueError(f"playbook/catalog/{filename} differs from data/playbook.json")
+    except (OSError, ValueError) as exc:
+        print(f"ABORT [Wave 1]: {exc}", file=sys.stderr)
+        sys.exit(7)
+    print(f"Wave 1 OK (0 U+2014, 0 duplicate picks, minimum contrast dark {minima['dark']:.2f}:1, "
+          f"light {minima['light']:.2f}:1, {len(catalogs)} catalogs, playbook.md {len(core.encode('utf-8')):,} B).")
+
+
+def run_all_gates(*, rebuild=False, allow_stale=False):
+    """Both workflows validate the same files. Only publishing regenerates them."""
+    miss = run([sys.executable, "scripts/build.py", "--i18n-missing"], capture=True)
+    if miss.stdout.strip():
+        print("ABORT: missing i18n translations", file=sys.stderr)
+        print(miss.stdout.strip(), file=sys.stderr)
+        sys.exit(1)
+    if rebuild:
+        run([sys.executable, "scripts/build.py"])
+    run([sys.executable, "-m", "py_compile", "scripts/build.py", "scripts/radar.py",
+         "scripts/indexnow.py", "scripts/publish.py", "tests/test_wave1_contracts.py"])
+    check_anti_dmca()
+    check_site_integrity()
+    check_recommendations_parity()
+    check_ssot_integrity()
+    check_history_coherence()
+    check_wave1_contracts()
+    warn_ops_sizes()
+
+    meta = mw_build.load_json("meta.json")
+    changelog = mw_build.load_json("changelog.json")
+    if not allow_stale:
+        meta_dt = datetime.fromisoformat(meta["last_updated_utc"].replace("Z", "+00:00"))
+        cl_dt = datetime.fromisoformat(changelog[0]["timestamp"].replace("Z", "+00:00")) if changelog else None
+        if not cl_dt or meta_dt - cl_dt > timedelta(hours=2):
+            print("ABORT [Freshness Gate]: data/changelog.json is older than data/meta.json (update changelog.json or pass --allow-stale).", file=sys.stderr)
+            sys.exit(3)
+    return meta, changelog
+
+
 def main():
     args = sys.argv[1:]
     check_only = "--check" in args
@@ -385,54 +504,10 @@ def main():
     msg_args = [a for a in args if a not in ("--check", "--dry-run", "--allow-stale")]
     custom_msg = " ".join(msg_args).strip()
 
+    meta, changelog = run_all_gates(rebuild=not check_only, allow_stale=allow_stale)
     if check_only:
-        run([sys.executable, "-m", "py_compile", "scripts/build.py", "scripts/radar.py", "scripts/indexnow.py", "scripts/publish.py"])
-        miss = run([sys.executable, "scripts/build.py", "--i18n-missing"], capture=True)
-        if miss.stdout.strip():
-            print("ABORT: missing i18n translations (run Antigravity incremental i18n first):", file=sys.stderr)
-            print(miss.stdout.strip(), file=sys.stderr)
-            sys.exit(1)
-        check_anti_dmca()
-        check_site_integrity()
-        check_recommendations_parity()
-        check_ssot_integrity()
-        check_history_coherence()
         print("CHECK OK -- All read-only gates passed.")
         return
-
-    # 1. Verify 0 missing i18n translations
-    miss = run([sys.executable, "scripts/build.py", "--i18n-missing"], capture=True)
-    if miss.stdout.strip():
-        print("ABORT: missing i18n translations (run Antigravity incremental i18n first):", file=sys.stderr)
-        print(miss.stdout.strip(), file=sys.stderr)
-        sys.exit(1)
-
-    # 2. Rebuild site & syntax-check all Python scripts
-    run([sys.executable, "scripts/build.py"])
-    run([sys.executable, "-m", "py_compile", "scripts/build.py", "scripts/radar.py", "scripts/indexnow.py", "scripts/publish.py"])
-
-    # 3. Anti-DMCA distribution/brand tripwire, Integrity Gate & ops/ byte budget warnings
-    check_anti_dmca()
-    check_site_integrity()
-    warn_ops_sizes()
-
-    # 4. Build default commit message from meta.json + latest changelog title
-    meta = json.loads((ROOT / "data" / "meta.json").read_text(encoding="utf-8"))
-    changelog = json.loads((ROOT / "data" / "changelog.json").read_text(encoding="utf-8"))
-
-    # Why: prevent recycling stale commit titles when meta.json advances without changelog.json
-    if not allow_stale:
-        meta_dt = datetime.fromisoformat(str(meta["last_updated_utc"]).replace("Z", "+00:00"))
-        if not changelog:
-            print("ABORT [Freshness Gate]: data/changelog.json is older than data/meta.json (update changelog.json or pass --allow-stale).", file=sys.stderr)
-            sys.exit(3)
-        cl_dt = datetime.fromisoformat(str(changelog[0]["timestamp"]).replace("Z", "+00:00"))
-        if meta_dt - cl_dt > timedelta(hours=2):
-            print("ABORT [Freshness Gate]: data/changelog.json is older than data/meta.json (update changelog.json or pass --allow-stale).", file=sys.stderr)
-            sys.exit(3)
-
-    # Always verify history.json[-1] matches active leaders in projects.json (even with --allow-stale)
-    check_history_coherence()
 
     ts = str(meta.get("last_updated_utc") or "")[:16].replace("T", " ") + "Z"
     latest_title = str((changelog[0].get("title") if changelog else "") or "snapshot update").strip()

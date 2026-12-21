@@ -1,4 +1,4 @@
-# MetalWatch-VI — Open technical compatibility tracker
+# MetalWatch-VI - Open technical compatibility tracker
 User-agent: *
 Allow: /
 

@@ -13,11 +13,11 @@
 
 |Slug|Title|Updated (UTC)|Raw .md|
 |:--|:--|:--|:--|
-|`mach-vm-uma`|Zero-Copy Guest Physical Memory, Residency & UMA Budgets (v1.8)|`2026-12-21T00:45:00Z`|https://metalwatch-vi.github.io/playbook/guides/mach-vm-uma.md|
-|`shaders-air-agx`|Wave64->Wave32, MSC/AIR Codegen, RT/BVH & AGX Errata (v1.8)|`2026-12-21T00:45:00Z`|https://metalwatch-vi.github.io/playbook/guides/shaders-air-agx.md|
-|`rt-bvh-metalfx-denoised`|Persistent Console BVH Mirroring, HW RT & MetalFX Reconstruction (v1.7)|`2026-12-19T12:00:00Z`|https://metalwatch-vi.github.io/playbook/guides/rt-bvh-metalfx-denoised.md|
-|`upscaling-nax-metalfx`|MetalFX 4, FSR 4 INT8 NAX, MTLTensor & HDR10 Reconstruction (v1.0)|`2026-12-21T00:45:00Z`|https://metalwatch-vi.github.io/playbook/guides/upscaling-nax-metalfx.md|
-|`cpu-wall-hle-offloads`|Breaking the CPU Wall: Lock-Free Recording, GPU Descriptors & HLE (v1.7)|`2026-12-19T12:00:00Z`|https://metalwatch-vi.github.io/playbook/guides/cpu-wall-hle-offloads.md|
-|`tbdr-pass-fusion`|TBDR Pass Fusion, Indirect Splits, Tile Limits & Compression (v1.8)|`2026-12-21T00:45:00Z`|https://metalwatch-vi.github.io/playbook/guides/tbdr-pass-fusion.md|
-|`darwin-io-tdp-runtime`|Darwin DirectStorage, Presentation, Fault Recovery & Shared-TDP (v1.8)|`2026-12-21T00:45:00Z`|https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime.md|
-|`aot-hw-tso-post-rosetta`|Post-Rosetta (macOS 28) Static AOT, HW TSO, Patching & ABI (v1.6)|`2026-12-21T00:45:00Z`|https://metalwatch-vi.github.io/playbook/guides/aot-hw-tso-post-rosetta.md|
+|`mach-vm-uma`|Zero-Copy Guest Physical Memory, Residency & UMA Budgets (v1.10)|`2026-12-21T00:45:00Z`|https://metalwatch-vi.github.io/playbook/guides/mach-vm-uma.md|
+|`shaders-air-agx`|Wave64->Wave32, MSC/AIR Codegen, RT/BVH & AGX Errata (v1.10)|`2026-12-21T00:45:00Z`|https://metalwatch-vi.github.io/playbook/guides/shaders-air-agx.md|
+|`rt-bvh-metalfx-denoised`|Persistent Console BVH Mirroring, HW RT & MetalFX Reconstruction (v1.8)|`2026-12-19T12:00:00Z`|https://metalwatch-vi.github.io/playbook/guides/rt-bvh-metalfx-denoised.md|
+|`upscaling-nax-metalfx`|MetalFX 4, FSR 4 INT8 NAX, MTLTensor & HDR10 Reconstruction (v1.1)|`2026-12-21T00:45:00Z`|https://metalwatch-vi.github.io/playbook/guides/upscaling-nax-metalfx.md|
+|`cpu-wall-hle-offloads`|Breaking the CPU Wall: Lock-Free Recording, GPU Descriptors & HLE (v1.8)|`2026-12-19T12:00:00Z`|https://metalwatch-vi.github.io/playbook/guides/cpu-wall-hle-offloads.md|
+|`tbdr-pass-fusion`|TBDR Pass Fusion, Indirect Splits, Tile Limits & Compression (v1.10)|`2026-12-21T00:45:00Z`|https://metalwatch-vi.github.io/playbook/guides/tbdr-pass-fusion.md|
+|`darwin-io-tdp-runtime`|Darwin DirectStorage, Presentation, Fault Recovery & Shared-TDP (v1.10)|`2026-12-21T00:45:00Z`|https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime.md|
+|`aot-hw-tso-post-rosetta`|Post-Rosetta (macOS 28) Static AOT, HW TSO, Patching & ABI (v1.8)|`2026-12-21T00:45:00Z`|https://metalwatch-vi.github.io/playbook/guides/aot-hw-tso-post-rosetta.md|
