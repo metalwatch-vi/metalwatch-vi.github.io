@@ -12,13 +12,13 @@
     "end": "2026-12-14"
   },
   "runs": {
-    "total_7d": 47,
+    "total_7d": 49,
     "total_prior_7d": 35,
-    "total_delta": 12,
+    "total_delta": 14,
     "verified_7d": 32,
     "verified_prior_7d": 14,
     "verified_delta": 18,
-    "all_time_total": 162,
+    "all_time_total": 164,
     "all_time_verified": 95
   },
   "active_ports_updated_7d": 12,

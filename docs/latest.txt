@@ -3,7 +3,7 @@ Dashboard: https://metalwatch-vi.github.io/ (EN · ES · FR · DE · PT)
 Fast Track #1:   WinMac (sahib453) (71.0% · Verified) - Playable (#1 Global · 34.4->38.5 FPS M5 Pro 1080p FG off · M5 Ultra 4K 29.1 med ARM64 · M5 Max 1440p 30.0 med · Verified)
 Native Metal #1: BareMetalVI (59.7% · Verified) - Playable (10–18 FPS M5 Pro · 11.4–11.9 M4 Pro · 10m rooftop M5 Max · Pure ARM64)
 PC #1 Ceiling:   larp-more-better (94.5% · 28.7 FPS Lab · 0.26 crashes/h · NVIDIA / AMD (Windows D3D12))
-Coverage: 43 Apple Silicon projects (38 open-source, 5 private) · 162 audited M1-M6 Mac benchmarks
+Coverage: 43 Apple Silicon projects (38 open-source, 5 private) · 164 audited M1-M6 Mac benchmarks
 
 Latest updates:
 Delta (2026-12-21): WinMac ★ 561 v0.1.15 (89.1 MW-Score, #458 M4 Max 43.93 avg FG off, #374 M4 Pro 29.8 med) · mt-161..mt-162 (162 tests) · FDS v0.5.0 Rust source · vodka-macos 5f3f4dd · VIne 4b22ebd · PC larp-more-better 94.5% #1 & vodka 93.8% #2

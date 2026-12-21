@@ -9105,5 +9105,33 @@
     "fr": "Téléchargez WinMac-v0.1.15-macOS-arm64.zip (vérifié SHA-256, avec miroir Radicle signé en secours si GitHub échoue), décompressez dans un dossier accessible en écriture, lisez START HERE.txt et gardez WinMac.app à côté de setup.sh. Les sauvegardes résident dans un seul dossier partagé ~/Library/Application Support/WinMac/Saves entre Rosetta 2 et Native ARM64 Wine. Après la première installation, les mises à jour se font dans l'app via WinMac -> Check for Updates (Update & Restart).",
     "de": "Lade WinMac-v0.1.15-macOS-arm64.zip herunter (SHA-256-geprüft, mit signiertem Radicle-Mirror-Fallback bei GitHub-Ausfall), entpacke in einen beschreibbaren Ordner, lies START HERE.txt und belasse WinMac.app neben setup.sh. Spielstände liegen in einem gemeinsamen Ordner ~/Library/Application Support/WinMac/Saves für Rosetta 2 und Native ARM64 Wine. Nach der Erstinstallation laufen Updates direkt in der App über WinMac -> Check for Updates (Update & Restart).",
     "pt": "Baixe WinMac-v0.1.15-macOS-arm64.zip (verificado por SHA-256, com espelho Radicle assinado de reserva se o GitHub falhar), extraia para uma pasta gravável, leia START HERE.txt e mantenha WinMac.app ao lado de setup.sh. Os saves ficam em uma única pasta compartilhada ~/Library/Application Support/WinMac/Saves entre Rosetta 2 e Native ARM64 Wine. Após instalar uma vez, futuras atualizações rodam no app via WinMac -> Check for Updates (Update & Restart)."
+  },
+  "35eed752de7f": {
+    "en": "ARM64EC / CrossArch, D3DMetal 4.0b4, MetalFX, 150 s. Uncapped. 6,686 draws/frame, 5.416 ms/1k draws. P95 50.8 ms, max 174.4 ms. Thermal pressure reached level 2.",
+    "es": "ARM64EC / CrossArch, D3DMetal 4.0b4, MetalFX, 150 s. Sin límite. 6686 llamadas de dibujo por fotograma, 5,416 ms por mil. P95 50,8 ms, máximo 174,4 ms. Presión térmica de nivel 2.",
+    "fr": "ARM64EC / CrossArch, D3DMetal 4.0b4, MetalFX, 150 s. Sans limite. 6 686 appels de dessin par image, 5,416 ms pour mille. P95 50,8 ms, maximum 174,4 ms. Pression thermique de niveau 2.",
+    "de": "ARM64EC / CrossArch, D3DMetal 4.0b4, MetalFX, 150 s. Ohne FPS-Limit. 6.686 Draw Calls pro Bild, 5,416 ms pro 1.000. P95 50,8 ms, maximal 174,4 ms. Thermische Belastung auf Stufe 2.",
+    "pt": "ARM64EC / CrossArch, D3DMetal 4.0b4, MetalFX, 150 s. Sem limite. 6.686 chamadas de desenho por quadro, 5,416 ms por mil. P95 50,8 ms, máximo 174,4 ms. Pressão térmica de nível 2."
+  },
+  "4ca6ba952712": {
+    "en": "27.65 avg native FPS",
+    "es": "27.65 FPS nativos de media",
+    "fr": "27.65 FPS natifs en moyenne",
+    "de": "27.65 native FPS im Mittel",
+    "pt": "27.65 FPS nativos em média"
+  },
+  "ee37b93e0d96": {
+    "en": "ARM64EC / CrossArch, D3DMetal 4.0b4, MetalFX, 150 s. 30 FPS cap, local depth pipeline prewarm. 7,430 draws/frame, 5.887 ms/1k draws. P95 57.4 ms, max 166.1 ms.",
+    "es": "ARM64EC / CrossArch, D3DMetal 4.0b4, MetalFX, 150 s. Límite de 30 FPS, precarga local de pipelines de profundidad. 7430 llamadas de dibujo por fotograma, 5,887 ms por mil. P95 57,4 ms, máximo 166,1 ms.",
+    "fr": "ARM64EC / CrossArch, D3DMetal 4.0b4, MetalFX, 150 s. Limite de 30 FPS, préchargement local des pipelines de profondeur. 7 430 appels de dessin par image, 5,887 ms pour mille. P95 57,4 ms, maximum 166,1 ms.",
+    "de": "ARM64EC / CrossArch, D3DMetal 4.0b4, MetalFX, 150 s. 30 FPS als Obergrenze, lokale Vorabkompilierung der Tiefen-Pipelines. 7.430 Draw Calls pro Bild, 5,887 ms pro 1.000. P95 57,4 ms, maximal 166,1 ms.",
+    "pt": "ARM64EC / CrossArch, D3DMetal 4.0b4, MetalFX, 150 s. Limite de 30 FPS, pré-carregamento local de pipelines de profundidade. 7.430 chamadas de desenho por quadro, 5,887 ms por mil. P95 57,4 ms, máximo 166,1 ms."
+  },
+  "79d8df8deeed": {
+    "en": "22.88 avg native FPS",
+    "es": "22.88 FPS nativos de media",
+    "fr": "22.88 FPS natifs en moyenne",
+    "de": "22.88 native FPS im Mittel",
+    "pt": "22.88 FPS nativos em média"
   }
 }
