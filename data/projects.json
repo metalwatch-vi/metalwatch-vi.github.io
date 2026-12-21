@@ -76,7 +76,7 @@
     "sha": "7ba2198",
     "updated_at": "2026-12-21",
     "reference_test_id": "mt-102",
-    "summary_short": "Pure ARM64 AOT + direct Metal port (zero Wine, zero Rosetta 2) with multi-Mac verified prologue play and active main/beta profiling.",
+    "summary_short": "Leading zero-Wine, zero-Rosetta Pure ARM64 + Direct Metal port verified across M1 through M5, including 25-min runs on 16 GB M1 at 9.4 GB wired RAM and 1-click launcher install. Caveat: native speeds sit at 11-15 FPS on Pro/Max Macs while CPU bottlenecks remain.",
     "blockers": [
       {
         "id": "baremetalvi-1023",
@@ -174,7 +174,24 @@
         "impact_state": "active",
         "summary": "M5 Pro zero-copy Metal raw SRV multi-word load reads past view end; per-dword bounds fix proposed (#1118/#1117, #1116 closed)."
       }
-    ]
+    ],
+    "mw_v2": {
+      "visuals": {
+        "world_lit": 2.2,
+        "characters_faces": 1.8,
+        "water_fog_color": 1.5,
+        "rt_tier": "none",
+        "upscaling": 0.8,
+        "display_polish": 0.7
+      },
+      "stability": {
+        "endurance_min": 30,
+        "pacing": 1.8,
+        "features": 1.5
+      },
+      "arch_tier": "pure_arm64_aot",
+      "accessibility_tier": "gui_launcher"
+    }
   },
   {
     "id": "arnaldocarpi-native-port",
@@ -246,7 +263,24 @@
         "impact_state": "active",
         "summary": "Private repo with no public code, text backend logs, or independent second-Mac verification."
       }
-    ]
+    ],
+    "mw_v2": {
+      "visuals": {
+        "world_lit": 1.8,
+        "characters_faces": 1.2,
+        "water_fog_color": 1.0,
+        "rt_tier": "none",
+        "upscaling": 0.5,
+        "display_polish": 0.5
+      },
+      "stability": {
+        "endurance_min": 5,
+        "pacing": 0.5,
+        "features": 0.5
+      },
+      "arch_tier": "rosetta_direct_metal",
+      "accessibility_tier": "manual_script"
+    }
   },
   {
     "id": "leonida-native",
@@ -326,7 +360,24 @@
         "impact_state": "active",
         "summary": "Past-prison save draws a white 3D world and ~100 dropped compute programs cause lighting/skin artifacts."
       }
-    ]
+    ],
+    "mw_v2": {
+      "visuals": {
+        "world_lit": 1.8,
+        "characters_faces": 1.2,
+        "water_fog_color": 1.0,
+        "rt_tier": "none",
+        "upscaling": 0.5,
+        "display_polish": 0.5
+      },
+      "stability": {
+        "endurance_min": 10,
+        "pacing": 0.5,
+        "features": 0.5
+      },
+      "arch_tier": "rosetta_direct_metal",
+      "accessibility_tier": "manual_script"
+    }
   },
   {
     "id": "deya012-macos-metal",
@@ -390,7 +441,7 @@
     "sha": "5957122",
     "updated_at": "2026-12-12",
     "reference_test_id": "mt-006",
-    "summary_short": "Public Native Metal fork tuned for 16 GB Apple Silicon Macs, verified across three Macs with prologue play and ongoing ARM64 work.",
+    "summary_short": "Zero-Wine Native Metal port verified across three Macs and tuned specifically for 16 GB unified memory, sustaining up to 30-min M4 runs at roughly 12.3 GB. Caveat: stays near 2.5-4.5 native FPS under Rosetta 2 with dark interiors, spikes, and cutscene OOMs.",
     "blockers": [
       {
         "id": "vivid-1",
@@ -408,7 +459,25 @@
         "impact_state": "active",
         "summary": "M5 16 GB OOM issue remains open; roughly 1 in 3 runs crash at 25-30 min during cutscene streaming."
       }
-    ]
+    ],
+    "mw_v2": {
+      "visuals": {
+        "world_lit": 1.8,
+        "characters_faces": 1.2,
+        "water_fog_color": 1.0,
+        "rt_tier": "none",
+        "upscaling": 0.5,
+        "display_polish": 0.5
+      },
+      "stability": {
+        "endurance_min": 30,
+        "pacing": 0.8,
+        "features": 0.7
+      },
+      "survival_16gb_min": 30,
+      "arch_tier": "rosetta_direct_metal",
+      "accessibility_tier": "manual_script"
+    }
   },
   {
     "id": "via-mandy-macos",
@@ -490,7 +559,24 @@
         "impact_state": "active",
         "summary": "Speckled surfaces, black minimap, dark/pale blocks, and missing frame pieces remain."
       }
-    ]
+    ],
+    "mw_v2": {
+      "visuals": {
+        "world_lit": 1.6,
+        "characters_faces": 1.0,
+        "water_fog_color": 1.0,
+        "rt_tier": "none",
+        "upscaling": 0.4,
+        "display_polish": 0.5
+      },
+      "stability": {
+        "endurance_min": 3,
+        "pacing": 0.5,
+        "features": 0.5
+      },
+      "arch_tier": "arm64_optin",
+      "accessibility_tier": "manual_script"
+    }
   },
   {
     "id": "native-victory-macos",
@@ -662,7 +748,24 @@
         "impact_state": "active",
         "summary": "Memory leaks ~2 GB/min (>40 GB in 15 min) and BVH RT stays off, leaving dark interiors and faces."
       }
-    ]
+    ],
+    "mw_v2": {
+      "visuals": {
+        "world_lit": 1.8,
+        "characters_faces": 1.2,
+        "water_fog_color": 1.0,
+        "rt_tier": "none",
+        "upscaling": 0.5,
+        "display_polish": 0.5
+      },
+      "stability": {
+        "endurance_min": 10,
+        "pacing": 0.8,
+        "features": 0.7
+      },
+      "arch_tier": "pure_arm64_aot",
+      "accessibility_tier": "manual_script"
+    }
   },
   {
     "id": "scarlettmac-native",
@@ -1296,7 +1399,7 @@
     "sha": "5558f45",
     "updated_at": "2026-12-12",
     "reference_test_id": "mt-092",
-    "summary_short": "Clean-room GPL-3.0 Hybrid Direct Metal runtime (Wine + Rosetta 2, no D3DMetal) with verified multi-Mac gameplay across M1-M6.",
+    "summary_short": "Clean-room Hybrid Direct Metal pioneer verified across M4-M6 Macs at 22-26 native FPS, including strong Base M5 and M6 runs, with 1-click Americas Launcher support. Caveat: development slowed after endorsing srt54558, leaving Retina 24 GB OOM and lighting bugs open.",
     "blockers": [
       {
         "id": "0xjohnny-73",
@@ -1354,7 +1457,24 @@
         "impact_state": "active",
         "summary": "M3 Pro 18 GB macOS 26.6.1 page fault under investigation."
       }
-    ]
+    ],
+    "mw_v2": {
+      "visuals": {
+        "world_lit": 2.0,
+        "characters_faces": 1.8,
+        "water_fog_color": 1.4,
+        "rt_tier": "hw",
+        "upscaling": 1.2,
+        "display_polish": 0.6
+      },
+      "stability": {
+        "endurance_min": 50,
+        "pacing": 1.0,
+        "features": 1.0
+      },
+      "arch_tier": "rosetta_direct_metal",
+      "accessibility_tier": "gui_launcher"
+    }
   },
   {
     "id": "srt54558-macbox-gdk",
@@ -1436,7 +1556,7 @@
     "sha": "77be796",
     "updated_at": "2026-12-21",
     "reference_test_id": "mt-101",
-    "summary_short": "Fast-moving Hybrid Direct Metal fork of MacBox GDK holding second place globally with verified multi-Mac gameplay and Metal 4 support.",
+    "summary_short": "Fast-iterating Hybrid Direct Metal fork hitting 25 native FPS on M4 and M5 Pro across M1-M5 Macs, with Metal 4, opt-in ARM64 Wine, and 1-click launcher install. Caveat: Base/Air 16 GB runs remain unverified and long sessions can hit inherited null-pointer crashes.",
     "blockers": [
       {
         "id": "srt54558-74",
@@ -1486,7 +1606,24 @@
         "impact_state": "active",
         "summary": "M4 Air battery thermal slide (~10 -> 6 FPS vs steady AC) with two 1-5 s self-recovering freezes."
       }
-    ]
+    ],
+    "mw_v2": {
+      "visuals": {
+        "world_lit": 2.4,
+        "characters_faces": 2.0,
+        "water_fog_color": 2.1,
+        "rt_tier": "hw",
+        "upscaling": 1.7,
+        "display_polish": 1.3
+      },
+      "stability": {
+        "endurance_min": 50,
+        "pacing": 1.8,
+        "features": 1.7
+      },
+      "arch_tier": "arm64_optin",
+      "accessibility_tier": "gui_launcher"
+    }
   },
   {
     "id": "winmac-sahib453",
@@ -1579,7 +1716,7 @@
     "sha": "d4e8a5d",
     "updated_at": "2026-12-21",
     "reference_test_id": "mt-147",
-    "summary_short": "Leading hybrid Direct Metal port. v0.1.14 adds inline Metal 4 FSR 4 and 16:10 outputs; post-tag main merges water/fog and temporal clamp fixes while 16 GB regressions remain open.",
+    "summary_short": "Fastest overall Mac port, reaching 30 native FPS on M5 Pro, 4K on M5 Ultra, and up to 24 FPS on Base M4-M6 16 GB with Hardware RT, inline FSR 4, and 1-click WinMac.app setup. Caveat: M5 Air 16 GB users should stay on v0.1.13 until the v0.1.14 memory spike is fixed.",
     "blockers": [
       {
         "id": "winmac-331",
@@ -1731,7 +1868,8 @@
         "date": "2026-12-21",
         "ticket_state": "open",
         "impact_state": "active",
-        "summary": "M5 Air 16 GB v0.1.14 uses +833 MiB wrapped memory and drops rendered FPS from 14.4 to 8.8 vs v0.1.13."
+        "summary": "M5 Air 16 GB v0.1.14 uses +833 MiB wrapped memory and drops rendered FPS from 14.4 to 8.8 vs v0.1.13.",
+        "severity": "major_regression"
       },
       {
         "id": "winmac-487",
@@ -1749,7 +1887,24 @@
         "impact_state": "active",
         "summary": "Series X RAYS=1 interiors render bright green under MetalFX temporal (clean on FSR 4 Lite)."
       }
-    ]
+    ],
+    "mw_v2": {
+      "visuals": {
+        "world_lit": 2.5,
+        "characters_faces": 2.0,
+        "water_fog_color": 2.0,
+        "rt_tier": "hw",
+        "upscaling": 2.0,
+        "display_polish": 1.3
+      },
+      "stability": {
+        "endurance_min": 86,
+        "pacing": 1.5,
+        "features": 1.5
+      },
+      "arch_tier": "arm64_optin",
+      "accessibility_tier": "native_app_1click"
+    }
   },
   {
     "id": "neonframes-macbox-gdk",
@@ -1814,7 +1969,7 @@
     "sha": "e5ecd7c",
     "updated_at": "2026-12-12",
     "reference_test_id": "mt-091",
-    "summary_short": "Stutter-reduction fork of MacBox GDK cutting >=100 ms hitch time on M5 Pro 48 GB at a higher RAM footprint.",
+    "summary_short": "Stutter-focused Hybrid Direct Metal fork that sharply reduces frame hitches on M5 Pro 48 GB at 25.5-28.3 native FPS via larger residency caches. Caveat: requires 48 GB+ unified memory, manual builds, and remains self-reported pending independent verification.",
     "blockers": [
       {
         "id": "neonframes-1",
@@ -1824,7 +1979,24 @@
         "impact_state": "active",
         "summary": "Single 48 GB M5 Pro personal experiment with FG active on display; does not fit 24 GB RAM."
       }
-    ]
+    ],
+    "mw_v2": {
+      "visuals": {
+        "world_lit": 2.3,
+        "characters_faces": 2.0,
+        "water_fog_color": 1.8,
+        "rt_tier": "hw",
+        "upscaling": 1.5,
+        "display_polish": 0.9
+      },
+      "stability": {
+        "endurance_min": 15,
+        "pacing": 1.8,
+        "features": 1.2
+      },
+      "arch_tier": "rosetta_direct_metal",
+      "accessibility_tier": "manual_script"
+    }
   },
   {
     "id": "florida-driving-sim",
@@ -1894,7 +2066,7 @@
     "sha": "d00fa54",
     "updated_at": "2026-12-20",
     "reference_test_id": "mt-136",
-    "summary_short": "Codeberg SwiftUI launcher port shipping v0.3.1 with concurrent GPU compute, parallel cache load, 20 GB cleanup, and a 101 MB DMG; awaiting independent logs.",
+    "summary_short": "Standalone SwiftUI app port on Codeberg shipping concurrent GPU compute, parallel cache loading, and a compact 101 MB DMG installer. Caveat: an independent M5 Pro 24 GB test hit a black screen and 2.4 FPS outdoors, keeping it self-reported pending fixes.",
     "blockers": [
       {
         "id": "fds-1",
@@ -1920,7 +2092,24 @@
         "impact_state": "active",
         "summary": "Unresolved attribution items remain listed in docs/provenance.md (bcpack-tables.bin, 77,982 B)."
       }
-    ]
+    ],
+    "mw_v2": {
+      "visuals": {
+        "world_lit": 2.2,
+        "characters_faces": 1.8,
+        "water_fog_color": 1.8,
+        "rt_tier": "hw",
+        "upscaling": 1.5,
+        "display_polish": 1.0
+      },
+      "stability": {
+        "endurance_min": 8,
+        "pacing": 1.0,
+        "features": 1.5
+      },
+      "arch_tier": "rosetta_direct_metal",
+      "accessibility_tier": "native_app_1click"
+    }
   },
   {
     "id": "mixvi",
@@ -1986,7 +2175,7 @@
     "sha": "fd61658",
     "updated_at": "2026-12-16",
     "reference_test_id": "mt-128",
-    "summary_short": "Hybrid Direct Metal port tuned for 16 GB Macs using a larp-derived stream pager and 9.5 GiB residency cap; team-reported pending external test.",
+    "summary_short": "Hybrid Direct Metal port tailored for 16 GB Macs using a strict 9.5 GiB residency cap and stream pager, logging 12.1-12.6 median native FPS on Base M4 and M2 Pro. Caveat: both tested Macs are team-reported, keeping it self-reported until external verification lands.",
     "blockers": [
       {
         "id": "mixvi-verify",
@@ -2004,7 +2193,24 @@
         "impact_state": "active",
         "summary": "Close-up dark skin shading defect remains open; mesh archive prebuild hits deadline."
       }
-    ]
+    ],
+    "mw_v2": {
+      "visuals": {
+        "world_lit": 2.0,
+        "characters_faces": 1.5,
+        "water_fog_color": 1.8,
+        "rt_tier": "sw",
+        "upscaling": 1.2,
+        "display_polish": 0.8
+      },
+      "stability": {
+        "endurance_min": 7,
+        "pacing": 1.0,
+        "features": 1.0
+      },
+      "arch_tier": "rosetta_direct_metal",
+      "accessibility_tier": "manual_script"
+    }
   },
   {
     "id": "halfwave50-fork",
@@ -2436,7 +2642,24 @@
         "impact_state": "active",
         "summary": "Full Xbox BVH geometry decode drops 1440p HW RT performance significantly; manual build required."
       }
-    ]
+    ],
+    "mw_v2": {
+      "visuals": {
+        "world_lit": 2.2,
+        "characters_faces": 1.8,
+        "water_fog_color": 1.8,
+        "rt_tier": "hw",
+        "upscaling": 1.0,
+        "display_polish": 0.7
+      },
+      "stability": {
+        "endurance_min": 1,
+        "pacing": 1.0,
+        "features": 0.5
+      },
+      "arch_tier": "rosetta_direct_metal",
+      "accessibility_tier": "manual_script"
+    }
   },
   {
     "id": "vodka-macos",
@@ -2506,7 +2729,7 @@
     "sha": "cc9684e",
     "updated_at": "2026-12-21",
     "reference_test_id": "mt-112",
-    "summary_short": "Three-Mac verified Wine + D3DMetal macOS port of vodka with automatic CrossArch setup, default ARM64EC on macOS 27+, and opt-in FSR 4 hooking.",
+    "summary_short": "Most enduring multi-hour port on 24 GB+ Macs, verified up to 29 native FPS on M4 Max and 24.9 FPS over 80-min ultrawide runs with Hardware RT and default ARM64 Wine on macOS 27+. Caveat: 16 GB and Base/Air Macs remain untested, and falling rain is invisible.",
     "blockers": [
       {
         "id": "vodka-macos-32",
@@ -2548,7 +2771,24 @@
         "impact_state": "active",
         "summary": "Falling airborne rain is invisible on D3DMetal (64-bit 2D texture atomic bug)."
       }
-    ]
+    ],
+    "mw_v2": {
+      "visuals": {
+        "world_lit": 2.5,
+        "characters_faces": 2.2,
+        "water_fog_color": 2.0,
+        "rt_tier": "hw",
+        "upscaling": 1.8,
+        "display_polish": 1.3
+      },
+      "stability": {
+        "endurance_min": 210,
+        "pacing": 1.8,
+        "features": 1.8
+      },
+      "arch_tier": "arm64_default",
+      "accessibility_tier": "gui_launcher"
+    }
   },
   {
     "id": "larp-macos",
@@ -2617,7 +2857,7 @@
     "sha": "a89ce59",
     "updated_at": "2026-12-20",
     "reference_test_id": "mt-094",
-    "summary_short": "Live Wine + D3DMetal macOS port on git.gtahub.st with signed-loader HW RT fixes and self-reported M4 Max 128 GB endurance runs.",
+    "summary_short": "Live Wine + D3DMetal port on git.gtahub.st delivering 93-min 4K Hardware RT sessions on M4 Max 128 GB with Americas Launcher support. Caveat: performance remains single-Mac self-reported (capped at 52.0 pending 2nd-Mac verification) and targets 32 GB+ systems.",
     "blockers": [
       {
         "id": "larp-macos-verify",
@@ -2635,7 +2875,24 @@
         "impact_state": "active",
         "summary": "Opt-in HW RT hits occasional GPU page faults on load; 164 attributeAtVertex shaders refused."
       }
-    ]
+    ],
+    "mw_v2": {
+      "visuals": {
+        "world_lit": 2.3,
+        "characters_faces": 2.0,
+        "water_fog_color": 2.0,
+        "rt_tier": "hw",
+        "upscaling": 1.5,
+        "display_polish": 1.2
+      },
+      "stability": {
+        "endurance_min": 93,
+        "pacing": 1.0,
+        "features": 1.0
+      },
+      "arch_tier": "rosetta_d3dmetal",
+      "accessibility_tier": "gui_launcher"
+    }
   },
   {
     "id": "scarlettmac",
@@ -2703,7 +2960,7 @@
     "sha": "94166af",
     "updated_at": "2026-12-21",
     "reference_test_id": "mt-158",
-    "summary_short": "Play-first macOS launcher and frame-pacing HUD wrapping pinned WinMac 0.1.13, self-reported at 37.46 avg FPS across short M3 Max prologue walks.",
+    "summary_short": "Play-first macOS app and frame-pacing HUD wrapping WinMac v0.1.13, adding persistent saves and 37.46 avg native FPS across short M3 Max 48 GB prologue walks. Caveat: tested on one Mac indoors only without open-world driving logs, and remains self-reported.",
     "blockers": [
       {
         "id": "scarlettmac-scope",
@@ -2721,7 +2978,24 @@
         "impact_state": "active",
         "summary": "Two native-sampling attempts hit the macOS memory guard at 231.2 s and 105.9 s."
       }
-    ]
+    ],
+    "mw_v2": {
+      "visuals": {
+        "world_lit": 2.3,
+        "characters_faces": 2.0,
+        "water_fog_color": 2.0,
+        "rt_tier": "sw",
+        "upscaling": 1.8,
+        "display_polish": 1.2
+      },
+      "stability": {
+        "endurance_min": 5,
+        "pacing": 1.0,
+        "features": 2.0
+      },
+      "arch_tier": "rosetta_direct_metal",
+      "accessibility_tier": "native_app_1click"
+    }
   },
   {
     "id": "64bitmango-victory-macos",
@@ -2872,7 +3146,7 @@
     "sha": "505815a3",
     "updated_at": "2026-12-09",
     "reference_test_id": "mt-084",
-    "summary_short": "Two-Mac verified Hybrid Direct Metal fork of ApplePickerVI/Halfwave with Apple7/8 fixes tuned for M1 Max and M2 Pro.",
+    "summary_short": "Two-Mac verified Hybrid Direct Metal fork tuned for Apple7 and Apple8 GPUs, bringing playable 8.7-9.9 native FPS runs to M1 Max and M2 Pro 32 GB Macs. Caveat: requires manual setup, trails ZverDVD on M1 Max, and still carries daytime stall and translucent skin bugs.",
     "blockers": [
       {
         "id": "forjavi-15",
@@ -2906,7 +3180,24 @@
         "impact_state": "active",
         "summary": "Open PRs #19 (sampler table) and #20 (mimalloc v2 Wine 9 abort on M2 Max) pending merge."
       }
-    ]
+    ],
+    "mw_v2": {
+      "visuals": {
+        "world_lit": 2.2,
+        "characters_faces": 1.8,
+        "water_fog_color": 1.8,
+        "rt_tier": "sw",
+        "upscaling": 1.0,
+        "display_polish": 0.7
+      },
+      "stability": {
+        "endurance_min": 15,
+        "pacing": 1.0,
+        "features": 1.0
+      },
+      "arch_tier": "rosetta_direct_metal",
+      "accessibility_tier": "manual_script"
+    }
   },
   {
     "id": "zverdvd-m1-max",
@@ -2975,7 +3266,7 @@
     "sha": "f628035",
     "updated_at": "2026-12-20",
     "reference_test_id": "mt-130",
-    "summary_short": "Two-Mac verified Hybrid Direct Metal fork tuned for Apple7 M1 Max 32-64 GB, delivering the fastest verified M1-class gameplay.",
+    "summary_short": "Fastest verified port for older Apple M1 Max GPUs, sustaining 18.4 median native FPS (up to 20 in-world) over 30-min sessions with DualSense support and shadow leak fixes. Caveat: requires manual launch flags plus a 10-min warmup, and targets M1 Max 32-64 GB only.",
     "blockers": [
       {
         "id": "zverdvd-cfg",
@@ -3001,7 +3292,24 @@
         "impact_state": "active",
         "summary": "Tuned strictly for M1 Max 32c (32-64 GB); 16-24 GB Macs and M2-M6 remain untested."
       }
-    ]
+    ],
+    "mw_v2": {
+      "visuals": {
+        "world_lit": 2.3,
+        "characters_faces": 2.0,
+        "water_fog_color": 2.0,
+        "rt_tier": "sw",
+        "upscaling": 1.5,
+        "display_polish": 1.1
+      },
+      "stability": {
+        "endurance_min": 30,
+        "pacing": 2.0,
+        "features": 1.7
+      },
+      "arch_tier": "rosetta_direct_metal",
+      "accessibility_tier": "manual_script"
+    }
   },
   {
     "id": "vine-macos",
@@ -3067,7 +3375,7 @@
     "sha": "193d07b",
     "updated_at": "2026-12-21",
     "reference_test_id": "mt-157",
-    "summary_short": "Clean-room GPL-3.0 continuation of the VICTORY_HOST=metal direct D3D12-on-Metal route, logging 4.83 med FPS on base M5 16 GB while awaiting macOS 26+ 2nd-Mac verification.",
+    "summary_short": "Clean-room GPL-3.0 continuation of the direct D3D12-on-Metal route, holding VRAM near 6 GB on base M5 16 GB at 4.83 median native FPS with active command-buffer work. Caveat: still early speed-wise and remains self-reported pending a macOS 26+ 2nd-Mac test.",
     "blockers": [
       {
         "id": "vine-41",
@@ -3085,7 +3393,24 @@
         "impact_state": "active",
         "summary": "M4 Max macOS 15.5: async path wedges 0/2 at frame ~1599 (PageFault); SYNC=1 runs 2/2 at 1-2 FPS. macOS 26+ pending."
       }
-    ]
+    ],
+    "mw_v2": {
+      "visuals": {
+        "world_lit": 2.0,
+        "characters_faces": 1.8,
+        "water_fog_color": 1.8,
+        "rt_tier": "sw",
+        "upscaling": 1.4,
+        "display_polish": 0.8
+      },
+      "stability": {
+        "endurance_min": 5,
+        "pacing": 1.0,
+        "features": 1.0
+      },
+      "arch_tier": "rosetta_direct_metal",
+      "accessibility_tier": "manual_script"
+    }
   },
   {
     "id": "metalvi",
@@ -3287,7 +3612,7 @@
     "sha": "ff7476c",
     "updated_at": "2026-12-08",
     "reference_test_id": "mt-054",
-    "summary_short": "Verified Wine + D3DMetal fork with opt-in --macos-perf waves, currently blocked on fresh clean builds from unreachable HTTP 451 upstreams.",
+    "summary_short": "Verified Wine + D3DMetal port proven for 36-min freeze-free runs on M6 32 GB with optional performance tweaks for high-end Macs. Caveat: fresh installs are blocked by unreachable upstream mirrors, and its fastest performance tier remains single-reporter only.",
     "blockers": [
       {
         "id": "3r1-51",
@@ -3305,7 +3630,24 @@
         "impact_state": "active",
         "summary": "Opt-in 30-41 FPS --macos-perf tier remains single-reporter on M5 Pro 64 GB only."
       }
-    ]
+    ],
+    "mw_v2": {
+      "visuals": {
+        "world_lit": 2.0,
+        "characters_faces": 1.8,
+        "water_fog_color": 1.5,
+        "rt_tier": "none",
+        "upscaling": 1.2,
+        "display_polish": 0.8
+      },
+      "stability": {
+        "endurance_min": 36,
+        "pacing": 1.2,
+        "features": 1.0
+      },
+      "arch_tier": "rosetta_d3dmetal",
+      "accessibility_tier": "manual_script"
+    }
   },
   {
     "id": "3r1-native-metal",
@@ -3839,6 +4181,23 @@
         "impact_state": "active",
         "summary": "MACBOX_HALVES_DUAL=2 can trigger GPU timeout and kernel panic; single-Mac self-reported."
       }
-    ]
+    ],
+    "mw_v2": {
+      "visuals": {
+        "world_lit": 2.0,
+        "characters_faces": 1.5,
+        "water_fog_color": 1.5,
+        "rt_tier": "sw",
+        "upscaling": 1.2,
+        "display_polish": 0.6
+      },
+      "stability": {
+        "endurance_min": 8,
+        "pacing": 1.0,
+        "features": 0.5
+      },
+      "arch_tier": "rosetta_direct_metal",
+      "accessibility_tier": "manual_script"
+    }
   }
 ]

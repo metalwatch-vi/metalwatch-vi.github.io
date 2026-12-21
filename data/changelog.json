@@ -12,6 +12,12 @@
       "**`WinMac d4e8a5d` (`★ 549`, `71.0%` Held):** Merges `#364` temporal clamp (closes `#356`) and `#469` water/fog default on; logs `#495` Base M4 16 GB (`18.8 med RAYS=1`), `#492` M5 Air 16 GB `+833 MiB` / `14.4->8.8` FPS regression, `#487` M2 Max FG crash, and `#494` Series X green MetalFX tint.",
       "**4 New Benchmarks (`mt-157..mt-160`, total `160`):** `VIne` `#47` base M5 16 GB (`4.83 med / 4.75 avg` 60f), `ScarlettMac v0.2.0` M3 Max 48 GiB (`37.46 avg` 3 Prologue walks / `31.65` app run), `WinMac` `#495` M4 16 GB (`18.8 med`), and `WinMac` `#492` M5 Air 16 GB (`8.8 mean` regression).",
       "**Ecosystem & PC Ceiling:** `vodka-macos cc9684e` (default CrossArch + ARM64EC on macOS 27+), `BareMetalVI` `#1132/#1123-#1126` cleanup, `srt54558` `#377` fixed on beta, `AnyPS5-ARM` `#280` upstream sync + nightly, and PortWatch Lab (`vodka 94.1%`, `vodka-rdna 93.3%`)."
+    ],
+    "human_wins": [
+      "Visual Fix: WinMac fixes water speckles, fog, dark-scene fringes, and missing faces, plus adds 16:10 MacBook resolutions.",
+      "Base M4 16 GB Win: Independent testing hits 18.8 median / 19.8 avg native FPS with Hardware Ray Tracing on Series X (+4.3 FPS over software compute).",
+      "Easier ARM64 Setup: vodka-macos now enables native ARM64 Wine (CrossArch) by default on macOS 27+ (no CrossOver needed) after an 80-min ultrawide 24.9 median FPS run.",
+      "M1 & M3 Progress: ZverDVD M1 Max reached 18.4 median Verified FPS on M1 Max, and ScarlettMac v0.2.0 added persistent saves and 37.46 avg Prologue walks on M3 Max (Self-reported)."
     ]
   },
   {

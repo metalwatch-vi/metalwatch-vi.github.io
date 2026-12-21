@@ -6596,13 +6596,6 @@
     "de": "9.77 Med. / 9.64 Schnitt Stock (9.95 Med. / -12.6% Hitches mit Tier-1-PRs · 200 s)",
     "pt": "9.77 med. / 9.64 méd. stock (9.95 med. / -12.6% hitches com PRs Tier 1 · 200 s)"
   },
-  "bf2217e6015d": {
-    "en": "Choose from WinMac, WinMac 16 GB (Dhwaj1108/WinMac-16GB), MacBox GDK, srt54558's fork (auto-patched for 16 GB Macs), BareMetalVI (no Wine), or larp-macos and Vodka macOS (now pulling from mathiash98/vodka-macos v3.4.1+, unlocked with hardware warnings below M3 / 24 GB), plus Series S/X slider, categorized Settings, Uninstall, and runners.local.json.",
-    "es": "Elige entre WinMac, WinMac 16 GB (Dhwaj1108/WinMac-16GB), MacBox GDK, el fork de srt54558 (autoparcheado para Macs de 16 GB), BareMetalVI (sin Wine), o larp-macos y Vodka macOS (ahora desde mathiash98/vodka-macos v3.4.1+, desbloqueados con avisos de hardware por debajo de M3 / 24 GB), más deslizador Series S/X, Ajustes por categoría, Desinstalar y runners.local.json.",
-    "fr": "Choisissez parmi WinMac, WinMac 16 Go (Dhwaj1108/WinMac-16GB), MacBox GDK, le fork de srt54558 (auto-patché pour Mac 16 Go), BareMetalVI (sans Wine), ou larp-macos et Vodka macOS (désormais tirés de mathiash98/vodka-macos v3.4.1+, débloqués avec alertes matérielles sous M3 / 24 Go), plus curseur Series S/X, Réglages catégorisés, Désinstallation et runners.local.json.",
-    "de": "Wähle zwischen WinMac, WinMac 16 GB (Dhwaj1108/WinMac-16GB), MacBox GDK, srt54558s Fork (automatisch für 16-GB-Macs gepatcht), BareMetalVI (ohne Wine) oder larp-macos und Vodka macOS (jetzt von mathiash98/vodka-macos v3.4.1+, mit Hardware-Warnungen unter M3 / 24 GB freigeschaltet), plus Series-S/X-Regler, kategorisierte Einstellungen, Deinstallation und runners.local.json.",
-    "pt": "Escolha entre WinMac, WinMac 16 GB (Dhwaj1108/WinMac-16GB), MacBox GDK, o fork do srt54558 (com patch automático para Macs de 16 GB), BareMetalVI (sem Wine), ou larp-macos e Vodka macOS (agora baixando de mathiash98/vodka-macos v3.4.1+, desbloqueados com avisos de hardware abaixo de M3 / 24 GB), além de controle Series S/X, Ajustes categorizados, Desinstalar e runners.local.json."
-  },
   "a4dd81cd8ba8": {
     "en": "Roadmap #1023 M5 Pro 64 GB tail diagnosis (240c3e4c) shows bimodal headless frame times (47.9% <20 ms, 24.9% >=80 ms) isolated to title-side waits with host submit contributing only ~2 ms of 154 ms tail frames.",
     "es": "El diagnóstico de cola en M5 Pro 64 GB del roadmap #1023 (240c3e4c) muestra tiempos de fotograma headless bimodales (47.9% <20 ms, 24.9% >=80 ms) aislados a esperas del título, con el envío del host aportando solo ~2 ms de los fotogramas de cola de 154 ms.",
@@ -6672,13 +6665,6 @@
     "fr": "18.8 méd / 19.3 moy 1080p natif (p5 12.5 · 24-30 à pied / 17-24 conduite · 5m)",
     "de": "18.8 Med / 19.3 Schnitt natives 1080p (p5 12.5 · 24-30 zu Fuß / 17-24 Fahrt · 5m)",
     "pt": "18.8 med / 19.3 média 1080p nativo (p5 12.5 · 24-30 a pé / 17-24 dirigindo · 5m)"
-  },
-  "1a0d4c5c32d0": {
-    "en": "Monitor launches from v3.5.0-v3.5.2's full-size Game Screen, title-bar progress bar, and persistent Now-Playing bar, configure the native DualSense tab (adaptive triggers, haptics, light bar, USB speaker), Play With auto-detecting last input device, and Picture switches, manage 10-slot auto-backups and Folders with sleep prevention, and use per-runner Clear cache in Storage (including WinMac's Wine-prefix shader caches).",
-    "es": "Supervisa lanzamientos desde la Game Screen completa de v3.5.0-v3.5.2, la barra de progreso en barra de título y la barra persistente Now-Playing, configura la pestaña nativa DualSense (gatillos adaptativos, háptica, barra de luz, altavoz USB), Play With con detección automática del último dispositivo e interruptores de Imagen, gestiona copias automáticas de 10 ranuras y Carpetas con prevención de reposo, y usa Limpiar caché por runner en Almacenamiento (incluyendo cachés de shaders Wine-prefix de WinMac).",
-    "fr": "Suivez les lancements depuis le Game Screen plein écran de v3.5.0-v3.5.2, la barre de progression en barre de titre et la barre persistante Now-Playing, configurez l'onglet natif DualSense (gâchettes adaptatives, haptique, barre lumineuse, haut-parleur USB), Play With auto-détectant le dernier périphérique et les options Image, gérez les sauvegardes auto 10 emplacements et Dossiers avec prévention de veille, et utilisez Vider le cache par runner dans Stockage (dont les caches shaders Wine-prefix de WinMac).",
-    "de": "Überwache Starts über den großen Game Screen von v3.5.0-v3.5.2, die Titelleisten-Fortschrittsleiste und die Now-Playing-Leiste, konfiguriere den nativen DualSense-Tab (adaptive Trigger, Haptik, Lichtleiste, USB-Lautsprecher), Play With mit automatischer Eingabegeräte-Erkennung und Bild-Schalter, verwalte 10-Slot-Auto-Backups und Ordner mit Ruhezustandssperre und nutze Cache leeren pro Runner unter Speicher (inkl. WinMacs Wine-Prefix-Shader-Caches).",
-    "pt": "Monitore inicializações pelo Game Screen completo da v3.5.0-v3.5.2, barra de progresso na barra de título e barra persistente Now-Playing, configure a aba nativa DualSense (gatilhos adaptativos, háptica, barra de luz, alto-falante USB), Play With detectando o último dispositivo e opções de Imagem, gerencie backups automáticos de 10 slots e Pastas com prevenção de repouso, e use Limpar cache por runner em Armazenamento (incluindo caches de shaders Wine-prefix do WinMac)."
   },
   "4df6f13cb911": {
     "en": "Open #1103/#1104 tracks packed v_pk_fma_f16 double-rounding under native_f16, #1105/#1106 tracks per-mip comparison hashes dropped outside the title lock, and #1095 covers descriptor heap retirement fixing the #1070 panic.",
@@ -7653,20 +7639,6 @@
     "de": "13,30 / 13,27 vs. 10,67 / 10,63 natives Mesh (+24,7%)",
     "pt": "13,30 / 13,27 vs 10,67 / 10,63 mesh nativo (+24,7%)"
   },
-  "bddb5915a347": {
-    "en": "The easiest multi-runner way to try VI on Mac without Terminal: v3.5.3-v3.5.4 add pseudo-terminal Vodka macOS setup and CrossOver 26.3 / Preview 27 loader layout fixes, building on v3.5.2's WinMac FSR 4 Lite M1-M6 default, native USB/Bluetooth DualSense tab, auto-switching input prompts, per-runner Clear cache, full-size Game Screen, 3-tab Saves, and 1-click installs for WinMac, MacBox GDK, srt54558, BareMetalVI, larp-macos, and Vodka macOS (mathiash98/vodka-macos).",
-    "es": "La forma multi-runner más fácil de probar VI en Mac sin Terminal: v3.5.3-v3.5.4 añaden configuración pseudo-terminal de Vodka macOS y correcciones de layout del cargador en CrossOver 26.3 / Preview 27, sobre la base de v3.5.2 con WinMac FSR 4 Lite por defecto en M1-M6, pestaña nativa DualSense USB/Bluetooth, iconos de entrada automáticos, Limpiar caché por runner, Game Screen a tamaño completo, Guardados en 3 pestañas e instalaciones en 1 clic para WinMac, MacBox GDK, srt54558, BareMetalVI, larp-macos y Vodka macOS (mathiash98/vodka-macos).",
-    "fr": "Le moyen multi-runner le plus simple d'essayer VI sur Mac sans Terminal : v3.5.3-v3.5.4 ajoutent la configuration pseudo-terminal de Vodka macOS et des correctifs de disposition du chargeur CrossOver 26.3 / Preview 27, en s'appuyant sur la v3.5.2 avec WinMac FSR 4 Lite par défaut sur M1-M6, l'onglet natif DualSense USB/Bluetooth, les icônes d'entrée automatiques, le nettoyage de cache par runner, Game Screen plein écran, Sauvegardes en 3 onglets et installations en 1 clic pour WinMac, MacBox GDK, srt54558, BareMetalVI, larp-macos et Vodka macOS (mathiash98/vodka-macos).",
-    "de": "Der einfachste Multi-Runner-Weg, VI auf dem Mac ohne Terminal zu testen: v3.5.3-v3.5.4 ergänzen das Pseudo-Terminal-Setup für Vodka macOS und Loader-Layout-Korrekturen für CrossOver 26.3 / Preview 27 auf Basis von v3.5.2 mit WinMac FSR 4 Lite als M1-M6-Standard, nativem USB/Bluetooth-DualSense-Tab, automatisch wechselnden Eingabesymbolen, Cache-Bereinigung pro Runner, Vollbild-Game-Screen, 3-Tab-Spielständen und 1-Klick-Installationen für WinMac, MacBox GDK, srt54558, BareMetalVI, larp-macos und Vodka macOS (mathiash98/vodka-macos).",
-    "pt": "A forma multi-runner mais fácil de testar VI no Mac sem Terminal: v3.5.3-v3.5.4 adicionam configuração pseudo-terminal do Vodka macOS e correções de layout do carregador no CrossOver 26.3 / Preview 27, partindo da v3.5.2 com WinMac FSR 4 Lite padrão em M1-M6, aba nativa DualSense USB/Bluetooth, prompts de entrada automáticos, Limpar cache por runner, Game Screen em tamanho completo, Saves em 3 abas e instalações em 1 clique para WinMac, MacBox GDK, srt54558, BareMetalVI, larp-macos e Vodka macOS (mathiash98/vodka-macos)."
-  },
-  "14fabd2dbdd3": {
-    "en": "v3.5.4 (mac-3.5.4) fixes Vodka macOS install and launch on CrossOver 26.3 and CrossOver Preview 27 (verified Preview 27.0.0.41073, Wine 11.17 + D3DMetal 4.0b4) via an external cached bin/wineloader link to lib/wine/x86_64-unix/wine without modifying signed CrossOver.app; v3.5.3 runs Vodka macOS setup in a pseudo-terminal answering its own [y/N] prompts (pinned Microsoft x64 compiler, Homebrew, Rust).",
-    "es": "v3.5.4 (mac-3.5.4) corrige la instalación y el arranque de Vodka macOS en CrossOver 26.3 y CrossOver Preview 27 (verificado Preview 27.0.0.41073, Wine 11.17 + D3DMetal 4.0b4) mediante un enlace externo en caché bin/wineloader hacia lib/wine/x86_64-unix/wine sin modificar CrossOver.app firmado; v3.5.3 ejecuta la configuración de Vodka macOS en un pseudo-terminal respondiendo sus propios avisos [y/N] (compilador Microsoft x64 fijado, Homebrew, Rust).",
-    "fr": "v3.5.4 (mac-3.5.4) corrige l'installation et le lancement de Vodka macOS sur CrossOver 26.3 et CrossOver Preview 27 (vérifié Preview 27.0.0.41073, Wine 11.17 + D3DMetal 4.0b4) via un lien externe en cache bin/wineloader vers lib/wine/x86_64-unix/wine sans modifier CrossOver.app signé ; v3.5.3 exécute la configuration de Vodka macOS dans un pseudo-terminal répondant à ses propres invites [y/N] (compilateur Microsoft x64 épinglé, Homebrew, Rust).",
-    "de": "v3.5.4 (mac-3.5.4) behebt Installation und Start von Vodka macOS auf CrossOver 26.3 und CrossOver Preview 27 (verifiziert Preview 27.0.0.41073, Wine 11.17 + D3DMetal 4.0b4) über einen externen gecachten bin/wineloader-Link auf lib/wine/x86_64-unix/wine ohne Änderung der signierten CrossOver.app; v3.5.3 führt das Vodka-macOS-Setup in einem Pseudo-Terminal aus und beantwortet seine eigenen [y/N]-Abfragen (fixierter Microsoft-x64-Compiler, Homebrew, Rust).",
-    "pt": "v3.5.4 (mac-3.5.4) corrige a instalação e inicialização do Vodka macOS no CrossOver 26.3 e CrossOver Preview 27 (verificado Preview 27.0.0.41073, Wine 11.17 + D3DMetal 4.0b4) via link externo em cache bin/wineloader para lib/wine/x86_64-unix/wine sem modificar o CrossOver.app assinado; v3.5.3 executa o setup do Vodka macOS em um pseudo-terminal respondendo aos próprios prompts [y/N] (compilador Microsoft x64 fixado, Homebrew, Rust)."
-  },
   "3376f386d07a": {
     "en": "Native SwiftUI .app",
     "es": ".app SwiftUI nativa",
@@ -8636,5 +8608,362 @@
     "fr": "WinMac 3dda229 a atteint 20-24 FPS natifs pendant 45 min sur 16 Go. Sur Air M5 16 Go, restez sur v0.1.13 avec WINMAC_SET=16gb (#492). MacBox GDK a atteint ~22 FPS sur 24 Go.",
     "de": "WinMac 3dda229 erreichte mit 16 GB 45 Min. lang 20-24 native FPS. Bleibe auf dem M5 Air mit 16 GB bei v0.1.13 mit WINMAC_SET=16gb (#492). MacBox GDK erreichte ~22 FPS mit 24 GB.",
     "pt": "WinMac 3dda229 atingiu 20-24 FPS nativos por 45 min com 16 GB. No Air M5 de 16 GB, mantenha a v0.1.13 com WINMAC_SET=16gb (#492). MacBox GDK atingiu ~22 FPS com 24 GB."
+  },
+  "e47f7c1d702c": {
+    "en": "Private Native Metal port running x86-64 via Rosetta 2 and a separate GFX10-to-Metal GPU process with self-reported M1 Max prologue play.",
+    "es": "Port privado Native Metal que ejecuta x86-64 con Rosetta 2 y un proceso GPU GFX10-a-Metal separado con prólogo autoreportado en M1 Max.",
+    "fr": "Portage privé Native Metal exécutant x86-64 via Rosetta 2 et un processus GPU GFX10-vers-Metal séparé avec prologue auto-rapporté sur M1 Max.",
+    "de": "Privater Native-Metal-Port mit x86-64 über Rosetta 2 und getrenntem GFX10-zu-Metal-GPU-Prozess samt eigenberichtetem M1-Max-Prolog.",
+    "pt": "Port privado Native Metal rodando x86-64 via Rosetta 2 e processo GPU GFX10-para-Metal separado com prólogo autorrelatado no M1 Max."
+  },
+  "e75d68bc9bef": {
+    "en": "Private Native Metal successor to Native-Victory-macOS running Rosetta 2 with direct GFX10-to-Metal translation and self-reported M5 Pro prologue play.",
+    "es": "Sucesor privado Native Metal de Native-Victory-macOS bajo Rosetta 2 con traducción directa GFX10-a-Metal y prólogo autoreportado en M5 Pro.",
+    "fr": "Successeur privé Native Metal de Native-Victory-macOS sous Rosetta 2 avec traduction directe GFX10-vers-Metal et prologue auto-rapporté sur M5 Pro.",
+    "de": "Privater Native-Metal-Nachfolger von Native-Victory-macOS unter Rosetta 2 mit direkter GFX10-zu-Metal-Übersetzung und eigenberichtetem M5-Pro-Prolog.",
+    "pt": "Sucessor privado Native Metal do Native-Victory-macOS sob Rosetta 2 com tradução direta GFX10-para-Metal e prólogo autorrelatado no M5 Pro."
+  },
+  "f60d90dd61af": {
+    "en": "Native macOS d3d12_metal runtime running under Rosetta 2 with an embedded FEXCore ARM64 path and self-reported short M4 Pro open-world runs.",
+    "es": "Runtime nativo macOS d3d12_metal bajo Rosetta 2 con ruta FEXCore ARM64 integrada y pruebas cortas autoreportadas en mundo abierto en M4 Pro.",
+    "fr": "Runtime natif macOS d3d12_metal sous Rosetta 2 avec voie FEXCore ARM64 intégrée et courtes sessions monde ouvert auto-rapportées sur M4 Pro.",
+    "de": "Native macOS-d3d12_metal-Laufzeit unter Rosetta 2 mit integriertem FEXCore-ARM64-Pfad und kurzen eigenberichteten M4-Pro-Open-World-Läufen.",
+    "pt": "Runtime nativo macOS d3d12_metal sob Rosetta 2 com rota FEXCore ARM64 embutida e testes curtos autorrelatados em mundo aberto no M4 Pro."
+  },
+  "869cc748eb8e": {
+    "en": "Archived Native Metal pioneer whose public work consolidated into BareMetalVI and private continuation moved to Leonida Native.",
+    "es": "Pionero Native Metal archivado cuyo trabajo público pasó a BareMetalVI y su continuación privada a Leonida Native.",
+    "fr": "Pionnier Native Metal archivé dont le travail public a rejoint BareMetalVI et la suite privée a migré vers Leonida Native.",
+    "de": "Archivierter Native-Metal-Pionier, dessen öffentliche Arbeit in BareMetalVI aufging und privat als Leonida Native weiterläuft.",
+    "pt": "Pioneiro Native Metal arquivado cujo trabalho público consolidou-se no BareMetalVI e a continuação privada seguiu no Leonida Native."
+  },
+  "1c9be8a1190a": {
+    "en": "Pure ARM64 AOT + direct Metal port (no Wine, no Rosetta 2) with self-reported M5 Max 128 GB prologue play on a private speed build.",
+    "es": "Port ARM64 AOT puro + Metal directo (sin Wine ni Rosetta 2) con prólogo autoreportado en M5 Max 128 GB en una build privada.",
+    "fr": "Portage ARM64 AOT pur + Metal direct (sans Wine ni Rosetta 2) avec prologue auto-rapporté sur M5 Max 128 Go sur une build privée.",
+    "de": "Reiner ARM64-AOT + Direct-Metal-Port (ohne Wine und Rosetta 2) mit eigenberichtetem M5-Max-128-GB-Prolog auf privatem Speed-Build.",
+    "pt": "Port ARM64 AOT puro + Metal direto (sem Wine nem Rosetta 2) com prólogo autorrelatado no M5 Max 128 GB em build privada."
+  },
+  "92e91a72985a": {
+    "en": "Public Rust Native Metal Xbox Series S runtime (zero Wine, zero D3DMetal) reaching the world opening with Rosetta 2 and MetalFX.",
+    "es": "Runtime público en Rust Native Metal para Xbox Series S (sin Wine ni D3DMetal) que llega al inicio del mundo con Rosetta 2 y MetalFX.",
+    "fr": "Runtime public Rust Native Metal Xbox Series S (sans Wine ni D3DMetal) atteignant l'ouverture du monde avec Rosetta 2 et MetalFX.",
+    "de": "Öffentliche Rust-Native-Metal-Laufzeit für Xbox Series S (ohne Wine und D3DMetal), die mit Rosetta 2 und MetalFX den Weltstart erreicht.",
+    "pt": "Runtime público Rust Native Metal para Xbox Series S (sem Wine nem D3DMetal) chegando à abertura do mundo com Rosetta 2 e MetalFX."
+  },
+  "b0a7aab4c268": {
+    "en": "Private Native Metal runtime reaching the Xbox Series S world loop under Rosetta 2 with an experimental ARM64 path, still rendering black.",
+    "es": "Runtime privado Native Metal que alcanza el bucle de mundo Xbox Series S bajo Rosetta 2 con ruta ARM64 experimental, aún en pantalla negra.",
+    "fr": "Runtime privé Native Metal atteignant la boucle monde Xbox Series S sous Rosetta 2 avec voie ARM64 expérimentale, rendu encore noir.",
+    "de": "Private Native-Metal-Laufzeit im Xbox-Series-S-Weltloop unter Rosetta 2 mit experimentellem ARM64-Pfad, noch schwarze Ausgabe.",
+    "pt": "Runtime privado Native Metal chegando ao loop de mundo Xbox Series S sob Rosetta 2 com rota ARM64 experimental, ainda em tela preta."
+  },
+  "fa6220ac464e": {
+    "en": "Pure ARM64 AOT + direct Metal port built on BareMetalVI reaching sustained headless world runs with zero Wine or Rosetta 2.",
+    "es": "Port ARM64 AOT puro + Metal directo basado en BareMetalVI con ejecuciones sostenidas en mundo sin ventana, sin Wine ni Rosetta 2.",
+    "fr": "Portage ARM64 AOT pur + Metal direct basé sur BareMetalVI réalisant des sessions monde headless durables sans Wine ni Rosetta 2.",
+    "de": "Reiner ARM64-AOT + Direct-Metal-Port auf Basis von BareMetalVI mit stabilen Headless-Weltläufen ganz ohne Wine oder Rosetta 2.",
+    "pt": "Port ARM64 AOT puro + Metal direto baseado no BareMetalVI com execuções sustentadas em mundo headless sem Wine nem Rosetta 2."
+  },
+  "b049c0b16632": {
+    "en": "Private from-scratch pure ARM64 static recompilation rendering opening video, intro text, and audio on M3 Max.",
+    "es": "Recompilación estática ARM64 pura privada desde cero que muestra el vídeo inicial, texto de intro y audio en M3 Max.",
+    "fr": "Recompilation statique ARM64 pure privée depuis zéro affichant vidéo d'ouverture, texte d'intro et audio sur M3 Max.",
+    "de": "Private reine ARM64-Static-Recompilation von Grund auf mit Intro-Video, Intro-Text und Audio auf dem M3 Max.",
+    "pt": "Recompilação estática ARM64 pura privada do zero exibindo vídeo de abertura, texto de intro e áudio no M3 Max."
+  },
+  "68c6300e4cd9": {
+    "en": "Private native ARM64 and Metal decompilation opening a macOS window with loading artwork and studio logo on base M5 24 GB.",
+    "es": "Descompilación privada nativa ARM64 y Metal que abre ventana macOS con arte de carga y logo del estudio en M5 base 24 GB.",
+    "fr": "Décompilation privée native ARM64 et Metal ouvrant une fenêtre macOS avec écran de chargement et logo studio sur M5 base 24 Go.",
+    "de": "Private native ARM64- und Metal-Dekompilation mit macOS-Fenster, Ladebildschirm und Studio-Logo auf dem Basis-M5 24 GB.",
+    "pt": "Descompilação privada nativa ARM64 e Metal abrindo janela macOS com arte de carregamento e logo do estúdio no M5 base 24 GB."
+  },
+  "821bbe828e81": {
+    "en": "Public Wine-free Rust Mach-O host running title threads under Rosetta 2 on M5 16 GB with stubbed GPU draw calls.",
+    "es": "Host público en Rust Mach-O sin Wine que ejecuta hilos del título bajo Rosetta 2 en M5 16 GB con llamadas GPU simuladas.",
+    "fr": "Hôte public Rust Mach-O sans Wine exécutant les threads du titre sous Rosetta 2 sur M5 16 Go avec appels GPU factices.",
+    "de": "Öffentlicher Wine-freier Rust-Mach-O-Host für Titel-Threads unter Rosetta 2 auf M5 16 GB mit Stub-GPU-Draw-Calls.",
+    "pt": "Host público Rust Mach-O sem Wine rodando threads do título sob Rosetta 2 no M5 16 GB com chamadas GPU stubadas."
+  },
+  "b51ab1cae107": {
+    "en": "Clean Rust Xbox Series emulator for macOS using Rosetta Mach-O execution and direct GFX10-to-MSL translation at groundwork stage.",
+    "es": "Emulador limpio en Rust de Xbox Series para macOS con ejecución Mach-O en Rosetta y traducción directa GFX10-a-MSL en fase inicial.",
+    "fr": "Émulateur propre Rust Xbox Series pour macOS via exécution Mach-O Rosetta et traduction directe GFX10-vers-MSL au stade fondations.",
+    "de": "Sauberer Rust-Xbox-Series-Emulator für macOS mit Rosetta-Mach-O-Ausführung und direkter GFX10-zu-MSL-Übersetzung im Grundbaustadium.",
+    "pt": "Emulador limpo em Rust de Xbox Series para macOS usando execução Mach-O via Rosetta e tradução direta GFX10-para-MSL em fase base."
+  },
+  "d9f1b91ac23f": {
+    "en": "Clean-room pure ARM64 + Native Metal runtime passing synthetic Metal fixtures; score held at groundwork pending public boot log proof.",
+    "es": "Runtime clean-room ARM64 puro + Native Metal que supera pruebas sintéticas Metal; puntuación en base a la espera de logs públicos de arranque.",
+    "fr": "Runtime clean-room ARM64 pur + Native Metal validant des tests Metal synthétiques ; score maintenu aux fondations sans log de boot public.",
+    "de": "Clean-Room-Laufzeit mit reinem ARM64 + Native Metal und bestandenen synthetischen Metal-Tests; Bewertung bleibt ohne Boot-Log bei Basisarbeit.",
+    "pt": "Runtime clean-room ARM64 puro + Native Metal aprovando testes sintéticos Metal; nota mantida em base aguardando log público de boot."
+  },
+  "ac04e13344f5": {
+    "en": "Archived Wine + D3DMetal fork verified across 17 Macs before GitHub HTTP 451 DMCA takedown; succeeded by clean-room MacBox GDK.",
+    "es": "Fork archivado Wine + D3DMetal verificado en 17 Macs antes del retiro GitHub HTTP 451; sucedido por el clean-room MacBox GDK.",
+    "fr": "Fork archivé Wine + D3DMetal vérifié sur 17 Mac avant retrait GitHub HTTP 451 ; remplacé par le projet clean-room MacBox GDK.",
+    "de": "Archivierter Wine + D3DMetal-Fork, auf 17 Macs vor dem GitHub-HTTP-451-Takedown verifiziert; Nachfolger ist Clean-Room MacBox GDK.",
+    "pt": "Fork arquivado Wine + D3DMetal verificado em 17 Macs antes da remoção GitHub HTTP 451; sucedido pelo clean-room MacBox GDK."
+  },
+  "0ba2b14eb5ba": {
+    "en": "Archived Wine + D3DMetal engineering branch featuring zero-copy mach_vm_remap and CPU BVH indirect lighting before HTTP 451 takedown.",
+    "es": "Rama archivada Wine + D3DMetal con mach_vm_remap sin copia e iluminación indirecta BVH en CPU antes del retiro HTTP 451.",
+    "fr": "Branche archivée Wine + D3DMetal incluant mach_vm_remap zéro-copie et éclairage indirect BVH CPU avant retrait HTTP 451.",
+    "de": "Archivierter Wine + D3DMetal-Zweig mit Zero-Copy-mach_vm_remap und CPU-BVH-Beleuchtung vor dem HTTP-451-Takedown.",
+    "pt": "Branch arquivado Wine + D3DMetal com mach_vm_remap zero-copy e iluminação indireta BVH em CPU antes da remoção HTTP 451."
+  },
+  "e7eeeb3b541d": {
+    "en": "Archived Hybrid Direct Metal continuation fork of Halfwave offline after GitHub HTTP 404; continued in ForjaVI.",
+    "es": "Fork archivado Metal Híbrido sucesor de Halfwave fuera de línea tras HTTP 404 en GitHub; continuado en ForjaVI.",
+    "fr": "Fork archivé Metal Hybride issu de Halfwave hors ligne après HTTP 404 GitHub ; poursuivi dans ForjaVI.",
+    "de": "Archivierter Hybrid-Direct-Metal-Fork von Halfwave nach GitHub-HTTP-404 offline; weitergeführt in ForjaVI.",
+    "pt": "Fork arquivado Hybrid Direct Metal derivado do Halfwave fora do ar após HTTP 404 no GitHub; continuado no ForjaVI."
+  },
+  "038ad1120ff0": {
+    "en": "Archived Fast-Track pioneer removed by GitHub HTTP 451 DMCA takedown; direct Metal route continues in clean-room fork VIne.",
+    "es": "Pionero Fast-Track archivado retirado por HTTP 451 en GitHub; la vía Metal directa continúa en el fork clean-room VIne.",
+    "fr": "Pionnier Fast-Track archivé retiré par HTTP 451 sur GitHub ; la voie Metal directe continue dans le fork clean-room VIne.",
+    "de": "Archivierter Fast-Track-Pionier nach GitHub-HTTP-451 entfernt; der Direct-Metal-Weg läuft im Clean-Room-Fork VIne weiter.",
+    "pt": "Pioneiro Fast-Track arquivado removido via HTTP 451 no GitHub; a rota Direct Metal continua no fork clean-room VIne."
+  },
+  "fc3f8f5ab7cb": {
+    "en": "Public GPL-3.0 Hybrid Direct Metal runtime with async compute overlap and native Metal RT, currently measured on short M3 Max intro cutscenes.",
+    "es": "Runtime público GPL-3.0 Metal Híbrido con solapamiento de cómputo asíncrono y RT Metal nativo, medido por ahora en intros cortas en M3 Max.",
+    "fr": "Runtime public GPL-3.0 Metal Hybride avec calcul asynchrone et RT Metal natif, mesuré pour l'instant sur de courtes intros M3 Max.",
+    "de": "Öffentliche GPL-3.0-Hybrid-Direct-Metal-Laufzeit mit Async-Compute und nativem Metal-RT, bislang in kurzen M3-Max-Intros gemessen.",
+    "pt": "Runtime público GPL-3.0 Hybrid Direct Metal com async compute e RT Metal nativo, medido até agora em cenas iniciais curtas no M3 Max."
+  },
+  "595e37c3c3b5": {
+    "en": "Archived Hybrid Direct Metal fork removed from GitHub (HTTP 404, cause unknown) with no public mirror.",
+    "es": "Fork archivado Metal Híbrido retirado de GitHub (HTTP 404, causa desconocida) sin espejo público.",
+    "fr": "Fork archivé Metal Hybride retiré de GitHub (HTTP 404, cause inconnue) sans miroir public.",
+    "de": "Archivierter Hybrid-Direct-Metal-Fork von GitHub entfernt (HTTP 404, Ursache unbekannt) ohne öffentlichen Mirror.",
+    "pt": "Fork arquivado Hybrid Direct Metal removido do GitHub (HTTP 404, causa desconhecida) sem mirror público."
+  },
+  "a2f61d57c2ae": {
+    "en": "Verified Hybrid Wine + Direct Metal port (no D3DMetal) reaching lit 3D scenes with 60 s texture reclamation, not playable yet.",
+    "es": "Port verificado Wine + Metal directo (sin D3DMetal) que alcanza escenas 3D iluminadas con limpieza de texturas cada 60 s, aún no jugable.",
+    "fr": "Portage vérifié Wine + Metal direct (sans D3DMetal) atteignant des scènes 3D éclairées avec recyclage de textures 60 s, pas encore jouable.",
+    "de": "Verifizierter Hybrid-Port (Wine + Direct Metal ohne D3DMetal) mit beleuchteten 3D-Szenen und 60-s-Texturbereinigung, noch nicht spielbar.",
+    "pt": "Port verificado Wine + Metal direto (sem D3DMetal) alcançando cenas 3D iluminadas com coleta de texturas a cada 60 s, ainda não jogável."
+  },
+  "1bb84b70323f": {
+    "en": "Paused Apple M5 24 GB performance study of VIctory-macOS documenting Wine + D3DMetal CPU prep bottlenecks in the 3D world.",
+    "es": "Estudio pausado de rendimiento en Apple M5 24 GB sobre VIctory-macOS que documenta cuellos de botella CPU en Wine + D3DMetal.",
+    "fr": "Étude de performances en pause sur Apple M5 24 Go de VIctory-macOS documentant les goulots CPU de Wine + D3DMetal en monde 3D.",
+    "de": "Pausierte Leistungsstudie auf Apple M5 24 GB zu VIctory-macOS über CPU-Engpässe von Wine + D3DMetal in der 3D-Welt.",
+    "pt": "Estudo pausado de desempenho no Apple M5 24 GB do VIctory-macOS documentando gargalos de CPU do Wine + D3DMetal no mundo 3D."
+  },
+  "4910d6957a58": {
+    "en": "Full GPL-3.0 ARM64 AOT + direct Metal engine derived from BareMetalVI with UMA pool residency and offline shader catalog tests.",
+    "es": "Motor GPL-3.0 ARM64 AOT + Metal directo derivado de BareMetalVI con residencia UMA y pruebas de catálogo offline de shaders.",
+    "fr": "Moteur GPL-3.0 ARM64 AOT + Metal direct dérivé de BareMetalVI avec résidence mémoire UMA et tests de catalogue shaders hors ligne.",
+    "de": "Volle GPL-3.0-ARM64-AOT + Direct-Metal-Engine auf BareMetalVI-Basis mit UMA-Residency und Offline-Shader-Katalogtests.",
+    "pt": "Engine GPL-3.0 ARM64 AOT + Metal direto derivada do BareMetalVI com residência de pools UMA e testes de catálogo offline de shaders."
+  },
+  "534995d2f71c": {
+    "en": "Native Python launcher wrapping a pinned Halfwave Wine/D3DMetal engine, showing the 3D prison corridor with severe geometry defects.",
+    "es": "Lanzador nativo en Python sobre un motor Halfwave Wine/D3DMetal fijado, mostrando el pasillo 3D inicial con fuertes defectos geométricos.",
+    "fr": "Lanceur natif Python autour d'un moteur Halfwave Wine/D3DMetal figé, affichant le couloir 3D initial avec de forts défauts géométriques.",
+    "de": "Nativer Python-Launcher um eine fixierte Halfwave-Wine/D3DMetal-Engine mit 3D-Korridor und starken Geometriefehlern.",
+    "pt": "Launcher nativo em Python envolvendo uma engine Halfwave Wine/D3DMetal fixa, exibindo o corredor 3D inicial com defeitos graves de geometria."
+  },
+  "14fb054f3c7a": {
+    "en": "Archived Hybrid Wine + Direct Metal prototype removed by GitHub HTTP 451 DMCA takedown after reaching the prologue doorway.",
+    "es": "Prototipo archivado Wine + Metal directo retirado por GitHub HTTP 451 tras alcanzar la puerta del prólogo.",
+    "fr": "Prototype archivé Wine + Metal direct retiré par GitHub HTTP 451 après avoir atteint l'entrée du prologue.",
+    "de": "Archivierter Hybrid-Prototyp (Wine + Direct Metal), nach Erreichen des Prolog-Eingangs via GitHub HTTP 451 entfernt.",
+    "pt": "Protótipo arquivado Wine + Metal direto removido via GitHub HTTP 451 após alcançar a porta do prólogo."
+  },
+  "f163254eb844": {
+    "en": "Archived WineHQ + MoltenVK 1.4.2 port reaching first-run UI and 4K intro before HTTP 451 DMCA takedown, gated by missing mesh shaders.",
+    "es": "Port archivado WineHQ + MoltenVK 1.4.2 que alcanzó la interfaz inicial e intro 4K antes del retiro HTTP 451, frenado por falta de mesh shaders.",
+    "fr": "Portage archivé WineHQ + MoltenVK 1.4.2 atteignant l'UI initiale et l'intro 4K avant retrait HTTP 451, bloqué sans mesh shaders.",
+    "de": "Archivierter WineHQ + MoltenVK-1.4.2-Port bis zum Start-UI und 4K-Intro vor HTTP-451-Takedown, begrenzt durch fehlende Mesh-Shader.",
+    "pt": "Port arquivado WineHQ + MoltenVK 1.4.2 chegando à UI inicial e intro 4K antes da remoção HTTP 451, limitado por falta de mesh shaders."
+  },
+  "87fdc8e215f0": {
+    "en": "Rosetta 2 + CrossOver Wine + D3DMetal XCL patchset displaying animated intro mural and setup text, blocked before main menu.",
+    "es": "Conjunto de parches XCL con Rosetta 2 + CrossOver Wine + D3DMetal que muestra el mural animado y texto inicial antes del menú principal.",
+    "fr": "Patchset XCL Rosetta 2 + CrossOver Wine + D3DMetal affichant la fresque d'intro animée et le texte initial, bloqué avant le menu principal.",
+    "de": "XCL-Patchset mit Rosetta 2 + CrossOver Wine + D3DMetal samt animiertem Intro-Bild und Setup-Text, vor dem Hauptmenü blockiert.",
+    "pt": "Conjunto de patches XCL com Rosetta 2 + CrossOver Wine + D3DMetal exibindo mural animado e texto de configuração antes do menu principal."
+  },
+  "88a424b48d62": {
+    "en": "Independent Xbox Series layer running CrossOver + Rosetta 2 + Mullion v0.5 into the world load transition with black 3D output.",
+    "es": "Capa independiente Xbox Series con CrossOver + Rosetta 2 + Mullion v0.5 que entra en la transición de carga del mundo con salida 3D en negro.",
+    "fr": "Couche indépendante Xbox Series sous CrossOver + Rosetta 2 + Mullion v0.5 atteignant la transition de chargement monde avec rendu 3D noir.",
+    "de": "Unabhängige Xbox-Series-Schicht mit CrossOver + Rosetta 2 + Mullion v0.5 bis zum Weltladeübergang mit schwarzer 3D-Ausgabe.",
+    "pt": "Camada independente Xbox Series rodando CrossOver + Rosetta 2 + Mullion v0.5 até a transição de carga do mundo com saída 3D preta."
+  },
+  "a286a3516120": {
+    "en": "Frozen GPL-3.0 MacBox GDK research fork targeting Apple7 M1 Max GPUs, documenting Wave64 compute, barrier, and register-spill limits.",
+    "es": "Fork congelado GPL-3.0 de investigación de MacBox GDK para GPUs Apple7 M1 Max, documentando límites Wave64, barreras y registros.",
+    "fr": "Fork figé GPL-3.0 de recherche MacBox GDK ciblant les GPU Apple7 M1 Max, documentant les limites Wave64, barrières et registres.",
+    "de": "Eingefrorener GPL-3.0-Forschungs-Fork von MacBox GDK für Apple7-M1-Max-GPUs über Wave64-Compute-, Barrier- und Register-Limits.",
+    "pt": "Fork congelado GPL-3.0 de pesquisa do MacBox GDK focado em GPUs Apple7 M1 Max, documentando limites de compute Wave64, barreiras e registradores."
+  },
+  "4625cb76955b": {
+    "en": "Visual Fix: WinMac fixes water speckles, fog, dark-scene fringes, and missing faces, plus adds 16:10 MacBook resolutions.",
+    "es": "Mejora visual: WinMac corrige puntos en el agua, niebla, bordes en escenas oscuras y rostros ausentes, además de añadir resoluciones 16:10 de MacBook.",
+    "fr": "Correctif visuel : WinMac corrige les artefacts d'eau, le brouillard, les franges sombres et les visages manquants, et ajoute les résolutions MacBook 16:10.",
+    "de": "Grafik-Fix: WinMac behebt Wasser-Artefakte, Nebel, dunkle Kanten und fehlende Gesichter und ergänzt 16:10-MacBook-Auflösungen.",
+    "pt": "Correção visual: WinMac corrige ruídos na água, névoa, bordas em cenas escuras e rostos ausentes, além de adicionar resoluções 16:10 de MacBook."
+  },
+  "312cc0d4e9a1": {
+    "en": "Base M4 16 GB Win: Independent testing hits 18.8 median / 19.8 avg native FPS with Hardware Ray Tracing on Series X (+4.3 FPS over software compute).",
+    "es": "Avance en M4 base 16 GB: pruebas independientes logran 18.8 medianos / 19.8 FPS nativos medios con Ray Tracing por hardware en Series X (+4.3 FPS frente a cómputo por software).",
+    "fr": "Avancée M4 base 16 Go : un test indépendant atteint 18.8 FPS médians / 19.8 moyens natifs avec Ray Tracing matériel sur Series X (+4.3 FPS vs calcul logiciel).",
+    "de": "Erfolg auf Basis-M4 16 GB: Unabhängige Tests erreichen 18.8 Median- / 19.8 Schnitt-FPS nativ mit Hardware-Raytracing auf Series X (+4.3 FPS ggü. Software-Compute).",
+    "pt": "Vitória no M4 base 16 GB: testes independentes atingem 18.8 medianos / 19.8 FPS nativos médios com Ray Tracing por hardware no Series X (+4.3 FPS sobre compute via software)."
+  },
+  "fce518cafd2a": {
+    "en": "Easier ARM64 Setup: vodka-macos now enables native ARM64 Wine (CrossArch) by default on macOS 27+ (no CrossOver needed) after an 80-min ultrawide 24.9 median FPS run.",
+    "es": "Instalación ARM64 más simple: vodka-macos activa Wine ARM64 nativo (CrossArch) por defecto en macOS 27+ sin CrossOver tras una sesión ultrawide de 80 min a 24.9 FPS medianos.",
+    "fr": "Setup ARM64 simplifié : vodka-macos active Wine ARM64 natif (CrossArch) par défaut sur macOS 27+ (sans CrossOver) après 80 min en ultrawide à 24.9 FPS médians.",
+    "de": "Einfacheres ARM64-Setup: vodka-macos aktiviert natives ARM64-Wine (CrossArch) ab macOS 27+ standardmäßig ohne CrossOver nach einem 80-Min-Ultrawide-Lauf bei 24.9 Median-FPS.",
+    "pt": "Setup ARM64 mais fácil: vodka-macos agora ativa Wine ARM64 nativo (CrossArch) por padrão no macOS 27+ (sem CrossOver) após 80 min em ultrawide a 24.9 FPS medianos."
+  },
+  "6a8cdeca3374": {
+    "en": "M1 & M3 Progress: ZverDVD M1 Max reached 18.4 median Verified FPS on M1 Max, and ScarlettMac v0.2.0 added persistent saves and 37.46 avg Prologue walks on M3 Max (Self-reported).",
+    "es": "Avances en M1 y M3: ZverDVD M1 Max alcanzó 18.4 FPS medianos verificados en M1 Max, y ScarlettMac v0.2.0 sumó partidas persistentes y 37.46 FPS medios en el prólogo en M3 Max (Autoreportado).",
+    "fr": "Progrès M1 & M3 : ZverDVD M1 Max atteint 18.4 FPS médians vérifiés sur M1 Max, et ScarlettMac v0.2.0 ajoute des sauvegardes persistantes et 37.46 FPS moyens dans le prologue sur M3 Max (Auto-rapporté).",
+    "de": "M1- & M3-Fortschritt: ZverDVD M1 Max erreichte 18.4 verifizierte Median-FPS auf dem M1 Max, und ScarlettMac v0.2.0 bietet persistente Spielstände sowie 37.46 Schnitt-FPS im M3-Max-Prolog (Eigenberichtet).",
+    "pt": "Progresso em M1 e M3: ZverDVD M1 Max alcançou 18.4 FPS medianos verificados no M1 Max, e ScarlettMac v0.2.0 trouxe saves persistentes e 37.46 FPS médios no prólogo no M3 Max (Autorrelatado)."
+  },
+  "535968ce6f83": {
+    "en": "Leading zero-Wine, zero-Rosetta Pure ARM64 + Direct Metal port verified across M1 through M5, including 25-min runs on 16 GB M1 at 9.4 GB wired RAM and 1-click launcher install. Caveat: native speeds sit at 11-15 FPS on Pro/Max Macs while CPU bottlenecks remain.",
+    "es": "Port líder Pure ARM64 + Direct Metal sin Wine ni Rosetta, verificado de M1 a M5, con sesiones de 25 min en M1 de 16 GB (9.4 GB de RAM cableada) e instalación en 1 clic por launcher. Aviso: la velocidad nativa ronda 11-15 FPS en Pro/Max por cuellos de CPU.",
+    "fr": "Portage leader Pure ARM64 + Direct Metal sans Wine ni Rosetta, vérifié de M1 à M5, incluant 25 min sur M1 16 Go (9.4 Go de RAM câblée) et installation en 1 clic via launcher. Réserve : la vitesse native reste à 11-15 FPS sur Pro/Max à cause du CPU.",
+    "de": "Führender Pure-ARM64- und Direct-Metal-Port ohne Wine und Rosetta, verifiziert von M1 bis M5, inklusive 25-Min-Läufen auf M1 16 GB (9.4 GB Wired-RAM) und 1-Klick-Launcher. Hinweis: Natives Tempo liegt auf Pro/Max bei 11-15 FPS wegen CPU-Engpässen.",
+    "pt": "Port líder Pure ARM64 + Direct Metal sem Wine nem Rosetta, verificado de M1 a M5, com sessões de 25 min no M1 de 16 GB (9.4 GB de RAM fixa) e instalação em 1 clique via launcher. Ressalva: o FPS nativo fica em 11-15 nos Macs Pro/Max por gargalos de CPU."
+  },
+  "8d7d68f96251": {
+    "en": "Zero-Wine Native Metal port verified across three Macs and tuned specifically for 16 GB unified memory, sustaining up to 30-min M4 runs at roughly 12.3 GB. Caveat: stays near 2.5-4.5 native FPS under Rosetta 2 with dark interiors, spikes, and cutscene OOMs.",
+    "es": "Port Native Metal sin Wine verificado en tres Macs y afinado para 16 GB de memoria unificada, logrando hasta 30 min en M4 con unos 12.3 GB. Aviso: se mantiene cerca de 2.5-4.5 FPS nativos bajo Rosetta 2 con interiores oscuros, picos y OOM en cinemáticas.",
+    "fr": "Portage Native Metal sans Wine vérifié sur trois Mac et pensé pour 16 Go de mémoire unifiée, tenant jusqu'à 30 min sur M4 vers 12.3 Go. Réserve : reste à 2.5-4.5 FPS natifs sous Rosetta 2 avec intérieurs sombres, pics géométriques et OOM en cinématiques.",
+    "de": "Wine-freier Native-Metal-Port, auf drei Macs verifiziert und gezielt für 16 GB Unified Memory abgestimmt, mit bis zu 30 Min auf M4 bei rund 12.3 GB. Hinweis: Bleibt unter Rosetta 2 bei 2.5-4.5 nativen FPS mit dunklen Innenräumen, Spikes und Cutscene-OOMs.",
+    "pt": "Port Native Metal sem Wine verificado em três Macs e ajustado para 16 GB de memória unificada, sustentando até 30 min no M4 perto de 12.3 GB. Ressalva: fica em 2.5-4.5 FPS nativos sob Rosetta 2, com interiores escuros, picos e OOM em cutscenes."
+  },
+  "c7bf42967c16": {
+    "en": "Clean-room Hybrid Direct Metal pioneer verified across M4-M6 Macs at 22-26 native FPS, including strong Base M5 and M6 runs, with 1-click Americas Launcher support. Caveat: development slowed after endorsing srt54558, leaving Retina 24 GB OOM and lighting bugs open.",
+    "es": "Pionero clean-room Hybrid Direct Metal verificado en Macs M4-M6 a 22-26 FPS nativos, con sólidos resultados en M5 y M6 base y soporte en 1 clic en Americas Launcher. Aviso: el desarrollo se frenó tras respaldar srt54558, dejando abiertos OOM en Retina 24 GB y fallos de luz.",
+    "fr": "Pionnier clean-room Hybrid Direct Metal vérifié sur Mac M4-M6 à 22-26 FPS natifs, avec de bons résultats sur M5/M6 de base et installation 1 clic via Americas Launcher. Réserve : développement ralenti après le soutien à srt54558, laissant des OOM Retina 24 Go et bugs d'éclairage.",
+    "de": "Clean-Room-Pionier für Hybrid Direct Metal, verifiziert auf M4-M6-Macs mit 22-26 nativen FPS samt starken M5-/M6-Basis-Läufen und 1-Klick-Americas-Launcher. Hinweis: Entwicklung nach Empfehlung von srt54558 verlangsamt, Retina-24-GB-OOM und Lichtfehler bleiben offen.",
+    "pt": "Pioneiro clean-room Hybrid Direct Metal verificado em Macs M4-M6 a 22-26 FPS nativos, incluindo fortes testes em M5 e M6 base, com suporte em 1 clique no Americas Launcher. Ressalva: o ritmo caiu após recomendar srt54558, mantendo OOM em Retina 24 GB e bugs de iluminação."
+  },
+  "dc7f2a8a49a3": {
+    "en": "Fast-iterating Hybrid Direct Metal fork hitting 25 native FPS on M4 and M5 Pro across M1-M5 Macs, with Metal 4, opt-in ARM64 Wine, and 1-click launcher install. Caveat: Base/Air 16 GB runs remain unverified and long sessions can hit inherited null-pointer crashes.",
+    "es": "Fork Hybrid Direct Metal de rápida evolución que alcanza 25 FPS nativos en M4 y M5 Pro de M1 a M5, con Metal 4, ARM64 Wine opcional e instalación en 1 clic. Aviso: faltan pruebas verificadas en Base/Air de 16 GB y las sesiones largas aún pueden sufrir fallos heredados.",
+    "fr": "Fork Hybrid Direct Metal très actif atteignant 25 FPS natifs sur M4 et M5 Pro (M1 à M5), avec Metal 4, ARM64 Wine en option et installation 1 clic. Réserve : aucun test vérifié sur Base/Air 16 Go et des crashs hérités restent possibles en longue session.",
+    "de": "Schnell entwickelter Hybrid-Direct-Metal-Fork mit 25 nativen FPS auf M4 und M5 Pro über M1-M5, inklusive Metal 4, optionalem ARM64 Wine und 1-Klick-Launcher. Hinweis: Basis/Air 16 GB noch unverifiziert und lange Sitzungen können geerbte Null-Pointer-Abstürze treffen.",
+    "pt": "Fork Hybrid Direct Metal de evolução rápida que atinge 25 FPS nativos no M4 e M5 Pro de M1 a M5, com Metal 4, ARM64 Wine opcional e instalação em 1 clique. Ressalva: faltam testes verificados em Base/Air 16 GB e sessões longas podem sofrer crashes herdados."
+  },
+  "15e7457b2ac2": {
+    "en": "Fastest overall Mac port, reaching 30 native FPS on M5 Pro, 4K on M5 Ultra, and up to 24 FPS on Base M4-M6 16 GB with Hardware RT, inline FSR 4, and 1-click WinMac.app setup. Caveat: M5 Air 16 GB users should stay on v0.1.13 until the v0.1.14 memory spike is fixed.",
+    "es": "El port más rápido en Mac: llega a 30 FPS nativos en M5 Pro, 4K en M5 Ultra y hasta 24 FPS en M4-M6 base de 16 GB con RT por hardware, FSR 4 integrado y WinMac.app en 1 clic. Aviso: en M5 Air 16 GB quédate en v0.1.13 hasta corregir el pico de memoria de v0.1.14.",
+    "fr": "Le portage Mac le plus rapide : 30 FPS natifs sur M5 Pro, 4K sur M5 Ultra et jusqu'à 24 FPS sur M4-M6 16 Go avec RT matériel, FSR 4 intégré et WinMac.app en 1 clic. Réserve : sur M5 Air 16 Go, restez sur v0.1.13 tant que le pic mémoire de v0.1.14 n'est pas corrigé.",
+    "de": "Schnellster Mac-Port insgesamt: 30 native FPS auf M5 Pro, 4K auf M5 Ultra und bis zu 24 FPS auf Basis-M4-M6 16 GB mit Hardware-RT, Inline-FSR 4 und 1-Klick-WinMac.app. Hinweis: Auf M5 Air 16 GB bei v0.1.13 bleiben, bis der v0.1.14-Speicherspike behoben ist.",
+    "pt": "Port mais rápido no Mac: chega a 30 FPS nativos no M5 Pro, 4K no M5 Ultra e até 24 FPS em M4-M6 base 16 GB com RT por hardware, FSR 4 integrado e WinMac.app em 1 clique. Ressalva: no M5 Air 16 GB fique na v0.1.13 até o pico de memória da v0.1.14 ser corrigido."
+  },
+  "85b792bfaf76": {
+    "en": "Stutter-focused Hybrid Direct Metal fork that sharply reduces frame hitches on M5 Pro 48 GB at 25.5-28.3 native FPS via larger residency caches. Caveat: requires 48 GB+ unified memory, manual builds, and remains self-reported pending independent verification.",
+    "es": "Fork Hybrid Direct Metal centrado en reducir tirones en M5 Pro 48 GB a 25.5-28.3 FPS nativos mediante cachés de residencia mayores. Aviso: exige 48 GB+ de memoria unificada, compilación manual y sigue siendo autorreportado a la espera de verificación externa.",
+    "fr": "Fork Hybrid Direct Metal axé sur la fluidité qui réduit nettement les saccades sur M5 Pro 48 Go à 25.5-28.3 FPS natifs via des caches étendus. Réserve : requiert 48 Go+ de mémoire unifiée, compilation manuelle et reste auto-déclaré faute de vérification tierce.",
+    "de": "Auf Ruckler-Abbau fokussierter Hybrid-Direct-Metal-Fork mit deutlich weniger Hitches auf M5 Pro 48 GB bei 25.5-28.3 nativen FPS dank größerer Caches. Hinweis: Benötigt 48 GB+ Unified Memory, manuellen Build und bleibt bis zur Zweitprüfung selbst gemeldet.",
+    "pt": "Fork Hybrid Direct Metal focado em fluidez que reduz drasticamente engasgos no M5 Pro 48 GB a 25.5-28.3 FPS nativos com caches maiores. Ressalva: exige 48 GB+ de memória unificada, compilação manual e segue autorreportado aguardando verificação externa."
+  },
+  "b7eb5b75b154": {
+    "en": "Standalone SwiftUI app port on Codeberg shipping concurrent GPU compute, parallel cache loading, and a compact 101 MB DMG installer. Caveat: an independent M5 Pro 24 GB test hit a black screen and 2.4 FPS outdoors, keeping it self-reported pending fixes.",
+    "es": "App SwiftUI independiente en Codeberg con cómputo GPU concurrente, carga paralela de cachés y un instalador DMG de 101 MB. Aviso: una prueba independiente en M5 Pro 24 GB encontró pantalla negra y 2.4 FPS en exteriores, por lo que sigue autorreportado.",
+    "fr": "Application SwiftUI autonome sur Codeberg avec calcul GPU concurrent, chargement parallèle du cache et installeur DMG compact de 101 Mo. Réserve : un test indépendant sur M5 Pro 24 Go a eu un écran noir et 2.4 FPS en extérieur, le gardant auto-déclaré.",
+    "de": "Eigenständige SwiftUI-App auf Codeberg mit parallelem GPU-Compute, parallelem Cache-Laden und kompaktem 101-MB-DMG-Installer. Hinweis: Ein unabhängiger M5-Pro-24-GB-Test traf auf Schwarzbild und 2.4 FPS im Freien, daher weiterhin selbst gemeldet.",
+    "pt": "App SwiftUI independente no Codeberg com computação GPU concorrente, carregamento paralelo de cache e instalador DMG compacto de 101 MB. Ressalva: um teste independente no M5 Pro 24 GB teve tela preta e 2.4 FPS ao ar livre, mantendo-o autorreportado."
+  },
+  "481ac680cffa": {
+    "en": "Hybrid Direct Metal port tailored for 16 GB Macs using a strict 9.5 GiB residency cap and stream pager, logging 12.1-12.6 median native FPS on Base M4 and M2 Pro. Caveat: both tested Macs are team-reported, keeping it self-reported until external verification lands.",
+    "es": "Port Hybrid Direct Metal adaptado para Macs de 16 GB con tope estricto de 9.5 GiB y paginador de streaming, logrando 12.1-12.6 FPS nativos medianos en M4 base y M2 Pro. Aviso: ambos equipos son del propio equipo, así que sigue autorreportado hasta verificación externa.",
+    "fr": "Portage Hybrid Direct Metal conçu pour Mac 16 Go avec plafond strict de 9.5 GiB et pager de flux, mesuré à 12.1-12.6 FPS natifs médians sur M4 et M2 Pro. Réserve : les deux tests viennent de l'équipe, il reste donc auto-déclaré en attente de vérification tierce.",
+    "de": "Hybrid-Direct-Metal-Port für 16-GB-Macs mit striktem 9.5-GiB-Limit und Stream-Pager, der 12.1-12.6 native Median-FPS auf Basis-M4 und M2 Pro erreicht. Hinweis: Beide Macs stammen vom eigenen Team, daher bis zur externen Prüfung selbst gemeldet.",
+    "pt": "Port Hybrid Direct Metal voltado para Macs de 16 GB com teto rígido de 9.5 GiB e paginador de stream, marcando 12.1-12.6 FPS nativos medianos no M4 base e M2 Pro. Ressalva: ambos os Macs são da própria equipe, mantendo-o autorreportado até verificação externa."
+  },
+  "4022265eca6a": {
+    "en": "Most enduring multi-hour port on 24 GB+ Macs, verified up to 29 native FPS on M4 Max and 24.9 FPS over 80-min ultrawide runs with Hardware RT and default ARM64 Wine on macOS 27+. Caveat: 16 GB and Base/Air Macs remain untested, and falling rain is invisible.",
+    "es": "El port más resistente en sesiones largas con 24 GB+, verificado hasta 29 FPS nativos en M4 Max y 24.9 FPS durante 80 min en ultrawide con RT por hardware y ARM64 Wine por defecto en macOS 27+. Aviso: 16 GB y Base/Air siguen sin probarse y la lluvia no se ve.",
+    "fr": "Le portage le plus endurant sur Mac 24 Go+, vérifié jusqu'à 29 FPS natifs sur M4 Max et 24.9 FPS sur 80 min en ultrawide avec RT matériel et ARM64 Wine par défaut sous macOS 27+. Réserve : les Mac 16 Go et Base/Air ne sont pas testés et la pluie reste invisible.",
+    "de": "Ausdauerndster Mehrstunden-Port für Macs ab 24 GB, verifiziert bis 29 native FPS auf M4 Max und 24.9 FPS über 80 Min Ultrawide mit Hardware-RT und Standard-ARM64-Wine unter macOS 27+. Hinweis: 16-GB- und Basis/Air-Macs sind ungetestet und Regen bleibt unsichtbar.",
+    "pt": "Port mais resistente para longas sessões em Macs de 24 GB+, verificado em até 29 FPS nativos no M4 Max e 24.9 FPS por 80 min em ultrawide com RT por hardware e ARM64 Wine padrão no macOS 27+. Ressalva: Macs de 16 GB e Base/Air seguem sem testes e a chuva é invisível."
+  },
+  "e13b520f6648": {
+    "en": "Live Wine + D3DMetal port on git.gtahub.st delivering 93-min 4K Hardware RT sessions on M4 Max 128 GB with Americas Launcher support. Caveat: performance remains single-Mac self-reported (capped at 52.0 pending 2nd-Mac verification) and targets 32 GB+ systems.",
+    "es": "Port activo Wine + D3DMetal en git.gtahub.st con sesiones de 93 min en 4K con RT por hardware en M4 Max 128 GB y soporte de Americas Launcher. Aviso: el rendimiento sigue autorreportado en un solo Mac (tope 52.0 sin 2.º Mac) y apunta a equipos de 32 GB+.",
+    "fr": "Portage actif Wine + D3DMetal sur git.gtahub.st offrant 93 min en 4K avec RT matériel sur M4 Max 128 Go et support Americas Launcher. Réserve : performances auto-déclarées sur un seul Mac (plafonné à 52.0 sans 2e Mac) et orienté 32 Go+.",
+    "de": "Aktiver Wine- + D3DMetal-Port auf git.gtahub.st mit 93-Min-4K-Hardware-RT-Sitzungen auf M4 Max 128 GB und Americas-Launcher-Support. Hinweis: Leistung bisher nur selbst gemeldet auf einem Mac (gedeckelt bei 52.0 bis Zweit-Mac-Prüfung) und für 32 GB+ ausgelegt.",
+    "pt": "Port ativo Wine + D3DMetal no git.gtahub.st com sessões de 93 min em 4K com RT por hardware no M4 Max 128 GB e suporte ao Americas Launcher. Ressalva: desempenho segue autorreportado em um único Mac (limitado a 52.0 até verificação em 2º Mac) e foca sistemas de 32 GB+."
+  },
+  "343ba4fa1ff5": {
+    "en": "Play-first macOS app and frame-pacing HUD wrapping WinMac v0.1.13, adding persistent saves and 37.46 avg native FPS across short M3 Max 48 GB prologue walks. Caveat: tested on one Mac indoors only without open-world driving logs, and remains self-reported.",
+    "es": "App macOS lista para jugar con HUD de frametime sobre WinMac v0.1.13, que añade partidas persistentes y 37.46 FPS nativos medios en recorridos cortos del prólogo en M3 Max 48 GB. Aviso: probado solo en interiores en un Mac sin conducción en mundo abierto; autorreportado.",
+    "fr": "App macOS orientée jeu avec HUD de frame-pacing basée sur WinMac v0.1.13, ajoutant sauvegardes persistantes et 37.46 FPS natifs moyens sur de courtes marches en prologue sur M3 Max 48 Go. Réserve : testé en intérieur sur un seul Mac sans conduite, reste auto-déclaré.",
+    "de": "Spielorientierte macOS-App mit Frame-Pacing-HUD auf Basis von WinMac v0.1.13, samt dauerhaften Spielständen und 37.46 nativen Durchschnitts-FPS bei kurzen Prolog-Gängen auf M3 Max 48 GB. Hinweis: Nur auf einem Mac in Innenräumen ohne Open-World-Fahrt getestet; selbst gemeldet.",
+    "pt": "App macOS pronto para jogar com HUD de frame-pacing baseado no WinMac v0.1.13, trazendo saves persistentes e 37.46 FPS nativos médios em caminhadas curtas do prólogo no M3 Max 48 GB. Ressalva: testado só em interiores em um Mac sem direção em mundo aberto; autorreportado."
+  },
+  "dc3219852df6": {
+    "en": "Two-Mac verified Hybrid Direct Metal fork tuned for Apple7 and Apple8 GPUs, bringing playable 8.7-9.9 native FPS runs to M1 Max and M2 Pro 32 GB Macs. Caveat: requires manual setup, trails ZverDVD on M1 Max, and still carries daytime stall and translucent skin bugs.",
+    "es": "Fork Hybrid Direct Metal verificado en dos Macs para GPUs Apple7 y Apple8, llevando sesiones jugables de 8.7-9.9 FPS nativos a M1 Max y M2 Pro 32 GB. Aviso: exige configuración manual, va detrás de ZverDVD en M1 Max y conserva tirones diurnos y piel translúcida.",
+    "fr": "Fork Hybrid Direct Metal vérifié sur deux Mac pour GPU Apple7 et Apple8, offrant 8.7-9.9 FPS natifs jouables sur M1 Max et M2 Pro 32 Go. Réserve : installation manuelle, en retrait face à ZverDVD sur M1 Max, avec blocages diurnes et bug de peau translucide.",
+    "de": "Auf zwei Macs verifizierter Hybrid-Direct-Metal-Fork für Apple7- und Apple8-GPUs mit spielbaren 8.7-9.9 nativen FPS auf M1 Max und M2 Pro 32 GB. Hinweis: Manueller Aufbau nötig, hinter ZverDVD auf M1 Max und weiter mit Tageslicht-Hängern sowie durchscheinender Haut.",
+    "pt": "Fork Hybrid Direct Metal verificado em dois Macs para GPUs Apple7 e Apple8, levando 8.7-9.9 FPS nativos jogáveis ao M1 Max e M2 Pro 32 GB. Ressalva: exige configuração manual, fica atrás do ZverDVD no M1 Max e ainda tem travamentos diurnos e pele translúcida."
+  },
+  "e0da46204548": {
+    "en": "Fastest verified port for older Apple M1 Max GPUs, sustaining 18.4 median native FPS (up to 20 in-world) over 30-min sessions with DualSense support and shadow leak fixes. Caveat: requires manual launch flags plus a 10-min warmup, and targets M1 Max 32-64 GB only.",
+    "es": "El port verificado más rápido para GPUs Apple M1 Max, manteniendo 18.4 FPS nativos medianos (hasta 20 en mundo) durante 30 min con soporte DualSense y corrección de fugas de sombras. Aviso: pide banderas manuales, 10 min de calentamiento y apunta solo a M1 Max 32-64 GB.",
+    "fr": "Le portage vérifié le plus rapide pour GPU Apple M1 Max, tenant 18.4 FPS natifs médians (jusqu'à 20 en jeu) sur 30 min avec DualSense et correctifs d'ombres. Réserve : exige des options manuelles, 10 min de préchauffe et vise uniquement les M1 Max 32-64 Go.",
+    "de": "Schnellster verifizierter Port für ältere Apple-M1-Max-GPUs mit 18.4 nativen Median-FPS (bis 20 in der Welt) über 30 Min samt DualSense und Shadow-Leak-Fix. Hinweis: Benötigt manuelle Startflags, 10 Min Aufwärmzeit und zielt nur auf M1 Max 32-64 GB.",
+    "pt": "Port verificado mais rápido para GPUs Apple M1 Max, sustentando 18.4 FPS nativos medianos (até 20 no mundo) em sessões de 30 min com DualSense e correções de sombras. Ressalva: exige flags manuais, 10 min de aquecimento e mira apenas M1 Max 32-64 GB."
+  },
+  "18d4a694558a": {
+    "en": "Clean-room GPL-3.0 continuation of the direct D3D12-on-Metal route, holding VRAM near 6 GB on base M5 16 GB at 4.83 median native FPS with active command-buffer work. Caveat: still early speed-wise and remains self-reported pending a macOS 26+ 2nd-Mac test.",
+    "es": "Continuación clean-room GPL-3.0 de la vía directa D3D12-sobre-Metal, manteniendo la VRAM cerca de 6 GB en M5 base 16 GB a 4.83 FPS nativos medianos con trabajo activo en command buffers. Aviso: aún temprano en velocidad y autorreportado sin prueba de 2.º Mac en macOS 26+.",
+    "fr": "Suite clean-room GPL-3.0 de la voie directe D3D12-sur-Metal, gardant la VRAM vers 6 Go sur M5 16 Go à 4.83 FPS natifs médians avec travail actif sur les command buffers. Réserve : vitesse encore précoce et reste auto-déclaré sans test 2e Mac sous macOS 26+.",
+    "de": "Clean-Room-GPL-3.0-Fortsetzung des direkten D3D12-auf-Metal-Wegs mit rund 6 GB VRAM auf Basis-M5 16 GB bei 4.83 nativen Median-FPS und aktiver Command-Buffer-Arbeit. Hinweis: Tempo noch früh und weiterhin selbst gemeldet bis zu einem Zweit-Mac-Test unter macOS 26+.",
+    "pt": "Continuação clean-room GPL-3.0 da rota direta D3D12-sobre-Metal, mantendo a VRAM perto de 6 GB no M5 base 16 GB a 4.83 FPS nativos medianos com melhorias ativas em command buffers. Ressalva: velocidade ainda inicial e segue autorreportado aguardando teste em 2º Mac no macOS 26+."
+  },
+  "c9d201ba0187": {
+    "en": "Verified Wine + D3DMetal port proven for 36-min freeze-free runs on M6 32 GB with optional performance tweaks for high-end Macs. Caveat: fresh installs are blocked by unreachable upstream mirrors, and its fastest performance tier remains single-reporter only.",
+    "es": "Port verificado Wine + D3DMetal probado en sesiones de 36 min sin bloqueos en M6 32 GB con ajustes opcionales para Macs potentes. Aviso: las instalaciones nuevas fallan por espejos caídos y su nivel más rápido sigue siendo de un único reportero.",
+    "fr": "Portage vérifié Wine + D3DMetal éprouvé sur 36 min sans gel sur M6 32 Go avec options de performance pour Mac haut de gamme. Réserve : les installations neuves bloquent sur des miroirs inaccessibles et son mode le plus rapide reste issu d'un seul testeur.",
+    "de": "Verifizierter Wine- + D3DMetal-Port mit belegten 36-Min-Läufen ohne Hänger auf M6 32 GB samt optionalen Tweaks für High-End-Macs. Hinweis: Neuinstallationen scheitern an nicht erreichbaren Upstream-Mirrors und die schnellste Stufe stammt nur von einem Tester.",
+    "pt": "Port verificado Wine + D3DMetal comprovado em sessões de 36 min sem travamentos no M6 32 GB com ajustes opcionais para Macs topo de linha. Ressalva: instalações limpas falham por mirrors indisponíveis e seu modo mais rápido segue com relato único."
+  },
+  "ba4bc04e948e": {
+    "en": "The easiest multi-runner way to try VI on Mac without Terminal: v3.6.0 adds WinMac 0.1.14 shared saves support (~/Library/Application Support/WinMac/Saves), lets you pick Rosetta 2 vs Native ARM64 Wine 12 before installing WinMac (sharing saves across both), streamlines Settings into Picture, Controls, DualSense, World, and System tabs (removing 21 duplicate launch variables), and adds save detection for Palmera alongside larp-macos, vodka-macos, MacBox GDK, srt54558, and BareMetalVI.",
+    "es": "La forma multi-runner más sencilla de probar VI en Mac sin Terminal: v3.6.0 añade soporte de partidas compartidas de WinMac 0.1.14 (~/Library/Application Support/WinMac/Saves), permite elegir Rosetta 2 o ARM64 Wine 12 nativo antes de instalar WinMac (compartiendo partidas en ambos), ordena Ajustes en pestañas de Imagen, Controles, DualSense, Mundo y Sistema (eliminando 21 variables duplicadas) y añade detección de partidas para Palmera junto a larp-macos, vodka-macos, MacBox GDK, srt54558 y BareMetalVI.",
+    "fr": "Le moyen multi-runner le plus simple d'essayer VI sur Mac sans Terminal : v3.6.0 ajoute les sauvegardes partagées WinMac 0.1.14 (~/Library/Application Support/WinMac/Saves), permet de choisir Rosetta 2 ou ARM64 Wine 12 natif avant d'installer WinMac (sauvegardes partagées entre les deux), organise les Réglages en onglets Image, Contrôles, DualSense, Monde et Système (21 variables en doublon supprimées) et ajoute la détection des sauvegardes Palmera aux côtés de larp-macos, vodka-macos, MacBox GDK, srt54558 et BareMetalVI.",
+    "de": "Der einfachste Multi-Runner-Weg, VI ohne Terminal auf dem Mac zu testen: v3.6.0 ergänzt gemeinsame Spielstände für WinMac 0.1.14 (~/Library/Application Support/WinMac/Saves), bietet die Wahl zwischen Rosetta 2 und nativem ARM64 Wine 12 vor der WinMac-Installation (gemeinsame Spielstände für beide), gliedert Einstellungen in die Tabs Bild, Steuerung, DualSense, Welt und System (21 doppelte Startvariablen entfernt) und ergänzt Spielstand-Erkennung für Palmera neben larp-macos, vodka-macos, MacBox GDK, srt54558 und BareMetalVI.",
+    "pt": "A forma multi-runner mais fácil de testar VI no Mac sem Terminal: a v3.6.0 adiciona suporte a saves compartilhados do WinMac 0.1.14 (~/Library/Application Support/WinMac/Saves), permite escolher Rosetta 2 ou ARM64 Wine 12 nativo antes de instalar o WinMac (compartilhando saves entre ambos), organiza Ajustes nas abas Imagem, Controles, DualSense, Mundo e Sistema (removendo 21 variáveis duplicadas) e adiciona detecção de saves para Palmera junto a larp-macos, vodka-macos, MacBox GDK, srt54558 e BareMetalVI."
+  },
+  "ad1814c61ac1": {
+    "en": "v3.6.0 (mac-3.6.0, 2026-12-21) adds WinMac 0.1.14 shared saves support (~/Library/Application Support/WinMac/Saves), adds a Rosetta 2 vs Native ARM64 Wine 12 selector before installing WinMac (sharing saves across both), reorganizes Settings into Picture, Controls, DualSense, World, and System tabs (removing 21 duplicate launch variables), and adds save detection for Palmera alongside larp-macos, vodka-macos, and BareMetalVI.",
+    "es": "v3.6.0 (mac-3.6.0, 2026-12-21) añade soporte de partidas compartidas de WinMac 0.1.14 (~/Library/Application Support/WinMac/Saves), selector Rosetta 2 frente a ARM64 Wine 12 nativo antes de instalar WinMac (compartiendo partidas), reorganiza Ajustes en pestañas Imagen, Controles, DualSense, Mundo y Sistema (21 variables duplicadas eliminadas) y añade detección de partidas para Palmera junto a larp-macos, vodka-macos y BareMetalVI.",
+    "fr": "v3.6.0 (mac-3.6.0, 2026-12-21) ajoute les sauvegardes partagées WinMac 0.1.14 (~/Library/Application Support/WinMac/Saves), un sélecteur Rosetta 2 vs ARM64 Wine 12 natif avant d'installer WinMac (sauvegardes partagées), réorganise les Réglages en onglets Image, Contrôles, DualSense, Monde et Système (21 variables en doublon supprimées) et ajoute la détection des sauvegardes Palmera aux côtés de larp-macos, vodka-macos et BareMetalVI.",
+    "de": "v3.6.0 (mac-3.6.0, 2026-12-21) ergänzt gemeinsame WinMac-0.1.14-Spielstände (~/Library/Application Support/WinMac/Saves), eine Auswahl zwischen Rosetta 2 und nativem ARM64 Wine 12 vor der WinMac-Installation (gemeinsame Saves), strukturiert Einstellungen in die Tabs Bild, Steuerung, DualSense, Welt und System (21 doppelte Startvariablen entfernt) und fügt Spielstand-Erkennung für Palmera neben larp-macos, vodka-macos und BareMetalVI hinzu.",
+    "pt": "v3.6.0 (mac-3.6.0, 2026-12-21) adiciona suporte a saves compartilhados do WinMac 0.1.14 (~/Library/Application Support/WinMac/Saves), seletor Rosetta 2 vs ARM64 Wine 12 nativo antes de instalar o WinMac (saves compartilhados), reorganiza Ajustes nas abas Imagem, Controles, DualSense, Mundo e Sistema (21 variáveis duplicadas removidas) e adiciona detecção de saves para Palmera junto a larp-macos, vodka-macos e BareMetalVI."
+  },
+  "d6c7b0fee2d9": {
+    "en": "Choose from WinMac (picking Rosetta 2 or Native ARM64 Wine 12 before installing, with shared saves across both), WinMac 16 GB, MacBox GDK, srt54558's fork, BareMetalVI (no Wine), larp-macos, Vodka macOS, or Palmera save detection, plus Series S/X slider, tabbed Settings, Uninstall, and runners.local.json.",
+    "es": "Elige entre WinMac (seleccionando Rosetta 2 o ARM64 Wine 12 nativo antes de instalar, con partidas compartidas en ambos), WinMac 16 GB, MacBox GDK, el fork de srt54558, BareMetalVI (sin Wine), larp-macos, Vodka macOS o detección de partidas de Palmera, además de selector Series S/X, Ajustes en pestañas, Desinstalar y runners.local.json.",
+    "fr": "Choisissez parmi WinMac (Rosetta 2 ou ARM64 Wine 12 natif avant installation, sauvegardes partagées), WinMac 16 Go, MacBox GDK, le fork de srt54558, BareMetalVI (sans Wine), larp-macos, Vodka macOS ou détection des sauvegardes Palmera, plus curseur Series S/X, Réglages en onglets, Désinstallation et runners.local.json.",
+    "de": "Wähle zwischen WinMac (Rosetta 2 oder natives ARM64 Wine 12 vor der Installation mit gemeinsamen Spielständen), WinMac 16 GB, MacBox GDK, srt54558s Fork, BareMetalVI (ohne Wine), larp-macos, Vodka macOS oder Palmera-Spielstand-Erkennung, plus Series-S/X-Regler, Tab-Einstellungen, Deinstallieren und runners.local.json.",
+    "pt": "Escolha entre WinMac (selecionando Rosetta 2 ou ARM64 Wine 12 nativo antes de instalar, com saves compartilhados), WinMac 16 GB, MacBox GDK, o fork de srt54558, BareMetalVI (sem Wine), larp-macos, Vodka macOS ou detecção de saves Palmera, mais controle Series S/X, Ajustes em abas, Desinstalar e runners.local.json."
+  },
+  "5551ff10d53e": {
+    "en": "Monitor launches from the full-size Game Screen and persistent Now-Playing bar, configure Picture, Controls, DualSense, World, and System in v3.6.0's tidier tabbed Settings card (21 duplicate launch variables removed), manage WinMac 0.1.14 shared saves plus 10-slot auto-backups, and clear per-runner shader caches in Storage.",
+    "es": "Supervisa los inicios desde la pantalla de juego completa y la barra persistente En curso, configura Imagen, Controles, DualSense, Mundo y Sistema en la tarjeta de Ajustes en pestañas de v3.6.0 (21 variables duplicadas eliminadas), gestiona partidas compartidas de WinMac 0.1.14 con copias automáticas de 10 ranuras y limpia cachés de shaders por runner en Almacenamiento.",
+    "fr": "Suivez les lancements depuis l'écran de jeu et la barre persistante En cours, réglez Image, Contrôles, DualSense, Monde et Système dans les Réglages en onglets de v3.6.0 (21 variables en doublon supprimées), gérez les sauvegardes partagées WinMac 0.1.14 avec sauvegardes auto 10 emplacements et videz les caches shaders par runner dans Stockage.",
+    "de": "Überwache Starts im Vollbild-Spielscreen und in der dauerhaften Now-Playing-Leiste, konfiguriere Bild, Steuerung, DualSense, Welt und System in den aufgeräumten Tab-Einstellungen von v3.6.0 (21 doppelte Startvariablen entfernt), verwalte gemeinsame WinMac-0.1.14-Spielstände plus 10-Slot-Auto-Backups und leere Shader-Caches je Runner unter Speicher.",
+    "pt": "Acompanhe inicializações pela tela de jogo completa e barra persistente Em execução, configure Imagem, Controles, DualSense, Mundo e Sistema nos Ajustes em abas da v3.6.0 (21 variáveis duplicadas removidas), gerencie saves compartilhados do WinMac 0.1.14 com backups automáticos de 10 slots e limpe caches de shaders por runner em Armazenamento."
   }
 }

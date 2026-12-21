@@ -13,14 +13,22 @@
   }
 
   function toggleNote(e) {
-    const note = e.target.closest('.mt-note-txt');
+    const btn = e.target.closest('.mt-note-btn');
+    const note = btn ? (btn.previousElementSibling && btn.previousElementSibling.classList.contains('mt-note-txt') ? btn.previousElementSibling : null) : e.target.closest('.mt-note-txt');
     if (!note) return;
     if (e.type === 'keydown') {
+      if (btn) return;
       if (e.key !== 'Enter' && e.key !== ' ') return;
       e.preventDefault();
       if (e.repeat) return;
     }
-    note.setAttribute('aria-expanded', String(note.classList.toggle('is-expanded')));
+    const expanded = note.classList.toggle('is-expanded');
+    note.setAttribute('aria-expanded', String(expanded));
+    const sibBtn = btn || (note.nextElementSibling && note.nextElementSibling.classList.contains('mt-note-btn') ? note.nextElementSibling : null);
+    if (sibBtn) {
+      sibBtn.setAttribute('aria-expanded', String(expanded));
+      sibBtn.textContent = expanded ? (sibBtn.dataset.less || 'Hide note -') : (sibBtn.dataset.more || 'Show note +');
+    }
   }
   document.addEventListener('click', toggleNote);
   document.addEventListener('keydown', toggleNote);
@@ -137,22 +145,25 @@
   updateAge();
   setInterval(updateAge, 30000);
 
-  // Live elapsed timer since executable release
+  // Live elapsed timer since executable release (guarded when Hero timer is removed)
   const releaseTs = new Date(DATA.meta.dump_released_utc).getTime();
   function pad(n) { return String(n).padStart(2, '0'); }
   function tickCountdown() {
+    const dEl = document.getElementById('cd-d');
+    if (!dEl) return;
     const s = Math.max(0, Math.floor((Date.now() - releaseTs) / 1000));
-    const d = Math.floor(s / 86400);
-    const h = Math.floor((s % 86400) / 3600);
-    const m = Math.floor((s % 3600) / 60);
-    const sec = s % 60;
-    document.getElementById('cd-d').textContent = pad(d);
-    document.getElementById('cd-h').textContent = pad(h);
-    document.getElementById('cd-m').textContent = pad(m);
-    document.getElementById('cd-s').textContent = pad(sec);
+    dEl.textContent = pad(Math.floor(s / 86400));
+    const hEl = document.getElementById('cd-h');
+    const mEl = document.getElementById('cd-m');
+    const sEl = document.getElementById('cd-s');
+    if (hEl) hEl.textContent = pad(Math.floor((s % 86400) / 3600));
+    if (mEl) mEl.textContent = pad(Math.floor((s % 3600) / 60));
+    if (sEl) sEl.textContent = pad(s % 60);
   }
-  tickCountdown();
-  setInterval(tickCountdown, 1000);
+  if (document.getElementById('cd-d')) {
+    tickCountdown();
+    setInterval(tickCountdown, 1000);
+  }
 
   // Scroll-triggered progress bar animation (starts at 0% on initial reveal, preserves visible
   // widths when DOM re-renders on language switch/filter so bars never snap back to 0%).
@@ -217,7 +228,31 @@
 
   // Visibility filter (Active default / Open-Source / Private / Archived / All) & sorting
   let activeVis = 'active';
-  let activeSort = 'score';
+  let activeSort = 'mw';
+  let showAllPorts = false;
+  const TRACK_PREVIEW_CAP = { fast_track: 5, native: 3 };
+
+  function gradeTone(grade) {
+    const g = String(grade || 'D');
+    if (g.startsWith('S') || g.startsWith('A')) return 'grade-a';
+    if (g.startsWith('B')) return 'grade-b';
+    if (g.startsWith('C')) return 'grade-c';
+    return 'grade-d';
+  }
+
+  function actCls(actKey) {
+    if (actKey === 'act_very_active') return 'act-very-active';
+    if (actKey === 'act_active') return 'act-active';
+    if (actKey === 'act_quiet') return 'act-quiet';
+    return '';
+  }
+
+  function shortStackPill(p) {
+    if (p.pill_override === 'pill_arm64') return `<span class="pill arm64">${esc(t('stack_pure_arm64'))}</span>`;
+    if (p.pill_override === 'pill_hybrid') return `<span class="pill hybrid">${esc(t('stack_hybrid_metal'))}</span>`;
+    if (p.track === 'native') return `<span class="pill native">${esc(t('stack_native_metal'))}</span>`;
+    return `<span class="pill fast">${esc(t('stack_d3dmetal'))}</span>`;
+  }
 
   function renderCards(track, mountId, immediateBars) {
     const mount = document.getElementById(mountId);
@@ -227,102 +262,51 @@
     else if (activeVis === 'public') items = items.filter(p => !p.is_private && !p.archived);
     else if (activeVis === 'private') items = items.filter(p => Boolean(p.is_private) && !p.archived);
     else if (activeVis === 'archived') items = items.filter(p => Boolean(p.archived));
-    items.sort((a, b) => activeSort === 'name' ? a.name.localeCompare(b.name) : b.score - a.score);
+    items.sort((a, b) => {
+      if (activeSort === 'name') return a.name.localeCompare(b.name);
+      if (activeSort === 'score') return (Number(a.archived) - Number(b.archived)) || (b.score - a.score);
+      return (Number(a.archived) - Number(b.archived))
+        || (Number(b.mw_score || 0) - Number(a.mw_score || 0))
+        || (b.score - a.score);
+    });
 
     if (!items.length) {
       mount.innerHTML = `<div class="race-card"><p class="rc-summary" style="margin:0">${esc(t('no_projects'))}</p></div>`;
       return;
     }
 
-    const milestones = [
-      t('ms_groundwork'),
-      t('ms_exe'),
-      t('ms_first_frame'),
-      t('ms_main_menu'),
-      t('ms_in_world'),
-      t('ms_playable'),
-    ];
+    const projectsById = {};
+    DATA.projects.forEach(pr => { if (pr && pr.id) projectsById[pr.id] = pr; });
+    const cap = (!showAllPorts && activeVis === 'active') ? (TRACK_PREVIEW_CAP[track] || 5) : 9999;
+
     mount.innerHTML = items.map((p, idx) => {
-      const segs = `<div class="seg6-fill" style="width:${immediateBars ? p.score.toFixed(1) + '%' : '0%'}" data-width="${p.score.toFixed(1)}%"></div>
-        <div class="master-ticks">
-          <span class="master-tick" style="left:10%"></span>
-          <span class="master-tick" style="left:20%"></span>
-          <span class="master-tick" style="left:30%"></span>
-          <span class="master-tick" style="left:40%"></span>
-          <span class="master-tick" style="left:50%"></span>
-        </div>`;
-      const dots = milestones.map((m, i) => {
-        const thresh = i === 0 ? 1 : i * 10;
-        return `<span class="${p.score >= thresh ? 'on' : ''}"><i></i>${esc(m)}</span>`;
-      }).join('');
-      const pillCls = p.pill_override === 'pill_arm64'
-        ? 'arm64'
-        : (p.pill_override === 'pill_hybrid'
-          ? 'hybrid'
-          : (p.track === 'native' ? 'native' : 'fast'));
-      const trackBadge = p.pill_override
-        ? `<span class="pill ${pillCls}">${esc(t(p.pill_override))}</span>`
-        : (p.track === 'native'
-          ? `<span class="pill native">${esc(t('pill_native'))}</span>`
-          : `<span class="pill fast">${esc(t('pill_fast'))}</span>`);
-      const dumpBadge = p.dump === 'PS5'
-        ? `<span class="pill ps5">${esc(t('pill_ps5'))}</span>`
-        : `<span class="pill xbox">${esc(t('pill_xbox'))}</span>`;
-      const privBadge = p.is_private ? `<span class="pill private">${esc(t('pill_private'))}</span>` : '';
-      const archBadge = p.archived ? `<span class="pill archived">${esc(t('pill_archived'))}</span>` : '';
+      const hiddenCls = idx >= cap ? ' is-extra-hidden' : '';
       const verClass = p.verification === 'Verified' ? 'verified' : 'warn';
       const vk = verKey(p.verification);
       const verLabel = vk ? t(vk) : p.verification;
+      const stackPill = p.archived
+        ? `<span class="pill archived">${esc(t('pill_archived'))}</span>`
+        : shortStackPill(p);
       const hub = DATA.port_hubs[p.id];
-      const hubPill = hub
-        ? `<a class="pill link" href="${localHref((PAGE_LANG === 'en' ? '' : '../') + 'ports/' + hub + '/')}">${esc(t('pill_port_hub'))}</a>`
+      const pref = PAGE_LANG === 'en' ? '' : '../';
+      const hubBtn = hub
+        ? `<a class="rc-btn" href="${localHref(pref + 'ports/' + hub + '/')}">${esc(t('btn_deep_hub'))}</a>`
         : '';
-      const mirrorPill = p.mirror_url ? `<a class="pill link" href="${esc(p.mirror_url)}" target="_blank" rel="noopener">${esc(t('pill_mirror'))}</a>` : '';
-      const sm = p.submetrics || {};
-      const firstMetricLabel = sm.story ? t('sm_story') : t('sm_progress');
-      const firstMetricObj = sm.story || sm.progress || { label: '-', pct: 0 };
-      const smHtml = [
-        [firstMetricLabel, firstMetricObj],
-        [t('sm_rendering'), sm.rendering || { label: '-', pct: 0 }],
-        [t('sm_performance'), sm.performance || { label: '-', pct: 0 }],
-        [t('sm_stability'), sm.stability || { label: '-', pct: 0 }],
-      ].map(([label, obj]) => {
-        const pct = Number(obj.pct || 0);
-        return `
-        <div>
-          <div class="sm-head"><span class="sm-name">${esc(label)}</span><span class="sm-val">${esc(tr(obj.label))}</span></div>
-          <div class="sm-track"><div class="sm-fill" style="width:${immediateBars ? pct + '%' : '0%'}" data-width="${pct}%"></div></div>
-        </div>`;
-      }).join('');
-
-      const projectsById = {};
-      DATA.projects.forEach(pr => { if (pr && pr.id) projectsById[pr.id] = pr; });
-      const buildsHtml = (Array.isArray(p.builds_on_this) && p.builds_on_this.length)
-        ? `<div class="builds-box">
-            <div class="builds-head">${esc(t('builds_on_this'))}</div>
-            ${p.builds_on_this.map(ref => {
-              const child = typeof ref === 'string' ? projectsById[ref] : ref;
-              if (!child) return '';
-              const cVerKey = verKey(child.verification);
-              const cVerLabel = cVerKey ? t(cVerKey) : String(child.verification || '');
-              const isPriv = Boolean(child.is_private);
-              return `<div class="builds-row">
-                <span class="builds-name">${esc(child.name)}</span>
-                <span class="builds-type ${isPriv ? 'priv' : ''}">${esc(cVerLabel)}</span>
-                <span class="builds-ms">${esc(tr(child.milestone))}</span>
-                <span class="builds-score">${Number(child.score).toFixed(1)}%</span>
-              </div>`;
-            }).join('')}
-          </div>`
+      const mirrorBtn = p.mirror_url
+        ? `<a class="rc-btn" href="${esc(p.mirror_url)}" target="_blank" rel="noopener noreferrer">${esc(t('pill_mirror'))}</a>`
         : '';
-
-      // Top 3 cards per track start expanded; #4+ start collapsed unless user toggled them
-      const isExpanded = Object.prototype.hasOwnProperty.call(cardExpandedState, p.id)
-        ? cardExpandedState[p.id]
-        : (idx < 3);
-      const startCollapsed = !isExpanded;
       const extLabel = p.is_private ? t('btn_thread') : t('btn_github');
-      let formulaHtml = '';
+      const mwScore = Number(p.mw_score != null ? p.mw_score : p.score);
+      const mwGrade = p.mw_grade || 'C';
+      const actKey = p.activity_key || 'act_dormant';
+      const actLabel = t(actKey);
+      const peakFps = Number(p.peak_fps || 0);
+      const fpsPct = Math.max(0, Math.min(100, (peakFps / 60.0) * 100.0));
+      const isUnver = p.verification !== 'Verified';
+      const bd = p.mw_breakdown || {};
+      const penVal = Number(bd.penalty || 0);
+
+      let parityTxt = `PortWatch Parity: ${Number(p.score).toFixed(1)}% (${tr(p.milestone)})`;
       const sc = p.scoring || {};
       if (sc.playable) {
         const story = Math.max(0, Math.min(1, Number(sc.story || 0)));
@@ -336,76 +320,123 @@
         const pPts = isSrCap ? 0.0 : 10.0 * Math.min(fpsAvg / 30.0, 1.0);
         const stPts = 10.0 * stability;
         const total = Math.round((50.0 + sPts + rPts + pPts + stPts) * 10) / 10;
-        const tag = verRaw === 'Verified'
-          ? '[Verified]'
-          : (verRaw === 'Self-reported'
-            ? (p.archived ? '[Self-reported · archived]' : '[Self-reported cap <= 58.9%]')
-            : `[${verRaw}]`);
-        const fpsStr = Number(fpsAvg.toPrecision(12)).toString();
-        const perfPart = isSrCap
-          ? '0.0 FPS (unverified)'
-          : `${pPts.toFixed(2)} Perf (${fpsStr}/30 FPS)`;
-        const formulaText = `Score Formula: 50.0 Base + ${sPts.toFixed(2)} Story (${Math.round(story * 100)}%) + ${rPts.toFixed(2)} Render (${Math.round(rendering * 100)}%) + ${perfPart} + ${stPts.toFixed(2)} Stability (${Math.round(stability * 100)}%) = ${total.toFixed(1)}% ${tag}`;
-        formulaHtml = `<div class="rc-formula" style="font-family:var(--font-mono);font-size:0.74rem;color:var(--text-3);margin:0 0 10px;padding:7px 10px;border-radius:8px;background:var(--card-2);border:1px solid var(--border)">${esc(formulaText)}</div>`;
+        const perfPart = isSrCap ? '0.0 FPS (unverified)' : `${pPts.toFixed(2)} Perf (${Number(fpsAvg.toPrecision(12))}/30 FPS)`;
+        parityTxt = `PortWatch Parity: ${total.toFixed(1)}% (50.0 Base + ${sPts.toFixed(2)} Story + ${rPts.toFixed(2)} Render + ${perfPart} + ${stPts.toFixed(2)} Stability)`;
       }
 
+      const pillarRows = [
+        [t('mw_p1_short'), Number(bd.perf || 0), 24],
+        [t('mw_p2_short'), Number(bd.visuals || 0), 14],
+        [t('mw_p3_short'), Number(bd.stability || 0), 12],
+        [t('mw_p4_short'), Number(bd.breadth || 0), 10],
+        [t('mw_p5_short'), Number(bd.arch || 0), 6],
+        [t('mw_p6_short'), Number(bd.accessibility || 0), 4],
+      ];
+      const mwBarsHtml = pillarRows.map(([lbl, val, maxv]) => {
+        const pct = Math.max(0, Math.min(100, (val / maxv) * 100));
+        return `<div class="rc-mw-pill"><div class="rc-mw-pill-top"><span>${esc(lbl)}</span><strong>${val.toFixed(1)}/${maxv}</strong></div><div class="rc-mw-bar-track"><div class="rc-mw-bar-fill" style="width:${pct.toFixed(0)}%"></div></div></div>`;
+      }).join('');
+      const penBarHtml = penVal < 0
+        ? `<div class="rc-mw-pill is-pen"><div class="rc-mw-pill-top"><span>${esc(t('mw_penalty_lbl'))}</span><strong>${penVal.toFixed(1)}</strong></div><div class="rc-mw-bar-track"><div class="rc-mw-bar-fill is-pen" style="width:${Math.min(100, (Math.abs(penVal) / 4) * 100).toFixed(0)}%"></div></div></div>`
+        : '';
+      const mwGridHtml = `<div class="rc-drawer-sec"><div class="rc-drawer-head">${esc(t('drawer_breakdown_head'))}</div><div class="rc-mw-grid">${mwBarsHtml}${penBarHtml}</div><div class="rc-parity-foot">${esc(parityTxt)}</div></div>`;
+
+      const headroom = Math.max(0, Math.round((100 - mwScore) * 10) / 10);
+      const climbList = Array.isArray(p.climb_tips) ? p.climb_tips : [];
+      const climbHtml = climbList.length
+        ? `<div class="rc-climb-box"><div class="rc-climb-head">${esc(t('drawer_climb_head').replace('{pts}', headroom.toFixed(1)))}</div><ul class="rc-climb-list">${climbList.map(tip => `<li><span>${esc(tip)}</span></li>`).join('')}</ul></div>`
+        : '';
+
+      const worksCompact = (Array.isArray(p.works_compact) && p.works_compact.length)
+        ? p.works_compact
+        : (p.works || []).slice(0, 3).map(w => tr(w));
+      const worksUlHtml = worksCompact.length
+        ? `<ul class="wb-list works">${worksCompact.map(w => `<li>${esc(w)}</li>`).join('')}</ul>`
+        : `<p class="rc-summary" style="margin:0;font-size:0.8rem">${esc(tr(p.milestone))}</p>`;
+
+      const actBlockers = Array.isArray(p.active_blockers) ? p.active_blockers : [];
+      let blockersUlHtml = '';
+      if (actBlockers.length) {
+        blockersUlHtml = `<ul class="rc-blocker-list">${actBlockers.map(b => {
+          const isMaj = b.severity === 'major_regression' || b.severity === 'disqualifying';
+          const sevBadge = isMaj ? `<span class="rc-blocker-sev">${esc(b.severity.replace('_', ' '))}</span>` : '';
+          const linkHtml = b.source_url && b.source_label
+            ? `<a class="rc-blocker-link" href="${esc(b.source_url)}" target="_blank" rel="noopener noreferrer">${esc(b.source_label)} ↗</a>`
+            : '';
+          return `<li class="rc-blocker-item${isMaj ? ' sev-major' : ''}">${sevBadge}${esc(b.summary)}${linkHtml}</li>`;
+        }).join('')}</ul>`;
+      } else if (Array.isArray(p.blocking) && p.blocking.length) {
+        blockersUlHtml = `<ul class="wb-list blocking">${p.blocking.slice(0, 3).map(b => `<li>${esc(tr(b))}</li>`).join('')}</ul>`;
+      } else {
+        blockersUlHtml = `<p class="rc-summary" style="margin:0;font-size:0.8rem">${esc(t('drawer_no_blockers'))}</p>`;
+      }
+
+      const histHref = hub ? localHref(pref + 'ports/' + hub + '/') : esc(p.url);
+      const histAttrs = hub ? '' : ' target="_blank" rel="noopener noreferrer"';
+      const detailsLbl = t('card_tech_details').replace('{score}', Number(p.score).toFixed(1));
+
       return `
-      <article class="race-card${p.archived ? ' is-archived' : ''}" id="proj-${esc(p.id)}">
-        <div class="rc-top">
-          <div class="rc-left">
+      <article class="race-card${p.archived ? ' is-archived' : ''}${hiddenCls}" id="proj-${esc(p.id)}">
+        <div class="rc-v2-top">
+          <div class="rc-v2-left">
             <div class="rc-rank">${idx + 1}</div>
             <div class="rc-avatar" style="--accent:${esc(p.accent)}">${avatarHtml(p.initials, p.repo, p.is_private, p.use_github_avatar)}</div>
-            <div>
+            <div style="min-width:0">
               <h3 class="rc-name">${esc(p.name)}</h3>
               <a class="rc-repo" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(p.repo)}</a>
             </div>
           </div>
-          <div class="rc-score-box">
-            <div class="rc-score">${p.score.toFixed(1)}<span>%</span></div>
-            <div class="rc-milestone">${esc(tr(p.milestone))}</div>
+          <div class="rc-v2-right">
+            <div class="mw-score-badge" title="MW-Score v2.0 (0-100)">
+              <span class="mw-score-num rc-mw-score">${mwScore.toFixed(1)}</span>
+              <span class="mw-grade-pill ${gradeTone(mwGrade)}">${esc(t('mw_grade_prefix'))} ${esc(mwGrade)}</span>
+            </div>
+            <span class="act-badge ${actCls(actKey)}"><i></i>${esc(actLabel)}</span>
           </div>
         </div>
-        <div class="rc-body-indent">
+        <div class="rc-v2-meta">
           <div class="pill-row">
-            ${trackBadge}
-            ${archBadge}
-            ${privBadge}
-            ${dumpBadge}
-            <span class="pill">${esc(p.upstream)}</span>
             <span class="pill ${verClass}">${esc(verLabel)}</span>
-            ${mirrorPill}${hubPill}
+            ${stackPill}
           </div>
-          <p class="rc-summary">${esc(tr(p.summary))}</p>
-          ${buildsHtml}
-          <div class="seg6-bar">${segs}</div>
-          <div class="seg6-dots">${dots}</div>
-          <div class="submetrics">${smHtml}</div>
-          <div class="rc-details ${startCollapsed ? 'is-collapsed' : ''}">
-            ${formulaHtml}
-            <div class="wb-grid">
-              <div>
-                <div class="wb-title">${esc(t('what_works'))}</div>
-                <ul class="wb-list works">${(p.works || []).map(w => `<li>${esc(tr(w))}</li>`).join('')}</ul>
-              </div>
-              <div>
-                <div class="wb-title">${esc(t('whats_blocking'))}</div>
-                <ul class="wb-list blocking">${(p.blocking || []).map(b => `<li>${esc(tr(b))}</li>`).join('')}</ul>
-              </div>
-            </div>
+          <div class="rc-spec-strip">
+            <span class="rc-spec-item">${esc(t('spec_base_16g'))}: <strong>${esc(p.base_fps_label || t('spec_untested'))}</strong></span>
+            <span class="rc-spec-item">${esc(t('spec_pro_max'))}: <strong>${esc(p.high_fps_label || t('spec_unverified'))}</strong></span>
+            <span class="rc-spec-item">${esc(t('spec_min_ram'))}: <strong>${esc(p.ram_floor || '24 GB+')}</strong></span>
           </div>
-          <div class="rc-footer">
-            <div class="rc-stats-line">${esc(p.stats_line || p.repo)}</div>
-            <div class="rc-footer-actions">
-              <span class="rc-reviewed">${esc(t('reviewed'))} ${esc(p.reviewed_date || '2026-11-27')}</span>
-              <button class="rc-btn rc-toggle-btn" type="button" aria-expanded="${!startCollapsed}">${esc(startCollapsed ? t('btn_details') : t('btn_hide_details'))}</button>
-              <button class="rc-btn rc-badge-btn" type="button" data-badge-id="${esc(p.id)}" data-umami-event="badge-copy" data-umami-event-project="${esc(p.id)}">${esc(t('btn_badge'))}</button>
-              <a class="rc-btn" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" data-umami-event="project-outbound" data-umami-event-project="${esc(p.id)}">${esc(extLabel)}</a>
+          <div class="fps60-wrap" title="Verified native FPS on 0 to 60 scale (30 FPS tick at midpoint)">
+            <div class="fps60-track">
+              <div class="fps60-fill${isUnver ? ' is-unver' : ''}" style="width:${fpsPct.toFixed(1)}%"></div>
+              <span class="fps60-tick30" aria-hidden="true"></span>
             </div>
+            <span class="fps60-lbl">${isUnver ? esc(t('spec_unverified')) : (peakFps > 0 ? peakFps.toFixed(0) + '/60' : '0/60')}</span>
           </div>
         </div>
+        <p class="rc-short">${esc(tr(p.summary_short || p.summary))}</p>
+        <div class="rc-v2-actions">
+          ${hubBtn}
+          ${mirrorBtn}
+          <a class="rc-btn" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" data-umami-event="project-outbound" data-umami-event-project="${esc(p.id)}">${esc(extLabel)}</a>
+          <button class="rc-btn rc-badge-btn" type="button" data-badge-id="${esc(p.id)}" data-umami-event="badge-copy" data-umami-event-project="${esc(p.id)}">${esc(t('btn_badge'))}</button>
+        </div>
+        <details class="rc-tech-details" name="port-card">
+          <summary class="rc-tech-summary"><span>${esc(detailsLbl)}</span><span class="rc-tech-chev" aria-hidden="true">+</span></summary>
+          <div class="rc-tech-body">
+            ${mwGridHtml}
+            ${climbHtml}
+            <div class="rc-status-grid">
+              <div class="rc-drawer-sec"><div class="rc-drawer-head">${esc(t('drawer_highlights_head'))}</div>${worksUlHtml}</div>
+              <div class="rc-drawer-sec"><div class="rc-drawer-head">${esc(t('drawer_blockers_head'))}</div>${blockersUlHtml}</div>
+            </div>
+            <div class="rc-drawer-foot">
+              <span>${esc(p.stats_line || p.repo)} · ${esc(t('reviewed'))} ${esc(p.reviewed_date || '2026-12-21')}</span>
+              <a class="rc-btn" href="${histHref}"${histAttrs}>${esc(t('drawer_full_history'))}</a>
+            </div>
+          </div>
+        </details>
       </article>`;
     }).join('');
-    observeBars(mount, immediateBars);
+    observeBars(mount, true);
   }
 
   function copyTextClip(text, btn, idleLabel) {
@@ -461,63 +492,126 @@
     renderCards('fast_track', 'fast-list', immediateBars);
   }
 
+  const showAllPortsBtn = document.getElementById('show-all-ports-btn');
+  function syncShowAllBtn() {
+    if (!showAllPortsBtn) return;
+    const totalN = (DATA.projects || []).length;
+    showAllPortsBtn.textContent = showAllPorts
+      ? t('ports_show_leaders')
+      : t('ports_show_all').replace('{n}', String(totalN));
+    showAllPortsBtn.setAttribute('aria-expanded', String(showAllPorts));
+  }
+  if (showAllPortsBtn) {
+    showAllPortsBtn.addEventListener('click', () => {
+      showAllPorts = !showAllPorts;
+      activeVis = showAllPorts ? 'all' : 'active';
+      document.querySelectorAll('[data-vis-filter]').forEach(b => {
+        b.classList.toggle('active', b.dataset.visFilter === activeVis);
+      });
+      renderAllTracks(true);
+      syncShowAllBtn();
+    });
+  }
+
   function setVisFilter(nextVis) {
     activeVis = nextVis;
+    showAllPorts = true;
     document.querySelectorAll('[data-vis-filter]').forEach(b => {
       b.classList.toggle('active', b.dataset.visFilter === activeVis);
     });
     renderAllTracks(true);
+    syncShowAllBtn();
   }
   document.querySelectorAll('[data-vis-filter]').forEach(btn => {
     btn.addEventListener('click', () => setVisFilter(btn.dataset.visFilter));
   });
+
+  function openTargetInDetails(targetId) {
+    if (!targetId) return;
+    if (targetId.startsWith('proj-')) {
+      const pid = targetId.slice(5);
+      const proj = (DATA.projects || []).find(item => item.id === pid);
+      if (proj) {
+        let el = document.getElementById(targetId);
+        if (!el || el.classList.contains('is-extra-hidden') || el.classList.contains('is-filtered-out') || proj.archived) {
+          showAllPorts = true;
+          if (proj.archived && activeVis !== 'all' && activeVis !== 'archived') {
+            activeVis = 'all';
+            document.querySelectorAll('[data-vis-filter]').forEach(b => b.classList.toggle('active', b.dataset.visFilter === activeVis));
+          }
+          renderAllTracks(true);
+          syncShowAllBtn();
+          el = document.getElementById(targetId);
+        }
+        if (el) {
+          const det = el.querySelector('details.rc-tech-details');
+          if (det) det.open = true;
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+      return;
+    }
+    const el = document.getElementById(targetId);
+    if (!el) return;
+    let cur = el;
+    while (cur && cur !== document.body) {
+      if (cur.tagName === 'DETAILS') cur.open = true;
+      cur = cur.parentElement;
+    }
+    const innerFold = el.querySelector && el.querySelector(':scope > details.sec-fold');
+    if (innerFold) innerFold.open = true;
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
   function revealHashTarget() {
     const h = window.location && window.location.hash;
-    if (!h || !h.startsWith('#proj-')) return;
-    const pid = h.slice(6);
-    const proj = (DATA.projects || []).find(item => item.id === pid);
-    if (proj && proj.archived && activeVis !== 'all' && activeVis !== 'archived') {
-      setVisFilter('all');
-      const el = document.getElementById('proj-' + pid);
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    if (!h || h.length < 2) return;
+    openTargetInDetails(h.slice(1));
   }
   window.addEventListener('hashchange', revealHashTarget);
-  revealHashTarget();
-  document.getElementById('sort-select').addEventListener('change', (e) => {
-    activeSort = e.target.value;
-    renderAllTracks(true);
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    const href = a.getAttribute('href') || '';
+    if (href.length > 1) {
+      const tid = href.slice(1);
+      if (tid.startsWith('proj-') || ['hardware', 'pc-ceiling', 'ps5-watch', 'scoring', 'changelog-details'].includes(tid)) {
+        openTargetInDetails(tid);
+      }
+    }
   });
+  revealHashTarget();
+  const sortSelectEl = document.getElementById('sort-select');
+  if (sortSelectEl) {
+    sortSelectEl.addEventListener('change', (e) => {
+      activeSort = e.target.value;
+      renderAllTracks(true);
+    });
+  }
 
   // Dynamic Overall header / Ticker / PC Ceiling / PS5 Watch renderers for instant i18n switch
   function renderOverallDynamic() {
-    const nativeList = DATA.projects.filter(p => p.track === 'native');
-    const fastList = DATA.projects.filter(p => p.track === 'fast_track');
-    const nativeBest = nativeList.slice().sort((a, b) => b.score - a.score)[0];
-    const fastBest = fastList.slice().sort((a, b) => b.score - a.score)[0];
-    const overall = (fastBest && nativeBest && fastBest.score >= nativeBest.score) ? fastBest : (nativeBest || fastBest);
+    const nativeList = DATA.projects.filter(p => p.track === 'native' && !p.archived);
+    const fastList = DATA.projects.filter(p => p.track === 'fast_track' && !p.archived);
+    const nativeAll = nativeList.length ? nativeList : DATA.projects.filter(p => p.track === 'native');
+    const fastAll = fastList.length ? fastList : DATA.projects.filter(p => p.track === 'fast_track');
+    const mwSort = (a, b) => (Number(b.mw_score || 0) - Number(a.mw_score || 0)) || (b.score - a.score);
+    const nativeMwBest = nativeAll.slice().sort(mwSort)[0];
+    const fastMwBest = fastAll.slice().sort(mwSort)[0];
+    const nativePwBest = nativeAll.slice().sort((a, b) => b.score - a.score)[0];
+    const fastPwBest = fastAll.slice().sort((a, b) => b.score - a.score)[0];
 
     const leaderEl = document.getElementById('leader-line');
-    if (leaderEl && fastBest && nativeBest) {
-      leaderEl.innerHTML = `${esc(t('leader_fast'))}: <strong>${esc(fastBest.name)}</strong> (${fastBest.score.toFixed(1)}% · ${esc(tr(fastBest.milestone))}) · ${esc(t('leader_native'))}: <strong>${esc(nativeBest.name)}</strong> (${nativeBest.score.toFixed(1)}%).`;
-    }
-    const statFurthest = document.getElementById('stat-furthest-val');
-    if (statFurthest && overall) {
-      const sc = Number(overall.score || 0);
-      const tk = sc >= 50 ? 'ms_playable'
-        : sc >= 40 ? 'ms_in_world'
-        : sc >= 30 ? 'ms_main_menu'
-        : sc >= 20 ? 'ms_first_frame'
-        : sc >= 10 ? 'ms_exe'
-        : 'ms_groundwork';
-      statFurthest.setAttribute('data-i18n', tk);
-      statFurthest.textContent = t(tk);
+    if (leaderEl && fastMwBest && nativeMwBest) {
+      const fFps = Number(fastMwBest.peak_fps || 0) > 0 ? ` · ${Number(fastMwBest.peak_fps).toFixed(1)} FPS` : '';
+      const nFps = Number(nativeMwBest.peak_fps || 0) > 0 ? ` · ${Number(nativeMwBest.peak_fps).toFixed(1)} FPS` : '';
+      leaderEl.innerHTML = `${esc(t('leader_fast'))}: <strong>${esc(fastMwBest.name)}</strong> (${Number(fastMwBest.mw_score || 0).toFixed(1)}/100 · ${esc(t('mw_grade_prefix'))} ${esc(fastMwBest.mw_grade || 'C')}${fFps}) · ${esc(t('leader_native'))}: <strong>${esc(nativeMwBest.name)}</strong> (${Number(nativeMwBest.mw_score || 0).toFixed(1)}/100 · ${esc(t('mw_grade_prefix'))} ${esc(nativeMwBest.mw_grade || 'C')}${nFps}).`;
     }
 
     const sparkFast = document.getElementById('spark-fast-lbl');
-    if (sparkFast && fastBest) sparkFast.textContent = `${t('spark_fast')} (${fastBest.score.toFixed(1)}%)`;
+    if (sparkFast && fastPwBest) sparkFast.textContent = `${t('spark_fast')} (${fastPwBest.score.toFixed(1)}%)`;
     const sparkNat = document.getElementById('spark-native-lbl');
-    if (sparkNat && nativeBest) sparkNat.textContent = `${t('spark_native')} (${nativeBest.score.toFixed(1)}%)`;
+    if (sparkNat && nativePwBest) sparkNat.textContent = `${t('spark_native')} (${nativePwBest.score.toFixed(1)}%)`;
 
     const pcSub = document.getElementById('pc-sub');
     if (pcSub) {
@@ -620,6 +714,15 @@
       || String(b.date || '').localeCompare(String(a.date || ''));
   }
 
+  function compareRunsTableDefault(a, b) {
+    const aVer = (a.verification || a.status) === 'Verified' ? 1 : 0;
+    const bVer = (b.verification || b.status) === 'Verified' ? 1 : 0;
+    return (bVer - aVer)
+      || (Number(isRegression(a)) - Number(isRegression(b)))
+      || String(b.tested_at || b.date || '').localeCompare(String(a.tested_at || a.date || ''))
+      || (Number(b.fps_sort || 0) - Number(a.fps_sort || 0));
+  }
+
   function matchingMacTests() {
     return (DATA.mac_tests || []).filter(r => {
       const gb = Number(r.ram_gb || 0);
@@ -639,6 +742,8 @@
     }
     if (mtSortKey !== 'default') {
       rows.sort((a, b) => (Number(a[mtSortKey] || 0) - Number(b[mtSortKey] || 0)) * mtSortDir);
+    } else {
+      rows.sort(compareRunsTableDefault);
     }
     if (!rows.length) {
       tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:22px;color:var(--text-3)">${esc(t('mt_empty'))}</td></tr>`;
@@ -649,6 +754,8 @@
     const needsCollapse = totalRows > MT_PREVIEW_LIMIT;
     const showAll = mtExpanded || Boolean(mtQuery);
     const shownRows = (needsCollapse && !showAll) ? rows.slice(0, MT_PREVIEW_LIMIT) : rows;
+    const moreNoteLbl = t('mt_show_note');
+    const lessNoteLbl = t('mt_hide_note');
 
     tbody.innerHTML = shownRows.map(r => {
       const stackPill = r.track === 'native'
@@ -668,7 +775,7 @@
         <td>${stackPill}</td>
         <td class="mt-fps"><div>${esc(tr(r.fps_label))}</div><div class="mt-prof">${esc(r.profile)}</div></td>
         <td>${statusPill}</td>
-        <td class="mt-notes"><div class="mt-note-txt" role="button" tabindex="0" aria-expanded="false" title="${esc(t('mt_note_toggle'))}">${esc(tr(r.notes))}</div></td>
+        <td class="mt-notes"><div class="mt-note-txt" role="button" tabindex="0" aria-expanded="false" title="${esc(t('mt_note_toggle'))}">${esc(tr(r.notes))}</div><button type="button" class="mt-note-btn" aria-expanded="false" data-more="${esc(moreNoteLbl)}" data-less="${esc(lessNoteLbl)}">${esc(moreNoteLbl)}</button></td>
         <td><a class="mt-src" href="${esc(r.source_url)}" target="_blank" rel="noopener noreferrer">${esc(r.source_label)} ↗</a></td>
       </tr>`;
     }).join('');
@@ -706,12 +813,35 @@
   const mcVerdictEl = document.getElementById('mc-verdict');
   const mcCopyEl = document.getElementById('mc-copy');
   const mcHubLinkEl = document.getElementById('mc-hub-link');
+  const mcJumpEl = document.getElementById('mc-jump-tests');
+
+  function syncCheckerButtons() {
+    document.querySelectorAll('[data-mt-family]').forEach(b => {
+      const on = b.dataset.mtFamily === mtFamily;
+      b.classList.toggle('active', on);
+      if (b.classList.contains('mc-pill-btn')) b.setAttribute('aria-pressed', String(on));
+    });
+    document.querySelectorAll('[data-mc-ram]').forEach(b => {
+      const on = b.dataset.mcRam === mtRamTier;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+  }
 
   function updateMacChecker(pushUrl) {
     if (!mcVerdictEl) return;
     const chip = mtFamily;
     const ram = mtRamTier;
     if (mcRamEl && mcRamEl.value !== ram) mcRamEl.value = ram;
+    syncCheckerButtons();
+
+    const matchTests = matchingMacTests().sort(compareRuns);
+    if (mcJumpEl) {
+      const cnt = matchTests.length;
+      mcJumpEl.textContent = (chip === 'all' && ram === 'all')
+        ? t('mc_jump_all').replace('{n}', String(cnt))
+        : t('mc_jump_matching').replace('{n}', String(cnt));
+    }
 
     if (chip === 'all' && ram === 'all') {
       if (mcHintEl) {
@@ -730,7 +860,6 @@
         const gk = (chip === 'm1' || chip === 'm2') ? 'mc_gpu_old' : 'mc_gpu_new';
         bits.push(t(gk).replace('{chip}', chip.toUpperCase()));
       }
-      const matchTests = matchingMacTests().sort(compareRuns);
       const verified = matchTests.filter(r => r.status === 'Verified');
       const usable = verified.filter(r => !isRegression(r));
       const bestRun = usable[0];
@@ -755,7 +884,7 @@
       const result = bestRun
         ? `<strong>${esc(t('mc_top_bench'))}</strong> · ${esc(bestRun.project)} · ${esc(bestRun.fps_label)} (${esc(bestRun.mac)} ${Number(bestRun.ram_gb)} GB · ${esc(bestRun.date)})`
         : `<strong>${esc(t(verified.length ? 'mc_regression_only' : 'mc_no_verified'))}</strong>`;
-      const recLinks = recs.map(p => `<a class="mc-rec-link" href="#proj-${esc(p.id)}" data-umami-event="mc-rec-proj">${esc(p.name)} · ${Number(p.score).toFixed(1)}%</a>`).join('');
+      const recLinks = recs.map(p => `<a class="mc-rec-link" href="#proj-${esc(p.id)}" data-umami-event="mc-rec-proj">${esc(p.name)} · ${Number(p.mw_score != null ? p.mw_score : p.score).toFixed(1)} (${esc(p.mw_grade || '')})</a>`).join('');
       const recBar = recs.length ? `<div class="mc-rec-row"><span class="mc-rec-lbl">${esc(t('mc_rec_label'))}</span>${recLinks}</div>` : '';
       const warning = ram === '16' ? `<strong class="mc-warning">${esc(t('mc_air_warning'))}</strong>` : '';
       mcVerdictEl.innerHTML = `<div>${result}</div>${warning}<div>${esc(bits.join(' '))}</div>${recBar}<div class="mc-rec-row">${links.join('')}</div>`;
@@ -781,18 +910,25 @@
       if (chip !== 'all') qs.set('chip', chip);
       if (ram !== 'all') qs.set('ram', ram);
       const qStr = qs.toString();
-      const nextUrl = window.location.pathname + (qStr ? '?' + qStr : '') + '#mac-tests';
+      const nextUrl = window.location.pathname + (qStr ? '?' + qStr : '') + '#mac-checker';
       window.history.replaceState(null, '', nextUrl);
     }
   }
 
   document.querySelectorAll('[data-mt-family]').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('[data-mt-family]').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
       mtFamily = btn.dataset.mtFamily;
       updateMacChecker(true);
       renderMacTests();
+    });
+  });
+
+  document.querySelectorAll('[data-mc-ram]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      mtRamTier = btn.dataset.mcRam;
+      updateMacChecker(true);
+      renderMacTests();
+      if (mtRamTier !== 'all') mwTrack('mac-checker-ram', { ram: mtRamTier });
     });
   });
 
@@ -812,7 +948,7 @@
       if (mtFamily !== 'all') qs.set('chip', mtFamily);
       if (mtRamTier !== 'all') qs.set('ram', mtRamTier);
       const qStr = qs.toString();
-      copyTextClip(base + (qStr ? '?' + qStr : '') + '#mac-tests', mcCopyEl, t('mc_copy'));
+      copyTextClip(base + (qStr ? '?' + qStr : '') + '#mac-checker', mcCopyEl, t('mc_copy'));
     });
   }
 
@@ -1002,13 +1138,15 @@
     if (pid) {
       const p = (DATA.projects || []).find(item => item.id === pid);
       if (p) {
-        const sm = p.submetrics || {};
-        const perfLbl = (sm.performance && sm.performance.label) ? tr(sm.performance.label) : '';
+        const mwSc = Number(p.mw_score != null ? p.mw_score : p.score);
+        const mwGr = p.mw_grade ? ` · ${t('mw_grade_prefix')} ${p.mw_grade}` : '';
+        const fpsNote = Number(p.peak_fps || 0) > 0 ? `${Number(p.peak_fps).toFixed(1)} FPS` : '';
         const trackLbl = p.is_private ? t('pop_private') : (p.track === 'native' ? t('pop_native') : t('pop_fast'));
-        const parts = [tr(p.milestone), trackLbl];
-        if (perfLbl) parts.push(perfLbl);
+        const parts = [trackLbl];
+        if (fpsNote) parts.push(fpsNote);
+        parts.push(`PortWatch ${Number(p.score).toFixed(1)}%`);
         return {
-          title: `${p.name} · ${Number(p.score).toFixed(1)}%`,
+          title: `${p.name} · ${mwSc.toFixed(1)}/100${mwGr}`,
           sub: parts.join(' · '),
         };
       }
@@ -1023,7 +1161,8 @@
     if (!items.length) return;
     const rowsHtml = items.map(it => {
       const dotCls = it.ver === 'Verified' ? 'is-ver' : 'is-self';
-      return `<a class="pop-cluster-row" href="#proj-${esc(it.id)}" data-pid="${esc(it.id)}"><span class="pop-cluster-name"><span class="pop-cluster-dot ${dotCls}"></span><span>${esc(it.name)}</span></span><span class="pop-cluster-score">${Number(it.score).toFixed(1)}%</span></a>`;
+      const grTxt = it.grade ? ` · ${esc(it.grade)}` : '';
+      return `<a class="pop-cluster-row" href="#proj-${esc(it.id)}" data-pid="${esc(it.id)}"><span class="pop-cluster-name"><span class="pop-cluster-dot ${dotCls}"></span><span>${esc(it.name)}</span></span><span class="pop-cluster-score">${Number(it.score).toFixed(1)}${grTxt}</span></a>`;
     }).join('');
     pinPopover.innerHTML = `<div class="pop-cluster-head">${items.length} ${esc(t('bar_cluster_projects') || 'projects')}</div><div class="pop-cluster-list">${rowsHtml}</div>`;
     pinPopover.classList.add('is-open', 'is-interactive');
