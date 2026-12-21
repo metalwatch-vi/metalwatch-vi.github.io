@@ -15,9 +15,9 @@
     "verification": "Verified",
     "repo_status": "GitHub Live (Reopened 2026-12-10 · main + beta flow · PRs open)",
     "is_private": false,
-    "reviewed_date": "2026-12-20",
+    "reviewed_date": "2026-12-21",
     "last_verified_utc": "2026-12-06T01:55:00Z",
-    "stats_line": "★ 146 · Reopened main (7ba2198) & beta (8e1e47f) · #1119 closed (660 s M4 Max 21.4 med), #562 nightly green · open #1120/#1123-#1126",
+    "stats_line": "★ 148 · Reopened main (7ba2198) & beta (8e1e47f) · #562 nightly green · #1123-#1126/#1132 closed (PRs #1127-#1136 unmerged; GUEST_MIXED=0 neutral) · open #1118/#1120",
     "scoring": {
       "playable": true,
       "story": 0.05,
@@ -27,7 +27,7 @@
     },
     "score": 59.7,
     "milestone": "Playable (10–18 FPS M5 Pro · 11.4–11.9 M4 Pro · 10m rooftop M5 Max · Pure ARM64)",
-    "summary": "Zero-Wine, zero-D3DMetal, Rosetta-free Pure ARM64 AOT + direct Metal port (★ 138; development reopened 2026-12-10 with a main + beta PR workflow after the Dec 3 freeze). Main stays at the core stable tree (7ba2198 / a9df25387, #1020/#1024/#1025), while beta advanced to 8e1e47f (2026-12-11) after porting a 40-PR batch (#1057-#1065: VB/IB resolve_span MRU, coalesced value writes, companion 32 KiB t3 space-2 sampler-words table for sampler-as-data reads, reused compute hazard scratch, cutting M5 Max house-scene headless frame time from 94.1 ms to 79.7 ms vs main 82.5 ms) and merging #1075 (BAREMETAL_FENCE_OFFLOCK), #1087 (opt-in parallel render and guest command encoding), #1082 (BAREMETAL_FRAME_PACE_TARGET), #1088 (BAREMETAL_REMIRROR_FAST), and #1079-#1081 (launcher presets, save-loader, and app icon). Merged #1073 (e3054f2) fixes GD_DIRECT player-body flicker via View::DirectBuffer and 16-byte MirrorStamp checks (#1066 closed after #1073 verified clean in 10/10 frames); roadmap #1023 targets 15 FPS (66.7 ms) CPU-first, with #1068/#1069 confirming beta's GpuWaitLowering cut timer_pump from 29 ms to 0.5 ms on M4 Pro 24 GB (7.3-7.7 FPS RT on) and open #1084 adding a BAREMETAL_MIMALLOC runtime switch. Open #1085 opening-shot 1-2 FPS stall (~0.7 s/CB) was reproduced on a second M4 Pro 24 GB (heap residency workaround ruled out, 12/13 stalls). Verified M4 Max 64 GB headless beta runs (#1082, Apokalypser on f0e6f58a, 3+3 interleaved 280 s bench.sh Series X 1080p@0.6667) logged 14.4-15.1 median FPS default and 15.4-15.9 FPS with BAREMETAL_FRAME_PACE_TARGET=16 (67.1 -> 63.2 ms, pace_frame 11.49 -> 5.24 ms, 0 hangs). Retains verified multi-Mac results across M5 Pro 24 GB (10-18 FPS), M4 Pro 48 GB (11.4-11.9 FPS), M5 Max 64 GB (10m rooftop), M1 Max 32 GB (6.2-8.1 in-game #1019), and M1 16 GB (25m freeze-free #1004). Holds 59.7% Verified. Latest #1023 probes add scrieve timings (sync_named 13.2 ms; pump_read_with 95k of 140k with no overlapping committed writer) and kettoke GPU-idle overlap methodology, while open #1115 tracks Steam Link HID pad support. Dec 20: open PR #1118 / #1117 (#1116 closed) proposes a per-dword bounds fix for M5 Pro zero-copy Metal raw SRV multi-word reads past view end. Dec 20 PM: #1119 closed (4296cb3 menu-aware key schedule, 660 s windowed M4 Max run, 21.4 med FPS, 0 traps, no self-exit), #562 closed (nightly GPU suite on 7ba21984: 1,200 gpu + 354 metal passed), open #1120 (BAREMETAL_POOL_DIRECT_CACHE) and #1123-#1126 harness/census tracking.",
+    "summary": "Zero-Wine, zero-D3DMetal, Rosetta-free Pure ARM64 AOT + direct Metal port (★ 148; development reopened 2026-12-10 with a main + beta PR workflow after the Dec 3 freeze). Main stays at the core stable tree (7ba2198 / a9df25387, #1020/#1024/#1025), while beta advanced to 8e1e47f (2026-12-11) after porting a 40-PR batch (#1057-#1065: VB/IB resolve_span MRU, coalesced value writes, companion 32 KiB t3 space-2 sampler-words table for sampler-as-data reads, reused compute hazard scratch, cutting M5 Max house-scene headless frame time from 94.1 ms to 79.7 ms vs main 82.5 ms) and merging #1075 (BAREMETAL_FENCE_OFFLOCK), #1087 (opt-in parallel render and guest command encoding), #1082 (BAREMETAL_FRAME_PACE_TARGET), #1088 (BAREMETAL_REMIRROR_FAST), and #1079-#1081 (launcher presets, save-loader, and app icon). Merged #1073 (e3054f2) fixes GD_DIRECT player-body flicker via View::DirectBuffer and 16-byte MirrorStamp checks (#1066 closed after #1073 verified clean in 10/10 frames); roadmap #1023 targets 15 FPS (66.7 ms) CPU-first, with #1068/#1069 confirming beta's GpuWaitLowering cut timer_pump from 29 ms to 0.5 ms on M4 Pro 24 GB (7.3-7.7 FPS RT on) and open #1084 adding a BAREMETAL_MIMALLOC runtime switch. Open #1085 opening-shot 1-2 FPS stall (~0.7 s/CB) was reproduced on a second M4 Pro 24 GB (heap residency workaround ruled out, 12/13 stalls). Verified M4 Max 64 GB headless beta runs (#1082, Apokalypser on f0e6f58a, 3+3 interleaved 280 s bench.sh Series X 1080p@0.6667) logged 14.4-15.1 median FPS default and 15.4-15.9 FPS with BAREMETAL_FRAME_PACE_TARGET=16 (67.1 -> 63.2 ms, pace_frame 11.49 -> 5.24 ms, 0 hangs). Retains verified multi-Mac results across M5 Pro 24 GB (10-18 FPS), M4 Pro 48 GB (11.4-11.9 FPS), M5 Max 64 GB (10m rooftop), M1 Max 32 GB (6.2-8.1 in-game #1019), and M1 16 GB (25m freeze-free #1004). Holds 59.7% Verified. Latest #1023 probes add scrieve timings (sync_named 13.2 ms; pump_read_with 95k of 140k with no overlapping committed writer) and kettoke GPU-idle overlap methodology, while open #1115 tracks Steam Link HID pad support. Dec 20: open PR #1118 / #1117 (#1116 closed) proposes a per-dword bounds fix for M5 Pro zero-copy Metal raw SRV multi-word reads past view end. Dec 20 PM: #1119 closed (4296cb3 menu-aware key schedule, 660 s windowed M4 Max run, 21.4 med FPS, 0 traps, no self-exit), #562 closed (nightly GPU suite on 7ba21984: 1,200 gpu + 354 metal passed), Dec 21 AM: main remains 7ba2198; issues #1121/#1123-#1126/#1132-#1133 and PRs #1127-#1136 closed unmerged; #1132 warm 300s A/B confirmed BAREMETAL_GUEST_MIXED=0 matches strict (24.3 fps, 6,976 frames) with zero gain; open #1118/#1120 continue.",
     "submetrics": {
       "story": {
         "label": "Cafe, cell, rooftop & highway (#999/#1001)",
@@ -54,7 +54,7 @@
       "Fences-only BVH fix (#920) reproduced 3/3 clean on M4 Pro & M5 Max; #1011 (null CBV page-0 fix) and #1009 (-27 ms GPU / -0.8 GiB VRAM M1 shader wins); community forks such as froziiik/strongmetal continue 16 GB experiments",
       "#1023 latest probes: scrieve reports sync_named 13.2 ms and pump_read_with 95k of 140k with no overlapping committed writer; kettoke contributed GPU-idle overlap methodology; open #1115 tracks Steam Link HID pad support.",
       "Dec 20: open PR #1118 / #1117 (#1116 closed) proposes a per-dword bounds fix for M5 Pro zero-copy Metal raw SRV multi-word reads past view end",
-      "Dec 20 PM: #1119 closed (4296cb3 menu-aware key schedule, 660 s windowed M4 Max run, 21.4 med FPS, 0 traps, no self-exit); #562 closed (nightly GPU suite on 7ba21984: 1,200 gpu + 354 metal passed); open #1120 (BAREMETAL_POOL_DIRECT_CACHE) and #1123-#1126 harness/census tracking"
+      "Dec 20 PM: #1119 closed (4296cb3 menu-aware key schedule, 660 s windowed M4 Max run, 21.4 med FPS, 0 traps, no self-exit); #562 closed (nightly GPU suite on 7ba21984: 1,200 gpu + 354 metal passed); Dec 21 AM: #1121/#1123-#1126/#1132-#1133 & PRs #1127-#1136 closed unmerged; #1132 warm 300s A/B confirmed BAREMETAL_GUEST_MIXED=0 matches strict (24.3 fps, 6,976 frames) with zero gain; open #1118/#1120 continue"
     ],
     "blocking": [
       "Roadmap #1023 targets 15 FPS (66.7 ms) by shrinking the CPU submit thread and global TITLE lock (GPU busy ~39 ms vs ~82 ms frame on M5 Max); new 82.5/79.7 ms figures are single-Mac headless pending multi-Mac bench.sh confirmation",
@@ -71,10 +71,10 @@
     ],
     "pill_override": "pill_arm64",
     "archived": false,
-    "stars": 146,
+    "stars": 148,
     "version": null,
     "sha": "7ba2198",
-    "updated_at": "2026-12-20",
+    "updated_at": "2026-12-21",
     "reference_test_id": "mt-102",
     "summary_short": "Pure ARM64 AOT + direct Metal port (zero Wine, zero Rosetta 2) with multi-Mac verified prologue play and active main/beta profiling.",
     "blockers": [
@@ -226,7 +226,7 @@
       "Reports lit 3D world with Metal ray-traced indirect lighting, sun shadow cascades, reflections, streaming mip textures, animated faces/hair, decoded audio, and 200–240 s (~2,280 frames) runs with zero GPU page faults"
     ],
     "blocking": [
-      "Private repository kept offline over DMCA concerns — zero public code, text backend logs, or independent second-Mac verification yet",
+      "Private repository kept offline over DMCA concerns: zero public code, text backend logs, or independent second-Mac verification yet",
       "Rendering and stability submetrics stay conservative under the PortWatch rubric until reproducible logs or multi-Mac testing exist",
       "GPU-bound well below 30 FPS on M1 Max (no hardware RT on Apple7); several interiors still render too dark"
     ],
@@ -298,7 +298,7 @@
       "Outdoor sunlight reported close to expected and indoor bounced light working with BVH builder enabled (67a0d31d, BAREMETAL_BVH_BUILDER=1)"
     ],
     "blocking": [
-      "Private repository (leonida-native-macos) — single-Mac self-reported result without public code, logs, or independent verification; peak RAM not measured",
+      "Private repository (leonida-native-macos): single-Mac self-reported result without public code, logs, or independent verification; peak RAM not measured",
       "Past-prison save drew a white 3D world with working HUD (stand-in light on); large flat polygons and smears appear while walking in prison",
       "About 100 compute programs remain dropped, causing speckles, missing lighting steps, and grey untextured character skin"
     ],
@@ -435,7 +435,7 @@
     },
     "score": 53.6,
     "milestone": "Playable (~2 FPS · 1 Mac self-reported · Native Metal)",
-    "summary": "Native macOS host from ProjectLeonida (zero Wine, zero CrossOver, zero D3DMetal) running the x86-64 executable under Rosetta 2 with a direct d3d12_metal backend (~29,000 SPIR-V to Metal shaders; embedded FEXCore ARM64 path reaches WinMain). Author reports lit open world, HUD, audio, and keyboard/controller input at 1.8–3 FPS for 1–3 minutes on a single 24 GB M4 Pro using 12–13.5 GiB total RAM (~6.7 GiB wired GPU) — first Native Metal build to cross 50%, pending multi-Mac verification.",
+    "summary": "Native macOS host from ProjectLeonida (zero Wine, zero CrossOver, zero D3DMetal) running the x86-64 executable under Rosetta 2 with a direct d3d12_metal backend (~29,000 SPIR-V to Metal shaders; embedded FEXCore ARM64 path reaches WinMain). Author reports lit open world, HUD, audio, and keyboard/controller input at 1.8–3 FPS for 1–3 minutes on a single 24 GB M4 Pro using 12–13.5 GiB total RAM (~6.7 GiB wired GPU): first Native Metal build to cross 50%, pending multi-Mac verification.",
     "submetrics": {
       "progress": {
         "label": "Open world + input (1 Mac)",
@@ -457,12 +457,12 @@
     "works": [
       "Zero Wine, CrossOver, or D3DMetal: native Mach-O host under Rosetta 2 translating console D3D12 directly to Apple Metal (d3d12_metal, ~29,000 compiled shaders)",
       "Self-reported on M4 Pro 24 GB (macOS 27.0.1, 2f4d6c0): boot, intro audio, story load into lit open world, HUD, and working keyboard/controller input at ~2 FPS (1.8–3 FPS)",
-      "12–13.5 GiB total memory footprint (~6.7 GiB wired GPU) — significantly leaner than Wine/D3DMetal (~17–18 GB), reinforcing the Native Metal memory advantage",
+      "12–13.5 GiB total memory footprint (~6.7 GiB wired GPU): significantly leaner than Wine/D3DMetal (~17–18 GB), reinforcing the Native Metal memory advantage",
       "Experimental embedded FEXCore (pure ARM64, no Rosetta 2) reaches WinMain; MoltenVK dev path boots and loads",
       "Main dbd8a4e (★ 97) adds T# table scan, pixel miss-ring instrumentation, and DirectStorage write hooks on top of copy_buffer lifetime (ed51778), fatal signal backtrace (fe09b9b), dual-lane CS stores (b8ff3a1), 3 GiB T# texture fill budget (89edf14), half pixel inputs / half4 mesh outputs (144fa84), and default HW-route vehicle skins (cbc63fc)"
     ],
     "blocking": [
-      "Tested on only ONE Mac (M4 Pro 24 GB) — zero independent multi-Mac reproductions yet (Self-reported)",
+      "Tested on only ONE Mac (M4 Pro 24 GB): zero independent multi-Mac reproductions yet (Self-reported)",
       "Runs terminate after 1–3 minutes via wired-memory / footprint guards; machines below 24 GB are not expected to work yet",
       "Significant visual faults remain: speckled surfaces, black minimap, dark/pale blocks, and missing frame pieces in opening seconds"
     ],
@@ -786,7 +786,7 @@
       "Author reports an experimental pure ARM64 execution path without Rosetta 2 that also reaches the world"
     ],
     "blocking": [
-      "Picture remained black in the tested build (rendering still WIP) with frame rate dipping to ~2 FPS — held below 40% until visible 3D world frames render",
+      "Picture remained black in the tested build (rendering still WIP) with frame rate dipping to ~2 FPS: held below 40% until visible 3D world frames render",
       "Private repository with no public code, logs, or independent second-Mac verification yet; no interactive controls confirmed"
     ],
     "archived": false,
@@ -1374,8 +1374,8 @@
     "upstream": "Active community fork of 0xjohnnydev/macbox-gdk (31+ commits ahead · Direct Metal, No D3DMetal)",
     "verification": "Verified",
     "repo_status": "GitHub Live",
-    "reviewed_date": "2026-12-20",
-    "stats_line": "Public fork (★ 361 · main 77be796 & beta af74af3 review19 · open PRs #371/#372, #363 thermal slide, #157 tex dim) · #2 Global 70.5% Verified · open PRs #373-#375",
+    "reviewed_date": "2026-12-21",
+    "stats_line": "Public fork (★ 361 · main 77be796 & beta af74af3 review19 · #377 distant dropout fixed on beta · open PRs #371-#375/#378) · #2 Global 70.5% Verified",
     "scoring": {
       "playable": true,
       "story": 0.2,
@@ -1385,7 +1385,7 @@
     },
     "score": 70.5,
     "milestone": "Playable (25.34 avg opening mission & 19-24 downtown night M4 Pro 24G · Verified · Hybrid Direct Metal)",
-    "summary": "Fast-moving community fork of 0xjohnnydev/macbox-gdk (★ 349, main 94580d1 / beta 1138797; publicly endorsed by upstream author 0xjohnny on Dec 8). Main merges #337 (optional native SwiftUI MacBox Launcher app under tools/macos/launcher/), #296 (per-frame shadowed typed-buffer SRV refresh), #306 (benchmark camera), perf PRs #327/#332/#333, and --fg-auto/--one-pad CLI flags on top of #272 (native ARM64 Wine 12 + ARM64EC CrossArch/FEX) and #273/#274 (MTL4Compiler + opt-in MACBOX_METAL4_CMD=1). Beta 1138797 lands the core stabilization trio passing 281/281 hardware tests plus 2 Shader Validation checks on M4 Pro across both classic and Metal 4 command paths: #307 (ac7f194, closes #280 by splitting open render passes on fragment-stage UAV barriers), #308 (826b569, auto-preserving warm Metal 3 caches on upgrade and hardening MTL4Compiler cold-cache bursts), and #312 (1138797, canonical single-GPU-VA owned spans fixing #254/#278 30 s chunking stalls). Retains multi-Mac Verified baselines on M4 Pro 24 GB (#13: 25.34 avg opening mission; #16: 19-24 downtown), M3 Max 36 GB (#109: 22.13-22.91), M5 Pro 48 GB (#93: 25.1 med), and M1 Max 64 GB (#100: 8.16 real / 16.33 FG2x). Holds 70.5% Verified awaiting post-merge multi-Mac native FPS benchmarks on beta 1138797. Dec 20 notes: open PRs #371 (MACBOX_AGX_FAST_VALU=1 GPU premise checks) and #372 (FAST_MATH signed-zero min/max); #363 tracks M4 Air battery thermal slide (~10 -> 6 FPS vs steady AC with two 1-5 s self-recovering freezes); #157 logs MAX_TEX_DIM=128 vs 512 scaling RAM 13.8G vs 17.6G and HUD real FPS 19 vs 16 without fixing character skin artifact. Dec 20 PM: open PRs #373 (paired top-byte texture hash), #374 (default tex cap with raised wired limit on 16-24 GiB Macs), and #375 (clean-up checker).",
+    "summary": "Fast-moving community fork of 0xjohnnydev/macbox-gdk (★ 361, main 77be796 / beta af74af3 review19; publicly endorsed by upstream author 0xjohnny on Dec 8). Main merges #337 (optional native SwiftUI MacBox Launcher app under tools/macos/launcher/), #296 (per-frame shadowed typed-buffer SRV refresh), #306 (benchmark camera), perf PRs #327/#332/#333, and --fg-auto/--one-pad CLI flags on top of #272 (native ARM64 Wine 12 + ARM64EC CrossArch/FEX) and #273/#274 (MTL4Compiler + opt-in MACBOX_METAL4_CMD=1). Beta 1138797 lands the core stabilization trio passing 281/281 hardware tests plus 2 Shader Validation checks on M4 Pro across both classic and Metal 4 command paths: #307 (ac7f194, closes #280 by splitting open render passes on fragment-stage UAV barriers), #308 (826b569, auto-preserving warm Metal 3 caches on upgrade and hardening MTL4Compiler cold-cache bursts), and #312 (1138797, canonical single-GPU-VA owned spans fixing #254/#278 30 s chunking stalls). Retains multi-Mac Verified baselines on M4 Pro 24 GB (#13: 25.34 avg opening mission; #16: 19-24 downtown), M3 Max 36 GB (#109: 22.13-22.91), M5 Pro 48 GB (#93: 25.1 med), and M1 Max 64 GB (#100: 8.16 real / 16.33 FG2x). Holds 70.5% Verified awaiting post-merge multi-Mac native FPS benchmarks on beta 1138797. Dec 20 notes: open PRs #371 (MACBOX_AGX_FAST_VALU=1 GPU premise checks) and #372 (FAST_MATH signed-zero min/max); #363 tracks M4 Air battery thermal slide (~10 -> 6 FPS vs steady AC with two 1-5 s self-recovering freezes); #157 logs MAX_TEX_DIM=128 vs 512 scaling RAM 13.8G vs 17.6G and HUD real FPS 19 vs 16 without fixing character skin artifact. Dec 20 PM: open PRs #373 (paired top-byte texture hash), #374 (default tex cap with raised wired limit on 16-24 GiB Macs), and #375 (clean-up checker). Dec 21 AM: #377 confirmed 1-2 frame distant static geometry dropout is fixed on beta af74af3; open PR #378 adds opt-in MACBOX_HAIR_OVERLAY=1 on top of #360.",
     "submetrics": {
       "story": {
         "label": "Intro + opening mission + downtown night",
@@ -1417,7 +1417,8 @@
       "Main c24bd5b (286/286 Metal hardware tests + 2 Shader Validation checks passing on M4 Pro macOS 27.3) and beta 0935a36 (292/292 passing) merge #346/#347/#345 (contiguous completion-handler waits), #310 (external display fullscreen black screen CAShapeLayer fix), #303 (MACBOX_METAL_OPT_CB_STORES), #324 (audio follows default output after headphone connect), #354 (Metal 4 indirect clamp reuse), #277 (off-main-thread XInput/rumble), #351 (532 MACBOX_* config reference audit), and #350/#352 (wired USB Xbox & DualSense low-level rumble boost on beta), alongside open #279 (M1 Max Apple7 compute-only nobounds saving 11.3-16.2 ms GPU) and #359 (P10 GPU teardown drain-before-stop fix for #291).",
       "review19 (main 77be796 / beta af74af3, ★ 359) merges #355 (CoreAudio default-output listener), #357 (FG color guard), #358 (USB GIP rumble), #369 (rectangle pipeline leak fix), and #370 (opt-in MACBOX_METAL_SHARED_PSO SharedRender Arc).",
       "Dec 20 active PRs/issues: open #371 (MACBOX_AGX_FAST_VALU=1 GPU premise checks) and #372 (FAST_MATH signed-zero min/max); #157 tests MAX_TEX_DIM=128 vs 512 (RAM 13.8G vs 17.6G, HUD real FPS 19 vs 16, skin artifact unchanged)",
-      "Dec 20 PM: open PRs #373 (paired top-byte texture hash), #374 (default tex cap with raised wired limit on 16-24 GiB Macs), and #375 (clean-up checker)"
+      "Dec 20 PM: open PRs #373 (paired top-byte texture hash), #374 (default tex cap with raised wired limit on 16-24 GiB Macs), and #375 (clean-up checker)",
+      "Dec 21 AM: #377 confirmed 1-2 frame distant static geometry dropout fixed on beta af74af3; open PR #378 adds opt-in MACBOX_HAIR_OVERLAY=1 on top of #360"
     ],
     "blocking": [
       "Open #74 (MetalFX Temporal GPU page fault on macOS 26.6 & 27.2.1 while bilinear runs clean at 27.79 FPS with 0 errors), #94 (intermittent M5 Max kIOGPUCommandBufferCallbackErrorPageFault), and #75/#76 host-bound streaming hitches",
@@ -1433,7 +1434,7 @@
     "stars": 361,
     "version": null,
     "sha": "77be796",
-    "updated_at": "2026-12-20",
+    "updated_at": "2026-12-21",
     "reference_test_id": "mt-101",
     "summary_short": "Fast-moving Hybrid Direct Metal fork of MacBox GDK holding second place globally with verified multi-Mac gameplay and Metal 4 support.",
     "blockers": [
@@ -1505,8 +1506,8 @@
     "upstream": "Clean-room GPL-3.0 LarpCity/MacBox-lineage Hybrid Direct Metal runtime (CrossOver Wine + Rosetta 2 + custom Metal bridge, optional D3DMetal)",
     "verification": "Verified",
     "repo_status": "GitHub Live",
-    "reviewed_date": "2026-12-20",
-    "stats_line": "★ 544 · v0.1.14 (77ead6e: inline FSR 4 on Metal 4, 16:10 outputs, #452/#456/#431/#450, 76m M5 Pro 29.7, M6 24G 23.2 med, M4 Max 16:10 28.88 med, M5 Ultra 4K 30.0 med) · #1 Global 71.0% Verified",
+    "reviewed_date": "2026-12-21",
+    "stats_line": "★ 549 · v0.1.14 (77ead6e) + main d4e8a5d (#364 temporal clamp, #469 water/fog default; #495 Base M4 16G 18.8 med SX RAYS=1; #492 M5 Air 16G +833 MiB reg) · #1 Global 71.0% Verified",
     "scoring": {
       "playable": true,
       "story": 0.2,
@@ -1516,7 +1517,7 @@
     },
     "score": 71.0,
     "milestone": "Playable (#1 Global · 34.4->38.5 FPS M5 Pro 1080p FG off · M5 Ultra 4K 29.1 med ARM64 · M5 Max 1440p 30.0 med · Verified)",
-    "summary": "Holds #1 Global at 71.0% Verified (ahead of srt54558 70.5% under the locked 0-50-100 rubric): public clean-room GPL-3.0 Hybrid Direct Metal runtime (sahib453/WinMac, ★ 544, v0.1.14, sha 77ead6e). v0.1.14 encodes FSR 4 inline on the Metal 4 queue (57c3680/19ef013, #452 closed: 40,499 frames on M5 Pro with zero stalls), keeps the indirect compute clamp on (#458 / d3541b3), adds 16:10 outputs 1728x1080 and 2304x1440 with projected FG (#426/#427/#351), defaults Series X virtual-4K UI (1c33560) and #381 targeted compute barriers (17a3118), and merges #456 (missing character face fix), #431 (native MTLSamplerDescriptor.lodBias on Apple10), and #450 (FG color guard under UI_SPLIT=1). New Dec 20 PM logs: #481 M5 Pro 24 GB v0.1.14 CrossArch 76m hit 29.7 rendered FPS (27.9 ms GPU, 0 windows <20, 0 errors, faces intact); #476 Mac mini M6 24 GB v0.1.13 RAYS=1 FSR 4 full-rg 15m logged 23.2 med FPS (42.2 ms GPU); #241 CodeByTimeo M4 Max 36 GB v0.1.14 CrossArch 16:10 1728x1080 hit 28.88 med / 27.60 mean real (0.00 ms Frame-GPU, 0 errors, #450 cleared rear-car ghosting); #241 wojciechsipak-byte M5 Ultra 80c 256 GB 4K 150% draw scale (ALIAS_SHARE=1 ON, MTL4) hit 30.0 med / 29.3 mean; #241 jj-vibecoding M5 Max 36 GB 1440p Rosetta FG off hit 29.8 med FPS (30.5 ms GPU, 0 errors). Maintainer bench-native.sh 300 s FG-off baseline (mt-147, d3541b3, M5 Pro 24 GB) remains 29.5 mean / 30.0 med; #414 (6ba7583) isolated the 34-PR batch -4 FPS regression on 16-24 GB Macs to Metal 3 useResidencySet:residency exceeding half of recommendedMaxWorkingSetSize under RESIDENCY_DETACH=1.",
+    "summary": "Holds #1 Global at 71.0% Verified (ahead of srt54558 70.5% under the locked 0-50-100 rubric): public clean-room GPL-3.0 Hybrid Direct Metal runtime (sahib453/WinMac, ★ 544, v0.1.14, sha 77ead6e). v0.1.14 encodes FSR 4 inline on the Metal 4 queue (57c3680/19ef013, #452 closed: 40,499 frames on M5 Pro with zero stalls), keeps the indirect compute clamp on (#458 / d3541b3), adds 16:10 outputs 1728x1080 and 2304x1440 with projected FG (#426/#427/#351), defaults Series X virtual-4K UI (1c33560) and #381 targeted compute barriers (17a3118), and merges #456 (missing character face fix), #431 (native MTLSamplerDescriptor.lodBias on Apple10), and #450 (FG color guard under UI_SPLIT=1). New Dec 20 PM logs: #481 M5 Pro 24 GB v0.1.14 CrossArch 76m hit 29.7 rendered FPS (27.9 ms GPU, 0 windows <20, 0 errors, faces intact); #476 Mac mini M6 24 GB v0.1.13 RAYS=1 FSR 4 full-rg 15m logged 23.2 med FPS (42.2 ms GPU); #241 CodeByTimeo M4 Max 36 GB v0.1.14 CrossArch 16:10 1728x1080 hit 28.88 med / 27.60 mean real (0.00 ms Frame-GPU, 0 errors, #450 cleared rear-car ghosting); #241 wojciechsipak-byte M5 Ultra 80c 256 GB 4K 150% draw scale (ALIAS_SHARE=1 ON, MTL4) hit 30.0 med / 29.3 mean; #241 jj-vibecoding M5 Max 36 GB 1440p Rosetta FG off hit 29.8 med FPS (30.5 ms GPU, 0 errors). Maintainer bench-native.sh 300 s FG-off baseline (mt-147, d3541b3, M5 Pro 24 GB) remains 29.5 mean / 30.0 med; #414 (6ba7583) isolated the 34-PR batch -4 FPS regression on 16-24 GB Macs to Metal 3 useResidencySet:residency exceeding half of recommendedMaxWorkingSetSize under RESIDENCY_DETACH=1. Dec 21 AM (main d4e8a5d, ★ 549): merges #364 (72c1ccb/0cf0799 WINMAC_METALFX_TEMPORAL_CLAMP=1 fixing #356 dark-scene fringes on Apple10/11), #469 (3ea6e64 WINMAC_WATER_FIX + WINMAC_FOG_FIX default on), 16px-aligned Series X sizes (4066dbc/5c3623b), and texture census (60aab3d); #495 Base M4 16 GB 7-run Series X matrix logged 18.8 med real FPS with RAYS=1 (vs 14.5 compute, mt-159); #241 CodeByTimeo Apple9 opt-in GPU switch measurements show RT_FAST_TRACE+VIEW_USAGE -1.3 ms mean GPU vs BARRIER_REACH +6-12 ms CPU under thermal pressure.",
     "submetrics": {
       "story": {
         "label": "5h nonstop (#27) + 86m story (#35) + 45m 16G",
@@ -1555,7 +1556,9 @@
       "#241 CodeByTimeo v0.1.14 M4 Max 36 GB CrossArch 16:10 1728x1080: 28.88 med / 27.60 mean real, 0.00 ms Frame-GPU, 0 errors, #450 clears rear-car ghosting",
       "#241 wojciechsipak-byte M5 Ultra 80c 256 GB 4K 150% draw scale (ALIAS_SHARE=1 ON, MTL4): 30.0 med / 29.3 mean, 0 errors",
       "#241 jj-vibecoding M5 Max 36 GB 1440p Rosetta FG off: 29.8 med FPS, 30.5 ms GPU, 0 errors",
-      "#414 (6ba7583): isolated 34-PR batch -4 FPS regression on 16-24 GB Macs to Metal 3 useResidencySet:residency exceeding half of recommendedMaxWorkingSetSize under RESIDENCY_DETACH=1"
+      "#414 (6ba7583): isolated 34-PR batch -4 FPS regression on 16-24 GB Macs to Metal 3 useResidencySet:residency exceeding half of recommendedMaxWorkingSetSize under RESIDENCY_DETACH=1",
+      "Dec 21 AM (main d4e8a5d): merged #364 (72c1ccb/0cf0799 WINMAC_METALFX_TEMPORAL_CLAMP=1 closing #356), #469 (3ea6e64 WINMAC_WATER_FIX + WINMAC_FOG_FIX default on), 16px-aligned Series X sizes (4066dbc/5c3623b), and texture census (60aab3d)",
+      "Dec 21 AM telemetry: #495 Base M4 16 GB 7-run Series X matrix (18.8 med RAYS=1 vs 14.5 compute, mt-159); #241 CodeByTimeo Apple9 GPU switches (RT_FAST_TRACE+VIEW_USAGE -1.3 ms mean GPU vs BARRIER_REACH +6-12 ms CPU under thermal pressure)"
     ],
     "blocking": [
       "Open caveats on v0.1.11-v0.1.13: #331 16 GB regression under investigation; #445 1s nextDrawable freezes with FG on (9 timeouts in 97m on M5 Pro built-in display); #447 ANERegion.mm:633 error -19 under Native ARM64 CrossArch + FSR 4 Lite; #428 M2 Max audio crackle under ARM64; M1/M2 post-7973888 performance unmeasured",
@@ -1563,19 +1566,20 @@
       "Open #331 reports the 291ed6a elastic stream budget pinning the pool at its floor on 16 GB M6 with RAYS=1 (missing textures after ~1m); open #214 shows 16 GB Macs keep 3.23-3.45 GiB outside the residency set",
       "Open #345 tracks a 0xc0000005 read-only page write crash in zlib_rs AVX2 inflate under Rosetta on M4 Max (worked around via WINMAC_DSTORAGE_ZLIB=0); open #355 tracks an NSMutableArray mutation crash in prune_empty_tex_heaps after ~2h49m",
       "Open #269 documents a GPU hang + MPSGraph ANERegion.mm:633 abort at 60% render scale on M5 Max across both FSR 4.1.1 full and FSR 4.1.2 Lite (v0.1.9); open #344 notes 9 mesh shaders hitting Metal's 32,768 B output cap at 33,792-34,816 B",
-      "Open #236 flags mmdevapi leaking 1 audio_client_timer thread per released spatial stream (1,506 threads after 2h); open #240 tracks WINMAC_METAL_DISPLAY_SYNC=0 + MetalFX FG collapsing to ~1 FPS; #273/#356 track green/magenta night shoreline halos",
-      "Runtime still relies on CrossOver Wine + Rosetta 2 + GPTK 4.0 beta 3+ by default (opt-in #200 Native ARM64 Wine 12 + CrossArch shipped in v0.1.11+); M1/M2 performance post-7973888 remains unmeasured"
+      "Open #236 flags mmdevapi leaking 1 audio_client_timer thread per released spatial stream (1,506 threads after 2h); open #240 tracks WINMAC_METAL_DISPLAY_SYNC=0 + MetalFX FG collapsing to ~1 FPS; #273 tracks green/magenta night shoreline halos (#356 closed via #364 WINMAC_METALFX_TEMPORAL_CLAMP=1)",
+      "Runtime still relies on CrossOver Wine + Rosetta 2 + GPTK 4.0 beta 3+ by default (opt-in #200 Native ARM64 Wine 12 + CrossArch shipped in v0.1.11+); M1/M2 performance post-7973888 remains unmeasured",
+      "Dec 21 AM regressions & faults: #492 (M5 Air 16 GB v0.1.14 +833 MiB wrapped memory / 14.4->8.8 mean FPS regression vs v0.1.13, mt-160); #487 (M2 Max 32 GB MetalFX FG crash on _MFXFrameInterpolatorEffect setUiTexture:, fix in open PR #489); #494 (Series X green indirect lighting on MetalFX temporal); #241 jj-vibecoding M5 Max 36 GB 2/2 stall on ARM64 Wine x inline MTL4FXTemporalScaler (type-6 upscaler clean)."
     ],
     "last_verified_utc": "2026-12-18T07:20:00Z",
     "builds_on_this": [
       "scarlettmac"
     ],
-    "stars": 544,
+    "stars": 549,
     "version": "v0.1.14",
-    "sha": "77ead6e",
-    "updated_at": "2026-12-20",
+    "sha": "d4e8a5d",
+    "updated_at": "2026-12-21",
     "reference_test_id": "mt-147",
-    "summary_short": "Leading hybrid Direct Metal port. v0.1.14 inlines FSR 4 on Metal 4, adds 16:10 outputs and face fixes, and logs 76m M5 Pro CrossArch and 4K M5 Ultra runs.",
+    "summary_short": "Leading hybrid Direct Metal port. v0.1.14 adds inline Metal 4 FSR 4 and 16:10 outputs; post-tag main merges water/fog and temporal clamp fixes while 16 GB regressions remain open.",
     "blockers": [
       {
         "id": "winmac-331",
@@ -1720,6 +1724,30 @@
         "ticket_state": "open",
         "impact_state": "active",
         "summary": "M6 24 GB logs 130-210 ms GPU bursts after ~10m with 0 new pipelines."
+      },
+      {
+        "id": "winmac-492",
+        "source": "sahib453/WinMac#492",
+        "date": "2026-12-21",
+        "ticket_state": "open",
+        "impact_state": "active",
+        "summary": "M5 Air 16 GB v0.1.14 uses +833 MiB wrapped memory and drops rendered FPS from 14.4 to 8.8 vs v0.1.13."
+      },
+      {
+        "id": "winmac-487",
+        "source": "sahib453/WinMac#487",
+        "date": "2026-12-21",
+        "ticket_state": "open",
+        "impact_state": "active",
+        "summary": "M2 Max 32 GB WINMAC_METALFX_FG=1 crashes 2/3 runs on setUiTexture: selector (fix in open PR #489)."
+      },
+      {
+        "id": "winmac-494",
+        "source": "sahib453/WinMac#494",
+        "date": "2026-12-21",
+        "ticket_state": "open",
+        "impact_state": "active",
+        "summary": "Series X RAYS=1 interiors render bright green under MetalFX temporal (clean on FSR 4 Lite)."
       }
     ]
   },
@@ -2427,9 +2455,9 @@
     "upstream": "First public Apple Silicon macOS fork of skuza-oss/vodka (CrossArch ARM64 Wine default on macOS 27+ or Rosetta 2 + CrossOver Wine + Apple D3DMetal 4.0b4)",
     "verification": "Verified",
     "repo_status": "GitHub Live",
-    "reviewed_date": "2026-12-20",
+    "reviewed_date": "2026-12-21",
     "last_verified_utc": "2026-12-18T07:20:00Z",
-    "stats_line": "★ 53 · 3-Mac Verified 68.1% (#1 Wine + D3DMetal, main 7b16444; optional ARM64EC DLL 191501a, Dec 20 M5 Pro 48G 5m playtest 27.5 avg, #36 80m 3440x1440 24.9 med)",
+    "stats_line": "★ 55 · 3-Mac Verified 68.1% (#1 Wine + D3DMetal, main cc9684e: auto CrossArch + default ARM64EC on macOS 27+, #36 80m 3440x1440 24.9 med)",
     "scoring": {
       "playable": true,
       "story": 0.15,
@@ -2439,7 +2467,7 @@
     },
     "score": 68.1,
     "milestone": "Playable (28.07 avg 78m M4 Max · 24.2 98m M5 Pro · 17.5 med SX M4 Pro 24G · 3-Mac Verified · vodka lineage)",
-    "summary": "Holds 68.1% Verified (#4 global and #1 Verified Wine + D3DMetal VODKA port; ★ 35, main tip 84679d0 on Dec 18) across three independent Apple Silicon Macs (M5 Pro 48 GB, M4 Pro 24 GB, and M4 Max 128 GB). Dec 17-18 merges make CrossArch ARM64 Wine the default on configured macOS 27+ Macs (keeping Rosetta 2 fallback), land opt-in FSR 4.1.1 MetalFX hooking (#21, verified on M6 32 GB), HDR10 UI pow(0) NaN guard (#16), cutscene Depth-of-Field sentinel fix (#13), full DualSense effects with 30 s Bluetooth backoff (#19), Exit Game (#18), display-sleep power assertion (#12), and opt-in texture-discard retention (#20). Benchmarks include M4 Max 128 GB (#2: 28.07 avg / 29.0 med over 78m Series S + 210m+ Series X at 24-30 FPS), M5 Pro 48 GB (#23: 98m CrossArch + FSR 4.1.1 Full-RG averaging 24.2 native FPS across 142,789 frames, and #24: 23.14 avg over 48m), and M4 Pro 24 GB (#25: 17.5 med Series X HW RT). Score held pending fixes for #23 selective-startup pipeline freezes and #24 CrossArch non-720p->1080p SIGSEGV. Dec 20 (7b16444, ★ 53): adds optional ARM64EC DLL on CrossArch (191501a: large texture bands, descriptor decoding, zlib), README M5 Pro 48 GB 5m playtest (27.5 native avg, 29.6 1s median, 53.9 disp FG, 1280x720->1080p FSR 4.1.1 full-rg, 4 intervals >250 ms), and #36 80m M5 Pro 48 GB 3440x1440 report (24.9 med real; graphics queue 27.2 ms + 1.21 ms / 1k draws).",
+    "summary": "Holds 68.1% Verified (#4 global and #1 Verified Wine + D3DMetal VODKA port; ★ 55, main tip cc9684e on Dec 21) across three independent Apple Silicon Macs (M5 Pro 48 GB, M4 Pro 24 GB, and M4 Max 128 GB). Dec 17-18 merges make CrossArch ARM64 Wine the default on configured macOS 27+ Macs (keeping Rosetta 2 fallback), land opt-in FSR 4.1.1 MetalFX hooking (#21, verified on M6 32 GB), HDR10 UI pow(0) NaN guard (#16), cutscene Depth-of-Field sentinel fix (#13), full DualSense effects with 30 s Bluetooth backoff (#19), Exit Game (#18), display-sleep power assertion (#12), and opt-in texture-discard retention (#20). Benchmarks include M4 Max 128 GB (#2: 28.07 avg / 29.0 med over 78m Series S + 210m+ Series X at 24-30 FPS), M5 Pro 48 GB (#23: 98m CrossArch + FSR 4.1.1 Full-RG averaging 24.2 native FPS across 142,789 frames, and #24: 23.14 avg over 48m), and M4 Pro 24 GB (#25: 17.5 med Series X HW RT). Score held pending fixes for #23 selective-startup pipeline freezes and #32 Rosetta freeze (#24 CrossArch TEB completion-thread crash closed/fixed by b6791c3). Dec 20 (7b16444, ★ 53): adds optional ARM64EC DLL on CrossArch (191501a: large texture bands, descriptor decoding, zlib), README M5 Pro 48 GB 5m playtest (27.5 native avg, 29.6 1s median, 53.9 disp FG, 1280x720->1080p FSR 4.1.1 full-rg, 4 intervals >250 ms), and #36 80m M5 Pro 48 GB 3440x1440 report (24.9 med real; graphics queue 27.2 ms + 1.21 ms / 1k draws). Dec 21 AM (cc9684e): adds guided Finder/Terminal auto-setup for MetalSharp Wine 15.0 ARM64 + GPTK 4b4 and default ARM64EC on macOS 27+ with --no-arm64ec opt-out; #36 profiler follow-up notes overlapping gap rows in cardzones.rs.",
     "submetrics": {
       "story": {
         "label": "210m+ M4 Max + 98m M5 Pro + 13.5m SX M4 Pro",
@@ -2454,7 +2482,7 @@
         "pct": 73
       },
       "stability": {
-        "label": "78m/210m+ 0-err · #23/#24 CrossArch fixes open",
+        "label": "78m/210m+ 0-err · #23/#32 open (#24 fixed)",
         "pct": 25
       }
     },
@@ -2464,7 +2492,8 @@
       "M4 Max 128 GB (vodka-macos #2 by maaalrey, CrossOver 26.3 + GPTK 4.0b4, FG off): 78 min Series S at 28.07 mean / 29.00 median native FPS (P5 24.14, 0 Metal faults) plus 210+ min across 4 Series X HW DXR sessions at 24-30 native FPS",
       "M5 Pro 48 GB (vodka-macos #23 on 84679d0a CrossArch + D3DMetal 4.0b4 + FSR 4.1.1 Full-RG): 98 min / 142,789 native frames averaging 24.2 native FPS (26.1 at 3k-5.5k draws, 20.7 at >=9.5k draws), building on MetalWatch #24 (23.14 avg over 48m)",
       "M4 Pro 20c / 24 GB (MetalWatch #25 by 6e656f73, D3DMetal 4.0b4 Metal 3, Series X HW Metal RT, 1280x720->1080p FSR 3.1.6 Quality, FG off): 17.5 med / 17.7 avg native FPS (13.5m, 0 GPU errors); #6 RGB32 raw, #9 conservative raster, and #10 MetalFX FG repair merged",
-      "Dec 20 (7b16444, ★ 53): optional ARM64EC DLL on CrossArch (191501a: large texture bands, descriptor decoding, zlib); README M5 Pro 48 GB 5m playtest (27.5 native avg, 29.6 1s median, 53.9 disp FG, 1280x720->1080p FSR 4.1.1 full-rg, 4 intervals >250 ms); #36 80m M5 Pro 48 GB 3440x1440 report (24.9 med real; graphics queue 27.2 ms + 1.21 ms / 1k draws)"
+      "Dec 20 (7b16444, ★ 53): optional ARM64EC DLL on CrossArch (191501a: large texture bands, descriptor decoding, zlib); README M5 Pro 48 GB 5m playtest (27.5 native avg, 29.6 1s median, 53.9 disp FG, 1280x720->1080p FSR 4.1.1 full-rg, 4 intervals >250 ms); #36 80m M5 Pro 48 GB 3440x1440 report (24.9 med real; graphics queue 27.2 ms + 1.21 ms / 1k draws)",
+      "Dec 21 AM (cc9684e): guided Finder/Terminal auto-setup for MetalSharp Wine 15.0 ARM64 + GPTK 4b4 and default ARM64EC on macOS 27+ (--no-arm64ec opt-out); #36 follow-up notes overlapping gap rows in cardzones.rs"
     ],
     "blocking": [
       "Issue #24 is closed/fixed by b6791c3 (CrossArch TEB completion-thread crash fix). Open #32 logs a 2nd Rosetta freeze at TranslationCacheJit.cpp:208 on main ea9df82 with 3440x1440 ultrawide borderless (1080p/1440p runs remain clean >1.5h).",
@@ -2472,12 +2501,12 @@
       "Updated #2 bisect on M4 Max 128 GB (Apple9, D3DMetal 4.0b4 HW RT) proves forcing D3DM_MTL4=1 turns recoverable ~0.5 s Metal 3 hangs into deterministic crashes at 62-96 s, while #14 tracks the residual Metal 3 relay-fence hang; packed lighting views crash M4 Pro 24 GB after ~2m (#25)",
       "Open #17 tracks invisible falling airborne rain on D3DMetal (64-bit 2D texture atomic bug + R32_UINT raw buffer shadow copy); open #22 tests opt-in LARP_BARRIER_PRUNE=1; 16 GB Macs remain untested"
     ],
-    "stars": 53,
+    "stars": 55,
     "version": null,
-    "sha": "7b16444",
-    "updated_at": "2026-12-20",
+    "sha": "cc9684e",
+    "updated_at": "2026-12-21",
     "reference_test_id": "mt-112",
-    "summary_short": "Three-Mac verified Wine + D3DMetal macOS port of vodka with default CrossArch ARM64 Wine on macOS 27+ and opt-in FSR 4 hooking.",
+    "summary_short": "Three-Mac verified Wine + D3DMetal macOS port of vodka with automatic CrossArch setup, default ARM64EC on macOS 27+, and opt-in FSR 4 hooking.",
     "blockers": [
       {
         "id": "vodka-macos-32",
@@ -2622,8 +2651,8 @@
     "verification": "Self-reported",
     "repo_status": "GitHub Live",
     "is_private": false,
-    "reviewed_date": "2026-12-16",
-    "stats_line": "★ 69 · 4d0fa09 Launcher, live P95/MAX pacing graph & controller checks (WinMac v0.1.6) · M3 Max 48G 26.76 avg Balanced / 30.20 avg earlier Prologue (FG off)",
+    "reviewed_date": "2026-12-21",
+    "stats_line": "★ 70 · v0.2.0 (94166af · WinMac 0.1.13 runtime, persistent saves, play-first app) · M3 Max 48G 37.46 avg 3 Prologue walks / 31.65 app run (736x416->720p FG off)",
     "scoring": {
       "playable": true,
       "story": 0.05,
@@ -2632,8 +2661,8 @@
       "stability": 0.15
     },
     "score": 57.1,
-    "milestone": "Playable (Direct Metal Preview · 30.20 avg FG off Prologue 853x480->720p & 18m 19s M3 Max 48G · Hybrid Self-reported)",
-    "summary": "ScarlettMac (paveledits/ScarlettMac, ★ 69, commits 40ef0d8/876bf04 on Dec 15) ships a launcher and live frame-pacing HUD panel launching the pinned sahib453/WinMac v0.1.6 Direct Metal runtime, with automated FPS/replay tooling and per-session profile copies. Its Dec 15 Apple M3 Max 48 GiB lower-memory Balanced Prologue walk (Series S, 720p output, FG off) averaged 26.76 native FPS across 125.47 s (3,357 frames, lowest 5 s 22.95, final 30 s 30.61), alongside two earlier experimental walks averaging 30.20 native FPS (853x480->720p MetalFX temporal, finest mip dropped, 0.7 draw distance, 0.5 crowd/traffic, selected ray passes skipped) and an earlier 18m 19s session at 26.1 FPS. Remains indoor Prologue-only on 1 Mac wrapping WinMac, holding 63.8% Self-reported unchanged pending independent second-Mac and open-world testing.",
+    "milestone": "Playable (v0.2.0 · 37.46 avg FG off Prologue 736x416->720p & 31.65 app run M3 Max 48G · Hybrid Self-reported)",
+    "summary": "ScarlettMac (paveledits/ScarlettMac, ★ 69, commits 40ef0d8/876bf04 on Dec 15) ships a launcher and live frame-pacing HUD panel launching the pinned sahib453/WinMac v0.1.6 Direct Metal runtime, with automated FPS/replay tooling and per-session profile copies. Its Dec 15 Apple M3 Max 48 GiB lower-memory Balanced Prologue walk (Series S, 720p output, FG off) averaged 26.76 native FPS across 125.47 s (3,357 frames, lowest 5 s 22.95, final 30 s 30.61), alongside two earlier experimental walks averaging 30.20 native FPS (853x480->720p MetalFX temporal, finest mip dropped, 0.7 draw distance, 0.5 crowd/traffic, selected ray passes skipped) and an earlier 18m 19s session at 26.1 FPS. Remains indoor Prologue-only on 1 Mac wrapping WinMac, holding 57.1% Self-reported (capped <= 58.9% pending independent 2nd-Mac and open-world testing). Dec 21 AM v0.2.0 (94166af, mt-158): persistent local saves, play-first Swift/macOS app wrapping pinned WinMac 0.1.13 runtime; 3 warm scripted Prologue walks (328.1s, 12,292 frames) averaged 37.46 native FPS (vs 30.18 prior) and 110.3s app run with graph on averaged 31.65 FPS (1,055 ms slowest frame).",
     "submetrics": {
       "story": {
         "label": "Prologue room & hallway replay (1 Mac)",
@@ -2644,7 +2673,7 @@
         "pct": 38
       },
       "performance": {
-        "label": "30.20 avg FG off 480p->720p Prologue (M3 Max 48G)",
+        "label": "37.46 avg FG off 416p->720p Prologue (M3 Max 48G)",
         "pct": 67
       },
       "stability": {
@@ -2656,28 +2685,30 @@
       "Direct Metal Preview (d39973f, pinned WinMac 178b7a0) integrates sahib453/WinMac's Direct Metal renderer with ScarlettMac's launcher, recovery watchdog, and automated fps-report.py telemetry",
       "Apple M3 Max 40c / 48 GiB (Series S, FG off, 853x480 internal -> 1280x720 MetalFX temporal upscaling at 1272x686 drawable, draw distance 0.7, crowd/traffic 0.5, finest mip dropped, selected ray passes skipped): six-walk Prologue benchmark averaged 30.20 native FPS across walks 5-6 (29.75 first, 30.65 warm repeat, 26.60 final 35 s corridor, 23.22 slowest 5 s window at 42 ms GPU, 0 skipped pipelines, 0 GPU errors, 13.84-14.83 GiB peak)",
       "Earlier 18m 19s play session ended cleanly with a 26.1 FPS final sample at a 1728x969 drawable; legacy Nov 27-28 D3DMetal recipe previously had multi-Mac Prologue verification at 1-4 FPS across M5 Pro, M3 Max, and M5 Max",
-      "Dec 15 commits 40ef0d8/876bf04 rebase the launcher on WinMac v0.1.6 with a live frame-pacing panel and log a 26.76 avg FPS (125.47 s, 30.61 final 30 s, FG off) M3 Max 48 GiB Balanced Prologue walk"
+      "Dec 15 commits 40ef0d8/876bf04 rebase the launcher on WinMac v0.1.6 with a live frame-pacing panel and log a 26.76 avg FPS (125.47 s, 30.61 final 30 s, FG off) M3 Max 48 GiB Balanced Prologue walk",
+      "Dec 21 AM v0.2.0 (94166af, mt-158): persistent local saves, play-first Swift/macOS app wrapping pinned WinMac 0.1.13 runtime; 3 warm walks (328.1s, 12,292 frames) averaged 37.46 native FPS (vs 30.18 prior), 110.3s app run with graph on averaged 31.65 FPS (1,055 ms slowest frame)"
     ],
     "blocking": [
       "Direct Metal Preview is tested on 1 Mac only (M3 Max 48 GiB) and only verified through the indoor Prologue, awaiting independent second-Mac logs and open-world driving benchmarks",
-      "30.20 FPS Prologue run relies on 853x480->720p MetalFX upscaling, dropping the finest texture mip level, 0.7 draw distance, 0.5 crowd/traffic density, and skipping selected ray passes; two native-sampling attempts triggered the macOS memory guard at 231.2 s and 105.9 s (earlier memory-pressure trial stopped at 8m 49s)"
+      "30.20 FPS Prologue run relies on 853x480->720p MetalFX upscaling, dropping the finest texture mip level, 0.7 draw distance, 0.5 crowd/traffic density, and skipping selected ray passes; two native-sampling attempts triggered the macOS memory guard at 231.2 s and 105.9 s (earlier memory-pressure trial stopped at 8m 49s)",
+      "v0.2.0 notes an occasional first-launch startup stall resolved on retry (mt-158)."
     ],
     "builds_on_this": [
       "scarlettmac-native"
     ],
     "archived": false,
     "pill_override": "pill_hybrid",
-    "stars": 69,
-    "version": null,
-    "sha": "4d0fa09",
-    "updated_at": "2026-12-16",
-    "reference_test_id": "mt-027",
-    "summary_short": "Direct Metal preview launcher and live frame-pacing HUD wrapping pinned WinMac v0.1.6, self-reported through the indoor prologue on M3 Max.",
+    "stars": 70,
+    "version": "v0.2.0",
+    "sha": "94166af",
+    "updated_at": "2026-12-21",
+    "reference_test_id": "mt-158",
+    "summary_short": "Play-first macOS launcher and frame-pacing HUD wrapping pinned WinMac 0.1.13, self-reported at 37.46 avg FPS across short M3 Max prologue walks.",
     "blockers": [
       {
         "id": "scarlettmac-scope",
         "source": "paveledits/ScarlettMac README",
-        "date": "2026-12-16",
+        "date": "2026-12-21",
         "ticket_state": "unknown",
         "impact_state": "active",
         "summary": "Tested on one Mac (M3 Max 48 GiB) in the indoor prologue only; no open-world driving logs."
@@ -2685,7 +2716,7 @@
       {
         "id": "scarlettmac-mem",
         "source": "paveledits/ScarlettMac README",
-        "date": "2026-12-16",
+        "date": "2026-12-21",
         "ticket_state": "unknown",
         "impact_state": "active",
         "summary": "Two native-sampling attempts hit the macOS memory guard at 231.2 s and 105.9 s."
@@ -2989,18 +3020,18 @@
     "upstream": "Clean-room GPL-3.0 continuation of VIctory-macOS VICTORY_HOST=metal route (CrossOver Wine + Rosetta 2 + victory-d3d12/winemetal, No D3DMetal by default)",
     "verification": "Self-reported",
     "repo_status": "GitHub Live",
-    "reviewed_date": "2026-12-12",
-    "stats_line": "★ 4 · main (97adea8 / 0e4488c) · Hybrid VICTORY_HOST=metal · Base M5 16 GB 4.79 med / 4.65 avg over 600f (-56.3% host CPU prep · Issue #22)",
+    "reviewed_date": "2026-12-21",
+    "stats_line": "★ 8 · main (0e4488c / 193d07b vine-m4max-metal) · Base M5 16G 4.83 med / 4.75 avg (60f, #47); #72 M4 Max 128G macOS 15.5 async wedge (SYNC=1 2/2 stable)",
     "scoring": {
       "playable": true,
       "story": 0.0,
       "rendering": 0.45,
-      "fps_avg": 4.65,
+      "fps_avg": 4.75,
       "stability": 0.15
     },
     "score": 57.1,
-    "milestone": "Playable (4.79 med / 4.65 avg 600f on base M5 16 GB · -56.3% host CPU prep · Hybrid Direct Metal)",
-    "summary": "Clean-room GPL-3.0 Apple Silicon runtime (EleshVaishnav/VIne, ★ 4, main 97adea8 / 0e4488c on 2026-12-11, updated via Issue #22) continuing the VICTORY_HOST=metal direct D3D12-on-Metal path (victory-d3d12 + victory-dxgi + victorymsc + winemetal, with D3DMetal fallback) after upstream VIctory-macOS went HTTP 451. Commit 97adea8 adds MTLFXTemporalScaler, automatic ad-hoc Wine signing, RwLock views, and App Nap off, followed by per-CB residency in 0e4488c. On the author's base Apple M5 16 GB (Mac17,3, 8c GPU, macOS 26.4, VICTORY_SET=vine-m5-metal, Series S 720p MetalFX Temporal, 180 warmup + 600 measured frames, no FG), host preparation CPU dropped -56.3% (103.2 -> 45.1 ms), lifting sustained 600-frame performance to 4.79 median / 4.65 avg native FPS (208.64 ms med, 215.21 ms avg, p95 268.96 ms, p99 309.12 ms, 1% low 2.79 fps, 6,732 MB peak VRAM, 0 black frames / 0 OOM). Re-scored to 58.7% (Self-reported, single-Mac n=1; 2nd-Mac verification requested in VIne #41).",
+    "milestone": "Playable (4.83 med / 4.75 avg 60f & 4.79/4.65 600f base M5 16 GB · Hybrid Direct Metal)",
+    "summary": "Clean-room GPL-3.0 Apple Silicon runtime (EleshVaishnav/VIne, ★ 8, main 97adea8 / 0e4488c on 2026-12-11, updated via Issue #22) continuing the VICTORY_HOST=metal direct D3D12-on-Metal path (victory-d3d12 + victory-dxgi + victorymsc + winemetal, with D3DMetal fallback) after upstream VIctory-macOS went HTTP 451. Commit 97adea8 adds MTLFXTemporalScaler, automatic ad-hoc Wine signing, RwLock views, and App Nap off, followed by per-CB residency in 0e4488c. On the author's base Apple M5 16 GB (Mac17,3, 8c GPU, macOS 26.4, VICTORY_SET=vine-m5-metal, Series S 720p MetalFX Temporal, 180 warmup + 600 measured frames, no FG), host preparation CPU dropped -56.3% (103.2 -> 45.1 ms), lifting sustained 600-frame performance to 4.79 median / 4.65 avg native FPS (208.64 ms med, 215.21 ms avg, p95 268.96 ms, p99 309.12 ms, 1% low 2.79 fps, 6,732 MB peak VRAM, 0 black frames / 0 OOM). 57.1% Self-reported, capped <= 58.9% (single-Mac n=1; 2nd-Mac verification requested in VIne #41). Dec 21 AM: Issue #47 adds 0e4488c 60f base M5 16 GB benchmark (4.83 med / 4.75 avg, mt-157); commit 193d07b adds vine-m4max-metal preset. Independent M4 Max 128 GB macOS 15.5 bisect (#72) shows async VICTORY_HOST=metal wedges 0/2 at frame ~1599 with PageFault while VICTORY_D3D12_SYNC=1 runs 2/2 stable at 1-2 FPS.",
     "submetrics": {
       "story": {
         "label": "600-frame in-world bench (M5 16 GB)",
@@ -3011,7 +3042,7 @@
         "pct": 45
       },
       "performance": {
-        "label": "4.79 med / 4.65 avg (600f · base M5 16G)",
+        "label": "4.83 med / 4.75 avg 60f · 4.79/4.65 600f (M5 16G)",
         "pct": 16
       },
       "stability": {
@@ -3022,19 +3053,21 @@
     "works": [
       "Hybrid · Wine + Direct Metal (No D3DMetal by default): MTLFXTemporalScaler, automatic ad-hoc Wine signing, RwLock views, App Nap off (97adea8), per-CB residency (0e4488c), O(log N) WrapTable span index, and merged copy encoders",
       "Sustained 600-frame in-world benchmark on base Apple M5 16 GB (Mac17,3, 97adea8, Series S 720p MetalFX Temporal, Issue #22): 4.79 median / 4.65 avg native FPS (208.64 ms med, 215.21 ms avg, p95 268.96 ms, p99 309.12 ms, 1% low 2.79 fps), host prep cut -56.3% (103.2 -> 45.1 ms), 6,732 MB peak VRAM, and 0 black frames / 0 device removals",
-      "Passes full unit and Metal DLL suites (312 victory-gpu, 7 inplace, 6 present, 4 framegen, 2 host_backend, cargo xtask policy 571 files ok)"
+      "Passes full unit and Metal DLL suites (312 victory-gpu, 7 inplace, 6 present, 4 framegen, 2 host_backend, cargo xtask policy 571 files ok)",
+      "Dec 21 AM: Issue #47 0e4488c benchmark (mt-157: 4.83 med / 4.75 avg over 60f on base M5 16 GB, 42.8 ms host prep, 7,062.3 MB peak VRAM) and 193d07b vine-m4max-metal preset"
     ],
     "blocking": [
       "Single-Mac Self-reported n=1 result (base Apple M5 16 GB, 600-frame bench) - pending independent second-Mac verification on VIne #41 and longer interactive open-world/story sessions",
-      "Still inherits Rosetta 2 + CrossOver Wine host-prep overhead (~45.1 ms/frame) and sits behind 0xjohnny direct Metal forks on raw frame rate"
+      "Still inherits Rosetta 2 + CrossOver Wine host-prep overhead (~45.1 ms/frame) and sits behind 0xjohnny direct Metal forks on raw frame rate",
+      "#72 independent M4 Max 128 GB macOS 15.5 bisect: async VICTORY_HOST=metal wedges 0/2 at frame ~1599 with PageFault while VICTORY_D3D12_SYNC=1 runs 2/2 stable at 1-2 FPS; async path confirmed targeting macOS 26.x+, formal 2nd-Mac verification on #41 still pending."
     ],
     "archived": false,
-    "stars": 4,
+    "stars": 8,
     "version": null,
-    "sha": "0e4488c",
-    "updated_at": "2026-12-12",
-    "reference_test_id": "mt-103",
-    "summary_short": "Clean-room GPL-3.0 continuation of the VICTORY_HOST=metal direct D3D12-on-Metal route, self-reported on base M5 16 GB.",
+    "sha": "193d07b",
+    "updated_at": "2026-12-21",
+    "reference_test_id": "mt-157",
+    "summary_short": "Clean-room GPL-3.0 continuation of the VICTORY_HOST=metal direct D3D12-on-Metal route, logging 4.83 med FPS on base M5 16 GB while awaiting macOS 26+ 2nd-Mac verification.",
     "blockers": [
       {
         "id": "vine-41",
@@ -3043,6 +3076,14 @@
         "ticket_state": "open",
         "impact_state": "active",
         "summary": "Single-Mac base M5 16 GB benchmark awaiting independent second-Mac verification."
+      },
+      {
+        "id": "vine-72",
+        "source": "EleshVaishnav/VIne#72",
+        "date": "2026-12-21",
+        "ticket_state": "open",
+        "impact_state": "active",
+        "summary": "M4 Max macOS 15.5: async path wedges 0/2 at frame ~1599 (PageFault); SYNC=1 runs 2/2 at 1-2 FPS. macOS 26+ pending."
       }
     ]
   },

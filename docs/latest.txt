@@ -1,20 +1,20 @@
-METALWATCH-VI WIRE — 2026-12-20T23:25:00Z
+METALWATCH-VI WIRE — 2026-12-21T10:00:00Z
 Dashboard: https://metalwatch-vi.github.io/ (EN · ES · FR · DE · PT)
 Fast Track #1:   WinMac (sahib453) (71.0% · Verified) — Playable (#1 Global · 34.4->38.5 FPS M5 Pro 1080p FG off · M5 Ultra 4K 29.1 med ARM64 · M5 Max 1440p 30.0 med · Verified)
 Native Metal #1: BareMetalVI (59.7% · Verified) — Playable (10–18 FPS M5 Pro · 11.4–11.9 M4 Pro · 10m rooftop M5 Max · Pure ARM64)
-PC #1 Ceiling:   vodka (93.8% · 29.7 FPS Lab · 0.22 crashes/h · NVIDIA / AMD (Windows D3D12))
-Coverage: 43 Apple Silicon projects (38 open-source, 5 private) · 156 audited M1-M6 Mac benchmarks
+PC #1 Ceiling:   vodka (94.1% · 30.3 FPS Lab · 0.21 crashes/h · NVIDIA / AMD (Windows D3D12))
+Coverage: 43 Apple Silicon projects (38 open-source, 5 private) · 160 audited M1-M6 Mac benchmarks
 
 Latest updates:
-Delta (2026-12-21): Playbook v3.11 (+2 pattern packs, +1 hypothesis, +1 trap, +1 erratum, +1 dead end) · ps5_tools v0.2.44-arm attribution fix · WinMac.app v0.1.14 (544 stars) & AmericasLauncher (67 stars)
-* Playbook `v3.11`: 2 compact pattern packs (inline Metal 4 FSR 4, residency lifetime & write-watch locks, 100 ms PSO wait, MoltenVK giant SPIR-V & mip clamp, PSO dedup, D3DMetal perspective recovery, Apple7/8 mesh pull & refresh-aware FG pacing), 1 hypothesis, 1 trap, 1 erratum (`#1118`), and 1 dead end (`#321` & `v3.11` discards).
-* Corrections & `ps5_tools.json`: `WinMac #381` marked merged (`2026-12-19`) with ablation + `17a3118`, XNU `64-448 GiB` GPU carveout corrected, `RESIDENCY_SETS=heap` retracted, and `AnyPS5-ARM v0.2.44-arm` attribution fixed (`#274/#275` in tag; `#256/#259/#271/#273/#281` post-tag).
-* Launcher Sync: `WinMac.app` updated to `v0.1.14` (`544` stars, inline Metal 4 FSR 4, 16:10, `#431`, `#450`, `#456`, `5a3113f`, `17a3118`) and `Americas Launcher` refreshed to `67` stars.
+Delta (2026-12-21): WinMac ★ 549 d4e8a5d (#364/#469, #495 18.8 med, #492 +833 MiB reg) · mt-157..mt-160 (160 tests) · ScarlettMac v0.2.0 37.46 avg · VIne #47 4.83 med · vodka-macos cc9684e · AnyPS5-ARM #280 · PC vodka 94.1% & vodka-rdna 93.3%
+* `WinMac d4e8a5d` (`★ 549`, `71.0%` Held): Merges `#364` temporal clamp (closes `#356`) and `#469` water/fog default on; logs `#495` Base M4 16 GB (`18.8 med RAYS=1`), `#492` M5 Air 16 GB `+833 MiB` / `14.4->8.8` FPS regression, `#487` M2 Max FG crash, and `#494` Series X green MetalFX tint.
+* 4 New Benchmarks (`mt-157..mt-160`, total `160`): `VIne` `#47` base M5 16 GB (`4.83 med / 4.75 avg` 60f), `ScarlettMac v0.2.0` M3 Max 48 GiB (`37.46 avg` 3 Prologue walks / `31.65` app run), `WinMac` `#495` M4 16 GB (`18.8 med`), and `WinMac` `#492` M5 Air 16 GB (`8.8 mean` regression).
+* Ecosystem & PC Ceiling: `vodka-macos cc9684e` (default CrossArch + ARM64EC on macOS 27+), `BareMetalVI` `#1132/#1123-#1126` cleanup, `srt54558` `#377` fixed on beta, `AnyPS5-ARM` `#280` upstream sync + nightly, and PortWatch Lab (`vodka 94.1%`, `vodka-rdna 93.3%`).
 
 Earlier updates:
+- [2026-12-21] Playbook v3.11 lands across 6 engineering blueprints; AnyPS5-ARM v0.2.44-arm attribution corrected; launcher cards synced
 - [2026-12-20] WinMac v0.1.14 ships inline Metal 4 FSR 4, 16:10 and face fixes; ZverDVD hits 23.6 avg on M1 Max; 7 new benchmarks (#150-#156)
 - [2026-12-20] WinMac fixes FSR 4 Metal 4 stalls and far-scenery blink; 3 new verified benchmarks (#147-#149); FDS v0.3.1 cuts frame time and DMG size
-- [2026-12-19] Night sync: WinMac v0.1.13 ships #200 ARM64EC and #381 defaults (34.4->38.5 FPS M5 Pro 1080p FG off); 4 new audited tests (#143-#146); FDS v0.3.0,...
 
 JSON API: https://metalwatch-vi.github.io/api/v1/latest.json
 Submit Mac test or private fork: https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new/choose

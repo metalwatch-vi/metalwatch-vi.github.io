@@ -31,9 +31,9 @@
     "mirror_url": "",
     "badge": "PS5 Mac Relinker Watch",
     "score": 10.0,
-    "milestone": "v0.2.44-arm (#274/#275) · Post-tag main merges #256/#259/#271/#273/#281 · #229 VA overlap",
+    "milestone": "v0.2.44-arm + v0.2.45-arm-nightly · #280 upstream sync (6,857 commits) & #260 capture merged · #229 VA overlap",
     "stack": "C++ · ELF-to-Mach-O Relinker + Rosetta 2 / exp. native-arm64 + MoltenVK",
-    "summary": "Apple Silicon macOS fork of boykopovar/AnyPS5 (v0.2.44-arm, dd7be42, 2026-12-20T18:29:46Z) that relinks PS5 ELFs into native Mach-O .app bundles with compute-emulated mesh shaders on MoltenVK and develops a Rosetta-free native-arm64 AOT branch. Among the audited PRs, tag v0.2.44-arm includes #274 (0a0396f) and #275 (bc730e4) only. Subsequent main commits merged post-v0.2.44-arm for the next release include #256 (6d6b2a2), #259 (0f98186, >=512 GiB macOS guest arena above XNU 64-448 GiB GPU carveout), #271 (a9c349a, mip clamp), #273 (390daee, 64 MiB stack & vec4 OpPhi), and #281 (1ed438f), alongside open #280 upstream sync and earlier Dec 10 merges (#246-#254). Other PS5 titles run on M3/M4/M5, but open #229 (PPSA38500 fixed-mapping VA overlap crash on macOS) blocks boot; still 0 macOS PPSA38500 boot."
+    "summary": "Apple Silicon macOS fork of boykopovar/AnyPS5 (v0.2.44-arm, dd7be42, 2026-12-20T18:29:46Z) that relinks PS5 ELFs into native Mach-O .app bundles with compute-emulated mesh shaders on MoltenVK and develops a Rosetta-free native-arm64 AOT branch. After tag v0.2.44-arm (#274/#275) and post-tag merges (#256/#259/#271/#273/#281), PR #280 (1a5458a, 2026-12-21) merged 6,857 upstream boykopovar/AnyPS5 commits (up to 901f186348) with Linux/Windows/macOS engine tests passing and #260 (fb486b1) merged macOS AGC frame capture record/replay, shipping in prerelease v0.2.45-arm-nightly.20261221.1. Other PS5 titles run on M3/M4/M5, but open #229 (PPSA38500 fixed-mapping VA overlap crash on macOS) still blocks boot; still 0 macOS PPSA38500 boot."
   },
   {
     "name": "Metaspero",
