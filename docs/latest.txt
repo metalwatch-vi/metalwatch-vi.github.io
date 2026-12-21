@@ -1,20 +1,20 @@
-METALWATCH-VI WIRE - 2026-12-21T10:00:00Z
+METALWATCH-VI WIRE - 2026-12-21T19:40:00Z
 Dashboard: https://metalwatch-vi.github.io/ (EN · ES · FR · DE · PT)
 Fast Track #1:   WinMac (sahib453) (71.0% · Verified) - Playable (#1 Global · 34.4->38.5 FPS M5 Pro 1080p FG off · M5 Ultra 4K 29.1 med ARM64 · M5 Max 1440p 30.0 med · Verified)
 Native Metal #1: BareMetalVI (59.7% · Verified) - Playable (10–18 FPS M5 Pro · 11.4–11.9 M4 Pro · 10m rooftop M5 Max · Pure ARM64)
-PC #1 Ceiling:   vodka (94.1% · 30.3 FPS Lab · 0.21 crashes/h · NVIDIA / AMD (Windows D3D12))
-Coverage: 43 Apple Silicon projects (38 open-source, 5 private) · 160 audited M1-M6 Mac benchmarks
+PC #1 Ceiling:   larp-more-better (94.5% · 28.7 FPS Lab · 0.26 crashes/h · NVIDIA / AMD (Windows D3D12))
+Coverage: 43 Apple Silicon projects (38 open-source, 5 private) · 162 audited M1-M6 Mac benchmarks
 
 Latest updates:
-Delta (2026-12-21): WinMac ★ 549 d4e8a5d (#364/#469, #495 18.8 med, #492 +833 MiB reg) · mt-157..mt-160 (160 tests) · ScarlettMac v0.2.0 37.46 avg · VIne #47 4.83 med · vodka-macos cc9684e · AnyPS5-ARM #280 · PC vodka 94.1% & vodka-rdna 93.3%
-* `WinMac d4e8a5d` (`★ 549`, `71.0%` Held): Merges `#364` temporal clamp (closes `#356`) and `#469` water/fog default on; logs `#495` Base M4 16 GB (`18.8 med RAYS=1`), `#492` M5 Air 16 GB `+833 MiB` / `14.4->8.8` FPS regression, `#487` M2 Max FG crash, and `#494` Series X green MetalFX tint.
-* 4 New Benchmarks (`mt-157..mt-160`, total `160`): `VIne` `#47` base M5 16 GB (`4.83 med / 4.75 avg` 60f), `ScarlettMac v0.2.0` M3 Max 48 GiB (`37.46 avg` 3 Prologue walks / `31.65` app run), `WinMac` `#495` M4 16 GB (`18.8 med`), and `WinMac` `#492` M5 Air 16 GB (`8.8 mean` regression).
-* Ecosystem & PC Ceiling: `vodka-macos cc9684e` (default CrossArch + ARM64EC on macOS 27+), `BareMetalVI` `#1132/#1123-#1126` cleanup, `srt54558` `#377` fixed on beta, `AnyPS5-ARM` `#280` upstream sync + nightly, and PortWatch Lab (`vodka 94.1%`, `vodka-rdna 93.3%`).
+Delta (2026-12-21): WinMac ★ 561 v0.1.15 (89.1 MW-Score, #458 M4 Max 43.93 avg FG off, #374 M4 Pro 29.8 med) · mt-161..mt-162 (162 tests) · FDS v0.5.0 Rust source · vodka-macos 5f3f4dd · VIne 4b22ebd · PC larp-more-better 94.5% #1 & vodka 93.8% #2
+* `WinMac v0.1.15` (`fef6720`, `★ 561`, `71.0%` Held / `89.1` MW-Score): Ships `WINMAC_WIRE_OVERLAY=1`, `WINMAC_METAL_TARGET_EVICT_ANY=1`, merged `#336/#414/#415/#429/#485/#498/#502/#102`, and ABI `38`; `#492` `-2.0` stays active pending M5 Air 16 GB retest.
+* 2 Verified Benchmarks (`mt-161..mt-162`, total `162`): `#374` M4 Pro 48 GB (`29.8 med / 28.43 mean` with `NATIVE_F16=1`, `+8.4` min floor) and `#458` M4 Max 64 GB CrossArch flyover (`43.93 avg` MTL4 / `42.24` MTL3 FG off, `22.7 ms` GPU).
+* `FDS v0.5.0`, `vodka-macos`, `VIne`, `srt54558` & PC Ceiling Swap: `FDS v0.5.0` open-sources full Rust tree on Codeberg (held `Self-reported`); `vodka-macos` `5f3f4dd` adds Rush Hour bench + 16:10 + `#3` crackle; `VIne` `4b22ebd` adds SwiftUI launcher; PortWatch Lab swaps PC Top 2 to `larp-more-better` (`94.5%`) `#1` and `vodka` (`93.8%`) `#2`.
 
 Earlier updates:
+- [2026-12-21] WinMac merges water/fog & temporal clamp fixes (16 GB #492 regression logged); ScarlettMac v0.2.0, VIne #47 & 4 new benchmarks (mt-157..mt-160)
 - [2026-12-21] Playbook v3.11 lands across 6 engineering blueprints; AnyPS5-ARM v0.2.44-arm attribution corrected; launcher cards synced
 - [2026-12-20] WinMac v0.1.14 ships inline Metal 4 FSR 4, 16:10 and face fixes; ZverDVD hits 23.6 avg on M1 Max; 7 new benchmarks (#150-#156)
-- [2026-12-20] WinMac fixes FSR 4 Metal 4 stalls and far-scenery blink; 3 new verified benchmarks (#147-#149); FDS v0.3.1 cuts frame time and DMG size
 
 JSON API: https://metalwatch-vi.github.io/api/v1/latest.json
 Submit Mac test or private fork: https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new/choose

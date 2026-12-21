@@ -1567,7 +1567,7 @@ summary::-webkit-details-marker { display: none; }
 .micro-kicker, .mc-lbl, .mc-group-lbl, .rc-drawer-head, .brief-prev-lbl, .alert-16gb-kicker, .pb-teaser-kicker, .lch-kicker, .sc-gw-strip-lbl, .pop-cluster-head, .hero-tier-lbl, .bar-track-title, .rc-climb-head {
   font-family: var(--font-mono); font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3);
 }
-.lang-btn, .lang-opt-code, .hero-fresh-pill, .hero-pulse-bar, .hero-tier-grade, .hero-tier-fps, .mc-pill-btn, .mc-rec-link, .mc-jump-btn, .mc-hub-pill, .alert-16gb-btn, .wins-date, .tech-log-summary, .brief-delta, .ticker-date, .bar-mode-btn, .bar-track-pct, .pin-cluster-badge, .pin-avatar, .pin-tip, .pop-cluster-score, .ms-pct, .rc-avatar, .rc-repo, .mw-score-badge, .act-badge, .rc-spec-strip, .fps60-lbl, .rc-tech-summary, .rc-mw-pill, .rc-parity-foot, .rc-climb-list li::before, .rc-blocker-sev, .rc-blocker-link, .ports-reveal-btn, .lch-pill, .hw-th-v, .num-cell, .mt-prof, .mt-table .mt-fps, .mt-note-btn, .mt-more-btn, .mt-src, .mt-hub-links a, .mini-av, .mini-sub, .mw-pillar-card strong, .sc-track-card strong, .sc-pct, .sc-gw-pill strong, .sc-formula, .faq-chev, .hub-crumb, .pb-card-meta { font-family: var(--font-mono); }
+.lang-btn, .lang-opt-code, .hero-fresh-pill, .hero-star-pill, .hero-pulse-bar, .hero-tier-grade, .hero-tier-fps, .mc-pill-btn, .mc-rec-link, .mc-jump-btn, .mc-hub-pill, .alert-16gb-btn, .wins-date, .tech-log-summary, .brief-delta, .ticker-date, .bar-mode-btn, .bar-track-pct, .pin-cluster-badge, .pin-avatar, .pin-tip, .pop-cluster-score, .ms-pct, .rc-avatar, .rc-repo, .mw-score-badge, .act-badge, .rc-spec-strip, .fps60-lbl, .rc-tech-summary, .rc-mw-pill, .rc-parity-foot, .rc-climb-list li::before, .rc-blocker-sev, .rc-blocker-link, .ports-reveal-btn, .lch-pill, .hw-th-v, .num-cell, .mt-prof, .mt-table .mt-fps, .mt-note-btn, .mt-more-btn, .mt-src, .mt-hub-links a, .mini-av, .mini-sub, .mw-pillar-card strong, .sc-track-card strong, .sc-pct, .sc-gw-pill strong, .sc-formula, .faq-chev, .hub-crumb, .pb-card-meta { font-family: var(--font-mono); }
 .giant-pct, .stat-val, .bar-track-pct, .rc-rank, .mw-score-badge, .mw-score-num, .rc-mw-score, .num-cell, .mt-table .mt-fps, .mini-pct, .hero-tier-fps { font-variant-numeric: tabular-nums; }
 .topbar-inner, .mc-spot-head, .mc-verdict-row, .alert-16gb, .wins-head, .bar-track-head, .sec-head, .rc-v2-top, .rc-v2-meta, .rc-drawer-foot, .pb-teaser, .footer-inner, .pop-cluster-row, .hero-tier-top, .lang-opt, .mini-top, .pb-card-head, .rc-mw-pill-top { display: flex; align-items: center; justify-content: space-between; }
 .tech-log-details[open] .faq-chev, .faq-item[open] .faq-chev, .sec-fold[open] > .sec-fold-summary .faq-chev, .rc-tech-details[open] .rc-tech-chev { transform: rotate(45deg); }
@@ -1575,15 +1575,15 @@ summary::-webkit-details-marker { display: none; }
 .section-block, .launcher-box, .race-card, .mac-checker-spotlight, .alert-16gb, .wins-section, .cmp-lch-strip { scroll-margin-top: 84px; }
 .wins-section, .overall-card, .scoring-card, .hub-hero, .sec-fold, .hw-table-wrap, .faq-item, .pb-card, .mini-card, .race-card, .lch-col, .hw-th, .mw-pillar-card, .rc-mw-pill, .rc-parity-foot { background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
 .mc-spot-verdict, .mc-hub-pill, .win-card, .tech-log-details, .ticker-item, .stat-tile, .bar-mode-toggle, .act-badge, .fps60-track, .rc-tech-details, .sc-track-card, .sc-gw-pill, .sc-formula, .cmp-lch-strip { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; }
-.nav-links .nav-pb, .icon-btn, .hero-cta, .hero-fresh-pill, .hero-tier-grade, .mc-pill-btn, .mc-rec-link, .mc-jump-btn, .mc-hub-pill, .alert-16gb-btn, .brief-delta, .bar-mode-toggle, .bar-mode-btn, .pin-cluster-badge, .master-track, .master-fill, .seg-pills, .seg-btn, .sort-select, .pill, .mw-grade-pill, .act-badge, .fps60-track, .fps60-fill, .rc-btn, .rc-mw-bar-track, .rc-mw-bar-fill, .ports-reveal-btn, .lch-pill, .inline-bar, .inline-bar-fill, .mt-cta, .mt-note-btn, .mt-more-btn, .sc-gw-pill { border-radius: 99px; }
-.icon-btn, .hero-cta, .hero-fresh-pill, .mc-rec-link, .mc-jump-btn, .alert-16gb-btn, .pin-cluster-badge, .pin-av-wrap, .pin-avatar, .pop-cluster-name, .mw-score-badge, .act-badge, .rc-btn, .lch-cta-primary, .mt-cta, .sc-gw-pill { display: inline-flex; align-items: center; }
+.nav-links .nav-pb, .icon-btn, .hero-cta, .hero-fresh-pill, .hero-star-pill, .hero-tier-grade, .mc-pill-btn, .mc-rec-link, .mc-jump-btn, .mc-hub-pill, .alert-16gb-btn, .brief-delta, .bar-mode-toggle, .bar-mode-btn, .pin-cluster-badge, .master-track, .master-fill, .seg-pills, .seg-btn, .sort-select, .pill, .mw-grade-pill, .act-badge, .fps60-track, .fps60-fill, .rc-btn, .rc-mw-bar-track, .rc-mw-bar-fill, .ports-reveal-btn, .lch-pill, .inline-bar, .inline-bar-fill, .mt-cta, .mt-note-btn, .mt-more-btn, .sc-gw-pill { border-radius: 99px; }
+.icon-btn, .hero-cta, .hero-fresh-pill, .hero-star-pill, .mc-rec-link, .mc-jump-btn, .alert-16gb-btn, .pin-cluster-badge, .pin-av-wrap, .pin-avatar, .pop-cluster-name, .mw-score-badge, .act-badge, .rc-btn, .lch-cta-primary, .mt-cta, .sc-gw-pill { display: inline-flex; align-items: center; }
 .wins-grid, .launcher-grid-2, .rc-status-grid, .mini-grid, .sc-track-grid, .pb-grid, .hero-tier-grid, .brief-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
 .mc-group, .rc-drawer-sec, .sc-list, .faq-list, .race-list, .hero-right, .mc-verdict-txt, .rc-climb-list, .wb-list, .rc-blocker-list, .pop-cluster-list, .tech-log-body, .rc-tech-body, .mc-spot-verdict, .sc-policy, .lch-reqs-bar { display: flex; flex-direction: column; gap: 8px; }
 .controls, .pill-row, .rc-v2-actions, .mc-btn-row, .mc-spot-actions, .lch-meta-row, .lch-col-foot, .pb-teaser-actions, .sc-gw-pills, .alert-16gb-actions, .mc-rec-row, .footer-links { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.brand, .nav-links a, .live-pill, .icon-btn, .mc-lbl, .brief-prev-lbl, .bar-track-pct, .pin-tip, .hero-tier-grade, .act-badge, .fps60-lbl, .rc-blocker-link, .lch-pill, .hw-table th, .hw-chip-name, .num-cell, .mt-cta, .mini-pct { white-space: nowrap; }
+.brand, .nav-links a, .live-pill, .icon-btn, .hero-star-pill, .mc-lbl, .brief-prev-lbl, .bar-track-pct, .pin-tip, .hero-tier-grade, .act-badge, .fps60-lbl, .rc-blocker-link, .lch-pill, .hw-table th, .hw-chip-name, .num-cell, .mt-cta, .mini-pct { white-space: nowrap; }
 .topbar-right, .brand, .brand-ring, .hero-tier-grade, .bar-track-pct, .alert-16gb-actions, .brief-list li::before, .ticker-dot, .pop-cluster-dot, .pop-cluster-score, .ms-dot, .rc-rank, .rc-avatar, .rc-climb-list li::before, .wb-list li::before, .lch-col-logo, .mini-av, .faq-chev, .pb-teaser-actions { flex-shrink: 0; }
 .icon-btn, .lang-opt, .mc-pill-btn, .bar-mode-btn, .bar-pin.pin-cluster, .pin-cluster-badge, .pin-avatar, .seg-btn, .sort-select, .rc-btn, .ports-reveal-btn, .hw-table th, .mt-note-txt, .mt-note-btn, .mt-more-btn { cursor: pointer; }
-.icon-btn, .hero-cta, .hero-tier-card, .mc-pill-btn, .pin-cluster-badge, .pin-avatar, .rc-btn, .lch-cta-primary, .mt-cta { transition: .15s; }
+.icon-btn, .hero-cta, .hero-star-pill, .hero-tier-card, .mc-pill-btn, .pin-cluster-badge, .pin-avatar, .rc-btn, .lch-cta-primary, .mt-cta { transition: .15s; }
 .win-card strong, .brief-list strong, .lch-reqs-bar strong, .cmp-lch-strip strong, .rc-spec-item strong, .rc-mw-pill strong, .mc-rec-lbl { color: var(--text); }
 .hero-pulse-alert, .leader-line strong, .rc-blocker-link, .sc-policy a { text-decoration: underline; text-underline-offset: 3px; }
 .nav-links a:hover, .tech-log-summary:hover, .rc-tech-summary:hover, .mt-note-txt:hover, .hw-table th:hover, .rc-repo:hover, .hub-crumb a:hover, .footer-links a:hover { color: var(--text); }
@@ -1624,12 +1624,15 @@ summary::-webkit-details-marker { display: none; }
 .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 2; }
 .hero-grid { display: grid; grid-template-columns: minmax(0,1.08fr) minmax(0,1fr); gap: 28px; align-items: start; }
 .hero-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
-.hero-cta, .hero-pulse-bar, .hero-tier-card { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.hero-cta, .hero-fresh-pill, .hero-star-pill, .hero-pulse-bar, .hero-tier-card { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 .hero-cta { gap: 8px; padding: 8px 16px; font-size: .84rem; font-weight: 600; color: #fff; background: rgba(12,12,20,.75); border: 1px solid rgba(255,255,255,.2); }
 .hero-cta:hover { transform: translateY(-1px); border-color: rgba(255,255,255,.45); }
 .hero-cta.glow { border-color: rgba(236,72,153,.75); box-shadow: 0 0 18px rgba(236,72,153,.28); }
-.hero-fresh-pill, .hero-pulse-bar, .hero-tier-card { background: rgba(14,14,22,.82); border: 1px solid rgba(255,255,255,.15); color: #e8e8f4; }
-.hero-fresh-pill { gap: 8px; padding: 5px 12px; font-size: .74rem; font-weight: 600; margin-bottom: 14px; }
+.hero-top-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+.hero-fresh-pill, .hero-star-pill, .hero-pulse-bar, .hero-tier-card { background: rgba(14,14,22,.82); border: 1px solid rgba(255,255,255,.15); color: #e8e8f4; }
+.hero-fresh-pill, .hero-star-pill { gap: 8px; padding: 5px 12px; font-size: .74rem; font-weight: 600; }
+.hero-star-pill { border-color: rgba(255,255,255,.24); color: #f4f4f8; }
+.hero-star-pill:hover { border-color: var(--pink); background: rgba(24,24,38,.94); color: #fff; transform: translateY(-1px); }
 .hero-title { font-size: clamp(2.85rem,5.1vw,4.3rem); font-weight: 900; letter-spacing: -.035em; line-height: 1.0; color: #fff; margin-bottom: 14px; text-shadow: 0 2px 20px rgba(0,0,0,.6); }
 .hero-verdict { display: block; width: fit-content; max-width: 100%; background-image: var(--grad-warm); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; text-shadow: none; padding-bottom: .14em; margin: 10px 0 -.06em; font-size: clamp(1.65rem,3.0vw,2.45rem); font-weight: 800; letter-spacing: -.025em; line-height: 1.1; }
 .hero-sub { max-width: 54ch; font-size: .96rem; color: rgba(236,236,246,.86); line-height: 1.5; margin-bottom: 14px; text-shadow: 0 2px 20px rgba(0,0,0,.6); }
@@ -4672,7 +4675,10 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
     <div class="container">
       <div class="hero-grid">
         <div>
-          <div class="hero-fresh-pill"><span class="live-dot"></span><span>{html.escape(hero_fresh_txt)}</span></div>
+          <div class="hero-top-row">
+            <div class="hero-fresh-pill"><span class="live-dot"></span><span>{html.escape(hero_fresh_txt)}</span></div>
+            <a class="hero-star-pill" href="{gh_url}" target="_blank" rel="noopener noreferrer" data-i18n="cta_star" data-umami-event="cta-star">{html.escape(t_py("cta_star"))}</a>
+          </div>
           <h1 class="hero-title">
             <span data-i18n="hero_h1_q">{html.escape(t_py("hero_h1_q"))}</span>
             <span class="hero-verdict" id="hero-verdict" data-i18n="hero_h1_verdict">{html.escape(t_py("hero_h1_verdict"))}</span>

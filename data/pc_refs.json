@@ -1,38 +1,38 @@
 [
   {
+    "name": "larp-more-better",
+    "initials": "LB",
+    "repo": "larp-more-better/larp-more-better",
+    "url": "https://github.com/larp-more-better/larp-more-better",
+    "score": 94.5,
+    "milestone": "Playable · #1 Active GitHub >=100 PortWatch Lab PC",
+    "gpu": "NVIDIA / AMD (Windows D3D12)",
+    "fps": "28.7 FPS Lab · 0.26 crashes/h",
+    "status": "GitHub Live (★ 1.18k · v0.8.1) · #1 Active GitHub >=100 PortWatch Lab (94.5%)",
+    "summary": "Active open-source Windows D3D12 compatibility layer (larp-more-better/larp-more-better, ★ 1.18k, v0.8.1) taking #1 active GitHub >=100 testers on PortWatch Lab at 94.5% (2026-12-21T19:22Z, 5,264 reports across 5,030 testers) with 100 testers, 28.7 native FPS, and 0.26 crashes/h (excluded Radicle-only builds: PengVIn 98.0% / 181 testers; victory-bogdy 93.8% / 161 testers).",
+    "submetrics": {
+      "story": "70%+",
+      "rendering": "88% Lab (RT on)",
+      "perf": "28.7 FPS Lab",
+      "stability": "0.26 crashes/h"
+    }
+  },
+  {
     "name": "vodka",
     "initials": "VK",
     "repo": "skuza-oss/vodka",
     "url": "https://github.com/skuza-oss/vodka",
-    "score": 94.1,
-    "milestone": "Playable · #1 Active GitHub PortWatch Lab PC",
+    "score": 93.8,
+    "milestone": "Playable · #2 Active GitHub >=100 PortWatch Lab PC",
     "gpu": "NVIDIA / AMD (Windows D3D12)",
-    "fps": "30.3 FPS Lab · 0.21 crashes/h",
-    "status": "GitHub Live (★ 16.52k · v0.8.1 / v0.9.0-rc.4) · #1 Active GitHub PortWatch Lab (94.1%)",
-    "summary": "Leading open-source active-GitHub Windows D3D12 compatibility layer (skuza-oss/vodka, ★ 16.52k, v0.8.1 / pre-release v0.9.0-rc.4) holding #1 active GitHub on PortWatch Lab at 94.1% (2026-12-21T09:37Z, 5,193 reports across 4,956 total testers) with 858 testers, 30.3 native FPS, and 0.21 crashes/h (excluded: PengVIn 97.2% / 36.0 FPS / 0.04 c/h / 167 Radicle-only; victory-bogdy 93.3% / 30.3 FPS / 0.45 c/h / 159 Radicle-only; larp-more-better 93.2% / 28.7 FPS / 0.32 c/h / 89 <100), inspiring 3-Mac Verified mathiash98/vodka-macos.",
+    "fps": "30.4 FPS Lab · 0.20 crashes/h",
+    "status": "GitHub Live (★ 17.09k · v0.8.1 / v0.9.0-rc.4) · #2 Active GitHub >=100 PortWatch Lab (93.8%)",
+    "summary": "Leading open-source active-GitHub Windows D3D12 compatibility layer (skuza-oss/vodka, ★ 17.09k, v0.8.1 / pre-release v0.9.0-rc.4) holding #2 active GitHub >=100 testers on PortWatch Lab at 93.8% (2026-12-21T19:22Z, 5,264 reports across 5,030 testers) with 876 testers, 30.4 native FPS, and 0.20 crashes/h (vodka-rdna now #3 at 93.3% / 122 testers), inspiring 3-Mac Verified mathiash98/vodka-macos.",
     "submetrics": {
       "story": "70%+",
       "rendering": "87% Lab (RT on)",
-      "perf": "30.3 FPS Lab",
-      "stability": "0.21 crashes/h"
-    }
-  },
-  {
-    "name": "vodka-rdna",
-    "initials": "VR",
-    "repo": "VGLALALA/vodka-rdna",
-    "url": "https://github.com/VGLALALA/vodka-rdna",
-    "score": 93.3,
-    "milestone": "Playable · #2 >=100 GitHub PortWatch Lab PC",
-    "gpu": "AMD Radeon RDNA (Windows D3D12)",
-    "fps": "31.9 FPS Lab · 0.07 crashes/h",
-    "status": "GitHub Live (★ 679 · v1.4.2 / v1.5.0-pre.2) · #2 Active GitHub >=100 PortWatch Lab (93.3%)",
-    "summary": "Active open-source AMD Radeon fork of skuza-oss/vodka (VGLALALA/vodka-rdna, ★ 679, stable v1.4.2 / pre-release v1.5.0-pre.2, HTTP 200 live) holding #2 active GitHub >=100 testers at 121 testers on PortWatch Lab (2026-12-21T09:37Z) with 93.3% score, 31.9 native FPS, and 0.07 crashes/h (larp-more-better remains at 89 testers <100).",
-    "submetrics": {
-      "story": "70%+",
-      "rendering": "87% Lab (RT on)",
-      "perf": "31.9 FPS Lab",
-      "stability": "0.07 crashes/h"
+      "perf": "30.4 FPS Lab",
+      "stability": "0.20 crashes/h"
     }
   }
 ]

@@ -1,6 +1,27 @@
 [
   {
     "date": "2026-12-21",
+    "timestamp": "2026-12-21T19:40:00Z",
+    "audience": "user",
+    "expires_at": "2026-12-28T19:40:00Z",
+    "tag": "WinMac v0.1.15 (fef6720), Tests mt-161..mt-162 (M4 Max 43.9 avg FG off), FDS v0.5.0 Open-Source, vodka-macos 5f3f4dd & PC Ceiling Swap",
+    "delta": "WinMac ★ 561 v0.1.15 (89.1 MW-Score, #458 M4 Max 43.93 avg FG off, #374 M4 Pro 29.8 med) · mt-161..mt-162 (162 tests) · FDS v0.5.0 Rust source · vodka-macos 5f3f4dd · VIne 4b22ebd · PC larp-more-better 94.5% #1 & vodka 93.8% #2",
+    "title": "WinMac v0.1.15 ships solid power lines & scene memory cleanup; M4 Max hits 43.9 avg FG off (mt-161..mt-162); FDS v0.5.0 open-sources Rust tree; PC Ceiling swaps to larp-more-better #1",
+    "text": "Updated sahib453/WinMac to v0.1.15 (fef6720, ★ 561, 71.0% legacy held / 89.1 MW-Score v2 with #492 -2.0 penalty active pending M5 Air 16 GB retest), enabling solid power lines (WINMAC_WIRE_OVERLAY=1) and scene-change target eviction (WINMAC_METAL_TARGET_EVICT_ANY=1), merging #336/#414/#415/#429/#485/#498/#502/#102, and bumping ABI 38. Appended 2 verified benchmarks (mt-161..mt-162, total 162): #374 M4 Pro 48 GB interleaved A/B hitting 29.8 med / 28.43 mean with NATIVE_F16=1 (+0.51 mean, +8.4 min floor) and #458 M4 Max 64 GB CrossArch flyover hitting 43.93 avg MTL4 / 42.24 MTL3 with FG off (22.7 ms GPU, 0 freezes over 172s). Updated Florida Driving Sim to v0.5.0 (bc79fe0, ★ 4, full GPL-3.0 Rust source now live in Codeberg crates/, 7 Dec 21 releases, held 58.0% Self-reported due to mixed M4 Pro/M5 24 GB crash reports), vodka-macos (5f3f4dd, ★ 61, Rush Hour 150s bench, 16:10, --series-x 1080p, F9 macOS GPU mem, #3 audio crackle logged), VIne (4b22ebd, SwiftUI launcher + parallel desc heap sync), srt54558 (★ 362, open #379-#387), WinMac.app v0.1.15 & Americas Launcher (★ 69), and PC Ceiling Top 2 swap on PortWatch Lab (2026-12-21T19:22Z, 5,030 testers / 5,264 reports): #1 larp-more-better 94.5% (100 testers) & #2 vodka 93.8% (876 testers; vodka-rdna #3 at 93.3%).",
+    "highlights": [
+      "**`WinMac v0.1.15` (`fef6720`, `★ 561`, `71.0%` Held / `89.1` MW-Score):** Ships `WINMAC_WIRE_OVERLAY=1`, `WINMAC_METAL_TARGET_EVICT_ANY=1`, merged `#336/#414/#415/#429/#485/#498/#502/#102`, and ABI `38`; `#492` `-2.0` stays active pending M5 Air 16 GB retest.",
+      "**2 Verified Benchmarks (`mt-161..mt-162`, total `162`):** `#374` M4 Pro 48 GB (`29.8 med / 28.43 mean` with `NATIVE_F16=1`, `+8.4` min floor) and `#458` M4 Max 64 GB CrossArch flyover (`43.93 avg` MTL4 / `42.24` MTL3 FG off, `22.7 ms` GPU).",
+      "**`FDS v0.5.0`, `vodka-macos`, `VIne`, `srt54558` & PC Ceiling Swap:** `FDS v0.5.0` open-sources full Rust tree on Codeberg (held `Self-reported`); `vodka-macos` `5f3f4dd` adds Rush Hour bench + 16:10 + `#3` crackle; `VIne` `4b22ebd` adds SwiftUI launcher; PortWatch Lab swaps PC Top 2 to `larp-more-better` (`94.5%`) `#1` and `vodka` (`93.8%`) `#2`."
+    ],
+    "human_wins": [
+      "WinMac v0.1.15 Polish: Solid power lines are now on by default alongside scene-change memory cleanup and Metal 4 residency fixes.",
+      "New M4 Native Speed Marks: Independent M4 Max flyovers hit 43.9 native FPS with Frame Gen off, while M4 Pro hits 29.8 median FPS with native FP16.",
+      "Florida Driving Sim v0.5.0 Open-Sourced: Full Rust source code is live on Codeberg with direct 1:1 mouse aim, an in-game keybind HUD, and 16-24 GB trims (Self-reported).",
+      "Launcher & Benchmark Upgrades: vodka-macos adds the Rush Hour scripted benchmark and 16:10 support, while Americas Launcher v3.6.0 adds a Rosetta 2 vs ARM64 toggle."
+    ]
+  },
+  {
+    "date": "2026-12-21",
     "timestamp": "2026-12-21T10:00:00Z",
     "audience": "user",
     "expires_at": "2026-12-28T10:00:00Z",

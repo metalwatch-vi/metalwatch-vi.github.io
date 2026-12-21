@@ -51,7 +51,7 @@ class Wave3PayloadDietTests(unittest.TestCase):
     def test_lazy_data_tests_chunks_and_zero_fetch_and_zero_dead_renderers(self):
         mac_tests = build.load_json("mac_tests.json")
         expected_n = len(mac_tests)
-        self.assertEqual(expected_n, 160)
+        self.assertEqual(expected_n, 162)
 
         for lang in build.SUPPORTED_LANGS:
             chunk_path = DOCS / f"data-tests-{lang}.js"
@@ -232,7 +232,7 @@ class Wave3VisualPolishI18nAndFunnelTests(unittest.TestCase):
         self.assertIsNotNone(zoom)
         self.assertGreaterEqual(len(re.findall(r'class="av-img"', zoom.group(1))), 10)
         history = build.load_json("history.json")
-        self.assertEqual(history[-1]["mw_fast"], 86.8)
+        self.assertEqual(history[-1]["mw_fast"], 89.1)
         self.assertEqual(history[-1]["mw_native"], 66.4)
         for tick_lbl in ("Base", "Menu", "Playable", "Tuned", "30 FPS", "4K+", "60 FPS"):
             self.assertIn(f">{tick_lbl}<", idx_html)
