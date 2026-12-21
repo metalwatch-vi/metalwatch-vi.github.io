@@ -9113,13 +9113,6 @@
     "de": "ARM64EC / CrossArch, D3DMetal 4.0b4, MetalFX, 150 s. Ohne FPS-Limit. 6.686 Draw Calls pro Bild, 5,416 ms pro 1.000. P95 50,8 ms, maximal 174,4 ms. Thermische Belastung auf Stufe 2.",
     "pt": "ARM64EC / CrossArch, D3DMetal 4.0b4, MetalFX, 150 s. Sem limite. 6.686 chamadas de desenho por quadro, 5,416 ms por mil. P95 50,8 ms, máximo 174,4 ms. Pressão térmica de nível 2."
   },
-  "4ca6ba952712": {
-    "en": "27.65 avg native FPS",
-    "es": "27.65 FPS nativos de media",
-    "fr": "27.65 FPS natifs en moyenne",
-    "de": "27.65 native FPS im Mittel",
-    "pt": "27.65 FPS nativos em média"
-  },
   "ee37b93e0d96": {
     "en": "ARM64EC / CrossArch, D3DMetal 4.0b4, MetalFX, 150 s. 30 FPS cap, local depth pipeline prewarm. 7,430 draws/frame, 5.887 ms/1k draws. P95 57.4 ms, max 166.1 ms.",
     "es": "ARM64EC / CrossArch, D3DMetal 4.0b4, MetalFX, 150 s. Límite de 30 FPS, precarga local de pipelines de profundidad. 7430 llamadas de dibujo por fotograma, 5,887 ms por mil. P95 57,4 ms, máximo 166,1 ms.",
@@ -9127,11 +9120,18 @@
     "de": "ARM64EC / CrossArch, D3DMetal 4.0b4, MetalFX, 150 s. 30 FPS als Obergrenze, lokale Vorabkompilierung der Tiefen-Pipelines. 7.430 Draw Calls pro Bild, 5,887 ms pro 1.000. P95 57,4 ms, maximal 166,1 ms.",
     "pt": "ARM64EC / CrossArch, D3DMetal 4.0b4, MetalFX, 150 s. Limite de 30 FPS, pré-carregamento local de pipelines de profundidade. 7.430 chamadas de desenho por quadro, 5,887 ms por mil. P95 57,4 ms, máximo 166,1 ms."
   },
-  "79d8df8deeed": {
-    "en": "22.88 avg native FPS",
-    "es": "22.88 FPS nativos de media",
-    "fr": "22.88 FPS natifs en moyenne",
-    "de": "22.88 native FPS im Mittel",
-    "pt": "22.88 FPS nativos em média"
+  "4ca4c9037b5a": {
+    "en": "27.65 native FPS · 6,686 draws/frame",
+    "es": "27,65 FPS nativos · 6686 llamadas de dibujo/fotograma",
+    "fr": "27,65 FPS natifs · 6 686 appels de dessin/image",
+    "de": "27,65 native FPS · 6.686 Draw Calls/Bild",
+    "pt": "27,65 FPS nativos · 6.686 chamadas de desenho/quadro"
+  },
+  "b304c91d38a0": {
+    "en": "22.88 native FPS · 7,430 draws/frame",
+    "es": "22,88 FPS nativos · 7430 llamadas de dibujo/fotograma",
+    "fr": "22,88 FPS natifs · 7 430 appels de dessin/image",
+    "de": "22,88 native FPS · 7.430 Draw Calls/Bild",
+    "pt": "22,88 FPS nativos · 7.430 chamadas de desenho/quadro"
   }
 }
