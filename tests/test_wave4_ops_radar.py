@@ -1,0 +1,285 @@
+"""Wave 4 contracts. No live network, desktop, clipboard, private ops or Git writes."""
+
+import io
+import json
+import re
+import subprocess
+import tempfile
+import unittest
+from contextlib import redirect_stderr
+from datetime import date, datetime, timezone
+from pathlib import Path
+from unittest.mock import patch
+
+from scripts import build, inbox, publish, radar
+from scripts.clean_room import clean_radar_text
+
+
+ROOT = Path(__file__).resolve().parents[1]
+TODAY = date(2026, 12, 21)
+LOG = """<!--
+## GOLD / IRIDIO
+- [hidden] do not import
+-->
+## GOLD / IRIDIO (Ready for Playbook)
+- [2026-12-21] measured A/B
+- [x] already published
+- [ ] second finding
+## WATCH (Open / Unmeasured · 21-Day Auto-Expiry)
+### Group
+- [opened: 2026-11-29] expired
+- [opened: 2026-11-30] exactly 21 days
+- recent [opened: 2026-12-20]
+- [x] done [opened: 2026-10-01]
+## SUPERSEDED (Retire on Next Playbook Cycle)
+- [opened: 2026-01-01] retired
+"""
+
+
+class RadarTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        self.data = self.root / "data"
+        self.ops = self.root / "ops"
+        self.book = self.root / "docs" / "playbook.md"
+        for path in (self.data, self.ops, self.book.parent):
+            path.mkdir()
+        state = patch.multiple(radar, ROOT=str(self.root), DATA_DIR=str(self.data), OPS_DIR=str(self.ops),
+                               CACHE_FILE=str(self.root / "cache.json"))
+        state.start()
+        self.addCleanup(state.stop)
+
+    def test_required_json_and_optional_cache(self):
+        path = self.data / "projects.json"
+        for content in (None, b"[", b"\xff", b"null", b"[NaN]", b"{}"):
+            with self.subTest(content=content):
+                if content is not None:
+                    path.write_bytes(content)
+                with self.assertRaisesRegex(ValueError, "projects.json"):
+                    radar.load_json_required(path)
+                self.assertEqual(radar.load_json_safe(path, {}), {})
+        path.write_text('[{"name":"demo"}]', encoding="utf-8")
+        self.assertEqual(radar.load_json_required(path), [{"name": "demo"}])
+
+    def write_masters(self):
+        masters = {
+            "projects": [{"repo": "owner/Demo", "score": 40, "milestone": "test", "track": "native",
+                          "verification": "Self-reported"}],
+            "pc_refs": [], "ps5_tools": [], "meta": {}, "ecosystem": {},
+            "mac_tests": [
+                {"date": "2026-12-14", "mac": "M2", "ram_gb": 16, "status": "Verified"},
+                {"tested_at": "2026-12-15", "mac": "M2", "ram_gb": 16, "verification": "Verified"},
+                {"date": "2026-12-18", "mac": "M2", "ram_gb": 24, "status": "Self-reported"},
+                {"date": "2026-12-21", "mac": "M2", "ram_gb": 24, "status": "Verified",
+                 "project": "Demo", "id": "test-drop", "scene": "Regression", "fps_median": 12.5,
+                 "frame_generation": "on_excluded"},
+            ],
+        }
+        for name, value in masters.items():
+            (self.data / (name + ".json")).write_text(json.dumps(value), encoding="utf-8")
+
+    def test_all_six_masters_fail_before_network_or_output(self):
+        self.write_masters()
+        masters = list(self.data.glob("*.json"))
+        self.assertEqual(len(masters), 6)
+        with patch.object(radar, "get_token") as token:
+            for path in masters:
+                with self.subTest(name=path.name):
+                    original = path.read_bytes()
+                    path.write_bytes(b"{")
+                    with self.assertRaisesRegex(SystemExit, path.name) as err:
+                        radar.main()
+                    self.assertTrue(err.exception.code)
+                    path.write_bytes(original)
+            token.assert_not_called()
+        self.assertFalse((self.root / "briefing_ia.md").exists())
+
+    def test_only_gold_and_strict_21_day_expiry(self):
+        path = self.ops / "engineering_log.md"
+        path.write_text(LOG, encoding="utf-8")
+        (self.ops / "playbook_queue.md").write_text("- [legacy] ignore", encoding="utf-8")
+        queue = radar.load_playbook_queue_section(TODAY)
+        self.assertEqual((queue.gold_count, queue.expired_count), (2, 1))
+        self.assertEqual(queue.lines[1:-1], ["- [2026-12-21] measured A/B", "- [ ] second finding"])
+        self.assertEqual(path.read_text(encoding="utf-8"), LOG)
+
+    def test_no_ops_legacy_and_watch_only(self):
+        self.assertEqual(radar.load_playbook_queue_section(TODAY), ([], 0, 0))
+        (self.ops / "playbook_queue.md").write_text("- [legacy] keep\n- [X] skip", encoding="utf-8")
+        self.assertEqual(radar.load_playbook_queue_section(TODAY).gold_count, 1)
+        (self.ops / "engineering_log.md").write_text("## WATCH\n- [opened: 2026-11-10] watch", encoding="utf-8")
+        self.assertEqual(radar.load_playbook_queue_section(TODAY), ([], 0, 1))
+
+    def test_playbook_margin_in_bytes(self):
+        self.assertEqual(radar.playbook_health()[0], "WARN")
+        self.book.write_text("é" * 32500, encoding="utf-8")
+        self.assertEqual(radar.playbook_health(), ("OK", "0 B libres (65,000/65,000 B)"))
+        with self.book.open("ab") as f:
+            f.write(b"x")
+        self.assertEqual(radar.playbook_health(), ("WARN", "1 B de exceso (65,001/65,000 B)"))
+
+    def test_generated_frames_never_headline_a_benchmark(self):
+        headlines = {}
+        radar.record_candidate(headlines, "Demo", "M4 71 FPS with FG", True)
+        radar.record_candidate(headlines, "Demo", "FG off 21 FPS, M4 FG on 71 FPS", True)
+        self.assertEqual(headlines, {})
+        captured = "## X\n- **M4 FG**\n  > M4 71 FPS"
+        self.assertEqual(radar.extract_benchmark_digest([], captured), [])
+        radar.record_candidate(headlines, "Demo", "M4 21 FPS regression, FG off", True)
+        self.assertEqual(set(headlines), {"benchmark", "second", "regression"})
+
+    def test_offline_radar_summary_and_clipboard_failure(self):
+        self.write_masters()
+        self.book.write_bytes(b"a" * 50)
+        (self.ops / "engineering_log.md").write_text(LOG, encoding="utf-8")
+        (self.ops / "WORKFLOW.md").write_text("Editor contract", encoding="utf-8")
+        stamp = "2026-12-21T09:00:00Z"
+
+        def fake_fetch(url, *args, **kwargs):
+            if url.endswith("/repos/owner/Demo"):
+                return 200, {"pushed_at": stamp}, {}, False
+            if "/repos/owner/Demo/issues?" in url:
+                issue = {"number": 7, "updated_at": stamp, "user": {"login": "tester"},
+                         "title": "M3 20 FPS regression", "body": "Full benchmark evidence"}
+                return 200, [issue], {}, False
+            if "/repos/owner/Demo/commits?" in url:
+                commit = {"sha": "abc1234", "commit": {"message": "Test change", "author": {"date": stamp}}}
+                return 200, [commit], {}, False
+            return 503, {}, {}, False
+
+        stderr = io.StringIO()
+        with patch.multiple(radar, EXTRA_MAC_WATCH=("owner/Offline",), EXTRA_PS5_WATCH=(),
+                            ECOSYSTEM_TOOL_WATCH=(), EXTRA_MAC_BRANCH_WATCH=(("owner/Demo", "dev"),),
+                            DYNAMIC_BRANCH_WATCH_REPOS=(), KNOWN_404_MIRRORS=[], UPSTREAM_WATCH_REPOS=[],
+                            get_token=lambda: None, fetch_json=fake_fetch), \
+                patch.object(radar, "datetime", wraps=datetime) as clock, \
+                patch.object(radar, "discover_repos", return_value=["weekly evidence"]) as discover, \
+                patch.object(radar.sys, "platform", "darwin"), \
+                patch.object(radar.subprocess, "run", side_effect=subprocess.CalledProcessError(1, "pbcopy")), \
+                redirect_stderr(stderr):
+            clock.now.return_value = datetime(2026, 12, 21, 10, tzinfo=timezone.utc)
+            for weekly in (False, True):
+                argv = ["radar.py", "6"] + (["--discover"] if weekly else [])
+                with patch.object(radar.sys, "argv", argv):
+                    radar.main()
+                report = (self.root / "briefing_ia.md").read_text(encoding="utf-8")
+                self.assertTrue(report.startswith("## Source Health"))
+                self.assertIn("| docs/playbook.md | OK | 64,950 B libres", report)
+                summary = report.split("## Executive Radar Summary\n", 1)[1].split("\n---", 1)[0]
+                for signal in ("weekly --discover" if weekly else "daily fast", "Repositorios con cambios en 6 h** 1",
+                               "3 de 4 verificadas", "2 de 3 verificadas", "Configuraciones nuevas** 1",
+                               "test-drop", "**2nd-Mac** · owner/Demo #7", "M3 20 FPS", "64,950 B libres",
+                               "**GOLD pendiente** 2", "**WATCH >21d** 1", "mediana de 12.5 FPS nativos"):
+                    self.assertIn(signal, summary)
+                self.assertIn("Editor contract", report)
+                self.assertIn("Cobertura parcial", summary)
+                self.assertIn("Full benchmark evidence", report)
+                self.assertIn("measured A/B", report)
+                self.assertNotIn("exactly 21 days", report)
+                self.assertEqual(discover.call_count, int(weekly))
+        self.assertIn("WARN: pbcopy failed (", stderr.getvalue())
+        self.assertNotIn("copiado al portapapeles", stderr.getvalue())
+
+
+class InboxTests(unittest.TestCase):
+    def test_merge_whole_records_and_recount_sections(self):
+        title = inbox.CAPTURE_TITLE + "\n- **Capturado (UTC):** today · **Items:** 2\n\n"
+        old = title + """## X (1)
+- **Old** https://twitter.com/demo/status/7?s=20
+  > Shared quote
+  - *Top comment:* one
+## Reddit (1)
+- **Thread** https://www.reddit.com/r/demo/comments/test/
+  - *Dev signal comment:* two
+"""
+        new = title + """## Reddit (2)
+- **Renamed** https://reddit.com/r/demo/comments/test?utm_source=share
+  > orphan
+- **New** https://reddit.com/r/demo/comments/test/next
+  > Shared quote
+  - *Top comment:* one
+## X (1)
+- **Duplicate** https://x.com/demo/status/7
+  > another orphan
+"""
+        result = inbox.merge_captures(old, new)
+        self.assertIn("**Items:** 3", result)
+        self.assertEqual(result.count("## Reddit (2)"), 1)
+        self.assertEqual(result.count("## X (1)"), 1)
+        self.assertEqual(result.count("  > Shared quote\n  - *Top comment:* one"), 2)
+        self.assertIn("  - *Dev signal comment:* two", result)
+        self.assertNotIn("orphan", result)
+        self.assertEqual(inbox.merge_captures(result, new), result)
+        self.assertEqual(inbox.merge_captures(result, title), result)
+
+    def test_url_fallback_compares_full_blocks(self):
+        block = "- **Local**\n  > Same title\n  - *Top comment:* "
+        clip = "## Notes (2)\n" + block + "A\n" + block + "B\n"
+        merged = inbox.merge_captures(clip, clip)
+        self.assertEqual(merged, clip)
+        base = "https://github.com/org/demo/issues/1#issuecomment-"
+        self.assertNotEqual(inbox.record_key([base + "1"]), inbox.record_key([base + "2"]))
+
+    def test_remote_prose_is_cleaned_before_writing(self):
+        text = "M3 20 FPS " + chr(0x2014) + " see +" + "0x1234 " + "https://youtu" + ".be/test"
+        cleaned = clean_radar_text(text)
+        self.assertIn("M3 20 FPS", cleaned)
+        self.assertNotIn(chr(0x2014), cleaned)
+        self.assertNotIn("1234", cleaned)
+        self.assertNotIn("https:", cleaned)
+
+
+class Wave4ContractTests(unittest.TestCase):
+    def test_pin_css_keeps_valid_calc_and_headroom(self):
+        css = (ROOT / "docs/style.css").read_text(encoding="utf-8")
+        tip = re.search(r"\.pin-tip\{position:absolute;([^}]+)\}", css)[1]
+        self.assertIn("top:auto", tip)
+        # Without spaces, calc(100%+6px) is invalid and the tip falls onto the avatar.
+        self.assertIn("bottom:calc(100% + 6px)", tip)
+        self.assertIn("calc(100% + 6px)", build.minify_css(".pin-tip { bottom: calc(100% + 6px); }"))
+        offsets = re.findall(r"\.bar-pin\{(?:position:absolute;)?top:(\d+)px", css)
+        self.assertEqual([int(n) for n in offsets], [32, 28])
+        self.assertGreaterEqual(publish.contrast_ratio("#ffffff", "#1b1b28"), 4.5)
+
+    def test_ci_compiles_runs_tests_and_checks_untracked_outputs(self):
+        workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        for command in ("python3 -m py_compile scripts/*.py tests/*.py",
+                        "python3 -m unittest discover -s tests -v",
+                        "git status --porcelain -- docs README.md",
+                        "python3 scripts/publish.py --check"):
+            self.assertIn(command, workflow)
+
+    def test_publisher_allows_wave_artifacts_and_rejects_private_files(self):
+        paths = ["docs/playbook/catalog/patterns.md", "docs/progress.json", "docs/data-tests-en.js",
+                 "docs/playbook.css", "docs/bench.css", "tests/test_wave4_ops_radar.py",
+                 ".github/workflows/ci.yml", "scripts/inbox.py", "scripts/clean_room.py"]
+        self.assertEqual(publish.find_staging_violations(paths), [])
+        for rel in paths:
+            self.assertTrue(publish.is_allowed_tracked_path(rel), rel)
+            self.assertIn(rel.split("/")[0], publish.TRACKED_PATHS)
+            self.assertTrue((ROOT / rel).is_file(), rel)
+        private = ["ops/engineering_log.md", "data/private_watch.json", "briefing_ia.md", "scripts/test.command"]
+        self.assertEqual(len(publish.find_staging_violations(private)), len(private))
+
+    def test_ops_budgets_are_utf8_bytes(self):
+        budgets = dict(publish.OPS_BYTE_BUDGETS)
+        self.assertEqual(budgets, {"ops/WORKFLOW.md": 8192, "ops/MEMORY.md": 8192,
+                                   "ops/engineering_log.md": 10240, "ops/inbox.md": 16384})
+        with tempfile.TemporaryDirectory() as folder, patch.object(publish, "ROOT", Path(folder)):
+            path = Path(folder) / "ops/engineering_log.md"
+            path.parent.mkdir()
+            path.write_text("é" * 5120, encoding="utf-8")
+            with patch("builtins.print") as warn:
+                publish.warn_ops_sizes()
+                warn.assert_not_called()
+                with path.open("ab") as f:
+                    f.write(b"x")
+                publish.warn_ops_sizes()
+                warn.assert_called_once()
+                self.assertIn("10241 B", warn.call_args.args[0])
+
+
+if __name__ == "__main__":
+    unittest.main()

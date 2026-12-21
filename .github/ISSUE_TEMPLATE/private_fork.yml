@@ -59,7 +59,7 @@ body:
     attributes:
       label: Looking for Testers or Collaborators? (Optional)
       description: Optional note if you want Mac testers (e.g., M3/M4/M5 24–64 GB) and a public contact handle (Discord/X/GitHub).
-      placeholder: "e.g., Looking for M4/M5 24 GB testers — DM @handle on Discord"
+      placeholder: "e.g., Looking for M4/M5 24 GB testers. DM @handle on Discord"
     validations:
       required: false
   - type: checkboxes

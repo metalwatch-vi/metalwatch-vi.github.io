@@ -28,8 +28,10 @@ from pathlib import Path
 
 if __package__:
     from . import build as mw_build
+    from .clean_room import RE_FORBIDDEN_BRAND, RE_FORBIDDEN_DISTRIBUTION
 else:
     import build as mw_build
+    from clean_room import RE_FORBIDDEN_BRAND, RE_FORBIDDEN_DISTRIBUTION
 
 ROOT = Path(__file__).resolve().parent.parent
 TRACKED_PATHS = [".gitignore", ".github", "LICENSE", "README.md", "data", "docs", "scripts", "tests", "tools"]
@@ -41,19 +43,8 @@ DOCS_SCAN_EXTS = (".html", ".js", ".json", ".md", ".txt", ".xml", ".svg", ".css"
 OPS_BYTE_BUDGETS = (
     ("ops/WORKFLOW.md", 8192),
     ("ops/MEMORY.md", 8192),
-    ("ops/playbook_queue.md", 8192),
+    ("ops/engineering_log.md", 10240),
     ("ops/inbox.md", 16384),
-)
-RE_FORBIDDEN_DISTRIBUTION = re.compile(
-    r"(magnet:\?|fitgirl-repacks\.site|dodi-repacks|1337x\.|rutracker\.org|"
-    r"mega\.nz/|pixeldrain\.com/|gofile\.io/|mediafire\.com/|1fichier\.com/|"
-    r"buzzheavier\.com|qiwi\.gg|rapidgator\.net|anonfiles\.com|"
-    r"medal\.tv/|streamable\.com/|fluxer\.(?:gg|com)|youtu\.be/|youtube\.com/watch)",
-    re.I,
-)
-RE_FORBIDDEN_BRAND = re.compile(
-    r"\b(?:grand\s+theft\s+auto|gta\s*(?:6|vi)\b|gta6|rockstar(?:\s+games)?|take[- ]?two)\b",
-    re.I,
 )
 
 
@@ -74,6 +65,7 @@ def check_anti_dmca():
     readme = ROOT / "README.md"
     if readme.is_file():
         candidates.append(readme)
+    candidates.extend((ROOT / "ops").glob("*.md"))
     for p in (ROOT / "data").glob("*.json"):
         if p.name == "private_watch.json":
             continue
@@ -102,6 +94,8 @@ def check_anti_dmca():
     for p in scan_files:
         rel = p.relative_to(ROOT).as_posix()
         txt = p.read_text(encoding="utf-8", errors="ignore")
+        if "\u2014" in txt:
+            hits.append(f"{rel}: contains U+2014")
         m_dist = RE_FORBIDDEN_DISTRIBUTION.search(txt)
         if m_dist:
             hits.append(f"{rel}: forbidden link '{m_dist.group(0)}'")
@@ -491,9 +485,9 @@ def run_all_gates(*, rebuild=False, allow_stale=False):
         sys.exit(1)
     if rebuild:
         run([sys.executable, "scripts/build.py"])
-    run([sys.executable, "-m", "py_compile", "scripts/build.py", "scripts/radar.py",
-         "scripts/indexnow.py", "scripts/publish.py", "tests/test_wave1_contracts.py",
-         "tests/test_wave2_mwscore.py", "tests/test_wave3_diet_i18n.py"])
+    sources = [str(p.relative_to(ROOT)) for folder in ("scripts", "tests")
+               for p in sorted((ROOT / folder).glob("*.py"))]
+    run([sys.executable, "-m", "py_compile", *sources])
     check_anti_dmca()
     check_site_integrity()
     check_recommendations_parity()

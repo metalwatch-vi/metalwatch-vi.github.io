@@ -1,9 +1,7 @@
 name: Validate Site and Clean-Room Gates
 on:
   push:
-    branches: [main]
   pull_request:
-    branches: [main]
 permissions:
   contents: read
 jobs:
@@ -22,10 +20,14 @@ jobs:
           if [ -n "$bad" ]; then echo "Forbidden tracked files:" && echo "$bad" && exit 1; fi
       - name: Syntax, i18n and deterministic rebuild
         run: |
-          python3 -m py_compile scripts/build.py scripts/radar.py scripts/indexnow.py scripts/publish.py
+          python3 -m py_compile scripts/*.py tests/*.py
           miss=$(python3 scripts/build.py --i18n-missing)
           if [ -n "$miss" ]; then echo "$miss" && exit 1; fi
           python3 scripts/build.py
           git diff --exit-code -- docs README.md
+          changes=$(git status --porcelain -- docs README.md)
+          if [ -n "$changes" ]; then echo "$changes" && exit 1; fi
+      - name: Unit and contract tests
+        run: python3 -m unittest discover -s tests -v
       - name: Anti-DMCA, integrity and history checks
         run: python3 scripts/publish.py --check

@@ -22,6 +22,7 @@ DATA_DIR = os.path.join(ROOT, "data")
 I18N_DIR = os.path.join(DATA_DIR, "i18n")
 DOCS_DIR = os.path.join(ROOT, "docs")
 SUPPORTED_LANGS = ("en", "es", "fr", "de", "pt")
+PLAYBOOK_MAX_BYTES = 65_000
 
 
 def load_json(name):
@@ -510,8 +511,8 @@ def validate_playbook(playbook, playbook_md=None, playbook_index_md=None, playbo
                 raise ValueError(f"playbook/catalog/{filename} IDs mismatch (missing {missing}, check for duplicates or extra IDs)")
     if playbook_md is not None:
         md_bytes = len(playbook_md.encode("utf-8"))
-        if md_bytes > 65000:
-            raise ValueError(f"playbook.md exceeds 65000-byte anti-snowball guard ({md_bytes} bytes)")
+        if md_bytes > PLAYBOOK_MAX_BYTES:
+            raise ValueError(f"playbook.md exceeds {PLAYBOOK_MAX_BYTES}-byte anti-snowball guard ({md_bytes} bytes)")
     if playbook_index_md is not None:
         idx_bytes = len(playbook_index_md.encode("utf-8"))
         if idx_bytes > 8500:
@@ -1326,13 +1327,14 @@ def sort_mac_tests_default(mac_tests):
     )
 
 
-def compute_progress_pulse(meta, projects, mac_tests):
-    """Compute deterministic 7-day Momentum Pulse metrics anchored to meta['last_updated_utc']."""
-    as_of_str = str(meta.get("last_updated_utc") or "")[:10]
-    as_of = date.fromisoformat(as_of_str)
-    cur_start = as_of - timedelta(days=6)
-    prev_start = as_of - timedelta(days=13)
-    prev_end = as_of - timedelta(days=7)
+def progress_dates(as_of):
+    """Current start, prior start and prior end, all inclusive UTC dates."""
+    return as_of - timedelta(days=6), as_of - timedelta(days=13), as_of - timedelta(days=7)
+
+
+def summarize_mac_runs(as_of, mac_tests):
+    """Use the same calendar windows in the site and daily radar."""
+    cur_start, prev_start, prev_end = progress_dates(as_of)
 
     def _run_date(r):
         s = str(r.get("tested_at") or r.get("date") or "")[:10]
@@ -1359,6 +1361,26 @@ def compute_progress_pulse(meta, projects, mac_tests):
     cur_verified = sum(1 for r in cur_runs if (r.get("verification") or r.get("status")) == "Verified")
     prev_verified = sum(1 for r in prev_runs if (r.get("verification") or r.get("status")) == "Verified")
 
+    counts = {
+        "total_7d": len(cur_runs),
+        "total_prior_7d": len(prev_runs),
+        "total_delta": len(cur_runs) - len(prev_runs),
+        "verified_7d": cur_verified,
+        "verified_prior_7d": prev_verified,
+        "verified_delta": cur_verified - prev_verified,
+        "all_time_total": len(mac_tests or []),
+        "all_time_verified": all_time_verified,
+    }
+    return counts, cur_runs, cur_cfgs - earlier_cfgs
+
+
+def compute_progress_pulse(meta, projects, mac_tests):
+    """Compute deterministic 7-day Momentum Pulse metrics anchored to meta['last_updated_utc']."""
+    as_of_str = str(meta.get("last_updated_utc") or "")[:10]
+    as_of = date.fromisoformat(as_of_str)
+    cur_start, prev_start, prev_end = progress_dates(as_of)
+
+    counts, _, new_configs = summarize_mac_runs(as_of, mac_tests)
     active_ports_updated = 0
     active_alerts = []
     mw_map = {}
@@ -1405,18 +1427,9 @@ def compute_progress_pulse(meta, projects, mac_tests):
         "window_days": 7,
         "current_window": {"start": cur_start.isoformat(), "end": as_of.isoformat()},
         "prior_window": {"start": prev_start.isoformat(), "end": prev_end.isoformat()},
-        "runs": {
-            "total_7d": len(cur_runs),
-            "total_prior_7d": len(prev_runs),
-            "total_delta": len(cur_runs) - len(prev_runs),
-            "verified_7d": cur_verified,
-            "verified_prior_7d": prev_verified,
-            "verified_delta": cur_verified - prev_verified,
-            "all_time_total": len(mac_tests or []),
-            "all_time_verified": all_time_verified,
-        },
+        "runs": counts,
         "active_ports_updated_7d": active_ports_updated,
-        "new_hardware_configs_7d": len(cur_cfgs - earlier_cfgs),
+        "new_hardware_configs_7d": len(new_configs),
         "active_alerts_count": len(active_alerts),
         "active_alerts": active_alerts,
         "leaders_mw_v2": {
@@ -1461,7 +1474,8 @@ def minify_css(text):
     """Pure-stdlib CSS minifier preserving WCAG contrast tokens and Wave 1/2 test invariants."""
     text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
     text = re.sub(r"\s+", " ", text).strip()
-    text = re.sub(r"\s*([{};,>~+])\s*", r"\1", text)
+    # A binary + in calc() needs whitespace on both sides.
+    text = re.sub(r"\s*([{};,>~])\s*", r"\1", text)
     text = re.sub(r":\s+", ":", text)
     text = re.sub(r";\}", "}", text)
     text = re.sub(r"\b0\.(\d)", r".\1", text)
@@ -1720,7 +1734,7 @@ summary::-webkit-details-marker { display: none; }
 .bar-pins { position: absolute; inset: 0 0 auto; height: 88px; pointer-events: none; }
 .pin-connectors { position: absolute; inset: auto 0 0; width: 100%; height: 30px; pointer-events: none; overflow: visible; }
 .pin-connectors path { vector-effect: non-scaling-stroke; }
-.bar-pin { position: absolute; top: 24px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; pointer-events: auto; z-index: 2; }
+.bar-pin { position: absolute; top: 32px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; pointer-events: auto; z-index: 2; }
 .bar-pin.pin-leader { z-index: 8; }
 .bar-pin.pin-leader .pin-av-wrap, .bar-pin.pin-leader .pin-avatar { width: 34px; height: 34px; }
 .bar-pin:hover { z-index: 35; }
@@ -1735,7 +1749,7 @@ summary::-webkit-details-marker { display: none; }
 .av-emblem { background: linear-gradient(135deg,#ec4899,#7c3aed 48%,#1e1b4b); display: flex; align-items: center; justify-content: center; }
 .pin-lock { position: absolute; right: -3px; bottom: -3px; width: 15px; height: 15px; border-radius: 50%; background: #111119; border: 1px solid rgba(255,255,255,.22); display: flex; align-items: center; justify-content: center; color: #fff; z-index: 4; pointer-events: none; }
 .pin-dot { position: absolute; bottom: -2px; width: 6px; height: 6px; border-radius: 50%; transform: translateX(-50%); background: var(--pin-color,var(--pink)); box-shadow: 0 0 8px var(--pin-color,var(--pink)); pointer-events: none; }
-.pin-tip { position: absolute; bottom: calc(100% + 6px); padding: 4px 9px; border-radius: 8px; background: #1b1b28; border: 1px solid var(--border-strong); font-size: .7rem; font-weight: 600; color: #fff; opacity: 0; pointer-events: none; transition: opacity .15s; z-index: 10; }
+.pin-tip { position: absolute; top: auto; bottom: calc(100% + 6px); padding: 4px 9px; border-radius: 8px; background: #1b1b28; border: 1px solid var(--border-strong); font-size: .7rem; line-height: 1.2; font-weight: 600; color: #fff; opacity: 0; pointer-events: none; transition: opacity .15s; z-index: 10; }
 .bar-pin:hover .pin-tip, .bar-pin.pin-leader .pin-tip { opacity: 1; }
 .bar-pin.pin-tip-right .pin-tip { right: -6px; left: auto; transform: none; }
 .bar-pins.has-hover .bar-pin.pin-leader:not(:hover) .pin-tip { opacity: 0; }
@@ -2057,7 +2071,7 @@ summary::-webkit-details-marker { display: none; }
   .bar-stage { margin-top: 14px; padding: 72px 8px 0; }
   .bar-pins { height: 76px; }
   .pin-connectors { height: 24px; }
-  .bar-pin { top: 22px; }
+  .bar-pin { top: 28px; }
   .pin-av-wrap, .pin-avatar { width: 26px; height: 26px; }
   .bar-pin.pin-leader .pin-av-wrap, .bar-pin.pin-leader .pin-avatar { width: 28px; height: 28px; }
   .pin-cluster-badge { height: 26px; min-width: 28px; padding: 0 6px; font-size: .66rem; }

@@ -8,6 +8,7 @@ tracker.json (preserving mirror_url/404 status + headlines/news leads), and ops/
 Outputs radar_latest.md + zero-amnesia briefing_ia.md (pbcopy).
 
 Uso:
+  python3 scripts/radar.py 6
   python3 scripts/radar.py 10 --discover
 """
 
@@ -21,7 +22,18 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+from typing import NamedTuple
+
+if __package__:
+    from . import build as mw_build
+    from .clean_room import clean_radar_text
+    from .inbox import parse_capture
+else:
+    import build as mw_build
+    from clean_room import clean_radar_text
+    from inbox import parse_capture
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(ROOT, "data")
@@ -33,7 +45,7 @@ REQUEST_DELAY = 0.12
 RADAR_VERSION = "2.9.4"
 
 # Unpromoted Mac watch repos (promoted repos are pulled automatically from data/projects.json)
-# Why: Updated in v2.9.4 — pruned jussisma/VIctory-Metal and added standalone Dhwaj1108/WinMac-16GB & hike05/vodka-macos-m1-patch (v2.9.1 added zzoko/larp-macos; v2.6.0 pruned quitixz HTTP 451 and renamed froziiik to strongmetal)
+# Why: Updated in v2.9.4 - pruned jussisma/VIctory-Metal and added standalone Dhwaj1108/WinMac-16GB & hike05/vodka-macos-m1-patch (v2.9.1 added zzoko/larp-macos; v2.6.0 pruned quitixz HTTP 451 and renamed froziiik to strongmetal)
 EXTRA_MAC_WATCH = (
     "Dhwaj1108/WinMac-16GB",
     "hike05/vodka-macos-m1-patch",
@@ -193,13 +205,13 @@ RE_PLAYBOOK_GOLD = re.compile(
     re.I,
 )
 RE_FG_MENTION = re.compile(
-    r"\b(?:fg\s*2x|fg2x|frame\s*gen(?:eration)?|metalfx_f[gi]\s*=\s*1|with\s+fg|using\s+fg|"
+    r"\b(?:fg(?:\s*\d+x)?|frame[ -]*gen(?:eration)?|metalfx_f[gi]\s*=\s*1|"
     r"lossless\s+scaling|interpolat(?:ed|ion)|displayed\s*fps)\b",
     re.I,
 )
 RE_FG_EXPLICIT_OFF = re.compile(
-    r"\b(?:fg\s*=\s*0|fg\s*off|--no-fg|no\s+fg|without\s+fg|fg\s+excluded|"
-    r"frame\s+generation\s+off|zero\s+fg)\b",
+    r"(?:--no-fg|\b(?:fg|frame[ -]*gen(?:eration)?)\s*[:=]?\s*(?:0|off|excluded|disabled)|"
+    r"\b(?:no|without|zero)\s+(?:fg|frame[ -]*gen(?:eration)?))\b",
     re.I,
 )
 RE_BOILERPLATE_BATCH = re.compile(
@@ -282,13 +294,33 @@ def get_token():
     return None
 
 
-def load_json_safe(path, default):
-    if not os.path.exists(path):
-        return default
+def load_json_required(path):
+    """Read master data before touching the network, reports or cache."""
+    path = Path(path)
+
+    def reject_constant(value):
+        raise ValueError(f"invalid JSON number {value}")
+
     try:
-        with open(path, "r", encoding="utf-8") as f:
-            return json.load(f)
-    except Exception:
+        with path.open(encoding="utf-8") as f:
+            data = json.load(f, parse_constant=reject_constant)
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"Cannot read required JSON {path}: {exc}") from exc
+    if path.name in {"projects.json", "mac_tests.json", "pc_refs.json", "ps5_tools.json"}:
+        if not isinstance(data, list) or not all(isinstance(row, dict) for row in data):
+            raise ValueError(f"Invalid required JSON {path}: expected an array of objects")
+    elif path.name in {"meta.json", "ecosystem.json"} and not isinstance(data, dict):
+        raise ValueError(f"Invalid required JSON {path}: expected an object")
+    return data
+
+
+def load_json_safe(path, default):
+    """Only the disposable cache and optional private watch may fall back."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, type(default)) else default
+    except (OSError, ValueError):
         return default
 
 
@@ -367,8 +399,21 @@ def clean_multiline(text, limit=1400):
 
 
 def has_fg_warning(text):
-    """Return True when text mentions Frame Generation without an explicit FG-off exclusion."""
-    return bool(RE_FG_MENTION.search(text or "") and not RE_FG_EXPLICIT_OFF.search(text or ""))
+    """An FG-off run cannot vouch for a second, interpolated result in the same record."""
+    return bool(RE_FG_MENTION.search(RE_FG_EXPLICIT_OFF.sub("", text or "")))
+
+
+def record_candidate(headlines, source, text, second_mac=False):
+    """Keep one short lead per category. Unverified reports never change measured totals."""
+    if not text or has_fg_warning(text) or "[⚠️ FG]" in text:
+        return
+    label = clean(f"{source} {text}".strip(), 125)
+    if second_mac:
+        headlines.setdefault("second", label)
+    if re.search(r"\b(?:regress(?:ed|ion|ions)?|fps (?:drop|loss)|performance drop)\b", text, re.I):
+        headlines.setdefault("regression", label)
+    if MAC_HW_RE.search(text) and re.search(r"\b\d+(?:[.,]\d+)?\s*(?:fps|ms)\b", text, re.I):
+        headlines.setdefault("benchmark", label)
 
 
 def score_deep_signal(slug, title, raw_body, user, self_reported_repos):
@@ -465,7 +510,7 @@ def fetch_graphql(query, gh_headers, timeout=15):
         return 0, {"message": str(e)}
 
 
-def check_gtahub(slug, since_dt, now):
+def check_gtahub(slug, since_dt, now, active_repos):
     owner, repo = slug.split("/", 1)
     urls = [
         f"https://git.gtahub.st/api/v1/repos/{owner}/{repo}",
@@ -483,7 +528,8 @@ def check_gtahub(slug, since_dt, now):
                 for c in commits:
                     co = c.get("commit") or {}
                     dt = parse_iso((co.get("committer") or {}).get("date") or (co.get("author") or {}).get("date"))
-                    if dt and dt >= since_dt:
+                    if dt and since_dt <= dt <= now:
+                        active_repos.add(slug.lower())
                         sha = (c.get("sha") or "")[:7]
                         msg = clean((co.get("message") or "").splitlines()[0], 130)
                         recent.append(f"  - `{sha}` ({time_ago(dt, now)}) **{msg}**")
@@ -521,7 +567,7 @@ def check_codeberg(slug, since_dt, now):
             if tag and not latest_tag:
                 latest_tag = tag
             pub_dt = parse_iso(rel.get("published_at") or rel.get("created_at"))
-            if pub_dt and pub_dt >= since_dt and tag:
+            if pub_dt and since_dt <= pub_dt <= now and tag:
                 found_window_rel = True
                 has_activity = True
                 pub_age = time_ago(pub_dt, now)
@@ -546,7 +592,7 @@ def check_codeberg(slug, since_dt, now):
                 continue
             co = c.get("commit") or {}
             dt = parse_iso((co.get("committer") or {}).get("date") or (co.get("author") or {}).get("date"))
-            if dt and dt >= since_dt:
+            if dt and since_dt <= dt <= now:
                 sha = (c.get("sha") or "")[:7]
                 msg = clean((co.get("message") or "").splitlines()[0], 130)
                 recent_commits.append(f"- `{sha}` ({time_ago(dt, now)}) **{msg}**")
@@ -638,21 +684,22 @@ def check_non_default_pushes(slug, default_branch, since_dt, now, gh_headers, ca
         if ev.get("type") != "PushEvent":
             continue
         dt = parse_iso(ev.get("created_at"))
-        if not dt or dt < since_dt:
+        if not dt or not since_dt <= dt <= now:
             continue
         payload = ev.get("payload") or {}
         ref = str(payload.get("ref") or "").replace("refs/heads/", "")
         if not ref or ref == default_branch:
             continue
+        gh_stats["active_repos"].add(slug.lower())
         actor = (ev.get("actor") or {}).get("login") or "?"
         commits = payload.get("commits") or []
         if commits:
             for c in commits[:4]:
                 sha = (c.get("sha") or "")[:7]
                 msg = clean((c.get("message") or "").splitlines()[0], 130)
-                lines.append(f"- `{ref}` `{sha}` ({time_ago(dt, now)}) **{msg}** — *{actor}*")
+                lines.append(f"- `{ref}` `{sha}` ({time_ago(dt, now)}) **{msg}** - *{actor}*")
         else:
-            lines.append(f"- `{ref}` ({time_ago(dt, now)}) push ({payload.get('size', '?')} commits) — *{actor}*")
+            lines.append(f"- `{ref}` ({time_ago(dt, now)}) push ({payload.get('size', '?')} commits) - *{actor}*")
     if lines:
         return [f"**Pushes en otras ramas ({len(lines)}):**\n" + "\n".join(lines[:10])]
     return []
@@ -679,6 +726,7 @@ def inspect_github_repo(
     skip_mirror_probe=False,
     self_reported_repos=None,
     deep_candidates=None,
+    headlines=None,
 ):
     out = [f"### `{slug}`"]
     code, info, rh, hit = fetch_json(f"https://api.github.com/repos/{slug}", gh_headers, cache=cache)
@@ -691,8 +739,8 @@ def inspect_github_repo(
         if skip_mirror_probe:
             out.append(f"⚠️ GitHub HTTP {code} (conocido, sin mirror en `git.gtahub.st`).")
             return out
-        out.append(f"⚠️ GitHub HTTP {code} — comprobando `git.gtahub.st`:")
-        ok, m_lines, m_status = check_gtahub(slug, since_dt, now)
+        out.append(f"⚠️ GitHub HTTP {code} - comprobando `git.gtahub.st`:")
+        ok, m_lines, m_status = check_gtahub(slug, since_dt, now, gh_stats["active_repos"])
         gtahub_stats["checks"] += 1
         if not ok:
             gtahub_stats["errors"].append(f"{slug}: {m_status}")
@@ -713,6 +761,8 @@ def inspect_github_repo(
 
     sections = []
     has_recent_push = bool(pushed_dt and pushed_dt >= (since_dt - timedelta(minutes=5)))
+    if pushed_dt and since_dt <= pushed_dt <= now:
+        gh_stats["active_repos"].add(slug.lower())
 
     # 1. Commits on default branch (prioritize signal commits when item_filter_re is active, always keep latest SHA)
     c_lines = []
@@ -729,13 +779,14 @@ def inspect_github_repo(
             for idx_c, c in enumerate(commits):
                 co = c.get("commit") or {}
                 dt = parse_iso((co.get("committer") or {}).get("date") or (co.get("author") or {}).get("date"))
-                if not dt or dt < since_dt:
+                if not dt or not since_dt <= dt <= now:
                     continue
+                gh_stats["active_repos"].add(slug.lower())
                 sha = (c.get("sha") or "")[:7]
                 lines_msg = (co.get("message") or "").strip().splitlines()
                 title = clean(lines_msg[0] if lines_msg else "(no msg)", 135)
                 author = (c.get("author") or {}).get("login") or (co.get("author") or {}).get("name") or "?"
-                line = f"- `{sha}` ({time_ago(dt, now)}) **{title}** — *{author}*"
+                line = f"- `{sha}` ({time_ago(dt, now)}) **{title}** - *{author}*"
                 matched = (item_filter_re is None) or (idx_c < 2) or bool(item_filter_re.search(title))
                 all_c.append((matched, line))
             if all_c:
@@ -768,7 +819,7 @@ def inspect_github_repo(
         total_prs, total_issues = 0, 0
         for it in issues:
             udt = parse_iso(it.get("updated_at"))
-            if not udt or udt < since_dt:
+            if not udt or not since_dt <= udt <= now:
                 continue
             any_updated_issue = True
             num = str(it.get("number"))
@@ -794,6 +845,7 @@ def inspect_github_repo(
             is_bench = is_benchmark_signal(blob)
             if not strict_topic_filter and item_filter_re is not None and not is_bench and not topic_hit:
                 continue
+            gh_stats["active_repos"].add(slug.lower())
             cdt = parse_iso(it.get("created_at"))
             if is_pr and (it.get("pull_request") or {}).get("merged_at"):
                 st = "MERGED"
@@ -804,9 +856,11 @@ def inspect_github_repo(
             body = clean(raw_body, b_lim)
             bench_mark = "📊 " if is_bench else ""
             d_score, is_2nd = score_deep_signal(slug, title, raw_body, user, self_reported_repos)
+            if headlines is not None:
+                record_candidate(headlines, f"{slug} #{num}", blob, is_2nd)
             fg_tag = " [⚠️ FG]" if has_fg_warning(blob) else ""
             verify_tag = "🎯 2ND-MAC " if is_2nd else ""
-            line = f"- {verify_tag}{bench_mark}{tag}**#{num} [{st}]** ({time_ago(udt, now)}) **{title}** — *{user}*{fg_tag}"
+            line = f"- {verify_tag}{bench_mark}{tag}**#{num} [{st}]** ({time_ago(udt, now)}) **{title}** - *{user}*{fg_tag}"
             if body and (is_bench or (not compact_summary and cdt and cdt >= since_dt)):
                 line += f" · _{body}_"
             prio = -1 if is_2nd else (0 if is_bench else (1 if st == "MERGED" else 2))
@@ -849,7 +903,7 @@ def inspect_github_repo(
                 if issue_num in spam_issue_nums:
                     continue
                 dt = parse_iso(cm.get("updated_at") or cm.get("created_at"))
-                if not dt or dt < since_dt:
+                if not dt or not since_dt <= dt <= now:
                     continue
                 raw_body = cm.get("body") or ""
                 if RE_SPAM_ISSUE.search(raw_body):
@@ -864,7 +918,10 @@ def inspect_github_repo(
                 body = clean(raw_body, 360 if is_bench else 200)
                 if not body or (len(body) < 16 and not re.search(r"[\d#]", body)):
                     continue
+                gh_stats["active_repos"].add(slug.lower())
                 d_score, is_2nd = score_deep_signal(slug, f"#{issue_num}", raw_body, user, self_reported_repos)
+                if headlines is not None:
+                    record_candidate(headlines, f"{slug} #{issue_num}", raw_body, is_2nd)
                 fg_tag = " [⚠️ FG]" if has_fg_warning(raw_body) else ""
                 verify_tag = "🎯 2ND-MAC " if is_2nd else ""
                 prefix = "📊 " if is_bench else ""
@@ -1020,7 +1077,7 @@ def check_own_repo_inbox(repo_slug, since_dt, now, gh_headers, cache, gh_stats):
             udt = parse_iso(it.get("updated_at"))
             tag = "NEW " if (cdt and cdt >= since_dt) else ""
             body = clean(it.get("body") or "", 4000)
-            line = f"- {tag}**{kind} #{num} [OPEN]** (act. {time_ago(udt, now)}) **{title}** — *{user}*"
+            line = f"- {tag}**{kind} #{num} [OPEN]** (act. {time_ago(udt, now)}) **{title}** - *{user}*"
             if body:
                 line += f" · _{body}_"
             out.append(line)
@@ -1079,7 +1136,7 @@ def check_dmca_takedowns(since_dt, now, gh_headers, cache, gh_stats):
                 sha = (c.get("sha") or "")[:7]
                 if sha not in seen_dmca:
                     seen_dmca.add(sha)
-                    hits.append(f"- `{sha}` ({time_ago(dt, now)}): **{clean(full_msg, 180)}** — https://github.com/github/dmca/commit/{c.get('sha', '')}")
+                    hits.append(f"- `{sha}` ({time_ago(dt, now)}): **{clean(full_msg, 180)}** - https://github.com/github/dmca/commit/{c.get('sha', '')}")
     # Also scan current month directory so high-volume DMCA days (>60 commits) never hide Take-Two/Rockstar notices
     dir_url = f"https://api.github.com/repos/github/dmca/contents/{now.year}/{now.month:02d}"
     d_code, d_items, d_rh, d_hit = fetch_json(dir_url, gh_headers, cache=cache)
@@ -1101,7 +1158,7 @@ def check_dmca_takedowns(since_dt, now, gh_headers, cache, gh_stats):
             if any(fname.startswith(pfx) for pfx in recent_prefixes) and DMCA_RE.search(fname):
                 seen_dmca.add(fname)
                 html_u = item.get("html_url") or f"https://github.com/github/dmca/blob/master/{now.year}/{now.month:02d}/{fname}"
-                hits.append(f"- Notice file `{fname}` — {html_u}")
+                hits.append(f"- Notice file `{fname}` - {html_u}")
     if not hits and code not in (200, 304) and d_code not in (200, 304):
         return ["_No se pudo consultar `github/dmca`._"]
     return hits if hits else ["_Sin avisos DMCA relacionados en `github/dmca` (últimas 48h)._"]
@@ -1121,7 +1178,7 @@ def extract_benchmark_digest(mac_ps5_blocks, inbox_text):
                 s = ln.strip()
                 if not s.startswith("-"):
                     continue
-                if not is_benchmark_signal(s):
+                if not is_benchmark_signal(s) or has_fg_warning(s) or "[⚠️ FG]" in s:
                     continue
                 cleaned = clean(s.lstrip("- 📊").strip(), 230)
                 title_part = re.sub(
@@ -1136,11 +1193,15 @@ def extract_benchmark_digest(mac_ps5_blocks, inbox_text):
                 prio = 0 if "🎯 2ND-MAC" in s else (1 if "📊" in s else 2)
                 candidates.append((prio, slug_low, f"- `{slug}`: {cleaned}"))
     if inbox_text:
-        for ln in inbox_text.splitlines():
-            s = ln.strip()
-            if not s or s.startswith("#"):
+        _, sections = parse_capture(inbox_text)
+        records = [block for _, items in sections for block in items] or [inbox_text.splitlines()]
+        for block in records:
+            if has_fg_warning(" ".join(block)):
                 continue
-            if is_benchmark_signal(s):
+            for ln in block:
+                s = ln.strip()
+                if not is_benchmark_signal(s):
+                    continue
                 cleaned = clean(s.lstrip("->* ").strip(), 230)
                 key = f"inbox:{cleaned[:48].lower()}"
                 if key in seen:
@@ -1189,7 +1250,7 @@ def format_auto_deep_dive(deep_candidates, max_items=8, max_per_repo=2):
     return out if kept else []
 
 
-def check_launcher_release(slug, tracked_tag, gh_headers, cache, gh_stats, now):
+def check_launcher_release(slug, tracked_tag, gh_headers, cache, gh_stats, now, since_dt):
     """Check ETag-cached tagged GitHub Releases for a tracked ecosystem launcher."""
     url = f"https://api.github.com/repos/{slug}/releases?per_page=3"
     code, releases, rh, hit = fetch_json(url, gh_headers, cache=cache)
@@ -1208,6 +1269,8 @@ def check_launcher_release(slug, tracked_tag, gh_headers, cache, gh_stats, now):
     if tag_name == tracked_tag:
         return ([f"_Latest tagged release: `{tag_name}` (synced in data/ecosystem.json)._"], None)
     pub_dt = parse_iso(rel.get("published_at") or rel.get("created_at"))
+    if pub_dt and since_dt <= pub_dt <= now:
+        gh_stats["active_repos"].add(slug.lower())
     pub_age = time_ago(pub_dt, now)
     body = clean_multiline(rel.get("body") or "", 500)
     lines = [f"- 🚀 **NEW TAGGED RELEASE: `{tag_name}`** (tracked in ecosystem.json: `{tracked_tag}`, published {pub_age})"]
@@ -1350,7 +1413,7 @@ def _make_initials(name):
 
 def _format_pct_or_str(val):
     if val is None or val == "":
-        return "—"
+        return "-"
     num = _parse_num(val)
     if num is not None:
         return f"{round(num * 100) if num <= 1.0 else round(num)}%"
@@ -1441,7 +1504,7 @@ def _normalize_pc_top4_entry(entry, score_val, is_private_flag, existing_by_name
             or _first_str(metrics, ("fps", "avgFps", "avg_fps"))
             or _first_str(perf, ("fps", "avgFps", "label"))
             or existing.get("fps")
-            or "—"
+            or "-"
         )
         if fps and fps.replace(".", "", 1).isdigit():
             fps = f"{fps} FPS avg"
@@ -1470,7 +1533,7 @@ def _normalize_pc_top4_entry(entry, score_val, is_private_flag, existing_by_name
     render_num = _parse_num(gta.get("render"))
     render_str = ex_sub.get("rendering") or (
         "Near console" if (render_num is not None and render_num >= 0.8)
-        else ("Lit world" if (render_num is not None and render_num >= 0.5) else (f"{render_num:.2f}" if render_num is not None else "—"))
+        else ("Lit world" if (render_num is not None and render_num >= 0.5) else (f"{render_num:.2f}" if render_num is not None else "-"))
     )
     stab_num = _parse_num(gta.get("stability"))
     stab_str = ex_sub.get("stability") or (
@@ -1480,7 +1543,7 @@ def _normalize_pc_top4_entry(entry, score_val, is_private_flag, existing_by_name
     submetrics = {
         "story": _format_pct_or_str(gta.get("story") if "story" in gta else (scores_obj.get("story") or entry.get("story") or ex_sub.get("story"))),
         "rendering": render_str,
-        "perf": fps.replace(" avg", "") if fps != "—" else "—",
+        "perf": fps.replace(" avg", "") if fps != "-" else "-",
         "stability": stab_str,
     }
 
@@ -1515,7 +1578,7 @@ def _format_portwatch_lead(entry, score_val, source_bucket):
     fps = f"{fps_num:g} FPS" if (fps_num is not None and fps_num > 0) else _first_str(entry, ("fps", "status", "milestone"))
     summary = clean(_first_str(entry, ("summary", "notes", "description", "badge")), 140)
     meta_bits = [part for part in (sc_str, fps, source_bucket) if part]
-    suffix = f" — {summary}" if summary else ""
+    suffix = f" - {summary}" if summary else ""
     return f"- **`{name_or_repo}`** ({' · '.join(meta_bits)}){suffix}"
 
 
@@ -2113,35 +2176,7 @@ def filter_inbox_for_briefing(inbox_text):
     """
     if not inbox_text or "## " not in inbox_text:
         return inbox_text
-    lines = inbox_text.splitlines()
-    header_lines = []
-    sections = []
-    cur_head = None
-    cur_items = []
-    cur_block = None
-
-    for ln in lines:
-        if ln.startswith("## "):
-            if cur_head is not None:
-                if cur_block:
-                    cur_items.append(cur_block)
-                    cur_block = None
-                sections.append((cur_head, cur_items))
-            cur_head = ln
-            cur_items = []
-        elif cur_head is None:
-            header_lines.append(ln)
-        elif ln.startswith("- **"):
-            if cur_block:
-                cur_items.append(cur_block)
-            cur_block = [ln]
-        elif cur_block is not None and ln.strip():
-            cur_block.append(ln)
-    if cur_head is not None:
-        if cur_block:
-            cur_items.append(cur_block)
-        sections.append((cur_head, cur_items))
-
+    header_lines, sections = parse_capture(inbox_text)
     if not sections:
         return inbox_text
 
@@ -2195,7 +2230,7 @@ def filter_inbox_for_briefing(inbox_text):
     return "\n".join(out)
 
 
-def check_anyps5_discussions(since_dt, now, gh_headers, hours=10.0):
+def check_anyps5_discussions(since_dt, now, gh_headers, active_repos, hours=10.0):
     """
     Poll boykopovar/AnyPS5 GitHub Discussions via GraphQL when an auth token is available.
     Why: High-signal Mac/PPSA38500 relinker/256-bit reports often live in Discussions rather than Issues.
@@ -2255,6 +2290,8 @@ def check_anyps5_discussions(since_dt, now, gh_headers, hours=10.0):
             c_txt = c.get("bodyText") or ""
             c_blob = f"{title} {c_txt}"
             if RE_KYTY_VI_SIGNAL.search(c_blob) or (mac_only_re.search(c_blob) and anyps5_mac_topic_re.search(c_blob)):
+                if since_dt <= c_dt <= now:
+                    active_repos.add("boykopovar/anyps5")
                 c_auth = (c.get("author") or {}).get("login") or "?"
                 matched_comments.append(f"  - *{c_auth}* ({time_ago(c_dt, now)}): {clean(c_txt, 160)}")
         title_hit = bool(
@@ -2263,41 +2300,113 @@ def check_anyps5_discussions(since_dt, now, gh_headers, hours=10.0):
             )
         )
         if title_hit or matched_comments:
-            hits.append(f"- **#{num}** ({time_ago(d_dt, now)}) **{title}** — *{d_author}*")
+            if title_hit and since_dt <= d_dt <= now:
+                active_repos.add("boykopovar/anyps5")
+            hits.append(f"- **#{num}** ({time_ago(d_dt, now)}) **{title}** - *{d_author}*")
             hits.extend(matched_comments[:4])
     if hits:
         return ["### `boykopovar/AnyPS5` Discussions (Mac / PPSA38500)"] + hits
     return []
 
 
-def load_playbook_queue_section():
-    """Return formatted Playbook Delta Queue section from ops/playbook_queue.md if pending items exist."""
-    pq_file = os.path.join(OPS_DIR, "playbook_queue.md")
-    if not os.path.exists(pq_file):
-        return []
-    with open(pq_file, "r", encoding="utf-8") as f:
-        raw = f.read()
-    raw = re.sub(r"<!--.*?-->", "", raw, flags=re.S)
+class PlaybookQueue(NamedTuple):
+    lines: list
+    gold_count: int
+    expired_count: int
+
+
+def load_playbook_queue_section(today=None):
+    """Report expired watches without moving or promoting local evidence."""
+    today = today or datetime.now(timezone.utc).date()
+    path = Path(OPS_DIR) / "engineering_log.md"
+    section = ""
+    if not path.exists():
+        path = Path(OPS_DIR) / "playbook_queue.md"
+        section = "gold"
+        if not path.exists():
+            return PlaybookQueue([], 0, 0)
+    raw = re.sub(r"<!--.*?-->", "", path.read_text(encoding="utf-8"), flags=re.S)
     pending = []
-    for ln in raw.splitlines():
-        s = ln.strip()
-        if s.startswith("- [") and not s.lower().startswith("- [x]"):
-            pending.append(s)
-    if not pending:
-        return []
-    return [f"## Playbook Delta Queue (Persistent: {len(pending)} pending)", *pending, ""]
+    expired = 0
+    for line in raw.splitlines():
+        if line.startswith("## "):
+            heading = line[3:].strip()
+            if re.match(r"GOLD\s*/\s*IRIDIO\b", heading, re.I):
+                section = "gold"
+            elif re.match(r"WATCH\b", heading, re.I):
+                section = "watch"
+            else:
+                section = ""
+        if not line.startswith("- ") or re.match(r"- \[x\]", line, re.I):
+            continue
+        if section == "gold":
+            pending.append(line.rstrip())
+        elif section == "watch":
+            opened = re.search(r"\[opened:\s*(\d{4}-\d{2}-\d{2})\]", line, re.I)
+            if opened:
+                try:
+                    age = (today - date.fromisoformat(opened[1])).days
+                except ValueError:
+                    print(f"WARN: invalid WATCH date {opened[1]} in {path}", file=sys.stderr)
+                    continue
+                if age > 21:
+                    expired += 1
+    lines = [f"## Playbook Delta Queue (GOLD: {len(pending)} pending)", *pending, ""] if pending else []
+    return PlaybookQueue(lines, len(pending), expired)
 
 
-def build_briefing_text(prompt_txt, memory_txt, health_md, top4_md, snap_lines, delta_sections):
-    """Assemble briefing_ia.md with ops/PROMPT_EDITOR.md (or ops/WORKFLOW.md fallback) first, right before ops/MEMORY.md."""
-    return "\n\n---\n\n".join(filter(None, [
+def playbook_health():
+    limit = mw_build.PLAYBOOK_MAX_BYTES
+    try:
+        size = (Path(ROOT) / "docs" / "playbook.md").stat().st_size
+    except OSError as exc:
+        return "WARN", f"margen desconocido ({exc.strerror})"
+    delta = limit - size
+    margin = f"{delta:,} B libres" if delta >= 0 else f"{-delta:,} B de exceso"
+    return ("OK" if delta >= 0 else "WARN"), f"{margin} ({size:,}/{limit:,} B)"
+
+
+def executive_summary(hours, discover, active_repos, headlines, counts, recent_runs,
+                      new_configs, queue, playbook_detail, partial=False):
+    mode = "weekly --discover" if discover else "daily fast"
+    coverage = " · **Cobertura parcial**" if partial else ""
+    regressions = [r for r in recent_runs if mw_build.is_regression(r)]
+    local = ""
+    if regressions:
+        r = max(regressions, key=lambda row: row.get("tested_at") or row.get("date") or "")
+        local = f" · {r.get('project', '?')} · {r.get('mac', '?')} ({r.get('id', '?')})"
+        if r.get("frame_generation") in {"off", "on_excluded"}:
+            if r.get("fps_avg") is not None:
+                local += f" · media de {r['fps_avg']} FPS nativos"
+            elif r.get("fps_median") is not None:
+                local += f" · mediana de {r['fps_median']} FPS nativos"
+    return "\n".join([
+        "## Executive Radar Summary",
+        f"- **Repositorios con cambios en {hours:g} h** {len(active_repos)} · **Modo** {mode}{coverage}",
+        f"- **Pruebas Mac** {counts['all_time_verified']} de {counts['all_time_total']} verificadas · "
+        f"**Últimos 7 días** {counts['verified_7d']} de {counts['total_7d']} verificadas · "
+        f"**Configuraciones nuevas** {len(new_configs)}",
+        f"- **Benchmark candidato** · {headlines.get('benchmark', 'sin señales nuevas')}",
+        f"- **2nd-Mac** · {headlines.get('second', 'sin candidatos')}",
+        f"- **Posible regresión** · {headlines.get('regression', 'sin avisos nuevos')} · "
+        f"Casos marcados en 7 días · {len(regressions)}{local}",
+        f"- **GOLD pendiente** {queue.gold_count} · **WATCH >21d** {queue.expired_count} "
+        f"para archivar · **Playbook** {playbook_detail}",
+    ])
+
+
+def build_briefing_text(prompt_txt, memory_txt, health_md, summary_md, top4_md, snap_lines, delta_sections):
+    """Put health and decisions first, then retain the editor contract and evidence."""
+    sections = [
+        health_md.strip(),
+        summary_md.strip(),
         prompt_txt.strip(),
         memory_txt.strip(),
-        health_md.strip(),
         "\n".join(top4_md),
         "\n".join(snap_lines),
         "\n".join(delta_sections).strip(),
-    ])) + "\n"
+    ]
+    return clean_radar_text("\n\n---\n\n".join(filter(None, sections)) + "\n")
 
 
 def main():
@@ -2319,6 +2428,19 @@ def main():
     since_dt = now - timedelta(hours=hours)
     since_iso = since_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
 
+    try:
+        projects = load_json_required(os.path.join(DATA_DIR, "projects.json"))
+        mac_tests = load_json_required(os.path.join(DATA_DIR, "mac_tests.json"))
+        pc_refs = load_json_required(os.path.join(DATA_DIR, "pc_refs.json"))
+        ps5_tools = load_json_required(os.path.join(DATA_DIR, "ps5_tools.json"))
+        meta = load_json_required(os.path.join(DATA_DIR, "meta.json"))
+        ecosystem = load_json_required(os.path.join(DATA_DIR, "ecosystem.json"))
+    except ValueError as exc:
+        sys.exit(f"ERROR: {exc}")
+
+    counts, recent_runs, new_configs = mw_build.summarize_mac_runs(now.date(), mac_tests)
+    queue = load_playbook_queue_section(now.date())
+    playbook_status, playbook_detail = playbook_health()
     token = get_token()
     gh_headers = {
         "Accept": "application/vnd.github+json",
@@ -2329,12 +2451,7 @@ def main():
         gh_headers["Authorization"] = f"Bearer {token}"
 
     cache = load_json_safe(CACHE_FILE, {})
-    projects = load_json_safe(os.path.join(DATA_DIR, "projects.json"), [])
-    pc_refs = load_json_safe(os.path.join(DATA_DIR, "pc_refs.json"), [])
-    ps5_tools = load_json_safe(os.path.join(DATA_DIR, "ps5_tools.json"), [])
     private_watch = load_json_safe(os.path.join(DATA_DIR, "private_watch.json"), {})
-    meta = load_json_safe(os.path.join(DATA_DIR, "meta.json"), {})
-    ecosystem = load_json_safe(os.path.join(DATA_DIR, "ecosystem.json"), {})
     launcher_tags = {
         str(l.get("repo", "")).lower(): str(l.get("release_tag", ""))
         for l in (ecosystem.get("launchers") or [])
@@ -2346,8 +2463,11 @@ def main():
         if not p.get("archived") and p.get("verification") == "Self-reported" and is_github_slug(p.get("repo"))
     }
     deep_candidates = []
+    headlines = {}
 
-    gh_stats = {"ok": 0, "hits": 0, "errors": [], "known_or_gone": [], "rem": "?"}
+    # Count distinct repositories, never their branches, idle probes or errors.
+    active_repos = set()
+    gh_stats = {"ok": 0, "hits": 0, "errors": [], "known_or_gone": [], "rem": "?", "active_repos": active_repos}
     gtahub_stats = {"checks": 0, "errors": []}
 
     mac_repos = list(dict.fromkeys(
@@ -2370,7 +2490,7 @@ def main():
     proj_scores = {str(p.get("repo", "")).lower(): float(p.get("score", 0.0)) for p in projects if is_github_slug(p.get("repo"))}
 
     delta_sections = [
-        f"# MetalWatch-VI Radar Delta — últimas {hours:g}h",
+        f"# MetalWatch-VI Radar Delta - últimas {hours:g}h",
         f"- **UTC:** `{now.strftime('%Y-%m-%dT%H:%M:%SZ')}` (desde `{since_iso}`)",
         "",
     ]
@@ -2409,11 +2529,12 @@ def main():
             skip_mirror_probe=(slug.lower() in no_mirror_gone),
             self_reported_repos=self_reported_repos,
             deep_candidates=deep_candidates,
+            headlines=headlines,
         )
         was_idle = (len(lines_repo) == 3 and lines_repo[-1] == "_Sin actividad relevante en esta ventana._")
         if slug.lower() in launcher_tags:
             rel_lines, rel_cand = check_launcher_release(
-                slug, launcher_tags[slug.lower()], gh_headers, cache, gh_stats, now
+                slug, launcher_tags[slug.lower()], gh_headers, cache, gh_stats, now, since_dt
             )
             if rel_cand:
                 if was_idle:
@@ -2446,6 +2567,8 @@ def main():
         cb_stats["checks"] += 1
         if not ok:
             cb_stats["errors"].append(f"{cb_slug}: {cb_status}")
+        if cb_active:
+            active_repos.add(f"codeberg.org/{cb_slug.lower()}")
         deep_candidates.extend(cb_cands)
         fetched_text_blocks.append((f"codeberg.org/{cb_slug}", cb_lines))
         mac_ps5_blocks.append((f"codeberg.org/{cb_slug}", cb_lines))
@@ -2473,7 +2596,7 @@ def main():
         )
         if slug.lower() in launcher_tags:
             rel_lines, rel_cand = check_launcher_release(
-                slug, launcher_tags[slug.lower()], gh_headers, cache, gh_stats, now
+                slug, launcher_tags[slug.lower()], gh_headers, cache, gh_stats, now, since_dt
             )
             if rel_lines:
                 lines_repo.extend(rel_lines)
@@ -2517,11 +2640,12 @@ def main():
             for c in commits:
                 co = c.get("commit") or {}
                 dt = parse_iso((co.get("committer") or {}).get("date") or (co.get("author") or {}).get("date"))
-                if dt and dt >= since_dt:
+                if dt and since_dt <= dt <= now:
                     sha = (c.get("sha") or "")[:7]
                     msg = clean((co.get("message") or "").splitlines()[0], 135)
                     recent_c.append(f"- `{sha}` ({time_ago(dt, now)}) **{msg}**")
             if recent_c:
+                active_repos.add(b_slug.lower())
                 b_lines = [f"### `{b_slug}` (rama `{b_name}`)"] + recent_c
                 fetched_text_blocks.append((f"{b_slug}@{b_name}", b_lines))
                 mac_ps5_blocks.append((f"{b_slug}@{b_name}", b_lines))
@@ -2556,20 +2680,21 @@ def main():
             strict_topic_filter=is_noisy_ps5,
             self_reported_repos=self_reported_repos,
             deep_candidates=deep_candidates,
+            headlines=headlines,
         )
         fetched_text_blocks.append((slug, lines_repo))
         mac_ps5_blocks.append((slug, lines_repo))
         ps5_section.extend(lines_repo)
         ps5_section.append("")
 
-    disc_lines = check_anyps5_discussions(since_dt, now, gh_headers, hours=hours)
+    disc_lines = check_anyps5_discussions(since_dt, now, gh_headers, active_repos, hours=hours)
     if disc_lines:
         fetched_text_blocks.append(("boykopovar/AnyPS5#discussions", disc_lines))
         mac_ps5_blocks.append(("boykopovar/AnyPS5#discussions", disc_lines))
         ps5_section.extend(disc_lines)
         ps5_section.append("")
 
-    pc_section = ["## PC Reference Repos (Upstream & Ceiling — Compact Mac/Arch Signals)"]
+    pc_section = ["## PC Reference Repos (Upstream & Ceiling - Compact Mac/Arch Signals)"]
     for slug in pc_live_repos:
         print(f"Consultando PC ref {slug}...", file=sys.stderr)
         lines_repo = inspect_github_repo(
@@ -2584,7 +2709,7 @@ def main():
 
     for slug in known_404_repos:
         print(f"Comprobando mirror gtahub para {slug}...", file=sys.stderr)
-        ok, m_lines, m_status = check_gtahub(slug, since_dt, now)
+        ok, m_lines, m_status = check_gtahub(slug, since_dt, now, active_repos)
         gtahub_stats["checks"] += 1
         if not ok:
             gtahub_stats["errors"].append(f"{slug}: {m_status}")
@@ -2593,10 +2718,8 @@ def main():
         pc_section.append("")
 
     # Read ops/inbox.md early so its Mac/PS5 benchmarks feed the top Hardware Digest too
-    inbox_path = os.path.join(OPS_DIR, "inbox.md")
-    inbox_text = ""
-    if os.path.exists(inbox_path):
-        inbox_text = open(inbox_path, "r", encoding="utf-8").read().strip()
+    inbox_path = Path(OPS_DIR) / "inbox.md"
+    inbox_text = inbox_path.read_text(encoding="utf-8").strip() if inbox_path.exists() else ""
 
     print("Comprobando GitHub Notifications (menciones/respuestas sin leer)...", file=sys.stderr)
     notif_lines = check_github_notifications(now, gh_headers, gh_stats)
@@ -2619,6 +2742,8 @@ def main():
 
     # Place high-signal Apple Silicon & PS5 hardware benchmarks right at the top of the delta
     bench_digest = extract_benchmark_digest(mac_ps5_blocks, inbox_text)
+    for item in bench_digest:
+        record_candidate(headlines, "", item.removeprefix("- "), "2ND-MAC" in item)
     delta_sections.append("## Apple Silicon & PS5 Benchmark Digest")
     delta_sections.extend(bench_digest if bench_digest else ["_Sin nuevos benchmarks hardware detectados en esta ventana._"])
     delta_sections.append("")
@@ -2663,12 +2788,10 @@ def main():
         delta_sections.extend(discover_repos(since_dt, now, gh_headers, cache, known_lower))
         delta_sections.append("")
 
-    pq_lines = load_playbook_queue_section()
-    if pq_lines:
-        delta_sections.extend(pq_lines)
+    delta_sections.extend(queue.lines)
 
     if inbox_text:
-        delta_sections.append("## Manual Inbox (ops/inbox.md — Filtered)")
+        delta_sections.append("## Manual Inbox (ops/inbox.md - Filtered)")
         delta_sections.append(filter_inbox_for_briefing(inbox_text))
         delta_sections.append("")
 
@@ -2699,10 +2822,16 @@ def main():
         cb_detail = f"{cb_stats['checks']} direct repo checks" + (f" · {'; '.join(cb_stats['errors'])}" if cb_stats["errors"] else "")
         health_rows.append(f"| Codeberg API | {cb_status_str} | {cb_detail} |")
     health_rows.extend([
+        f"| data/mac_tests.json | OK | {counts['all_time_verified']} verified · "
+        f"{counts['total_7d']} in 7d ({counts['verified_7d']} verified) · {len(new_configs)} new configs |",
+        f"| docs/playbook.md | {playbook_status} | {playbook_detail} |",
         f"| ops/inbox.md | OK | {'Has notes' if inbox_text else 'Empty'} |",
         "",
     ])
-    health_md = "\n".join(health_rows)
+    health_md = clean_radar_text("\n".join(health_rows))
+    partial = bool(gh_stats["errors"] or cb_stats["errors"] or gtahub_stats["errors"] or pw_status == "ERROR")
+    summary_md = executive_summary(hours, do_discover, active_repos, headlines, counts, recent_runs,
+                                   new_configs, queue, playbook_detail, partial=partial)
 
     top4_md = [
         "## Synced PC Ceiling Top 4 (`data/pc_refs.json`)",
@@ -2710,11 +2839,11 @@ def main():
         "| --- | --- | --- | --- | --- | --- |",
     ]
     for idx, r in enumerate(pc_refs[:4], 1):
-        top4_md.append(f"| {idx} | **{r.get('name', '?')}** | **{r.get('score', '?')}%** | {r.get('fps', '—')} | {r.get('gpu', '—')} | {r.get('status', '—')} |")
+        top4_md.append(f"| {idx} | **{r.get('name', '?')}** | **{r.get('score', '?')}%** | {r.get('fps', '-')} | {r.get('gpu', '-')} | {r.get('status', '-')} |")
 
-    raw_delta = health_md + "\n" + "\n".join(top4_md) + "\n\n" + "\n".join(delta_sections)
+    raw_delta = health_md + "\n" + summary_md + "\n\n" + "\n".join(top4_md) + "\n\n" + "\n".join(delta_sections)
     with open(os.path.join(ROOT, "radar_latest.md"), "w", encoding="utf-8") as f:
-        f.write(raw_delta)
+        f.write(clean_radar_text(raw_delta))
 
     snap_lines = [f"## Published Snapshot (`{meta.get('last_updated_utc', '?')}`)"]
     for p in projects:
@@ -2722,28 +2851,29 @@ def main():
     for r in pc_refs:
         snap_lines.append(f"- PC `{r['name']}` ({r['repo']}) · {r['score']}% · {r['fps']}")
 
-    prompt_path = os.path.join(OPS_DIR, "PROMPT_EDITOR.md")
-    if not os.path.exists(prompt_path):
-        prompt_path = os.path.join(OPS_DIR, "WORKFLOW.md")
-    prompt_txt = open(prompt_path, "r", encoding="utf-8").read().strip() if os.path.exists(prompt_path) else ""
-    memory_path = os.path.join(OPS_DIR, "MEMORY.md")
-    memory_txt = open(memory_path, "r", encoding="utf-8").read().strip() if os.path.exists(memory_path) else ""
+    prompt_path = Path(OPS_DIR) / "PROMPT_EDITOR.md"
+    if not prompt_path.exists():
+        prompt_path = Path(OPS_DIR) / "WORKFLOW.md"
+    prompt_txt = prompt_path.read_text(encoding="utf-8").strip() if prompt_path.exists() else ""
+    memory_path = Path(OPS_DIR) / "MEMORY.md"
+    memory_txt = memory_path.read_text(encoding="utf-8").strip() if memory_path.exists() else ""
 
-    briefing = build_briefing_text(prompt_txt, memory_txt, health_md, top4_md, snap_lines, delta_sections)
+    briefing = build_briefing_text(prompt_txt, memory_txt, health_md, summary_md, top4_md, snap_lines, delta_sections)
 
     with open(os.path.join(ROOT, "briefing_ia.md"), "w", encoding="utf-8") as f:
         f.write(briefing)
 
     print("\n" + health_md, file=sys.stderr)
+    print(clean_radar_text(summary_md) + "\n", file=sys.stderr)
     print("\n".join(top4_md) + "\n", file=sys.stderr)
     print(f"✅ Guardado radar_latest.md y briefing_ia.md (cuota GitHub restante: {gh_stats['rem']})", file=sys.stderr)
 
     if sys.platform == "darwin":
         try:
-            subprocess.run(["pbcopy"], input=briefing.encode("utf-8"), check=True)
+            subprocess.run(["pbcopy"], input=briefing.encode("utf-8"), check=True, timeout=10)
             print("📋 briefing_ia.md copiado al portapapeles. Haz Cmd+V en el chat.", file=sys.stderr)
-        except Exception:
-            pass
+        except (OSError, subprocess.SubprocessError) as exc:
+            print(f"WARN: pbcopy failed ({exc})", file=sys.stderr)
 
 
 if __name__ == "__main__":
