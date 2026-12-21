@@ -14,6 +14,7 @@ Usage:
   python3 scripts/publish.py "Custom commit message"
 """
 
+import gzip
 import html
 import json
 import os
@@ -214,8 +215,13 @@ def check_site_integrity():
         app_js = docs_dir / "app.js"
         if app_js.is_file():
             js_sources.append(("docs/app.js", app_js.read_text(encoding="utf-8", errors="ignore")))
-        for data_js in sorted(docs_dir.glob("data-*.js")):
-            js_sources.append((f"docs/{data_js.name}", data_js.read_text(encoding="utf-8", errors="ignore")))
+        seen_js = set()
+        for pat in ("data-*.js", "data-tests-*.js"):
+            for data_js in sorted(docs_dir.glob(pat)):
+                if data_js.name in seen_js:
+                    continue
+                seen_js.add(data_js.name)
+                js_sources.append((f"docs/{data_js.name}", data_js.read_text(encoding="utf-8", errors="ignore")))
         re_js_tag = re.compile(r'<script\b([^>]*)>(.*?)</script>', re.I | re.S)
         for hp in html_files:
             rel_hp = hp.relative_to(ROOT)
@@ -258,11 +264,21 @@ def check_site_integrity():
         sys.exit(4)
     jsc_status = f"jsc=OK ({js_checked} scripts)" if jsc_path.is_file() else "jsc=SKIP (non-macOS)"
     print(f"Integrity Gate OK ({len(html_files)} HTML pages, {len(sitemap_urls)} sitemap URLs, {jsc_status}, 0 broken links, 0 JSON-LD/XML/JS errors).")
-    for rel_sz, target_kb in (("index.html", 120), ("playbook/index.html", 180)):
+    for rel_sz, target_kb in (
+        ("index.html", 185),
+        ("data-en.js", 45),
+        ("style.css", 48),
+        ("playbook/index.html", 240),
+    ):
         sz_path = docs_dir / rel_sz
         if sz_path.is_file():
-            raw_b = sz_path.stat().st_size
-            print(f"INFO [Weight]: docs/{rel_sz} = {raw_b:,} B ({raw_b / 1024:.1f} KB; Phase 3 target <= {target_kb} KB)")
+            raw_bytes = sz_path.read_bytes()
+            raw_b = len(raw_bytes)
+            gz_b = len(gzip.compress(raw_bytes, compresslevel=9))
+            print(
+                f"INFO [Weight]: docs/{rel_sz} = {raw_b:,} B ({raw_b / 1024:.1f} KB raw) / "
+                f"{gz_b:,} B ({gz_b / 1024:.1f} KB gz; Wave 3 target <= {target_kb} KB raw)"
+            )
 
 
 def check_recommendations_parity():
@@ -476,7 +492,8 @@ def run_all_gates(*, rebuild=False, allow_stale=False):
     if rebuild:
         run([sys.executable, "scripts/build.py"])
     run([sys.executable, "-m", "py_compile", "scripts/build.py", "scripts/radar.py",
-         "scripts/indexnow.py", "scripts/publish.py", "tests/test_wave1_contracts.py"])
+         "scripts/indexnow.py", "scripts/publish.py", "tests/test_wave1_contracts.py",
+         "tests/test_wave2_mwscore.py", "tests/test_wave3_diet_i18n.py"])
     check_anti_dmca()
     check_site_integrity()
     check_recommendations_parity()

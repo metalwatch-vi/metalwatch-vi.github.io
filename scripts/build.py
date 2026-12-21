@@ -886,9 +886,14 @@ def top_active_blockers(project, limit=5):
     return out
 
 
-def compact_works_highlights(works, tr_py, limit=3, max_chars=170):
+def compact_works_highlights(works, tr_py, limit=3, max_chars=170, newest_first=True):
+    items = list(works or [])
+    if newest_first:
+        items = items[-limit:][::-1]
+    else:
+        items = items[:limit]
     out = []
-    for w in (works or [])[:limit]:
+    for w in items:
         txt = str(tr_py(w) or "").strip()
         if len(txt) > max_chars:
             cut = txt[:max_chars]
@@ -975,17 +980,109 @@ def compute_mw_climb_tips(project, mw_res, t_py):
     return [msg for _, msg in tips[:3]]
 
 
-def project_ram_floor(project):
+def project_ram_floor(project, t_py=None):
     pid = project.get("id") or ""
     if pid in ("winmac-sahib453", "baremetalvi", "deya012-macos-metal", "vine-macos"):
-        return "16 GB (tuned)"
+        return t_py("ram_16_tuned") if t_py else "16 GB (tuned)"
     if pid == "neonframes-macbox-gdk":
         return "48 GB+"
     if pid in ("larp-macos", "zverdvd-m1-max", "metalx-saltignefer", "scarlettmac"):
         return "32 GB+"
     if not (project.get("scoring") or {}).get("playable"):
-        return "TBD"
+        return t_py("ram_tbd") if t_py else "TBD"
     return "24 GB+"
+
+
+SHORT_MONTHS = {
+    "en": ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"),
+    "es": ("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"),
+    "fr": ("janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."),
+    "de": ("Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.", "Okt.", "Nov.", "Dez."),
+    "pt": ("jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"),
+}
+
+
+def format_short_date(dt, lang="en"):
+    m_name = SHORT_MONTHS.get(lang, SHORT_MONTHS["en"])[dt.month - 1]
+    if lang == "en":
+        return f"{m_name} {dt.day}"
+    if lang == "de":
+        return f"{dt.day}. {m_name}"
+    return f"{dt.day} {m_name}"
+
+
+HOME_JS_UI_KEYS = (
+    "theme_to_light", "theme_to_dark", "updated_prefix",
+    "time_s_ago", "time_m_ago", "time_h_ago", "time_d_ago",
+    "btn_badge", "btn_copied", "ports_show_all", "ports_show_leaders", "no_projects",
+    "mw_grade_prefix", "pop_fast", "pop_native", "pop_private", "bar_cluster_projects",
+    "mc_default", "mc_jump_all", "mc_jump_matching", "mc_m1_ram",
+    "mc_v_16", "mc_v_24", "mc_v_32", "mc_v_48", "mc_gpu_old", "mc_gpu_new",
+    "mc_hub_compare", "nav_bench", "mc_hub_16gb", "mc_hub_air_mod",
+    "mc_top_bench", "mc_regression_only", "mc_no_verified", "mc_rec_label",
+    "mc_air_warning", "mc_hub_cta", "mc_copy",
+    "mt_empty", "mt_show_note", "mt_hide_note", "mt_stack_native",
+    "mt_stack_hybrid", "mt_stack_fast", "ver_verified", "ver_self",
+    "mt_note_toggle", "mt_show_all", "mt_show_less", "mt_loading",
+)
+
+
+def build_checker_index(projects, mac_tests, tr_py, active_alerts=None):
+    """Precompute all 35 (chip x ram) #mac-checker verdicts so hero checker runs in 0 ms before lazy chunk load."""
+    eligible_ids = {p["id"] for p in (projects or []) if eligible_project(p)}
+    alert_ids = [a.get("blocker_id") for a in (active_alerts or []) if a.get("blocker_id")]
+
+    def _run_rank(r):
+        return (
+            0 if r.get("status") == "Verified" else 1,
+            1 if is_regression(r) else 0,
+            -float(r.get("fps_sort") or 0.0),
+            -int(re.sub(r"\D", "", str(r.get("date") or ""))[:8] or "0"),
+            str(r.get("id") or ""),
+        )
+
+    out = {}
+    for chip in ("all", "m1", "m2", "m3", "m4", "m5", "m6"):
+        for ram in ("all", "16", "24", "32", "48"):
+            matched = [
+                r for r in (mac_tests or [])
+                if (chip == "all" or r.get("family") == chip)
+                and matches_ram_bucket(r.get("ram_gb"), ram)
+            ]
+            matched.sort(key=_run_rank)
+            verified = [r for r in matched if r.get("status") == "Verified"]
+            usable = [r for r in verified if not is_regression(r)]
+            best = usable[0] if usable else None
+            recs = []
+            for run in usable:
+                pid = run.get("project_id")
+                if pid and pid in eligible_ids and pid not in recs:
+                    recs.append(pid)
+                    if len(recs) == 2:
+                        break
+            if chip == "m1" and ram == "24":
+                status = "m1_no_24"
+            elif best:
+                status = "ok"
+            elif verified:
+                status = "regression_only"
+            else:
+                status = "no_evidence"
+            entry = {"c": len(matched), "s": status}
+            if best:
+                entry["b"] = {
+                    "p": best.get("project") or "",
+                    "f": tr_py(best.get("fps_label") or ""),
+                    "m": best.get("mac") or "",
+                    "r": int(best.get("ram_gb") or 0),
+                    "d": best.get("date") or "",
+                }
+            if recs:
+                entry["r"] = recs
+            if ram == "16" and alert_ids:
+                entry["a"] = alert_ids
+            out[f"{chip}:{ram}"] = entry
+    return out
 
 
 def compute_mw_score_v2(project, mac_tests, as_of_day=None):
@@ -1360,6 +1457,35 @@ def render_active_16gb_alert_html(asset_prefix="", t_py=None, on_16gb_page=False
     )
 
 
+def minify_css(text):
+    """Pure-stdlib CSS minifier preserving WCAG contrast tokens and Wave 1/2 test invariants."""
+    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    text = re.sub(r"\s+", " ", text).strip()
+    text = re.sub(r"\s*([{};,>~+])\s*", r"\1", text)
+    text = re.sub(r":\s+", ":", text)
+    text = re.sub(r";\}", "}", text)
+    text = re.sub(r"\b0\.(\d)", r".\1", text)
+    text = re.sub(r"(?<![\d.])0px\b", "0", text)
+    text = re.sub(r"\(\s+", "(", text)
+    text = re.sub(r"\s+\)", ")", text)
+    def _rgba(m):
+        r, g, b, a = int(m.group(1)), int(m.group(2)), int(m.group(3)), float(m.group(4))
+        ai = max(0, min(255, round(a * 255)))
+        hx = f"{r:02x}{g:02x}{b:02x}{ai:02x}"
+        if hx[0] == hx[1] and hx[2] == hx[3] and hx[4] == hx[5] and hx[6] == hx[7]:
+            return "#" + hx[0] + hx[2] + hx[4] + hx[6]
+        return "#" + hx
+    text = re.sub(r"rgba\((\d+),(\d+),(\d+),([0-9.]+)\)", _rgba, text)
+    for tok in (":root{", '[data-theme="light"]{', ".bar-mode-btn.is-active{"):
+        text = text.replace(tok, "\n" + tok)
+    text = re.sub(r"(--[a-z0-9-]+):(#)", r"\1: \2", text)
+    text = text.replace("table.mt-table{min-width:0", "table.mt-table{min-width: 0")
+    text = text.replace("scroll-margin-top:84px", "scroll-margin-top: 84px")
+    text = text.replace("font-size:1.55rem", "font-size: 1.55rem")
+    text = text.replace(".mw-score-num,.rc-mw-score{", ".mw-score-num, .rc-mw-score {")
+    return text.strip() + "\n"
+
+
 STYLE_CSS = r"""
 :root {
   --bg: #0a0a10;
@@ -1381,10 +1507,11 @@ STYLE_CSS = r"""
   --green: #34d399;
   --red: #f87171;
   --blue: #60a5fa;
-  --grad: linear-gradient(90deg, #8b5cf6 0%, #c026d3 36%, #ec4899 68%, #fb923c 100%);
-  --grad-warm: linear-gradient(90deg, #fde047 0%, #fb923c 55%, #ec4899 100%);
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --cyan: #22d3ee;
+  --grad: linear-gradient(90deg,#8b5cf6,#c026d3 36%,#ec4899 68%,#fb923c);
+  --grad-warm: linear-gradient(90deg,#fde047,#fb923c 55%,#ec4899);
+  --font-sans: 'Inter',system-ui,-apple-system,sans-serif;
+  --font-mono: 'JetBrains Mono',ui-monospace,Menlo,monospace;
 }
 
 [data-theme="light"] {
@@ -1407,2943 +1534,645 @@ STYLE_CSS = r"""
   --green: #047857;
   --red: #b91c1c;
   --blue: #1d4ed8;
+  --cyan: #0e7490;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-/* overflow-x: clip stops horizontal mobile overflow without breaking sticky .topbar */
-html { scroll-behavior: smooth; overflow-x: clip; max-width: 100%; }
-body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-sans);
-  line-height: 1.55;
-  -webkit-font-smoothing: antialiased;
-  overflow-x: clip;
-  max-width: 100%;
-}
+html, body { overflow-x: clip; max-width: 100%; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: var(--font-sans); line-height: 1.55; -webkit-font-smoothing: antialiased; }
 a { color: inherit; text-decoration: none; }
 :focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; border-radius: 6px; }
-.skip-link { position: fixed; top: -64px; left: 12px; z-index: 200; padding: 10px 14px; border-radius: 10px; background: var(--pink); color: var(--on-pink); font-weight: 800; font-size: 0.84rem; transition: top .15s; }
+summary::-webkit-details-marker { display: none; }
+.skip-link { position: fixed; top: -64px; left: 12px; z-index: 200; padding: 10px 14px; border-radius: 10px; background: var(--pink); color: var(--on-pink); font-weight: 800; font-size: .84rem; transition: top .15s; }
 .skip-link:focus { top: 12px; }
-.inline-code { font-family: var(--font-mono); font-size: 0.86em; padding: 1px 5px; border-radius: 5px; background: rgba(255,255,255,0.08); color: var(--text); }
-[data-theme="light"] .inline-code { background: rgba(15,15,25,0.08); }
+.inline-code { font-family: var(--font-mono); font-size: .86em; padding: 1px 5px; border-radius: 6px; background: var(--border); }
 .mobile-nav { display: none; }
 
-/* TOP NAV BAR (PortWatch exact glass bar) */
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 60;
-  height: 62px;
-  background: rgba(10, 10, 16, 0.80);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+/* SHARED PRIMITIVES */
+.micro-kicker, .mc-lbl, .mc-group-lbl, .rc-drawer-head, .brief-prev-lbl, .alert-16gb-kicker, .pb-teaser-kicker, .lch-kicker, .sc-gw-strip-lbl, .pop-cluster-head, .hero-tier-lbl, .bar-track-title, .rc-climb-head {
+  font-family: var(--font-mono); font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3);
 }
-[data-theme="light"] .topbar {
-  background: rgba(246, 245, 249, 0.86);
-  border-bottom-color: rgba(15, 15, 25, 0.08);
-}
-.topbar-inner {
-  max-width: 1220px;
-  height: 100%;
-  margin: 0 auto;
-  padding: 0 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-.brand-group { display: flex; align-items: center; gap: 24px; min-width: 0; }
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-weight: 800;
-  font-size: 1.05rem;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-.brand-ring { width: 24px; height: 24px; flex-shrink: 0; }
-.brand-vi {
-  background: var(--grad);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  font-weight: 900;
-}
-.nav-links { display: flex; min-width: 0; overflow-x: auto; scrollbar-width: none; align-items: center; gap: 16px; font-size: 0.86rem; color: var(--text-2); }
-.nav-links::-webkit-scrollbar { display: none; }
-.nav-links a { white-space: nowrap; }
+.lang-btn, .lang-opt-code, .hero-fresh-pill, .hero-pulse-bar, .hero-tier-grade, .hero-tier-fps, .mc-pill-btn, .mc-rec-link, .mc-jump-btn, .mc-hub-pill, .alert-16gb-btn, .wins-date, .tech-log-summary, .brief-delta, .ticker-date, .bar-mode-btn, .bar-track-pct, .pin-cluster-badge, .pin-avatar, .pin-tip, .pop-cluster-score, .ms-pct, .rc-avatar, .rc-repo, .mw-score-badge, .act-badge, .rc-spec-strip, .fps60-lbl, .rc-tech-summary, .rc-mw-pill, .rc-parity-foot, .rc-climb-list li::before, .rc-blocker-sev, .rc-blocker-link, .ports-reveal-btn, .lch-pill, .hw-th-v, .num-cell, .mt-prof, .mt-table .mt-fps, .mt-note-btn, .mt-more-btn, .mt-src, .mt-hub-links a, .mini-av, .mini-sub, .mw-pillar-card strong, .sc-track-card strong, .sc-pct, .sc-gw-pill strong, .sc-formula, .faq-chev, .hub-crumb, .pb-card-meta { font-family: var(--font-mono); }
+.giant-pct, .stat-val, .bar-track-pct, .rc-rank, .mw-score-badge, .mw-score-num, .rc-mw-score, .num-cell, .mt-table .mt-fps, .mini-pct, .hero-tier-fps { font-variant-numeric: tabular-nums; }
+.topbar-inner, .mc-spot-head, .mc-verdict-row, .alert-16gb, .wins-head, .bar-track-head, .sec-head, .rc-v2-top, .rc-v2-meta, .rc-drawer-foot, .pb-teaser, .footer-inner, .pop-cluster-row, .hero-tier-top, .lang-opt, .mini-top, .pb-card-head, .rc-mw-pill-top { display: flex; align-items: center; justify-content: space-between; }
+.tech-log-details[open] .faq-chev, .faq-item[open] .faq-chev, .sec-fold[open] > .sec-fold-summary .faq-chev, .rc-tech-details[open] .rc-tech-chev { transform: rotate(45deg); }
+.nav-links::-webkit-scrollbar, .mobile-nav::-webkit-scrollbar, .mc-hubs::-webkit-scrollbar { display: none; }
+.section-block, .launcher-box, .race-card, .mac-checker-spotlight, .alert-16gb, .wins-section, .cmp-lch-strip { scroll-margin-top: 84px; }
+.wins-section, .overall-card, .scoring-card, .hub-hero, .sec-fold, .hw-table-wrap, .faq-item, .pb-card, .mini-card, .race-card, .lch-col, .hw-th, .mw-pillar-card, .rc-mw-pill, .rc-parity-foot { background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
+.mc-spot-verdict, .mc-hub-pill, .win-card, .tech-log-details, .ticker-item, .stat-tile, .bar-mode-toggle, .act-badge, .fps60-track, .rc-tech-details, .sc-track-card, .sc-gw-pill, .sc-formula, .cmp-lch-strip { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; }
+.nav-links .nav-pb, .icon-btn, .hero-cta, .hero-fresh-pill, .hero-tier-grade, .mc-pill-btn, .mc-rec-link, .mc-jump-btn, .mc-hub-pill, .alert-16gb-btn, .brief-delta, .bar-mode-toggle, .bar-mode-btn, .pin-cluster-badge, .master-track, .master-fill, .seg-pills, .seg-btn, .sort-select, .pill, .mw-grade-pill, .act-badge, .fps60-track, .fps60-fill, .rc-btn, .rc-mw-bar-track, .rc-mw-bar-fill, .ports-reveal-btn, .lch-pill, .inline-bar, .inline-bar-fill, .mt-cta, .mt-note-btn, .mt-more-btn, .sc-gw-pill { border-radius: 99px; }
+.icon-btn, .hero-cta, .hero-fresh-pill, .mc-rec-link, .mc-jump-btn, .alert-16gb-btn, .pin-cluster-badge, .pin-av-wrap, .pin-avatar, .pop-cluster-name, .mw-score-badge, .act-badge, .rc-btn, .lch-cta-primary, .mt-cta, .sc-gw-pill { display: inline-flex; align-items: center; }
+.wins-grid, .launcher-grid-2, .rc-status-grid, .mini-grid, .sc-track-grid, .pb-grid, .hero-tier-grid, .brief-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.mc-group, .rc-drawer-sec, .sc-list, .faq-list, .race-list, .hero-right, .mc-verdict-txt, .rc-climb-list, .wb-list, .rc-blocker-list, .pop-cluster-list, .tech-log-body, .rc-tech-body, .mc-spot-verdict, .sc-policy, .lch-reqs-bar { display: flex; flex-direction: column; gap: 8px; }
+.controls, .pill-row, .rc-v2-actions, .mc-btn-row, .mc-spot-actions, .lch-meta-row, .lch-col-foot, .pb-teaser-actions, .sc-gw-pills, .alert-16gb-actions, .mc-rec-row, .footer-links { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.brand, .nav-links a, .live-pill, .icon-btn, .mc-lbl, .brief-prev-lbl, .bar-track-pct, .pin-tip, .hero-tier-grade, .act-badge, .fps60-lbl, .rc-blocker-link, .lch-pill, .hw-table th, .hw-chip-name, .num-cell, .mt-cta, .mini-pct { white-space: nowrap; }
+.topbar-right, .brand, .brand-ring, .hero-tier-grade, .bar-track-pct, .alert-16gb-actions, .brief-list li::before, .ticker-dot, .pop-cluster-dot, .pop-cluster-score, .ms-dot, .rc-rank, .rc-avatar, .rc-climb-list li::before, .wb-list li::before, .lch-col-logo, .mini-av, .faq-chev, .pb-teaser-actions { flex-shrink: 0; }
+.icon-btn, .lang-opt, .mc-pill-btn, .bar-mode-btn, .bar-pin.pin-cluster, .pin-cluster-badge, .pin-avatar, .seg-btn, .sort-select, .rc-btn, .ports-reveal-btn, .hw-table th, .mt-note-txt, .mt-note-btn, .mt-more-btn { cursor: pointer; }
+.icon-btn, .hero-cta, .hero-tier-card, .mc-pill-btn, .pin-cluster-badge, .pin-avatar, .rc-btn, .lch-cta-primary, .mt-cta { transition: .15s; }
+.win-card strong, .brief-list strong, .lch-reqs-bar strong, .cmp-lch-strip strong, .rc-spec-item strong, .rc-mw-pill strong, .mc-rec-lbl { color: var(--text); }
+.hero-pulse-alert, .leader-line strong, .rc-blocker-link, .sc-policy a { text-decoration: underline; text-underline-offset: 3px; }
+.nav-links a:hover, .tech-log-summary:hover, .rc-tech-summary:hover, .mt-note-txt:hover, .hw-table th:hover, .rc-repo:hover, .hub-crumb a:hover, .footer-links a:hover { color: var(--text); }
+.rc-repo:hover, .mt-src:hover, .mt-hub-links a:hover, .hub-crumb a:hover, .footer-links a:hover { text-decoration: underline; }
+.icon-btn:hover, .mc-pill-btn:hover, .mc-hub-pill:hover, .mc-hub-pill.active, .rc-btn:hover, .ports-reveal-btn:hover { border-color: var(--pink); color: var(--text); }
+
+/* TOPBAR */
+.topbar { position: sticky; top: 0; z-index: 60; height: 62px; background: rgba(10,10,16,.84); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); }
+[data-theme="light"] .topbar { background: rgba(246,245,249,.9); }
+.tech-log-summary, .sec-fold-summary, .faq-summary, .rc-tech-summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
+.topbar-inner { max-width: 1220px; height: 100%; margin: 0 auto; padding: 0 24px; gap: 16px; }
+.brand-group, .topbar-right { display: flex; align-items: center; gap: 18px; min-width: 0; }
+.topbar-right { gap: 8px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.04rem; letter-spacing: -.02em; }
+.brand-ring { width: 24px; height: 24px; }
+.brand-vi { background-image: var(--grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; font-weight: 900; }
+.nav-links { display: flex; min-width: 0; overflow-x: auto; scrollbar-width: none; align-items: center; gap: 16px; font-size: .84rem; color: var(--text-2); }
 .nav-links a:focus-visible { outline-offset: -2px; }
-.nav-links a:hover { color: var(--text); }
-.topbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-.live-pill {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 0.8rem;
-  color: var(--text-2);
-  padding: 6px 6px;
-  white-space: nowrap;
-}
-.live-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--green);
-  box-shadow: 0 0 8px rgba(52, 211, 153, 0.7);
-  animation: pulseDot 2.2s ease-in-out infinite;
-}
-@keyframes pulseDot { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.85); } }
-.icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 34px;
-  padding: 0 12px;
-  border-radius: 999px;
-  border: 1px solid var(--border-strong);
-  background: rgba(255,255,255,0.03);
-  color: var(--text-2);
-  font-size: 0.8rem;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: border-color .15s, color .15s;
-}
-.icon-btn:hover { border-color: rgba(236,72,153,0.5); color: var(--text); }
+.nav-pb { color: var(--pink) !important; font-weight: 800; }
+.nav-links .nav-pb { font-size: .92rem; padding: 3px 9px; background: color-mix(in srgb,var(--pink) 12%,transparent); border: 1px solid color-mix(in srgb,var(--pink) 40%,transparent); }
+.nav-links .nav-pb:hover { background: color-mix(in srgb,var(--pink) 22%,transparent); border-color: var(--pink); }
+.live-pill { display: flex; align-items: center; gap: 7px; font-size: .8rem; color: var(--text-2); padding: 6px; }
+.live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); animation: pulseDot 2.2s ease-in-out infinite; }
+@keyframes pulseDot { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.85); } }
+.icon-btn { justify-content: center; gap: 6px; height: 34px; padding: 0 12px; border: 1px solid var(--border-strong); background: rgba(255,255,255,.03); color: var(--text-2); font-size: .8rem; font-weight: 600; }
 .icon-btn.circle { width: 34px; padding: 0; }
-/* Language dropdown in topbar (matches dark/light glass tokens) */
 .lang-wrap { position: relative; }
-.lang-btn { font-family: var(--font-mono); letter-spacing: 0.02em; }
-.lang-menu {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  min-width: 158px;
-  padding: 6px;
-  border-radius: 12px;
-  background: rgba(17, 17, 25, 0.96);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--border-strong);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.48);
-  display: none;
-  z-index: 90;
-}
+.lang-menu { position: absolute; top: 42px; right: 0; min-width: 158px; padding: 6px; border-radius: 12px; background: var(--card); border: 1px solid var(--border-strong); box-shadow: 0 16px 40px rgba(0,0,0,.45); display: none; z-index: 90; }
 .lang-menu.is-open { display: block; }
-[data-theme="light"] .lang-menu {
-  background: rgba(255, 255, 255, 0.96);
-  box-shadow: 0 14px 36px rgba(15, 15, 25, 0.14);
-}
-.lang-opt {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 7px 10px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--text-2);
-  font-family: var(--font-sans);
-  font-size: 0.82rem;
-  font-weight: 600;
-  cursor: pointer;
-  text-align: left;
-  transition: background .12s, color .12s;
-}
-.lang-opt:hover, .lang-opt.active {
-  background: rgba(236, 72, 153, 0.12);
-  color: var(--text);
-}
-.lang-opt-code {
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  color: var(--pink);
-}
+.lang-opt { width: 100%; gap: 10px; padding: 7px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--text-2); font-size: .82rem; font-weight: 600; }
+.lang-opt:hover, .lang-opt.active { background: color-mix(in srgb,var(--pink) 12%,transparent); color: var(--text); }
+.lang-opt-code { font-size: .74rem; color: var(--pink); }
 
-/* HERO WITH REAL MIAMI NIGHT SKYLINE (Screenshot 4 exact split) */
-.hero {
-  position: relative;
-  min-height: 670px;
-  display: flex;
-  align-items: center;
-  padding: 72px 0 116px;
-  overflow: hidden;
-  background: #070812;
-  color: #f4f4f8;
-}
-.hero-bg {
-  position: absolute;
-  inset: 0;
-  background: url('__HERO_BG_FILE__') center 52% / cover no-repeat;
-  filter: saturate(1.26) contrast(1.06) brightness(1.0);
-  transform: scale(1.08);
-  will-change: transform;
-  /* Subtle settle on page load matching PortWatch hero depth */
-  animation: heroZoomOut 2.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-@keyframes heroZoomOut {
-  from { transform: scale(1.08); }
-  to { transform: scale(1.0); }
-}
-.hero-scrim {
-  position: absolute;
-  inset: 0;
-  /* Keep left dark for headline contrast while letting center-right skyline shine through frosted cards */
-  background:
-    linear-gradient(90deg, rgba(8,10,18,0.84) 0%, rgba(8,10,18,0.46) 44%, rgba(8,10,18,0.10) 100%),
-    linear-gradient(180deg, rgba(10,10,16,0.35) 0%, rgba(10,10,16,0.06) 36%, rgba(10,10,16,0.58) 78%, var(--bg) 100%);
-}
+/* HERO & CHECKER */
+.hero { position: relative; display: flex; align-items: center; min-height: 580px; padding: 44px 0 54px; overflow: hidden; background: #070812; color: #f4f4f8; }
+.hero-bg { position: absolute; inset: 0; background: url('__HERO_BG_FILE__') center 46%/cover no-repeat; filter: saturate(1.25) contrast(1.06); }
+.hero-scrim { position: absolute; inset: 0; background: linear-gradient(90deg,rgba(8,10,18,.84),rgba(8,10,18,.46) 44%,rgba(8,10,18,.1)),linear-gradient(180deg,rgba(10,10,16,.35),rgba(10,10,16,.06) 36%,rgba(10,10,16,.58) 78%,var(--bg)); }
 .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 2; }
-.hero-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.32fr) minmax(320px, 0.82fr);
-  gap: 48px;
-  align-items: center;
-}
-.hero-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
-.hero-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  border-radius: 999px;
-  font-size: 0.84rem;
-  font-weight: 600;
-  color: #ffffff;
-  background: rgba(12, 12, 20, 0.75);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  transition: transform .15s, border-color .15s;
-}
-.hero-cta:hover { transform: translateY(-1px); border-color: rgba(255,255,255,0.45); }
-.hero-cta.glow {
-  border: 1px solid rgba(236, 72, 153, 0.75);
-  box-shadow: 0 0 18px rgba(236, 72, 153, 0.28), inset 0 0 10px rgba(251, 146, 60, 0.14);
-}
-.hero-title {
-  font-size: clamp(3.5rem, 6.6vw, 5.25rem);
-  font-weight: 900;
-  letter-spacing: -0.05em;
-  line-height: 0.96;
-  color: #ffffff;
-  margin-bottom: 22px;
-  text-shadow: 0 4px 28px rgba(0, 0, 0, 0.55);
-}
-.hero-verdict {
-  display: block;
-  background: var(--grad-warm);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  /* Extra bottom box prevents Safari gradient background-clip from slicing descenders ('y','g','p') */
-  padding-bottom: 0.14em;
-  margin-bottom: -0.06em;
-  line-height: 1.04;
-}
-.hero-sub {
-  max-width: 540px;
-  font-size: 1.06rem;
-  color: rgba(236, 236, 246, 0.84);
-  line-height: 1.6;
-  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.7);
-}
-.hero-right { display: flex; flex-direction: column; gap: 16px; }
-.timer-card {
-  background: rgba(8, 48, 38, 0.42);
-  backdrop-filter: blur(24px) saturate(155%);
-  -webkit-backdrop-filter: blur(24px) saturate(155%);
-  border: 1px solid rgba(74, 222, 128, 0.28);
-  border-radius: 16px;
-  padding: 20px 22px;
-  box-shadow: 0 20px 48px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.12);
-}
-.kicker-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #a7f3d0;
-  margin-bottom: 14px;
-}
-.kicker-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
-.countdown {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-.cd-unit { text-align: center; }
-.cd-num {
-  display: block;
-  font-family: var(--font-sans);
-  font-size: 2.65rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1;
-  color: #ffffff;
-  font-variant-numeric: tabular-nums;
-}
-.cd-lbl {
-  display: block;
-  margin-top: 5px;
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  letter-spacing: 0.08em;
-  color: rgba(209, 250, 229, 0.72);
-}
-.cd-sep { font-size: 1.7rem; font-weight: 700; color: rgba(209, 250, 229, 0.45); transform: translateY(-4px); }
-.timer-note { font-size: 0.82rem; color: rgba(236, 253, 245, 0.85); line-height: 1.45; }
-.timer-foot { margin-top: 6px; font-size: 0.73rem; color: rgba(167, 243, 208, 0.68); font-family: var(--font-mono); }
+.hero-grid { display: grid; grid-template-columns: minmax(0,1.08fr) minmax(0,1fr); gap: 28px; align-items: start; }
+.hero-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+.hero-cta, .hero-pulse-bar, .hero-tier-card { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.hero-cta { gap: 8px; padding: 8px 16px; font-size: .84rem; font-weight: 600; color: #fff; background: rgba(12,12,20,.75); border: 1px solid rgba(255,255,255,.2); }
+.hero-cta:hover { transform: translateY(-1px); border-color: rgba(255,255,255,.45); }
+.hero-cta.glow { border-color: rgba(236,72,153,.75); box-shadow: 0 0 18px rgba(236,72,153,.28); }
+.hero-fresh-pill, .hero-pulse-bar, .hero-tier-card { background: rgba(14,14,22,.82); border: 1px solid rgba(255,255,255,.15); color: #e8e8f4; }
+.hero-fresh-pill { gap: 8px; padding: 5px 12px; font-size: .74rem; font-weight: 600; margin-bottom: 14px; }
+.hero-title { font-size: clamp(2.85rem,5.1vw,4.3rem); font-weight: 900; letter-spacing: -.035em; line-height: 1.0; color: #fff; margin-bottom: 14px; text-shadow: 0 2px 20px rgba(0,0,0,.6); }
+.hero-verdict { display: block; width: fit-content; max-width: 100%; background-image: var(--grad-warm); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; text-shadow: none; padding-bottom: .14em; margin: 10px 0 -.06em; font-size: clamp(1.65rem,3.0vw,2.45rem); font-weight: 800; letter-spacing: -.025em; line-height: 1.1; }
+.hero-sub { max-width: 54ch; font-size: .96rem; color: rgba(236,236,246,.86); line-height: 1.5; margin-bottom: 14px; text-shadow: 0 2px 20px rgba(0,0,0,.6); }
+.hero-right { gap: 16px; }
+.hero-pulse-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 9px 13px; border-radius: 12px; font-size: .74rem; margin-bottom: 14px; }
+.hero-pulse-delta { color: #34d399; font-weight: 700; }
+.hero-pulse-sep { opacity: .45; }
+.hero-pulse-alert { color: #fca5a5; font-weight: 700; }
+.hero-pulse-alert:hover { color: #fff; }
+.hero-tier-grid { gap: 10px; }
+.hero-tier-card { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 12px; color: #f4f4f8; }
+.hero-tier-card:hover { border-color: var(--pink); transform: translateY(-1px); }
+.hero-tier-top { gap: 6px; }
+.hero-tier-lbl { font-size: .7rem; color: #b4b4c9; min-width: 0; }
+.hero-tier-grade { font-size: .7rem; font-weight: 800; padding: 1px 6px; background: rgba(167,139,250,.18); color: #e9d5ff; border: 1px solid rgba(167,139,250,.4); white-space: nowrap; flex-shrink: 0; }
+.hero-tier-fps { font-size: .92rem; font-weight: 800; color: #fff; }
+.hero-tier-port { font-size: .74rem; color: #c4c4d8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.pinned-card {
-  background: rgba(20, 26, 42, 0.36);
-  backdrop-filter: blur(24px) saturate(155%);
-  -webkit-backdrop-filter: blur(24px) saturate(155%);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 16px;
-  padding: 18px 22px;
-  box-shadow: 0 20px 48px rgba(0,0,0,0.40), inset 0 1px 0 rgba(255,255,255,0.14);
-}
-.pinned-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 10px;
-}
-.pinned-tag {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: #fde047;
-  text-transform: uppercase;
-}
-.pinned-badge {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 700;
-  padding: 2px 8px;
-  white-space: nowrap;
-  flex-shrink: 0;
-  border-radius: 999px;
-  background: rgba(236, 72, 153, 0.22);
-  color: #f9a8d4;
-  border: 1px solid rgba(236, 72, 153, 0.4);
-}
-.pinned-title { font-size: 0.96rem; font-weight: 800; color: #ffffff; margin-bottom: 6px; }
-.pinned-body { font-size: 0.84rem; color: rgba(228, 228, 240, 0.82); line-height: 1.5; }
-.pinned-metrics {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
-}
-.pinned-chip {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  padding: 5px 10px;
-  border-radius: 7px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #e4e4f0;
-  transition: border-color .15s, background .15s, transform .15s;
-}
-a.pinned-chip:hover {
-  border-color: rgba(236, 72, 153, 0.65);
-  background: rgba(236, 72, 153, 0.16);
-  color: #ffffff;
-  transform: translateY(-1px);
-}
+.mac-checker-spotlight { border-radius: 18px; padding: 18px 20px; border: 1px solid rgba(236,72,153,.42); background: rgba(15,15,24,.72); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 18px 46px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.12); color: var(--text); display: flex; flex-direction: column; gap: 11px; }
+[data-theme="light"] .mac-checker-spotlight { background: rgba(255,255,255,.88); border-color: rgba(190,24,93,.34); box-shadow: 0 18px 46px rgba(15,15,25,.22), inset 0 1px 0 rgba(255,255,255,.75); }
+.mc-spot-head { align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.mc-lbl { font-size: .74rem; color: var(--pink); }
+.mc-spot-title { font-size: 1.04rem; font-weight: 800; letter-spacing: -.02em; }
+.mc-group, .mc-btn-row { gap: 6px; }
+.mc-group-lbl { font-size: .68rem; }
+.mc-pill-btn { min-height: 34px; padding: 5px 11px; border: 1px solid var(--border-strong); background: var(--card-2); color: var(--text-2); font-size: .76rem; font-weight: 700; }
+.mc-pill-btn.active, .mc-jump-btn { background: var(--pink); border: 1px solid var(--pink); color: var(--on-pink); }
+.mc-spot-verdict { padding: 11px 13px; border-radius: 12px; font-size: .84rem; color: var(--text-2); line-height: 1.46; gap: 7px; }
+.mc-hint { font-size: .82rem; color: var(--text-3); }
+.mc-verdict-row { gap: 12px; flex-wrap: wrap; font-size: .84rem; color: var(--text-2); line-height: 1.46; }
+.mc-verdict-txt { flex: 1 1 320px; gap: 7px; }
+.mc-rec-row { gap: 6px; font-size: .8rem; color: var(--text-2); }
+.mc-warning { color: var(--red); }
+.mc-rec-lbl { font-weight: 700; }
+.mc-rec-link { padding: 2px 8px; border: 1px solid color-mix(in srgb,var(--pink) 40%,transparent); background: color-mix(in srgb,var(--pink) 12%,transparent); color: var(--text); font-size: .74rem; font-weight: 700; }
+.mc-rec-link:hover { border-color: var(--pink); background: color-mix(in srgb,var(--pink) 22%,transparent); }
+.mc-spot-actions { padding-top: 2px; }
+.mc-spot-actions .rc-btn { font-size: .76rem; padding: 6px 11px; }
+.mc-jump-btn { gap: 5px; padding: 6px 12px; font-size: .75rem; font-weight: 800; }
+.mc-jump-btn:hover { filter: brightness(1.06); }
+.mc-hubs { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.mc-hub-pill { font-size: .72rem; font-weight: 700; padding: 4px 9px; color: var(--text-2); }
 
-/* OVERALL PROGRESS MASTER CARD (Screenshot 3 exact clone) */
+/* MAIN, 16GB ALERT, WEEKLY WINS */
 .main-wrap { padding-bottom: 72px; }
-.overall-card {
-  margin-top: -38px;
-  min-width: 0;
-  max-width: 100%;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  padding: 28px 30px 26px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-}
-.overall-top {
-  display: grid;
-  grid-template-columns: minmax(320px, 1fr) minmax(0, 490px);
-  align-items: center;
-  gap: 28px;
-  margin-bottom: 26px;
-}
-.overall-top > div { min-width: 0; }
-.micro-kicker {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--text-3);
-  margin-bottom: 6px;
-}
-.giant-pct {
-  display: inline-block;
-  width: fit-content;
-  max-width: 100%;
-  font-size: clamp(3.6rem, 6.2vw, 4.9rem);
-  font-weight: 900;
-  letter-spacing: -0.04em;
-  line-height: 1.02;
-  padding: 2px 0;
-  background: linear-gradient(90deg, #a855f7 0%, #d946ef 42%, #ec4899 78%, #fb7185 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-  font-variant-numeric: tabular-nums;
-}
-.giant-pct span { font-size: 0.55em; vertical-align: super; margin-left: 2px; }
-.leader-line { margin-top: 10px; font-size: 0.9rem; color: var(--text-2); }
-.leader-line strong { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
-.stat-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; width: 100%; }
-.stat-tile {
-  min-width: 0;
-  background: var(--card-2);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 13px 14px;
-}
-.stat-val {
-  font-size: 1.12rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-  line-height: 1.2;
-  overflow-wrap: break-word;
-}
-.stat-lbl { margin-top: 3px; font-size: 0.74rem; color: var(--text-3); }
+.alert-16gb { margin: 18px 0 14px; padding: 14px 18px; border-radius: 14px; border: 1px solid color-mix(in srgb,var(--red) 42%,transparent); background: color-mix(in srgb,var(--red) 9%,var(--card)); gap: 14px; flex-wrap: wrap; }
+.alert-16gb-main { flex: 1 1 420px; min-width: 0; }
+.alert-16gb-kicker { font-weight: 800; color: var(--red); }
+.alert-16gb-title { font-size: .96rem; font-weight: 800; margin-top: 2px; }
+.alert-16gb-body { font-size: .84rem; color: var(--text-2); margin-top: 3px; line-height: 1.46; }
+.alert-16gb-btn { padding: 7px 13px; border: 1px solid var(--border-strong); background: var(--card); font-size: .75rem; font-weight: 700; }
+.alert-16gb-btn:hover, .alert-16gb-btn.primary { border-color: var(--red); }
+.alert-16gb-btn.primary { color: var(--red); }
 
-/* ANIMATED PROGRESS BAR + NON-OVERLAPPING FLOATING PROJECT AVATARS */
-.bar-track-block { margin-top: 14px; }
+.wins-section { padding: 18px 20px; margin-bottom: 18px; }
+.wins-head { align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.wins-title { font-size: 1.06rem; font-weight: 800; letter-spacing: -.02em; }
+.wins-date { font-size: .74rem; color: var(--text-3); }
+.wins-grid { gap: 10px; margin-bottom: 12px; }
+.win-card { padding: 11px 13px; font-size: .84rem; color: var(--text-2); line-height: 1.46; }
+.tech-log-details { border-radius: 12px; overflow: hidden; }
+.tech-log-summary { padding: 10px 14px; font-size: .78rem; font-weight: 700; color: var(--text-2); }
+.tech-log-body { padding: 12px 14px 14px; border-top: 1px solid var(--border); gap: 10px; }
+.brief-delta { font-size: .72rem; font-weight: 700; padding: 3px 10px; background: color-mix(in srgb,var(--pink) 12%,transparent); border: 1px solid color-mix(in srgb,var(--pink) 40%,transparent); width: fit-content; }
+.brief-title { font-size: .96rem; font-weight: 800; line-height: 1.35; }
+.brief-list { list-style: none; gap: 7px 20px; }
+.brief-list li { display: flex; gap: 8px; align-items: flex-start; font-size: .84rem; line-height: 1.46; color: var(--text-2); }
+.brief-list li::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--pink); margin-top: 7px; }
+.brief-prev { display: flex; align-items: center; gap: 12px; padding-top: 10px; border-top: 1px solid var(--border); min-width: 0; }
+.brief-prev-lbl { font-size: .68rem; }
+.ticker-scroll { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 3px; scrollbar-width: thin; min-width: 0; flex: 1; }
+.ticker-item { flex: 0 0 auto; max-width: 360px; padding: 7px 12px; display: flex; gap: 8px; align-items: flex-start; font-size: .78rem; line-height: 1.38; color: var(--text-2); }
+.ticker-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ticker-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--text-3); margin-top: 6px; }
+.ticker-date { font-size: .72rem; color: var(--text-3); margin-right: 6px; }
+
+/* OVERALL MASTER CARD + PINS + POPOVER */
+.overall-card { border-radius: 18px; padding: 28px 30px 26px; box-shadow: 0 16px 40px rgba(0,0,0,.45); }
+.overall-top { display: grid; grid-template-columns: minmax(320px,1fr) minmax(0,490px); align-items: center; gap: 28px; margin-bottom: 24px; }
+.overall-top > div { min-width: 0; }
+.micro-kicker { font-size: .72rem; letter-spacing: .08em; margin-bottom: 6px; }
+.giant-pct { display: inline-block; width: fit-content; max-width: 100%; font-size: clamp(3.6rem,6.2vw,4.9rem); font-weight: 900; letter-spacing: -.035em; line-height: 1.02; padding: 2px 0; background-image: var(--grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+.giant-pct span { font-size: .55em; vertical-align: super; margin-left: 2px; }
+.leader-line { margin-top: 10px; font-size: .9rem; color: var(--text-2); }
+.leader-line strong { color: var(--text); }
+.stat-tiles { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; width: 100%; }
+.stat-tile { min-width: 0; border-radius: 12px; padding: 13px 14px; }
+.stat-val { font-size: 1.12rem; font-weight: 800; line-height: 1.2; overflow-wrap: break-word; }
+.stat-lbl { margin-top: 3px; font-size: .74rem; color: var(--text-3); }
+
+.bar-mode-bar { display: flex; justify-content: flex-end; margin: 12px 0 6px; }
+.bar-mode-toggle { display: inline-flex; padding: 3px; gap: 3px; }
+.bar-mode-btn { background: transparent; border: 0; padding: 5px 12px; font-size: .72rem; font-weight: 700; color: var(--text-2); }
+.bar-mode-btn.is-active { background: var(--pink); color: var(--on-pink); }
+.bar-views-wrap[data-active-view="full"] .bar-view-zoom, .bar-views-wrap[data-active-view="zoom"] .bar-view-full { display: none; }
+.bar-track-block { margin-top: 18px; }
 .bar-track-block:first-of-type { margin-top: 4px; }
-.bar-track-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-  margin-bottom: 2px;
-}
-.bar-track-title {
-  font-family: var(--font-mono);
-  font-size: 0.71rem;
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  color: var(--text-2);
-}
-.bar-track-pct {
-  font-family: var(--font-mono);
-  font-size: 0.84rem;
-  font-weight: 800;
-  color: var(--pink);
-  font-variant-numeric: tabular-nums;
-}
-.bar-stage { position: relative; padding-top: 68px; margin-bottom: 10px; }
-.bar-pins { position: absolute; left: 0; right: 0; top: 0; height: 72px; pointer-events: none; }
-.pin-connectors {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: 100%;
-  height: 30px;
-  pointer-events: none;
-  overflow: visible;
-}
-.bar-pin {
-  position: absolute;
-  top: 6px;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  pointer-events: auto;
-  z-index: 2;
-}
+.bar-track-head { align-items: baseline; gap: 12px; margin-bottom: 4px; }
+.bar-track-title { font-size: .72rem; color: var(--text-2); min-width: 0; }
+.bar-track-pct { font-size: .84rem; font-weight: 800; color: var(--pink); white-space: nowrap; flex-shrink: 0; }
+.bar-stage { position: relative; margin-top: 14px; padding-top: 84px; margin-bottom: 10px; }
+.bar-pins { position: absolute; inset: 0 0 auto; height: 88px; pointer-events: none; }
+.pin-connectors { position: absolute; inset: auto 0 0; width: 100%; height: 30px; pointer-events: none; overflow: visible; }
+.pin-connectors path { vector-effect: non-scaling-stroke; }
+.bar-pin { position: absolute; top: 24px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; pointer-events: auto; z-index: 2; }
 .bar-pin.pin-leader { z-index: 8; }
-.bar-pin.pin-leader .pin-av-wrap,
-.bar-pin.pin-leader .pin-avatar { width: 34px; height: 34px; }
+.bar-pin.pin-leader .pin-av-wrap, .bar-pin.pin-leader .pin-avatar { width: 34px; height: 34px; }
 .bar-pin:hover { z-index: 35; }
-.bar-pin.pin-cluster {
-  background: none;
-  border: 0;
-  padding: 0;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-}
-.pin-cluster-badge {
-  height: 30px;
-  min-width: 32px;
-  padding: 0 8px;
-  border-radius: 999px;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 800;
-  background: var(--card-2);
-  border: 2px solid var(--pin-color, var(--pink));
-  color: var(--text);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--pin-color, var(--pink)) 40%, transparent);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: transform .15s, box-shadow .15s;
-}
-.bar-pin.pin-cluster:hover .pin-cluster-badge { transform: scale(1.12); }
-.bar-pin.pin-pc-flag {
-  top: 8px;
-  z-index: 6;
-  text-decoration: none;
-}
-.pc-flag-pill {
-  background: rgba(251, 146, 60, 0.16);
-  border: 1px solid rgba(251, 146, 60, 0.55);
-  color: #fb923c;
-  border-radius: 999px;
-  padding: 2px 8px;
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  font-weight: 800;
-  white-space: nowrap;
-  line-height: 1.35;
-}
-.bar-pin.pin-pc-flag:hover .pc-flag-pill { background: rgba(251, 146, 60, 0.26); }
-[data-theme="light"] .pc-flag-pill {
-  background: rgba(251, 146, 60, 0.14);
-  border-color: rgba(194, 65, 12, 0.45);
-  color: #c2410c;
-}
-.pc-flag-stem {
-  width: 0;
-  height: 36px;
-  border-left: 1.5px dashed rgba(251, 146, 60, 0.72);
-  margin-top: 2px;
-  pointer-events: none;
-}
-.bar-mode-bar {
-  display: flex;
-  justify-content: flex-end;
-  margin: 12px 0 6px;
-}
-.bar-mode-toggle {
-  display: inline-flex;
-  background: var(--card-2);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 3px;
-  gap: 3px;
-}
-.bar-mode-btn {
-  background: transparent;
-  border: 0;
-  border-radius: 999px;
-  padding: 5px 12px;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--text-2);
-  cursor: pointer;
-  transition: background .15s, color .15s;
-}
-.bar-mode-btn.is-active {
-  background: var(--pink);
-  color: var(--on-pink);
-}
-.bar-views-wrap[data-active-view="full"] .bar-view-zoom { display: none; }
-.bar-views-wrap[data-active-view="zoom"] .bar-view-full { display: none; }
-.pin-av-wrap {
-  position: relative;
-  width: 30px;
-  height: 30px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-.pin-avatar {
-  position: relative;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  overflow: hidden;
-  background: var(--card-2);
-  border: 2px solid var(--pin-color, var(--pink));
-  box-shadow: 0 0 14px color-mix(in srgb, var(--pin-color, var(--pink)) 45%, transparent);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 800;
-  color: #ffffff;
-  cursor: pointer;
-  transition: transform .15s;
-}
-.av-txt { position: relative; z-index: 1; line-height: 1; }
-.av-img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: inherit;
-  z-index: 2;
-}
-.av-emblem {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(135deg, #ec4899 0%, #7c3aed 48%, #1e1b4b 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 2;
-}
-.av-emblem svg { width: 100%; height: 100%; display: block; }
-.pin-lock {
-  position: absolute;
-  right: -3px;
-  bottom: -3px;
-  width: 15px;
-  height: 15px;
-  border-radius: 50%;
-  background: #111119;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #ffffff;
-  z-index: 4;
-  pointer-events: none;
-}
-.pin-dot {
-  position: absolute;
-  bottom: -2px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  transform: translateX(-50%);
-  background: var(--pin-color, var(--pink));
-  box-shadow: 0 0 8px color-mix(in srgb, var(--pin-color, var(--pink)) 85%, transparent);
-  pointer-events: none;
-}
-.bar-pin:hover .pin-avatar { transform: scale(1.16); }
-.pin-tip {
-  position: absolute;
-  bottom: 38px;
-  white-space: nowrap;
-  padding: 4px 9px;
-  border-radius: 8px;
-  background: #1b1b28;
-  border: 1px solid rgba(255,255,255,0.14);
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: #ffffff;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity .15s;
-  z-index: 10;
-}
+.bar-pin.pin-cluster { background: none; border: 0; padding: 0; font: inherit; color: inherit; }
+.pin-cluster-badge, .pin-avatar { background: var(--card-2); border: 2px solid var(--pin-color,var(--pink)); box-shadow: 0 0 14px color-mix(in srgb,var(--pin-color,var(--pink)) 42%,transparent); justify-content: center; font-size: .7rem; font-weight: 800; }
+.pin-cluster-badge { height: 30px; min-width: 32px; padding: 0 8px; color: var(--text); }
+.bar-pin.pin-cluster:hover .pin-cluster-badge, .bar-pin:hover .pin-avatar { transform: scale(1.14); }
+.pin-av-wrap, .pin-avatar { position: relative; width: 30px; height: 30px; justify-content: center; }
+.pin-avatar { border-radius: 50%; overflow: hidden; color: #fff; }
+.av-img, .av-emblem { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; z-index: 2; }
+.av-img { object-fit: cover; }
+.av-emblem { background: linear-gradient(135deg,#ec4899,#7c3aed 48%,#1e1b4b); display: flex; align-items: center; justify-content: center; }
+.pin-lock { position: absolute; right: -3px; bottom: -3px; width: 15px; height: 15px; border-radius: 50%; background: #111119; border: 1px solid rgba(255,255,255,.22); display: flex; align-items: center; justify-content: center; color: #fff; z-index: 4; pointer-events: none; }
+.pin-dot { position: absolute; bottom: -2px; width: 6px; height: 6px; border-radius: 50%; transform: translateX(-50%); background: var(--pin-color,var(--pink)); box-shadow: 0 0 8px var(--pin-color,var(--pink)); pointer-events: none; }
+.pin-tip { position: absolute; bottom: calc(100% + 6px); padding: 4px 9px; border-radius: 8px; background: #1b1b28; border: 1px solid var(--border-strong); font-size: .7rem; font-weight: 600; color: #fff; opacity: 0; pointer-events: none; transition: opacity .15s; z-index: 10; }
 .bar-pin:hover .pin-tip, .bar-pin.pin-leader .pin-tip { opacity: 1; }
 .bar-pin.pin-tip-right .pin-tip { right: -6px; left: auto; transform: none; }
-/* Hide default leader pill while another pin is hovered so pills never collide */
 .bar-pins.has-hover .bar-pin.pin-leader:not(:hover) .pin-tip { opacity: 0; }
-.pin-popover {
-  position: fixed;
-  pointer-events: none;
-  z-index: 120;
-  background: #f8f8fc;
-  color: #111118;
-  border: 1px solid rgba(15, 15, 25, 0.12);
-  border-radius: 12px;
-  padding: 11px 15px;
-  min-width: 220px;
-  max-width: 310px;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52);
-  opacity: 0;
-  transform: translateY(4px);
-  transition: opacity .12s ease, transform .12s ease;
-}
+.pin-popover { position: fixed; pointer-events: none; z-index: 120; background: var(--card); color: var(--text); border: 1px solid var(--border-strong); border-radius: 12px; padding: 11px 14px; min-width: 220px; max-width: 320px; box-shadow: 0 16px 40px rgba(0,0,0,.45); opacity: 0; transform: translateY(4px); transition: .12s; }
 .pin-popover.is-open { opacity: 1; transform: translateY(0); }
-.pin-popover.is-interactive { pointer-events: auto; padding: 10px 10px 8px; max-width: 330px; }
-.pop-cluster-head {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 700;
-  color: #6b7280;
-  padding: 0 6px 6px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-.pop-cluster-list { display: flex; flex-direction: column; gap: 3px; max-height: 260px; overflow-y: auto; }
-.pop-cluster-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 6px 8px;
-  border-radius: 8px;
-  text-decoration: none;
-  color: #111118;
-  font-size: 0.78rem;
-  font-weight: 600;
-  transition: background .12s;
-}
-.pop-cluster-row:hover { background: rgba(236, 72, 153, 0.12); }
-.pop-cluster-name {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.pop-cluster-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
-.pop-cluster-dot.is-ver { background: #10b981; }
-.pop-cluster-dot.is-self { background: #f59e0b; }
-.pop-cluster-score {
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  font-weight: 800;
-  color: var(--pink);
-  flex-shrink: 0;
-}
-.pin-pop-title { font-weight: 800; font-size: 0.86rem; line-height: 1.25; color: #111118; }
-.pin-pop-sub { margin-top: 3px; font-size: 0.76rem; line-height: 1.38; color: #4a4a60; }
-.master-track {
-  position: relative;
-  height: 18px;
-  border-radius: 999px;
-  background: #1c1c29;
-  overflow: hidden;
-  border: 1px solid rgba(255,255,255,0.06);
-}
+.pin-popover.is-interactive { pointer-events: auto; padding: 10px 10px 8px; }
+.pop-cluster-head { font-size: .68rem; padding: 0 6px 6px; }
+.pop-cluster-list { gap: 3px; max-height: 260px; overflow-y: auto; }
+.pop-cluster-row { gap: 10px; padding: 6px 8px; border-radius: 8px; font-size: .78rem; font-weight: 600; }
+.pop-cluster-row:hover { background: color-mix(in srgb,var(--pink) 12%,transparent); }
+.pop-cluster-name { gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pop-cluster-dot { width: 7px; height: 7px; border-radius: 50%; }
+.pop-cluster-dot.is-ver { background: var(--green); }
+.pop-cluster-dot.is-self { background: var(--gold); }
+.pop-cluster-score { font-size: .74rem; font-weight: 800; color: var(--pink); }
+.pin-pop-title { font-weight: 800; font-size: .86rem; line-height: 1.25; }
+.pin-pop-sub { margin-top: 3px; font-size: .76rem; line-height: 1.38; color: var(--text-2); }
+.master-track { position: relative; height: 18px; background: #1c1c29; overflow: hidden; border: 1px solid var(--border); }
 [data-theme="light"] .master-track { background: #e3e0ec; }
-.master-fill {
-  position: relative;
-  height: 100%;
-  border-radius: 999px;
-  background: var(--grad);
-  overflow: hidden;
-  transition: width .9s cubic-bezier(.22,1,.36,1);
-}
-.master-fill::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(110deg, transparent 25%, rgba(255,255,255,0.32) 50%, transparent 75%);
-  transform: translateX(-100%);
-  animation: barSheen 3.2s ease-in-out infinite;
-}
-@keyframes barSheen { 0% { transform: translateX(-100%); } 55%, 100% { transform: translateX(180%); } }
-.master-ticks {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.master-tick {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  background: rgba(10, 10, 16, 0.55);
-}
-.milestone-row {
-  display: grid;
-  grid-template-columns: 10% 10% 10% 10% 10% 42% 8%;
-  margin-top: 10px;
-  font-size: 0.72rem;
-  color: var(--text-3);
-}
-.milestone-row.mw-ticks {
-  grid-template-columns: 18% 12% 20% 20% 15% 7% 8%;
-}
-.milestone-row.mw-ticks .ms-item { min-width: 0; }
-.milestone-row.mw-ticks .ms-name { font-size: 0.69rem; white-space: nowrap; }
-.milestone-row.ms-zoom {
-  grid-template-columns: 20% 20% 20% 20% 12% 8%;
-}
-.milestone-row.ms-zoom-mw {
-  grid-template-columns: 20% 20% 20% 10% 16% 14%;
-}
-.milestone-row.ms-zoom-mw .ms-name { font-size: 0.69rem; white-space: nowrap; }
-.ms-item { display: flex; flex-direction: column; gap: 2px; }
-.ms-pct { font-family: var(--font-mono); font-size: 0.7rem; color: var(--pink); font-weight: 700; }
-.ms-name { display: flex; align-items: center; gap: 5px; color: var(--text-2); font-weight: 500; }
-.ms-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--pink); flex-shrink: 0; }
+.master-fill { position: relative; height: 100%; background: var(--grad); overflow: hidden; transition: width .9s cubic-bezier(.22,1,.36,1); }
+.master-fill::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg,transparent 25%,rgba(255,255,255,.32) 50%,transparent 75%); transform: translateX(-100%); animation: barSheen 3.2s ease-in-out infinite; }
+@keyframes barSheen { 0% { transform: translateX(-100%); } 55%,100% { transform: translateX(180%); } }
+.master-ticks { position: absolute; inset: 0; pointer-events: none; }
+.master-tick { position: absolute; inset: 0 auto; width: 1px; background: rgba(10,10,16,.55); }
+.milestone-row { display: grid; grid-template-columns: 18% 12% 20% 20% 15% 7% 8%; margin-top: 10px; font-size: .72rem; color: var(--text-3); }
+.milestone-row.ms-zoom-mw { grid-template-columns: 20% 20% 20% 10% 16% 14%; }
+.ms-item { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ms-pct { font-size: .7rem; color: var(--pink); font-weight: 700; }
+.ms-name { display: flex; align-items: center; gap: 5px; color: var(--text-2); font-size: .7rem; white-space: nowrap; }
+.ms-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--pink); }
 .ms-end { text-align: right; align-items: flex-end; }
-.ms-mid { justify-content: flex-end; padding-left: 8px; color: var(--text-3); }
+.ms-end .ms-name { justify-content: flex-end; }
 
-/* SPARKLINE */
-.spark-wrap { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border); }
-.spark-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.76rem; color: var(--text-3); }
-.spark-legend { display: flex; gap: 14px; font-family: var(--font-mono); font-size: 0.72rem; }
-.spark-svg { width: 100%; height: 96px; display: block; overflow: visible; }
-
-/* WHAT CHANGED · CONCENTRATED LATEST BRIEF + COMPACT HISTORY STRIP */
-.ticker-bar {
-  margin-top: 14px;
-  min-width: 0;
-  max-width: 100%;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 16px 20px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.brief-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px 14px;
-}
-.brief-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.ticker-lbl {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--pink);
-  white-space: nowrap;
-}
-.brief-delta {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 700;
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: rgba(236, 72, 153, 0.12);
-  border: 1px solid rgba(236, 72, 153, 0.34);
-  color: var(--text);
-}
-.brief-title {
-  font-size: 0.98rem;
-  font-weight: 800;
-  letter-spacing: -0.015em;
-  color: var(--text);
-  line-height: 1.35;
-}
-.brief-list {
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 7px 20px;
-}
-.brief-list li {
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
-  font-size: 0.83rem;
-  line-height: 1.45;
-  color: var(--text-2);
-}
-.brief-list li::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--pink);
-  margin-top: 7px;
-  flex-shrink: 0;
-}
-.brief-list strong { color: var(--text); font-weight: 700; }
-.brief-prev {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
-  min-width: 0;
-}
-.brief-prev-lbl {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--text-3);
-  white-space: nowrap;
-}
-.ticker-scroll {
-  display: flex;
-  gap: 10px;
-  overflow-x: auto;
-  padding-bottom: 3px;
-  scrollbar-width: thin;
-  min-width: 0;
-  flex: 1;
-}
-.ticker-item {
-  flex: 0 0 auto;
-  max-width: 360px;
-  background: var(--card-2);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 7px 12px;
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
-  font-size: 0.77rem;
-  line-height: 1.36;
-  color: var(--text-2);
-}
-.ticker-text {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.ticker-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--text-3); margin-top: 6px; flex-shrink: 0; }
-.ticker-date { font-family: var(--font-mono); font-size: 0.71rem; color: var(--text-3); margin-right: 6px; }
-
-/* SECTION HEADERS + FILTER BAR (Screenshot 1 exact) */
-.section-block { margin-top: 52px; }
-.sec-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  flex-wrap: wrap;
-  gap: 18px;
-  margin-bottom: 20px;
-}
-.sec-title {
-  font-size: clamp(1.75rem, 3.2vw, 2.35rem);
-  font-weight: 900;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
-  margin-top: 4px;
-}
-.sec-sub { margin-top: 8px; max-width: 560px; font-size: 0.92rem; color: var(--text-2); }
-.controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.seg-pills {
-  display: inline-flex;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 4px;
-  gap: 2px;
-}
-.seg-btn {
-  border: none;
-  background: transparent;
-  color: var(--text-2);
-  font-size: 0.8rem;
-  font-weight: 600;
-  padding: 6px 14px;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: background .15s, color .15s;
-}
+/* SECTIONS, CONTROLS, PILLS */
+.section-block { margin-top: 48px; }
+.sec-head { align-items: flex-end; flex-wrap: wrap; gap: 18px; margin-bottom: 20px; }
+.sec-title { font-size: clamp(1.75rem,3.2vw,2.35rem); font-weight: 900; letter-spacing: -.035em; line-height: 1.1; margin-top: 4px; }
+.sec-sub { margin-top: 8px; max-width: 560px; font-size: .92rem; color: var(--text-2); }
+.controls { gap: 10px; }
+.seg-pills { display: inline-flex; background: var(--card); border: 1px solid var(--border); padding: 4px; gap: 2px; }
+.seg-btn { border: 0; background: transparent; color: var(--text-2); font-size: .8rem; font-weight: 600; padding: 6px 14px; }
 .seg-btn.active { background: var(--card-2); color: var(--text); box-shadow: 0 0 0 1px var(--border-strong); }
-.sort-select {
-  background: var(--card);
-  border: 1px solid var(--border);
-  color: var(--text);
-  font-size: 0.8rem;
-  font-weight: 600;
-  padding: 8px 14px;
-  border-radius: 999px;
-  cursor: pointer;
-}
+.sort-select { background: var(--card); border: 1px solid var(--border); color: var(--text); font-size: .8rem; font-weight: 600; padding: 8px 14px; }
 
-/* PORTWATCH RACE CARD (Screenshot 1 EXACT) */
-.race-list { display: flex; flex-direction: column; gap: 18px; }
-.race-card {
-  min-width: 0;
-  max-width: 100%;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  padding: 26px 28px;
-  transition: border-color .18s, background .18s;
-}
+.pill-row { margin-bottom: 14px; }
+.pill { --pc: var(--text-2); font-size: .74rem; font-weight: 600; padding: 4px 11px; background: color-mix(in srgb,var(--pc) 13%,transparent); border: 1px solid color-mix(in srgb,var(--pc) 36%,transparent); color: var(--pc); }
+.pill.arm64 { --pc: #7dd3fc; } .pill.native { --pc: #f9a8d4; } .pill.hybrid { --pc: #c4b5fd; } .pill.fast { --pc: #fdba74; } .pill.archived { --pc: #fca5a5; }
+.pill.xbox { --pc: #6ee7b7; } .pill.ps5 { --pc: #93c5fd; } .pill.verified { --pc: #34d399; } .pill.warn { --pc: #fde047; } .pill.private { --pc: #d8b4fe; }
+[data-theme="light"] .pill.arm64 { --pc: #0369a1; } [data-theme="light"] .pill.native { --pc: #be185d; } [data-theme="light"] .pill.hybrid { --pc: #6d28d9; } [data-theme="light"] .pill.fast { --pc: var(--orange); } [data-theme="light"] .pill.archived { --pc: #b91c1c; }
+[data-theme="light"] .pill.xbox, [data-theme="light"] .pill.verified { --pc: #047857; } [data-theme="light"] .pill.ps5 { --pc: #1d4ed8; } [data-theme="light"] .pill.warn { --pc: var(--gold); } [data-theme="light"] .pill.private { --pc: #7e22ce; }
+
+/* PROJECT CARDS */
+.race-list { gap: 14px; }
+.race-card { padding: 15px 18px; transition: .15s; }
 .race-card:hover { border-color: var(--border-strong); background: var(--card-hover); }
-.rc-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 18px;
-  margin-bottom: 14px;
-}
-.rc-left { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1 1 auto; }
-.rc-left > div:last-child { min-width: 0; flex: 1; }
-.rc-rank {
-  font-size: 1.7rem;
-  font-weight: 900;
-  color: var(--pink);
-  width: 24px;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-  flex-shrink: 0;
-}
-.rc-avatar {
-  position: relative;
-  overflow: hidden;
-  width: 46px;
-  height: 46px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-mono);
-  font-size: 0.95rem;
-  font-weight: 800;
-  color: #ffffff;
-  background: linear-gradient(135deg, var(--accent, #ec4899), #1e1b4b);
-  border: 1px solid rgba(255,255,255,0.16);
-  flex-shrink: 0;
-}
-.rc-name { font-size: 1.24rem; font-weight: 800; letter-spacing: -0.02em; overflow-wrap: anywhere; word-break: break-word; }
-.rc-repo { font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-3); margin-top: 2px; display: inline-block; overflow-wrap: anywhere; word-break: break-word; max-width: 100%; }
-.rc-repo:hover { color: var(--text); text-decoration: underline; }
-.rc-score-box { text-align: right; flex: 0 0 auto; max-width: 42%; min-width: 0; }
-.rc-score {
-  font-size: 2.05rem;
-  font-weight: 900;
-  letter-spacing: -0.03em;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-.rc-score span { font-size: 0.6em; color: var(--text-2); margin-left: 1px; }
-.rc-milestone { font-size: 0.78rem; color: var(--text-3); margin-top: 4px; font-weight: 600; overflow-wrap: break-word; white-space: normal; }
+.race-card:target { border-color: var(--pink); box-shadow: 0 0 0 2px color-mix(in srgb,var(--pink) 22%,transparent); }
+.race-card.is-compact { padding: 13px 16px; }
+.race-card.is-archived { opacity: .76; border-style: dashed; }
+.race-card.is-filtered-out, .race-card.is-extra-hidden { display: none; }
+.rc-v2-top { gap: 12px; flex-wrap: wrap; }
+.rc-v2-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 240px; }
+.rc-rank { font-size: 1.15rem; font-weight: 900; color: var(--pink); width: 22px; text-align: center; }
+.rc-avatar { position: relative; overflow: hidden; width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: .88rem; font-weight: 800; color: #fff; background: linear-gradient(135deg,var(--accent,#ec4899),#1e1b4b); border: 1px solid rgba(255,255,255,.16); }
+.rc-name { font-size: 1.02rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; overflow-wrap: anywhere; }
+.rc-repo { font-size: .78rem; color: var(--text-3); margin-top: 2px; display: inline-block; overflow-wrap: anywhere; max-width: 100%; }
+.rc-v2-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.mw-score-badge { gap: 8px; padding: 6px 12px; border-radius: 10px; background: var(--card-2); border: 1px solid var(--border-strong); }
+.mw-score-num, .rc-mw-score { font-size: 1.55rem; font-weight: 800; line-height: 1; letter-spacing: -.02em; font-family: var(--font-mono); color: var(--text); }
+.mw-grade-pill { --gc: var(--purple); font-size: .74rem; font-weight: 800; padding: 2px 7px; background: color-mix(in srgb,var(--gc) 14%,transparent); color: var(--gc); border: 1px solid color-mix(in srgb,var(--gc) 36%,transparent); }
+.mw-grade-pill.grade-a { --gc: var(--green); } .mw-grade-pill.grade-b { --gc: var(--blue); } .mw-grade-pill.grade-c { --gc: var(--gold); } .mw-grade-pill.grade-d { --gc: var(--red); }
+.act-badge { gap: 5px; padding: 4px 9px; font-size: .7rem; font-weight: 700; color: var(--text-2); }
+.act-badge i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.act-badge.act-very-active { color: var(--green); border-color: color-mix(in srgb,var(--green) 36%,transparent); }
+.act-badge.act-active { color: var(--blue); border-color: color-mix(in srgb,var(--blue) 36%,transparent); }
+.act-badge.act-quiet { color: var(--gold); }
+.rc-v2-meta { gap: 10px 14px; flex-wrap: wrap; margin-top: 10px; }
+.rc-v2-meta .pill-row { margin: 0; gap: 6px; }
+.rc-spec-strip { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; font-size: .76rem; color: var(--text-2); }
+.fps60-wrap { display: flex; align-items: center; gap: 8px; min-width: 170px; flex: 1 1 190px; max-width: 260px; }
+.fps60-track { position: relative; flex: 1; height: 8px; }
+.fps60-fill { height: 100%; background: var(--grad); }
+.fps60-fill.is-unver { background: var(--text-3); opacity: .45; }
+.fps60-tick30 { position: absolute; left: 50%; inset-block: -3px; width: 1.5px; background: var(--text-2); opacity: .75; }
+.fps60-lbl { font-size: .7rem; color: var(--text-3); }
+.rc-short { font-size: .86rem; color: var(--text-2); line-height: 1.46; margin: 9px 0 10px; }
+.rc-summary { font-size: .9rem; color: var(--text-2); line-height: 1.56; margin-bottom: 14px; }
+.rc-btn { gap: 5px; padding: 5px 12px; border: 1px solid var(--border-strong); background: rgba(255,255,255,.03); color: var(--text-2); font-size: .75rem; font-weight: 600; }
+.rc-btn:hover, .ports-reveal-btn:hover { background: var(--card-hover); }
+.rc-btn.is-copied { border-color: var(--green); color: var(--green); background: color-mix(in srgb,var(--green) 12%,transparent); }
+.rc-tech-details { width: 100%; margin-top: 8px; overflow: hidden; }
+.rc-tech-summary { padding: 8px 12px; font-size: .74rem; font-weight: 700; color: var(--text-2); }
+.rc-tech-chev, .faq-chev { color: var(--pink); font-weight: 800; transition: transform .15s; }
+.rc-tech-body { padding: 13px 15px 15px; border-top: 1px solid var(--border); gap: 13px; }
+.rc-drawer-sec { gap: 7px; }
+.rc-mw-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.rc-mw-pill { padding: 8px 10px; border-radius: 8px; font-size: .72rem; color: var(--text-2); display: flex; flex-direction: column; gap: 5px; }
+.rc-mw-pill-top { align-items: baseline; gap: 6px; }
+.rc-mw-bar-track { height: 5px; background: var(--card-2); overflow: hidden; }
+.rc-mw-bar-fill { height: 100%; background: var(--grad); }
+.rc-mw-pill.is-pen { border-color: color-mix(in srgb,var(--red) 42%,transparent); color: var(--red); }
+.rc-mw-pill.is-pen strong { color: var(--red); }
+.rc-mw-bar-fill.is-pen { background: var(--red); }
+.rc-parity-foot { font-size: .72rem; color: var(--text-3); padding: 6px 10px; border-radius: 8px; }
+.rc-climb-box { padding: 11px 13px; border-radius: 10px; background: color-mix(in srgb,var(--purple) 8%,transparent); border: 1px solid color-mix(in srgb,var(--purple) 28%,transparent); }
+.rc-climb-head { font-size: .72rem; font-weight: 800; color: var(--purple); margin-bottom: 6px; }
+.rc-climb-list, .wb-list, .rc-blocker-list { list-style: none; gap: 6px; }
+.rc-climb-list { font-size: .82rem; line-height: 1.46; }
+.rc-climb-list li { display: flex; gap: 7px; align-items: flex-start; }
+.rc-climb-list li::before { content: '→'; font-weight: 800; color: var(--pink); }
+.wb-list li { display: flex; gap: 9px; align-items: flex-start; font-size: .84rem; color: var(--text-2); line-height: 1.46; }
+.wb-list.works li::before { content: '✓'; color: var(--green); font-weight: 800; }
+.wb-list.blocking li::before { content: '–'; color: var(--red); font-weight: 800; }
+.rc-blocker-item { font-size: .8rem; color: var(--text-2); line-height: 1.46; padding-left: 12px; position: relative; }
+.rc-blocker-item::before { content: ''; position: absolute; left: 0; top: 7px; width: 5px; height: 5px; border-radius: 50%; background: var(--orange); }
+.rc-blocker-item.sev-major::before { background: var(--red); }
+.rc-blocker-sev { font-size: .68rem; font-weight: 800; text-transform: uppercase; padding: 1px 5px; border-radius: 4px; margin-right: 5px; background: color-mix(in srgb,var(--red) 16%,transparent); color: var(--red); border: 1px solid color-mix(in srgb,var(--red) 36%,transparent); }
+.rc-blocker-link { font-size: .72rem; color: var(--pink); margin-left: 5px; }
+.rc-drawer-lang-note { font-size: .72rem; color: var(--text-3); font-style: italic; }
+.rc-drawer-foot { flex-wrap: wrap; gap: 8px 14px; padding-top: 10px; border-top: 1px solid var(--border); font-size: .76rem; color: var(--text-3); }
+.ports-reveal-wrap { display: flex; justify-content: center; margin-top: 18px; }
+.ports-reveal-btn { padding: 10px 20px; border: 1px solid var(--border-strong); background: var(--card); color: var(--text); font-size: .8rem; font-weight: 700; }
 
-.rc-body-indent { padding-left: 40px; }
-.pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-.pill {
-  font-size: 0.74rem;
-  font-weight: 600;
-  padding: 4px 11px;
-  border-radius: 999px;
-  background: rgba(255,255,255,0.05);
-  border: 1px solid var(--border);
-  color: var(--text-2);
-}
-.pill.arm64 { background: rgba(56,189,248,0.15); border-color: rgba(56,189,248,0.45); color: #7dd3fc; }
-.pill.native { background: rgba(236,72,153,0.14); border-color: rgba(236,72,153,0.38); color: #f9a8d4; }
-.pill.hybrid { background: rgba(139,92,246,0.16); border-color: rgba(139,92,246,0.44); color: #c4b5fd; }
-.pill.fast { background: rgba(251,146,60,0.14); border-color: rgba(251,146,60,0.38); color: #fdba74; }
-.pill.archived { background: rgba(248,113,113,0.13); border-color: rgba(248,113,113,0.38); color: #fca5a5; }
-.pill.xbox { background: rgba(52,211,153,0.12); border-color: rgba(52,211,153,0.34); color: #6ee7b7; }
-.pill.ps5 { background: rgba(96,165,250,0.14); border-color: rgba(96,165,250,0.38); color: #93c5fd; }
-.pill.verified { background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.35); color: #34d399; }
-.pill.warn { background: rgba(234,179,8,0.12); border-color: rgba(234,179,8,0.34); color: #fde047; }
-.pill.private { background: rgba(168,85,247,0.16); border-color: rgba(168,85,247,0.42); color: #d8b4fe; }
-.pill.link { background: rgba(236,72,153,0.10); border-color: rgba(236,72,153,0.30); color: var(--pink); }
-.pill.link:hover { text-decoration: underline; }
-[data-theme="light"] .pill.arm64 { color: #0369a1; }
-[data-theme="light"] .pill.native { color: #be185d; }
-[data-theme="light"] .pill.hybrid { color: #6d28d9; }
-[data-theme="light"] .pill.fast { color: var(--orange); }
-[data-theme="light"] .pill.archived { color: #b91c1c; }
-[data-theme="light"] .pill.xbox, [data-theme="light"] .pill.verified { color: #047857; }
-[data-theme="light"] .pill.ps5 { color: #1d4ed8; }
-[data-theme="light"] .pill.warn { color: var(--gold); }
-[data-theme="light"] .pill.private { color: #7e22ce; }
-.race-card.is-archived { opacity: 0.76; border-style: dashed; }
-.race-card.is-filtered-out { display: none; }
+/* LAUNCHERS */
+.launcher-box { margin-top: 40px; border: 1px solid color-mix(in srgb,var(--cyan) 36%,transparent); border-radius: 18px; padding: 24px 26px; background: linear-gradient(135deg,color-mix(in srgb,var(--cyan) 8%,var(--card)),color-mix(in srgb,var(--green) 5%,var(--card)) 55%,var(--card)); }
+.lch-kicker { font-size: .72rem; font-weight: 800; color: var(--cyan); }
+.lch-meta-row { gap: 7px; margin-top: 8px; }
+.lch-pill { font-size: .72rem; font-weight: 700; padding: 3px 9px; border: 1px solid var(--border-strong); background: var(--card-2); color: var(--text-2); }
+.lch-pill.ver { color: var(--green); border-color: color-mix(in srgb,var(--green) 36%,transparent); background: color-mix(in srgb,var(--green) 12%,transparent); }
+.lch-cta-primary { gap: 6px; padding: 9px 15px; border-radius: 10px; font-size: .84rem; font-weight: 800; color: #051318; background: linear-gradient(135deg,#22d3ee,#34d399); border: 1px solid rgba(52,211,153,.55); }
+.lch-cta-primary:hover { transform: translateY(-1px); filter: brightness(1.06); }
+.launcher-grid-2 { gap: 14px; margin-top: 12px; }
+.lch-col { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.lch-col-head { display: flex; align-items: center; gap: 12px; }
+.lch-col-logo { width: 48px; height: 48px; object-fit: contain; border-radius: 10px; background: #0f172a; padding: 4px; }
+.lch-col-title { font-size: .96rem; font-weight: 800; line-height: 1.25; }
+.lch-col-desc { font-size: .84rem; color: var(--text-2); line-height: 1.46; }
+.lch-col-warn { font-size: .78rem; font-weight: 700; color: var(--red); }
+.lch-col-foot { margin-top: auto; padding-top: 4px; }
+.lch-reqs-bar { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); font-size: .8rem; color: var(--text-2); gap: 3px; }
 
-.rc-summary { font-size: 0.92rem; color: var(--text-2); line-height: 1.62; margin-bottom: 18px; }
+/* TABLES (#mac-tests, #hardware) */
+.hw-thresholds { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; margin-bottom: 18px; }
+.hw-th { border-radius: 12px; padding: 14px 16px; }
+.hw-th-v { font-size: .96rem; font-weight: 800; }
+.hw-th-l { font-size: .76rem; color: var(--text-3); margin-top: 4px; }
+.hw-table-wrap { overflow-x: auto; }
+.hw-table, .mt-table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+.hw-table th { text-align: left; padding: 13px 14px; font-family: var(--font-mono); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); border-bottom: 1px solid var(--border); }
+.hw-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); color: var(--text-2); vertical-align: middle; }
+.hw-table tr:last-child td { border-bottom: none; }
+.hw-table tr.console-row { background: rgba(139,92,246,.07); }
+.hw-table tr:hover td { background: var(--card-hover); }
+.hw-chip-name { font-weight: 700; color: var(--text); }
+.num-cell { color: var(--text); }
+.inline-bar { width: 76px; height: 4px; background: #202030; margin-top: 5px; overflow: hidden; }
+.inline-bar-fill { height: 100%; background: var(--grad); transition: width .9s cubic-bezier(.22,1,.36,1); }
+.mt-cta { gap: 6px; padding: 8px 15px; font-size: .8rem; font-weight: 700; color: var(--text); background: color-mix(in srgb,var(--pink) 12%,transparent); border: 1px solid color-mix(in srgb,var(--pink) 40%,transparent); }
+.mt-cta:hover { background: color-mix(in srgb,var(--pink) 22%,transparent); border-color: var(--pink); transform: translateY(-1px); }
+.mt-pill { font-size: .66rem; padding: 2px 7px; white-space: nowrap; line-height: 1.25; text-align: center; display: inline-block; }
+.mt-prof { font-size: .68rem; color: var(--text-3); margin-top: 2px; }
+.mt-table th { font-size: .66rem; letter-spacing: .04em; padding: 11px 7px; vertical-align: top; }
+.mt-table td { padding: 9px 7px; vertical-align: top; }
+.mt-table th:first-child, .mt-table td:first-child { padding-left: 14px; }
+.mt-table th:last-child, .mt-table td:last-child { padding-right: 14px; text-align: right; }
+.mt-table th:nth-child(6), .mt-table td:nth-child(6) { padding-right: 12px; }
+.mt-table th:nth-child(7), .mt-table td:nth-child(7) { padding-left: 10px; }
+.mt-table .num-cell { font-size: .78rem; }
+.mt-table td:last-child, .mt-table .hw-chip-name, .mt-table .mt-fps, .mt-proj { white-space: normal; line-height: 1.28; }
+.mt-table .mt-fps, .mt-proj { color: var(--text); }
+.mt-table .mt-fps { font-size: .8rem; }
+.mt-proj { font-weight: 700; }
+.mt-notes { line-height: 1.4; font-size: .8rem; }
+.mt-note-txt { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.mt-note-txt.is-expanded { display: block; -webkit-line-clamp: unset; overflow: visible; }
+.mt-note-btn { display: none; margin-top: 4px; padding: 2px 8px; border: 1px solid var(--border-strong); background: var(--card); color: var(--pink); font-size: .7rem; font-weight: 700; }
+.mt-more-wrap { border-top: 1px solid var(--border); background: var(--card-2); padding: 8px 14px; text-align: center; }
+.mt-more-btn { background: transparent; border: 0; color: var(--pink); font-size: .76rem; font-weight: 700; padding: 4px 12px; }
+.mt-more-btn:hover { background: color-mix(in srgb,var(--pink) 12%,transparent); color: var(--text); }
+.mt-src { font-size: .74rem; font-weight: 600; line-height: 1.25; color: var(--pink); display: inline-block; }
+.mt-hub-links { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin-top: 10px; padding: 0 4px; font-size: .78rem; color: var(--text-3); }
+.mt-hub-links a { font-weight: 600; color: var(--text-2); }
+.mt-hub-links a:hover { color: var(--pink); }
 
-/* BUILDS ON THIS CODE (downstream public & private forks) */
-.builds-box {
-  background: var(--card-2);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 12px 15px;
-  margin-bottom: 16px;
-}
-.builds-head {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--text-3);
-  margin-bottom: 8px;
-}
-.builds-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) auto auto auto;
-  align-items: center;
-  gap: 12px;
-  padding: 6px 0;
-  border-top: 1px solid var(--border);
-  font-size: 0.82rem;
-}
-.builds-row:first-of-type { border-top: none; padding-top: 2px; }
-.builds-name { font-weight: 700; color: var(--text); }
-.builds-type {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  color: var(--text-2);
-}
-.builds-type.priv {
-  background: rgba(168,85,247,0.14);
-  border-color: rgba(168,85,247,0.36);
-  color: #d8b4fe;
-}
-[data-theme="light"] .builds-type.priv { color: #7e22ce; }
-.builds-ms { font-size: 0.76rem; color: var(--text-3); }
-.builds-score { font-family: var(--font-mono); font-weight: 800; color: var(--text); text-align: right; font-variant-numeric: tabular-nums; }
-
-/* CONTINUOUS MILESTONE BAR ON PROJECT CARDS (1px ticks + unified left-to-right fill) */
-.seg6-bar {
-  position: relative;
-  height: 10px;
-  border-radius: 999px;
-  background: #1d1d2b;
-  overflow: hidden;
-  margin-bottom: 8px;
-  border: 1px solid rgba(255,255,255,0.05);
-}
-[data-theme="light"] .seg6-bar { background: #e5e3ef; }
-.seg6-fill {
-  position: relative;
-  height: 100%;
-  background: var(--grad);
-  border-radius: 999px;
-  transition: width .9s cubic-bezier(.22,1,.36,1);
-}
-.seg6-dots {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  font-size: 0.72rem;
-  color: var(--text-3);
-  margin-bottom: 18px;
-}
-.seg6-dots span { display: inline-flex; align-items: center; gap: 5px; }
-.seg6-dots span.on { color: var(--text-2); }
-.seg6-dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--text-3); display: inline-block; }
-.seg6-dots span.on i { background: var(--pink); }
-
-/* 4 SUB-METRIC BARS (Screenshot 1 EXACT) */
-.submetrics {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-  margin-bottom: 20px;
-}
-.submetrics > div { min-width: 0; }
-.sm-head {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 0.73rem;
-  margin-bottom: 5px;
-  min-width: 0;
-}
-.sm-name { font-weight: 700; color: var(--text); flex-shrink: 0; }
-.sm-val { color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; text-align: right; }
-.sm-track { height: 4px; border-radius: 999px; background: #1e1e2c; overflow: hidden; }
-[data-theme="light"] .sm-track { background: #e5e3ef; }
-.sm-fill { height: 100%; background: var(--grad); border-radius: 999px; transition: width .9s cubic-bezier(.22,1,.36,1); }
-
-/* COLLAPSIBLE DETAILS & DEVELOPER CARD FOOTER BAR */
-.rc-details.is-collapsed { display: none; }
-.rc-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--border);
-}
-.rc-stats-line {
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  color: var(--text-3);
-}
-.rc-footer-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.rc-reviewed {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--text-3);
-  margin-right: 4px;
-}
-.rc-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--border-strong);
-  background: rgba(255,255,255,0.03);
-  color: var(--text-2);
-  font-size: 0.75rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: border-color .15s, color .15s, background .15s;
-}
-.rc-btn:hover { border-color: rgba(236,72,153,0.48); color: var(--text); background: rgba(255,255,255,0.06); }
-
-/* WHAT WORKS / WHAT'S BLOCKING 2-COLUMN (Screenshot 1 EXACT) */
-.wb-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 28px;
-  padding-top: 16px;
-  border-top: 1px solid var(--border);
-}
-.wb-title {
-  font-family: var(--font-mono);
-  font-size: 0.71rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--text-3);
-  text-transform: uppercase;
-  margin-bottom: 10px;
-}
-.wb-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
-.wb-list li {
-  display: flex;
-  gap: 9px;
-  align-items: flex-start;
-  font-size: 0.85rem;
-  color: var(--text-2);
-  line-height: 1.48;
-}
-.wb-list.works li::before { content: '✓'; color: var(--green); font-weight: 800; flex-shrink: 0; }
-.wb-list.blocking li::before { content: '–'; color: var(--red); font-weight: 800; flex-shrink: 0; }
-
-/* DASHED 2-COLUMN BOXES (Screenshot 2 EXACT) */
-.dashed-box {
-  margin-top: 44px;
-  min-width: 0;
-  max-width: 100%;
-  border: 1px dashed rgba(255, 255, 255, 0.14);
-  border-radius: 18px;
-  padding: 26px;
-  background: rgba(255, 255, 255, 0.012);
-}
-[data-theme="light"] .dashed-box { border-color: rgba(15, 15, 25, 0.22); }
-.dashed-head { margin-bottom: 18px; }
-.dashed-title { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; }
-.dashed-sub { margin-top: 4px; font-size: 0.88rem; color: var(--text-2); }
-.mini-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.mini-card {
-  min-width: 0;
-  max-width: 100%;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.mini-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
-.mini-top > :first-child { min-width: 0; flex: 1 1 54%; }
+/* FOLDS, MINI CARDS, METHODOLOGY, FAQ, HUBS */
+.sec-fold { overflow: hidden; margin-top: 22px; }
+.sec-fold-summary { padding: 16px 20px; }
+.sec-fold-summary:hover { background: var(--card-hover); }
+.sec-fold-title { font-size: 1.04rem; font-weight: 800; letter-spacing: -.02em; }
+.sec-fold-sub { font-size: .82rem; color: var(--text-2); margin-top: 2px; }
+.sec-fold-body { padding: 16px 20px 20px; border-top: 1px solid var(--border); }
+.dashed-head { margin-bottom: 16px; }
+.dashed-title { font-size: 1.15rem; font-weight: 800; letter-spacing: -.02em; }
+.dashed-sub { margin-top: 4px; font-size: .88rem; color: var(--text-2); }
+.mini-grid { gap: 16px; }
+.mini-card { padding: 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.mini-top { align-items: flex-start; gap: 14px; }
 .mini-id { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 54%; }
 .mini-id > div:last-child { min-width: 0; flex: 1; }
 .mini-top > div:last-child { flex: 0 1 auto; min-width: 0; max-width: 46%; }
-.mini-av {
-  position: relative;
-  overflow: hidden;
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: var(--card-2);
-  border: 1px solid var(--border-strong);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  font-weight: 800;
-  flex-shrink: 0;
-}
+.mini-av { width: 38px; height: 38px; border-radius: 10px; background: var(--card-2); border: 1px solid var(--border-strong); display: flex; align-items: center; justify-content: center; font-size: .78rem; font-weight: 800; }
 .mini-name { font-weight: 800; font-size: 1.02rem; overflow-wrap: break-word; }
-.mini-sub { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-3); display: inline-block; max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
-.mini-pct { font-size: 1.45rem; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; text-align: right; white-space: nowrap; }
-.mini-ms { font-size: 0.72rem; color: var(--text-3); margin-top: 3px; text-align: right; overflow-wrap: break-word; line-height: 1.35; }
-.mini-desc { font-size: 0.84rem; color: var(--text-2); line-height: 1.55; }
+.mini-sub { font-size: .75rem; color: var(--text-3); display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+.mini-pct { font-size: 1.45rem; font-weight: 900; line-height: 1; text-align: right; }
+.mini-ms { font-size: .72rem; color: var(--text-3); margin-top: 3px; text-align: right; line-height: 1.35; }
+.mini-desc { font-size: .84rem; color: var(--text-2); line-height: 1.54; }
 
-/* HARDWARE TABLE */
-.hw-thresholds {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 18px;
-}
-.hw-th {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 14px 16px;
-}
-.hw-th-v { font-family: var(--font-mono); font-size: 0.96rem; font-weight: 800; color: var(--text); }
-.hw-th-l { font-size: 0.76rem; color: var(--text-3); margin-top: 4px; }
-.hw-table-wrap {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
-table.hw-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-table.hw-table th {
-  text-align: left;
-  padding: 13px 14px;
-  font-family: var(--font-mono);
-  font-size: 0.71rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-3);
-  border-bottom: 1px solid var(--border);
-  cursor: pointer;
-  white-space: nowrap;
-}
-table.hw-table th:hover { color: var(--text); }
-table.hw-table td {
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--border);
-  color: var(--text-2);
-  vertical-align: middle;
-}
-table.hw-table tr:last-child td { border-bottom: none; }
-table.hw-table tr.console-row { background: rgba(139, 92, 246, 0.07); }
-table.hw-table tr:hover td { background: var(--card-hover); }
-.hw-chip-name { font-weight: 700; color: var(--text); white-space: nowrap; }
-.num-cell { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--text); }
-.inline-bar { width: 76px; height: 4px; border-radius: 999px; background: #202030; margin-top: 5px; overflow: hidden; }
-.inline-bar-fill { height: 100%; background: var(--grad); border-radius: 999px; transition: width .9s cubic-bezier(.22,1,.36,1); }
-
-/* CURATED MAC TESTS COMPACT HELPERS (reuses .hw-table & .pill tokens) */
-.mt-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 15px;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: #ffffff;
-  background: rgba(236, 72, 153, 0.16);
-  border: 1px solid rgba(236, 72, 153, 0.55);
-  white-space: nowrap;
-  transition: background .15s, border-color .15s, transform .15s;
-}
-.mt-cta:hover {
-  background: rgba(236, 72, 153, 0.28);
-  border-color: rgba(236, 72, 153, 0.85);
-  transform: translateY(-1px);
-}
-[data-theme="light"] .mt-cta { color: #be185d; background: rgba(236, 72, 153, 0.10); }
-.mt-pill { font-size: 0.7rem; padding: 2px 8px; white-space: nowrap; display: inline-block; }
-.mt-prof { font-family: var(--font-mono); font-size: 0.67rem; color: var(--text-3); margin-top: 2px; }
-table.mt-table { width: 100%; border-collapse: collapse; }
-table.mt-table th, table.mt-table td { padding: 9px 8px; vertical-align: top; }
-table.mt-table th:first-child, table.mt-table td:first-child { padding-left: 14px; }
-table.mt-table th:last-child { padding-right: 14px; text-align: right; white-space: nowrap; }
-table.mt-table td:last-child { padding-right: 14px; text-align: right; white-space: normal; line-height: 1.25; }
-table.mt-table td.hw-chip-name { white-space: normal; line-height: 1.28; }
-table.mt-table td.mt-fps { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text); white-space: normal; line-height: 1.3; font-size: 0.8rem; }
-td.mt-proj { font-weight: 700; color: var(--text); white-space: normal; line-height: 1.25; }
-td.mt-notes { line-height: 1.4; font-size: 0.8rem; }
-.mt-note-txt { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
-.mt-note-txt.is-expanded { display: block; -webkit-line-clamp: unset; overflow: visible; }
-.mt-note-txt:hover { color: var(--text); }
-@media (min-width: 960px) {
-  table.mt-table { table-layout: fixed; }
-  table.mt-table th:nth-child(1) { width: 13%; }
-  table.mt-table th:nth-child(2) { width: 6%; }
-  table.mt-table th:nth-child(3) { width: 13%; }
-  table.mt-table th:nth-child(4) { width: 12%; }
-  table.mt-table th:nth-child(5) { width: 14%; }
-  table.mt-table th:nth-child(6) { width: 9%; }
-  table.mt-table th:nth-child(7) { width: 22%; }
-  table.mt-table th:nth-child(8) { width: 11%; }
-}
-@media (max-width: 959px) { table.mt-table { min-width: 780px; } }
-.mt-more-wrap {
-  border-top: 1px solid var(--border);
-  background: var(--card-2);
-  padding: 8px 14px;
-  text-align: center;
-}
-.mt-more-btn {
-  background: transparent;
-  border: none;
-  color: var(--pink);
-  font-family: var(--font-mono);
-  font-size: 0.76rem;
-  font-weight: 700;
-  cursor: pointer;
-  padding: 4px 12px;
-  border-radius: 999px;
-  transition: background .15s, color .15s;
-}
-.mt-more-btn:hover { background: rgba(236, 72, 153, 0.14); color: var(--text); }
-.mt-src {
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  font-weight: 600;
-  color: var(--pink);
-  white-space: normal;
-  display: inline-block;
-  line-height: 1.25;
-}
-.mt-src:hover { text-decoration: underline; text-underline-offset: 3px; }
-tr.mt-extra.is-collapsed { display: none; }
-
-/* STICKY TOPBAR ANCHOR OFFSET + TARGET HIGHLIGHT (fixes #changelog & deep links) */
-.section-block, .dashed-box, .launcher-box, .ticker-bar, .race-card { scroll-margin-top: 80px; }
-.ticker-bar:target, .race-card:target {
-  border-color: rgba(236, 72, 153, 0.72);
-  box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.22);
-}
-.rc-btn.is-copied {
-  border-color: rgba(52, 211, 153, 0.65);
-  color: var(--green);
-  background: rgba(52, 211, 153, 0.12);
-}
-
-/* COMPACT 1-LINE "CHECK YOUR MAC" BAR + CHIP HUB STRIP */
-.mac-checker {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 11px 16px;
-  margin-bottom: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-.mc-top {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-.mc-lbl {
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  font-weight: 700;
-  color: var(--pink);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  white-space: nowrap;
-}
-.mc-hint { font-size: 0.82rem; color: var(--text-3); }
-.mc-hubs {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.mc-hub-pill {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 700;
-  padding: 4px 9px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--card-2);
-  color: var(--text-2);
-  transition: border-color .15s, color .15s;
-}
-.mc-hub-pill:hover, .mc-hub-pill.active {
-  border-color: rgba(236, 72, 153, 0.55);
-  color: var(--text);
-}
-.mc-verdict-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding-top: 8px;
-  border-top: 1px solid var(--border);
-  font-size: 0.83rem;
-  color: var(--text-2);
-  line-height: 1.45;
-}
-.mc-verdict-txt { flex: 1 1 320px; display: flex; flex-direction: column; gap: 7px; }
-.mc-rec-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.79rem; color: var(--text-2); }
-.mc-warning { color: var(--red); }
-.mc-rec-lbl { font-weight: 700; color: var(--text); }
-.mc-rec-link { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(236,72,153,0.4); background: rgba(236,72,153,0.1); color: var(--text); font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700; }
-.mc-rec-link:hover { border-color: var(--pink); background: rgba(236,72,153,0.2); }
-.mc-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-.mt-hub-links { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin-top: 10px; padding: 0 4px; font-size: 0.78rem; color: var(--text-3); }
-.mt-hub-links a { font-family: var(--font-mono); font-weight: 600; color: var(--text-2); text-decoration: none; }
-.mt-hub-links a:hover { color: var(--pink); text-decoration: underline; }
-.hub-hero {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  padding: 28px 30px;
-  margin-top: 28px;
-}
-.hub-h1 {
-  font-size: clamp(2rem, 4.2vw, 3rem);
-  font-weight: 900;
-  letter-spacing: -0.035em;
-  line-height: 1.06;
-  margin: 8px 0 12px;
-}
-.hub-crumb {
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  color: var(--text-3);
-  margin-bottom: 10px;
-}
-.hub-crumb a:hover { color: var(--text); text-decoration: underline; }
-
-/* COMPACT COLLAPSIBLE TECHNICAL FAQ */
-.faq-list { display: flex; flex-direction: column; gap: 10px; }
-.faq-item {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  overflow: hidden;
-  transition: border-color .15s;
-}
-.faq-item:hover, .faq-item[open] { border-color: var(--border-strong); }
-.faq-summary {
-  list-style: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 15px 20px;
-  cursor: pointer;
-}
-.faq-summary::-webkit-details-marker { display: none; }
-.faq-q {
-  font-size: 0.94rem;
-  font-weight: 700;
-  color: var(--text);
-  line-height: 1.4;
-}
-.faq-chev {
-  font-family: var(--font-mono);
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: var(--pink);
-  flex-shrink: 0;
-  transition: transform .15s ease;
-}
-.faq-item[open] .faq-chev { transform: rotate(45deg); }
-.faq-a {
-  padding: 0 20px 16px;
-  border-top: 1px solid var(--border);
-  padding-top: 12px;
-  font-size: 0.86rem;
-  color: var(--text-2);
-  line-height: 1.62;
-}
-
-/* METHODOLOGY / SCORING SECTION */
-.scoring-grid {
-  display: grid;
-  grid-template-columns: 1fr 1.18fr;
-  gap: 20px;
-}
-.scoring-card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 24px 26px;
-  display: flex;
-  flex-direction: column;
-}
-.sc-head-title {
-  font-size: 1.08rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  margin-bottom: 14px;
-}
-.sc-list { display: flex; flex-direction: column; gap: 11px; }
-.sc-row {
-  display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
-  gap: 12px;
-  align-items: baseline;
-  padding-bottom: 9px;
-  border-bottom: 1px solid var(--border);
-}
+.mw-why-box { padding: 16px 18px; border-radius: 14px; background: var(--card-2); border: 1px solid var(--border-strong); margin-bottom: 18px; }
+.mw-why-title { font-size: 1.04rem; font-weight: 800; margin-bottom: 6px; }
+.mw-why-desc { font-size: .84rem; color: var(--text-2); line-height: 1.54; margin-bottom: 12px; }
+.mw-pillars-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+.mw-pillar-card, .sc-track-card { padding: 10px 12px; border-radius: 10px; font-size: .78rem; color: var(--text-2); line-height: 1.46; }
+.mw-pillar-card strong, .sc-track-card strong { display: block; color: var(--text); font-size: .74rem; margin-bottom: 3px; }
+.scoring-grid { display: grid; grid-template-columns: 1fr 1.18fr; gap: 20px; }
+.scoring-card { padding: 24px 26px; display: flex; flex-direction: column; }
+.sc-head-title { font-size: 1.06rem; font-weight: 800; letter-spacing: -.02em; margin-bottom: 14px; }
+.sc-list { gap: 11px; }
+.sc-row { display: grid; grid-template-columns: 52px minmax(0,1fr); gap: 12px; align-items: baseline; padding-bottom: 9px; border-bottom: 1px solid var(--border); }
 .sc-row:last-child { border-bottom: none; padding-bottom: 0; }
-.sc-pct {
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  font-weight: 800;
-  color: var(--pink);
-}
-.sc-title { font-weight: 700; font-size: 0.9rem; color: var(--text); }
-.sc-desc { font-size: 0.81rem; color: var(--text-2); margin-top: 2px; line-height: 1.46; }
-.sc-gw-strip {
-  margin-top: auto;
-  padding-top: 14px;
-  border-top: 1px solid var(--border);
-}
-.sc-gw-strip-lbl {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--text-3);
-  margin-bottom: 8px;
-}
-.sc-gw-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.sc-gw-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--card-2);
-  border: 1px solid var(--border);
-  font-size: 0.74rem;
-  color: var(--text-2);
-}
-.sc-gw-pill strong {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--orange);
-}
-.sc-formula {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--text);
-  background: var(--card-2);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 10px 13px;
-  line-height: 1.45;
-  overflow-x: auto;
-}
-.sc-track-grid {
-  margin-top: 12px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-.sc-track-card {
-  background: var(--card-2);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 10px 12px;
-  font-size: 0.78rem;
-  color: var(--text-2);
-  line-height: 1.45;
-}
-.sc-track-card strong {
-  color: var(--text);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  display: block;
-  margin-bottom: 4px;
-}
-.sc-policy {
-  margin-top: auto;
-  padding-top: 14px;
-  border-top: 1px solid var(--border);
-  font-size: 0.8rem;
-  color: var(--text-2);
-  line-height: 1.5;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.sc-policy a { color: var(--pink); text-decoration: underline; text-underline-offset: 3px; }
+.sc-pct { font-size: .82rem; font-weight: 800; color: var(--pink); }
+.sc-title { font-weight: 700; font-size: .9rem; }
+.sc-desc { font-size: .82rem; color: var(--text-2); margin-top: 2px; line-height: 1.46; }
+.sc-gw-strip, .sc-policy { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border); }
+.sc-gw-strip-lbl { margin-bottom: 8px; }
+.sc-gw-pills { gap: 6px; }
+.sc-gw-pill { gap: 5px; padding: 4px 10px; font-size: .74rem; color: var(--text-2); }
+.sc-gw-pill strong { font-size: .72rem; color: var(--orange); }
+.sc-formula { font-size: .78rem; font-weight: 700; padding: 10px 13px; line-height: 1.46; overflow-x: auto; }
+.sc-track-grid { margin-top: 12px; gap: 10px; }
+.sc-policy { font-size: .8rem; color: var(--text-2); line-height: 1.5; gap: 6px; }
+.sc-policy a { color: var(--pink); }
+
+.faq-list { gap: 10px; }
+.faq-item { overflow: hidden; }
+.faq-item:hover, .faq-item[open] { border-color: var(--border-strong); }
+.faq-summary { padding: 15px 20px; }
+.faq-q { font-size: .94rem; font-weight: 700; line-height: 1.4; }
+.faq-chev { font-size: 1.05rem; }
+.faq-a { padding: 12px 20px 16px; border-top: 1px solid var(--border); font-size: .86rem; color: var(--text-2); line-height: 1.6; }
+
+.hub-hero { border-radius: 18px; padding: 28px 30px; margin-top: 28px; }
+.hub-h1 { font-size: clamp(2rem,4.2vw,3rem); font-weight: 900; letter-spacing: -.035em; line-height: 1.06; margin: 8px 0 12px; }
+.hub-crumb { font-size: .74rem; color: var(--text-3); margin-bottom: 10px; }
+.cmp-lch-strip { margin-top: 14px; padding: 13px 16px; border-radius: 12px; font-size: .84rem; color: var(--text-2); line-height: 1.5; }
+
+/* SHARED TEASER & HUB CARDS */
+.pb-teaser { margin-top: 16px; padding: 16px 20px; border-radius: 14px; border: 1px solid color-mix(in srgb,var(--pink) 40%,transparent); background: linear-gradient(135deg,rgba(139,92,246,.1),rgba(236,72,153,.08) 55%,rgba(251,146,60,.07)); gap: 16px; flex-wrap: wrap; }
+.pb-teaser-main { flex: 1 1 380px; min-width: 0; }
+.pb-teaser-kicker { font-weight: 800; color: var(--pink); }
+.pb-teaser-title { font-size: .96rem; font-weight: 800; margin-top: 3px; }
+.pb-teaser-desc { font-size: .82rem; color: var(--text-2); margin-top: 3px; line-height: 1.46; }
+.pb-grid { gap: 14px; }
+.pb-card { padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.pb-card-head { align-items: flex-start; gap: 10px; }
+.pb-card-title { font-size: .98rem; font-weight: 800; line-height: 1.3; }
+.pb-card-meta { font-size: .74rem; color: var(--text-3); }
+.pb-card-impact { font-size: .84rem; font-weight: 700; color: var(--green); line-height: 1.42; }
+.pb-card-body { font-size: .84rem; color: var(--text-2); line-height: 1.5; }
+.pb-card-caveat { font-size: .78rem; color: var(--text-2); background: var(--card-2); border-left: 3px solid var(--orange); padding: 7px 10px; border-radius: 6px; line-height: 1.46; }
+.pb-card.dead-end { border-color: color-mix(in srgb,var(--red) 36%,transparent); }
+.pb-card.trap-crit { border-color: color-mix(in srgb,var(--coral) 42%,transparent); }
 
 /* FOOTER */
-.footer {
-  margin-top: 64px;
-  border-top: 1px solid var(--border);
-  padding: 28px 0 42px;
-  font-size: 0.8rem;
-  color: var(--text-3);
-}
-.footer-inner {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 0 24px;
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px;
-}
-.footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
-.footer-links a:hover { color: var(--text); text-decoration: underline; }
+.footer { margin-top: 64px; border-top: 1px solid var(--border); padding: 28px 0 42px; font-size: .8rem; color: var(--text-3); }
+.footer-inner { max-width: 1120px; margin: 0 auto; padding: 0 24px; flex-wrap: wrap; gap: 16px; }
+.footer-links { gap: 16px; }
 
+/* RESPONSIVE */
+@media (min-width: 960px) {
+  .mt-table { table-layout: fixed; }
+  .mt-table th:nth-child(1) { width: 8%; }
+  .mt-table th:nth-child(2) { width: 5.5%; }
+  .mt-table th:nth-child(3) { width: 7.5%; }
+  .mt-table th:nth-child(4) { width: 10%; }
+  .mt-table th:nth-child(5) { width: 21%; }
+  .mt-table th:nth-child(6) { width: 11%; }
+  .mt-table th:nth-child(7) { width: 30%; }
+  .mt-table th:nth-child(8) { width: 7%; }
+}
+@media (max-width: 959px) { .mt-table { min-width: 780px; } }
 @media (max-width: 1120px) {
   .topbar { height: auto; }
   .topbar-inner { height: 54px; }
   .nav-links { display: none; }
-  .mobile-nav {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    padding: 0 12px 8px;
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
-  }
-  .mobile-nav::-webkit-scrollbar { display: none; }
-  .mobile-nav a {
-    flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    min-height: 32px;
-    padding: 4px 11px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: rgba(255, 255, 255, 0.04);
-    font-size: 0.77rem;
-    font-weight: 600;
-    color: var(--text-2);
-    white-space: nowrap;
-  }
-  .mobile-nav a:hover, .mobile-nav a:active { border-color: rgba(236, 72, 153, 0.5); color: var(--text); }
-  [data-theme="light"] .mobile-nav { border-top-color: rgba(15, 15, 25, 0.06); }
-  [data-theme="light"] .mobile-nav a { background: rgba(15, 15, 25, 0.04); }
-  .mobile-nav .nav-pb { font-size: 0.84rem; font-weight: 800; border-color: rgba(236, 72, 153, 0.45); background: rgba(236, 72, 153, 0.12); }
-  [data-theme="light"] .mobile-nav .nav-pb { color: var(--pink) !important; border-color: rgba(219, 39, 119, 0.35); background: rgba(219, 39, 119, 0.09); }
-  .section-block, .dashed-box, .launcher-box, .ticker-bar, .race-card { scroll-margin-top: 110px; }
-}
-@media (max-width: 1020px) {
-  .overall-top { grid-template-columns: minmax(0, 1fr); gap: 18px; }
-}
-@media (max-width: 980px) {
-  .lch-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mobile-nav { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 0 12px 8px; border-top: 1px solid var(--border); }
+  .mobile-nav a { flex-shrink: 0; display: inline-flex; align-items: center; min-height: 32px; padding: 4px 11px; border-radius: 99px; border: 1px solid var(--border); background: var(--card-2); font-size: .78rem; font-weight: 600; color: var(--text-2); white-space: nowrap; }
+  .mobile-nav a:hover { border-color: var(--pink); color: var(--text); }
+  .mobile-nav .nav-pb { font-size: .84rem; font-weight: 800; border-color: color-mix(in srgb,var(--pink) 40%,transparent); background: color-mix(in srgb,var(--pink) 12%,transparent); }
+  .section-block, .launcher-box, .race-card { scroll-margin-top: 110px; }
 }
 @media (max-width: 920px) {
-  .hero-grid, .wb-grid, .mini-grid, .scoring-grid, .overall-top, .brief-list { grid-template-columns: minmax(0, 1fr); }
-  .stat-tiles, .submetrics, .hw-thresholds, .sc-subtracks, .sc-track-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .rc-body-indent { padding-left: 0; }
-  .nav-links { display: none; }
+  .hero { min-height: 0; }
+  .overall-top, .hero-grid, .wins-grid, .launcher-grid-2, .mw-pillars-grid, .rc-status-grid, .mini-grid, .scoring-grid, .brief-list, .pb-grid { grid-template-columns: minmax(0,1fr); }
+  .stat-tiles, .hw-thresholds, .sc-track-grid, .rc-mw-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .milestone-row { display: none; }
-  .builds-row { grid-template-columns: minmax(0, 1fr) auto; }
 }
 @media (max-width: 640px) {
   .topbar-inner { padding: 0 12px; gap: 8px; }
-  .brand { font-size: 0.94rem; gap: 7px; }
+  .brand { font-size: .94rem; gap: 7px; }
   .topbar-right { gap: 6px; }
-  .live-pill { padding: 4px 6px; font-size: 0.73rem; white-space: nowrap; }
-  .icon-btn { min-height: 36px; height: 36px; padding: 0 10px; font-size: 0.78rem; }
+  .live-pill { padding: 4px 6px; font-size: .74rem; }
+  .icon-btn { min-height: 36px; height: 36px; padding: 0 10px; font-size: .78rem; }
   .icon-btn.circle { width: 36px; }
   .container { padding: 0 14px; }
-  .hero { min-height: auto; padding: 38px 0 64px; }
-  .hero-title { font-size: clamp(2.35rem, 10vw, 3.2rem); }
-  .timer-card, .pinned-card { padding: 16px; }
-  .countdown { gap: 6px; }
-  .cd-num { font-size: 1.95rem; }
-  .cd-sep { font-size: 1.3rem; }
-  .overall-card { padding: 20px 14px; margin-top: -22px; overflow: hidden; }
-  .stat-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .bar-stage { padding: 58px 8px 0; }
-  .ticker-bar { padding: 14px; gap: 10px; }
+  .hero { min-height: 0; padding: 24px 0 34px; }
+  .hero-bg { background: linear-gradient(135deg,#120b24,#1c1030 48%,#0a0a10); }
+  .hero-title { font-size: clamp(2.05rem,8.4vw,2.65rem); line-height: 1.04; }
+  .hero-verdict { font-size: clamp(1.2rem,5.2vw,1.55rem); }
+  .hero-tier-grid, .stat-tiles { gap: 8px; }
+  .hero-tier-card { padding: 9px 10px; }
+  .hero-tier-lbl { font-size: .66rem; }
+  .hero-tier-grade { font-size: .66rem; padding: 1px 5px; }
+  .mac-checker-spotlight, .race-card, .launcher-box, .mini-card, .pb-card, .pb-teaser, .hub-hero { padding: 14px; }
+  .hub-hero { margin-top: 16px; }
+  .hub-h1 { font-size: clamp(1.75rem,8vw,2.3rem); }
+  .overall-card { padding: 20px 14px; overflow: hidden; }
+  .bar-track-head { align-items: flex-start; gap: 8px; }
+  .bar-track-title { font-size: .66rem; line-height: 1.35; }
+  .bar-track-pct { font-size: .78rem; }
+  .bar-stage { margin-top: 14px; padding: 72px 8px 0; }
+  .bar-pins { height: 76px; }
+  .pin-connectors { height: 24px; }
+  .bar-pin { top: 22px; }
+  .pin-av-wrap, .pin-avatar { width: 26px; height: 26px; }
+  .bar-pin.pin-leader .pin-av-wrap, .bar-pin.pin-leader .pin-avatar { width: 28px; height: 28px; }
+  .pin-cluster-badge { height: 26px; min-width: 28px; padding: 0 6px; font-size: .66rem; }
+  .pin-tip { font-size: .66rem; padding: 3px 7px; }
   .brief-prev { flex-direction: column; align-items: stretch; gap: 6px; }
   .ticker-item { max-width: 82vw; }
   .controls { width: 100%; justify-content: space-between; gap: 8px; }
-  .seg-btn { min-height: 36px; padding: 6px 11px; font-size: 0.78rem; }
+  .seg-btn { min-height: 36px; padding: 6px 11px; font-size: .78rem; }
   .sort-select { min-height: 38px; padding: 7px 10px; font-size: 16px; }
-  .race-card { padding: 18px 14px; border-radius: 14px; }
-  .rc-top { gap: 10px; flex-wrap: wrap; }
-  .rc-top > :first-child { flex: 1 1 220px; min-width: 0; }
-  .rc-top > :last-child { flex: 1 1 100%; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; text-align: left; padding-left: 28px; }
-  .rc-rank { font-size: 1.35rem; width: 18px; }
-  .rc-avatar { width: 40px; height: 40px; }
-  .rc-name { font-size: 1.08rem; line-height: 1.22; overflow-wrap: break-word; }
-  .rc-repo { font-size: 0.74rem; overflow-wrap: anywhere; }
-  .rc-score { font-size: 1.55rem; }
-  .rc-milestone { font-size: 0.7rem; line-height: 1.25; }
-  .rc-stats-line { overflow-wrap: anywhere; max-width: 100%; }
-  .rc-footer { flex-direction: column; align-items: flex-start; gap: 10px; }
-  .builds-row { display: flex; flex-wrap: wrap; gap: 6px; }
-  .dashed-box { padding: 18px 14px; }
-  .launcher-box { padding: 18px 14px; }
-  .lch-brand { flex: 1 1 100%; width: 100%; }
-  .lch-actions { width: 100%; }
-  .lch-steps { grid-template-columns: minmax(0, 1fr); }
-  .mini-card { padding: 16px 14px; }
-  .mini-id { min-width: 0; flex: 1; }
-  .hw-thresholds { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .mc-hubs { display: flex; flex-wrap: nowrap; gap: 4px; max-width: 56vw; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
-  .mc-hubs::-webkit-scrollbar { display: none; }
-  .mc-hub-pill { flex-shrink: 0; padding: 4px 8px; font-size: 0.72rem; }
-  .hub-hero { padding: 18px 16px; margin-top: 16px; border-radius: 14px; }
-  .hub-h1 { font-size: clamp(1.75rem, 8vw, 2.3rem); }
+  .rc-mw-grid, .hw-thresholds { grid-template-columns: minmax(0,1fr); }
+  .fps60-wrap { max-width: none; }
+  .mc-hubs { flex-wrap: nowrap; gap: 4px; max-width: 56vw; overflow-x: auto; }
+  .mc-hub-pill { flex-shrink: 0; padding: 4px 8px; }
+  table.mt-table { min-width: 0; width: 100%; display: block; }
+  .mt-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .mt-table tbody { display: flex; flex-direction: column; gap: 10px; padding: 10px; }
+  .mt-table tr { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 6px 10px; padding: 12px 13px; border: 1px solid var(--border); border-radius: 12px; background: var(--card-2); }
+  .mt-table tr:hover td { background: transparent; }
+  .mt-table td { display: block; padding: 0; border: 0; text-align: left; min-width: 0; }
+  .mt-table td:nth-child(1) { grid-column: 1; font-weight: 800; color: var(--text); }
+  .mt-table td:nth-child(2), .mt-table td:nth-child(4), .mt-table td:nth-child(8) { grid-column: 2; text-align: right; }
+  .mt-table td:nth-child(2) { font-weight: 700; color: var(--text-2); }
+  .mt-table td:nth-child(3) { grid-column: 1; font-size: .84rem; }
+  .mt-table td:nth-child(5) { grid-column: 1/-1; padding: 7px 10px; border-radius: 8px; background: var(--card); border: 1px solid var(--border); font-size: .92rem; font-weight: 800; }
+  .mt-table td:nth-child(6) { grid-column: 1; grid-row: 4; }
+  .mt-table td:nth-child(7) { grid-column: 1/-1; grid-row: 5; }
+  .mt-table td:nth-child(8) { grid-row: 4; }
+  .mt-table td[colspan] { grid-column: 1/-1; text-align: center; }
+  .mt-table .mt-note-txt { -webkit-line-clamp: 2; }
+  .mt-table .mt-note-btn { display: inline-flex; align-items: center; }
 }
-@media (max-width: 540px) {
-  .submetrics { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@media (prefers-reduced-motion: reduce) {
+  .live-dot, .master-fill::after { animation: none; }
+  .master-fill, .inline-bar-fill { transition: none; }
 }
+"""
 
-/* PORTING PLAYBOOK (/playbook/) & COMPACT #hardware TEASER */
-.pb-teaser {
-  margin-top: 16px;
-  padding: 16px 20px;
-  border-radius: 14px;
-  border: 1px solid rgba(236, 72, 153, 0.34);
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.10), rgba(236, 72, 153, 0.08) 55%, rgba(251, 146, 60, 0.07));
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-.pb-teaser-main { flex: 1 1 380px; min-width: 0; }
-.pb-teaser-kicker { font-family: var(--font-mono); font-size: 0.7rem; font-weight: 800; letter-spacing: 0.07em; color: var(--pink); text-transform: uppercase; }
-.pb-teaser-title { font-size: 0.96rem; font-weight: 800; color: var(--text); margin-top: 3px; }
-.pb-teaser-desc { font-size: 0.82rem; color: var(--text-2); margin-top: 3px; line-height: 1.48; }
-.pb-teaser-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0; }
-
-/* NON-SCORED MACOS LAUNCHER UTILITY (#mac-launcher) */
-.launcher-box {
-  margin-top: 40px;
-  min-width: 0;
-  max-width: 100%;
-  border: 1px solid rgba(6, 182, 212, 0.34);
-  border-radius: 18px;
-  padding: 24px 26px;
-  background: linear-gradient(135deg, rgba(6, 182, 212, 0.08), rgba(16, 185, 129, 0.05) 55%, rgba(255, 255, 255, 0.015));
-}
-[data-theme="light"] .launcher-box {
-  border-color: rgba(8, 145, 178, 0.32);
-  background: linear-gradient(135deg, rgba(6, 182, 212, 0.07), rgba(16, 185, 129, 0.04) 60%, rgba(255, 255, 255, 0.88));
-}
-.lch-head { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
-.lch-brand {
-  flex: 0 0 176px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: 14px 14px 16px;
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: linear-gradient(160deg, rgba(20, 29, 52, 0.72), rgba(10, 10, 16, 0.68));
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
-}
-[data-theme="light"] .lch-brand {
-  background: linear-gradient(160deg, #162038, #0b1020);
-  border-color: rgba(15, 23, 42, 0.22);
-}
-[data-theme="light"] .lch-brand .lch-title { color: #f8fafc; }
-.lch-logo {
-  width: 112px;
-  height: 112px;
-  object-fit: contain;
-  display: block;
-  margin: -4px auto 2px;
-  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.50)) drop-shadow(0 0 14px rgba(6, 182, 212, 0.22));
-}
-.lch-title { margin: 4px 0 0; font-size: 0.98rem; font-weight: 800; line-height: 1.22; letter-spacing: -0.015em; color: var(--text); }
-.lch-head-main { flex: 1 1 420px; min-width: 0; }
-.lch-kicker {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.07em;
-  color: var(--cyan);
-  text-transform: uppercase;
-}
-[data-theme="light"] .lch-kicker { color: #0e7490; }
-.lch-meta-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-top: 8px; }
-.lch-pill {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 700;
-  padding: 3px 9px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--text-2);
-  white-space: nowrap;
-}
-[data-theme="light"] .lch-pill { border-color: rgba(15, 15, 25, 0.14); background: rgba(15, 15, 25, 0.04); }
-.lch-pill.ver { color: #34d399; border-color: rgba(52, 211, 153, 0.40); background: rgba(16, 185, 129, 0.12); }
-[data-theme="light"] .lch-pill.ver { color: #047857; border-color: rgba(4, 120, 87, 0.30); background: rgba(16, 185, 129, 0.10); }
-.lch-sub { margin-top: 8px; font-size: 0.90rem; color: var(--text-2); line-height: 1.52; max-width: 74ch; }
-.lch-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0; }
-.lch-cta-primary {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 9px 15px;
-  border-radius: 10px;
-  font-size: 0.84rem;
-  font-weight: 800;
-  text-decoration: none;
-  color: #051318;
-  background: linear-gradient(135deg, #22d3ee, #34d399);
-  border: 1px solid rgba(52, 211, 153, 0.55);
-  transition: transform 0.15s ease, filter 0.15s ease;
-}
-.lch-cta-primary:hover { transform: translateY(-1px); filter: brightness(1.06); }
-.lch-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
-.lch-step {
-  min-width: 0;
-  padding: 14px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(10, 10, 16, 0.42);
-}
-[data-theme="light"] .lch-step { background: rgba(255, 255, 255, 0.82); border-color: rgba(15, 15, 25, 0.10); }
-.lch-step-num { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 800; color: var(--cyan); }
-[data-theme="light"] .lch-step-num { color: #0e7490; }
-.lch-step-title { font-size: 0.86rem; font-weight: 800; color: var(--text); margin-top: 4px; line-height: 1.3; }
-.lch-step-desc { font-size: 0.79rem; color: var(--text-2); margin-top: 5px; line-height: 1.46; }
-.lch-foot {
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-[data-theme="light"] .lch-foot { border-top-color: rgba(15, 15, 25, 0.09); }
-.lch-release { font-size: 0.81rem; color: var(--text-2); line-height: 1.48; }
-.lch-release strong { color: var(--text); }
-.lch-note { font-size: 0.75rem; color: var(--text-2); opacity: 0.86; line-height: 1.45; }
-.nav-pb { color: var(--pink) !important; font-weight: 800; }
-.nav-links .nav-pb { font-size: 0.96rem; letter-spacing: -0.01em; padding: 3px 9px; border-radius: 999px; background: rgba(236, 72, 153, 0.12); border: 1px solid rgba(236, 72, 153, 0.36); }
-.nav-links .nav-pb:hover { background: rgba(236, 72, 153, 0.22); border-color: rgba(236, 72, 153, 0.65); }
-[data-theme="light"] .nav-links .nav-pb { color: var(--pink) !important; background: rgba(219, 39, 119, 0.09); border-color: rgba(219, 39, 119, 0.30); }
-
-.pb-agent-box {
-  margin-top: 18px;
-  padding: 20px 22px;
-  border-radius: 16px;
-  border: 1px solid rgba(236, 72, 153, 0.45);
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.14), rgba(236, 72, 153, 0.10) 52%, rgba(251, 146, 60, 0.08));
-  box-shadow: 0 12px 32px rgba(236, 72, 153, 0.08);
-}
-.pb-agent-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
-.pb-agent-kicker { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; color: var(--gold); text-transform: uppercase; }
-.pb-agent-title { font-size: 1.18rem; font-weight: 900; letter-spacing: -0.02em; color: var(--text); margin-bottom: 6px; }
-.pb-agent-pitch { font-size: 0.88rem; color: var(--text-2); line-height: 1.55; margin-bottom: 14px; }
-.pb-agent-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.pb-cmd-strip {
-  margin-top: 12px;
-  padding: 9px 12px;
-  border-radius: 10px;
-  background: rgba(10, 10, 16, 0.55);
-  border: 1px solid var(--border);
-  font-family: var(--font-mono);
-  font-size: 0.76rem;
-  color: var(--text-2);
-  overflow-x: auto;
-  white-space: nowrap;
-}
-[data-theme="light"] .pb-cmd-strip { background: rgba(15, 15, 25, 0.05); }
+PLAYBOOK_CSS = r"""
+/* Playbook & Deep Blueprint dedicated stylesheet (/playbook/ & /playbook/guides/*) */
 .pb-qs { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px; }
-.pb-qs summary { cursor: pointer; font-size: 0.82rem; font-weight: 700; color: var(--text); list-style: none; display: flex; align-items: center; justify-content: space-between; }
-.pb-qs summary::-webkit-details-marker { display: none; }
-.pb-qs ol { margin: 10px 0 0 18px; display: flex; flex-direction: column; gap: 6px; font-size: 0.82rem; color: var(--text-2); line-height: 1.5; }
+.pb-qs summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; font-size: .82rem; font-weight: 700; }
+.pb-qs ol { margin: 10px 0 0 18px; display: flex; flex-direction: column; gap: 6px; font-size: .82rem; color: var(--text-2); line-height: 1.5; }
+.pb-agent-box { margin-top: 18px; padding: 20px 22px; border-radius: 16px; border: 1px solid rgba(236,72,153,.45); background: linear-gradient(135deg,rgba(139,92,246,.14),rgba(236,72,153,.1) 52%,rgba(251,146,60,.08)); box-shadow: 0 12px 32px rgba(236,72,153,.08); }
+.pb-agent-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.pb-agent-kicker { font-family: var(--font-mono); font-size: .72rem; font-weight: 800; letter-spacing: .08em; color: var(--gold); text-transform: uppercase; }
+.pb-agent-title { font-size: 1.18rem; font-weight: 900; letter-spacing: -.02em; color: var(--text); margin-bottom: 6px; }
+.pb-agent-pitch { font-size: .88rem; color: var(--text-2); line-height: 1.55; margin-bottom: 14px; }
+.pb-agent-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pb-cmd-strip { margin-top: 12px; padding: 9px 12px; border-radius: 10px; background: var(--card-2); border: 1px solid var(--border); font-family: var(--font-mono); font-size: .76rem; color: var(--text-2); overflow-x: auto; white-space: nowrap; }
 ul.guide-toc-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 ul.guide-toc-list li { min-width: 0; }
-ul.guide-toc-list a { display: block; white-space: normal; overflow-wrap: anywhere; line-height: 1.4; text-decoration: none; }
+ul.guide-toc-list a { display: block; white-space: normal; overflow-wrap: anywhere; line-height: 1.4; }
 ul.guide-toc-list li.toc-h2 { margin-top: 5px; }
 ul.guide-toc-list li.toc-h2:first-child { margin-top: 0; }
-ul.guide-toc-list li.toc-h2 a { font-weight: 700; color: var(--text); font-size: 0.86rem; }
+ul.guide-toc-list li.toc-h2 a { font-weight: 700; color: var(--text); font-size: .86rem; }
 ul.guide-toc-list li.toc-h3 { padding-left: 14px; border-left: 1px solid var(--border); margin-left: 6px; }
-ul.guide-toc-list li.toc-h3 a { color: var(--text-2); font-size: 0.8rem; }
+ul.guide-toc-list li.toc-h3 a { color: var(--text-2); font-size: .8rem; }
 ul.guide-toc-list a:hover { color: var(--pink); }
-ul.guide-toc-list code { font-family: var(--font-mono); font-size: 0.88em; background: rgba(255,255,255,0.06); padding: 1px 4px; border-radius: 4px; }
-[data-theme="light"] ul.guide-toc-list code { background: rgba(15,23,42,0.07); }
-.pb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.pb-card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 18px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
-.pb-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-.pb-card-title { font-size: 0.98rem; font-weight: 800; color: var(--text); line-height: 1.3; }
-.pb-card-meta { font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-3); }
-.pb-card-impact { font-size: 0.84rem; font-weight: 700; color: var(--green); line-height: 1.42; }
-.pb-card-body { font-size: 0.83rem; color: var(--text-2); line-height: 1.52; }
-.pb-card-caveat { font-size: 0.78rem; color: var(--text-2); background: var(--card-2); border-left: 3px solid var(--orange); padding: 7px 10px; border-radius: 6px; line-height: 1.45; }
-.pb-card.dead-end { border-color: rgba(248, 113, 113, 0.28); }
-.pb-card.trap-crit { border-color: rgba(244, 63, 94, 0.4); }
+ul.guide-toc-list code { font-family: var(--font-mono); font-size: .88em; background: var(--border); padding: 1px 4px; border-radius: 4px; }
 .pb-diag-list { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
-.pb-diag-row {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 12px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
+.pb-diag-row { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
 .pb-diag-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.pb-diag-cmd {
-  font-family: var(--font-mono);
-  font-size: 0.76rem;
-  color: var(--text);
-  background: var(--card-2);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 7px 10px;
-  overflow-x: auto;
-  white-space: nowrap;
-}
-.pb-filter-bar {
-  position: sticky;
-  top: 58px;
-  z-index: 35;
-  margin-top: 22px;
-  padding: 12px 14px;
-  border-radius: 14px;
-  border: 1px solid var(--border-strong);
-  background: rgba(17, 17, 25, 0.90);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-[data-theme="light"] .pb-filter-bar { background: rgba(255, 255, 255, 0.92); }
+.pb-diag-cmd { font-family: var(--font-mono); font-size: .76rem; color: var(--text); background: var(--card-2); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; overflow-x: auto; white-space: nowrap; }
+.pb-filter-bar { position: sticky; top: 58px; z-index: 35; margin-top: 22px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border-strong); background: rgba(17,17,25,.92); backdrop-filter: blur(14px); display: flex; flex-direction: column; gap: 8px; }
+[data-theme="light"] .pb-filter-bar { background: rgba(255,255,255,.94); }
 .pb-filter-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.pb-filter-label { font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.06em; margin-right: 2px; }
-.pb-f-pill {
-  border: 1px solid var(--border);
-  background: var(--card-2);
-  color: var(--text-2);
-  border-radius: 999px;
-  padding: 4px 10px;
-  font-size: 0.74rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: border-color .15s, color .15s, background .15s;
-}
-.pb-f-pill:hover { border-color: rgba(236, 72, 153, 0.45); color: var(--text); }
-.pb-f-pill.active { background: rgba(236, 72, 153, 0.16); border-color: rgba(236, 72, 153, 0.52); color: var(--text); }
-[data-theme="light"] .pb-f-pill.active { background: rgba(236, 72, 153, 0.12); color: #9d174d; }
-.pb-search-input {
-  flex: 1 1 210px;
-  min-width: 160px;
-  background: var(--card-2);
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  padding: 6px 11px;
-  color: var(--text);
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-}
+.pb-filter-label { font-family: var(--font-mono); font-size: .68rem; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: .06em; margin-right: 2px; }
+.pb-f-pill { border: 1px solid var(--border); background: var(--card-2); color: var(--text-2); border-radius: 99px; padding: 4px 10px; font-size: .74rem; font-weight: 600; cursor: pointer; }
+.pb-f-pill:hover { border-color: var(--pink); color: var(--text); }
+.pb-f-pill.active { background: color-mix(in srgb,var(--pink) 16%,transparent); border-color: var(--pink); color: var(--text); }
+.pb-search-input { flex: 1 1 210px; min-width: 160px; background: var(--card-2); border: 1px solid var(--border); border-radius: 9px; padding: 6px 11px; color: var(--text); font-family: var(--font-mono); font-size: .8rem; }
 .pb-search-input::placeholder { color: var(--text-3); }
-.pb-match-count { font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700; color: var(--pink); margin-left: auto; }
-.pb-tier-head {
-  margin-top: 18px;
-  margin-bottom: 12px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--card-2);
-  padding: 10px 14px;
-}
-.pb-tier-head > summary {
-  cursor: pointer;
-  list-style: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 0.92rem;
-  font-weight: 800;
-  color: var(--text);
-}
-.pb-tier-head > summary::-webkit-details-marker { display: none; }
+.pb-match-count { font-family: var(--font-mono); font-size: .74rem; font-weight: 700; color: var(--pink); margin-left: auto; }
+.pb-tier-head { margin: 18px 0 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--card-2); padding: 10px 14px; }
+.pb-tier-head > summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: .92rem; font-weight: 800; color: var(--text); }
 .pb-tier-head > .pb-grid { margin-top: 12px; }
-.pb-card.pb-hyp {
-  border-color: rgba(96, 165, 250, 0.40);
-  border-left: 3px solid var(--blue);
-  background: linear-gradient(180deg, rgba(96, 165, 250, 0.06), var(--card) 55%);
-}
-.pb-card.pb-hyp.pb-hyp-t3 {
-  border-color: rgba(251, 146, 60, 0.42);
-  border-left: 3px solid var(--orange);
-  background: linear-gradient(180deg, rgba(251, 146, 60, 0.06), var(--card) 55%);
-}
-[data-theme="light"] .pb-card.pb-hyp { background: linear-gradient(180deg, rgba(59, 130, 246, 0.05), var(--card) 55%); }
-[data-theme="light"] .pb-card.pb-hyp.pb-hyp-t3 { background: linear-gradient(180deg, rgba(249, 115, 22, 0.05), var(--card) 55%); }
+.pb-card.pb-hyp { border-color: color-mix(in srgb,var(--blue) 42%,transparent); border-left: 3px solid var(--blue); background: linear-gradient(180deg,color-mix(in srgb,var(--blue) 6%,transparent),var(--card) 55%); }
+.pb-card.pb-hyp.pb-hyp-t3 { border-color: color-mix(in srgb,var(--orange) 42%,transparent); border-left: 3px solid var(--orange); background: linear-gradient(180deg,color-mix(in srgb,var(--orange) 6%,transparent),var(--card) 55%); }
 .pb-details { margin-top: 4px; border-top: 1px solid var(--border); padding-top: 8px; }
-.pb-details > summary {
-  cursor: pointer;
-  list-style: none;
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  font-weight: 700;
-  color: var(--pink);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.pb-details > summary::-webkit-details-marker { display: none; }
+.pb-details > summary { cursor: pointer; list-style: none; font-family: var(--font-mono); font-size: .74rem; font-weight: 700; color: var(--pink); display: flex; align-items: center; justify-content: space-between; }
 .pb-details-body { margin-top: 8px; display: flex; flex-direction: column; gap: 7px; }
-.pb-warn-box {
-  font-size: 0.78rem;
-  color: #fecaca;
-  background: rgba(248, 113, 113, 0.10);
-  border: 1px solid rgba(248, 113, 113, 0.34);
-  border-left: 3px solid var(--red);
-  border-radius: 7px;
-  padding: 7px 10px;
-  line-height: 1.45;
-}
-[data-theme="light"] .pb-warn-box { color: #991b1b; background: rgba(239, 68, 68, 0.08); }
+.pb-warn-box { font-size: .78rem; color: var(--red); background: color-mix(in srgb,var(--red) 10%,transparent); border: 1px solid color-mix(in srgb,var(--red) 34%,transparent); border-left: 3px solid var(--red); border-radius: 7px; padding: 7px 10px; line-height: 1.45; }
 .pb-id-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-.pb-id-chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 7px;
-  border-radius: 6px;
-  border: 1px solid var(--border-strong);
-  background: var(--card-2);
-  color: var(--text-2);
-  font-family: var(--font-mono);
-  font-size: 0.70rem;
-  font-weight: 600;
-  text-decoration: none;
-}
+.pb-id-chip { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--card-2); color: var(--text-2); font-family: var(--font-mono); font-size: .7rem; font-weight: 600; }
 .pb-id-chip:hover { border-color: var(--pink); color: var(--text); }
-.pb-anchor-btn {
-  border: 1px solid var(--border);
-  background: transparent;
-  color: var(--text-3);
-  border-radius: 6px;
-  padding: 1px 6px;
-  font-family: var(--font-mono);
-  font-size: 0.70rem;
-  font-weight: 700;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-.pb-anchor-btn:hover { border-color: var(--pink); color: var(--pink); }
+.pb-anchor-btn, .pb-ab { border: 1px solid var(--border); background: transparent; color: var(--text-3); border-radius: 6px; padding: 1px 6px; font-family: var(--font-mono); font-size: .7rem; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+.pb-anchor-btn:hover, .pb-ab:hover { border-color: var(--pink); color: var(--pink); }
 .pb-is-hidden { display: none !important; }
-.pb-md-body {
-  line-height: 1.65;
-  font-size: 0.92rem;
-  color: var(--text-2);
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.pb-md-body h2, .pb-md-body h3, .pb-md-body h4 {
-  color: var(--text);
-  font-weight: 800;
-  scroll-margin-top: 84px;
-}
-.pb-md-body h2 {
-  border-top: 1px solid var(--border);
-  padding-top: 18px;
-  margin-top: 12px;
-  font-size: 1.32rem;
-}
-.pb-md-body h3 {
-  font-size: 1.05rem;
-  margin-top: 8px;
-}
-.pb-md-body ul, .pb-md-body ol {
-  margin-left: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
+.pb-t0-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 5px; }
+.pb-err-code { font-family: var(--font-mono); font-size: .76rem; }
+.pb-rt a { display: inline-flex; align-items: center; padding: 2px 6px; margin: 2px 3px 2px 0; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--card-2); color: var(--text-2); font-family: var(--font-mono); font-size: .7rem; font-weight: 600; }
+.pb-rt a:hover { border-color: var(--pink); color: var(--text); }
+.pb-c { background: var(--card); border: 1px solid var(--border); border-radius: 14px; display: flex; flex-direction: column; min-width: 0; padding: 11px 14px; gap: 5px; }
+.pb-c.dead-end { border-color: color-mix(in srgb,var(--red) 36%,transparent); }
+.pb-c.trap-crit { border-color: color-mix(in srgb,var(--coral) 42%,transparent); }
+.pb-c.pb-hyp { border-color: color-mix(in srgb,var(--blue) 42%,transparent); border-left: 3px solid var(--blue); }
+.pb-c.pb-hyp.pb-hyp-t3 { border-color: color-mix(in srgb,var(--orange) 42%,transparent); border-left: 3px solid var(--orange); }
+.pb-c header { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.pb-c h3 { font-size: .88rem; font-weight: 800; color: var(--text); line-height: 1.28; min-width: 0; }
+.pb-c p { font-size: .79rem; color: var(--text-2); line-height: 1.42; }
+.pb-c footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-family: var(--font-mono); font-size: .7rem; color: var(--text-3); }
+.pb-c footer a, .pb-cat-link { color: var(--pink); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.pb-md-body { line-height: 1.65; font-size: .92rem; color: var(--text-2); display: flex; flex-direction: column; gap: 12px; }
+.pb-md-body h2, .pb-md-body h3, .pb-md-body h4 { color: var(--text); font-weight: 800; scroll-margin-top: 84px; }
+.pb-md-body h2 { border-top: 1px solid var(--border); padding-top: 18px; margin-top: 12px; font-size: 1.32rem; }
+.pb-md-body h3 { font-size: 1.05rem; margin-top: 8px; }
+.pb-md-body ul, .pb-md-body ol { margin-left: 20px; display: flex; flex-direction: column; gap: 6px; }
 .pb-md-body strong { color: var(--text); }
-.pb-md-body a {
-  color: var(--pink);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.pb-md-pre {
-  background: var(--card-2);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 12px 14px;
-  overflow-x: auto;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  line-height: 1.5;
-  color: var(--text);
-}
-.pb-md-hr {
-  border: 0;
-  border-top: 1px solid var(--border);
-  margin: 8px 0;
-}
-@media (max-width: 920px) {
-  .pb-grid { grid-template-columns: minmax(0, 1fr); }
-}
+.pb-md-body a { color: var(--pink); text-decoration: underline; text-underline-offset: 3px; }
+.pb-md-pre { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; overflow-x: auto; font-family: var(--font-mono); font-size: .78rem; line-height: 1.5; color: var(--text); }
+.pb-md-hr { border: 0; border-top: 1px solid var(--border); margin: 8px 0; }
 @media (max-width: 640px) {
   .pb-agent-box { padding: 16px; }
-  .pb-card { padding: 15px 14px; }
-  .pb-teaser { padding: 14px; }
   .pb-filter-bar { top: 52px; padding: 10px; }
   .pb-search-input { font-size: 16px; }
-}
-
-/* WAVE 2: WOW HERO, SPOTLIGHT MAC CHECKER, 16 GB ALERT, COMPACT CARDS, LAUNCHERS & 390PX MOBILE BENCHMARKS */
-.hero { min-height: auto; padding: 38px 0 48px; }
-.hero-grid { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 30px; align-items: start; }
-.hero-fresh-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: rgba(14, 14, 22, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  font-weight: 600;
-  color: #e8e8f4;
-  margin-bottom: 14px;
-}
-.hero-title {
-  font-size: clamp(2.3rem, 4.2vw, 3.55rem);
-  line-height: 1.02;
-  letter-spacing: -0.04em;
-  margin-bottom: 12px;
-}
-.hero-verdict {
-  font-size: clamp(1.32rem, 2.3vw, 1.9rem);
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  margin-top: 8px;
-  line-height: 1.12;
-}
-.hero-sub {
-  max-width: 54ch;
-  font-size: 0.96rem;
-  line-height: 1.5;
-  margin-bottom: 14px;
-}
-.hero-pulse-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 10px;
-  padding: 9px 13px;
-  border-radius: 12px;
-  background: rgba(14, 14, 22, 0.80);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  color: #e6e6f4;
-  margin-bottom: 14px;
-}
-.hero-pulse-delta { color: #34d399; font-weight: 700; }
-.hero-pulse-sep { opacity: 0.45; }
-.hero-pulse-alert {
-  color: #fca5a5;
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.hero-pulse-alert:hover { color: #ffffff; }
-.hero-tier-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-.hero-tier-card {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: rgba(13, 13, 21, 0.82);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: #f4f4f8;
-  transition: border-color .15s, transform .15s;
-}
-.hero-tier-card:hover { border-color: rgba(244, 114, 182, 0.65); transform: translateY(-1px); }
-.hero-tier-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.hero-tier-lbl { font-family: var(--font-mono); font-size: 0.69rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #b4b4c9; }
-.hero-tier-grade { font-family: var(--font-mono); font-size: 0.69rem; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: rgba(167, 139, 250, 0.18); color: #e9d5ff; border: 1px solid rgba(167, 139, 250, 0.4); }
-.hero-tier-fps { font-family: var(--font-mono); font-size: 0.92rem; font-weight: 800; color: #ffffff; font-variant-numeric: tabular-nums; }
-.hero-tier-port { font-size: 0.74rem; color: #c4c4d8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-/* HERO SPOTLIGHT MAC CHECKER (static soft glow, 1px gradient border) */
-.mac-checker-spotlight {
-  scroll-margin-top: 84px;
-  border-radius: 18px;
-  padding: 18px 20px;
-  border: 1px solid transparent;
-  background:
-    linear-gradient(rgba(15, 15, 24, 0.95), rgba(15, 15, 24, 0.95)) padding-box,
-    linear-gradient(135deg, var(--purple), var(--pink), var(--orange)) border-box;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 0 34px rgba(236, 72, 153, 0.15);
-  color: #f4f4f8;
-  display: flex;
-  flex-direction: column;
-  gap: 11px;
-}
-[data-theme="light"] .mac-checker-spotlight {
-  background:
-    linear-gradient(rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.98)) padding-box,
-    linear-gradient(135deg, var(--purple), var(--pink), var(--orange)) border-box;
-  box-shadow: 0 18px 42px rgba(15, 15, 25, 0.18), 0 0 26px rgba(190, 24, 93, 0.10);
-  color: var(--text);
-}
-.mc-spot-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.mc-spot-title { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.02em; }
-.mc-group { display: flex; flex-direction: column; gap: 6px; }
-.mc-group-lbl { font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); }
-.mc-btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
-.mc-pill-btn {
-  min-height: 34px;
-  padding: 5px 11px;
-  border-radius: 999px;
-  border: 1px solid var(--border-strong);
-  background: var(--card-2);
-  color: var(--text-2);
-  font-family: var(--font-mono);
-  font-size: 0.76rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: border-color .15s, background .15s, color .15s;
-}
-.mc-pill-btn:hover { border-color: var(--pink); color: var(--text); }
-.mc-pill-btn.active { background: var(--pink); border-color: var(--pink); color: var(--on-pink); }
-.mc-spot-verdict {
-  padding: 11px 13px;
-  border-radius: 12px;
-  background: var(--card-2);
-  border: 1px solid var(--border);
-  font-size: 0.83rem;
-  color: var(--text-2);
-  line-height: 1.48;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-.mc-spot-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding-top: 2px; }
-.mc-spot-actions .rc-btn { font-size: 0.76rem; padding: 6px 11px; }
-.mc-jump-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: var(--pink);
-  color: var(--on-pink);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 800;
-  border: 1px solid var(--pink);
-}
-.mc-jump-btn:hover { filter: brightness(1.06); }
-
-/* ACTIVE 16 GB ALERT BANNER */
-.alert-16gb {
-  scroll-margin-top: 84px;
-  margin: 18px 0 14px;
-  padding: 14px 18px;
-  border-radius: 14px;
-  border: 1px solid rgba(248, 113, 113, 0.48);
-  background: rgba(248, 113, 113, 0.09);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  flex-wrap: wrap;
-}
-[data-theme="light"] .alert-16gb {
-  border-color: rgba(185, 28, 28, 0.36);
-  background: #fef2f2;
-}
-.alert-16gb-main { flex: 1 1 420px; min-width: 0; }
-.alert-16gb-kicker { font-family: var(--font-mono); font-size: 0.7rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--red); }
-.alert-16gb-title { font-size: 0.96rem; font-weight: 800; color: var(--text); margin-top: 2px; }
-.alert-16gb-body { font-size: 0.83rem; color: var(--text-2); margin-top: 3px; line-height: 1.46; }
-.alert-16gb-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0; }
-.alert-16gb-btn {
-  display: inline-flex;
-  align-items: center;
-  padding: 7px 13px;
-  border-radius: 999px;
-  border: 1px solid var(--border-strong);
-  background: var(--card);
-  color: var(--text);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-.alert-16gb-btn:hover { border-color: var(--red); }
-.alert-16gb-btn.primary { border-color: var(--red); color: var(--red); }
-
-/* THIS WEEK'S REAL WINS + COLLAPSED TECHNICAL SYNC LOG */
-.wins-section {
-  scroll-margin-top: 84px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 18px 20px;
-  margin-bottom: 18px;
-}
-.wins-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
-.wins-title { font-size: 1.08rem; font-weight: 800; letter-spacing: -0.02em; color: var(--text); }
-.wins-date { font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-3); }
-.wins-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
-.win-card {
-  padding: 11px 13px;
-  border-radius: 11px;
-  background: var(--card-2);
-  border: 1px solid var(--border);
-  font-size: 0.84rem;
-  color: var(--text-2);
-  line-height: 1.48;
-}
-.win-card strong { color: var(--text); }
-.tech-log-details {
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--card-2);
-  overflow: hidden;
-}
-.tech-log-summary {
-  list-style: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 14px;
-  cursor: pointer;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--text-2);
-}
-.tech-log-summary::-webkit-details-marker { display: none; }
-.tech-log-summary:hover { color: var(--text); }
-.tech-log-details[open] .faq-chev { transform: rotate(45deg); }
-.tech-log-body { padding: 12px 14px 14px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
-
-/* COMPACT COLLAPSED PROJECT CARDS (MW-SCORE v2.0 + 0->60 FPS BAR) */
-.race-card { padding: 15px 18px; border-radius: 14px; }
-.race-card.is-extra-hidden { display: none; }
-.rc-v2-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.rc-v2-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 240px; }
-.rc-v2-left .rc-avatar { width: 38px; height: 38px; flex-shrink: 0; }
-.rc-v2-left .rc-rank { width: 22px; font-size: 1.15rem; }
-.rc-v2-left .rc-name { font-size: 1.02rem; line-height: 1.2; }
-.rc-v2-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-.mw-score-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 12px;
-  border-radius: 10px;
-  background: var(--card-2);
-  border: 1px solid var(--border-strong);
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-}
-.mw-score-num, .rc-mw-score {
-  font-size: 1.55rem;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  color: var(--text);
-}
-.mw-grade-pill {
-  font-size: 0.74rem;
-  font-weight: 800;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: rgba(167, 139, 250, 0.16);
-  color: var(--purple);
-  border: 1px solid rgba(167, 139, 250, 0.35);
-}
-.mw-grade-pill.grade-a { background: rgba(52, 211, 153, 0.14); color: var(--green); border-color: rgba(52, 211, 153, 0.38); }
-[data-theme="light"] .mw-grade-pill.grade-a { background: #ecfdf5; border-color: rgba(4, 120, 87, 0.35); }
-.mw-grade-pill.grade-b { background: rgba(96, 165, 250, 0.14); color: var(--blue); border-color: rgba(96, 165, 250, 0.38); }
-[data-theme="light"] .mw-grade-pill.grade-b { background: #eff6ff; border-color: rgba(29, 78, 216, 0.30); }
-.mw-grade-pill.grade-c { background: rgba(250, 204, 21, 0.14); color: var(--gold); border-color: rgba(250, 204, 21, 0.38); }
-[data-theme="light"] .mw-grade-pill.grade-c { background: #fefce8; border-color: rgba(133, 77, 14, 0.30); }
-.mw-grade-pill.grade-d { background: rgba(248, 113, 113, 0.14); color: var(--red); border-color: rgba(248, 113, 113, 0.38); }
-[data-theme="light"] .mw-grade-pill.grade-d { background: #fef2f2; border-color: rgba(185, 28, 28, 0.30); }
-.act-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 9px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--card-2);
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: var(--text-2);
-  white-space: nowrap;
-}
-.act-badge i { width: 6px; height: 6px; border-radius: 50%; background: var(--text-3); display: inline-block; }
-.act-badge.act-very-active { color: var(--green); border-color: rgba(52, 211, 153, 0.35); }
-.act-badge.act-very-active i { background: var(--green); }
-.act-badge.act-active { color: var(--blue); border-color: rgba(96, 165, 250, 0.35); }
-.act-badge.act-active i { background: var(--blue); }
-.act-badge.act-quiet { color: var(--gold); }
-.act-badge.act-quiet i { background: var(--gold); }
-.rc-v2-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 14px;
-  flex-wrap: wrap;
-  margin-top: 10px;
-}
-.rc-v2-meta .pill-row { margin: 0; gap: 6px; }
-.rc-spec-strip {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 14px;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--text-2);
-}
-.rc-spec-item strong { color: var(--text); font-weight: 700; }
-.fps60-wrap {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 170px;
-  flex: 1 1 190px;
-  max-width: 260px;
-}
-.fps60-track {
-  position: relative;
-  flex: 1;
-  height: 8px;
-  border-radius: 999px;
-  background: var(--card-2);
-  border: 1px solid var(--border);
-  overflow: visible;
-}
-.fps60-fill {
-  height: 100%;
-  border-radius: 999px;
-  background: var(--grad);
-}
-.fps60-fill.is-unver { background: var(--text-3); opacity: 0.45; }
-.fps60-tick30 {
-  position: absolute;
-  left: 50%;
-  top: -3px;
-  bottom: -3px;
-  width: 1.5px;
-  background: var(--text-2);
-  opacity: 0.75;
-}
-.fps60-lbl { font-family: var(--font-mono); font-size: 0.69rem; color: var(--text-3); white-space: nowrap; }
-.rc-short { font-size: 0.87rem; color: var(--text-2); line-height: 1.46; margin: 9px 0 10px; }
-.rc-v2-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.rc-tech-details {
-  width: 100%;
-  margin-top: 6px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--card-2);
-  overflow: hidden;
-}
-.rc-tech-summary {
-  list-style: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 8px 12px;
-  cursor: pointer;
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  font-weight: 700;
-  color: var(--text-2);
-}
-.rc-tech-summary::-webkit-details-marker { display: none; }
-.rc-tech-summary:hover { color: var(--text); }
-.rc-tech-details[open] .rc-tech-chev { transform: rotate(45deg); }
-.rc-tech-chev { color: var(--pink); font-weight: 800; transition: transform .15s; }
-.rc-tech-body { padding: 13px 15px 15px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 13px; }
-.rc-drawer-sec { display: flex; flex-direction: column; gap: 7px; }
-.rc-drawer-head {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-3);
-}
-.rc-mw-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-.rc-mw-pill {
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--text-2);
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-.rc-mw-pill-top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
-.rc-mw-pill strong { color: var(--text); }
-.rc-mw-bar-track {
-  height: 5px;
-  border-radius: 999px;
-  background: var(--card-2);
-  overflow: hidden;
-}
-.rc-mw-bar-fill {
-  height: 100%;
-  border-radius: 999px;
-  background: var(--grad);
-}
-.rc-mw-pill.is-pen { border-color: rgba(248, 113, 113, 0.45); color: var(--red); }
-.rc-mw-pill.is-pen strong { color: var(--red); }
-.rc-mw-bar-fill.is-pen { background: var(--red); }
-.rc-parity-foot {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--text-3);
-  padding: 6px 10px;
-  border-radius: 8px;
-  background: var(--card);
-  border: 1px solid var(--border);
-}
-.rc-climb-box {
-  padding: 11px 13px;
-  border-radius: 10px;
-  background: rgba(167, 139, 250, 0.08);
-  border: 1px solid rgba(167, 139, 250, 0.28);
-}
-[data-theme="light"] .rc-climb-box {
-  background: rgba(124, 58, 237, 0.06);
-  border-color: rgba(124, 58, 237, 0.24);
-}
-.rc-climb-head {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--purple);
-  margin-bottom: 6px;
-}
-.rc-climb-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  font-size: 0.81rem;
-  color: var(--text);
-  line-height: 1.44;
-}
-.rc-climb-list li { display: flex; gap: 7px; align-items: flex-start; }
-.rc-climb-list li::before {
-  content: '→';
-  font-family: var(--font-mono);
-  font-weight: 800;
-  color: var(--pink);
-  flex-shrink: 0;
-}
-.rc-status-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-.rc-blocker-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.rc-blocker-item {
-  font-size: 0.8rem;
-  color: var(--text-2);
-  line-height: 1.44;
-  padding-left: 12px;
-  position: relative;
-}
-.rc-blocker-item::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 7px;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--orange);
-}
-.rc-blocker-item.sev-major::before { background: var(--red); }
-.rc-blocker-sev {
-  font-family: var(--font-mono);
-  font-size: 0.67rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  padding: 1px 5px;
-  border-radius: 4px;
-  margin-right: 5px;
-  background: rgba(248, 113, 113, 0.16);
-  color: var(--red);
-  border: 1px solid rgba(248, 113, 113, 0.35);
-}
-.rc-blocker-link {
-  font-family: var(--font-mono);
-  font-size: 0.71rem;
-  color: var(--pink);
-  margin-left: 5px;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  white-space: nowrap;
-}
-.rc-drawer-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px 14px;
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
-  font-size: 0.76rem;
-  color: var(--text-3);
-}
-.ports-reveal-wrap { display: flex; justify-content: center; margin-top: 18px; }
-.ports-reveal-btn {
-  padding: 10px 20px;
-  border-radius: 999px;
-  border: 1px solid var(--border-strong);
-  background: var(--card);
-  color: var(--text);
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: border-color .15s, background .15s;
-}
-.ports-reveal-btn:hover { border-color: var(--pink); background: var(--card-hover); }
-
-/* UNIFIED COMPACT LAUNCHERS (#mac-launcher) */
-.launcher-grid-2 {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 12px;
-}
-.lch-col {
-  padding: 14px 16px;
-  border-radius: 14px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.lch-col-head { display: flex; align-items: center; gap: 12px; }
-.lch-col-logo { width: 48px; height: 48px; object-fit: contain; flex-shrink: 0; border-radius: 10px; background: #0f172a; padding: 4px; }
-.lch-col-title { font-size: 0.96rem; font-weight: 800; color: var(--text); line-height: 1.22; }
-.lch-col-desc { font-size: 0.83rem; color: var(--text-2); line-height: 1.46; }
-.lch-col-warn { font-size: 0.78rem; font-weight: 700; color: var(--red); }
-.lch-col-foot { margin-top: auto; padding-top: 4px; display: flex; gap: 8px; flex-wrap: wrap; }
-.lch-reqs-bar {
-  margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
-  font-size: 0.79rem;
-  color: var(--text-2);
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-.lch-reqs-bar strong { color: var(--text); }
-
-/* COLLAPSIBLE SECONDARY SECTIONS (.sec-fold) */
-.sec-fold {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  overflow: hidden;
-  margin-top: 22px;
-}
-.sec-fold-summary {
-  list-style: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 16px 20px;
-  cursor: pointer;
-}
-.sec-fold-summary::-webkit-details-marker { display: none; }
-.sec-fold-summary:hover { background: var(--card-hover); }
-.sec-fold[open] > .sec-fold-summary .faq-chev { transform: rotate(45deg); }
-.sec-fold-title { font-size: 1.05rem; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
-.sec-fold-sub { font-size: 0.82rem; color: var(--text-2); margin-top: 2px; }
-.sec-fold-body { padding: 16px 20px 20px; border-top: 1px solid var(--border); }
-.mw-why-box {
-  padding: 16px 18px;
-  border-radius: 14px;
-  background: var(--card-2);
-  border: 1px solid var(--border-strong);
-  margin-bottom: 18px;
-}
-.mw-why-title { font-size: 1.04rem; font-weight: 800; color: var(--text); margin-bottom: 6px; }
-.mw-why-desc { font-size: 0.84rem; color: var(--text-2); line-height: 1.54; margin-bottom: 12px; }
-.mw-pillars-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.mw-pillar-card { padding: 10px 12px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); font-size: 0.78rem; color: var(--text-2); line-height: 1.44; }
-.mw-pillar-card strong { display: block; color: var(--text); font-family: var(--font-mono); font-size: 0.74rem; margin-bottom: 3px; }
-.cmp-lch-strip {
-  margin-top: 14px;
-  padding: 13px 16px;
-  border-radius: 12px;
-  background: var(--card-2);
-  border: 1px solid var(--border);
-  font-size: 0.84rem;
-  color: var(--text-2);
-  line-height: 1.5;
-  scroll-margin-top: 84px;
-}
-.cmp-lch-strip strong { color: var(--text); }
-.mt-note-btn {
-  display: none;
-  margin-top: 4px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1px solid var(--border-strong);
-  background: var(--card);
-  color: var(--pink);
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-@media (max-width: 920px) {
-  .hero-grid, .wins-grid, .launcher-grid-2, .mw-pillars-grid, .rc-status-grid { grid-template-columns: minmax(0, 1fr); }
-  .rc-mw-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-/* 390px MOBILE STACKED CARDS FOR #mac-tests (ZERO HORIZONTAL OVERFLOW) */
-@media (max-width: 640px) {
-  .hero { padding: 24px 0 34px; }
-  .hero-title { font-size: clamp(1.95rem, 8.2vw, 2.55rem); }
-  .hero-verdict { font-size: clamp(1.15rem, 5vw, 1.45rem); }
-  .hero-tier-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .mac-checker-spotlight { padding: 14px; border-radius: 14px; }
-  .rc-mw-grid { grid-template-columns: minmax(0, 1fr); }
-  .fps60-wrap { max-width: none; }
-  table.mt-table { min-width: 0; width: 100%; display: block; }
-  table.mt-table thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
-  table.mt-table tbody { display: flex; flex-direction: column; gap: 10px; padding: 10px; }
-  table.mt-table tr {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 6px 10px;
-    padding: 12px 13px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--card-2);
-  }
-  table.mt-table tr:hover td { background: transparent; }
-  table.mt-table td { display: block; padding: 0; border: 0; text-align: left; min-width: 0; }
-  table.mt-table td:first-child, table.mt-table td:last-child { padding: 0; text-align: left; }
-  table.mt-table td:nth-child(1) { grid-column: 1; font-weight: 800; color: var(--text); }
-  table.mt-table td:nth-child(2) { grid-column: 2; text-align: right; font-weight: 700; color: var(--text-2); }
-  table.mt-table td:nth-child(3) { grid-column: 1; font-size: 0.84rem; }
-  table.mt-table td:nth-child(4) { grid-column: 2; text-align: right; }
-  table.mt-table td:nth-child(5) {
-    grid-column: 1 / -1;
-    padding: 7px 10px;
-    border-radius: 8px;
-    background: var(--card);
-    border: 1px solid var(--border);
-    font-size: 0.92rem;
-    font-weight: 800;
-  }
-  table.mt-table td:nth-child(6) { grid-column: 1; grid-row: 4; }
-  table.mt-table td:nth-child(7) { grid-column: 1 / -1; grid-row: 5; }
-  table.mt-table td:nth-child(8) { grid-column: 2; grid-row: 4; text-align: right; }
-  table.mt-table td[colspan] { grid-column: 1 / -1; text-align: center; }
-  table.mt-table .mt-note-txt { -webkit-line-clamp: 2; }
-  table.mt-table .mt-note-btn { display: inline-flex; align-items: center; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-bg { animation: none; transform: scale(1.0); }
-  .live-dot, .master-fill::after { animation: none; }
-  .master-fill, .seg6-fill, .sm-fill, .inline-bar-fill { transition: none; }
 }
 """
 
@@ -4386,69 +2215,18 @@ NOTE_TOGGLE_JS = r"""
 """
 
 APP_JS = "(function () {\n" + FILE_LINKS_JS + NOTE_TOGGLE_JS + r"""
-  const DATA = window.METALWATCH_DATA;
-
-  // 2-layer i18n: static UI keys live in DATA.i18n.ui; dynamic data strings are hash-cached
-  // in data/i18n/content.json on disk and indexed here by English source text for instant
-  // synchronous file:// switching with zero extra token cost on unchanged strings.
+  const DATA = window.METALWATCH_DATA || {};
   const SUPPORTED_LANGS = ['en', 'es', 'fr', 'de', 'pt'];
-  const LANG_LABELS = {
-    en: 'English',
-    es: 'Español',
-    fr: 'Français',
-    de: 'Deutsch',
-    pt: 'Português',
-  };
   const I18N_UI = (DATA.i18n && DATA.i18n.ui) || {};
-  const I18N_CONTENT_BY_EN = {};
-  if (DATA.i18n && DATA.i18n.content) {
-    Object.keys(DATA.i18n.content).forEach((h) => {
-      const entry = DATA.i18n.content[h];
-      if (entry && entry.en) I18N_CONTENT_BY_EN[String(entry.en).trim()] = entry;
-    });
-  }
-
-  const PAGE_LANG = (DATA && DATA.page_lang && SUPPORTED_LANGS.includes(DATA.page_lang))
-    ? DATA.page_lang
-    : 'en';
-  let activeLang = PAGE_LANG;
-  let barsRevealedOnce = true;
-  const cardExpandedState = {};
+  const PAGE_LANG = (DATA.page_lang && SUPPORTED_LANGS.includes(DATA.page_lang)) ? DATA.page_lang : 'en';
+  const PROJECTS = DATA.projects_slim || DATA.projects || [];
+  const PROJECTS_BY_ID = new Map(PROJECTS.map(p => [p.id, p]));
 
   function t(key) {
-    const pack = I18N_UI[activeLang] || I18N_UI.en || {};
+    const pack = I18N_UI[PAGE_LANG] || I18N_UI.en || {};
     if (Object.prototype.hasOwnProperty.call(pack, key)) return pack[key];
     const enPack = I18N_UI.en || {};
     return Object.prototype.hasOwnProperty.call(enPack, key) ? enPack[key] : key;
-  }
-
-  function tr(enText) {
-    if (enText == null) return '';
-    const trimmed = String(enText).trim();
-    if (!trimmed || activeLang === 'en') return String(enText);
-    const entry = I18N_CONTENT_BY_EN[trimmed];
-    return (entry && entry[activeLang]) ? entry[activeLang] : String(enText);
-  }
-
-  function verKey(ver) {
-    const v = String(ver || '').toLowerCase();
-    if (v.includes('verified')) return 'ver_verified';
-    if (v.includes('provisional')) return 'ver_provisional';
-    if (v.includes('self')) return 'ver_self';
-    if (v.includes('documented')) return 'ver_documented';
-    if (v.includes('groundwork')) return 'ver_groundwork';
-    return '';
-  }
-
-  function trHwCell(val) {
-    const s = String(val || '').trim();
-    if (s === 'Yes') return t('yes');
-    if (s === 'No') return t('no');
-    if (s === 'Yes (Gen 3)') return t('yes_gen3');
-    if (s === 'Yes + PSSR') return t('yes_pssr');
-    if (s === 'Enhanced') return t('enhanced');
-    if (s === 'Geometry Eng.') return t('geom_eng');
-    return s;
   }
 
   function mwTrack(name, props) {
@@ -4460,28 +2238,40 @@ APP_JS = "(function () {\n" + FILE_LINKS_JS + NOTE_TOGGLE_JS + r"""
     } catch (_) {}
   }
 
-  // Theme toggle (Dark default like PortWatch live)
+  function esc(val) {
+    return String(val == null ? '' : val)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // Theme toggle (Dark default)
   const root = document.documentElement;
   let savedTheme = 'dark';
   try { savedTheme = localStorage.getItem('mw-theme') || 'dark'; } catch (_) {}
   if (savedTheme === 'light') root.setAttribute('data-theme', 'light');
   const themeBtn = document.getElementById('theme-toggle');
   function syncThemeBtn() {
+    if (!themeBtn) return;
     const isLight = root.getAttribute('data-theme') === 'light';
     themeBtn.title = isLight ? t('theme_to_dark') : t('theme_to_light');
     themeBtn.textContent = isLight ? '☀' : '☾';
   }
   syncThemeBtn();
-  themeBtn.addEventListener('click', () => {
-    const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-    if (next === 'light') root.setAttribute('data-theme', 'light');
-    else root.removeAttribute('data-theme');
-    try { localStorage.setItem('mw-theme', next); } catch (_) {}
-    syncThemeBtn();
-  });
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      if (next === 'light') root.setAttribute('data-theme', 'light');
+      else root.removeAttribute('data-theme');
+      try { localStorage.setItem('mw-theme', next); } catch (_) {}
+      syncThemeBtn();
+    });
+  }
 
   // Relative updated time
   function updateAge() {
+    if (!DATA.meta || !DATA.meta.last_updated_utc) return;
     const dt = new Date(DATA.meta.last_updated_utc);
     const diffSec = Math.max(0, Math.floor((Date.now() - dt.getTime()) / 1000));
     let txt;
@@ -4498,12 +2288,12 @@ APP_JS = "(function () {\n" + FILE_LINKS_JS + NOTE_TOGGLE_JS + r"""
   updateAge();
   setInterval(updateAge, 30000);
 
-  // Live elapsed timer since executable release (guarded when Hero timer is removed)
-  const releaseTs = new Date(DATA.meta.dump_released_utc).getTime();
+  // Live elapsed timer (guarded when Hero timer is removed)
+  const releaseTs = DATA.meta && DATA.meta.dump_released_utc ? new Date(DATA.meta.dump_released_utc).getTime() : 0;
   function pad(n) { return String(n).padStart(2, '0'); }
   function tickCountdown() {
     const dEl = document.getElementById('cd-d');
-    if (!dEl) return;
+    if (!dEl || !releaseTs) return;
     const s = Math.max(0, Math.floor((Date.now() - releaseTs) / 1000));
     dEl.textContent = pad(Math.floor(s / 86400));
     const hEl = document.getElementById('cd-h');
@@ -4518,8 +2308,7 @@ APP_JS = "(function () {\n" + FILE_LINKS_JS + NOTE_TOGGLE_JS + r"""
     setInterval(tickCountdown, 1000);
   }
 
-  // Scroll-triggered progress bar animation (starts at 0% on initial reveal, preserves visible
-  // widths when DOM re-renders on language switch/filter so bars never snap back to 0%).
+  // Progress bar reveal observer
   let barObserver = null;
   if ('IntersectionObserver' in window) {
     barObserver = new IntersectionObserver((entries) => {
@@ -4527,270 +2316,20 @@ APP_JS = "(function () {\n" + FILE_LINKS_JS + NOTE_TOGGLE_JS + r"""
         if (!entry.isIntersecting) return;
         const el = entry.target;
         if (el.dataset.width) el.style.width = el.dataset.width;
-        barsRevealedOnce = true;
         barObserver.unobserve(el);
       });
     }, { threshold: 0.08, rootMargin: '0px 0px -16px 0px' });
   }
   function observeBars(scope, immediate) {
-    const els = (scope || document).querySelectorAll('[data-width]');
-    els.forEach(el => {
-      if (immediate || !barObserver) {
-        el.style.width = el.dataset.width;
-      } else {
-        barObserver.observe(el);
-      }
+    (scope || document).querySelectorAll('[data-width]').forEach(el => {
+      if (immediate || !barObserver) el.style.width = el.dataset.width;
+      else barObserver.observe(el);
     });
   }
   window.addEventListener('beforeprint', () => {
     document.querySelectorAll('[data-width]').forEach(el => { el.style.width = el.dataset.width; });
   });
   observeBars(document, false);
-
-  function esc(val) {
-    return String(val == null ? '' : val)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-  function escBold(val) {
-    return esc(val)
-      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-      .replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
-  }
-
-  function nvMetalEmblemHtml() {
-    // Custom inline Metal-prism + NV SVG replaces blank white GitHub profile avatars cleanly
-    return `<span class="av-emblem" aria-hidden="true"><svg viewBox="0 0 46 46" fill="none"><polygon points="23,4 40,14 23,24 6,14" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.34)" stroke-width="1"/><polygon points="6,14 23,24 23,42 6,32" fill="rgba(10,10,16,0.28)" stroke="rgba(255,255,255,0.20)" stroke-width="1"/><polygon points="40,14 40,32 23,42 23,24" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.22)" stroke-width="1"/><text x="23" y="28.5" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="14.5" font-weight="800" letter-spacing="-0.5">NV</text></svg></span>`;
-  }
-
-  function avatarHtml(initials, repo, isPrivate, useGithubAvatar) {
-    if (useGithubAvatar === false && initials === 'NV') {
-      return nvMetalEmblemHtml();
-    }
-    const allowGh = useGithubAvatar !== false;
-    const ghOwner = (allowGh && !isPrivate && repo && repo.includes('/') && !repo.includes(' '))
-      ? repo.split('/')[0]
-      : '';
-    const avImg = ghOwner
-      ? `<img class="av-img" src="https://github.com/${esc(ghOwner)}.png?size=96" alt="" role="presentation" loading="lazy" onerror="this.remove()">`
-      : '';
-    return `<span class="av-txt">${esc(initials)}</span>${avImg}`;
-  }
-
-  // Visibility filter (Active default / Open-Source / Private / Archived / All) & sorting
-  let activeVis = 'active';
-  let activeSort = 'mw';
-  let showAllPorts = false;
-  const TRACK_PREVIEW_CAP = { fast_track: 5, native: 3 };
-
-  function gradeTone(grade) {
-    const g = String(grade || 'D');
-    if (g.startsWith('S') || g.startsWith('A')) return 'grade-a';
-    if (g.startsWith('B')) return 'grade-b';
-    if (g.startsWith('C')) return 'grade-c';
-    return 'grade-d';
-  }
-
-  function actCls(actKey) {
-    if (actKey === 'act_very_active') return 'act-very-active';
-    if (actKey === 'act_active') return 'act-active';
-    if (actKey === 'act_quiet') return 'act-quiet';
-    return '';
-  }
-
-  function shortStackPill(p) {
-    if (p.pill_override === 'pill_arm64') return `<span class="pill arm64">${esc(t('stack_pure_arm64'))}</span>`;
-    if (p.pill_override === 'pill_hybrid') return `<span class="pill hybrid">${esc(t('stack_hybrid_metal'))}</span>`;
-    if (p.track === 'native') return `<span class="pill native">${esc(t('stack_native_metal'))}</span>`;
-    return `<span class="pill fast">${esc(t('stack_d3dmetal'))}</span>`;
-  }
-
-  function renderCards(track, mountId, immediateBars) {
-    const mount = document.getElementById(mountId);
-    if (!mount) return;
-    let items = DATA.projects.filter(p => p.track === track);
-    if (activeVis === 'active') items = items.filter(p => !p.archived);
-    else if (activeVis === 'public') items = items.filter(p => !p.is_private && !p.archived);
-    else if (activeVis === 'private') items = items.filter(p => Boolean(p.is_private) && !p.archived);
-    else if (activeVis === 'archived') items = items.filter(p => Boolean(p.archived));
-    items.sort((a, b) => {
-      if (activeSort === 'name') return a.name.localeCompare(b.name);
-      if (activeSort === 'score') return (Number(a.archived) - Number(b.archived)) || (b.score - a.score);
-      return (Number(a.archived) - Number(b.archived))
-        || (Number(b.mw_score || 0) - Number(a.mw_score || 0))
-        || (b.score - a.score);
-    });
-
-    if (!items.length) {
-      mount.innerHTML = `<div class="race-card"><p class="rc-summary" style="margin:0">${esc(t('no_projects'))}</p></div>`;
-      return;
-    }
-
-    const projectsById = {};
-    DATA.projects.forEach(pr => { if (pr && pr.id) projectsById[pr.id] = pr; });
-    const cap = (!showAllPorts && activeVis === 'active') ? (TRACK_PREVIEW_CAP[track] || 5) : 9999;
-
-    mount.innerHTML = items.map((p, idx) => {
-      const hiddenCls = idx >= cap ? ' is-extra-hidden' : '';
-      const verClass = p.verification === 'Verified' ? 'verified' : 'warn';
-      const vk = verKey(p.verification);
-      const verLabel = vk ? t(vk) : p.verification;
-      const stackPill = p.archived
-        ? `<span class="pill archived">${esc(t('pill_archived'))}</span>`
-        : shortStackPill(p);
-      const hub = DATA.port_hubs[p.id];
-      const pref = PAGE_LANG === 'en' ? '' : '../';
-      const hubBtn = hub
-        ? `<a class="rc-btn" href="${localHref(pref + 'ports/' + hub + '/')}">${esc(t('btn_deep_hub'))}</a>`
-        : '';
-      const mirrorBtn = p.mirror_url
-        ? `<a class="rc-btn" href="${esc(p.mirror_url)}" target="_blank" rel="noopener noreferrer">${esc(t('pill_mirror'))}</a>`
-        : '';
-      const extLabel = p.is_private ? t('btn_thread') : t('btn_github');
-      const mwScore = Number(p.mw_score != null ? p.mw_score : p.score);
-      const mwGrade = p.mw_grade || 'C';
-      const actKey = p.activity_key || 'act_dormant';
-      const actLabel = t(actKey);
-      const peakFps = Number(p.peak_fps || 0);
-      const fpsPct = Math.max(0, Math.min(100, (peakFps / 60.0) * 100.0));
-      const isUnver = p.verification !== 'Verified';
-      const bd = p.mw_breakdown || {};
-      const penVal = Number(bd.penalty || 0);
-
-      let parityTxt = `PortWatch Parity: ${Number(p.score).toFixed(1)}% (${tr(p.milestone)})`;
-      const sc = p.scoring || {};
-      if (sc.playable) {
-        const story = Math.max(0, Math.min(1, Number(sc.story || 0)));
-        const rendering = Math.max(0, Math.min(1, Number(sc.rendering || 0)));
-        const fpsAvg = Math.max(0, Number(sc.fps_avg || 0));
-        const stability = Math.max(0, Math.min(1, Number(sc.stability || 0)));
-        const verRaw = String(p.verification || '');
-        const isSrCap = !p.archived && verRaw === 'Self-reported';
-        const sPts = 17.5 * story;
-        const rPts = 12.5 * rendering;
-        const pPts = isSrCap ? 0.0 : 10.0 * Math.min(fpsAvg / 30.0, 1.0);
-        const stPts = 10.0 * stability;
-        const total = Math.round((50.0 + sPts + rPts + pPts + stPts) * 10) / 10;
-        const perfPart = isSrCap ? '0.0 FPS (unverified)' : `${pPts.toFixed(2)} Perf (${Number(fpsAvg.toPrecision(12))}/30 FPS)`;
-        parityTxt = `PortWatch Parity: ${total.toFixed(1)}% (50.0 Base + ${sPts.toFixed(2)} Story + ${rPts.toFixed(2)} Render + ${perfPart} + ${stPts.toFixed(2)} Stability)`;
-      }
-
-      const pillarRows = [
-        [t('mw_p1_short'), Number(bd.perf || 0), 24],
-        [t('mw_p2_short'), Number(bd.visuals || 0), 14],
-        [t('mw_p3_short'), Number(bd.stability || 0), 12],
-        [t('mw_p4_short'), Number(bd.breadth || 0), 10],
-        [t('mw_p5_short'), Number(bd.arch || 0), 6],
-        [t('mw_p6_short'), Number(bd.accessibility || 0), 4],
-      ];
-      const mwBarsHtml = pillarRows.map(([lbl, val, maxv]) => {
-        const pct = Math.max(0, Math.min(100, (val / maxv) * 100));
-        return `<div class="rc-mw-pill"><div class="rc-mw-pill-top"><span>${esc(lbl)}</span><strong>${val.toFixed(1)}/${maxv}</strong></div><div class="rc-mw-bar-track"><div class="rc-mw-bar-fill" style="width:${pct.toFixed(0)}%"></div></div></div>`;
-      }).join('');
-      const penBarHtml = penVal < 0
-        ? `<div class="rc-mw-pill is-pen"><div class="rc-mw-pill-top"><span>${esc(t('mw_penalty_lbl'))}</span><strong>${penVal.toFixed(1)}</strong></div><div class="rc-mw-bar-track"><div class="rc-mw-bar-fill is-pen" style="width:${Math.min(100, (Math.abs(penVal) / 4) * 100).toFixed(0)}%"></div></div></div>`
-        : '';
-      const mwGridHtml = `<div class="rc-drawer-sec"><div class="rc-drawer-head">${esc(t('drawer_breakdown_head'))}</div><div class="rc-mw-grid">${mwBarsHtml}${penBarHtml}</div><div class="rc-parity-foot">${esc(parityTxt)}</div></div>`;
-
-      const headroom = Math.max(0, Math.round((100 - mwScore) * 10) / 10);
-      const climbList = Array.isArray(p.climb_tips) ? p.climb_tips : [];
-      const climbHtml = climbList.length
-        ? `<div class="rc-climb-box"><div class="rc-climb-head">${esc(t('drawer_climb_head').replace('{pts}', headroom.toFixed(1)))}</div><ul class="rc-climb-list">${climbList.map(tip => `<li><span>${esc(tip)}</span></li>`).join('')}</ul></div>`
-        : '';
-
-      const worksCompact = (Array.isArray(p.works_compact) && p.works_compact.length)
-        ? p.works_compact
-        : (p.works || []).slice(0, 3).map(w => tr(w));
-      const worksUlHtml = worksCompact.length
-        ? `<ul class="wb-list works">${worksCompact.map(w => `<li>${esc(w)}</li>`).join('')}</ul>`
-        : `<p class="rc-summary" style="margin:0;font-size:0.8rem">${esc(tr(p.milestone))}</p>`;
-
-      const actBlockers = Array.isArray(p.active_blockers) ? p.active_blockers : [];
-      let blockersUlHtml = '';
-      if (actBlockers.length) {
-        blockersUlHtml = `<ul class="rc-blocker-list">${actBlockers.map(b => {
-          const isMaj = b.severity === 'major_regression' || b.severity === 'disqualifying';
-          const sevBadge = isMaj ? `<span class="rc-blocker-sev">${esc(b.severity.replace('_', ' '))}</span>` : '';
-          const linkHtml = b.source_url && b.source_label
-            ? `<a class="rc-blocker-link" href="${esc(b.source_url)}" target="_blank" rel="noopener noreferrer">${esc(b.source_label)} ↗</a>`
-            : '';
-          return `<li class="rc-blocker-item${isMaj ? ' sev-major' : ''}">${sevBadge}${esc(b.summary)}${linkHtml}</li>`;
-        }).join('')}</ul>`;
-      } else if (Array.isArray(p.blocking) && p.blocking.length) {
-        blockersUlHtml = `<ul class="wb-list blocking">${p.blocking.slice(0, 3).map(b => `<li>${esc(tr(b))}</li>`).join('')}</ul>`;
-      } else {
-        blockersUlHtml = `<p class="rc-summary" style="margin:0;font-size:0.8rem">${esc(t('drawer_no_blockers'))}</p>`;
-      }
-
-      const histHref = hub ? localHref(pref + 'ports/' + hub + '/') : esc(p.url);
-      const histAttrs = hub ? '' : ' target="_blank" rel="noopener noreferrer"';
-      const detailsLbl = t('card_tech_details').replace('{score}', Number(p.score).toFixed(1));
-
-      return `
-      <article class="race-card${p.archived ? ' is-archived' : ''}${hiddenCls}" id="proj-${esc(p.id)}">
-        <div class="rc-v2-top">
-          <div class="rc-v2-left">
-            <div class="rc-rank">${idx + 1}</div>
-            <div class="rc-avatar" style="--accent:${esc(p.accent)}">${avatarHtml(p.initials, p.repo, p.is_private, p.use_github_avatar)}</div>
-            <div style="min-width:0">
-              <h3 class="rc-name">${esc(p.name)}</h3>
-              <a class="rc-repo" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(p.repo)}</a>
-            </div>
-          </div>
-          <div class="rc-v2-right">
-            <div class="mw-score-badge" title="MW-Score v2.0 (0-100)">
-              <span class="mw-score-num rc-mw-score">${mwScore.toFixed(1)}</span>
-              <span class="mw-grade-pill ${gradeTone(mwGrade)}">${esc(t('mw_grade_prefix'))} ${esc(mwGrade)}</span>
-            </div>
-            <span class="act-badge ${actCls(actKey)}"><i></i>${esc(actLabel)}</span>
-          </div>
-        </div>
-        <div class="rc-v2-meta">
-          <div class="pill-row">
-            <span class="pill ${verClass}">${esc(verLabel)}</span>
-            ${stackPill}
-          </div>
-          <div class="rc-spec-strip">
-            <span class="rc-spec-item">${esc(t('spec_base_16g'))}: <strong>${esc(p.base_fps_label || t('spec_untested'))}</strong></span>
-            <span class="rc-spec-item">${esc(t('spec_pro_max'))}: <strong>${esc(p.high_fps_label || t('spec_unverified'))}</strong></span>
-            <span class="rc-spec-item">${esc(t('spec_min_ram'))}: <strong>${esc(p.ram_floor || '24 GB+')}</strong></span>
-          </div>
-          <div class="fps60-wrap" title="Verified native FPS on 0 to 60 scale (30 FPS tick at midpoint)">
-            <div class="fps60-track">
-              <div class="fps60-fill${isUnver ? ' is-unver' : ''}" style="width:${fpsPct.toFixed(1)}%"></div>
-              <span class="fps60-tick30" aria-hidden="true"></span>
-            </div>
-            <span class="fps60-lbl">${isUnver ? esc(t('spec_unverified')) : (peakFps > 0 ? peakFps.toFixed(0) + '/60' : '0/60')}</span>
-          </div>
-        </div>
-        <p class="rc-short">${esc(tr(p.summary_short || p.summary))}</p>
-        <div class="rc-v2-actions">
-          ${hubBtn}
-          ${mirrorBtn}
-          <a class="rc-btn" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" data-umami-event="project-outbound" data-umami-event-project="${esc(p.id)}">${esc(extLabel)}</a>
-          <button class="rc-btn rc-badge-btn" type="button" data-badge-id="${esc(p.id)}" data-umami-event="badge-copy" data-umami-event-project="${esc(p.id)}">${esc(t('btn_badge'))}</button>
-        </div>
-        <details class="rc-tech-details" name="port-card">
-          <summary class="rc-tech-summary"><span>${esc(detailsLbl)}</span><span class="rc-tech-chev" aria-hidden="true">+</span></summary>
-          <div class="rc-tech-body">
-            ${mwGridHtml}
-            ${climbHtml}
-            <div class="rc-status-grid">
-              <div class="rc-drawer-sec"><div class="rc-drawer-head">${esc(t('drawer_highlights_head'))}</div>${worksUlHtml}</div>
-              <div class="rc-drawer-sec"><div class="rc-drawer-head">${esc(t('drawer_blockers_head'))}</div>${blockersUlHtml}</div>
-            </div>
-            <div class="rc-drawer-foot">
-              <span>${esc(p.stats_line || p.repo)} · ${esc(t('reviewed'))} ${esc(p.reviewed_date || '2026-12-21')}</span>
-              <a class="rc-btn" href="${histHref}"${histAttrs}>${esc(t('drawer_full_history'))}</a>
-            </div>
-          </div>
-        </details>
-      </article>`;
-    }).join('');
-    observeBars(mount, true);
-  }
 
   function copyTextClip(text, btn, idleLabel) {
     const done = () => {
@@ -4813,42 +2352,99 @@ APP_JS = "(function () {\n" + FILE_LINKS_JS + NOTE_TOGGLE_JS + r"""
     }
   }
 
-  // Event delegation for collapsible details toggles & 1-click README SVG badge copy
+  // Hydrate SSR project cards directly on existing <article> DOM nodes (zero innerHTML rebuild)
+  let activeVis = 'active';
+  let activeSort = 'mw';
+  let showAllPorts = false;
+  const TRACK_PREVIEW_CAP = { fast_track: 5, native: 3 };
+
+  function hydrateTrack(track, mountId) {
+    const mount = document.getElementById(mountId);
+    if (!mount) return;
+    const cards = Array.from(mount.querySelectorAll('article.race-card'));
+    const cap = (!showAllPorts && activeVis === 'active') ? (TRACK_PREVIEW_CAP[track] || 5) : 9999;
+
+    const visible = [];
+    const projOf = (card) => PROJECTS_BY_ID.get(card.id && card.id.startsWith('proj-') ? card.id.slice(5) : '') || {};
+    cards.forEach(card => {
+      const p = projOf(card);
+      const isArch = Boolean(p.archived);
+      const isPriv = Boolean(p.is_private);
+      let match = true;
+      if (activeVis === 'active') match = !isArch;
+      else if (activeVis === 'public') match = !isPriv && !isArch;
+      else if (activeVis === 'private') match = isPriv && !isArch;
+      else if (activeVis === 'archived') match = isArch;
+      card.classList.toggle('is-filtered-out', !match);
+      card.hidden = !match;
+      if (match) visible.push(card);
+      else card.classList.remove('is-extra-hidden');
+    });
+
+    visible.sort((a, b) => {
+      const pa = projOf(a), pb = projOf(b);
+      const aArch = pa.archived ? 1 : 0;
+      const bArch = pb.archived ? 1 : 0;
+      if (activeSort === 'name') return String(pa.name || '').localeCompare(String(pb.name || ''));
+      if (activeSort === 'score') return (aArch - bArch) || (Number(pb.score || 0) - Number(pa.score || 0));
+      return (aArch - bArch)
+        || (Number(pb.mw_score || 0) - Number(pa.mw_score || 0))
+        || (Number(pb.score || 0) - Number(pa.score || 0));
+    });
+
+    visible.forEach((card, idx) => {
+      const isExtra = idx >= cap;
+      card.classList.toggle('is-extra-hidden', isExtra);
+      const rk = card.querySelector('.rc-rank');
+      if (rk) rk.textContent = String(idx + 1);
+      mount.appendChild(card);
+    });
+
+    let emptyEl = mount.querySelector('.rc-empty-msg');
+    if (!visible.length) {
+      if (!emptyEl) {
+        emptyEl = document.createElement('div');
+        emptyEl.className = 'race-card rc-empty-msg';
+        emptyEl.innerHTML = `<p class="rc-summary" style="margin:0">${esc(t('no_projects'))}</p>`;
+        mount.appendChild(emptyEl);
+      }
+      emptyEl.hidden = false;
+    } else if (emptyEl) {
+      emptyEl.hidden = true;
+    }
+  }
+
+  function hydrateAllTracks() {
+    hydrateTrack('native', 'native-list');
+    hydrateTrack('fast_track', 'fast-list');
+  }
+
   ['native-list', 'fast-list'].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
     el.addEventListener('click', (e) => {
       const bBtn = e.target.closest('.rc-badge-btn');
-      if (bBtn) {
-        const pid = bBtn.dataset.badgeId;
-        if (!pid) return;
-        const rootUrl = String((DATA.meta && DATA.meta.site_url) || 'https://metalwatch-vi.github.io/').replace(/\/+$/, '');
-        const md = `[![MetalWatch VI](${rootUrl}/badges/${pid}.svg)](${rootUrl}/#proj-${pid})`;
-        copyTextClip(md, bBtn, t('btn_badge'));
-        return;
-      }
-      const btn = e.target.closest('.rc-toggle-btn');
-      if (!btn) return;
-      const card = btn.closest('.race-card');
-      const details = card && card.querySelector('.rc-details');
-      if (!details) return;
-      const collapsed = details.classList.toggle('is-collapsed');
-      const pid = card.id && card.id.startsWith('proj-') ? card.id.slice(5) : '';
-      if (pid) cardExpandedState[pid] = !collapsed;
-      btn.setAttribute('aria-expanded', String(!collapsed));
-      btn.textContent = collapsed ? t('btn_details') : t('btn_hide_details');
+      if (!bBtn) return;
+      const pid = bBtn.dataset.badgeId;
+      if (!pid) return;
+      const rootUrl = String((DATA.meta && DATA.meta.site_url) || 'https://metalwatch-vi.github.io/').replace(/\/+$/, '');
+      const md = `[![MetalWatch VI](${rootUrl}/badges/${pid}.svg)](${rootUrl}/#proj-${pid})`;
+      copyTextClip(md, bBtn, t('btn_badge'));
     });
+    el.addEventListener('toggle', (e) => {
+      const det = e.target;
+      if (!det || !det.matches || !det.matches('details.rc-tech-details') || !det.open) return;
+      const card = det.closest('article.race-card');
+      const pid = card && card.id && card.id.startsWith('proj-') ? card.id.slice(5) : '';
+      const proj = PROJECTS_BY_ID.get(pid);
+      if (pid) mwTrack('card-toggle', { project: pid, track: (proj && proj.track) || '' });
+    }, true);
   });
-
-  function renderAllTracks(immediateBars) {
-    renderCards('native', 'native-list', immediateBars);
-    renderCards('fast_track', 'fast-list', immediateBars);
-  }
 
   const showAllPortsBtn = document.getElementById('show-all-ports-btn');
   function syncShowAllBtn() {
     if (!showAllPortsBtn) return;
-    const totalN = (DATA.projects || []).length;
+    const totalN = PROJECTS.length;
     showAllPortsBtn.textContent = showAllPorts
       ? t('ports_show_leaders')
       : t('ports_show_all').replace('{n}', String(totalN));
@@ -4861,46 +2457,54 @@ APP_JS = "(function () {\n" + FILE_LINKS_JS + NOTE_TOGGLE_JS + r"""
       document.querySelectorAll('[data-vis-filter]').forEach(b => {
         b.classList.toggle('active', b.dataset.visFilter === activeVis);
       });
-      renderAllTracks(true);
+      hydrateAllTracks();
       syncShowAllBtn();
+      mwTrack('track-filter', { filter: activeVis });
     });
   }
 
-  function setVisFilter(nextVis) {
+  function setVisFilter(nextVis, trackEvent) {
     activeVis = nextVis;
     showAllPorts = true;
     document.querySelectorAll('[data-vis-filter]').forEach(b => {
       b.classList.toggle('active', b.dataset.visFilter === activeVis);
     });
-    renderAllTracks(true);
+    hydrateAllTracks();
     syncShowAllBtn();
+    if (trackEvent) mwTrack('track-filter', { filter: activeVis });
   }
   document.querySelectorAll('[data-vis-filter]').forEach(btn => {
-    btn.addEventListener('click', () => setVisFilter(btn.dataset.visFilter));
+    btn.addEventListener('click', () => setVisFilter(btn.dataset.visFilter, true));
   });
+
+  const sortSelectEl = document.getElementById('sort-select');
+  if (sortSelectEl) {
+    sortSelectEl.addEventListener('change', (e) => {
+      activeSort = e.target.value;
+      hydrateAllTracks();
+    });
+  }
 
   function openTargetInDetails(targetId) {
     if (!targetId) return;
     if (targetId.startsWith('proj-')) {
       const pid = targetId.slice(5);
-      const proj = (DATA.projects || []).find(item => item.id === pid);
-      if (proj) {
-        let el = document.getElementById(targetId);
-        if (!el || el.classList.contains('is-extra-hidden') || el.classList.contains('is-filtered-out') || proj.archived) {
-          showAllPorts = true;
-          if (proj.archived && activeVis !== 'all' && activeVis !== 'archived') {
-            activeVis = 'all';
-            document.querySelectorAll('[data-vis-filter]').forEach(b => b.classList.toggle('active', b.dataset.visFilter === activeVis));
-          }
-          renderAllTracks(true);
-          syncShowAllBtn();
-          el = document.getElementById(targetId);
+      const proj = PROJECTS_BY_ID.get(pid);
+      let el = document.getElementById(targetId);
+      if (proj && (!el || el.hidden || el.classList.contains('is-extra-hidden') || el.classList.contains('is-filtered-out') || proj.archived)) {
+        showAllPorts = true;
+        if (proj.archived && activeVis !== 'all' && activeVis !== 'archived') {
+          activeVis = 'all';
+          document.querySelectorAll('[data-vis-filter]').forEach(b => b.classList.toggle('active', b.dataset.visFilter === activeVis));
         }
-        if (el) {
-          const det = el.querySelector('details.rc-tech-details');
-          if (det) det.open = true;
-          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
+        hydrateAllTracks();
+        syncShowAllBtn();
+        el = document.getElementById(targetId);
+      }
+      if (el) {
+        const det = el.querySelector('details.rc-tech-details');
+        if (det) det.open = true;
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
       return;
     }
@@ -4934,109 +2538,37 @@ APP_JS = "(function () {\n" + FILE_LINKS_JS + NOTE_TOGGLE_JS + r"""
     }
   });
   revealHashTarget();
-  const sortSelectEl = document.getElementById('sort-select');
-  if (sortSelectEl) {
-    sortSelectEl.addEventListener('change', (e) => {
-      activeSort = e.target.value;
-      renderAllTracks(true);
-    });
-  }
 
-  // Dynamic Overall header / Ticker / PC Ceiling / PS5 Watch renderers for instant i18n switch
-  function renderOverallDynamic() {
-    const nativeList = DATA.projects.filter(p => p.track === 'native' && !p.archived);
-    const fastList = DATA.projects.filter(p => p.track === 'fast_track' && !p.archived);
-    const nativeAll = nativeList.length ? nativeList : DATA.projects.filter(p => p.track === 'native');
-    const fastAll = fastList.length ? fastList : DATA.projects.filter(p => p.track === 'fast_track');
-    const mwSort = (a, b) => (Number(b.mw_score || 0) - Number(a.mw_score || 0)) || (b.score - a.score);
-    const nativeMwBest = nativeAll.slice().sort(mwSort)[0];
-    const fastMwBest = fastAll.slice().sort(mwSort)[0];
-    const nativePwBest = nativeAll.slice().sort((a, b) => b.score - a.score)[0];
-    const fastPwBest = fastAll.slice().sort((a, b) => b.score - a.score)[0];
-
-    const leaderEl = document.getElementById('leader-line');
-    if (leaderEl && fastMwBest && nativeMwBest) {
-      const fFps = Number(fastMwBest.peak_fps || 0) > 0 ? ` · ${Number(fastMwBest.peak_fps).toFixed(1)} FPS` : '';
-      const nFps = Number(nativeMwBest.peak_fps || 0) > 0 ? ` · ${Number(nativeMwBest.peak_fps).toFixed(1)} FPS` : '';
-      leaderEl.innerHTML = `${esc(t('leader_fast'))}: <strong>${esc(fastMwBest.name)}</strong> (${Number(fastMwBest.mw_score || 0).toFixed(1)}/100 · ${esc(t('mw_grade_prefix'))} ${esc(fastMwBest.mw_grade || 'C')}${fFps}) · ${esc(t('leader_native'))}: <strong>${esc(nativeMwBest.name)}</strong> (${Number(nativeMwBest.mw_score || 0).toFixed(1)}/100 · ${esc(t('mw_grade_prefix'))} ${esc(nativeMwBest.mw_grade || 'C')}${nFps}).`;
+  // Lazy file://-safe benchmark chunk loader via dynamic <script> injection
+  let testsLoading = false;
+  const testsQueue = [];
+  function loadFullTests(cb) {
+    if (Array.isArray(window.METALWATCH_TESTS)) {
+      if (cb) cb();
+      return;
     }
-
-    const sparkFast = document.getElementById('spark-fast-lbl');
-    if (sparkFast && fastPwBest) sparkFast.textContent = `${t('spark_fast')} (${fastPwBest.score.toFixed(1)}%)`;
-    const sparkNat = document.getElementById('spark-native-lbl');
-    if (sparkNat && nativePwBest) sparkNat.textContent = `${t('spark_native')} (${nativePwBest.score.toFixed(1)}%)`;
-
-    const pcSub = document.getElementById('pc-sub');
-    if (pcSub) {
-      const syncUtc = DATA.meta.portwatch_synced_utc || DATA.meta.last_updated_utc;
-      pcSub.textContent = `${t('pc_sub_prefix')} (${syncUtc}) ${t('pc_sub_suffix')}`;
-    }
-  }
-
-  function renderTicker() {
-    const mount = document.getElementById('ticker-scroll');
-    if (!mount) return;
-    mount.innerHTML = (DATA.changelog || []).map(c =>
-      `<div class="ticker-item"><span class="ticker-dot"></span><div class="ticker-text"><span class="ticker-date">${esc(c.date)}</span>${esc(tr(c.text))}</div></div>`
-    ).join('');
-  }
-
-  function renderPcCards() {
-    const mount = document.getElementById('pc-grid');
-    if (!mount) return;
-    mount.innerHTML = (DATA.pc_refs || []).map(r => {
-      const isPriv = String(r.milestone || '').toLowerCase().includes('private');
-      return `<article class="mini-card">
-        <div class="mini-top">
-          <div class="mini-id">
-            <div class="mini-av">${avatarHtml(r.initials, r.repo, isPriv)}</div>
-            <div>
-              <h3 class="mini-name">${esc(r.name)}</h3>
-              <a class="mini-sub" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.repo)}</a>
-            </div>
-          </div>
-          <div>
-            <div class="mini-pct">${Number(r.score).toFixed(1)}%</div>
-            <div class="mini-ms">${esc(tr(r.milestone))}</div>
-          </div>
-        </div>
-        <div class="pill-row" style="margin:0">
-          <span class="pill fast">${esc(r.gpu)}</span>
-          <span class="pill verified">${esc(r.fps)}</span>
-          <span class="pill">${esc(tr(r.status))}</span>
-        </div>
-        <p class="mini-desc">${esc(tr(r.summary))}</p>
-      </article>`;
-    }).join('');
-  }
-
-  function renderPs5Cards() {
-    const mount = document.getElementById('ps5-grid');
-    if (!mount) return;
-    mount.innerHTML = (DATA.ps5_tools || []).map(item => {
-      const isPriv = String(item.badge || '').toLowerCase().includes('private');
-      const pctTxt = item.score != null ? `${Number(item.score).toFixed(1)}%` : t('tool_label');
-      return `<article class="mini-card">
-        <div class="mini-top">
-          <div class="mini-id">
-            <div class="mini-av">${avatarHtml(item.initials, item.repo, isPriv)}</div>
-            <div>
-              <h3 class="mini-name">${esc(item.name)}</h3>
-              <a class="mini-sub" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${esc(item.repo)}</a>
-            </div>
-          </div>
-          <div>
-            <div class="mini-pct">${esc(pctTxt)}</div>
-            <div class="mini-ms">${esc(tr(item.milestone))}</div>
-          </div>
-        </div>
-        <div class="pill-row" style="margin:0">
-          <span class="pill ps5">${esc(tr(item.badge))}</span>
-          <span class="pill">${esc(tr(item.stack))}</span>
-        </div>
-        <p class="mini-desc">${esc(tr(item.summary))}</p>
-      </article>`;
-    }).join('');
+    if (cb) testsQueue.push(cb);
+    if (testsLoading) return;
+    testsLoading = true;
+    const moreBtn = document.getElementById('mt-more-btn');
+    if (moreBtn) moreBtn.textContent = t('mt_loading');
+    const pref = PAGE_LANG === 'en' ? '' : '../';
+    const src = (DATA.tests_src) ? (pref + DATA.tests_src) : (pref + 'data-tests-' + PAGE_LANG + '.js');
+    const sc = document.createElement('script');
+    sc.src = src;
+    sc.async = true;
+    sc.onload = () => {
+      testsLoading = false;
+      while (testsQueue.length) {
+        const fn = testsQueue.shift();
+        try { fn(); } catch (_) {}
+      }
+    };
+    sc.onerror = () => {
+      testsLoading = false;
+      testsQueue.length = 0;
+    };
+    document.head.appendChild(sc);
   }
 
   // Curated Tested-on-Mac (M1-M6) filter + sort + top-8 collapsible preview
@@ -5049,7 +2581,7 @@ APP_JS = "(function () {\n" + FILE_LINKS_JS + NOTE_TOGGLE_JS + r"""
   let mtExpanded = false;
   const MT_PREVIEW_LIMIT = 8;
 
-  const ramBuckets = """ + json.dumps(RAM_BUCKETS) + r""";
+  const ramBuckets = {"16": [8, 18], "24": [20, 28], "32": [30, 40], "48": [48, null]};
   function matchesRamBucket(gb, tier) {
     if (tier === 'all') return true;
     const bounds = ramBuckets[tier];
@@ -5077,7 +2609,8 @@ APP_JS = "(function () {\n" + FILE_LINKS_JS + NOTE_TOGGLE_JS + r"""
   }
 
   function matchingMacTests() {
-    return (DATA.mac_tests || []).filter(r => {
+    const pool = Array.isArray(window.METALWATCH_TESTS) ? window.METALWATCH_TESTS : [];
+    return pool.filter(r => {
       const gb = Number(r.ram_gb || 0);
       return (mtFamily === 'all' || r.family === mtFamily) && matchesRamBucket(gb, mtRamTier);
     });
@@ -5088,6 +2621,10 @@ APP_JS = "(function () {\n" + FILE_LINKS_JS + NOTE_TOGGLE_JS + r"""
     const moreWrap = document.getElementById('mt-more-wrap');
     const moreBtn = document.getElementById('mt-more-btn');
     if (!tbody) return;
+    if (!Array.isArray(window.METALWATCH_TESTS)) {
+      loadFullTests(renderMacTests);
+      return;
+    }
     let rows = matchingMacTests();
     if (mtTrack !== 'all') rows = rows.filter(r => mtTrack === 'fast_track' ? (r.track === 'fast_track' || r.track === 'hybrid') : r.track === mtTrack);
     if (mtQuery) {
@@ -5126,9 +2663,9 @@ APP_JS = "(function () {\n" + FILE_LINKS_JS + NOTE_TOGGLE_JS + r"""
         <td class="num-cell">${Number(r.ram_gb)} GB</td>
         <td class="mt-proj">${esc(r.project)}</td>
         <td>${stackPill}</td>
-        <td class="mt-fps"><div>${esc(tr(r.fps_label))}</div><div class="mt-prof">${esc(r.profile)}</div></td>
+        <td class="mt-fps"><div>${esc(r.fps_label)}</div><div class="mt-prof">${esc(r.profile)}</div></td>
         <td>${statusPill}</td>
-        <td class="mt-notes"><div class="mt-note-txt" role="button" tabindex="0" aria-expanded="false" title="${esc(t('mt_note_toggle'))}">${esc(tr(r.notes))}</div><button type="button" class="mt-note-btn" aria-expanded="false" data-more="${esc(moreNoteLbl)}" data-less="${esc(lessNoteLbl)}">${esc(moreNoteLbl)}</button></td>
+        <td class="mt-notes"><div class="mt-note-txt" role="button" tabindex="0" aria-expanded="false" title="${esc(t('mt_note_toggle'))}">${esc(r.notes)}</div><button type="button" class="mt-note-btn" aria-expanded="false" data-more="${esc(moreNoteLbl)}" data-less="${esc(lessNoteLbl)}">${esc(moreNoteLbl)}</button></td>
         <td><a class="mt-src" href="${esc(r.source_url)}" target="_blank" rel="noopener noreferrer">${esc(r.source_label)} ↗</a></td>
       </tr>`;
     }).join('');
@@ -5148,7 +2685,7 @@ APP_JS = "(function () {\n" + FILE_LINKS_JS + NOTE_TOGGLE_JS + r"""
   if (mtSearchEl) {
     mtSearchEl.addEventListener('input', () => {
       mtQuery = (mtSearchEl.value || '').trim().toLowerCase();
-      renderMacTests();
+      loadFullTests(renderMacTests);
     });
   }
 
@@ -5156,7 +2693,8 @@ APP_JS = "(function () {\n" + FILE_LINKS_JS + NOTE_TOGGLE_JS + r"""
   if (mtMoreBtnEl) {
     mtMoreBtnEl.addEventListener('click', () => {
       mtExpanded = !mtExpanded;
-      renderMacTests();
+      if (mtExpanded) mwTrack('mt-show-all', { family: mtFamily, ram: mtRamTier });
+      loadFullTests(renderMacTests);
     });
   }
 
@@ -5188,9 +2726,43 @@ APP_JS = "(function () {\n" + FILE_LINKS_JS + NOTE_TOGGLE_JS + r"""
     if (mcRamEl && mcRamEl.value !== ram) mcRamEl.value = ram;
     syncCheckerButtons();
 
-    const matchTests = matchingMacTests().sort(compareRuns);
+    const key = `${chip}:${ram}`;
+    const idxEntry = (!Array.isArray(window.METALWATCH_TESTS) && DATA.checker_index) ? DATA.checker_index[key] : null;
+    let cnt = 0;
+    let bestRun = null;
+    let status = 'no_evidence';
+    let recs = [];
+
+    if (idxEntry) {
+      cnt = Number(idxEntry.c || 0);
+      status = idxEntry.s || 'no_evidence';
+      if (idxEntry.b) {
+        bestRun = {
+          project: idxEntry.b.p,
+          fps_label: idxEntry.b.f,
+          mac: idxEntry.b.m,
+          ram_gb: idxEntry.b.r,
+          date: idxEntry.b.d,
+        };
+      }
+      recs = (idxEntry.r || []).map(pid => PROJECTS_BY_ID.get(pid)).filter(Boolean);
+    } else {
+      const matchTests = matchingMacTests().sort(compareRuns);
+      cnt = matchTests.length;
+      const verified = matchTests.filter(r => r.status === 'Verified');
+      const usable = verified.filter(r => !isRegression(r));
+      bestRun = usable[0] || null;
+      status = (chip === 'm1' && ram === '24') ? 'm1_no_24' : (bestRun ? 'ok' : (verified.length ? 'regression_only' : 'no_evidence'));
+      const eligible = new Set(DATA.eligible_projects || []);
+      for (const run of usable) {
+        const project = PROJECTS_BY_ID.get(run.project_id);
+        if (!project || !eligible.has(project.id) || recs.includes(project)) continue;
+        recs.push(project);
+        if (recs.length === 2) break;
+      }
+    }
+
     if (mcJumpEl) {
-      const cnt = matchTests.length;
       mcJumpEl.textContent = (chip === 'all' && ram === 'all')
         ? t('mc_jump_all').replace('{n}', String(cnt))
         : t('mc_jump_matching').replace('{n}', String(cnt));
@@ -5213,18 +2785,6 @@ APP_JS = "(function () {\n" + FILE_LINKS_JS + NOTE_TOGGLE_JS + r"""
         const gk = (chip === 'm1' || chip === 'm2') ? 'mc_gpu_old' : 'mc_gpu_new';
         bits.push(t(gk).replace('{chip}', chip.toUpperCase()));
       }
-      const verified = matchTests.filter(r => r.status === 'Verified');
-      const usable = verified.filter(r => !isRegression(r));
-      const bestRun = usable[0];
-      const eligible = new Set(DATA.eligible_projects);
-      const byId = new Map(DATA.projects.map(p => [p.id, p]));
-      const recs = [];
-      for (const run of usable) {
-        const project = byId.get(run.project_id);
-        if (!project || !eligible.has(project.id) || recs.includes(project)) continue;
-        recs.push(project);
-        if (recs.length === 2) break;
-      }
       const pref = PAGE_LANG === 'en' ? '' : '../';
       const link = (path, label, event) =>
         `<a class="mc-rec-link" href="${localHref(pref + path)}" data-umami-event="${event}">${esc(t(label))}</a>`;
@@ -5236,11 +2796,17 @@ APP_JS = "(function () {\n" + FILE_LINKS_JS + NOTE_TOGGLE_JS + r"""
       }
       const result = bestRun
         ? `<strong>${esc(t('mc_top_bench'))}</strong> · ${esc(bestRun.project)} · ${esc(bestRun.fps_label)} (${esc(bestRun.mac)} ${Number(bestRun.ram_gb)} GB · ${esc(bestRun.date)})`
-        : `<strong>${esc(t(verified.length ? 'mc_regression_only' : 'mc_no_verified'))}</strong>`;
+        : `<strong>${esc(t(status === 'regression_only' ? 'mc_regression_only' : 'mc_no_verified'))}</strong>`;
       const recLinks = recs.map(p => `<a class="mc-rec-link" href="#proj-${esc(p.id)}" data-umami-event="mc-rec-proj">${esc(p.name)} · ${Number(p.mw_score != null ? p.mw_score : p.score).toFixed(1)} (${esc(p.mw_grade || '')})</a>`).join('');
       const recBar = recs.length ? `<div class="mc-rec-row"><span class="mc-rec-lbl">${esc(t('mc_rec_label'))}</span>${recLinks}</div>` : '';
       const warning = ram === '16' ? `<strong class="mc-warning">${esc(t('mc_air_warning'))}</strong>` : '';
       mcVerdictEl.innerHTML = `<div>${result}</div>${warning}<div>${esc(bits.join(' '))}</div>${recBar}<div class="mc-rec-row">${links.join('')}</div>`;
+
+      if (pushUrl) {
+        if (status === 'ok') mwTrack('checker-result', { chip, ram });
+        else if (status === 'no_evidence' || status === 'm1_no_24') mwTrack('checker-no-evidence', { chip, ram });
+        if (status === 'regression_only' || ram === '16') mwTrack('checker-regression', { chip, ram });
+      }
     }
 
     if (mcHubLinkEl) {
@@ -5272,7 +2838,7 @@ APP_JS = "(function () {\n" + FILE_LINKS_JS + NOTE_TOGGLE_JS + r"""
     btn.addEventListener('click', () => {
       mtFamily = btn.dataset.mtFamily;
       updateMacChecker(true);
-      renderMacTests();
+      loadFullTests(renderMacTests);
     });
   });
 
@@ -5280,7 +2846,7 @@ APP_JS = "(function () {\n" + FILE_LINKS_JS + NOTE_TOGGLE_JS + r"""
     btn.addEventListener('click', () => {
       mtRamTier = btn.dataset.mcRam;
       updateMacChecker(true);
-      renderMacTests();
+      loadFullTests(renderMacTests);
       if (mtRamTier !== 'all') mwTrack('mac-checker-ram', { ram: mtRamTier });
     });
   });
@@ -5289,7 +2855,7 @@ APP_JS = "(function () {\n" + FILE_LINKS_JS + NOTE_TOGGLE_JS + r"""
     mcRamEl.addEventListener('change', () => {
       mtRamTier = mcRamEl.value;
       updateMacChecker(true);
-      renderMacTests();
+      loadFullTests(renderMacTests);
       if (mtRamTier !== 'all') mwTrack('mac-checker-ram', { ram: mtRamTier });
     });
   }
@@ -5313,7 +2879,6 @@ APP_JS = "(function () {\n" + FILE_LINKS_JS + NOTE_TOGGLE_JS + r"""
     let changed = false;
     if (['m1', 'm2', 'm3', 'm4', 'm5', 'm6'].includes(qChip)) {
       mtFamily = qChip;
-      document.querySelectorAll('[data-mt-family]').forEach(b => b.classList.toggle('active', b.dataset.mtFamily === mtFamily));
       changed = true;
     }
     if (['16', '24', '32', '48'].includes(qRam)) {
@@ -5323,7 +2888,7 @@ APP_JS = "(function () {\n" + FILE_LINKS_JS + NOTE_TOGGLE_JS + r"""
     if (changed) {
       mtExpanded = true;
       updateMacChecker(false);
-      renderMacTests();
+      loadFullTests(renderMacTests);
     }
   }
   document.querySelectorAll('[data-mt-track]').forEach(btn => {
@@ -5331,7 +2896,7 @@ APP_JS = "(function () {\n" + FILE_LINKS_JS + NOTE_TOGGLE_JS + r"""
       document.querySelectorAll('[data-mt-track]').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       mtTrack = btn.dataset.mtTrack;
-      renderMacTests();
+      loadFullTests(renderMacTests);
     });
   });
   document.querySelectorAll('th[data-mt-sort]').forEach(th => {
@@ -5343,43 +2908,33 @@ APP_JS = "(function () {\n" + FILE_LINKS_JS + NOTE_TOGGLE_JS + r"""
       else { mtSortKey = key; mtSortDir = -1; }
       document.querySelectorAll('th[data-mt-sort]').forEach(h => h.removeAttribute('aria-sort'));
       th.setAttribute('aria-sort', mtSortDir === -1 ? 'descending' : 'ascending');
-      renderMacTests();
+      loadFullTests(renderMacTests);
     };
     th.addEventListener('click', trigger);
     th.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); trigger(); } });
   });
 
-  // Hardware table filter + sort
+  // Hardware table filter + sort directly on existing SSR <tr> DOM nodes
   let hwGroup = 'all';
   let hwSortKey = 'default';
   let hwSortDir = -1;
 
-  function renderHardware(immediateBars) {
+  function hydrateHardware() {
     const tbody = document.getElementById('hw-tbody');
     if (!tbody) return;
-    let rows = DATA.hardware.slice();
-    if (hwGroup !== 'all') rows = rows.filter(r => r.group === hwGroup);
-    if (hwSortKey !== 'default') {
-      rows.sort((a, b) => (a[hwSortKey] - b[hwSortKey]) * hwSortDir);
-    }
-    const maxTflops = 33.2;
-    const maxBw = 1200;
-    tbody.innerHTML = rows.map(r => {
-      const tfPct = Math.min(100, (r.tflops / maxTflops) * 100);
-      const bwPct = Math.min(100, (r.bw / maxBw) * 100);
-      return `
-      <tr class="${r.group === 'console' ? 'console-row' : ''}">
-        <td class="hw-chip-name">${esc(r.name)}</td>
-        <td>${esc(r.cpu)} / ${esc(r.gpu)}</td>
-        <td class="num-cell">${r.tflops.toFixed(1)} TF<div class="inline-bar"><div class="inline-bar-fill" style="width:${immediateBars ? tfPct.toFixed(1) + '%' : '0%'}" data-width="${tfPct.toFixed(1)}%"></div></div></td>
-        <td>${esc(r.ram_note)}</td>
-        <td class="num-cell">${r.bw} GB/s<div class="inline-bar"><div class="inline-bar-fill" style="width:${immediateBars ? bwPct.toFixed(1) + '%' : '0%'}" data-width="${bwPct.toFixed(1)}%"></div></div></td>
-        <td>${esc(trHwCell(r.hw_rt))} / ${esc(trHwCell(r.mesh))}</td>
-        <td class="num-cell">${esc(r.simd)}</td>
-        <td>${esc(tr(r.verdict))}</td>
-      </tr>`;
-    }).join('');
-    observeBars(tbody, immediateBars);
+    const rows = Array.from(tbody.querySelectorAll('tr'));
+    const keyMap = { tflops: 'tf', ram_gb: 'r', bw: 'bw' };
+    const dsKey = keyMap[hwSortKey] || hwSortKey;
+    rows.forEach((tr, i) => {
+      if (tr.dataset.i == null) tr.dataset.i = String(i);
+      tr.hidden = (hwGroup !== 'all' && tr.dataset.g !== hwGroup);
+    });
+    const sorted = rows.slice().sort((a, b) => {
+      if (hwSortKey === 'default') return Number(a.dataset.i || 0) - Number(b.dataset.i || 0);
+      return (Number(a.dataset[dsKey] || 0) - Number(b.dataset[dsKey] || 0)) * hwSortDir;
+    });
+    sorted.forEach(tr => tbody.appendChild(tr));
+    observeBars(tbody, true);
   }
 
   document.querySelectorAll('[data-hw-filter]').forEach(btn => {
@@ -5387,7 +2942,7 @@ APP_JS = "(function () {\n" + FILE_LINKS_JS + NOTE_TOGGLE_JS + r"""
       document.querySelectorAll('[data-hw-filter]').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       hwGroup = btn.dataset.hwFilter;
-      renderHardware(true);
+      hydrateHardware();
     });
   });
   document.querySelectorAll('th[data-sort]').forEach(th => {
@@ -5399,13 +2954,13 @@ APP_JS = "(function () {\n" + FILE_LINKS_JS + NOTE_TOGGLE_JS + r"""
       else { hwSortKey = key; hwSortDir = -1; }
       document.querySelectorAll('th[data-sort]').forEach(h => h.removeAttribute('aria-sort'));
       th.setAttribute('aria-sort', hwSortDir === -1 ? 'descending' : 'ascending');
-      renderHardware(true);
+      hydrateHardware();
     };
     th.addEventListener('click', trigger);
     th.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); trigger(); } });
   });
 
-  // Cursor-following white popover card & leader-pill suppression on overall progress bar pins
+  // Cursor-following popover card & leader-pill suppression on overall progress bar pins
   const pinPopover = document.getElementById('pin-popover');
   let popCloseTimer = null;
   function clearPopTimer() {
@@ -5449,9 +3004,9 @@ APP_JS = "(function () {\n" + FILE_LINKS_JS + NOTE_TOGGLE_JS + r"""
       if (!row) return;
       const pid = row.dataset.pid;
       if (pid) {
-        const proj = (DATA.projects || []).find(item => item.id === pid);
+        const proj = PROJECTS_BY_ID.get(pid);
         if (proj && proj.archived && activeVis !== 'all' && activeVis !== 'archived') {
-          setVisFilter('all');
+          setVisFilter('all', false);
         }
       }
       hidePopoverNow();
@@ -5477,23 +3032,14 @@ APP_JS = "(function () {\n" + FILE_LINKS_JS + NOTE_TOGGLE_JS + r"""
   });
 
   function resolvePinCopy(pin) {
-    const kind = pin.dataset.pinKind;
-    if (kind === 'pc') {
-      const pcTop = (DATA.pc_refs || []).slice().sort((a, b) => b.score - a.score)[0];
-      if (pcTop) {
-        return {
-          title: `PC #1: ${pcTop.name} · ${Number(pcTop.score).toFixed(1)}%`,
-          sub: `${t('pop_pc_ceiling')} · ${pcTop.name} · ${pcTop.fps} ${pcTop.gpu}`,
-        };
-      }
-    }
     const pid = pin.dataset.pinId;
     if (pid) {
-      const p = (DATA.projects || []).find(item => item.id === pid);
+      const p = PROJECTS_BY_ID.get(pid);
       if (p) {
         const mwSc = Number(p.mw_score != null ? p.mw_score : p.score);
         const mwGr = p.mw_grade ? ` · ${t('mw_grade_prefix')} ${p.mw_grade}` : '';
-        const fpsNote = Number(p.peak_fps || 0) > 0 ? `${Number(p.peak_fps).toFixed(1)} FPS` : '';
+        const peak = p.verification === 'Verified' ? Math.max(Number(p.fps_base || 0), Number(p.fps_high || 0)) : 0;
+        const fpsNote = peak > 0 ? `${peak.toFixed(1)} FPS` : '';
         const trackLbl = p.is_private ? t('pop_private') : (p.track === 'native' ? t('pop_native') : t('pop_fast'));
         const parts = [trackLbl];
         if (fpsNote) parts.push(fpsNote);
@@ -5506,22 +3052,25 @@ APP_JS = "(function () {\n" + FILE_LINKS_JS + NOTE_TOGGLE_JS + r"""
     }
     return { title: pin.dataset.popTitle || '', sub: pin.dataset.popSub || '' };
   }
+
   function openClusterPopover(pin) {
     if (!pinPopover) return;
     clearPopTimer();
-    let items = [];
-    try { items = JSON.parse(pin.dataset.clusterItems || '[]'); } catch (_) { items = []; }
+    const ids = (pin.dataset.clusterIds || '').split(',').filter(Boolean);
+    const items = ids.map(id => PROJECTS_BY_ID.get(id)).filter(Boolean);
     if (!items.length) return;
-    const rowsHtml = items.map(it => {
-      const dotCls = it.ver === 'Verified' ? 'is-ver' : 'is-self';
-      const grTxt = it.grade ? ` · ${esc(it.grade)}` : '';
-      return `<a class="pop-cluster-row" href="#proj-${esc(it.id)}" data-pid="${esc(it.id)}"><span class="pop-cluster-name"><span class="pop-cluster-dot ${dotCls}"></span><span>${esc(it.name)}</span></span><span class="pop-cluster-score">${Number(it.score).toFixed(1)}${grTxt}</span></a>`;
+    const rowsHtml = items.map(p => {
+      const dotCls = p.verification === 'Verified' ? 'is-ver' : 'is-self';
+      const grTxt = p.mw_grade ? ` · ${esc(p.mw_grade)}` : '';
+      const sc = Number(p.mw_score != null ? p.mw_score : p.score);
+      return `<a class="pop-cluster-row" href="#proj-${esc(p.id)}" data-pid="${esc(p.id)}"><span class="pop-cluster-name"><span class="pop-cluster-dot ${dotCls}"></span><span>${esc(p.name)}</span></span><span class="pop-cluster-score">${sc.toFixed(1)}${grTxt}</span></a>`;
     }).join('');
     pinPopover.innerHTML = `<div class="pop-cluster-head">${items.length} ${esc(t('bar_cluster_projects') || 'projects')}</div><div class="pop-cluster-list">${rowsHtml}</div>`;
     pinPopover.classList.add('is-open', 'is-interactive');
     pinPopover.setAttribute('aria-hidden', 'false');
     placePopover(null, pin);
   }
+
   document.querySelectorAll('.bar-pin').forEach(pin => {
     const isCluster = pin.dataset.pinKind === 'cluster';
     pin.addEventListener('click', (e) => {
@@ -5532,18 +3081,15 @@ APP_JS = "(function () {\n" + FILE_LINKS_JS + NOTE_TOGGLE_JS + r"""
       }
       const pid = pin.dataset.pinId;
       if (!pid) return;
-      const proj = (DATA.projects || []).find(item => item.id === pid);
+      const proj = PROJECTS_BY_ID.get(pid);
       if (proj && proj.archived && activeVis !== 'all' && activeVis !== 'archived') {
-        setVisFilter('all');
+        setVisFilter('all', false);
       }
     });
     const isTouchOnly = () => Boolean(window.matchMedia && window.matchMedia('(hover: none)').matches);
     const showPop = (e) => {
       const wrap = pin.closest('.bar-pins'); if (wrap) wrap.classList.add('has-hover');
-      if (isCluster) {
-        openClusterPopover(pin);
-        return;
-      }
+      if (isCluster) { openClusterPopover(pin); return; }
       clearPopTimer();
       if (!pinPopover) return;
       pinPopover.classList.remove('is-interactive');
@@ -5555,10 +3101,7 @@ APP_JS = "(function () {\n" + FILE_LINKS_JS + NOTE_TOGGLE_JS + r"""
       else placePopover(null, pin);
     };
     const hidePop = () => {
-      if (isCluster) {
-        scheduleHidePopover(180);
-        return;
-      }
+      if (isCluster) { scheduleHidePopover(180); return; }
       hidePopoverNow();
     };
     pin.addEventListener('mouseenter', (e) => { if (!isTouchOnly()) showPop(e); });
@@ -5568,18 +3111,15 @@ APP_JS = "(function () {\n" + FILE_LINKS_JS + NOTE_TOGGLE_JS + r"""
     pin.addEventListener('blur', () => { if (!isCluster) hidePopoverNow(); });
   });
 
-  // Language switcher menu (pre-rendered real <a> links for 5 static localized routes;
-  // zero client-side auto-redirect so Googlebot/Bingbot index every hreflang cleanly).
+  // Language switcher menu (pre-rendered real <a> links for 5 static localized routes)
   const langBtn = document.getElementById('lang-btn');
   const langMenu = document.getElementById('lang-menu');
-
   function closeLangMenu() {
     if (!langMenu || !langBtn) return;
     langMenu.classList.remove('is-open');
     langMenu.setAttribute('aria-hidden', 'true');
     langBtn.setAttribute('aria-expanded', 'false');
   }
-
   if (langBtn && langMenu) {
     langBtn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -5603,7 +3143,6 @@ APP_JS = "(function () {\n" + FILE_LINKS_JS + NOTE_TOGGLE_JS + r"""
   }
 })();
 """
-
 
 def build_sparkline_svg(history):
     """Render a clean SVG sparkline with reference gridlines, endpoint dots, and day labels."""
@@ -5819,17 +3358,17 @@ def avatar_img_html(initials, owner, use_github_avatar=True):
         return NV_METAL_EMBLEM_SVG
     img = (
         f'<img class="av-img" src="https://github.com/{html.escape(owner)}.png?size=96" '
-        f'width="48" height="48" decoding="async" alt="" role="presentation" loading="lazy" onerror="this.remove()">'
+        f'width="48" height="48" decoding="async" alt="" loading="lazy" onerror="this.remove()">'
         if owner else ""
     )
     return f'<span class="av-txt">{html.escape(initials)}</span>{img}'
 
 
 LOCK_BADGE_SVG = (
-    '<span class="pin-lock" title="Private / Unlisted">'
-    '<svg width="9" height="9" viewBox="0 0 12 12" fill="none" aria-hidden="true">'
+    '<span class="pin-lock" aria-hidden="true">'
+    '<svg width="9" height="9" viewBox="0 0 12 12" fill="none">'
     '<rect x="2.2" y="5.2" width="7.6" height="5.3" rx="1.2" stroke="currentColor" stroke-width="1.3"/>'
-    '<path d="M3.8 5.2V3.8a2.2 2.2 0 1 1 4.4 0v1.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>'
+    '<path d="M3.8 5.2V3.8a2.2 2.2 0 1 1 4.4 0v1.4" stroke="currentColor" stroke-width="1.3"/>'
     '</svg></span>'
 )
 
@@ -5895,15 +3434,17 @@ def lang_relative_href(current_lang, target_lang):
     return "./" if target_lang == current_lang else f"../{target_lang}/"
 
 
-def slice_i18n_for_lang(i18n_payload, lang):
-    """Slim embedded window.METALWATCH_DATA.i18n to only the active route's language."""
+def slice_i18n_for_lang(i18n_payload, lang, keys=None):
+    """Slim embedded window.METALWATCH_DATA.i18n to only the active route's language (and optional UI key subset)."""
     ui_all = i18n_payload.get("ui") or {}
     merged_ui = dict(ui_all.get("en") or {})
     if lang != "en":
         for k, v in (ui_all.get(lang) or {}).items():
             if isinstance(v, str) and v.strip():
                 merged_ui[k] = v
-    return {"ui": {lang: merged_ui}, "content": {}}
+    if keys is not None:
+        merged_ui = {k: merged_ui[k] for k in keys if k in merged_ui}
+    return {"ui": {lang: merged_ui}}
 
 
 def make_translators(i18n_payload, lang):
@@ -6001,14 +3542,33 @@ def _enrich_project_for_ui(p, mac_tests, as_of_day, t_py, tr_py=None):
         "base_fps_label": base_lbl,
         "high_fps_label": high_lbl,
         "peak_fps": round(peak_fps, 1),
-        "ram_floor": project_ram_floor(p),
+        "ram_floor": project_ram_floor(p, t_py=t_py),
         "climb_tips": compute_mw_climb_tips(p, mw, t_py),
-        "works_compact": compact_works_highlights(p.get("works") or [], _tr, limit=3, max_chars=170),
-        "active_blockers": top_active_blockers(p, limit=5),
+        "works_compact": compact_works_highlights(p.get("works") or [], _tr, limit=3, max_chars=125, newest_first=True),
+        "active_blockers": top_active_blockers(p, limit=2),
     }
 
 
-def render_cards_html(projects, track, t_py, tr_py, ver_key_py, asset_prefix="", mac_tests=None, as_of_day=None):
+def _localized_parity_text(p, score, is_arch, t_py, tr_py):
+    sc = p.get("scoring") or {}
+    pw_lbl = t_py("pw_parity_lbl")
+    if sc.get("playable"):
+        pw_bd = score_breakdown(p)
+        fps_v = float(sc.get("fps_avg") or 0)
+        is_sr_cap = (not is_arch) and str(p.get("verification") or "") == "Self-reported"
+        if is_sr_cap:
+            perf_part = t_py("pw_unver_fps")
+        else:
+            perf_part = f"{pw_bd['perf']:.2f} {t_py('pw_perf_lbl')} ({fps_v:g}/30 FPS)"
+        return (
+            f"{pw_lbl}: {pw_bd['total']:.1f}% (50.0 {t_py('pw_base_lbl')} + "
+            f"{pw_bd['story']:.2f} {t_py('pw_story_lbl')} + {pw_bd['rendering']:.2f} {t_py('pw_render_lbl')} + "
+            f"{perf_part} + {pw_bd['stability']:.2f} {t_py('pw_stab_lbl')})"
+        )
+    return f"{pw_lbl}: {score:.1f}% ({tr_py(p['milestone'])})"
+
+
+def render_cards_html(projects, track, t_py, tr_py, ver_key_py, asset_prefix="", mac_tests=None, as_of_day=None, lang="en"):
     enriched = {p["id"]: _enrich_project_for_ui(p, mac_tests or [], as_of_day, t_py, tr_py=tr_py) for p in projects}
     active_items = sorted(
         (p for p in projects if p["track"] == track and not p.get("archived")),
@@ -6023,6 +3583,11 @@ def render_cards_html(projects, track, t_py, tr_py, ver_key_py, asset_prefix="",
         return f'<div class="race-card"><p class="rc-summary" style="margin:0">{html.escape(t_py("no_projects"))}</p></div>'
 
     preview_cap = 5 if track == "fast_track" else 3
+    en_note_html = (
+        f'<div class="rc-drawer-lang-note">{html.escape(t_py("drawer_en_note"))}</div>'
+        if lang != "en" else ""
+    )
+    fps60_title = html.escape(t_py("fps60_title"))
     out = []
     for idx, p in enumerate(items):
         score = float(p["score"])
@@ -6030,10 +3595,13 @@ def render_cards_html(projects, track, t_py, tr_py, ver_key_py, asset_prefix="",
         mw = ui_info["mw"]
         bd = mw["breakdown"]
         is_arch = bool(p.get("archived"))
+        is_priv = bool(p.get("is_private"))
+        is_secondary = is_arch or idx >= preview_cap
         is_unver = p.get("verification") != "Verified"
-        extra_cls = " is-extra-hidden" if (is_arch or idx >= preview_cap) else ""
+        extra_cls = " is-extra-hidden" if is_secondary else ""
         arch_cls = " is-archived" if is_arch else ""
-        card_cls = f"race-card{arch_cls}{extra_cls}"
+        compact_cls = " is-compact" if is_secondary else ""
+        card_cls = f"race-card{compact_cls}{arch_cls}{extra_cls}"
 
         ver_cls = "verified" if p.get("verification") == "Verified" else "warn"
         vk = ver_key_py(p.get("verification"))
@@ -6062,29 +3630,50 @@ def render_cards_html(projects, track, t_py, tr_py, ver_key_py, asset_prefix="",
         p_url_low = str(p.get("url") or "").lower()
         ext_label = (
             t_py("btn_thread")
-            if p.get("is_private")
+            if is_priv
             else (
                 repo_host_label(p.get("url"))
                 if ("codeberg.org" in p_url_low or "git.gtahub.st" in p_url_low)
                 else t_py("btn_github")
             )
         )
-        use_gh_av = p.get("use_github_avatar", True) is not False
-        owner = github_owner(p.get("repo"), p.get("is_private"), use_gh_av)
 
-        sc = p.get("scoring") or {}
-        if sc.get("playable"):
-            pw_bd = score_breakdown(p)
-            fps_v = float(sc.get("fps_avg") or 0)
-            is_sr_cap = (not is_arch) and str(p.get("verification") or "") == "Self-reported"
-            perf_part = "0.0 FPS (unverified)" if is_sr_cap else f"{pw_bd['perf']:.2f} Perf ({fps_v:g}/30 FPS)"
-            parity_txt = (
-                f"PortWatch Parity: {pw_bd['total']:.1f}% (50.0 Base + {pw_bd['story']:.2f} Story + "
-                f"{pw_bd['rendering']:.2f} Render + {perf_part} + {pw_bd['stability']:.2f} Stability)"
+        parity_txt = _localized_parity_text(p, score, is_arch, t_py, tr_py)
+        act_key = mw["activity_key"]
+        act_cls = _act_badge_cls(act_key)
+        grade_tone = _mw_grade_tone(mw["grade"])
+        details_lbl = t_py("card_tech_details").replace("{score}", f"{score:.1f}")
+        def _clip(txt, lim):
+            s = re.sub(r"\s+", " ", str(txt or "")).strip()
+            if len(s) <= lim:
+                return s
+            cut = s[:lim].rsplit(" ", 1)[0].rstrip(" ,;:-")
+            return (cut or s[:lim]) + "..."
+        short_txt = tr_py(p.get("summary_short") or p["summary"])
+        stats_txt = _clip(p.get("stats_line") or p["repo"], 115)
+        rev_date = p.get("reviewed_date") or "2026-12-21"
+        hist_href = f"{asset_prefix}ports/{hub}/" if hub else p["url"]
+        hist_attrs = "" if hub else ' target="_blank" rel="noopener noreferrer"'
+
+        if is_secondary:
+            # Compact SSR card for secondary & archived ports (preserves #proj-* anchor, hub link & PortWatch parity)
+            sec_actions = f'<div class="rc-v2-actions">{hub_btn}{mirror_btn}</div>' if (hub_btn or mirror_btn) else ""
+            out.append(
+                f'<article class="{card_cls}" id="proj-{html.escape(p["id"])}">'
+                f'<div class="rc-v2-top">'
+                f'<div class="rc-v2-left"><span class="rc-rank">{idx + 1}</span>'
+                f'<h3 class="rc-name"><a href="{html.escape(p["url"])}" target="_blank" rel="noopener">{html.escape(p["name"])} ↗</a></h3></div>'
+                f'<div class="mw-score-badge"><span class="mw-score-num rc-mw-score">{mw["score"]:.1f}</span>'
+                f'<span class="mw-grade-pill {grade_tone}">{html.escape(mw["grade"])}</span></div></div>'
+                f'<div class="rc-v2-meta"><div class="pill-row"><span class="pill {ver_cls}">{html.escape(ver_label)}</span>{stack_pill}</div>'
+                f'<span class="rc-spec-strip">PW <strong>{score:.1f}%</strong> · {html.escape(ui_info["ram_floor"])}</span></div>'
+                f'<p class="rc-short">{html.escape(short_txt)}</p>'
+                f'{sec_actions}</article>'
             )
-        else:
-            parity_txt = f"PortWatch Parity: {score:.1f}% ({tr_py(p['milestone'])})"
+            continue
 
+        use_gh_av = p.get("use_github_avatar", True) is not False
+        owner = github_owner(p.get("repo"), is_priv, use_gh_av)
         pillar_specs = [
             (t_py("mw_p1_short"), float(bd["perf"]), 24),
             (t_py("mw_p2_short"), float(bd["visuals"]), 14),
@@ -6122,7 +3711,7 @@ def render_cards_html(projects, track, t_py, tr_py, ver_key_py, asset_prefix="",
         headroom = round(max(0.0, 100.0 - float(mw["score"])), 1)
         climb_tips = ui_info["climb_tips"]
         if climb_tips:
-            climb_li = "".join(f'<li><span>{html.escape(tip)}</span></li>' for tip in climb_tips)
+            climb_li = "".join(f'<li>{html.escape(tip)}</li>' for tip in climb_tips)
             climb_head = t_py("drawer_climb_head").replace("{pts}", f"{headroom:.1f}")
             block_b_html = (
                 f'<div class="rc-climb-box">'
@@ -6136,10 +3725,10 @@ def render_cards_html(projects, track, t_py, tr_py, ver_key_py, asset_prefix="",
         works_compact = ui_info["works_compact"]
         if works_compact:
             works_ul_html = '<ul class="wb-list works">' + "".join(
-                f"<li>{html.escape(w)}</li>" for w in works_compact
+                f"<li>{html.escape(_clip(w, 135))}</li>" for w in works_compact
             ) + "</ul>"
         else:
-            works_ul_html = f'<p class="rc-summary" style="margin:0;font-size:0.8rem">{html.escape(tr_py(p["milestone"]))}</p>'
+            works_ul_html = f'<p class="rc-summary" style="margin:0;font-size:.8rem">{html.escape(tr_py(p["milestone"]))}</p>'
 
         act_blockers = ui_info["active_blockers"]
         if act_blockers:
@@ -6147,8 +3736,9 @@ def render_cards_html(projects, track, t_py, tr_py, ver_key_py, asset_prefix="",
             for blk in act_blockers:
                 sev_raw = str(blk.get("severity") or "")
                 is_maj = sev_raw in ("major_regression", "disqualifying")
+                sev_txt = t_py(f"sev_{sev_raw}") if sev_raw in ("major_regression", "disqualifying") else sev_raw.replace("_", " ")
                 sev_badge = (
-                    f'<span class="rc-blocker-sev">{html.escape(sev_raw.replace("_", " "))}</span>'
+                    f'<span class="rc-blocker-sev">{html.escape(sev_txt)}</span>'
                     if is_maj else ""
                 )
                 src_url = blk.get("source_url") or ""
@@ -6158,29 +3748,20 @@ def render_cards_html(projects, track, t_py, tr_py, ver_key_py, asset_prefix="",
                     if (src_url and src_lbl) else ""
                 )
                 li_cls = "rc-blocker-item sev-major" if is_maj else "rc-blocker-item"
-                b_items.append(f'<li class="{li_cls}">{sev_badge}{html.escape(blk["summary"])}{link_html}</li>')
+                b_items.append(f'<li class="{li_cls}">{sev_badge}{html.escape(_clip(blk["summary"], 135))}{link_html}</li>')
             blockers_ul_html = f'<ul class="rc-blocker-list">{"".join(b_items)}</ul>'
         elif p.get("blocking"):
-            b_fallback = compact_works_highlights(p.get("blocking") or [], tr_py, limit=3, max_chars=170)
+            b_fallback = compact_works_highlights(p.get("blocking") or [], tr_py, limit=3, max_chars=170, newest_first=False)
             blockers_ul_html = '<ul class="wb-list blocking">' + "".join(
                 f"<li>{html.escape(b)}</li>" for b in b_fallback
             ) + "</ul>"
         else:
             blockers_ul_html = f'<p class="rc-summary" style="margin:0;font-size:0.8rem">{html.escape(t_py("drawer_no_blockers"))}</p>'
 
-        hist_href = f"{asset_prefix}ports/{hub}/" if hub else p["url"]
-        hist_attrs = "" if hub else ' target="_blank" rel="noopener noreferrer"'
         peak_fps = float(ui_info["peak_fps"])
         fps_pct = _clamp((peak_fps / 60.0) * 100.0, 0.0, 100.0)
         fps_fill_cls = "fps60-fill is-unver" if is_unver else "fps60-fill"
         fps_lbl_txt = t_py("spec_unverified") if is_unver else f"{peak_fps:.0f}/60"
-        act_key = mw["activity_key"]
-        act_cls = _act_badge_cls(act_key)
-        grade_tone = _mw_grade_tone(mw["grade"])
-        details_lbl = t_py("card_tech_details").replace("{score}", f"{score:.1f}")
-        short_txt = tr_py(p.get("summary_short") or p["summary"])
-        stats_txt = p.get("stats_line") or p["repo"]
-        rev_date = p.get("reviewed_date") or "2026-12-21"
 
         out.append(
             f'<article class="{card_cls}" id="proj-{html.escape(p["id"])}">'
@@ -6192,7 +3773,7 @@ def render_cards_html(projects, track, t_py, tr_py, ver_key_py, asset_prefix="",
             f'<a class="rc-repo" href="{html.escape(p["url"])}" target="_blank" rel="noopener noreferrer">{html.escape(p["repo"])}</a></div>'
             f'</div>'
             f'<div class="rc-v2-right">'
-            f'<div class="mw-score-badge" title="MW-Score v2.0 (0-100)">'
+            f'<div class="mw-score-badge">'
             f'<span class="mw-score-num rc-mw-score">{mw["score"]:.1f}</span>'
             f'<span class="mw-grade-pill {grade_tone}">{html.escape(t_py("mw_grade_prefix"))} {html.escape(mw["grade"])}</span>'
             f'</div>'
@@ -6205,7 +3786,7 @@ def render_cards_html(projects, track, t_py, tr_py, ver_key_py, asset_prefix="",
             f'<span class="rc-spec-item">{html.escape(t_py("spec_pro_max"))}: <strong>{html.escape(ui_info["high_fps_label"])}</strong></span>'
             f'<span class="rc-spec-item">{html.escape(t_py("spec_min_ram"))}: <strong>{html.escape(ui_info["ram_floor"])}</strong></span>'
             f'</div>'
-            f'<div class="fps60-wrap" title="Verified native FPS on 0 to 60 scale (30 FPS tick at midpoint)">'
+            f'<div class="fps60-wrap" title="{fps60_title}">'
             f'<div class="fps60-track"><div class="{fps_fill_cls}" style="width:{fps_pct:.1f}%"></div><span class="fps60-tick30" aria-hidden="true"></span></div>'
             f'<span class="fps60-lbl">{html.escape(fps_lbl_txt)}</span>'
             f'</div></div>'
@@ -6223,6 +3804,7 @@ def render_cards_html(projects, track, t_py, tr_py, ver_key_py, asset_prefix="",
             f'<div class="rc-drawer-sec"><div class="rc-drawer-head">{html.escape(t_py("drawer_highlights_head"))}</div>{works_ul_html}</div>'
             f'<div class="rc-drawer-sec"><div class="rc-drawer-head">{html.escape(t_py("drawer_blockers_head"))}</div>{blockers_ul_html}</div>'
             f'</div>'
+            f'{en_note_html}'
             f'<div class="rc-drawer-foot">'
             f'<span>{html.escape(stats_txt)} · {html.escape(t_py("reviewed"))} {html.escape(rev_date)}</span>'
             f'<a class="rc-btn" href="{html.escape(hist_href)}"{hist_attrs}>{html.escape(t_py("drawer_full_history"))}</a>'
@@ -6272,17 +3854,18 @@ def render_hardware_html(hardware, tr_py, tr_hw_py):
     max_tflops = 33.2
     max_bw = 1200.0
     rows = []
-    for r in hardware:
+    for idx, r in enumerate(hardware):
         tf_pct = min(100.0, (float(r["tflops"]) / max_tflops) * 100.0)
         bw_pct = min(100.0, (float(r["bw"]) / max_bw) * 100.0)
         row_cls = ' class="console-row"' if r.get("group") == "console" else ""
         rows.append(
-            f'<tr{row_cls}>'
+            f'<tr{row_cls} data-g="{html.escape(str(r.get("group") or ""))}" '
+            f'data-tf="{float(r["tflops"]):.1f}" data-r="{float(r.get("ram_gb") or 0):.0f}" data-bw="{float(r["bw"]):.0f}">'
             f'<td class="hw-chip-name">{html.escape(r["name"])}</td>'
             f'<td>{html.escape(r["cpu"])} / {html.escape(r["gpu"])}</td>'
-            f'<td class="num-cell">{float(r["tflops"]):.1f} TF<div class="inline-bar"><div class="inline-bar-fill" style="width:{tf_pct:.1f}%" data-width="{tf_pct:.1f}%"></div></div></td>'
+            f'<td class="num-cell">{float(r["tflops"]):.1f} TF<div class="inline-bar"><div class="inline-bar-fill" style="width:{tf_pct:.0f}%"></div></div></td>'
             f'<td>{html.escape(r["ram_note"])}</td>'
-            f'<td class="num-cell">{r["bw"]} GB/s<div class="inline-bar"><div class="inline-bar-fill" style="width:{bw_pct:.1f}%" data-width="{bw_pct:.1f}%"></div></div></td>'
+            f'<td class="num-cell">{r["bw"]} GB/s<div class="inline-bar"><div class="inline-bar-fill" style="width:{bw_pct:.0f}%"></div></div></td>'
             f'<td>{html.escape(tr_hw_py(r["hw_rt"]))} / {html.escape(tr_hw_py(r["mesh"]))}</td>'
             f'<td class="num-cell">{html.escape(r["simd"])}</td>'
             f'<td>{html.escape(tr_py(r["verdict"]))}</td>'
@@ -6361,24 +3944,30 @@ def _website_entity(site_root, desc=None, include_langs=False):
 def build_jsonld(meta, projects, mac_tests, lang, site_root, canonical_url, page_title, page_desc, t_py, tr_py, img_size=(2400, 1491)):
     org_entity = _org_entity(site_root)
     primary_img = _primary_image_obj(site_root, img_size, t_py("og_image_alt"))
-    ranked = sorted(projects, key=lambda x: -float(x["score"]))
-    item_list_elements = []
-    for pos, p in enumerate(ranked, start=1):
-        track_lbl = t_py(p["pill_override"]) if p.get("pill_override") else (t_py("pill_native") if p["track"] == "native" else t_py("pill_fast"))
-        item_list_elements.append(
-            {
-                "@type": "ListItem",
-                "position": pos,
-                "name": p["name"],
-                "url": f"{canonical_url}#proj-{p['id']}",
-                "description": f"{float(p['score']):.1f}% · {track_lbl} · {tr_py(p['milestone'])} ({p['repo']})",
-            }
-        )
+    ranked = sorted((p for p in projects if not p.get("archived")), key=lambda x: -float(x["score"]))[:10]
+    item_list_elements = [
+        {
+            "@type": "ListItem",
+            "position": pos,
+            "name": p["name"],
+            "url": f"{canonical_url}#proj-{p['id']}",
+        }
+        for pos, p in enumerate(ranked, start=1)
+    ]
+
+    def _short_ans(txt, max_c=220):
+        s = str(txt or "").strip()
+        if len(s) <= max_c:
+            return s
+        cut = s[:max_c]
+        sp = cut.rfind(". ")
+        return (cut[:sp + 1]) if sp > 80 else (cut.rsplit(" ", 1)[0].rstrip(".,; ") + "...")
+
     faq_entities = [
         {
             "@type": "Question",
             "name": t_py(f"faq_q{i}"),
-            "acceptedAnswer": {"@type": "Answer", "text": t_py(f"faq_a{i}")},
+            "acceptedAnswer": {"@type": "Answer", "text": _short_ans(t_py(f"faq_a{i}"))},
         }
         for i in range(1, 8)
     ]
@@ -6396,24 +3985,16 @@ def build_jsonld(meta, projects, mac_tests, lang, site_root, canonical_url, page
                 "inLanguage": lang,
                 "isPartOf": {"@id": f"{site_root}/#website"},
                 "primaryImageOfPage": primary_img,
-                "image": primary_img,
                 "thumbnailUrl": f"{site_root}/assets/miami-night.jpg",
                 "datePublished": date_pub,
                 "dateModified": meta["last_updated_utc"],
                 "isAccessibleForFree": True,
-                "about": [
-                    {"@type": "Thing", "name": "Apple Silicon (M1, M2, M3, M4, M5, M6)"},
-                    {"@type": "Thing", "name": "Apple Metal graphics API"},
-                    {"@type": "Thing", "name": "macOS CrossOver Wine and D3DMetal"},
-                    {"@type": "Thing", "name": "Xbox Series X|S 1.0.2.1 compatibility layers"},
-                    {"@type": "Thing", "name": "PlayStation 5 PPSA38500 compatibility layers"},
-                ],
             },
             {
                 "@type": "ItemList",
                 "@id": f"{canonical_url}#projects",
                 "name": f"MetalWatch VI: {t_py('fast_title')} & {t_py('native_title')}",
-                "numberOfItems": len(item_list_elements),
+                "numberOfItems": len(projects),
                 "itemListElement": item_list_elements,
             },
             {
@@ -6422,35 +4003,10 @@ def build_jsonld(meta, projects, mac_tests, lang, site_root, canonical_url, page
                 "name": f"MetalWatch VI - {t_py('mt_title')}",
                 "description": t_py("mt_sub"),
                 "url": f"{canonical_url}#mac-tests",
-                "image": f"{site_root}/assets/miami-night.jpg",
                 "inLanguage": lang,
                 "datePublished": date_pub,
                 "dateModified": meta["last_updated_utc"],
                 "isAccessibleForFree": True,
-                "keywords": [
-                    "Apple Silicon",
-                    "macOS",
-                    "Native Metal",
-                    "D3DMetal",
-                    "CrossOver Wine",
-                    "ARM64 AOT",
-                    "Rosetta 2",
-                    "M1 Max",
-                    "M3 Pro",
-                    "M4 Max",
-                    "M5 Pro",
-                    "Unified Memory",
-                    "Native FPS",
-                ],
-                "variableMeasured": [
-                    "Apple Silicon Chip",
-                    "Unified Memory (GB)",
-                    "macOS Version",
-                    "Graphics & Translation Stack",
-                    "Console Profile",
-                    "Native FPS / Frame Time",
-                    "Verification Status",
-                ],
                 "creator": org_entity,
             },
             {
@@ -6461,7 +4017,7 @@ def build_jsonld(meta, projects, mac_tests, lang, site_root, canonical_url, page
             },
         ],
     }
-    return json.dumps(graph, ensure_ascii=False).replace("</", "<\\/")
+    return json.dumps(graph, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
 
 def build_analytics_tag(meta):
@@ -6475,73 +4031,70 @@ def build_analytics_tag(meta):
 
 
 def localize_payload_data(projects, pc_refs, ps5_tools, changelog, hardware, mac_tests, lang, tr_py, as_of_day=None, t_py=None):
-    """Pre-translate display-text fields for non-EN routes, enrich MW-Score v2 fields, and slim changelog."""
-    slim_changelog = [
-        {"date": c.get("date", ""), "text": tr_py(c.get("text", ""))}
-        for c in (changelog or [])[:12]
-    ]
-    # Mark regressions before translating the fields used for detection, preserving exact mac_tests order.
-    mac_tests = [dict(m, is_regression=True) if is_regression(m) else m for m in mac_tests]
-    _t = t_py or (lambda k: k)
-    loc_projects = copy.deepcopy(projects)
-    for p in loc_projects:
-        ui_info = _enrich_project_for_ui(p, mac_tests, as_of_day, _t, tr_py=tr_py)
-        mw = ui_info["mw"]
-        p["mw_score"] = mw["score"]
-        p["mw_grade"] = mw["grade"]
-        p["mw_breakdown"] = mw["breakdown"]
-        p["activity_key"] = mw["activity_key"]
-        p["activity_status"] = mw["activity_status"]
-        p["base_fps_label"] = ui_info["base_fps_label"]
-        p["high_fps_label"] = ui_info["high_fps_label"]
-        p["peak_fps"] = ui_info["peak_fps"]
-        p["ram_floor"] = ui_info["ram_floor"]
-        p["climb_tips"] = ui_info["climb_tips"]
-        p["works_compact"] = ui_info["works_compact"]
-        p["active_blockers"] = ui_info["active_blockers"]
-        if lang != "en":
-            if "milestone" in p:
-                p["milestone"] = tr_py(p["milestone"])
-            if "summary" in p:
-                p["summary"] = tr_py(p["summary"])
-            if "summary_short" in p:
-                p["summary_short"] = tr_py(p["summary_short"])
-            if isinstance(p.get("works"), list):
-                p["works"] = [tr_py(w) for w in p["works"]]
-            if isinstance(p.get("blocking"), list):
-                p["blocking"] = [tr_py(b) for b in p["blocking"]]
-            if isinstance(p.get("submetrics"), dict):
-                for sm_obj in p["submetrics"].values():
-                    if isinstance(sm_obj, dict) and "label" in sm_obj:
-                        sm_obj["label"] = tr_py(sm_obj["label"])
+    """Build slim initial home payload structures and full localized lazy benchmark chunk."""
+    # Mark regressions before translating display fields, preserving exact mac_tests order.
+    marked_tests = [dict(m, is_regression=True) if is_regression(m) else dict(m) for m in (mac_tests or [])]
+    projects_slim = []
+    for p in projects:
+        mw = compute_mw_score_v2(p, marked_tests, as_of_day=as_of_day)
+        projects_slim.append({
+            "id": p["id"],
+            "name": p["name"],
+            "track": p["track"],
+            "archived": bool(p.get("archived")),
+            "is_private": bool(p.get("is_private")),
+            "score": float(p["score"]),
+            "mw_score": mw["score"],
+            "mw_grade": mw["grade"],
+            "verification": p.get("verification") or "",
+            "activity_status": mw["activity_status"],
+            "fps_base": mw["fps_base"],
+            "fps_high": mw["fps_high"],
+            "url": p.get("url") or "",
+            "hub_slug": PORT_HUB_BY_PID.get(p["id"]),
+        })
 
-    if lang == "en":
-        return loc_projects, pc_refs, ps5_tools, slim_changelog, hardware, mac_tests
+    # Minimal scalar telemetry index for Wave 1 native-FPS parity verification (zero narrative prose).
+    mac_tests_telemetry = []
+    full_tests_chunk = []
+    for m in marked_tests:
+        telem = {
+            "id": m["id"],
+            "fps_avg": m.get("fps_avg"),
+            "fps_median": m.get("fps_median"),
+            "frame_generation": m.get("frame_generation"),
+        }
+        if m.get("is_regression") is True:
+            telem["is_regression"] = True
+        mac_tests_telemetry.append(telem)
 
-    loc_pc_refs = copy.deepcopy(pc_refs)
-    for r in loc_pc_refs:
-        for k in ("milestone", "status", "summary"):
-            if k in r:
-                r[k] = tr_py(r[k])
+        row = {
+            "id": m["id"],
+            "project_id": m.get("project_id"),
+            "family": m.get("family"),
+            "mac": m.get("mac") or "",
+            "ram_gb": m.get("ram_gb"),
+            "project": m.get("project") or "",
+            "track": m.get("track") or "",
+            "profile": m.get("profile") or "",
+            "fps_label": tr_py(m.get("fps_label") or "") if lang != "en" else (m.get("fps_label") or ""),
+            "fps_avg": m.get("fps_avg"),
+            "fps_median": m.get("fps_median"),
+            "fps_sort": m.get("fps_sort"),
+            "frame_generation": m.get("frame_generation"),
+            "status": m.get("status") or "",
+            "verification": m.get("verification") or m.get("status") or "",
+            "date": m.get("date") or "",
+            "tested_at": m.get("tested_at") or m.get("date") or "",
+            "notes": tr_py(m.get("notes") or "") if lang != "en" else (m.get("notes") or ""),
+            "source_label": m.get("source_label") or "",
+            "source_url": m.get("source_url") or "",
+        }
+        if m.get("is_regression") is True:
+            row["is_regression"] = True
+        full_tests_chunk.append(row)
 
-    loc_ps5_tools = copy.deepcopy(ps5_tools)
-    for item in loc_ps5_tools:
-        for k in ("milestone", "badge", "stack", "summary"):
-            if k in item:
-                item[k] = tr_py(item[k])
-
-    loc_hardware = copy.deepcopy(hardware)
-    for h in loc_hardware:
-        if "verdict" in h:
-            h["verdict"] = tr_py(h["verdict"])
-
-    loc_mac_tests = copy.deepcopy(mac_tests)
-    for m in loc_mac_tests:
-        for k in ("fps_label", "notes"):
-            if k in m:
-                m[k] = tr_py(m[k])
-
-    return loc_projects, loc_pc_refs, loc_ps5_tools, slim_changelog, loc_hardware, loc_mac_tests
+    return projects_slim, mac_tests_telemetry, full_tests_chunk
 
 
 def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware, mac_tests, i18n_payload, lang="en", img_size=(2400, 1491), hero_bg_file="assets/miami-night.jpg", css_ver="", playbook=None, ecosystem=None):
@@ -6610,7 +4163,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
     fast_mw_res = mw_by_pid[fast_mw_best["id"]]
     native_mw_res = mw_by_pid[native_mw_best["id"]]
 
-    def render_track_pins(track_projects, leader_id, include_pc=False, min_score=0.0, max_score=100.0, use_clusters=True):
+    def render_track_pins(track_projects, leader_id, include_pc=False, min_score=0.0, max_score=100.0, use_clusters=True, include_avatars=True):
         raw_pins = []
         span = max(1.0, max_score - min_score)
         for p in track_projects:
@@ -6671,36 +4224,26 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
                     }
                 )
         if use_clusters:
-            mac_pins, _ = cluster_track_pins(raw_pins, leader_id, max_span=6.5)
-            placed = separate_pin_positions(mac_pins, min_gap=3.6, min_x=2.0, max_x=96.0)
+            mac_pins, _ = cluster_track_pins(raw_pins, leader_id, max_span=8.5)
+            placed = separate_pin_positions(mac_pins, min_gap=8.2, min_x=2.5, max_x=95.5)
             for pin in placed:
-                lo = max(2.0, pin["true_pct"] - 4.5)
-                hi = min(96.0, pin["true_pct"] + 4.5)
+                lo = max(2.5, pin["true_pct"] - 5.0)
+                hi = min(95.5, pin["true_pct"] + 5.0)
                 pin["display_pct"] = max(lo, min(hi, pin["display_pct"]))
         else:
-            placed = separate_pin_positions(raw_pins, min_gap=3.0, min_x=2.0, max_x=97.0)
+            placed = separate_pin_positions(raw_pins, min_gap=3.6, min_x=2.5, max_x=96.5)
 
         p_html, d_html, paths = [], [], []
+        cluster_lbl = html.escape(t_py("bar_cluster_projects"))
         for pin in placed:
             if pin["pin_kind"] == "cluster":
-                items_payload = [
-                    {
-                        "id": it["pin_id"],
-                        "name": it["name"],
-                        "score": round(it["score"], 1),
-                        "grade": it.get("grade", ""),
-                        "ver": it["verification"],
-                        "arch": it["archived"],
-                    }
-                    for it in pin["items"]
-                ]
-                items_attr = html.escape(json.dumps(items_payload, ensure_ascii=False))
+                ids_attr = html.escape(",".join(it["pin_id"] for it in pin["items"]))
                 p_html.append(
                     f'<button type="button" class="bar-pin pin-cluster" '
-                    f'data-pin-kind="cluster" data-cluster-items="{items_attr}" '
+                    f'data-pin-kind="cluster" data-cluster-ids="{ids_attr}" '
                     f'data-umami-event="cluster-open" '
                     f'style="left:{pin["display_pct"]:.2f}%;--pin-color:{html.escape(pin["accent"])}" '
-                    f'aria-label="{pin["count"]} projects">'
+                    f'aria-label="{pin["count"]} {cluster_lbl}">'
                     f'<span class="pin-cluster-badge">+{pin["count"]}</span></button>'
                 )
             else:
@@ -6708,13 +4251,17 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
                 cls = pin["cls"]
                 if pin["display_pct"] > 60.0:
                     cls = f"{cls} pin-tip-right"
+                pin_av = (
+                    avatar_img_html(pin["initials"], pin["owner"], pin["use_github_avatar"])
+                    if include_avatars
+                    else f'<span class="av-txt">{html.escape(pin["initials"])}</span>'
+                )
                 p_html.append(
                     f'<a href="{html.escape(pin["href"])}" class="{cls}" '
                     f'data-pin-kind="{pin["pin_kind"]}" data-pin-id="{html.escape(pin["pin_id"])}" '
-                    f'data-pop-title="{html.escape(pin["pop_title"])}" data-pop-sub="{html.escape(pin["sub"])}" '
                     f'style="left:{pin["display_pct"]:.2f}%;--pin-color:{html.escape(pin["accent"])}">'
                     f'<span class="pin-tip">{html.escape(pin["tip"])}</span>'
-                    f'<span class="pin-av-wrap"><span class="pin-avatar">{avatar_img_html(pin["initials"], pin["owner"], pin["use_github_avatar"])}</span>{lock_html}</span></a>'
+                    f'<span class="pin-av-wrap"><span class="pin-avatar">{pin_av}</span>{lock_html}</span></a>'
                 )
             d_html.append(
                 f'<span class="pin-dot" style="left:{pin["true_pct"]:.2f}%;--pin-color:{html.escape(pin["accent"])}"></span>'
@@ -6722,9 +4269,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
             x1 = pin["display_pct"] * 10.0
             x2 = pin["true_pct"] * 10.0
             paths.append(
-                f'<path d="M {x1:.1f},0 C {x1:.1f},14.0 {x2:.1f},14.0 {x2:.1f},28.0" '
-                f'fill="none" stroke="{html.escape(pin["accent"])}" stroke-opacity="0.74" '
-                f'stroke-width="1.4" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>'
+                f'<path d="M{x1:.1f},0C{x1:.1f},14 {x2:.1f},14 {x2:.1f},28" stroke="{html.escape(pin["accent"])}"/>'
             )
         for pc in pc_pins:
             p_html.append(
@@ -6744,10 +4289,10 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         native_bar_projs, native_mw_best["id"], include_pc=False, min_score=0.0, max_score=100.0, use_clusters=True
     )
     fast_pins_zoom, fast_dots_zoom, fast_lines_zoom = render_track_pins(
-        fast_bar_projs, fast_mw_best["id"], include_pc=False, min_score=50.0, max_score=100.0, use_clusters=False
+        fast_bar_projs, fast_mw_best["id"], include_pc=False, min_score=50.0, max_score=100.0, use_clusters=False, include_avatars=True
     )
     nat_pins_zoom, nat_dots_zoom, nat_lines_zoom = render_track_pins(
-        native_bar_projs, native_mw_best["id"], include_pc=False, min_score=50.0, max_score=100.0, use_clusters=False
+        native_bar_projs, native_mw_best["id"], include_pc=False, min_score=50.0, max_score=100.0, use_clusters=False, include_avatars=True
     )
     fast_zoom_fill = max(0.0, min(100.0, (float(fast_mw_res["score"]) - 50.0) * 2.0))
     nat_zoom_fill = max(0.0, min(100.0, (float(native_mw_res["score"]) - 50.0) * 2.0))
@@ -6764,7 +4309,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         f'<div class="ticker-item"><span class="ticker-dot"></span><div class="ticker-text">'
         f'<time class="ticker-date" datetime="{html.escape(c.get("timestamp") or meta["last_updated_utc"])}">{html.escape(c["date"])}</time>'
         f'{html.escape(tr_py(c.get("title") or c["text"]))}</div></div>'
-        for c in (changelog[1:] if len(changelog) > 1 else [])
+        for c in (changelog[1:9] if len(changelog) > 1 else [])
     )
     human_wins = latest_cl.get("human_wins") or []
     if human_wins:
@@ -6775,8 +4320,8 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
     else:
         wins_cards_html = f'<div class="win-card">{html.escape(latest_title_txt)}</div>'
 
-    native_cards_html = render_cards_html(projects, "native", t_py, tr_py, ver_key_py, asset_prefix, mac_tests=mac_tests, as_of_day=as_of_day)
-    fast_cards_html = render_cards_html(projects, "fast_track", t_py, tr_py, ver_key_py, asset_prefix, mac_tests=mac_tests, as_of_day=as_of_day)
+    native_cards_html = render_cards_html(projects, "native", t_py, tr_py, ver_key_py, asset_prefix, mac_tests=mac_tests, as_of_day=as_of_day, lang=lang)
+    fast_cards_html = render_cards_html(projects, "fast_track", t_py, tr_py, ver_key_py, asset_prefix, mac_tests=mac_tests, as_of_day=as_of_day, lang=lang)
     mt_rows_html, mt_needs_more, mt_more_txt = render_mac_tests_html(mac_tests, t_py, tr_py, preview_limit=8)
     hw_rows_html = render_hardware_html(hardware, tr_py, tr_hw_py)
     faq_html = render_faq_html(t_py)
@@ -6833,7 +4378,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         _tier_card("tier_arm64", t_arm64, "baremetalvi", "#proj-baremetalvi"),
     ])
 
-    fresh_date_str = updated.strftime("%b %d")
+    fresh_date_str = format_short_date(updated, lang)
     hero_fresh_txt = t_py("hero_freshness_pill").replace("{date}", fresh_date_str).replace("{n}", str(len(mac_tests)))
     runs_p = progress_pulse["runs"]
     delta_sign = "+" if runs_p["verified_delta"] >= 0 else ""
@@ -6856,7 +4401,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         stars_span = f'<span class="lch-pill">★ {html.escape(str(l_stars))}</span>' if l_stars is not None else ""
         logo_rel = lch.get("logo")
         logo_img = (
-            f'<img class="lch-col-logo" src="{asset_prefix}{html.escape(logo_rel)}" alt="{l_name} logo" width="48" height="48" loading="lazy" decoding="async">'
+            f'<img class="lch-col-logo" src="{asset_prefix}{html.escape(logo_rel)}" alt="{l_name} logo" width="48" height="48" loading="eager" decoding="async">'
             if logo_rel else ""
         )
         warn_html = f'<div class="lch-col-warn" data-i18n="{warn_key}">{html.escape(t_py(warn_key))}</div>' if warn_key else ""
@@ -6889,52 +4434,35 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         f'    </section>\n'
     ) if launchers_list else ""
 
+    def _clip_mini(txt, lim=145):
+        s = re.sub(r"\s+", " ", str(txt or "")).strip()
+        if len(s) <= lim:
+            return s
+        cut = s[:lim].rsplit(" ", 1)[0].rstrip(" ,;:-")
+        return (cut or s[:lim]) + "..."
+
     pc_cards_html = "".join(
-        f"""<article class="mini-card">
-          <div class="mini-top">
-            <div class="mini-id">
-              <div class="mini-av">{avatar_img_html(r["initials"], github_owner(r.get("repo"), "private" in r.get("milestone", "").lower()))}</div>
-              <div>
-                <h3 class="mini-name">{html.escape(r["name"])}</h3>
-                <a class="mini-sub" href="{html.escape(r["url"])}" target="_blank" rel="noopener noreferrer">{html.escape(r["repo"])}</a>
-              </div>
-            </div>
-            <div>
-              <div class="mini-pct">{r["score"]:.1f}%</div>
-              <div class="mini-ms">{html.escape(tr_py(r["milestone"]))}</div>
-            </div>
-          </div>
-          <div class="pill-row" style="margin:0">
-            <span class="pill fast">{html.escape(r["gpu"])}</span>
-            <span class="pill verified">{html.escape(r["fps"])}</span>
-            <span class="pill">{html.escape(tr_py(r["status"]))}</span>
-          </div>
-          <p class="mini-desc">{html.escape(tr_py(r["summary"]))}</p>
-        </article>"""
+        f'<article class="mini-card"><div class="mini-top"><div class="mini-id">'
+        f'<div class="mini-av">{html.escape(r["initials"])}</div>'
+        f'<div><h3 class="mini-name">{html.escape(r["name"])}</h3>'
+        f'<a class="mini-sub" href="{html.escape(r["url"])}" target="_blank" rel="noopener">{html.escape(r["repo"])}</a></div></div>'
+        f'<div><div class="mini-pct">{r["score"]:.1f}%</div><div class="mini-ms">{html.escape(tr_py(r["milestone"]))}</div></div></div>'
+        f'<div class="pill-row" style="margin:0"><span class="pill fast">{html.escape(r["gpu"])}</span>'
+        f'<span class="pill verified">{html.escape(r["fps"])}</span><span class="pill">{html.escape(tr_py(r["status"]))}</span></div>'
+        f'<p class="mini-desc">{html.escape(_clip_mini(tr_py(r["summary"])))}</p></article>'
         for r in pc_refs
     )
 
     ps5_cards_html = "".join(
-        f"""<article class="mini-card">
-          <div class="mini-top">
-            <div class="mini-id">
-              <div class="mini-av">{avatar_img_html(item["initials"], github_owner(item.get("repo"), "private" in item.get("badge", "").lower()))}</div>
-              <div>
-                <h3 class="mini-name">{html.escape(item["name"])}</h3>
-                <a class="mini-sub" href="{html.escape(item["url"])}" target="_blank" rel="noopener noreferrer">{html.escape(item["repo"])}</a>
-              </div>
-            </div>
-            <div>
-              <div class="mini-pct">{(f'{item["score"]:.1f}%' if item["score"] is not None else html.escape(t_py("tool_label")))}</div>
-              <div class="mini-ms">{html.escape(tr_py(item["milestone"]))}</div>
-            </div>
-          </div>
-          <div class="pill-row" style="margin:0">
-            <span class="pill ps5">{html.escape(tr_py(item["badge"]))}</span>
-            <span class="pill">{html.escape(tr_py(item["stack"]))}</span>
-          </div>
-          <p class="mini-desc">{html.escape(tr_py(item["summary"]))}</p>
-        </article>"""
+        f'<article class="mini-card"><div class="mini-top"><div class="mini-id">'
+        f'<div class="mini-av">{html.escape(item["initials"])}</div>'
+        f'<div><h3 class="mini-name">{html.escape(item["name"])}</h3>'
+        f'<a class="mini-sub" href="{html.escape(item["url"])}" target="_blank" rel="noopener">{html.escape(item["repo"])}</a></div></div>'
+        f'<div><div class="mini-pct">{("%.1f%%" % item["score"] if item["score"] is not None else html.escape(t_py("tool_label")))}</div>'
+        f'<div class="mini-ms">{html.escape(tr_py(item["milestone"]))}</div></div></div>'
+        f'<div class="pill-row" style="margin:0"><span class="pill ps5">{html.escape(tr_py(item["badge"]))}</span>'
+        f'<span class="pill">{html.escape(tr_py(item["stack"]))}</span></div>'
+        f'<p class="mini-desc">{html.escape(_clip_mini(tr_py(item["summary"])))}</p></article>'
         for item in ps5_tools
     )
 
@@ -6945,10 +4473,10 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         ("#mac-tests", "nav_mac_tests"),
         (f"{asset_prefix}bench/", "nav_bench"),
     ]
-    nav_html = "".join(
+    nav_html = f'<a href="{asset_prefix}playbook/" class="nav-pb">Playbook</a>' + "".join(
         f'<a href="{href}" data-i18n="{key}">{html.escape(t_py(key))}</a>'
         for href, key in nav_links
-    ) + f'<a href="{asset_prefix}playbook/" class="nav-pb">Playbook</a>'
+    )
 
     lang_menu_html = "".join(
         f'<a class="lang-opt {"active" if lc == lang else ""}" role="menuitem" '
@@ -6957,10 +4485,14 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         for lc in SUPPORTED_LANGS
     )
 
-    slim_i18n = slice_i18n_for_lang(i18n_payload, lang)
-    loc_projects, loc_pc_refs, loc_ps5_tools, slim_changelog, loc_hardware, loc_mac_tests = localize_payload_data(
+    slim_i18n = slice_i18n_for_lang(i18n_payload, lang, keys=HOME_JS_UI_KEYS)
+    projects_slim, mac_tests_telemetry, full_tests_chunk = localize_payload_data(
         projects, pc_refs, ps5_tools, changelog, hardware, mac_tests, lang, tr_py, as_of_day=as_of_day, t_py=t_py
     )
+    tests_payload = json.dumps(full_tests_chunk, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    data_tests_js_text = f"window.METALWATCH_TESTS = {tests_payload};\n"
+    tests_ver = text_hash(data_tests_js_text)[:8]
+
     active_16gb_alert_html = render_active_16gb_alert_html(asset_prefix, t_py=t_py)
     pc_ps5_fold_summary = (
         t_py("fold_pc_ps5_summary")
@@ -6974,21 +4506,27 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         f'<a class="hero-pulse-alert" href="#active-alert">{html.escape(pulse_alert_txt)}</a>'
         if progress_pulse["active_alerts_count"] > 0 else ""
     )
+    slim_meta = {
+        k: meta[k]
+        for k in ("last_updated_utc", "dump_released_utc", "site_url", "portwatch_synced_utc")
+        if k in meta
+    }
+    checker_index = build_checker_index(projects, mac_tests, tr_py, active_alerts=progress_pulse.get("active_alerts"))
     payload = json.dumps(
         {
             "page_lang": lang,
-            "meta": meta,
-            "projects": loc_projects,
+            "meta": slim_meta,
+            "active_alerts": progress_pulse.get("active_alerts") or [],
+            "tests_src": f"data-tests-{lang}.js?v={tests_ver}",
+            "projects_slim": projects_slim,
             "eligible_projects": [p["id"] for p in projects if eligible_project(p)],
             "port_hubs": PORT_HUB_BY_PID,
-            "pc_refs": loc_pc_refs,
-            "ps5_tools": loc_ps5_tools,
-            "changelog": slim_changelog,
-            "hardware": loc_hardware,
-            "mac_tests": loc_mac_tests,
+            "checker_index": checker_index,
+            "mac_tests": mac_tests_telemetry,
             "i18n": slim_i18n,
         },
         ensure_ascii=False,
+        separators=(",", ":"),
     ).replace("</", "<\\/")
     data_js_text = f"window.METALWATCH_DATA = {payload};\n"
     data_ver = text_hash(data_js_text)[:8]
@@ -7072,15 +4610,14 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
   <meta name="twitter:description" content="{html.escape(page_desc)}">
   <meta name="twitter:image" content="{html.escape(site_root)}/assets/miami-night.jpg">
   <meta name="twitter:image:alt" content="{html.escape(t_py('og_image_alt'))}">
-  <link rel="preload" as="image" href="{asset_prefix}{hero_bg_file}" fetchpriority="high">
+  <link rel="preload" as="image" href="{asset_prefix}{hero_bg_file}" media="(min-width: 641px)" fetchpriority="high">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{asset_prefix}style.css?v={css_v}">
-  <script type="application/ld+json">{jsonld_str}</script>{analytics_tag}
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{asset_prefix}style.css?v={css_v}">{analytics_tag}
 </head>
 <body>
-  <a class="skip-link" href="#fast-race">Skip to tracker</a>
+  <a class="skip-link" href="#fast-race">{html.escape(t_py("skip_to_tracker"))}</a>
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand-group">
@@ -7172,7 +4709,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
             </div>
             <div class="mc-spot-actions">
               <a id="mc-jump-tests" class="mc-jump-btn" href="#mac-tests">{html.escape(mc_jump_init_txt)}</a>
-              <a id="mc-hub-link" class="rc-btn" href="{asset_prefix}m4/" style="display:none" data-umami-event="mc-hub-cta">Open guide →</a>
+              <a id="mc-hub-link" class="rc-btn" href="{asset_prefix}m4/" style="display:none" data-umami-event="mc-hub-cta">{html.escape(t_py("mc_hub_cta").replace("{chip}", "M4"))}</a>
               <button id="mc-copy" class="rc-btn" type="button" data-i18n="mc_copy" data-umami-event="mac-checker-copy">{html.escape(t_py("mc_copy"))}</button>
               <a class="rc-btn" href="{bench_issue}" target="_blank" rel="noopener noreferrer" data-i18n="cta_benchmark" data-umami-event="submit-benchmark">{html.escape(t_py("cta_benchmark"))}</a>
             </div>
@@ -7239,7 +4776,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
             </div>
             <div class="bar-stage">
               <div class="bar-pins">
-                <svg class="pin-connectors" viewBox="0 0 1000 30" preserveAspectRatio="none">{fast_lines_svg}</svg>
+                <svg class="pin-connectors" viewBox="0 0 1000 30" preserveAspectRatio="none" fill="none" stroke-opacity="0.74" stroke-width="1.4" stroke-dasharray="3 3">{fast_lines_svg}</svg>
                 {fast_dots_str}
                 {fast_pins_html}
               </div>
@@ -7263,7 +4800,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
             </div>
             <div class="bar-stage">
               <div class="bar-pins">
-                <svg class="pin-connectors" viewBox="0 0 1000 30" preserveAspectRatio="none">{nat_lines_svg}</svg>
+                <svg class="pin-connectors" viewBox="0 0 1000 30" preserveAspectRatio="none" fill="none" stroke-opacity="0.74" stroke-width="1.4" stroke-dasharray="3 3">{nat_lines_svg}</svg>
                 {nat_dots_str}
                 {nat_pins_html}
               </div>
@@ -7298,7 +4835,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
             </div>
             <div class="bar-stage">
               <div class="bar-pins">
-                <svg class="pin-connectors" viewBox="0 0 1000 30" preserveAspectRatio="none">{fast_lines_zoom}</svg>
+                <svg class="pin-connectors" viewBox="0 0 1000 30" preserveAspectRatio="none" fill="none" stroke-opacity="0.74" stroke-width="1.4" stroke-dasharray="3 3">{fast_lines_zoom}</svg>
                 {fast_dots_zoom}
                 {fast_pins_zoom}
               </div>
@@ -7322,7 +4859,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
             </div>
             <div class="bar-stage">
               <div class="bar-pins">
-                <svg class="pin-connectors" viewBox="0 0 1000 30" preserveAspectRatio="none">{nat_lines_zoom}</svg>
+                <svg class="pin-connectors" viewBox="0 0 1000 30" preserveAspectRatio="none" fill="none" stroke-opacity="0.74" stroke-width="1.4" stroke-dasharray="3 3">{nat_lines_zoom}</svg>
                 {nat_dots_zoom}
                 {nat_pins_zoom}
               </div>
@@ -7347,17 +4884,6 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
             </div>
           </div>
         </div>
-      </div>
-
-      <div class="spark-wrap">
-        <div class="spark-head">
-          <span data-i18n="spark_title_pw">{html.escape(t_py("spark_title_pw"))}</span>
-          <div class="spark-legend">
-            <span id="spark-fast-lbl" style="color:#fb923c">{html.escape(t_py("spark_fast"))} ({fast_best["score"]:.1f}%)</span>
-            <span id="spark-native-lbl" style="color:#ec4899">{html.escape(t_py("spark_native"))} ({native_best["score"]:.1f}%)</span>
-          </div>
-        </div>
-        {build_sparkline_svg(history)}
       </div>
     </section>
 
@@ -7445,10 +4971,10 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
           <tbody id="mt-tbody">{mt_rows_html}</tbody>
         </table>
         <div id="mt-more-wrap" class="mt-more-wrap" style="display:{"block" if mt_needs_more else "none"}">
-          <button id="mt-more-btn" class="mt-more-btn" type="button">{html.escape(mt_more_txt)}</button>
+          <button id="mt-more-btn" class="mt-more-btn" type="button" data-umami-event="mt-show-all">{html.escape(mt_more_txt)}</button>
         </div>
       </div>
-      <div class="mt-hub-links"><span data-i18n="mt_guides_label">{html.escape(t_py("mt_guides_label"))}</span> <a class="mc-hub-pill" href="{asset_prefix}compare/">Compare</a> · <a class="mc-hub-pill" href="{asset_prefix}16gb/">16 GB</a> · <a href="{asset_prefix}m1/">M1</a> · <a href="{asset_prefix}m2/">M2</a> · <a href="{asset_prefix}m3/">M3</a> · <a href="{asset_prefix}m4/">M4</a> · <a href="{asset_prefix}m5/">M5</a> · <a href="{asset_prefix}m6/">M6</a></div>
+      <div class="mt-hub-links"><span data-i18n="mt_guides_label">{html.escape(t_py("mt_guides_label"))}</span> <a class="mc-hub-pill" href="{asset_prefix}compare/">{html.escape(t_py("nav_compare"))}</a> · <a class="mc-hub-pill" href="{asset_prefix}16gb/">16 GB</a> · <a href="{asset_prefix}m1/">M1</a> · <a href="{asset_prefix}m2/">M2</a> · <a href="{asset_prefix}m3/">M3</a> · <a href="{asset_prefix}m4/">M4</a> · <a href="{asset_prefix}m5/">M5</a> · <a href="{asset_prefix}m6/">M6</a></div>
     </section>
 
     <section class="section-block" id="pc-ceiling" style="margin-top:26px">
@@ -7590,7 +5116,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
             <div class="scoring-card">
               <div class="micro-kicker" data-i18n="sc_post_kicker">{html.escape(t_py("sc_post_kicker"))}</div>
               <h3 class="sc-head-title" data-i18n="sc_post_title">{html.escape(t_py("sc_post_title"))}</h3>
-              <div class="sc-formula">50 + 17.5·Story + 12.5·Render + 10·(Native FPS / 30) + 10·Stability</div>
+              <div class="sc-formula" data-i18n="sc_formula_txt">{html.escape(t_py("sc_formula_txt"))}</div>
               <div class="sc-track-grid">
                 <div class="sc-track-card"><strong data-i18n="sc_t_story_t">{html.escape(t_py("sc_t_story_t"))}</strong><span data-i18n="sc_t_story_d">{html.escape(t_py("sc_t_story_d"))}</span></div>
                 <div class="sc-track-card"><strong data-i18n="sc_t_render_t">{html.escape(t_py("sc_t_render_t"))}</strong><span data-i18n="sc_t_render_d">{html.escape(t_py("sc_t_render_d"))}</span></div>
@@ -7631,10 +5157,12 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
   <div id="pin-popover" class="pin-popover" aria-hidden="true"></div>
   <script src="{asset_prefix}data-{lang}.js?v={data_ver}" defer></script>
   <script src="{asset_prefix}app.js?v={app_ver}" defer></script>
+  <script type="application/ld+json">{jsonld_str}</script>
 </body>
 </html>
 """
-    return html_out, data_js_text
+    html_out = re.sub(r"\n[ \t]+", "\n", html_out)
+    return html_out, data_js_text, data_tests_js_text
 
 
 AIR_16_WARNING = (
@@ -7811,7 +5339,7 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
             f'<td class="num-cell">{int(r["ram_gb"])} GB</td>'
             f'<td class="mt-proj">{html.escape(r["project"])}</td>'
             f'<td><span class="pill {"native" if r["track"] == "native" else ("hybrid" if r["track"] == "hybrid" else "fast")} mt-pill">'
-            f'{"Native Metal" if r["track"] == "native" else ("Wine + Direct Metal" if r["track"] == "hybrid" else "Wine + D3DMetal")}</span></td>'
+            f'{"Pure ARM64" if r["track"] == "native" else ("Hybrid Metal" if r["track"] == "hybrid" else "D3DMetal")}</span></td>'
             f'<td class="mt-fps"><div>{html.escape(r["fps_label"])}</div><div class="mt-prof">{html.escape(r["profile"])}</div></td>'
             f'<td><span class="pill {"verified" if r["status"] == "Verified" else "warn"} mt-pill">{html.escape(r["status"])}</span></td>'
             f'<td class="mt-notes"><div class="mt-note-txt" role="button" tabindex="0" aria-expanded="false" title="Click to expand/collapse">{html.escape(r["notes"])}</div><button type="button" class="mt-note-btn" aria-expanded="false" data-more="Show note +" data-less="Hide note -">Show note +</button></td>'
@@ -7945,7 +5473,7 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
   <meta name="twitter:image:alt" content="{html.escape(page_title)}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css?v={css_ver}">
   <script type="application/ld+json">{jsonld}</script>
   <script>try{{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}}catch(_){{}}</script>{analytics_tag}
@@ -8137,7 +5665,7 @@ def build_16gb_hub_html(meta, projects, hardware, mac_tests, ecosystem, playbook
             f'<td class="num-cell">{int(r["ram_gb"])} GB</td>'
             f'<td class="mt-proj">{html.escape(r["project"])}</td>'
             f'<td><span class="pill {"native" if r["track"] == "native" else ("hybrid" if r["track"] == "hybrid" else "fast")} mt-pill">'
-            f'{"Native Metal" if r["track"] == "native" else ("Wine + Direct Metal" if r["track"] == "hybrid" else "Wine + D3DMetal")}</span></td>'
+            f'{"Pure ARM64" if r["track"] == "native" else ("Hybrid Metal" if r["track"] == "hybrid" else "D3DMetal")}</span></td>'
             f'<td class="mt-fps"><div>{html.escape(r["fps_label"])}</div><div class="mt-prof">{html.escape(r["profile"])}</div></td>'
             f'<td><span class="pill {"verified" if r["status"] == "Verified" else "warn"} mt-pill">{html.escape(r["status"])}</span></td>'
             f'<td class="mt-notes"><div class="mt-note-txt" role="button" tabindex="0" aria-expanded="false" title="Click to expand/collapse">{html.escape(r["notes"])}</div><button type="button" class="mt-note-btn" aria-expanded="false" data-more="Show note +" data-less="Hide note -">Show note +</button></td>'
@@ -8345,7 +5873,7 @@ def build_16gb_hub_html(meta, projects, hardware, mac_tests, ecosystem, playbook
   <meta name="twitter:image:alt" content="{html.escape(page_title)}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css?v={css_ver}">
   <script type="application/ld+json">{jsonld}</script>
   <script>try{{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}}catch(_){{}}</script>{analytics_tag}
@@ -8470,6 +5998,9 @@ def build_16gb_hub_html(meta, projects, hardware, mac_tests, ecosystem, playbook
 
 
 BENCH_CSS = """
+.pb-qs { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px; }
+.pb-qs summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; font-size: .82rem; font-weight: 700; }
+.pb-qs ol { margin: 10px 0 0 18px; display: flex; flex-direction: column; gap: 6px; font-size: .82rem; color: var(--text-2); line-height: 1.5; }
 .bn-guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 12px 0; }
 .bn-guide-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 0.8rem; color: var(--text-2); line-height: 1.45; }
 .bn-guide-item strong { color: var(--text); display: block; margin-bottom: 3px; }
@@ -9095,7 +6626,7 @@ BENCH_JS = """
 """
 
 
-def build_bench_html(meta, projects, mac_tests, site_root, css_ver, img_size):
+def build_bench_html(meta, projects, mac_tests, site_root, css_ver, img_size, bench_css_ver=""):
     canonical = f"{site_root}/bench/"
     gh_url = f'https://github.com/{meta["repo_slug"]}'
     img_w, img_h = img_size
@@ -9249,9 +6780,9 @@ def build_bench_html(meta, projects, mac_tests, site_root, css_ver, img_size):
   <meta name="twitter:image:alt" content="{html.escape(page_title)}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css?v={css_ver}">
-  <style>__BENCH_CSS__</style>
+  <link rel="stylesheet" href="../bench.css?v={bench_css_ver}">
   <script type="application/ld+json">{jsonld}</script>
   <script>try{{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}}catch(_){{}}</script>{analytics_tag}
 </head>
@@ -9466,7 +6997,6 @@ def build_bench_html(meta, projects, mac_tests, site_root, css_ver, img_size):
     specs_cmd = r'''printf "Model: %s | Chip: %s | GPU: %s | RAM: %d GB | macOS: %s (%s)\n" "$(sysctl -n hw.model)" "$(sysctl -n machdep.cpu.brand_string)" "$(LC_ALL=C system_profiler SPDisplaysDataType 2>/dev/null | awk -F": " '/Total Number of Cores/{print $2"c"; exit}')" "$(( $(sysctl -n hw.memsize) / 1073741824 ))" "$(sw_vers -productVersion)" "$(sw_vers -buildVersion)"'''
     return (
         page_html
-        .replace("__BENCH_CSS__", BENCH_CSS)
         .replace("__BENCH_JS__", BENCH_JS)
         .replace("__SPECS_CMD_JSON__", json.dumps(specs_cmd))
         .replace("__BENCH_REFS__", bench_refs_json)
@@ -9810,7 +7340,7 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
   <meta name="twitter:image:alt" content="{html.escape(page_title)}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css?v={css_ver}">
   <style>
     .cmp-port-cell {{ display: flex; flex-direction: column; gap: 3px; }}
@@ -10147,7 +7677,7 @@ def build_fixes_html(meta, projects, mac_tests, ecosystem, playbook, site_root, 
   <meta name="twitter:image:alt" content="{html.escape(page_title)}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css?v={css_ver}">
   <script type="application/ld+json">{jsonld}</script>
   <script>try{{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}}catch(_){{}}</script>{analytics_tag}
@@ -10468,7 +7998,7 @@ def build_air_mod_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
   <style>
     .am-kpi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}
     .am-kpi-card{background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:16px 18px}
-    .am-kpi-num{font-family:var(--font-mono);font-size:clamp(1.35rem,2.4vw,1.9rem);font-weight:800;line-height:1.1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:6px}
+    .am-kpi-num{font-family:var(--font-mono);font-size:clamp(1.35rem,2.4vw,1.9rem);font-weight:800;line-height:1.1;background-image:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;margin-bottom:6px}
     .am-kpi-lbl{font-weight:700;font-size:.95rem;color:var(--text);margin-bottom:4px}
     .am-kpi-sub{font-size:.82rem;line-height:1.45;color:var(--text-2)}
     .am-callout{margin:16px 0 6px;padding:16px 18px;border-radius:14px;border:1px solid rgba(139,92,246,.38);background:linear-gradient(135deg,rgba(139,92,246,.12),rgba(236,72,153,.08))}
@@ -10813,7 +8343,7 @@ def build_air_mod_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
   <meta name="twitter:image:alt" content="{html.escape(page_title)}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css?v={css_ver}">{scoped_css}
   <script type="application/ld+json">{jsonld}</script>
   <script>try{{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}}catch(_){{}}</script>{analytics_tag}
@@ -11315,7 +8845,7 @@ def build_port_hub_html(hub, meta, projects, mac_tests, ecosystem, playbook, sit
             f'<td class="num-cell">{int(r["ram_gb"])} GB</td>'
             f'<td class="mt-proj">{html.escape(r["project"])}</td>'
             f'<td><span class="pill {"native" if r["track"] == "native" else ("hybrid" if r["track"] == "hybrid" else "fast")} mt-pill">'
-            f'{"Native Metal" if r["track"] == "native" else ("Wine + Direct Metal" if r["track"] == "hybrid" else "Wine + D3DMetal")}</span></td>'
+            f'{"Pure ARM64" if r["track"] == "native" else ("Hybrid Metal" if r["track"] == "hybrid" else "D3DMetal")}</span></td>'
             f'<td class="mt-fps"><div>{html.escape(r["fps_label"])}</div><div class="mt-prof">{html.escape(r["profile"])}</div></td>'
             f'<td><span class="pill {"verified" if r["status"] == "Verified" else "warn"} mt-pill">{html.escape(r["status"])}</span></td>'
             f'<td class="mt-notes"><div class="mt-note-txt" role="button" tabindex="0" aria-expanded="false" title="Click to expand/collapse">{html.escape(r["notes"])}</div><button type="button" class="mt-note-btn" aria-expanded="false" data-more="Show note +" data-less="Hide note -">Show note +</button></td>'
@@ -11476,7 +9006,7 @@ def build_port_hub_html(hub, meta, projects, mac_tests, ecosystem, playbook, sit
   <meta name="twitter:image" content="{site_root}/assets/miami-night.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../style.css?v={css_ver}">
   <script type="application/ld+json">{jsonld}</script>
   <script>try{{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}}catch(_){{}}</script>{analytics_tag}
@@ -11666,22 +9196,22 @@ def build_404_html(meta, css_ver):
         <a class="hero-cta" href="./pt/" data-umami-event="404-recovery">Português (/pt/)</a>
       </div>
       <div class="hero-pills" style="justify-content:center;margin-bottom:0">
-        <a class="pinned-chip" href="./#native-race" data-umami-event="404-recovery">Native Metal Race</a>
-        <a class="pinned-chip" href="./#mac-tests" data-umami-event="404-recovery">Tested on Mac (M1–M6)</a>
-        <a class="pinned-chip" href="./compare/" data-umami-event="404-recovery">Compare Ports</a>
-        <a class="pinned-chip" href="./16gb/" data-umami-event="404-recovery">16 GB Guide</a>
-        <a class="pinned-chip" href="./fixes/" data-umami-event="404-recovery">Fixes</a>
-        <a class="pinned-chip" href="./air-mod/" data-umami-event="404-recovery">Air Mod</a>
-        <a class="pinned-chip" href="./m1/" data-umami-event="404-recovery">M1</a>
-        <a class="pinned-chip" href="./m2/" data-umami-event="404-recovery">M2</a>
-        <a class="pinned-chip" href="./m3/" data-umami-event="404-recovery">M3</a>
-        <a class="pinned-chip" href="./m4/" data-umami-event="404-recovery">M4</a>
-        <a class="pinned-chip" href="./m5/" data-umami-event="404-recovery">M5</a>
-        <a class="pinned-chip" href="./m6/" data-umami-event="404-recovery">M6</a>
-        <a class="pinned-chip" href="./playbook/" data-umami-event="404-recovery">Playbook</a>
-        <a class="pinned-chip" href="./bench/" data-umami-event="404-recovery">Log Analyzer</a>
-        <a class="pinned-chip" href="./#hardware" data-umami-event="404-recovery">Hardware Matrix</a>
-        <a class="pinned-chip" href="{gh_url}" target="_blank" rel="noopener noreferrer" data-umami-event="404-recovery">GitHub ↗</a>
+        <a class="mc-hub-pill" href="./#native-race" data-umami-event="404-recovery">Native Metal Race</a>
+        <a class="mc-hub-pill" href="./#mac-tests" data-umami-event="404-recovery">Tested on Mac (M1–M6)</a>
+        <a class="mc-hub-pill" href="./compare/" data-umami-event="404-recovery">Compare Ports</a>
+        <a class="mc-hub-pill" href="./16gb/" data-umami-event="404-recovery">16 GB Guide</a>
+        <a class="mc-hub-pill" href="./fixes/" data-umami-event="404-recovery">Fixes</a>
+        <a class="mc-hub-pill" href="./air-mod/" data-umami-event="404-recovery">Air Mod</a>
+        <a class="mc-hub-pill" href="./m1/" data-umami-event="404-recovery">M1</a>
+        <a class="mc-hub-pill" href="./m2/" data-umami-event="404-recovery">M2</a>
+        <a class="mc-hub-pill" href="./m3/" data-umami-event="404-recovery">M3</a>
+        <a class="mc-hub-pill" href="./m4/" data-umami-event="404-recovery">M4</a>
+        <a class="mc-hub-pill" href="./m5/" data-umami-event="404-recovery">M5</a>
+        <a class="mc-hub-pill" href="./m6/" data-umami-event="404-recovery">M6</a>
+        <a class="mc-hub-pill" href="./playbook/" data-umami-event="404-recovery">Playbook</a>
+        <a class="mc-hub-pill" href="./bench/" data-umami-event="404-recovery">Log Analyzer</a>
+        <a class="mc-hub-pill" href="./#hardware" data-umami-event="404-recovery">Hardware Matrix</a>
+        <a class="mc-hub-pill" href="{gh_url}" target="_blank" rel="noopener noreferrer" data-umami-event="404-recovery">GitHub ↗</a>
       </div>
     </div>
   </main>
@@ -11938,7 +9468,7 @@ PLAYBOOK_COPY_JS = r"""
 """
 
 
-def build_guide_html(guide, md_text, all_guides, playbook, meta, site_root, css_ver, img_size):
+def build_guide_html(guide, md_text, all_guides, playbook, meta, site_root, css_ver, img_size, pb_css_ver=""):
     slug = guide["slug"]
     pm = playbook["meta"]
     canonical = f"{site_root}/playbook/guides/{slug}/"
@@ -12088,8 +9618,9 @@ def build_guide_html(guide, md_text, all_guides, playbook, meta, site_root, css_
   <meta name="twitter:image:alt" content="{html.escape(page_title)}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../../style.css?v={css_ver}">
+  <link rel="stylesheet" href="../../../playbook.css?v={pb_css_ver}">
   <script type="application/ld+json">{jsonld}</script>
   <script>try{{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}}catch(_){{}}</script>{analytics_tag}
 </head>
@@ -12424,7 +9955,7 @@ def build_playbook_delta_md(playbook, meta, site_root):
     return "\n".join(lines)
 
 
-def build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, img_size):
+def build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, img_size, pb_css_ver=""):
     pm = playbook["meta"]
     canonical = f"{site_root}/playbook/"
     raw_md_url = f"{site_root}/playbook.md"
@@ -12476,88 +10007,145 @@ def build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, i
     )
     org_entity = _org_entity(site_root)
 
+    ev_labels = {
+        "mac_verified": ("verified", "Mac-Verified"),
+        "mac_verified_adjacent": ("hybrid", "Mac-Verified · Adjacent"),
+        "apple_docs": ("arm64", "Apple Docs"),
+        "guest_exact": ("xbox", "Guest-Exact"),
+        "pc_verified_mac_untested": ("ps5", "PC-Proven · Mac-Untested"),
+        "hypothesis": ("warn", "Moonshot Hypothesis"),
+        "pc_verified": ("warn", "PC-Verified Neg."),
+    }
+
     def evidence_pill(ev):
-        mapping = {
-            "mac_verified": ("verified", "Mac-Verified"),
-            "mac_verified_adjacent": ("hybrid", "Mac-Verified · Adjacent"),
-            "apple_docs": ("arm64", "Apple Docs"),
-            "guest_exact": ("xbox", "Guest-Exact"),
-            "pc_verified_mac_untested": ("ps5", "PC-Proven · Mac-Untested"),
-            "hypothesis": ("warn", "Moonshot Hypothesis"),
-            "pc_verified": ("warn", "PC-Verified Neg."),
-        }
-        cls, lbl = mapping.get(ev, ("arm64", ev))
+        cls, lbl = ev_labels.get(ev, ("arm64", ev))
         return f'<span class="pill {cls}">{html.escape(lbl)}</span>'
 
-    def id_chips(ids, guide_slug=None):
-        if not ids and not guide_slug:
+    def evidence_text(ev):
+        return ev_labels.get(ev, ("arm64", ev))[1]
+
+    def _trunc(txt, limit=110):
+        s = re.sub(r"\s+", " ", str(txt or "")).strip()
+        if len(s) <= limit:
+            return s
+        cut = s[:limit].rsplit(" ", 1)[0].rstrip(" ,;:-")
+        return (cut or s[:limit]) + "..."
+
+    ALL_CHIPS = ("M1", "M2", "M3", "M4", "M5", "M6")
+
+    def _fmt_chips(chips):
+        c = list(chips or [])
+        if tuple(c) == ALL_CHIPS:
+            return "M1-M6"
+        return ",".join(c)
+
+    def _chip_attr(chips):
+        c = list(chips or [])
+        if not c or tuple(c) == ALL_CHIPS:
             return ""
-        chips_html = "".join(
-            f'<a class="pb-id-chip" href="#{html.escape(rid)}">#{html.escape(rid)}</a>'
-            for rid in (ids or [])
+        return f' data-c="{html.escape(",".join(c))}"'
+
+    def _search_attr(tokens):
+        s = " ".join(t for t in tokens if t).strip().lower()
+        return f' data-q="{html.escape(s[:90])}"' if s else ""
+
+    def inline_id_links(ids, limit=None):
+        items = list(ids or [])
+        if limit is not None:
+            items = items[:limit]
+        return " ".join(
+            f'<a class="pb-cat-link" href="#{html.escape(rid)}">#{html.escape(rid)}</a>'
+            for rid in items
         )
+
+    def rt_links(ids, guide_slug=None):
+        out_l = "".join(f'<a href="#{html.escape(rid)}">#{html.escape(rid)}</a>' for rid in (ids or []))
         if guide_slug:
-            chips_html += f'<a class="pb-id-chip" href="guides/{html.escape(guide_slug)}/">Blueprint: {html.escape(guide_slug)} -&gt;</a>'
-        return f'<div class="pb-id-row">{chips_html}</div>'
+            out_l += f'<a href="guides/{html.escape(guide_slug)}/">Blueprint: {html.escape(guide_slug)} -&gt;</a>'
+        return out_l
+
+    def _ev_attr(ev):
+        return "" if ev == "mac_verified" else f' data-e="{html.escape(ev)}"'
+
+    def _stk_attr(stacks_str):
+        return "" if stacks_str == "arm64,hybrid,d3dmetal,mvk" else f' data-s="{html.escape(stacks_str)}"'
 
     def anchor_btn(item_id):
-        return f'<button type="button" class="pb-anchor-btn" data-anchor="{html.escape(item_id)}" title="Copy permalink #{html.escape(item_id)}">#{html.escape(item_id)}</button>'
+        return f'<button type="button" class="pb-ab">#{html.escape(item_id)}</button>'
 
     wn_items = "".join(f"<li>{html.escape(r)}</li>" for r in pm.get("whats_new", []))
     qs_items = "".join(f"<li>{html.escape(r)}</li>" for r in pm["agent_quickstart"])
     rt_rows = "".join(
-        f'<tr><td style="color:var(--text);font-weight:600">{html.escape(r["symptom"])}</td><td>{id_chips(r["ids"], r.get("guide"))}</td></tr>'
+        f'<tr><td><strong>{html.escape(r["symptom"])}</strong></td><td>{rt_links(r["ids"], r.get("guide"))}</td></tr>'
         for r in pm.get("routing_table", [])
     )
 
-    def render_pattern_card(p):
-        chips_attr = ",".join(p.get("applies_to_chips", []))
+    def render_tier0_pattern_card(p):
+        c_attr = _chip_attr(p.get("applies_to_chips"))
         stacks_attr = _stack_tokens(p.get("applies_to_stacks"), p.get("title", ""))
-        search_blob = " ".join([
-            p["id"], p["title"], p["domain"], p["impact_measured"], p["mechanism"],
-            " ".join(p.get("symbols_or_flags", [])), " ".join(p.get("applies_to_stacks", [])),
-            " ".join(p.get("caveats", [])),
-        ]).lower()
-        flags_html = "".join(
-            f'<span class="pb-id-chip" style="border-style:dashed">{html.escape(sf)}</span>'
-            for sf in p.get("symbols_or_flags", [])
+        q_attr = _search_attr([p["domain"], " ".join(p.get("symbols_or_flags", []))])
+        flags_list = p.get("symbols_or_flags", [])
+        flags_html = (
+            '<div class="pb-card-meta">Flags: '
+            + " · ".join(f'<code class="inline-code">{html.escape(sf)}</code>' for sf in flags_list)
+            + '</div>'
+            if flags_list else ""
         )
         donors_html = " · ".join(
-            f'<a href="{html.escape(dn["url"])}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline">{html.escape(dn["label"])} ↗</a>'
+            f'<a href="{html.escape(dn["url"])}" target="_blank" rel="noopener noreferrer">{html.escape(dn["label"])} ↗</a>'
             for dn in p.get("donors", [])
         )
-        caveats_html = (
-            "".join(f'<div class="pb-card-caveat"><strong>Caveat:</strong> {html.escape(c)}</div>' for c in p.get("caveats", []))
+        caveats_html = "".join(
+            f'<div class="pb-card-caveat"><strong>Caveat:</strong> {html.escape(c)}</div>'
+            for c in p.get("caveats", [])
         )
         dnc_html = ""
         if p.get("do_not_combine_with"):
             dnc_items = "".join(
-                f'<div><a class="pb-id-chip" href="#{html.escape(d["id"])}">#{html.escape(d["id"])}</a> {html.escape(d["reason"])}</div>'
+                f'<div><a class="pb-cat-link" href="#{html.escape(d["id"])}">#{html.escape(d["id"])}</a> {html.escape(d["reason"])}</div>'
                 for d in p["do_not_combine_with"]
             )
             dnc_html = f'<div class="pb-warn-box"><strong>DO NOT COMBINE WITH:</strong>{dnc_items}</div>'
-        rel_html = id_chips(p.get("related_ids", []), p.get("guide"))
-        req_html = id_chips(p.get("requires", []))
+        rel_links = inline_id_links(p.get("related_ids", []))
+        req_links = inline_id_links(p.get("requires", []))
+        guide_link = (
+            f' · <a class="pb-cat-link" href="guides/{html.escape(p["guide"])}/">Blueprint: {html.escape(p["guide"])} →</a>'
+            if p.get("guide") else ""
+        )
         return (
-            f'<article id="{html.escape(p["id"])}" class="pb-card pb-filterable" '
-            f'data-chips="{html.escape(chips_attr)}" data-stacks="{html.escape(stacks_attr)}" '
-            f'data-evidence="{html.escape(p["evidence"])}" data-search="{html.escape(search_blob)}">'
-            f'<div class="pb-card-head"><div style="min-width:0">'
-            f'<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px">'
-            f'{anchor_btn(p["id"])}<span class="pill hybrid">Tier {p["tier"]}</span>{evidence_pill(p["evidence"])}'
-            f'<span class="pb-card-meta">Effort: {html.escape(p["effort"])}</span></div>'
-            f'<h3 class="pb-card-title">{html.escape(p["title"])}</h3></div></div>'
-            f'<div class="pb-card-meta">Chips: {html.escape(", ".join(p["applies_to_chips"]))} · Stacks: {html.escape(", ".join(p["applies_to_stacks"]))}</div>'
-            + (f'<div class="pb-id-row">{flags_html}</div>' if flags_html else '')
+            f'<article id="{html.escape(p["id"])}" class="pb-card pb-f"{c_attr} '
+            f'data-s="{html.escape(stacks_attr)}" data-e="{html.escape(p["evidence"])}"{q_attr}>'
+            f'<div class="pb-t0-top">{anchor_btn(p["id"])}{evidence_pill(p["evidence"])}'
+            f'<span class="pb-card-meta">Tier {p["tier"]} · {html.escape(p["effort"])}</span></div>'
+            f'<h3 class="pb-card-title">{html.escape(p["title"])}</h3>'
+            f'<div class="pb-card-meta">Chips: {html.escape(_fmt_chips(p["applies_to_chips"]))} · Stacks: {html.escape(", ".join(p["applies_to_stacks"]))}</div>'
+            + flags_html
             + f'<div class="pb-card-impact">{html.escape(p["impact_measured"])}</div>'
             f'<details class="pb-details"><summary><span>Mechanism, Caveats &amp; Links</span><span>+</span></summary>'
             f'<div class="pb-details-body">'
             f'<p class="pb-card-body">{html.escape(p["mechanism"])}</p>'
             f'{caveats_html}{dnc_html}'
             + (f'<div class="pb-card-meta">Donors: {donors_html}</div>' if donors_html else '')
-            + (f'<div class="pb-card-meta">Requires:</div>{req_html}' if req_html else '')
-            + (f'<div class="pb-card-meta">Related IDs:</div>{rel_html}' if rel_html else '')
+            + (f'<div class="pb-card-meta">Requires: {req_links}</div>' if req_links else '')
+            + (f'<div class="pb-card-meta">Related: {rel_links}{guide_link}</div>' if (rel_links or guide_link) else '')
             + f'</div></details></article>'
+        )
+
+    def render_compact_pattern_card(p):
+        c_attr = _chip_attr(p.get("applies_to_chips"))
+        stacks_attr = _stack_tokens(p.get("applies_to_stacks"), p.get("title", ""))
+        q_attr = _search_attr(p.get("symbols_or_flags", [])[:3])
+        guide_link = (
+            f' · <a href="guides/{html.escape(p["guide"])}/">Blueprint→</a>'
+            if p.get("guide") else ""
+        )
+        return (
+            f'<article id="{html.escape(p["id"])}" class="pb-c pb-f"{c_attr}'
+            f'{_stk_attr(stacks_attr)}{_ev_attr(p["evidence"])}{q_attr}>'
+            f'<header>{anchor_btn(p["id"])}<h3>{html.escape(p["title"])}</h3></header>'
+            f'<p>{html.escape(_trunc(p["impact_measured"], 86))}</p>'
+            f'<footer><span>T{p["tier"]} · {html.escape(p["effort"])} · {html.escape(_fmt_chips(p["applies_to_chips"]))}</span>'
+            f'<span><a href="catalog/patterns.md">.md↗</a>{guide_link}</span></footer></article>'
         )
 
     active_pats = [p for p in patterns if p.get("lifecycle") != "baseline"]
@@ -12565,14 +10153,17 @@ def build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, i
     tier_blocks = []
     for t_num, t_title, t_open in (
         (0, "Tier 0 - Critical Cliffs, Crashes, Parity & 2–4x Wins", " open"),
-        (1, "Tier 1 - High-ROI Performance, Memory & Correctness", ""),
-        (2, "Tier 2 - Runtime and peripheral patterns", ""),
-        (3, "Tier 3 - Auxiliary Offload", ""),
+        (1, "Tier 1 - High-ROI Performance, Memory & Correctness (Compact Index -> catalog/patterns.md)", ""),
+        (2, "Tier 2 - Runtime and peripheral patterns (Compact Index -> catalog/patterns.md)", ""),
+        (3, "Tier 3 - Auxiliary Offload (Compact Index -> catalog/patterns.md)", ""),
     ):
         tp = [p for p in active_pats if p["tier"] == t_num]
         if not tp:
             continue
-        cards = "".join(render_pattern_card(p) for p in tp)
+        if t_num == 0:
+            cards = "".join(render_tier0_pattern_card(p) for p in tp)
+        else:
+            cards = "".join(render_compact_pattern_card(p) for p in tp)
         tier_blocks.append(
             f'<details class="pb-tier-head"{t_open}>'
             f'<summary><span>{html.escape(t_title)} ({len(tp)})</span><span class="pb-card-meta">Toggle Tier</span></summary>'
@@ -12580,81 +10171,65 @@ def build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, i
         )
     baseline_note = ""
     if baseline_pats:
-        b_chips = id_chips([p["id"] for p in baseline_pats])
-        baseline_note = f'<div class="pb-card-meta" style="margin-top:10px">Baseline checklist: {b_chips}</div>'
+        b_links = inline_id_links([p["id"] for p in baseline_pats])
+        baseline_note = f'<div class="pb-card-meta" style="margin-top:10px">Baseline checklist: {b_links}</div>'
 
     track_labels = {"shared": ("Shared GPU/Metal", "arm64"), "native": ("Pure ARM64", "native"), "fast_track": ("Fast Track / Hybrid", "hybrid")}
     bn_rows = ""
     for b in bottlenecks:
-        chips_attr = ",".join(b.get("affected_chips", []))
+        c_attr = _chip_attr(b.get("affected_chips"))
         trk_extra = "pure arm64" if b["track"] == "native" else ("hybrid direct metal" if b["track"] == "fast_track" else "arm64 hybrid d3dmetal mvk")
         stacks_attr = _stack_tokens(b.get("affected_repos"), trk_extra)
-        search_blob = " ".join([
-            b["id"], b["name"], b["measured_wall"], b["attack_summary"],
-            " ".join(b.get("affected_repos", [])), " ".join(b.get("linked_ids", [])),
-        ]).lower()
+        linked_html = inline_id_links(b.get("linked_ids", []))
         bn_rows += (
-            f'<tr id="{html.escape(b["id"])}" class="pb-filterable" data-pb-track="{html.escape(b["track"])}" '
-            f'data-chips="{html.escape(chips_attr)}" data-stacks="{html.escape(stacks_attr)}" '
-            f'data-evidence="mac_verified,pc_verified_mac_untested,hypothesis" data-search="{html.escape(search_blob)}">'
+            f'<tr id="{html.escape(b["id"])}" class="pb-f" data-pb-track="{html.escape(b["track"])}"{c_attr} '
+            f'data-s="{html.escape(stacks_attr)}" data-e="mac_verified,pc_verified_mac_untested,hypothesis">'
             f'<td><span class="pill {track_labels[b["track"]][1]} mt-pill">{html.escape(track_labels[b["track"]][0])}</span>'
-            f'<div style="margin-top:5px">{anchor_btn(b["id"])}</div></td>'
-            f'<td><div style="font-weight:700;color:var(--text)">{html.escape(b["name"])}</div>'
-            f'<div class="pb-card-meta" style="margin-top:3px">{html.escape(", ".join(b["affected_repos"]))}</div></td>'
-            f'<td><div>{html.escape(b["status"])}</div><div class="pb-card-meta" style="margin-top:4px">{html.escape(b["measured_wall"])}</div></td>'
-            f'<td><div style="margin-bottom:6px">{html.escape(b["attack_summary"])}</div>{id_chips(b.get("linked_ids", []))}</td>'
-            f'<td style="font-weight:600;color:var(--text)">{html.escape(b["est_impact"])}</td>'
+            f'<div>{anchor_btn(b["id"])}</div></td>'
+            f'<td><strong>{html.escape(b["name"])}</strong>'
+            f'<div class="pb-card-meta">{html.escape(", ".join(b["affected_repos"]))}</div></td>'
+            f'<td><div>{html.escape(b["status"])}</div><div class="pb-card-meta">{html.escape(b["measured_wall"])}</div></td>'
+            f'<td><div>{html.escape(b["attack_summary"])}</div>'
+            + (f'<div class="pb-card-meta">{linked_html}</div>' if linked_html else '')
+            + f'</td>'
+            f'<td><strong>{html.escape(b["est_impact"])}</strong></td>'
             f'<td class="num-cell">{html.escape(b["effort"])}</td>'
             f'</tr>'
         )
 
     trap_cards = ""
     for tr in traps:
-        chips_attr = ",".join(tr.get("applies_to_chips", []))
+        c_attr = _chip_attr(tr.get("applies_to_chips"))
         stacks_attr = _stack_tokens([], tr["title"] + " " + tr["symptom"] + " " + tr["fix"])
-        search_blob = " ".join([tr["id"], tr["category"], tr["title"], tr["symptom"], tr["fix"], " ".join(tr.get("refs", []))]).lower()
         trap_cards += (
-            f'<article id="{html.escape(tr["id"])}" class="pb-card pb-filterable {"trap-crit" if tr["severity"] == "Critical" else ""}" '
-            f'data-chips="{html.escape(chips_attr)}" data-stacks="{html.escape(stacks_attr)}" '
-            f'data-evidence="mac_verified" data-search="{html.escape(search_blob)}">'
-            f'<div class="pb-card-head"><div style="min-width:0">'
-            f'<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px">'
-            f'{anchor_btn(tr["id"])}<span class="pill {"private" if tr["severity"] == "Critical" else "warn"}">{html.escape(tr["severity"])}</span>'
-            f'<span class="pill arm64">{html.escape(tr["category"])}</span></div>'
-            f'<h3 class="pb-card-title">{html.escape(tr["title"])}</h3></div></div>'
-            f'<div class="pb-card-meta">Chips: {html.escape(", ".join(tr["applies_to_chips"]))} · OS: {html.escape(", ".join(tr["applies_to_os"]))}</div>'
-            f'<p class="pb-card-body"><strong>Symptom:</strong> {html.escape(tr["symptom"])}</p>'
-            f'<p class="pb-card-body" style="color:var(--text)"><strong>Fix:</strong> {html.escape(tr["fix"])}</p>'
-            + (id_chips(tr.get("related_ids", [])))
-            + f'</article>'
+            f'<article id="{html.escape(tr["id"])}" class="pb-c pb-f{" trap-crit" if tr["severity"] == "Critical" else ""}"{c_attr}'
+            f'{_stk_attr(stacks_attr)}>'
+            f'<header>{anchor_btn(tr["id"])}<h3>{html.escape(tr["title"])}</h3></header>'
+            f'<p><strong>Fix:</strong> {html.escape(_trunc(tr["fix"], 82))}</p>'
+            f'<footer><span>{html.escape(tr["severity"])} · {html.escape(tr["category"])} · {html.escape(_fmt_chips(tr["applies_to_chips"]))}</span>'
+            f'<a href="catalog/traps-errata.md">.md↗</a></footer></article>'
         )
 
     errata_rows = ""
     for er in errata:
-        chips_attr = ",".join(er.get("applies_to_chips", []))
+        c_attr = _chip_attr(er.get("applies_to_chips"))
         stacks_attr = _stack_tokens([], er["code"] + " " + er["bug"] + " " + er["workaround"])
-        search_blob = " ".join([er["id"], er["code"], er["bug"], er["workaround"]]).lower()
         errata_rows += (
-            f'<tr id="{html.escape(er["id"])}" class="pb-filterable" data-chips="{html.escape(chips_attr)}" '
-            f'data-stacks="{html.escape(stacks_attr)}" data-evidence="mac_verified" data-search="{html.escape(search_blob)}">'
-            f'<td class="hw-chip-name" style="font-family:var(--font-mono);font-size:0.78rem">'
-            f'<div style="margin-bottom:4px">{anchor_btn(er["id"])}</div>{html.escape(er["code"])}</td>'
-            f'<td>{html.escape(", ".join(er["applies_to_chips"]))}<div class="pb-card-meta">{html.escape(", ".join(er["applies_to_os"]))}</div></td>'
-            f'<td>{html.escape(er["bug"])}</td>'
-            f'<td style="color:var(--text)"><div style="margin-bottom:6px">{html.escape(er["workaround"])}</div>{id_chips(er.get("related_ids", []))}</td>'
+            f'<tr id="{html.escape(er["id"])}" class="pb-f"{c_attr}{_stk_attr(stacks_attr)}>'
+            f'<td class="hw-chip-name pb-err-code">{anchor_btn(er["id"])} {html.escape(er["code"])}</td>'
+            f'<td>{html.escape(_fmt_chips(er["applies_to_chips"]))} · {html.escape(", ".join(er["applies_to_os"]))}</td>'
+            f'<td>{html.escape(_trunc(er["bug"], 68))}</td>'
+            f'<td>{html.escape(_trunc(er["workaround"], 76))} <a class="pb-cat-link" href="catalog/traps-errata.md">.md↗</a></td>'
             f'</tr>'
         )
 
     guest_rows = ""
     for gq in guest_quirks:
-        search_blob = " ".join([gq["id"], gq["symbol"], gq["symptom"], gq["clean_room_fix"], " ".join(gq.get("refs", []))]).lower()
         guest_rows += (
-            f'<tr id="{html.escape(gq["id"])}" class="pb-filterable" data-chips="M1,M2,M3,M4,M5,M6" '
-            f'data-stacks="arm64,hybrid,d3dmetal" data-evidence="guest_exact" data-search="{html.escape(search_blob)}">'
-            f'<td class="hw-chip-name" style="font-family:var(--font-mono);font-size:0.78rem">'
-            f'<div style="margin-bottom:4px">{anchor_btn(gq["id"])}</div>{html.escape(gq["symbol"])}</td>'
-            f'<td>{html.escape(gq["symptom"])}</td>'
-            f'<td style="color:var(--text)">{html.escape(gq["clean_room_fix"])}<div class="pb-card-meta" style="margin-top:4px">{html.escape(", ".join(gq["refs"]))}</div></td>'
+            f'<tr id="{html.escape(gq["id"])}" class="pb-f" data-s="arm64,hybrid,d3dmetal" data-e="guest_exact">'
+            f'<td class="hw-chip-name pb-err-code">{anchor_btn(gq["id"])} {html.escape(gq["symbol"])}</td>'
+            f'<td>{html.escape(_trunc(gq["symptom"], 75))}</td>'
+            f'<td>{html.escape(_trunc(gq["clean_room_fix"], 88))} <a class="pb-cat-link" href="catalog/traps-errata.md">.md↗</a></td>'
             f'</tr>'
         )
 
@@ -12674,68 +10249,38 @@ def build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, i
     neg_cards = ""
     for nr in dead_ends:
         stacks_attr = _stack_tokens([], nr["title"] + " " + nr["source"] + " " + nr["outcome"])
-        search_blob = " ".join([nr["id"], nr["title"], nr["domain"], nr["source"], nr["outcome"], nr["lesson"]]).lower()
+        instead = inline_id_links(nr.get("instead_see", []), limit=1)
+        instead_sep = f' · {instead}' if instead else ""
         neg_cards += (
-            f'<article id="{html.escape(nr["id"])}" class="pb-card dead-end pb-filterable" '
-            f'data-chips="M1,M2,M3,M4,M5,M6" data-stacks="{html.escape(stacks_attr)}" '
-            f'data-evidence="{html.escape(nr["evidence"])}" data-search="{html.escape(search_blob)}">'
-            f'<div class="pb-card-head"><div style="min-width:0">'
-            f'<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px">'
-            f'{anchor_btn(nr["id"])}{evidence_pill(nr["evidence"])}<span class="pill warn">{html.escape(nr["source"])}</span></div>'
-            f'<h3 class="pb-card-title">{html.escape(nr["title"])}</h3></div></div>'
-            f'<p class="pb-card-body"><strong>Observed failure:</strong> {html.escape(nr["outcome"])}</p>'
-            f'<div class="pb-card-caveat"><strong>Lesson:</strong> {html.escape(nr["lesson"])}</div>'
-            + (f'<div class="pb-card-meta">Instead see:</div>{id_chips(nr.get("instead_see", []))}' if nr.get("instead_see") else '')
-            + f'</article>'
+            f'<article id="{html.escape(nr["id"])}" class="pb-c dead-end pb-f"'
+            f'{_stk_attr(stacks_attr)}{_ev_attr(nr["evidence"])}>'
+            f'<header>{anchor_btn(nr["id"])}<h3>{html.escape(nr["title"])}</h3></header>'
+            f'<p>{html.escape(_trunc(nr["lesson"], 84))}</p>'
+            f'<footer><span>{html.escape(nr["source"])}</span>'
+            f'<span><a href="catalog/dead-ends.md">.md↗</a>{instead_sep}</span></footer></article>'
         )
 
-    def render_hyp_card(h):
-        chips_attr = ",".join(h.get("applies_to_chips", []))
+    def render_compact_hyp_card(h):
+        c_attr = _chip_attr(h.get("applies_to_chips"))
         stacks_attr = _stack_tokens(h.get("applies_to_stacks"), h.get("title", ""))
-        search_blob = " ".join([
-            h["id"], h["title"], h["domain"], h["pc_or_engine_anchor"], h["expected_mac_impact"],
-            h["metal_mechanism"], h["validation_test_1h"], " ".join(h.get("symbols_or_flags", [])),
-        ]).lower()
-        flags_html = "".join(
-            f'<span class="pb-id-chip" style="border-style:dashed">{html.escape(sf)}</span>'
-            for sf in h.get("symbols_or_flags", [])
-        )
-        donors_html = " · ".join(
-            f'<a href="{html.escape(dn["url"])}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline">{html.escape(dn["label"])} ↗</a>'
-            for dn in h.get("donors", [])
-        )
-        caveats_html = "".join(
-            f'<div class="pb-card-caveat"><strong>Mac Caveat:</strong> {html.escape(c)}</div>'
-            for c in h.get("mac_caveats", [])
-        )
         t3_cls = " pb-hyp-t3" if h.get("tier") == 3 else ""
+        guide_link = (
+            f' · <a href="guides/{html.escape(h["guide"])}/">Blueprint→</a>'
+            if h.get("guide") else ""
+        )
         return (
-            f'<article id="{html.escape(h["id"])}" class="pb-card pb-hyp{t3_cls} pb-filterable" '
-            f'data-chips="{html.escape(chips_attr)}" data-stacks="{html.escape(stacks_attr)}" '
-            f'data-evidence="{html.escape(h["evidence"])}" data-search="{html.escape(search_blob)}">'
-            f'<div class="pb-card-head"><div style="min-width:0">'
-            f'<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px">'
-            f'{anchor_btn(h["id"])}<span class="pill ps5">Tier {h["tier"]}</span>{evidence_pill(h["evidence"])}'
-            f'<span class="pb-card-meta">Effort: {html.escape(h["effort"])}</span></div>'
-            f'<h3 class="pb-card-title">{html.escape(h["title"])}</h3></div></div>'
-            f'<div class="pb-card-meta">Chips: {html.escape(", ".join(h["applies_to_chips"]))} · Stacks: {html.escape(", ".join(h["applies_to_stacks"]))}</div>'
-            + (f'<div class="pb-id-row">{flags_html}</div>' if flags_html else '')
-            + f'<p class="pb-card-body"><strong>PC / Engine Anchor:</strong> {html.escape(h["pc_or_engine_anchor"])}</p>'
-            f'<div class="pb-card-impact">Expected Mac Impact: {html.escape(h["expected_mac_impact"])}</div>'
-            f'<details class="pb-details"><summary><span>Metal Mechanism, Caveats &amp; 1-Hour Validation Test</span><span>+</span></summary>'
-            f'<div class="pb-details-body">'
-            f'<p class="pb-card-body"><strong>Metal Mechanism:</strong> {html.escape(h["metal_mechanism"])}</p>'
-            f'{caveats_html}'
-            f'<div class="pb-card-body" style="color:var(--text)"><strong>1-Hour Validation Test:</strong> {html.escape(h["validation_test_1h"])}</div>'
-            + (f'<div class="pb-card-meta">Donors: {donors_html}</div>' if donors_html else '')
-            + (f'<div class="pb-card-meta">Related IDs:</div>{id_chips(h.get("related_ids", []), h.get("guide"))}' if (h.get("related_ids") or h.get("guide")) else '')
-            + f'</div></details></article>'
+            f'<article id="{html.escape(h["id"])}" class="pb-c pb-hyp{t3_cls} pb-f"{c_attr}'
+            f'{_stk_attr(stacks_attr)}{_ev_attr(h["evidence"])}>'
+            f'<header>{anchor_btn(h["id"])}<h3>{html.escape(h["title"])}</h3></header>'
+            f'<p>{html.escape(_trunc(h["expected_mac_impact"], 86))}</p>'
+            f'<footer><span>T{h["tier"]} · {html.escape(h["effort"])} · {html.escape(_fmt_chips(h["applies_to_chips"]))}</span>'
+            f'<span><a href="catalog/hypotheses.md">1h A/B↗</a>{guide_link}</span></footer></article>'
         )
 
     hyp_blocks = []
     for ht_num, ht_title, ht_open in (
-        (2, "Tier 2 - Quarantined PC -> Mac Hypotheses (PC-Proven · Mac-Untested)", " open"),
-        (3, "Tier 3 - Apple Silicon Moonshots (Requires Full Prototype & 1h A/B)", ""),
+        (2, "Tier 2 - Quarantined PC -> Mac Hypotheses (Compact Index -> catalog/hypotheses.md)", " open"),
+        (3, "Tier 3 - Apple Silicon Moonshots (Compact Index -> catalog/hypotheses.md)", ""),
     ):
         th = [h for h in hypotheses if h.get("tier") == ht_num]
         if not th:
@@ -12743,7 +10288,7 @@ def build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, i
         hyp_blocks.append(
             f'<details class="pb-tier-head"{ht_open}>'
             f'<summary><span>{html.escape(ht_title)} ({len(th)})</span><span class="pb-card-meta">Toggle Tier</span></summary>'
-            f'<div class="pb-grid">{"".join(render_hyp_card(h) for h in th)}</div></details>'
+            f'<div class="pb-grid">{"".join(render_compact_hyp_card(h) for h in th)}</div></details>'
         )
 
     arch_rows = "".join(
@@ -12852,9 +10397,10 @@ def build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, i
             ],
         },
         ensure_ascii=False,
+        separators=(",", ":"),
     ).replace("</", "<\\/")
 
-    return f"""<!DOCTYPE html>
+    pb_html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -12889,8 +10435,9 @@ def build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, i
   <meta name="twitter:image:alt" content="{html.escape(page_title)}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css?v={css_ver}">
+  <link rel="stylesheet" href="../playbook.css?v={pb_css_ver}">
   <script type="application/ld+json">{jsonld}</script>
   <script>try{{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}}catch(_){{}}</script>{analytics_tag}
 </head>
@@ -12981,7 +10528,7 @@ def build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, i
         <details class="pb-qs">
           <summary><span>Symptom -&gt; ID Routing Table ({len(pm.get("routing_table", []))} Fast Lookups)</span><span style="font-family:var(--font-mono);color:var(--pink)">+</span></summary>
           <div class="hw-table-wrap" style="margin-top:10px">
-            <table class="hw-table">
+            <table class="hw-table pb-rt">
               <thead><tr><th scope="col">Observed macOS Symptom / Wall</th><th scope="col">Jump Directly To</th></tr></thead>
               <tbody>{rt_rows}</tbody>
             </table>
@@ -13151,7 +10698,7 @@ def build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, i
       </div>
     </div>
   </footer>
-  <template id="pb-offline-md">{html.escape(playbook_index_md)}</template>
+  <template id="pb-offline-md">__PB_OFFLINE_MD__</template>
   <script>
   (function(){{
     function mwTrack(name, props) {{
@@ -13198,10 +10745,11 @@ def build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, i
       const orig = btn.textContent;
       btn.addEventListener('click', () => copyTxt(btn.dataset.cmd || '', btn, orig));
     }});
-    document.querySelectorAll('.pb-anchor-btn').forEach(btn => {{
+    document.querySelectorAll('.pb-anchor-btn, .pb-ab').forEach(btn => {{
       const orig = btn.textContent;
       btn.addEventListener('click', () => {{
-        const aid = btn.dataset.anchor || '';
+        const host = btn.closest('[id]');
+        const aid = (host && host.id) || btn.textContent.replace(/^#/, '');
         const url = window.location.href.split('#')[0] + '#' + aid;
         try {{ history.replaceState(null, '', '#' + aid); }} catch (_) {{}}
         copyTxt(url, btn, orig);
@@ -13209,22 +10757,22 @@ def build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, i
     }});
 
     const filterState = {{ chip: 'all', stack: 'all', ev: 'all', q: '', track: 'all' }};
-    const filterEls = Array.from(document.querySelectorAll('.pb-filterable'));
+    const filterEls = Array.from(document.querySelectorAll('.pb-f'));
     const matchEl = document.getElementById('pb-match-count');
 
     function applyFilters() {{
       let shown = 0;
       const q = filterState.q.trim().toLowerCase();
       filterEls.forEach(el => {{
-        const chips = (el.dataset.chips || '').split(',');
-        const stacks = (el.dataset.stacks || '').split(',');
-        const evs = (el.dataset.evidence || '').split(',');
+        const chips = el.dataset.c ? el.dataset.c.split(',') : null;
+        const stacks = el.dataset.s ? el.dataset.s.split(',') : null;
+        const evs = (el.dataset.e || 'mac_verified').split(',');
         const allowedEvs = filterState.ev === 'all' ? null : filterState.ev.split(',');
-        const okChip = filterState.chip === 'all' || chips.includes(filterState.chip);
-        const okStack = filterState.stack === 'all' || stacks.includes(filterState.stack);
+        const okChip = filterState.chip === 'all' || !chips || chips.includes(filterState.chip);
+        const okStack = filterState.stack === 'all' || !stacks || stacks.includes(filterState.stack);
         const okEv = !allowedEvs || allowedEvs.some(e => evs.includes(e));
         const okTrack = !el.dataset.pbTrack || filterState.track === 'all' || el.dataset.pbTrack === filterState.track;
-        const okQ = !q || (el.dataset.search || '').includes(q);
+        const okQ = !q || ((el.dataset.q || '') + ' ' + (el.textContent || '')).toLowerCase().includes(q);
         const vis = okChip && okStack && okEv && okTrack && okQ;
         el.classList.toggle('pb-is-hidden', !vis);
         if (vis) shown++;
@@ -13298,7 +10846,7 @@ def build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, i
       }}
       el.scrollIntoView({{ behavior: 'smooth', block: 'center' }});
     }}
-    document.querySelectorAll('.pb-id-chip[href^="#"]').forEach(a => {{
+    document.querySelectorAll('.pb-rt a[href^="#"], .pb-c a[href^="#"], .pb-id-chip[href^="#"], .pb-cat-link[href^="#"]').forEach(a => {{
       a.addEventListener('click', () => revealTarget(a.getAttribute('href')));
     }});
     window.addEventListener('hashchange', () => revealTarget(window.location.hash));
@@ -13318,12 +10866,14 @@ def build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, i
         syncIcon();
       }});
     }}
-{FILE_LINKS_JS}
+__FILE_LINKS_JS__
   }})();
   </script>
 </body>
 </html>
 """
+    pb_html = re.sub(r"\n[ \t]+", "\n", pb_html)
+    return pb_html.replace("__PB_OFFLINE_MD__", html.escape(playbook_index_md)).replace("__FILE_LINKS_JS__", FILE_LINKS_JS)
 
 
 def build_sitemap_xml(meta, site_root, playbook=None):
@@ -14028,13 +11578,21 @@ def main():
     site_root = meta["site_url"].rstrip("/")
     img_size = read_jpeg_size(os.path.join(DOCS_DIR, "assets", "miami-night.jpg"))
     hero_bg_file = "assets/miami-night.webp" if os.path.exists(os.path.join(DOCS_DIR, "assets", "miami-night.webp")) else "assets/miami-night.jpg"
-    resolved_css = STYLE_CSS.replace("__HERO_BG_FILE__", hero_bg_file).strip() + "\n"
+    resolved_css = minify_css(STYLE_CSS.replace("__HERO_BG_FILE__", hero_bg_file))
     css_ver = text_hash(resolved_css)[:8]
+    resolved_pb_css = minify_css(PLAYBOOK_CSS)
+    pb_css_ver = text_hash(resolved_pb_css)[:8]
+    resolved_bench_css = minify_css(BENCH_CSS)
+    bench_css_ver = text_hash(resolved_bench_css)[:8]
 
     with open(os.path.join(DOCS_DIR, ".nojekyll"), "w", encoding="utf-8") as f:
         f.write("")
     with open(os.path.join(DOCS_DIR, "style.css"), "w", encoding="utf-8") as f:
         f.write(resolved_css)
+    with open(os.path.join(DOCS_DIR, "playbook.css"), "w", encoding="utf-8") as f:
+        f.write(resolved_pb_css)
+    with open(os.path.join(DOCS_DIR, "bench.css"), "w", encoding="utf-8") as f:
+        f.write(resolved_bench_css)
     with open(os.path.join(DOCS_DIR, "404.html"), "w", encoding="utf-8") as f:
         f.write(build_404_html(meta, css_ver))
     with open(os.path.join(DOCS_DIR, "app.js"), "w", encoding="utf-8") as f:
@@ -14072,12 +11630,15 @@ def main():
         out_dir = DOCS_DIR if lc == "en" else os.path.join(DOCS_DIR, lc)
         os.makedirs(out_dir, exist_ok=True)
         out_file = os.path.join(out_dir, "index.html")
-        html_out, data_js_text = build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware, mac_tests, i18n_payload, lang=lc, img_size=img_size, hero_bg_file=hero_bg_file, css_ver=css_ver, playbook=playbook, ecosystem=ecosystem)
+        html_out, data_js_text, data_tests_js_text = build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware, mac_tests, i18n_payload, lang=lc, img_size=img_size, hero_bg_file=hero_bg_file, css_ver=css_ver, playbook=playbook, ecosystem=ecosystem)
         with open(out_file, "w", encoding="utf-8") as f:
             f.write(html_out)
         data_js_file = os.path.join(DOCS_DIR, f"data-{lc}.js")
         with open(data_js_file, "w", encoding="utf-8") as f:
             f.write(data_js_text)
+        data_tests_js_file = os.path.join(DOCS_DIR, f"data-tests-{lc}.js")
+        with open(data_tests_js_file, "w", encoding="utf-8") as f:
+            f.write(data_tests_js_text)
         built_pages.append(os.path.relpath(out_file, ROOT))
 
     for ck in CHIP_HUBS:
@@ -14099,7 +11660,7 @@ def main():
     os.makedirs(bench_dir, exist_ok=True)
     bench_file = os.path.join(bench_dir, "index.html")
     with open(bench_file, "w", encoding="utf-8") as f:
-        f.write(build_bench_html(meta, projects, mac_tests, site_root, css_ver, img_size))
+        f.write(build_bench_html(meta, projects, mac_tests, site_root, css_ver, img_size, bench_css_ver=bench_css_ver))
     built_pages.append(os.path.relpath(bench_file, ROOT))
 
     compare_dir = os.path.join(DOCS_DIR, "compare")
@@ -14152,7 +11713,7 @@ def main():
         built_pages.append(os.path.relpath(path, ROOT))
     pb_file = os.path.join(pb_dir, "index.html")
     with open(pb_file, "w", encoding="utf-8") as f:
-        f.write(build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, img_size))
+        f.write(build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, img_size, pb_css_ver=pb_css_ver))
     pb_index_md_file = os.path.join(pb_dir, "index.md")
     with open(pb_index_md_file, "w", encoding="utf-8") as f:
         f.write(playbook_index_md)
@@ -14182,7 +11743,7 @@ def main():
             os.makedirs(g_dir, exist_ok=True)
             g_html_path = os.path.join(g_dir, "index.html")
             with open(g_html_path, "w", encoding="utf-8") as f:
-                f.write(build_guide_html(g, guide_md, guides_list, playbook, meta, site_root, css_ver, img_size))
+                f.write(build_guide_html(g, guide_md, guides_list, playbook, meta, site_root, css_ver, img_size, pb_css_ver=pb_css_ver))
             built_pages.append(os.path.relpath(g_html_path, ROOT))
             built_pages.append(os.path.relpath(out_md_path, ROOT))
         for entry in os.listdir(guides_out_dir):
@@ -14199,7 +11760,7 @@ def main():
     total_dyn = len(needed_dyn)
     covered_dyn = total_dyn - len(missing_dyn)
     pct = 100.0 if total_dyn == 0 else (covered_dyn / total_dyn) * 100.0
-    print(f"Build OK: {', '.join(built_pages)}, docs/404.html, docs/style.css, docs/app.js, docs/data-*.js ({len(SUPPORTED_LANGS)} files), docs/robots.txt, docs/sitemap.xml, docs/feed.xml, docs/llms.txt, docs/latest.txt, docs/api/v1/latest.json, docs/progress.json, docs/badges/ ({len(badges)} SVGs), docs/{indexnow_key}.txt, README.md")
+    print(f"Build OK: {', '.join(built_pages)}, docs/404.html, docs/style.css, docs/playbook.css, docs/bench.css, docs/app.js, docs/data-*.js + docs/data-tests-*.js ({len(SUPPORTED_LANGS)} langs), docs/robots.txt, docs/sitemap.xml, docs/feed.xml, docs/llms.txt, docs/latest.txt, docs/api/v1/latest.json, docs/progress.json, docs/badges/ ({len(badges)} SVGs), docs/{indexnow_key}.txt, README.md")
     mem_file = os.path.join(ROOT, "ops", "MEMORY.md")
     if os.path.exists(mem_file):
         mem_bytes = os.path.getsize(mem_file)

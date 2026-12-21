@@ -32,66 +32,9 @@
   <meta name="twitter:image:alt" content="Apple Silicon FPS Log Analyzer &amp; Benchmark Checker | MetalWatch VI">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../style.css?v=bf8442e1">
-  <style>
-.bn-guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 12px 0; }
-.bn-guide-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 0.8rem; color: var(--text-2); line-height: 1.45; }
-.bn-guide-item strong { color: var(--text); display: block; margin-bottom: 3px; }
-.bn-guide-item code { font-family: var(--font-mono); font-size: 0.74rem; color: var(--pink); word-break: break-all; }
-.bn-cmd-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
-.bn-cmd-preview { flex: 1; min-width: 240px; font-family: var(--font-mono); font-size: 0.72rem; background: var(--bg-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; color: var(--text-2); overflow-x: auto; white-space: nowrap; }
-.bn-demo-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-.bn-drop { border: 1.5px dashed var(--border-strong); border-radius: 12px; padding: 14px 16px; text-align: center; background: var(--card-2); color: var(--text-2); font-size: 0.84rem; cursor: pointer; transition: border-color .15s, background .15s; margin-bottom: 12px; }
-.bn-drop:hover, .bn-drop.is-drag { border-color: var(--pink); background: rgba(236, 72, 153, 0.08); color: var(--text); }
-.bn-drop strong { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
-.bn-textarea { width: 100%; min-height: 170px; resize: vertical; font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.45; background: var(--bg-2); color: var(--text); border: 1px solid var(--border-strong); border-radius: 10px; padding: 12px; margin-bottom: 14px; }
-.bn-textarea:focus { outline: 2px solid var(--purple); outline-offset: 1px; }
-.bn-form-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
-.bn-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.bn-field-wide { grid-column: span 2; }
-.bn-field label { font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-3); }
-.bn-field select, .bn-field input { width: 100%; min-width: 0; }
-.bn-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.bn-status-msg { font-family: var(--font-mono); font-size: 0.76rem; color: var(--text-3); }
-.bn-results-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
-.bn-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.bn-card-kicker { font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); }
-.bn-fps-hero { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; }
-.bn-fps-num { font-family: var(--font-mono); font-size: 2.15rem; font-weight: 900; letter-spacing: -0.03em; color: var(--text); line-height: 1.05; }
-.bn-fps-unit { font-family: var(--font-mono); font-size: 0.85rem; font-weight: 700; color: var(--text-2); }
-.bn-badge { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; border: 1px solid transparent; width: fit-content; }
-.bn-badge.ok { background: rgba(52, 211, 153, 0.14); border-color: rgba(52, 211, 153, 0.42); color: var(--green); }
-.bn-badge.warn { background: rgba(251, 146, 60, 0.14); border-color: rgba(251, 146, 60, 0.45); color: var(--orange); }
-.bn-badge.crit { background: rgba(248, 113, 113, 0.14); border-color: rgba(248, 113, 113, 0.45); color: var(--red); }
-[data-theme="light"] .bn-badge.ok { color: #047857; }
-[data-theme="light"] .bn-badge.warn { color: #c2410c; }
-[data-theme="light"] .bn-badge.crit { color: #b91c1c; }
-.bn-kv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.bn-kv-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
-.bn-kv-lbl { font-family: var(--font-mono); font-size: 0.66rem; color: var(--text-3); text-transform: uppercase; }
-.bn-kv-val { font-family: var(--font-mono); font-size: 0.84rem; font-weight: 700; color: var(--text); margin-top: 2px; }
-.bn-body { font-size: 0.85rem; line-height: 1.5; color: var(--text-2); margin: 0; }
-.bn-ref-list { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
-.bn-ref-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--card-2); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 0.78rem; color: var(--text-2); }
-.bn-ref-row strong { color: var(--text); font-family: var(--font-mono); }
-.bn-fix-list { display: flex; flex-direction: column; gap: 8px; }
-.bn-fix-item { display: flex; flex-direction: column; gap: 3px; background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; text-decoration: none; transition: border-color .15s, background .15s; }
-.bn-fix-item:hover { border-color: var(--pink); background: var(--card-hover); }
-.bn-fix-title { font-size: 0.84rem; font-weight: 700; color: var(--text); }
-.bn-fix-desc { font-size: 0.78rem; color: var(--text-2); line-height: 1.4; }
-.bn-fix-path { font-family: var(--font-mono); font-size: 0.7rem; color: var(--pink); margin-top: 2px; }
-.bn-summary-pre { font-family: var(--font-mono); font-size: 0.75rem; line-height: 1.5; background: var(--bg-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; color: var(--text); white-space: pre-wrap; word-break: break-word; margin: 0; }
-.bn-share-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
-@media (max-width: 900px) {
-  .bn-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .bn-results-grid { grid-template-columns: 1fr; }
-}
-@media (max-width: 560px) {
-  .bn-form-grid { grid-template-columns: 1fr; }
-  .bn-field-wide { grid-column: span 1; }
-}
-</style>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css?v=debc6290">
+  <link rel="stylesheet" href="../bench.css?v=a90b3227">
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://metalwatch-vi.github.io/#website", "url": "https://metalwatch-vi.github.io/", "name": "MetalWatch VI", "alternateName": ["MetalWatch-VI", "MetalWatchVI", "MetalWatch"], "publisher": {"@type": "Organization", "@id": "https://metalwatch-vi.github.io/#organization", "name": "MetalWatch VI", "alternateName": "MetalWatch-VI", "url": "https://metalwatch-vi.github.io/", "logo": {"@type": "ImageObject", "url": "https://metalwatch-vi.github.io/assets/favicon-192.png", "width": 192, "height": 192}}}, {"@type": "WebPage", "@id": "https://metalwatch-vi.github.io/bench/#webpage", "url": "https://metalwatch-vi.github.io/bench/", "name": "Apple Silicon FPS Log Analyzer & Benchmark Checker | MetalWatch VI", "description": "100% local Mac browser tool: drop your MacBox GDK, WinMac, or BareMetalVI log to check real Native FPS (anti-FG), match Playbook fixes & file a report.", "inLanguage": "en", "isPartOf": {"@id": "https://metalwatch-vi.github.io/#website"}, "primaryImageOfPage": {"@type": "ImageObject", "@id": "https://metalwatch-vi.github.io/#primaryimage", "url": "https://metalwatch-vi.github.io/assets/miami-night.jpg", "contentUrl": "https://metalwatch-vi.github.io/assets/miami-night.jpg", "width": 2400, "height": 1491, "caption": "Apple Silicon FPS Log Analyzer & Benchmark Checker | MetalWatch VI"}, "image": {"@type": "ImageObject", "@id": "https://metalwatch-vi.github.io/#primaryimage", "url": "https://metalwatch-vi.github.io/assets/miami-night.jpg", "contentUrl": "https://metalwatch-vi.github.io/assets/miami-night.jpg", "width": 2400, "height": 1491, "caption": "Apple Silicon FPS Log Analyzer & Benchmark Checker | MetalWatch VI"}, "thumbnailUrl": "https://metalwatch-vi.github.io/assets/miami-night.jpg", "publisher": {"@type": "Organization", "@id": "https://metalwatch-vi.github.io/#organization", "name": "MetalWatch VI", "alternateName": "MetalWatch-VI", "url": "https://metalwatch-vi.github.io/", "logo": {"@type": "ImageObject", "url": "https://metalwatch-vi.github.io/assets/favicon-192.png", "width": 192, "height": 192}}, "datePublished": "2026-11-27T00:00:00Z", "dateModified": "2026-12-21T10:00:00Z"}, {"@type": "WebApplication", "@id": "https://metalwatch-vi.github.io/bench/#webapp", "name": "MetalWatch VI Apple Silicon FPS Log Analyzer", "url": "https://metalwatch-vi.github.io/bench/", "image": "https://metalwatch-vi.github.io/assets/miami-night.jpg", "description": "100% local Mac browser tool: drop your MacBox GDK, WinMac, or BareMetalVI log to check real Native FPS (anti-FG), match Playbook fixes & file a report.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "macOS, Any (Browser)", "browserRequirements": "Requires JavaScript", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "creator": {"@type": "Organization", "@id": "https://metalwatch-vi.github.io/#organization", "name": "MetalWatch VI", "alternateName": "MetalWatch-VI", "url": "https://metalwatch-vi.github.io/", "logo": {"@type": "ImageObject", "url": "https://metalwatch-vi.github.io/assets/favicon-192.png", "width": 192, "height": 192}}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does this tool upload my log or need game files?", "acceptedAnswer": {"@type": "Answer", "text": "No. Everything runs 100% locally in your browser using client-side JavaScript. Zero log bytes are uploaded to any server, zero game files are required, and /Users/ usernames and local binary paths are automatically scrubbed from shareable summaries."}}, {"@type": "Question", "name": "How does it catch Frame Generation inflation?", "acceptedAnswer": {"@type": "Answer", "text": "It checks for explicit Frame Generation or 2x HUD flags (such as FG_HUD=ON or MetalFX Frame Interpolation) and cross-checks any reported FPS against the physical 1000 / gpu_ms and 1000 / frame_ms ceiling so you always see real Native FPS."}}, {"@type": "Question", "name": "Which Mac ports and log formats are supported?", "acceptedAnswer": {"@type": "Answer", "text": "It parses WinMac (score-bench.sh / play-logged.sh), MacBox GDK (metal frame summary / profile-harness.sh), BareMetalVI and Rustory VI (bench.sh), ScarlettMac (fps-report.py), and generic Apple Silicon FPS/ms logs."}}]}]}</script>
   <script>try{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(_){}</script>
   <script defer src="https://cloud.umami.is/script.js" data-website-id="05c23573-a796-4b47-be96-4eab364d5477" data-domains="metalwatch-vi.github.io"></script>

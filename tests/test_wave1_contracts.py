@@ -219,7 +219,7 @@ class SiteTests(unittest.TestCase):
             for nav in navs:
                 self.assertEqual(re.findall(r'href="([^"]+)"', nav),
                                  [prefix + path if path != "#mac-tests" else path for path in
-                                  ("compare/", "16gb/", "fixes/", "#mac-tests", "bench/", "playbook/")])
+                                  ("playbook/", "compare/", "16gb/", "fixes/", "#mac-tests", "bench/")])
             for pid, slug in build.PORT_HUB_BY_PID.items():
                 card = page.split(f'id="proj-{pid}"', 1)[1].split("</article>", 1)[0]
                 self.assertIn(f'href="{prefix}ports/{slug}/"', card)

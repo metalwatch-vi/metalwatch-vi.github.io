@@ -316,8 +316,10 @@ class Wave2ArtifactsAndSiteTests(unittest.TestCase):
         self.assertIn("/100", leader)
         self.assertNotIn("71.0%", leader)
 
-        # 2. Sparkline x-axis labels thinned cleanly (no colliding dense labels)
-        spark_svg = re.search(r'<svg class="spark-svg"[^>]*>(.*?)</svg>', ov, re.S).group(1)
+        # 2. Legacy 71.0% PortWatch sparkline removed from .overall-card; build_sparkline_svg still thins x-axis labels cleanly
+        self.assertNotIn("spark-wrap", ov)
+        self.assertNotIn("spark-svg", ov)
+        spark_svg = build.build_sparkline_svg(build.load_json("history.json"))
         spark_texts = re.findall(r"<text[^>]*>(.*?)</text>", spark_svg)
         self.assertGreaterEqual(len(spark_texts), 3)
         self.assertLessEqual(len(spark_texts), 7)
