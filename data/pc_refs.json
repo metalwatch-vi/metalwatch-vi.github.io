@@ -4,17 +4,17 @@
     "initials": "LB",
     "repo": "larp-more-better/larp-more-better",
     "url": "https://github.com/larp-more-better/larp-more-better",
-    "score": 94.5,
+    "score": 95.8,
     "milestone": "Playable · #1 Active GitHub >=100 PortWatch Lab PC",
     "gpu": "NVIDIA / AMD (Windows D3D12)",
-    "fps": "28.7 FPS Lab · 0.26 crashes/h",
-    "status": "GitHub Live (★ 1.18k · v0.8.1) · #1 Active GitHub >=100 PortWatch Lab (94.5%)",
-    "summary": "Active open-source Windows D3D12 compatibility layer (larp-more-better/larp-more-better, ★ 1.18k, v0.8.1) taking #1 active GitHub >=100 testers on PortWatch Lab at 94.5% (2026-12-21T19:22Z, 5,264 reports across 5,030 testers) with 100 testers, 28.7 native FPS, and 0.26 crashes/h (excluded Radicle-only builds: PengVIn 98.0% / 181 testers; victory-bogdy 93.8% / 161 testers).",
+    "fps": "28.8 FPS Lab · 0.15 crashes/h",
+    "status": "GitHub Live (★ 1.45k · v0.8.1) · #1 Active GitHub >=100 PortWatch Lab (95.8%)",
+    "summary": "Active open-source Windows D3D12 compatibility layer (larp-more-better/larp-more-better, ★ 1.45k, v0.8.1) taking #1 active GitHub >=100 testers on PortWatch Lab at 95.8% (2026-12-22T09:22:04Z, 5,352 reports across 5,114 testers) with 116 testers, 28.8 native FPS, and 0.15 crashes/h (excluded Radicle-only builds: PengVIn 97.2% / 194 testers; victory-bogdy 93.8% / 162 testers).",
     "submetrics": {
       "story": "70%+",
       "rendering": "88% Lab (RT on)",
-      "perf": "28.7 FPS Lab",
-      "stability": "0.26 crashes/h"
+      "perf": "28.8 FPS Lab",
+      "stability": "0.15 crashes/h"
     }
   },
   {
@@ -22,16 +22,16 @@
     "initials": "VK",
     "repo": "skuza-oss/vodka",
     "url": "https://github.com/skuza-oss/vodka",
-    "score": 93.8,
+    "score": 94.1,
     "milestone": "Playable · #2 Active GitHub >=100 PortWatch Lab PC",
     "gpu": "NVIDIA / AMD (Windows D3D12)",
-    "fps": "30.4 FPS Lab · 0.20 crashes/h",
-    "status": "GitHub Live (★ 17.09k · v0.8.1 / v0.9.0-rc.4) · #2 Active GitHub >=100 PortWatch Lab (93.8%)",
-    "summary": "Leading open-source active-GitHub Windows D3D12 compatibility layer (skuza-oss/vodka, ★ 17.09k, v0.8.1 / pre-release v0.9.0-rc.4) holding #2 active GitHub >=100 testers on PortWatch Lab at 93.8% (2026-12-21T19:22Z, 5,264 reports across 5,030 testers) with 876 testers, 30.4 native FPS, and 0.20 crashes/h (vodka-rdna now #3 at 93.3% / 122 testers), inspiring 3-Mac Verified mathiash98/vodka-macos.",
+    "fps": "30.2 FPS Lab · 0.20 crashes/h",
+    "status": "GitHub Live (★ 17.53k · v0.9.0) · #2 Active GitHub >=100 PortWatch Lab (94.1%)",
+    "summary": "Leading open-source active-GitHub Windows D3D12 compatibility layer (skuza-oss/vodka, ★ 17.53k, stable v0.9.0 released 2026-12-22) holding #2 active GitHub >=100 testers on PortWatch Lab at 94.1% (2026-12-22T09:22:04Z, 5,352 reports across 5,114 testers) with 905 testers, 30.2 native FPS, and 0.20 crashes/h (vodka-rdna #3 at 93.1% / 125 testers), inspiring 3-Mac Verified mathiash98/vodka-macos.",
     "submetrics": {
       "story": "70%+",
       "rendering": "87% Lab (RT on)",
-      "perf": "30.4 FPS Lab",
+      "perf": "30.2 FPS Lab",
       "stability": "0.20 crashes/h"
     }
   }

@@ -51,7 +51,8 @@ class Wave3PayloadDietTests(unittest.TestCase):
     def test_lazy_data_tests_chunks_and_zero_fetch_and_zero_dead_renderers(self):
         mac_tests = build.load_json("mac_tests.json")
         expected_n = len(mac_tests)
-        self.assertEqual(expected_n, 162)
+        self.assertGreaterEqual(expected_n, 162)
+        self.assertEqual(len({r["id"] for r in mac_tests}), expected_n)
 
         for lang in build.SUPPORTED_LANGS:
             chunk_path = DOCS / f"data-tests-{lang}.js"
@@ -129,16 +130,22 @@ class Wave3VisualPolishI18nAndFunnelTests(unittest.TestCase):
         # 3. Localized short dates and Capa 2 English drawer footnote on non-EN editions
         dt = datetime(2026, 12, 21, 12, 0, tzinfo=timezone.utc)
         expected_dates = {"en": "Dec 21", "es": "21 dic", "fr": "21 déc.", "de": "21. Dez.", "pt": "21 dez"}
+        meta = build.load_json("meta.json")
+        live_dt = datetime.fromisoformat(meta["last_updated_utc"].replace("Z", "+00:00"))
         for lang, expected in expected_dates.items():
             self.assertEqual(build.format_short_date(dt, lang), expected)
+            live_expected = build.format_short_date(live_dt, lang)
             page = read(DOCS / ("index.html" if lang == "en" else f"{lang}/index.html"))
-            self.assertIn(expected, page, f"Missing localized date {expected} in {lang}")
+            self.assertIn(live_expected, page, f"Missing localized date {live_expected} in {lang}")
             if lang == "en":
                 self.assertNotIn("rc-drawer-lang-note", page)
             else:
                 self.assertIn("rc-drawer-lang-note", page, f"Missing drawer English footnote in {lang}")
 
     def test_capa1_zero_english_leaks_on_localized_editions(self):
+        meta = build.load_json("meta.json")
+        live_dt = datetime.fromisoformat(meta["last_updated_utc"].replace("Z", "+00:00"))
+        live_en_date = build.format_short_date(live_dt, "en")
         leaks = (
             "Score Formula:",
             "Click to expand/collapse",
@@ -148,6 +155,7 @@ class Wave3VisualPolishI18nAndFunnelTests(unittest.TestCase):
             "How to Climb",
             "Skip to tracker",
             "Dec 21",
+            live_en_date,
             "major regression",
             "16 GB (tuned)",
             ">Verified<",
@@ -232,8 +240,9 @@ class Wave3VisualPolishI18nAndFunnelTests(unittest.TestCase):
         self.assertIsNotNone(zoom)
         self.assertGreaterEqual(len(re.findall(r'class="av-img"', zoom.group(1))), 10)
         history = build.load_json("history.json")
-        self.assertEqual(history[-1]["mw_fast"], 89.1)
-        self.assertEqual(history[-1]["mw_native"], 66.4)
+        pulse = build.compute_progress_pulse(build.load_json("meta.json"), projects, build.load_json("mac_tests.json"))
+        self.assertAlmostEqual(history[-1]["mw_fast"], pulse["leaders_mw_v2"]["fast_track"]["mw_score"], places=1)
+        self.assertAlmostEqual(history[-1]["mw_native"], pulse["leaders_mw_v2"]["native"]["mw_score"], places=1)
         for tick_lbl in ("Base", "Menu", "Playable", "Tuned", "30 FPS", "4K+", "60 FPS"):
             self.assertIn(f">{tick_lbl}<", idx_html)
 

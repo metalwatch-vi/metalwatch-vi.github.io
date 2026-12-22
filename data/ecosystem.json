@@ -8,14 +8,14 @@
       "repo": "JzM1ckey/AmericasLauncher-MacOS",
       "url": "https://github.com/JzM1ckey/AmericasLauncher-MacOS",
       "releases_url": "https://github.com/JzM1ckey/AmericasLauncher-MacOS/releases",
-      "version": "v3.6.0",
-      "release_tag": "mac-3.6.0",
-      "release_date": "2026-12-21",
+      "version": "v3.6.1",
+      "release_tag": "mac-3.6.1",
+      "release_date": "2026-12-22",
       "license": "GPL-3.0",
       "stars": 69,
       "platforms": "Apple Silicon (M1-M6) · macOS 15+",
       "ui_stack": "Native macOS .app (Avalonia)",
-      "tagline": "The easiest multi-runner way to try VI on Mac without Terminal: v3.6.0 adds WinMac 0.1.14 shared saves support (~/Library/Application Support/WinMac/Saves), lets you pick Rosetta 2 vs Native ARM64 Wine 12 before installing WinMac (sharing saves across both), streamlines Settings into Picture, Controls, DualSense, World, and System tabs (removing 21 duplicate launch variables), and adds save detection for Palmera alongside larp-macos, vodka-macos, MacBox GDK, srt54558, and BareMetalVI.",
+      "tagline": "The easiest multi-runner way to try VI on Mac without Terminal: v3.6.1 adds Simplified Chinese localization (#12) on top of v3.6.0's WinMac 0.1.14 shared saves (~/Library/Application Support/WinMac/Saves), Rosetta 2 vs Native ARM64 Wine 12 selector before installing WinMac (sharing saves across both), tabbed Settings (Picture, Controls, DualSense, World, System), and save detection for Palmera alongside larp-macos, vodka-macos, MacBox GDK, srt54558, and BareMetalVI.",
       "steps": [
         {
           "num": "01",
@@ -38,7 +38,7 @@
           "desc": "The first build takes ~1 hour once, and the first launch is slow while shaders compile (watch the on-screen counter, then restart once for full speed). Also shows live FPS, RAM alerts, and real-time MetalWatch-VI port status."
         }
       ],
-      "latest_release_note": "v3.6.0 (mac-3.6.0, 2026-12-21) adds WinMac 0.1.14 shared saves support (~/Library/Application Support/WinMac/Saves), adds a Rosetta 2 vs Native ARM64 Wine 12 selector before installing WinMac (sharing saves across both), reorganizes Settings into Picture, Controls, DualSense, World, and System tabs (removing 21 duplicate launch variables), and adds save detection for Palmera alongside larp-macos, vodka-macos, and BareMetalVI.",
+      "latest_release_note": "v3.6.1 (mac-3.6.1, 2026-12-22) adds Simplified Chinese localization (#12) on top of v3.6.0's WinMac 0.1.14 shared saves support, Rosetta 2 vs Native ARM64 Wine 12 selector, tabbed Settings (Picture, Controls, DualSense, World, System), and Palmera save detection alongside larp-macos, vodka-macos, and BareMetalVI.",
       "disclaimer": "Setup helper only: includes zero game files, keys, or console SDKs (bring your own legally dumped files). Experimental community builds; updates itself automatically inside Settings."
     },
     {
@@ -53,7 +53,7 @@
       "release_tag": "v0.1.15",
       "release_date": "2026-12-21",
       "license": "GPL-3.0",
-      "stars": 561,
+      "stars": 572,
       "platforms": "Apple Silicon (M1-M6) · macOS 15+",
       "ui_stack": "Native SwiftUI .app",
       "tagline": "Official standalone native SwiftUI launcher shipped directly with WinMac: guides Rosetta 2, Xcode CLT, Homebrew, GPTK, and optional Native ARM64 Wine 12 + CrossArch setup; v0.1.15 (fef6720) enables solid power lines default (WINMAC_WIRE_OVERLAY=1), scene-change render-target eviction (WINMAC_METAL_TARGET_EVICT_ANY=1), #414/#415 Metal 4 residency fixes, #336/#498/#502, and ABI 38 on top of inline Metal 4 FSR 4, 16:10 outputs, shared Saves, DualSense, 16 GB governor, and SHA-256 auto-updates without Terminal.",

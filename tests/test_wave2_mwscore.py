@@ -1,6 +1,7 @@
 """Wave 2 contracts: MW-Score v2.0, 7-day progress pulse, Hero Spotlight, compact cards, and 390px mobile benchmarks."""
 
 import copy
+from datetime import date
 import html
 import json
 from pathlib import Path
@@ -229,10 +230,40 @@ class Wave2ArtifactsAndSiteTests(unittest.TestCase):
         on_disk = json.loads(read(DOCS / "progress.json"))
         self.assertEqual(on_disk, expected)
         self.assertEqual(on_disk["window_days"], 7)
-        self.assertEqual(on_disk["runs"]["verified_7d"], 32)
-        self.assertEqual(on_disk["runs"]["verified_delta"], 18)
-        self.assertEqual(on_disk["active_ports_updated_7d"], 12)
-        self.assertEqual(on_disk["active_alerts_count"], 1)
+        as_of = date.fromisoformat(meta["last_updated_utc"][:10])
+        cur_start, prev_start, prev_end = build.progress_dates(as_of)
+
+        def _run_day(run):
+            s = str(run.get("tested_at") or run.get("date") or "")[:10]
+            return date.fromisoformat(s) if re.fullmatch(r"\d{4}-\d{2}-\d{2}", s) else None
+
+        ver_7d = sum(
+            1 for r in mac_tests
+            if (r.get("verification") or r.get("status")) == "Verified"
+            and (_run_day(r) is not None and cur_start <= _run_day(r) <= as_of)
+        )
+        ver_prev = sum(
+            1 for r in mac_tests
+            if (r.get("verification") or r.get("status")) == "Verified"
+            and (_run_day(r) is not None and prev_start <= _run_day(r) <= prev_end)
+        )
+        active_upd = sum(
+            1 for p in projects
+            if not p.get("archived")
+            and re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(p.get("updated_at") or "")[:10])
+            and cur_start <= date.fromisoformat(str(p.get("updated_at"))[:10]) <= as_of
+        )
+        active_alerts = sum(
+            1 for p in projects if not p.get("archived")
+            for b in (p.get("blockers") or [])
+            if b.get("impact_state") == "active"
+            and str(b.get("severity") or "").lower() in ("warning", "major_regression", "disqualifying")
+        )
+        self.assertEqual(on_disk["runs"]["verified_7d"], ver_7d)
+        self.assertEqual(on_disk["runs"]["verified_delta"], ver_7d - ver_prev)
+        self.assertEqual(on_disk["runs"]["all_time_total"], len(mac_tests))
+        self.assertEqual(on_disk["active_ports_updated_7d"], active_upd)
+        self.assertEqual(on_disk["active_alerts_count"], active_alerts)
 
         latest_api = json.loads(read(DOCS / "api/v1/latest.json"))
         self.assertIn("progress", latest_api["endpoints"])
@@ -337,12 +368,15 @@ class Wave2ArtifactsAndSiteTests(unittest.TestCase):
         self.assertNotIn('class="submetrics"', page)
         self.assertNotIn('class="builds-box"', page)
 
-        # 4. Americas Launcher MacOS v3.6.0 synced on / and /compare/
-        self.assertIn("v3.6.0", page)
+        # 4. Americas Launcher MacOS latest version synced on / and /compare/
+        eco = build.load_json("ecosystem.json")
+        americas = next(l for l in eco["launchers"] if l["id"] == "americas-launcher-macos")
+        americas_ver = americas["version"]
+        self.assertIn(americas_ver, page)
         self.assertIn("Rosetta 2", page)
         self.assertIn("Palmera", page)
         cmp_html = read(DOCS / "compare/index.html")
-        self.assertIn("v3.6.0", cmp_html)
+        self.assertIn(americas_ver, cmp_html)
         self.assertIn("Palmera", cmp_html)
 
 

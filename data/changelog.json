@@ -1,5 +1,26 @@
 [
   {
+    "date": "2026-12-22",
+    "timestamp": "2026-12-22T09:45:00Z",
+    "audience": "user",
+    "expires_at": "2026-12-29T09:45:00Z",
+    "tag": "WinMac d58509e (#51 30.0 med, #524 +18-20%, #538 reg), vodka-macos Rush Hour (mt-163..mt-167), ZverDVD v0.3.3, FDS v0.5.4, VIa 404 & PC 95.8%",
+    "delta": "WinMac ★ 572 d58509e (89.1 MW-Score, #51 M4 Max 30.0 med FG off, #524 M4 16G +18-20%, #538 M4 24G reg) · mt-163..mt-167 (167 tests) · vodka-macos 949d419 Rush Hour & #40 16G · ZverDVD v0.3.3 · FDS v0.5.4 · VIa 404 archived · Americas v3.6.1 · PC larp-more-better 95.8% & vodka v0.9.0 94.1%",
+    "title": "WinMac v0.1.15 locks 30.0 med on M4 Max & lifts base M4 16 GB +18-20% via CrossArch (#538 reg logged); vodka-macos Rush Hour (mt-163..mt-167); ZverDVD v0.3.3, FDS v0.5.4, VIa 404 archived & PC Ceiling 95.8%",
+    "text": "Updated sahib453/WinMac to main d58509e (★ 572, v0.1.15, 71.0% legacy held / 89.1 MW-Score v2 with #492 -2.0 penalty active), adding opt-in WINMAC_HDR=1 HDR10 output and wire overlay opacity/pre-upscale fixes. Appended 5 audited benchmarks (mt-163..mt-167, total 167): PR #50 / Issue #49 vodka-macos author 150s Rush Hour drives on M5 Pro 48 GB at 27.65 avg Series S (mt-163) and 22.88 avg Series X native 1080p FG off (mt-164); Issue #51 WinMac v0.1.15 M4 Max 64 GB fullscreen replay hitting locked 30.0 med / 29.99 avg FG off (mt-165); WinMac #524 base M4 16 GB A/B where Native ARM64 CrossArch beats Rosetta 2 by +18-20% at 11.5-12.6 vs 9.6-11.1 native FPS (mt-166); and WinMac #538 logging an M4 24 GB v0.1.15+ Metal 4 regression (15.0 -> 11.1-12.0 med FPS with bloom flashes, mt-167; fix in open PR #546). Updated vodka-macos (949d419, ★ 66, default ARM64EC host, native CoreAudio driver, #40 Mac mini M4 16 GB 19.4-19.8 GiB RAM overflow flagged), ZverDVD M1 Max to v0.3.3 (29d353f, ★ 15, unified zverdvd profile, isolated Metal cache, full M1 Max ablation table), Florida Driving Sim to v0.5.4 (4cb4c84, ★ 4, M1 auto-defaults + CB chunking sync, MetalFX HDR color sanitization, 24 GB streaming trims, M2 Max FG fix, held Self-reported), BareMetalVI (★ 149, open #1140-#1143 cube-array & SampleGrad fractional LOD bias), srt54558 (★ 363), and archived via-mandy-macos cleanly after GitHub HTTP 404 (cause unknown, no mirror on git.gtahub.st). Synced Americas Launcher MacOS to v3.6.1 (mac-3.6.1, Simplified Chinese #12) and PortWatch Lab PC Ceiling (2026-12-22T09:22:04Z, 5,114 testers / 5,352 reports): #1 larp-more-better 95.8% (116 testers, 28.8 FPS, 0.15 c/h) & #2 vodka 94.1% stable v0.9.0 (905 testers, 30.2 FPS, 0.20 c/h).",
+    "highlights": [
+      "**`WinMac d58509e` (`★ 572`, `71.0%` Held / `89.1` MW-Score):** Adds opt-in `WINMAC_HDR=1` and wire overlay fixes; `#51` M4 Max `v0.1.15` locks `30.0 med / 29.99 avg` FG off (`mt-165`), `#524` base M4 16 GB CrossArch gains `+18-20%` over Rosetta (`mt-166`), and `#538` logs an M4 24 GB Metal 4 regression (`mt-167`, fix in PR `#546`).",
+      "**`vodka-macos 949d419` (`★ 66`) & Rush Hour (`mt-163..mt-164`, total `167`):** Defaults ARM64EC host + CoreAudio driver; author 150s Rush Hour drives log `27.65 avg` Series S and `22.88 avg` Series X native 1080p FG off while `#40` flags 16 GB `19.4-19.8 GiB` overflow hangs.",
+      "**`ZverDVD v0.3.3`, `FDS v0.5.4`, `VIa` Archived, `Americas v3.6.1` & PC `95.8%`:** `ZverDVD v0.3.3` adds unified profile & M1 Max ablation table; `FDS v0.5.4` ships M1/24 GB/MetalFX fixes (held `Self-reported`); `via-mandy-macos` archived on GitHub HTTP 404; `Americas Launcher v3.6.1` adds Simplified Chinese; PortWatch Lab hits `95.8%` (`larp-more-better`) & `94.1%` (`vodka v0.9.0`)."
+    ],
+    "human_wins": [
+      "WinMac v0.1.15 M4 Gains: Independent M4 Max testing locked 30.0 median native FPS with Frame Gen off, while base M4 16 GB gained +18-20% running Native ARM64 CrossArch over Rosetta 2.",
+      "vodka-macos Rush Hour Runs: Standardized 150-second driving benchmarks reached 27.65 avg Series S and 22.88 avg Series X 1080p native FPS on M5 Pro, while flagging 16 GB RAM overflow hangs.",
+      "M1 & 24 GB Tuning Waves: ZverDVD v0.3.3 unifies its M1 Max profile and ablation guide, while Florida Driving Sim v0.5.4 ships M1 auto-defaults, MetalFX color fixes, and 24 GB streaming trims.",
+      "Launcher & PC Ceiling Sync: Americas Launcher v3.6.1 adds Simplified Chinese support, and the PC Ceiling reaches 95.8% alongside the stable vodka v0.9.0 release."
+    ]
+  },
+  {
     "date": "2026-12-21",
     "timestamp": "2026-12-21T19:40:00Z",
     "audience": "user",
