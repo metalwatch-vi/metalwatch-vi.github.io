@@ -1,20 +1,20 @@
-METALWATCH-VI WIRE - 2026-12-23T00:46:00Z
+METALWATCH-VI WIRE - 2026-12-23T07:55:00Z
 Dashboard: https://metalwatch-vi.github.io/ (EN · ES · FR · DE · PT)
 Fast Track #1:   WinMac (sahib453) (71.0% · Verified) - Playable (#1 Global · 34.4->38.5 FPS M5 Pro 1080p FG off · M5 Ultra 4K 29.1 med ARM64 · M5 Max 1440p 30.0 med · Verified)
 Native Metal #1: BareMetalVI (59.7% · Verified) - Playable (10–18 FPS M5 Pro · 11.4–11.9 M4 Pro · 10m rooftop M5 Max · Pure ARM64)
-PC #1 Ceiling:   larp-more-better (95.1% · 28.8 FPS Lab · 0.39 crashes/h · NVIDIA / AMD (Windows D3D12))
-Coverage: 43 Apple Silicon projects (38 open-source, 5 private) · 170 audited M1-M6 Mac benchmarks
+PC #1 Ceiling:   larp-more-better (94.6% · 28.4 FPS Lab · 0.34 crashes/h · NVIDIA / AMD (Windows D3D12))
+Coverage: 43 Apple Silicon projects (38 open-source, 5 private) · 173 audited M1-M6 Mac benchmarks
 
 Latest updates:
-Delta (2026-12-23): WinMac ★ 602 54821e1 (64-bit atomics, #529 bindless RT, #543 refit, #489 FG fix; mt-168 33.09 avg M5 Pro / mt-169 38.3 med M5 Ultra; #517 M6 16G reg) · srt54558 #389 mt-170 (27.0 avg M4 Max) & #388 · FDS v0.7.0 · vodka-macos 6db4b17 (0.9.0 + #43 + #40) · skuza/vodka HTTP 451 -> git.gtahub.st & vodka.build · PC Lab 95.1% / 94.1%
-* `WinMac 54821e1` (`★ 602`) & M5 Benchmarks (`mt-168..mt-169`): Merges GPU 64-bit atomics, `#529` bindless RT, `#543` TLAS refit (`+3.4%` ABBA), and `#489` M2 Max FG fix; `#241` logs M5 Pro `33.09 avg` (`mt-168`) and M5 Ultra `38.3 med / 40.7 avg` FG off (`mt-169`), while `#517` flags an M6 16 GB Metal 4 stall regression.
-* `srt54558` (`★ 365`, `mt-170`), `FDS v0.7.0` & `vodka-macos 6db4b17` (`★ 73`): `srt54558 #389` profiles M4 Max 128 GB at `27.0 avg` native over 240s (`#388` logs DualShock 4 XInput freezes); `FDS v0.7.0` ships M3/M4 native FP16, shared RT pools, and Play Online (held `Self-reported`); `vodka-macos` merges VODKA `0.9.0`, `--low-memory`, and `#43` overlay fix.
-* DMCA HTTP 451 Mirror Sync & PC Lab (`95.1%` / `94.1%`): `skuza-oss/vodka` moved to `vodka.build` and live mirror `git.gtahub.st/skuza/vodka` (`v0.9.0`); PortWatch Lab (`4,942` testers / `5,469` reports) tracks `#1 larp-more-better` (`95.1%`, `0.39 c/h`) and `#2 vodka` (`94.1%`, `0.12 c/h`); `larp-macos` (`5866f17`) and `VIne` (`880109a`) refreshed.
+Delta (2026-12-23): ZverDVD ★ 16 v0.4.0 (e94bf8f..f9398e6, mt-171..mt-173 19.4/20.2/23.1 avg FG off, PAGER_ARENA 5/5) · VODKA v0.9.1 (git.vodka.build / git.gtahub.st) · PortWatch Lab 94.6% / 94.1% · srt54558 #390 pan-hitch root cause · WinMac ★ 608 (#578/#607/#608/#613) · vodka-macos 9d506ba · florida-boot 10.3 GB note · Playbook v3.12 (13 GOLD leads drained)
+* `ZverDVD v0.4.0` (`★ 16`, `f9398e6`) & Rush Hour (`mt-171..mt-173`, total `173`): Ships experimental `ZverDVD.app` launcher, `PAGER_ARENA=1` eliminating motorway pauses (`5/5` runs), and `record_high`; M1 Max 32 GB logs `19.4 avg` Max 1080p, `20.2 avg` Max 720p, and `23.1 avg` Pro 720p FG off (`64.8%` held).
+* `VODKA v0.9.1` & PortWatch Lab (`94.6%` / `94.1%`): `VODKA v0.9.1` releases on `git.vodka.build` and `git.gtahub.st` (raw reflections, FIFO texture streaming drain); PortWatch Lab (`4,973` testers / `5,497` reports) tracks `#1 larp-more-better` (`94.6%`, `0.34 c/h`) and `#2 vodka` (`94.1%`, `0.12 c/h`).
+* `Playbook v3.12` (13 GOLD Leads) & Active Port Telemetry: Drains 13 verified leads across patterns, traps, bottlenecks, dead ends, and blueprints; logs `srt54558 #390` pan-hitch root cause, `WinMac #578/#607/#608/#613` (`★ 608`), `vodka-macos 9d506ba` (`#46/#49`), and `florida_boot` `10.3 GB` GPU memory note.
 
 Earlier updates:
+- [2026-12-23] WinMac main merges 64-bit atomics & bindless RT as M5 Pro hits 33.1 avg and M5 Ultra hits 38.3 med (mt-168..mt-170); FDS v0.7.0, vodka-macos 0.9.0...
 - [2026-12-22] WinMac v0.1.15 locks 30.0 med on M4 Max & lifts base M4 16 GB +18-20% via CrossArch (#538 reg logged); vodka-macos Rush Hour (mt-163..mt-167); Zver...
 - [2026-12-21] WinMac v0.1.15 ships solid power lines & scene memory cleanup; M4 Max hits 43.9 avg FG off (mt-161..mt-162); FDS v0.5.0 open-sources Rust tree; PC...
-- [2026-12-21] WinMac merges water/fog & temporal clamp fixes (16 GB #492 regression logged); ScarlettMac v0.2.0, VIne #47 & 4 new benchmarks (mt-157..mt-160)
 
 JSON API: https://metalwatch-vi.github.io/api/v1/latest.json
 Submit Mac test or private fork: https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new/choose

@@ -3,16 +3,16 @@
   "meta": {
     "title": "Apple Silicon Porting Playbook & Bottlenecks",
     "subtitle": "Cross-project Metal 3 / Metal 4, Apple7-Apple11 (M1-M6), Darwin Mach VM & UMA engineering dossier for Xbox Series X|S (1.0.2.1) and PS5 (PPSA38500) compatibility runtimes on macOS.",
-    "version": "v3.11",
-    "updated_utc": "2026-12-21T00:45:00Z",
+    "version": "v3.12",
+    "updated_utc": "2026-12-23T07:55:00Z",
     "cadence": "Versioned Schema v2.1 micro-updates on verified breakthroughs/corrections + weekly Deep Research delta across Apple Metal docs, KosmicKrisp, nxnative, Mullion, MoltenVK, DXMT, and tracked Mac & clean-room donor repos.",
     "agent_headline": "Apple Silicon porting reference for coding agents (Schema v2.1)",
     "agent_pitch": "Start with the symptom router at /playbook/index.md. The overview in /playbook.md links to four detailed catalogs and eight engineering guides. Use /playbook.json for the complete structured data and /playbook/delta.md for recent changes.",
     "whats_new": [
+      "v3.12 (13 GOLD leads drained across all 8 blueprints): +6 patterns (WINMAC_METALFX_TEMPORAL_CLAMP=1 negative f16 clamp, Apple9 SERIAL_COMPUTE=0 / NATIVE_F16=1 / RT_FAST_TRACE+VIEW_USAGE, WINMAC_METAL_RT_TOP_REFIT=12 TLAS refit, base M4 16 GB Native ARM64 CrossArch +18-20%, Apple7 ablation + ZverDVD v0.4.0 PAGER_ARENA/record_high, WineMetal native address waits), +3 traps (defer_unresident & mtl4_pres_push/tlab_push overflow, 16 GB GOVERNOR=1 2.8s eviction storm, Wine pthread_set_qos_class_self_np EPERM -> +31 Mach priority inversion), +2 bottlenecks (srt54558 #389 ~34 ms GPU / 950/1300 zero-size indirects, Mullion #666 8.3-9.1 ms nextDrawable sync stall), and +3 dead ends (BAREMETAL_GUEST_MIXED=0, BARRIER_REACH=1 +6-12 ms thermal CPU, LIVE_COMPILE_SLOTS=2+QOS=1 PSO starvation).",
       "v3.11: +2 compact pattern packs, +1 hyp, +1 trap, +1 erratum, +1 dead end (details in 6 updated guides) + #381 merged, XNU 64-448 GiB, #1085 =heap retracted, Apple10 lodBias gate.",
       "v3.10 (8th Blueprint: upscaling-nax-metalfx): Added 5 patterns, 3 traps, and 1 dead end. Consolidates MetalFX 4 / FSR 4 INT8 NAX / WWDC26 FP8 E8M0 MTLTensor / HDR10 pacing into upscaling-nax-metalfx.md; MoltenVK #2893 (+33% M5 Pro) & #2841 hoist; MoltenVK #2890 Wire/Unwire fix (3.4x), nxnative lazy 4 MiB sparse, WinMac #229/#364 leak; WinMac #381 (+20.2% M5 Pro) & #202 overlapping ray-activation buffer; dappermint WINEMSYNC=1 (4.36-4.80x) & DualSense USB ch3-4; vodka-macos b6791c3 CrossArch TEB & WinMac #200 SDK<13 x18 abort.",
-      "v3.9 Core + 5 Verified Patterns, 3 Traps, 1 Dead End & 4 Calibrations: FSR 4.1.2 INT8 Lite + MFXSwitch on Apple10/11 NAX (1.75 ms 1080p, 2.75 ms 1440p; Mac mini M6 25.0 vs 24.9 FPS neutral), compute-only MSC nobounds (-1.52..1.71 ms GPU M4 Pro) + native FP32->FP16 RNE (+15.3% FPS M5 Pro), Metal 4 shared-vertex archive prebuild + registryID reboot cache fix, 3x3 conservative raster + bit-extracted RGB9E5 (-33.4% finish pass) + zero-clear scratch skip (32x), and 8-lane ContentHash + adaptive WASAPI + exact refresh VRR pacing.",
-      "Apple10/Apple11 Feature Set Tables (Oct 23, 2026) & Compiler Laws: Apple10 (M5)+ adds native Sampler LOD bias, min/max reduction, Depth bounds testing, pre-raster per-vertex values, ICB raster/depth-stencil state, cube-map/array atomics, and GPU Neural Accelerators (MTLTensorDataType int8 macOS 26.0+, int4 26.4+, metalFloat8e4m3/e5m2/e2m1 macOS 27.0+ with 32-element row / 128 B offset alignment); Apple11 (M6)+ adds vertex attribute interpolation preserving INF/NAN alongside Compute Forward Progress and FP32 denormals; MSC 4.0 enables NaN/Inf optimization by default."
+      "v3.9 Core + 5 Verified Patterns, 3 Traps, 1 Dead End & 4 Calibrations: FSR 4.1.2 INT8 Lite + MFXSwitch on Apple10/11 NAX (1.75 ms 1080p, 2.75 ms 1440p; Mac mini M6 25.0 vs 24.9 FPS neutral), compute-only MSC nobounds (-1.52..1.71 ms GPU M4 Pro) + native FP32->FP16 RNE (+15.3% FPS M5 Pro), Metal 4 shared-vertex archive prebuild + registryID reboot cache fix, 3x3 conservative raster + bit-extracted RGB9E5 (-33.4% finish pass) + zero-clear scratch skip (32x), and 8-lane ContentHash + adaptive WASAPI + exact refresh VRR pacing."
     ],
     "agent_quickstart": [
       "Apply Tier 0/1 wins first (pat-residency-cliff, pat-bvh-lanes, pat-minimal-tex-usage, pat-native-f16-mvk, pat-icb-indirect, pat-watch-compaction, pat-bcpack-bc7-shift, pat-console-insn-prepatch).",
@@ -49,7 +49,11 @@
           "trap-baremetal-valuewait-stall",
           "trap-async-compute-ring-and-completed-lag",
           "pat-residency-eviction-and-lazy-sparse",
-          "dead-nobounds-global-and-madvise-linux-myth"
+          "dead-nobounds-global-and-madvise-linux-myth",
+          "pat-apple7-ablation-pager-recordhigh",
+          "trap-mtl4-residency-uaf-and-tlab-overflow",
+          "trap-16gb-governor-eviction-storm",
+          "dead-baremetal-guest-mixed-demote"
         ],
         "guide": "mach-vm-uma"
       },
@@ -84,7 +88,8 @@
           "pat-metalfx-prewarm-16gb-budget-atomics",
           "pat-fsr4-nax-int8-mfxswitch",
           "trap-metalfx-bbr-isdepthreversed-and-smoke",
-          "trap-probe-ray-overlap-and-temporal-leak"
+          "trap-probe-ray-overlap-and-temporal-leak",
+          "pat-rt-tlas-top-refit"
         ],
         "guide": "rt-bvh-metalfx-denoised"
       },
@@ -96,7 +101,9 @@
           "pat-metalfx-prewarm-16gb-budget-atomics",
           "trap-probe-ray-overlap-and-temporal-leak",
           "trap-metalfx-bbr-isdepthreversed-and-smoke",
-          "trap-fg-3drawable-nullcbv"
+          "trap-fg-3drawable-nullcbv",
+          "pat-metalfx-temporal-clamp-f16",
+          "trap-mtl4-residency-uaf-and-tlab-overflow"
         ],
         "guide": "upscaling-nax-metalfx"
       },
@@ -132,7 +139,12 @@
           "dead-heap-defer-licm-conserv-keeppso",
           "trap-baremetal-valuewait-stall",
           "pat-hash-8lane-audio-adaptive-and-display-pacing",
-          "dead-reserve-pso-worker-and-singlecb-bias"
+          "dead-reserve-pso-worker-and-singlecb-bias",
+          "pat-winemetal-native-addr-wait",
+          "pat-apple7-ablation-pager-recordhigh",
+          "trap-wine-qos-eperm-priority-inversion",
+          "dead-live-compile-slots2-qos-starvation",
+          "bn-shared-indirect-compute-zero-size"
         ],
         "guide": "cpu-wall-hle-offloads"
       },
@@ -157,7 +169,10 @@
           "dead-heap-defer-licm-conserv-keeppso",
           "pat-conservative-raster-clip-and-rgb9e5",
           "pat-encoder-retention-and-indirect-hoist",
-          "trap-crossarch-teb-sdk13-and-mullion-icb"
+          "trap-crossarch-teb-sdk13-and-mullion-icb",
+          "pat-apple9-serial-compute-f16-rtfast",
+          "bn-shared-indirect-compute-zero-size",
+          "dead-barrier-reach-thermal-cpu"
         ],
         "guide": "tbdr-pass-fusion"
       },
@@ -188,7 +203,10 @@
           "pat-metal4-archive-and-cache-hygiene",
           "trap-registryid-reboot-and-mtl4-shared-vertex",
           "pat-winmac-381-f16-and-pixelformatview",
-          "trap-kk-wa14-16-20-and-rg32uint-apple8"
+          "trap-kk-wa14-16-20-and-rg32uint-apple8",
+          "pat-metalfx-temporal-clamp-f16",
+          "pat-apple9-serial-compute-f16-rtfast",
+          "pat-apple7-ablation-pager-recordhigh"
         ],
         "guide": "shaders-air-agx"
       },
@@ -223,7 +241,12 @@
           "trap-d3dmetal4b4-metalfx-ngx-and-bug284",
           "pat-hash-8lane-audio-adaptive-and-display-pacing",
           "trap-metalfx-bbr-isdepthreversed-and-smoke",
-          "pat-dappermint-msync-and-dualsense-usb"
+          "pat-dappermint-msync-and-dualsense-usb",
+          "pat-winemetal-native-addr-wait",
+          "trap-wine-qos-eperm-priority-inversion",
+          "bn-ft-mullion-nextdrawable-sync-stall",
+          "dead-barrier-reach-thermal-cpu",
+          "dead-live-compile-slots2-qos-starvation"
         ],
         "guide": "darwin-io-tdp-runtime"
       },
@@ -274,7 +297,9 @@
           "dead-bolt-macho-ghccc-spill",
           "pat-perthread-mirror-xma-lut",
           "pat-arm64ec-crossarch-wine12-metal4",
-          "trap-crossarch-teb-sdk13-and-mullion-icb"
+          "trap-crossarch-teb-sdk13-and-mullion-icb",
+          "pat-crossarch-arm64-16gb-lift",
+          "trap-16gb-governor-eviction-storm"
         ],
         "guide": "aot-hw-tso-post-rosetta"
       }
@@ -283,7 +308,7 @@
   "guides": [
     {
       "slug": "mach-vm-uma",
-      "title": "Zero-Copy Guest Physical Memory, Residency & UMA Budgets (v1.10)",
+      "title": "Zero-Copy Guest Physical Memory, Residency & UMA Budgets (v1.11)",
       "seo_title": "Apple Silicon UMA, MTLResidencySet & 16 GB OOM Fix | MetalWatch VI",
       "seo_description": "Fix 16 GB Mac OOM & LUT NaNs on Apple Silicon (M1-M6): Mach VM slabs, dual MTLResidencySet, writable-heap isolation, Metal 4 sparse ordering & UMA caps.",
       "seo_keywords": [
@@ -311,7 +336,7 @@
         "Wine + D3DMetal / Mullion"
       ],
       "published_utc": "2026-12-07T18:00:00Z",
-      "updated_utc": "2026-12-21T00:45:00Z",
+      "updated_utc": "2026-12-23T07:55:00Z",
       "related_ids": [
         "pat-residency-cliff",
         "pat-neonframes-stutter-16gb",
@@ -331,13 +356,17 @@
         "dead-nobounds-global-and-madvise-linux-myth",
         "pat-v311-mtl4-inline-residency-pso",
         "trap-v311-jit-16gb-apple11-lodbias",
-        "dead-v311-dualqueue-coldwait-discards"
+        "dead-v311-dualqueue-coldwait-discards",
+        "pat-apple7-ablation-pager-recordhigh",
+        "trap-mtl4-residency-uaf-and-tlab-overflow",
+        "trap-16gb-governor-eviction-storm",
+        "dead-baremetal-guest-mixed-demote"
       ],
-      "version": "v1.10"
+      "version": "v1.11"
     },
     {
       "slug": "shaders-air-agx",
-      "title": "Wave64->Wave32, MSC/AIR Codegen, RT/BVH & AGX Errata (v1.10)",
+      "title": "Wave64->Wave32, MSC/AIR Codegen, RT/BVH & AGX Errata (v1.11)",
       "seo_title": "Apple Silicon Metal Shaders: Wave32 & AGX Compiler | MetalWatch VI",
       "seo_description": "Optimize DXIL-to-Metal AIR shaders on Apple Silicon M1-M6: Wave64-to-Wave32 emulation, MSC/AGX VGPR pressure, UAV fences, mesh shaders & M4 Max errata.",
       "seo_keywords": [
@@ -365,7 +394,7 @@
         "MoltenVK / KosmicKrisp"
       ],
       "published_utc": "2026-12-07T18:00:00Z",
-      "updated_utc": "2026-12-21T00:45:00Z",
+      "updated_utc": "2026-12-23T07:55:00Z",
       "related_ids": [
         "pat-chip-msc-flags",
         "pat-cfg-uav-bvhbox-zero-loss",
@@ -393,13 +422,16 @@
         "dead-nobounds-global-and-madvise-linux-myth",
         "pat-v311-mvk-pso-d3dmetal-apple7",
         "err-metal-raw-srv-dword-bounds",
-        "trap-v311-jit-16gb-apple11-lodbias"
+        "trap-v311-jit-16gb-apple11-lodbias",
+        "pat-metalfx-temporal-clamp-f16",
+        "pat-apple9-serial-compute-f16-rtfast",
+        "pat-apple7-ablation-pager-recordhigh"
       ],
-      "version": "v1.10"
+      "version": "v1.11"
     },
     {
       "slug": "rt-bvh-metalfx-denoised",
-      "title": "Persistent Console BVH Mirroring, HW RT & MetalFX Reconstruction (v1.8)",
+      "title": "Persistent Console BVH Mirroring, HW RT & MetalFX Reconstruction (v1.9)",
       "seo_title": "Metal HW Ray Tracing, BVH & MetalFX Temporal Guide | MetalWatch VI",
       "seo_description": "Metal hardware RayQuery & BVH on M3-M6 Apple Silicon: PreferFastIntersection TLAS (-25.5 ms), 64 MiB BLAS compaction, multi-Mac limits & MetalFX temporal.",
       "seo_keywords": [
@@ -425,7 +457,7 @@
         "Wine + D3DMetal / Mullion"
       ],
       "published_utc": "2026-12-09T03:45:00Z",
-      "updated_utc": "2026-12-19T12:00:00Z",
+      "updated_utc": "2026-12-23T07:55:00Z",
       "related_ids": [
         "pat-bvh-lanes",
         "pat-retina-metalfx",
@@ -440,13 +472,15 @@
         "pat-metalfx-prewarm-16gb-budget-atomics",
         "pat-fsr4-nax-int8-mfxswitch",
         "trap-metalfx-bbr-isdepthreversed-and-smoke",
-        "trap-probe-ray-overlap-and-temporal-leak"
+        "trap-probe-ray-overlap-and-temporal-leak",
+        "pat-rt-tlas-top-refit",
+        "pat-apple9-serial-compute-f16-rtfast"
       ],
-      "version": "v1.8"
+      "version": "v1.9"
     },
     {
       "slug": "upscaling-nax-metalfx",
-      "title": "MetalFX 4, FSR 4 INT8 NAX, MTLTensor & HDR10 Reconstruction (v1.1)",
+      "title": "MetalFX 4, FSR 4 INT8 NAX, MTLTensor & HDR10 Reconstruction (v1.2)",
       "seo_title": "MetalFX 4, FSR 4 NAX & WWDC26 MTLTensor Guide | MetalWatch VI",
       "seo_description": "Optimize Apple Silicon upscaling & FG (M1-M6): WWDC26 FP8 E8M0 MTLTensor, cooperative_tensor chains, MetalFX 4 residency, FSR 4 INT8 & HDR10 pacing.",
       "seo_keywords": [
@@ -473,7 +507,7 @@
         "Wine + D3DMetal / Mullion"
       ],
       "published_utc": "2026-12-19T12:00:00Z",
-      "updated_utc": "2026-12-21T00:45:00Z",
+      "updated_utc": "2026-12-23T07:55:00Z",
       "related_ids": [
         "pat-wwdc26-mtltensor-and-metalfx-residency",
         "pat-fsr4-nax-int8-mfxswitch",
@@ -483,13 +517,15 @@
         "trap-metalfx-first-frame",
         "trap-fg-3drawable-nullcbv",
         "pat-v311-mtl4-inline-residency-pso",
-        "hyp-v311-gs634-441-388"
+        "hyp-v311-gs634-441-388",
+        "pat-metalfx-temporal-clamp-f16",
+        "trap-mtl4-residency-uaf-and-tlab-overflow"
       ],
-      "version": "v1.1"
+      "version": "v1.2"
     },
     {
       "slug": "cpu-wall-hle-offloads",
-      "title": "Breaking the CPU Wall: Lock-Free Recording, GPU Descriptors & HLE (v1.8)",
+      "title": "Breaking the CPU Wall: Lock-Free Recording, GPU Descriptors & HLE (v1.9)",
       "seo_title": "Apple Silicon Metal CPU Wall & Frame Stutter Fix | MetalWatch VI",
       "seo_description": "Cut Darwin CPU walls: WINEMSYNC=1, P/E-core QoS, per-thread mirror caches, 16-shard zlib decode, sync_named span caches, DirectStorage pread.",
       "seo_keywords": [
@@ -515,7 +551,7 @@
         "Wine + D3DMetal / Mullion"
       ],
       "published_utc": "2026-12-09T03:45:00Z",
-      "updated_utc": "2026-12-19T12:00:00Z",
+      "updated_utc": "2026-12-23T07:55:00Z",
       "related_ids": [
         "pat-neonframes-stutter-16gb",
         "pat-watch-compaction",
@@ -533,13 +569,18 @@
         "dead-heap-defer-licm-conserv-keeppso",
         "pat-hash-8lane-audio-adaptive-and-display-pacing",
         "dead-reserve-pso-worker-and-singlecb-bias",
-        "trap-registryid-reboot-and-mtl4-shared-vertex"
+        "trap-registryid-reboot-and-mtl4-shared-vertex",
+        "pat-winemetal-native-addr-wait",
+        "pat-apple7-ablation-pager-recordhigh",
+        "trap-wine-qos-eperm-priority-inversion",
+        "bn-shared-indirect-compute-zero-size",
+        "dead-live-compile-slots2-qos-starvation"
       ],
-      "version": "v1.8"
+      "version": "v1.9"
     },
     {
       "slug": "tbdr-pass-fusion",
-      "title": "TBDR Pass Fusion, Indirect Splits, Tile Limits & Compression (v1.10)",
+      "title": "TBDR Pass Fusion, Indirect Splits, Tile Limits & Compression (v1.11)",
       "seo_title": "Apple GPU TBDR Pass Fusion & Metal 4 Barrier Guide | MetalWatch VI",
       "seo_description": "Apple Silicon TBDR guide: Memoryless RTs, minimal MTLTextureUsage, ICBs, 4K->720p HUD compositing, in-pass UAV barrier traps, 16px alignment.",
       "seo_keywords": [
@@ -566,7 +607,7 @@
         "MoltenVK / KosmicKrisp"
       ],
       "published_utc": "2026-12-07T18:00:00Z",
-      "updated_utc": "2026-12-21T00:45:00Z",
+      "updated_utc": "2026-12-23T07:55:00Z",
       "related_ids": [
         "pat-minimal-tex-usage",
         "pat-mullion-tbdr-passes",
@@ -586,13 +627,17 @@
         "trap-crossarch-teb-sdk13-and-mullion-icb",
         "pat-v311-mvk-pso-d3dmetal-apple7",
         "hyp-v311-gs634-441-388",
-        "dead-v311-dualqueue-coldwait-discards"
+        "dead-v311-dualqueue-coldwait-discards",
+        "pat-apple9-serial-compute-f16-rtfast",
+        "pat-apple7-ablation-pager-recordhigh",
+        "bn-shared-indirect-compute-zero-size",
+        "dead-barrier-reach-thermal-cpu"
       ],
-      "version": "v1.10"
+      "version": "v1.11"
     },
     {
       "slug": "darwin-io-tdp-runtime",
-      "title": "Darwin DirectStorage, Presentation, Fault Recovery & Shared-TDP (v1.10)",
+      "title": "Darwin DirectStorage, Presentation, Fault Recovery & Shared-TDP (v1.11)",
       "seo_title": "macOS DirectStorage IO, CAMetalLayer Stalls & TDP | MetalWatch VI",
       "seo_description": "Shared-TDP budgets on Apple Silicon: F_NOCACHE I/O, PSO warmup balance, runtime_options caching, MTL4Compiler migration, Instruments encoder traces.",
       "seo_keywords": [
@@ -618,7 +663,7 @@
         "Wine + D3DMetal / Mullion"
       ],
       "published_utc": "2026-12-07T18:00:00Z",
-      "updated_utc": "2026-12-21T00:45:00Z",
+      "updated_utc": "2026-12-23T07:55:00Z",
       "related_ids": [
         "pat-directstorage-pread",
         "pat-neonframes-stutter-16gb",
@@ -637,13 +682,18 @@
         "trap-metalfx-bbr-isdepthreversed-and-smoke",
         "pat-dappermint-msync-and-dualsense-usb",
         "pat-v311-mtl4-inline-residency-pso",
-        "dead-v311-dualqueue-coldwait-discards"
+        "dead-v311-dualqueue-coldwait-discards",
+        "pat-winemetal-native-addr-wait",
+        "trap-wine-qos-eperm-priority-inversion",
+        "bn-ft-mullion-nextdrawable-sync-stall",
+        "dead-barrier-reach-thermal-cpu",
+        "dead-live-compile-slots2-qos-starvation"
       ],
-      "version": "v1.10"
+      "version": "v1.11"
     },
     {
       "slug": "aot-hw-tso-post-rosetta",
-      "title": "Post-Rosetta (macOS 28) Static AOT, HW TSO, Patching & ABI (v1.8)",
+      "title": "Post-Rosetta (macOS 28) Static AOT, HW TSO, Patching & ABI (v1.9)",
       "seo_title": "Post-Rosetta 2 (macOS 28): ARM64 AOT & Apple HW TSO | MetalWatch VI",
       "seo_description": "Post-Rosetta ARM64 Wine 12 + ARM64EC CrossArchitecture & FEX HW TSO: mandatory ntdll patches, Apple9+ ordering, Metal 3 barrier parity.",
       "seo_keywords": [
@@ -668,7 +718,7 @@
         "Hybrid Wine + Direct Metal"
       ],
       "published_utc": "2026-12-07T18:00:00Z",
-      "updated_utc": "2026-12-21T00:45:00Z",
+      "updated_utc": "2026-12-23T07:55:00Z",
       "related_ids": [
         "pat-arm64-neon-helpers",
         "pat-console-insn-prepatch",
@@ -682,9 +732,11 @@
         "pat-perthread-mirror-xma-lut",
         "pat-arm64ec-crossarch-wine12-metal4",
         "trap-crossarch-teb-sdk13-and-mullion-icb",
-        "trap-v311-jit-16gb-apple11-lodbias"
+        "trap-v311-jit-16gb-apple11-lodbias",
+        "pat-crossarch-arm64-16gb-lift",
+        "trap-16gb-governor-eviction-storm"
       ],
-      "version": "v1.8"
+      "version": "v1.9"
     }
   ],
   "patterns": [
@@ -4105,6 +4157,303 @@
       "related_ids": [],
       "guide": "shaders-air-agx",
       "last_verified_utc": "2026-12-21T00:45:00Z"
+    },
+    {
+      "id": "pat-metalfx-temporal-clamp-f16",
+      "title": "Clamp negative f16 scene color before MetalFX Temporal and inline Metal 4 FSR 4",
+      "tier": 1,
+      "domain": "Upscaling & Shaders",
+      "evidence": "mac_verified",
+      "lifecycle": "active",
+      "effort": "Low",
+      "applies_to_chips": [
+        "M5",
+        "M6"
+      ],
+      "applies_to_stacks": [
+        "Hybrid Wine + Direct Metal",
+        "Pure ARM64 + Metal"
+      ],
+      "applies_to_titles": [
+        "Series X|S (1.0.2.1)"
+      ],
+      "applies_to_os": [
+        "macOS 26",
+        "macOS 27"
+      ],
+      "symbols_or_flags": [
+        "WINMAC_METALFX_TEMPORAL_CLAMP=1"
+      ],
+      "donors": [
+        {
+          "label": "WinMac #364 (72c1ccb/0cf0799, closes #356)",
+          "url": "https://github.com/sahib453/WinMac/pull/364"
+        }
+      ],
+      "impact_measured": "Eliminates dark-scene green/magenta temporal edge fringes on Apple10/11 (M5/M6) before MTLFXTemporalScaler and inline Metal 4 FSR 4.",
+      "mechanism": "Native f16 RNE rounding produces small negative scene-color values in dark regions that temporal upscaler history feedback amplifies into bright green/magenta edge halos; clamping negative color to >=0.0 prior to temporal accumulation prevents feedback amplification with negligible cost.",
+      "caveats": [
+        "Promoted from unproven in v3.11 after merge of WinMac PR #364 closing #356."
+      ],
+      "requires": [],
+      "do_not_combine_with": [],
+      "related_ids": [
+        "pat-fsr4-nax-int8-mfxswitch",
+        "pat-compute-only-nobounds-and-f16-rne"
+      ],
+      "guide": "upscaling-nax-metalfx",
+      "last_verified_utc": "2026-12-23T07:55:00Z"
+    },
+    {
+      "id": "pat-apple9-serial-compute-f16-rtfast",
+      "title": "Apple9 GPU triad: SERIAL_COMPUTE=0, NATIVE_F16=1, and RT_FAST_TRACE + VIEW_USAGE",
+      "tier": 1,
+      "domain": "Shaders & TBDR",
+      "evidence": "mac_verified",
+      "lifecycle": "active",
+      "effort": "Low",
+      "applies_to_chips": [
+        "M3",
+        "M4"
+      ],
+      "applies_to_stacks": [
+        "Hybrid Wine + Direct Metal"
+      ],
+      "applies_to_titles": [
+        "Series X|S (1.0.2.1)"
+      ],
+      "applies_to_os": [
+        "macOS 26",
+        "macOS 27"
+      ],
+      "symbols_or_flags": [
+        "WINMAC_METAL_SERIAL_COMPUTE=0",
+        "WINMAC_NATIVE_F16=1",
+        "RT_FAST_TRACE=1",
+        "VIEW_USAGE=1"
+      ],
+      "donors": [
+        {
+          "label": "WinMac #458 (d4e8a5d/17a3118)",
+          "url": "https://github.com/sahib453/WinMac/pull/458"
+        },
+        {
+          "label": "WinMac #374 (d4e8a5d)",
+          "url": "https://github.com/sahib453/WinMac/issues/374"
+        },
+        {
+          "label": "WinMac #241 (77ead6e)",
+          "url": "https://github.com/sahib453/WinMac/issues/241"
+        }
+      ],
+      "impact_measured": "M4 Max 64G SERIAL_COMPUTE=0: +5.3% M3 (-1.35 ms GPU, 42.08-42.39 FPS) & +7.0% M4 (-1.6 ms GPU, 43.89-43.96 FPS, 0 freezes/172s); M4 Pro 48G NATIVE_F16=1: +0.51 mean (27.92->28.43), min floor 14.1->22.6 FPS (-0.64 ms GPU); M4 Max 36G RT_FAST_TRACE+VIEW_USAGE (117,615 CBs): -1.3 ms mean GPU (35.2->33.9 ms, max 67.6->39.1 ms).",
+      "mechanism": "Combines targeted compute concurrency (with #381 barriers active, not blanket barrier stripping), Apple9 native half-precision ALU lowering, and fast RT traversal plus tight texture usage flags to cut redundant waits and GPU memory bandwidth.",
+      "caveats": [
+        "Keep #381 targeted compute barriers enabled; never pair with BARRIER_REACH=1 under thermal load (see dead-barrier-reach-thermal-cpu)."
+      ],
+      "requires": [],
+      "do_not_combine_with": [],
+      "related_ids": [
+        "pat-serial-compute-direct",
+        "pat-winmac-381-f16-and-pixelformatview",
+        "dead-barrier-reach-thermal-cpu"
+      ],
+      "guide": "tbdr-pass-fusion",
+      "last_verified_utc": "2026-12-23T07:55:00Z"
+    },
+    {
+      "id": "pat-rt-tlas-top-refit",
+      "title": "Top-level TLAS refit cadence (WINMAC_METAL_RT_TOP_REFIT=12)",
+      "tier": 1,
+      "domain": "Ray Tracing & BVH",
+      "evidence": "mac_verified",
+      "lifecycle": "active",
+      "effort": "Low",
+      "applies_to_chips": [
+        "M3",
+        "M4",
+        "M5",
+        "M6"
+      ],
+      "applies_to_stacks": [
+        "Hybrid Wine + Direct Metal",
+        "Pure ARM64 + Metal"
+      ],
+      "applies_to_titles": [
+        "Series X|S (1.0.2.1)"
+      ],
+      "applies_to_os": [
+        "macOS 26",
+        "macOS 27"
+      ],
+      "symbols_or_flags": [
+        "WINMAC_METAL_RT_TOP_REFIT=12"
+      ],
+      "donors": [
+        {
+          "label": "WinMac #543 (df352c8, merged)",
+          "url": "https://github.com/sahib453/WinMac/pull/543"
+        }
+      ],
+      "impact_measured": "M4 Max 64G CrossArch: cuts 5-TLAS rebuild time 1.25->0.2 ms, raising ABBA +3.4% med / -1.0 ms GPU (32.40->33.49 FPS, p99 36.6->36.0 ms) and 9m22s soak 35.01->36.33 med (91.5% refits, 0 errors).",
+      "mechanism": "Refits top-level acceleration structures across 11 of 12 frames while triggering periodic full rebuilds every 12th frame to bound BVH quality degradation and prevent stale-bounds traversal blowup.",
+      "caveats": [
+        "Requires periodic full rebuild cadence; do not refit indefinitely without bounding tree drift."
+      ],
+      "requires": [],
+      "do_not_combine_with": [],
+      "related_ids": [
+        "pat-hwrt-tlas-fast-intersect"
+      ],
+      "guide": "rt-bvh-metalfx-denoised",
+      "last_verified_utc": "2026-12-23T07:55:00Z"
+    },
+    {
+      "id": "pat-crossarch-arm64-16gb-lift",
+      "title": "Native ARM64 CrossArch vs Rosetta 2 on 16 GB Apple9 (+18-20% native FPS)",
+      "tier": 1,
+      "domain": "Post-Rosetta & UMA",
+      "evidence": "mac_verified",
+      "lifecycle": "active",
+      "effort": "Med",
+      "applies_to_chips": [
+        "M3",
+        "M4",
+        "M5",
+        "M6"
+      ],
+      "applies_to_stacks": [
+        "Hybrid Wine + Direct Metal",
+        "Wine + D3DMetal / Mullion"
+      ],
+      "applies_to_titles": [
+        "Series X|S (1.0.2.1)"
+      ],
+      "applies_to_os": [
+        "macOS 27"
+      ],
+      "symbols_or_flags": [
+        "CrossArch ARM64 Wine 12",
+        "GOVERNOR=0",
+        "KEPT_MIPS_MB=256"
+      ],
+      "donors": [
+        {
+          "label": "WinMac #524 (Ejlerr A/B, d4e8a5d)",
+          "url": "https://github.com/sahib453/WinMac/issues/524"
+        }
+      ],
+      "impact_measured": "Base M4 10c 16 GB (1440p Quality RAYS=1, GOVERNOR=0): Native ARM64 CrossArch 11.5-12.6 vs Rosetta 2 9.6-11.1 native FPS (+18-20%), 0.4 ms CPU gap, 109-190 vs 205-246 ms worst frame; FEX-darwin 2-4x slower.",
+      "mechanism": "Running host Metal translation and Wine runtime natively as ARM64 under macOS 27 CrossArchitecture eliminates Rosetta translation tax on hot submission/driver paths and shrinks worst-frame CPU stalls on memory-constrained 16 GB Macs.",
+      "caveats": [
+        "Pair with GOVERNOR=0 on 16 GB Macs to avoid 2.8 s eviction storms (see trap-16gb-governor-eviction-storm)."
+      ],
+      "requires": [],
+      "do_not_combine_with": [],
+      "related_ids": [
+        "pat-arm64ec-crossarch-wine12-metal4",
+        "trap-16gb-governor-eviction-storm"
+      ],
+      "guide": "aot-hw-tso-post-rosetta",
+      "last_verified_utc": "2026-12-23T07:55:00Z"
+    },
+    {
+      "id": "pat-apple7-ablation-pager-recordhigh",
+      "title": "Apple7 M1 Max ablation stack + PAGER_ARENA motorway fix & record_high priority",
+      "tier": 1,
+      "domain": "Apple7 UMA & Scheduling",
+      "evidence": "mac_verified",
+      "lifecycle": "active",
+      "effort": "Low-Med",
+      "applies_to_chips": [
+        "M1"
+      ],
+      "applies_to_stacks": [
+        "Hybrid Wine + Direct Metal"
+      ],
+      "applies_to_titles": [
+        "Series X|S (1.0.2.1)"
+      ],
+      "applies_to_os": [
+        "macOS 27"
+      ],
+      "symbols_or_flags": [
+        "VICTORY_PAGER_ARENA=1",
+        "VICTORY_METAL_RESIDENCY_KEEP=250",
+        "VICTORY_THREAD_PRIORITY=record_high"
+      ],
+      "donors": [
+        {
+          "label": "ZverDVD v0.3.3 (29d353f) & v0.4.0 (e94bf8f/ac97c3c)",
+          "url": "https://github.com/Animacustoms/ZverDVD_M1_Max/releases/tag/zverdvd-v0.4.0"
+        }
+      ],
+      "impact_measured": "M1 Max 32c ablation: SERIAL_COMPUTE=0 (-19.5 ms), F16_HOST+LEGACY_MUL (-12.1 ms), MESH_PULL (-8.8 ms), SKIP_DISPATCH (-1.7..-2.2 ms), RECT_VERTEX (-1.7 ms), NOBOUNDS_ALL (-0.8..-1.0 ms), NOFENCE (-0.75 ms). v0.4.0: PAGER_ARENA=1 + RESIDENCY_KEEP=250 cuts page mappings 743->25 ms/5s & eliminates motorway pauses 5/5 runs; record_high lifts prio 40 vs 36 (Pro 720p 21.1->23.1 fps, 59.0->53.2 ms).",
+      "mechanism": "Pre-backing guest pager mappings in a persistent arena with a 250-frame residency retention window eliminates synchronous streaming map spikes during fast driving, while elevating the command-recording thread priority to 40 prevents guest worker preemption from stalling GPU submission.",
+      "caveats": [
+        "PAGER_ARENA=1 adds 7-9 ms recording wait and is strictly for >24 GB Macs (16 GB untested)."
+      ],
+      "requires": [],
+      "do_not_combine_with": [],
+      "related_ids": [
+        "pat-v311-mvk-pso-d3dmetal-apple7",
+        "pat-pe-core-qos-affinity"
+      ],
+      "guide": "mach-vm-uma",
+      "last_verified_utc": "2026-12-23T07:55:00Z"
+    },
+    {
+      "id": "pat-winemetal-native-addr-wait",
+      "title": "Native WineMetal address waits across command ring, compiler, and parser locks",
+      "tier": 1,
+      "domain": "CPU Wall & Synchronization",
+      "evidence": "mac_verified_adjacent",
+      "lifecycle": "active",
+      "effort": "Low-Med",
+      "applies_to_chips": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6"
+      ],
+      "applies_to_stacks": [
+        "Wine + D3DMetal / Mullion",
+        "Hybrid Wine + Direct Metal"
+      ],
+      "applies_to_titles": [
+        "Series X|S (1.0.2.1)",
+        "Adjacent D3D12/Wine12"
+      ],
+      "applies_to_os": [
+        "macOS 15",
+        "macOS 26",
+        "macOS 27"
+      ],
+      "symbols_or_flags": [
+        "os_sync_wait_on_address",
+        "os_sync_wake_by_address_any"
+      ],
+      "donors": [
+        {
+          "label": "dttdrv/mullion #654 (392e6ac, merged)",
+          "url": "https://github.com/dttdrv/mullion/pull/654"
+        }
+      ],
+      "impact_measured": "Eliminates FEX/guest atomic spin stalls across WineMetal command ring, shader compiler, and parser lock paths on Apple9 Wine 12.",
+      "mechanism": "Replacing guest-side atomic spin-loops and emulated futex calls with native Darwin address-wait primitives inside the WineMetal host bridge removes translated spin-lock contention and kernel wake jitter.",
+      "caveats": [
+        "Adjacent Wine 12/Mullion verification; verify 4/8-byte aligned wait words on Darwin."
+      ],
+      "requires": [],
+      "do_not_combine_with": [],
+      "related_ids": [
+        "pat-shared-tdp-passive-sync",
+        "trap-libcpp-atomic-wait"
+      ],
+      "guide": "cpu-wall-hle-offloads",
+      "last_verified_utc": "2026-12-23T07:55:00Z"
     }
   ],
   "bottlenecks": [
@@ -4556,6 +4905,62 @@
       "est_impact": "2.0x f16 frame speed; bypasses MoltenVK descriptor/mesh/VA blockers",
       "effort": "Medium-High",
       "guide": "shaders-air-agx"
+    },
+    {
+      "id": "bn-shared-indirect-compute-zero-size",
+      "track": "fast_track",
+      "name": "Zero-size indirect compute dispatch storm (~950/1,300) & ~680 serial compute steps (srt54558 #389)",
+      "affected_chips": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6"
+      ],
+      "affected_repos": [
+        "srt54558/macbox-gdk #389",
+        "WinMac"
+      ],
+      "status": "Open",
+      "measured_wall": "M4 Max 128 GB 240s profile (0.3 ms spread): ~34 ms GPU (~20 ms compute across ~1,450 dispatches; 950/1,300 indirect zero-size at encode & completion; ~680 serial steps + 500-600 barriers); beta 1138797 raised >100 ms pan hitches 14-20 -> 48-56.",
+      "attack_summary": "Translator micro-tweaks yield <=0.5 ms; attack zero-size indirect compaction/culling and serial compute barrier chains while fixing owned-span texture re-uploads.",
+      "linked_ids": [
+        "pat-icb-indirect",
+        "pat-apple9-serial-compute-f16-rtfast",
+        "pat-typed-barrier-mtl4-timestamps"
+      ],
+      "est_impact": "-5 to -12 ms compute GPU time; restores >100 ms pan hitches from 48-56 back to 14-20",
+      "effort": "Medium-High",
+      "guide": "tbdr-pass-fusion"
+    },
+    {
+      "id": "bn-ft-mullion-nextdrawable-sync-stall",
+      "track": "fast_track",
+      "name": "Stock CAMetalLayer.nextDrawable() 8.3-9.1 ms sync stall under SyncInterval=0 (Mullion #666)",
+      "affected_chips": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6"
+      ],
+      "affected_repos": [
+        "dttdrv/mullion #666",
+        "WinMac #445"
+      ],
+      "status": "Open",
+      "measured_wall": "Apple9 M4 60 Hz with SyncInterval=0: stock CAMetalLayer.nextDrawable() blocks 8.32-9.14 ms/frame vs 0.15-0.16 ms offscreen.",
+      "attack_summary": "Decouple presentation drawable acquisition from recording/submission threads and pace against display refresh without setting allowsNextDrawableTimeout=NO.",
+      "linked_ids": [
+        "pat-winemetal-native-addr-wait",
+        "trap-fg-3drawable-nullcbv",
+        "pat-hash-8lane-audio-adaptive-and-display-pacing"
+      ],
+      "est_impact": "-8 ms CPU presentation stall on 60 Hz panels",
+      "effort": "Medium",
+      "guide": "darwin-io-tdp-runtime"
     }
   ],
   "hypotheses": [
@@ -6993,6 +7398,93 @@
         "WinMac #276/#331/#482/#388/#445"
       ],
       "related_ids": []
+    },
+    {
+      "id": "trap-mtl4-residency-uaf-and-tlab-overflow",
+      "category": "metal4_residency_and_tlab",
+      "severity": "Critical",
+      "title": "In-flight scaler/private texture residency UAF & Metal 4 mtl4_pres_push/tlab_push offset-0 clobber",
+      "applies_to_chips": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6"
+      ],
+      "applies_to_os": [
+        "macOS 26",
+        "macOS 27"
+      ],
+      "symptom": "Replacing scaler or private textures while in-flight CBs still reference them causes GPU residency UAF faults; overflowing Metal 4 mtl4_pres_push() or mtl4_tlab_push() silently returned offset 0, clobbering active frame uniforms.",
+      "fix": "Drain replaced allocations post-CB-completion via defer_unresident(); allocate a temporary resident fallback buffer when mtl4_pres_push()/mtl4_tlab_push() overflows instead of returning offset 0.",
+      "refs": [
+        "sahib453/WinMac #414 (6a4422e)",
+        "sahib453/WinMac #415 (3772e67)"
+      ],
+      "related_ids": [
+        "pat-v311-mtl4-inline-residency-pso",
+        "pat-residency-eviction-and-lazy-sparse"
+      ],
+      "mechanism": "Asynchronous GPU command buffer lifetime vs immediate residency removal, and unchecked bump-allocator wrap to zero."
+    },
+    {
+      "id": "trap-16gb-governor-eviction-storm",
+      "category": "uma_16gb_governor",
+      "severity": "High",
+      "title": "GOVERNOR=1 triggers 2.8 s eviction-storm freezes on 16 GB Macs (~2.98 GiB non-evictable floor)",
+      "applies_to_chips": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6"
+      ],
+      "applies_to_os": [
+        "macOS 26",
+        "macOS 27"
+      ],
+      "symptom": "Enabling GOVERNOR=1 on base M4 16 GB (1440p Quality RAYS=1) causes repeated 2.8 s eviction-storm freezes because ~2.98 GiB of non-evictable overhead keeps the governor permanently above threshold.",
+      "fix": "Disable GOVERNOR=0 and cap retained mipmaps (e.g. KEPT_MIPS_MB=256) on 16 GB Macs, or subtract non-evictable static overhead from the governor target budget.",
+      "refs": [
+        "sahib453/WinMac #524 (d4e8a5d)"
+      ],
+      "related_ids": [
+        "pat-crossarch-arm64-16gb-lift",
+        "pat-residency-cliff"
+      ],
+      "mechanism": "Memory governor compares total footprint against a budget tighter than the non-evictable working floor, causing continuous eviction thrashing."
+    },
+    {
+      "id": "trap-wine-qos-eperm-priority-inversion",
+      "category": "darwin_thread_qos",
+      "severity": "High",
+      "title": "Wine pthread_set_qos_class_self_np EPERM (52/52) & unconditional Mach +31 priority inversion",
+      "applies_to_chips": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6"
+      ],
+      "applies_to_os": [
+        "macOS 26",
+        "macOS 27"
+      ],
+      "symptom": "pthread_set_qos_class_self_np() fails with EPERM on 52/52 UTILITY requests from Wine threads; falling back to unconditional THREAD_PRECEDENCE_POLICY importance +31 inverted UTILITY threads from priority 36 up to 62.",
+      "fix": "Check return codes and map Mach THREAD_PRECEDENCE_POLICY explicitly by role (UTILITY -> -15, BACKGROUND -> -31; verified 8/8 readback) rather than applying +31 unconditionally.",
+      "refs": [
+        "sahib453/WinMac #241",
+        "sahib453/WinMac #598"
+      ],
+      "related_ids": [
+        "trap-wine-qos-eperm-spin",
+        "pat-pe-core-qos-affinity",
+        "dead-live-compile-slots2-qos-starvation"
+      ],
+      "mechanism": "Wine thread QoS overrides block pthread_set_qos_class_self_np with EPERM; positive Mach importance boosts background/utility threads above render threads."
     }
   ],
   "compiler_errata": [
@@ -8450,6 +8942,45 @@
       "outcome": "#321 dual-queue (13-19 vs 20 FPS, UAF, ABI 41); WAIT_MS=1000; BUF_HEAP_MB=32 (10->86 heaps); pass 32 TABLES; ZverDVD NOBOUNDS_ALL/NOFENCE/PAR_MIN=512/PULL_CULL/PASS_HOIST/PULL_MERGE/SKIP_DISPATCH; macvan join/reuse; frac afterMinimumDuration: (80% late).",
       "lesson": "Single-queue; 100 ms wait; bigger buf heaps; whole-refresh FG.",
       "instead_see": [
+        "pat-v311-mtl4-inline-residency-pso"
+      ]
+    },
+    {
+      "id": "dead-baremetal-guest-mixed-demote",
+      "title": "Demoting mixed guest-descriptor refusals (BAREMETAL_GUEST_MIXED=0)",
+      "domain": "Guest Validation & UMA",
+      "evidence": "mac_verified",
+      "source": "BareMetalVI #1132 (closed, warm 300s A/B)",
+      "outcome": "Despite mixed guest-descriptor refusals representing 580,360 / 96.5% of 601,684 refusals in a 1200s census, BAREMETAL_GUEST_MIXED=0 delivered zero gain (strict 24.3/24.2 fps, 6,976/6,912f vs demote 24.3 fps, 6,976f).",
+      "lesson": "Keep strict guest-descriptor validation enabled by default; high refusal counts do not guarantee frame-time savings without verifying critical-path cost.",
+      "instead_see": [
+        "pat-watch-compaction",
+        "pat-apple7-ablation-pager-recordhigh"
+      ]
+    },
+    {
+      "id": "dead-barrier-reach-thermal-cpu",
+      "title": "BARRIER_REACH=1 (~3.3M reachability checks) under thermal level 2",
+      "domain": "TBDR & Thermal",
+      "evidence": "mac_verified",
+      "source": "sahib453/WinMac #241 (77ead6e, M4 Max 36G macOS 27.2.1)",
+      "outcome": "Over 117,615 CBs, BARRIER_REACH=1 ran ~3.3M checks adding +6-12 ms CPU (Frame-GPU gap 0.00->6.10 ms) under thermal level 2 and dropping real FPS 28.88 -> 24.92.",
+      "lesson": "Avoid expensive per-CB CPU barrier-reachability graph walks on shared-TDP MacBooks; use targeted static/CFG barrier pruning instead.",
+      "instead_see": [
+        "pat-apple9-serial-compute-f16-rtfast",
+        "pat-cfg-uav-bvhbox-zero-loss"
+      ]
+    },
+    {
+      "id": "dead-live-compile-slots2-qos-starvation",
+      "title": "LIVE_COMPILE_SLOTS=2 + QOS=1 mesh PSO starvation past frame 1200",
+      "domain": "Runtime & PSO Scheduling",
+      "evidence": "mac_verified",
+      "source": "sahib453/WinMac #241 / #598 (Rosetta & ARM64)",
+      "outcome": "Restricting LIVE_COMPILE_SLOTS=2 together with QOS=1 starved mesh PSO compilation once past frame 1200, collapsing real FPS from 25.86 down to 8.50.",
+      "lesson": "Do not combine tight live-compile slot caps with deprioritized QoS on mesh-heavy streaming phases; fix Mach precedence mapping and keep adequate compile concurrency.",
+      "instead_see": [
+        "pat-pe-core-qos-affinity",
         "pat-v311-mtl4-inline-residency-pso"
       ]
     }

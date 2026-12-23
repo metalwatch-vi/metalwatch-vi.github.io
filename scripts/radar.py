@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MetalWatch-VI real-time radar v2.9.4 (100% Python 3.9+ stdlib, zero external deps; post-Dec 3 DMCA, Radicle/Mullion & github/dmca contents watch).
+MetalWatch-VI real-time radar v2.9.5 (Python 3.9+ stdlib, GitHub and direct Forgejo/Gitea watch).
 Reads tracked repos from data/*.json, fetches GitHub (ETag 304, prioritized Apple Silicon
 benchmarks, ETag-cached README delta diffs, non-default branch push fallback, GraphQL Discussions,
 code dorks, doesleonidaboot index, github/dmca), PortWatch live
@@ -42,11 +42,14 @@ HOME = os.path.expanduser("~")
 CACHE_FILE = os.path.join(HOME, ".metalwatch_cache.json")
 TOKEN_FILE = os.path.join(HOME, ".watch_mac_token")
 REQUEST_DELAY = 0.12
-RADAR_VERSION = "2.9.4"
+RADAR_VERSION = "2.9.5"
 
 # Unpromoted Mac watch repos (promoted repos are pulled automatically from data/projects.json)
-# Why: Updated in v2.9.4 - pruned jussisma/VIctory-Metal and added standalone Dhwaj1108/WinMac-16GB & hike05/vodka-macos-m1-patch (v2.9.1 added zzoko/larp-macos; v2.6.0 pruned quitixz HTTP 451 and renamed froziiik to strongmetal)
 EXTRA_MAC_WATCH = (
+    "masterhej/HedgehogWSI",
+    "Shadeslyf/vodka-macos-optimisation",
+    "Aditay7/xbox-metal-layer",
+    "filipef101/florida-driving-sim",
     "Dhwaj1108/WinMac-16GB",
     "hike05/vodka-macos-m1-patch",
     "froziiik/strongmetal",
@@ -69,9 +72,12 @@ EXTRA_MAC_BRANCH_WATCH = (
 )
 # Repos whose non-default branches are discovered dynamically via /branches (ETag 304 cached)
 DYNAMIC_BRANCH_WATCH_REPOS = ("srt54558/macbox-gdk", "sahib453/WinMac")
+MIGRATION_SIGNALS = (
+    r"vodka\.build|oceanport\.site|larpcity\.xyz|hedgehogwsi|xbox-metal-layer|shadeslyf|jasonbotterill|leonidamp"
+)
 # Why: Require explicit port/clean-room/technical tokens to drop generic macOS launchers
 RE_DISCOVER_RELEVANT = re.compile(
-    r"\b(vi?ctory|scarlett|leonida|mandy|xcl|xenora|xsxemu|kyty|metaspero|anyps5|anyps5-arm|anyps5-osx|"
+    rf"\b({MIGRATION_SIGNALS}|vi?ctory|scarlett|leonida|mandy|xcl|xenora|xsxemu|kyty|metaspero|anyps5|anyps5-arm|anyps5-osx|"
     r"ppsa|gta\s*(?:6|vi)|gtavi|rage|rpf|rdna|gfx10|baremetal|halfwave|foxhound|winemetal|victorymetal|"
     r"3r1|vicehex|veyra|metvl|gmac|florida_boot|d3d12_metal|bink-player|applepicker|madeira|"
     r"macbox-?gdk|gdkrt|forjavi|larp-?macos|mullion|americaslauncher|strongmetal|metalbridge|3r1-metalbridge|darner|pengvin|bcpack|d3d12_xs|macbox_gpu|victory_gpu|victory_host|"
@@ -100,6 +106,19 @@ KNOWN_404_MIRRORS = [
     "ProjectLeonida/mandy",  # HTTP 451 on Dec 3; mirror live on git.gtahub.st
     "xcl-dev/xcl",  # HTTP 451 on Dec 3; mirror live on git.gtahub.st
 ]
+# The active upstream moved to a new owner. The old github/skuza-oss--vodka snapshot is frozen.
+GTAHUB_ALIAS_SLUGS = {
+    "skuza-oss/vodka": [("git.vodka.build", "skuza/vodka"), ("git.gtahub.st", "skuza/vodka")],
+}
+FORGEJO_DIRECT_WATCH = (
+    ("git.vodka.build", "skuza/vodka", "PC Upstream VODKA"),
+    ("git.gtahub.st", "baghdady92usa/WinMac", "Mac Fork"),
+    ("git.gtahub.st", "baghdady92usa/Kerosene-macos", "Mac Tool"),
+    ("git.gtahub.st", "baghdady92usa/vicehook-macos", "Mac Tool"),
+    ("git.gtahub.st", "TrustNo1/Darner", "PC Upstream Darner"),
+    ("git.gtahub.st", "github/git.larpcity.xyz--larpcity--larp", "PC Upstream LarpCity"),
+    ("oceanport.site", "SpaYco/OceanDrive", "PC Upstream OceanDrive"),
+)
 # Core live Mac repos monitored directly via /forks because GitHub search omits forks by default
 # Why: Updated in v2.9.4: baghdady92usa/larp-macos returns HTTP 451 on GitHub while its live mirror on git.gtahub.st is checked automatically via check_gtahub; v2.9.2 added mathiash98/vodka-macos & zzoko/larp-macos (v2.6.0 pruned Dec 3 HTTP 451/404 parents)
 CORE_MAC_FORK_PARENTS = (
@@ -117,7 +136,6 @@ CORE_MAC_FORK_PARENTS = (
     "MacosPorters/betterxen",
     "paveledits/ScarlettMac",
     "ranveersoni98/Xenora",
-    "ProjectLeonida/Mandy-MacOS",  # Official Native Metal macOS host (VIa)
     "Aoody743/MetalVI",
     "AeroUp/scarlettmac-native",
     "sahib453/WinMac",
@@ -127,13 +145,10 @@ CORE_MAC_FORK_PARENTS = (
     "starsix55/rustory-vi",
     "mixVITeam/mixVI",
 )
-# Why: Poll live upstream PC/PS5 parents (pruned 451 mandy & xcl; added live PC leaders skuza-oss/vodka, iceboerg00/larp-amd, VIctory-xmem & ReVIctory)
+# Poll only live GitHub parents. Migrated repos are watched directly above.
 UPSTREAM_FORK_HUNTER_PARENTS = (
-    "skuza-oss/vodka",
-    "iceboerg00/larp-amd",
-    "lobomfz/VIctory-xmem",
-    "ReTerryDavis/ReVIctory",
     "boykopovar/AnyPS5",
+    "larp-more-better/larp-more-better",
 )
 BOT_LOGINS = {"coderabbitai", "github-actions", "dependabot", "renovate", "mergify"}
 
@@ -219,14 +234,14 @@ RE_BOILERPLATE_BATCH = re.compile(
     re.I,
 )
 RE_INBOX_MAC_PS5_KEEP = re.compile(
-    r"\b(apple\s*silicon|macos|mac\b|macbook|mac\s*mini|m[1-6](?:\s*(?:pro|max|ultra|air))?|"
+    rf"\b({MIGRATION_SIGNALS}|apple\s*silicon|macos|mac\b|macbook|mac\s*mini|m[1-6](?:\s*(?:pro|max|ultra|air))?|"
     r"metal\b|metalfx|d3dmetal|moltenvk|crossover|rosetta|arm64|gptk|winemetal|victorymetal|"
     r"mach_vm_remap|metalwatch|portwatch|ps5\s*(?:dump|recomp|port|emu|mac|arm|build|patch|sdk)|ppsa38500|kyty|metaspero|anyps5|sparkiv|vicehex|"
     r"veyra|macframegen|dmca|takedown|native-victory|scarlettmac|macbox|macbox-?gdk|gdkrt|forjavi|"
     r"halfwave|metalvi|betterxen|rustory|pigbun|baremetal|mar[eé]\b|mangrove|shitisix|deya012|solarthis|3r1|"
     r"xenora|xsxemu|mandy-macos|vilauncher|metvl|florida_boot|gmac|zarexdevs|cloverfield11|"
     r"madeira|anyps5-osx|rinnecoder|x64-arm64-aot|applepickervi|3r1-native-metal|darner|codefloe|git\.gay|"
-    r"sudomota|whosbasch|fruvss|jasonbotterill|ok_bite_67|rtfm_pls|zachshallbetter|salttoe6928|"
+    r"sudomota|whosbasch|fruvss|ok_bite_67|rtfm_pls|zachshallbetter|salttoe6928|"
     r"0xjohnny|0xjohnnydev|johnnyfranks|0xrif0|sentaxic|annunziatabor|yomariano|pumpinator|aronsz26|"
     r"kingansham|eleshvaishnav|devkingsos|froziiik|strongmetal|metalbridge|mullion|radicle|vine-m5-metal|cnocnalog|ritr1t|tathatvama|anastasiskon|teamusec-krause|neitsab_fr|niviniyahi|wine\s*11\.23|sharpemu|larp-?macos|srt54558|baghdady92usa|1kristijan|americaslauncher|"
     r"winmac|sahib453|neonframes|stefan2142|sizzle_png|metalx|saltignefer|jolymmiels|zverdvd|animacustoms|dartersfloss|ahmet-dedeler|noobtechynerd|poenixman|amantechwiz|babyjiang7|larpcity-macos|kosmickrisp|arm64ec|fex\b|vodka-?macos|mathiash98|zzoko|maaalrey|goodshepard|winmac\.app|d3dm_mtl4|crossarchitecture|metal\s*4|fitgirlremac)\b",
@@ -243,7 +258,7 @@ RE_INBOX_OFFTOPIC = re.compile(
     re.I,
 )
 RE_INBOX_PC_SIGNAL = re.compile(
-    r"\b(ray\s*trac|dxr|hardware\s*rt|unified\s*memory|uma\b|xmem|released|v0\.\d+|"
+    rf"\b({MIGRATION_SIGNALS}|ray\s*trac|dxr|hardware\s*rt|unified\s*memory|uma\b|xmem|released|v0\.\d+|"
     r"v2026\.|pr\s*#\d+|frame\s*time|copy-?back|whiplash|foxhound|op-?lite|hotscarlett|"
     r"victory-nvidia|darner|pengvin|codefloe|rtx\s*50[89]0|rx\s*9070|rx\s*6700|benchmark|ghidra)\b",
     re.I,
@@ -510,102 +525,119 @@ def fetch_graphql(query, gh_headers, timeout=15):
         return 0, {"message": str(e)}
 
 
-def check_gtahub(slug, since_dt, now, active_repos):
+def check_gtahub(slug, since_dt, now, active_repos, *, skip_targets=()):
     owner, repo = slug.split("/", 1)
-    urls = [
-        f"https://git.gtahub.st/api/v1/repos/{owner}/{repo}",
-        f"https://git.gtahub.st/api/v1/repos/github/{owner}--{repo}",
+    aliases = GTAHUB_ALIAS_SLUGS.get(slug.lower())
+    targets = aliases or [
+        ("git.gtahub.st", slug),
+        ("git.gtahub.st", f"github/{owner}--{repo}"),
     ]
-    headers = {"User-Agent": "MetalWatch-VI/1.0"}
+    headers = {"User-Agent": f"MetalWatch-VI/{RADAR_VERSION}"}
     last_err = "not found"
-    for base in urls:
+    for host, target in targets:
+        if (host, target) in skip_targets:
+            continue
+        base = f"https://{host}/api/v1/repos/{target}"
         code, info, _, _ = fetch_json(base, headers, use_cache=False, timeout=25)
         if code == 200 and isinstance(info, dict):
             c_code, commits, _, _ = fetch_json(f"{base}/commits?limit=20", headers, use_cache=False, timeout=25)
-            lines = [f"- Mirror live: `{base.replace('/api/v1/repos/', '/')}`"]
+            lines = [f"- Mirror live: `https://{host}/{target}`"]
             if c_code == 200 and isinstance(commits, list):
                 recent = []
                 for c in commits:
+                    if not isinstance(c, dict):
+                        continue
                     co = c.get("commit") or {}
                     dt = parse_iso((co.get("committer") or {}).get("date") or (co.get("author") or {}).get("date"))
                     if dt and since_dt <= dt <= now:
-                        active_repos.add(slug.lower())
+                        active_repos.add(f"{host}/{target}".lower() if aliases else slug.lower())
                         sha = (c.get("sha") or "")[:7]
-                        msg = clean((co.get("message") or "").splitlines()[0], 130)
+                        msg = clean((co.get("message") or "").partition("\n")[0], 130)
                         recent.append(f"  - `{sha}` ({time_ago(dt, now)}) **{msg}**")
                 lines.extend(recent if recent else ["  - Sin commits nuevos en el mirror en esta ventana."])
-            return True, lines, "OK"
+                return True, lines, "OK"
+            last_err = f"commits HTTP {c_code}"
+            continue
         last_err = f"HTTP {code}: {info.get('message', '')}" if isinstance(info, dict) else f"HTTP {code}"
     return False, [f"- Mirror check failed ({last_err})"], last_err
 
 
-def check_codeberg(slug, since_dt, now):
-    """Watch a Codeberg (Forgejo) repo directly via its public v1 API."""
-    owner, repo = slug.split("/", 1)
-    base = f"https://codeberg.org/api/v1/repos/{owner}/{repo}"
+def check_forgejo_repo(host, slug, role, since_dt, now, active_repos, deep_candidates=None):
+    """Read public Forgejo/Gitea metadata, commits and releases without GitHub credentials."""
+    full = f"{host}/{slug}"
+    base = f"https://{host}/api/v1/repos/{slug}"
     headers = {"User-Agent": f"MetalWatch-VI/{RADAR_VERSION}"}
+    lines = [f"### `{full}`"]
     code, info, _, _ = fetch_json(base, headers, use_cache=False, timeout=25)
     if code != 200 or not isinstance(info, dict):
-        return False, [f"### `codeberg.org/{slug}`", f"- Codeberg check failed (HTTP {code})"], f"HTTP {code}", False, []
+        status = f"HTTP {code}" if code != 200 else "invalid metadata"
+        lines.append(f"- ⚠️ {role} ({status})")
+        return False, lines, status, False
 
     stars = info.get("stars_count", 0)
     default_branch = info.get("default_branch") or "main"
     updated_dt = parse_iso(info.get("updated_at"))
-    header_line = f"⭐ {stars} · rama `{default_branch}` · Codeberg · act.: **{time_ago(updated_dt, now)}**"
-    lines = [f"### `codeberg.org/{slug}`", header_line]
-    has_activity = False
-    cands = []
+    lines.append(f"⭐ {stars} · rama `{default_branch}` · {role} · act.: **{time_ago(updated_dt, now)}**")
+    errors = []
 
-    r_code, releases, _, _ = fetch_json(f"{base}/releases?limit=3", headers, use_cache=False, timeout=25)
-    if r_code == 200 and isinstance(releases, list):
-        latest_tag = ""
-        found_window_rel = False
-        for rel in releases:
-            if not isinstance(rel, dict) or rel.get("draft"):
-                continue
-            tag = str(rel.get("tag_name") or rel.get("name") or "").strip()
-            if tag and not latest_tag:
-                latest_tag = tag
-            pub_dt = parse_iso(rel.get("published_at") or rel.get("created_at"))
-            if pub_dt and since_dt <= pub_dt <= now and tag:
-                found_window_rel = True
-                has_activity = True
-                pub_age = time_ago(pub_dt, now)
-                body = clean_multiline(rel.get("body") or "", 500)
-                rel_line = f"- 🚀 **NEW CODEBERG RELEASE: `{tag}`** (published {pub_age})"
-                if body:
-                    rel_line += f"\n{body}"
-                lines.append(rel_line)
-                excerpt = f"NEW CODEBERG RELEASE: `{tag}` (published {pub_age})"
-                if body:
-                    excerpt += f"\n\n{body}"
-                ts = pub_dt.timestamp() if pub_dt else now.timestamp()
-                cands.append((50, ts, f"codeberg.org/{slug}", f"Release {tag}", owner, pub_age, False, "", excerpt))
-        if not found_window_rel and latest_tag:
-            lines.append(f"- Latest release: `{latest_tag}`")
+    def fetch_list(endpoint, limit):
+        url = f"{base}/{endpoint}?limit={limit}"
+        status, items, _, _ = fetch_json(url, headers, use_cache=False, timeout=25)
+        if status != 200 or not isinstance(items, list):
+            errors.append(f"{endpoint} HTTP {status}" if status != 200 else f"invalid {endpoint}")
+            return []
+        return [item for item in items if isinstance(item, dict)]
 
-    c_code, commits, _, _ = fetch_json(f"{base}/commits?limit=15", headers, use_cache=False, timeout=25)
-    if c_code == 200 and isinstance(commits, list):
-        recent_commits = []
-        for c in commits:
-            if not isinstance(c, dict):
-                continue
-            co = c.get("commit") or {}
-            dt = parse_iso((co.get("committer") or {}).get("date") or (co.get("author") or {}).get("date"))
-            if dt and since_dt <= dt <= now:
-                sha = (c.get("sha") or "")[:7]
-                msg = clean((co.get("message") or "").splitlines()[0], 130)
-                recent_commits.append(f"- `{sha}` ({time_ago(dt, now)}) **{msg}**")
-                if len(recent_commits) >= 10:
-                    break
-        if recent_commits:
-            has_activity = True
-            lines.extend(recent_commits)
+    commits = fetch_list("commits", 20)
+    releases = fetch_list("releases", 5)
+    recent = []
+    latest_tag = ""
+    for rel in releases:
+        if rel.get("draft"):
+            continue
+        tag = str(rel.get("tag_name") or rel.get("name") or "").strip()
+        published = parse_iso(rel.get("published_at") or rel.get("created_at"))
+        if not tag or (published and published > now):
+            continue
+        latest_tag = latest_tag or tag
+        if not published or published < since_dt:
+            continue
+        age = time_ago(published, now)
+        body = clean_multiline(clean_radar_text(rel.get("body") or ""), 500)
+        source = "CODEBERG" if host == "codeberg.org" else "FORGEJO"
+        title = f"NEW {source} RELEASE: `{tag}`"
+        recent.append(f"- 🚀 **{title}** (published {age})" + (f"\n{body}" if body else ""))
+        if deep_candidates is not None:
+            excerpt = f"{title} (published {age})" + (f"\n\n{body}" if body else "")
+            deep_candidates.append((50, published.timestamp(), full, f"Release {tag}", slug.split("/")[0],
+                                    age, False, "", excerpt))
+    if latest_tag and not recent:
+        lines[1] += f" · Latest release: `{latest_tag}`"
 
-    if not has_activity:
-        lines = [f"### `codeberg.org/{slug}`", header_line, "_Sin actividad relevante en esta ventana._"]
+    for c in commits:
+        co = c.get("commit") or {}
+        dt = parse_iso((co.get("committer") or {}).get("date") or (co.get("author") or {}).get("date")
+                       or c.get("created"))
+        if dt and since_dt <= dt <= now:
+            sha = (c.get("sha") or "")[:7]
+            msg = clean((co.get("message") or "").partition("\n")[0], 130)
+            recent.append(f"- `{sha}` ({time_ago(dt, now)}) **{msg or '(no msg)'}**")
 
-    return True, lines, "OK", has_activity, cands
+    if recent:
+        active_repos.add(full.lower())
+        lines.extend(recent)
+    if errors:
+        lines.append("- ⚠️ " + ", ".join(errors))
+    elif not recent:
+        lines.append("_Sin actividad relevante en esta ventana._")
+    return not errors, lines, ", ".join(errors) or "OK", bool(recent)
+
+
+def check_codeberg(slug, since_dt, now):
+    """Keep the original Codeberg result contract for callers."""
+    candidates = []
+    result = check_forgejo_repo("codeberg.org", slug, "Codeberg", since_dt, now, set(), candidates)
+    return (*result, candidates)
 
 
 def check_readme_delta(slug, gh_headers, cache, gh_stats):
@@ -1982,7 +2014,8 @@ def _normalize_gtahub_slug(full):
     """Normalize git.gtahub.st mirror slug 'github/Owner--Repo' -> 'owner/repo' for deduplication."""
     low = (full or "").strip().lower()
     if low.startswith("github/") and "--" in low:
-        return low[len("github/"):].replace("--", "/", 1)
+        mirror = low[len("github/"):].removeprefix("git.larpcity.xyz--")
+        return mirror.replace("--", "/", 1)
     return low
 
 
@@ -1994,14 +2027,20 @@ def discover_gtahub_catalog(now, known_lower):
         "https://git.gtahub.st/api/v1/repos/search?q=metal&limit=25",
         "https://git.gtahub.st/api/v1/repos/search?q=baremetal&limit=25",
         "https://git.gtahub.st/api/v1/repos/search?q=anyps5&limit=25",
+        "https://git.gtahub.st/api/v1/repos/search?q=vodka&limit=25",
+        "https://git.gtahub.st/api/v1/repos/search?q=winmac&limit=25",
+        "https://git.gtahub.st/api/v1/repos/search?q=larp&limit=25",
+        "https://git.gtahub.st/api/v1/repos/search?q=victory&limit=25",
     ]
     keywords = (
         "mac", "macos", "apple", "metal", "silicon", "arm64", "scarlett", "moltenvk", "ps5",
         "kyty", "metaspero", "xenora", "xsxemu", "halfwave", "anyps5", "macbox", "gdkrt",
         "forjavi", "vivid", "baremetal", "strongmetal", "metalbridge", "3r1", "applepicker",
+        "vodka", "larp", "winmac", "kerosene", "vicehook", "zverdvd", "larpcity", "pengvin",
     )
     found = []
-    seen_gtahub = set()
+    seen_gtahub = {_normalize_gtahub_slug(slug) for slug in known_lower}
+    seen_gtahub.update(_normalize_gtahub_slug(slug) for _, slug, _ in FORGEJO_DIRECT_WATCH)
     any_ok = False
     last_err = ""
     for url in urls:
@@ -2018,7 +2057,7 @@ def discover_gtahub_catalog(now, known_lower):
                 continue
             full = item.get("full_name") or item.get("name") or ""
             norm = _normalize_gtahub_slug(full)
-            if not full or full.lower() in known_lower or norm in known_lower or norm in seen_gtahub or norm.endswith("/darner"):
+            if not full or norm in seen_gtahub or norm.endswith("/darner"):
                 continue
             blob = f"{full} {item.get('description') or ''}".lower()
             if any(k in blob for k in keywords):
@@ -2487,6 +2526,9 @@ def main():
     tool_repos = list(dict.fromkeys(ECOSYSTEM_TOOL_WATCH))
     own_repo = meta.get("repo_slug") or "metalwatch-vi/metalwatch-vi.github.io"
     known_lower = {r.lower() for r in mac_repos + tool_repos + ps5_repos + pc_live_repos + known_404_repos + [own_repo]}
+    known_lower.update(GTAHUB_ALIAS_SLUGS)
+    for _, slug, _ in FORGEJO_DIRECT_WATCH:
+        known_lower.update((slug.lower(), _normalize_gtahub_slug(slug)))
     proj_scores = {str(p.get("repo", "")).lower(): float(p.get("score", 0.0)) for p in projects if is_github_slug(p.get("repo"))}
 
     delta_sections = [
@@ -2562,6 +2604,7 @@ def main():
     ))
     cb_stats = {"checks": 0, "errors": []}
     for cb_slug in codeberg_repos:
+        known_lower.add(cb_slug.lower())
         print(f"Consultando Codeberg {cb_slug}...", file=sys.stderr)
         ok, cb_lines, cb_status, cb_active, cb_cands = check_codeberg(cb_slug, since_dt, now)
         cb_stats["checks"] += 1
@@ -2577,6 +2620,31 @@ def main():
             mac_section.append("")
         else:
             idle_mac_summaries.append(f"`codeberg.org/{cb_slug}` ({cb_lines[1]})")
+
+    pc_section = ["## PC Reference Repos (Upstream & Ceiling - Compact Mac/Arch Signals)"]
+    direct_checked = set()
+    direct_resolved = set()
+    forgejo_errors = []
+    for host, slug, role in FORGEJO_DIRECT_WATCH:
+        full = f"{host}/{slug}"
+        print(f"Consultando Forgejo/Gitea {full}...", file=sys.stderr)
+        ok, lines, status, active = check_forgejo_repo(
+            host, slug, role, since_dt, now, active_repos, deep_candidates
+        )
+        direct_checked.add((host, slug))
+        if ok or active:
+            direct_resolved.add((host, slug))
+        if not ok:
+            forgejo_errors.append(f"{full}: {status}")
+        fetched_text_blocks.append((full, lines))
+        if role.startswith("Mac"):
+            mac_ps5_blocks.append((full, lines))
+            if ok and not active:
+                idle_mac_summaries.append(f"`{full}` ({lines[1]})")
+            else:
+                mac_section.extend([*lines, ""])
+        else:
+            pc_section.extend([*lines, ""])
 
     if idle_mac_summaries:
         mac_section.append(f"_Sin actividad en ventana ({len(idle_mac_summaries)} repos activos):_ " + " · ".join(idle_mac_summaries))
@@ -2694,7 +2762,6 @@ def main():
         ps5_section.extend(disc_lines)
         ps5_section.append("")
 
-    pc_section = ["## PC Reference Repos (Upstream & Ceiling - Compact Mac/Arch Signals)"]
     for slug in pc_live_repos:
         print(f"Consultando PC ref {slug}...", file=sys.stderr)
         lines_repo = inspect_github_repo(
@@ -2708,8 +2775,11 @@ def main():
         pc_section.append("")
 
     for slug in known_404_repos:
+        # A successful direct probe already rendered this upstream. Only try untested fallbacks.
+        if direct_resolved.intersection(GTAHUB_ALIAS_SLUGS.get(slug.lower(), ())):
+            continue
         print(f"Comprobando mirror gtahub para {slug}...", file=sys.stderr)
-        ok, m_lines, m_status = check_gtahub(slug, since_dt, now, active_repos)
+        ok, m_lines, m_status = check_gtahub(slug, since_dt, now, active_repos, skip_targets=direct_checked)
         gtahub_stats["checks"] += 1
         if not ok:
             gtahub_stats["errors"].append(f"{slug}: {m_status}")
@@ -2817,6 +2887,13 @@ def main():
         f"| PortWatch tracker.json | {pw_status} | {pw_sync_note} |",
         f"| git.gtahub.st | {gt_status} | {gt_detail} |",
     ]
+    if direct_checked:
+        direct_status = f"WARN ({len(forgejo_errors)} errors)" if forgejo_errors else "OK"
+        hosts = ", ".join(sorted({host for host, _ in direct_checked}))
+        detail = f"{len(direct_checked)} direct repo checks ({hosts})"
+        if forgejo_errors:
+            detail += " · " + "; ".join(forgejo_errors)
+        health_rows.append(f"| Forgejo/Gitea | {direct_status} | {detail} |")
     if codeberg_repos:
         cb_status_str = "OK" if not cb_stats["errors"] else f"WARN ({len(cb_stats['errors'])} errors)"
         cb_detail = f"{cb_stats['checks']} direct repo checks" + (f" · {'; '.join(cb_stats['errors'])}" if cb_stats["errors"] else "")
@@ -2829,7 +2906,8 @@ def main():
         "",
     ])
     health_md = clean_radar_text("\n".join(health_rows))
-    partial = bool(gh_stats["errors"] or cb_stats["errors"] or gtahub_stats["errors"] or pw_status == "ERROR")
+    partial = bool(gh_stats["errors"] or cb_stats["errors"] or gtahub_stats["errors"]
+                   or forgejo_errors or pw_status == "ERROR")
     summary_md = executive_summary(hours, do_discover, active_repos, headlines, counts, recent_runs,
                                    new_configs, queue, playbook_detail, partial=partial)
 

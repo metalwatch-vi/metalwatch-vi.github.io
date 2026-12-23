@@ -1,8 +1,8 @@
-# Dead ends | MetalWatch VI v3.11
+# Dead ends | MetalWatch VI v3.12
 
 [Router](../index.md) · [Core](../../playbook.md) · [Source data](../../playbook.json)
 
-## Dead ends (46)
+## Dead ends (49)
 
 ### dead-clean-block-twin-fast
 
@@ -548,4 +548,40 @@
 - **outcome** #321 dual-queue (13-19 vs 20 FPS, UAF, ABI 41); WAIT_MS=1000; BUF_HEAP_MB=32 (10->86 heaps); pass 32 TABLES; ZverDVD NOBOUNDS_ALL/NOFENCE/PAR_MIN=512/PULL_CULL/PASS_HOIST/PULL_MERGE/SKIP_DISPATCH; macvan join/reuse; frac afterMinimumDuration: (80% late).
 - **lesson** Single-queue; 100 ms wait; bigger buf heaps; whole-refresh FG.
 - **instead_see**
+  - `pat-v311-mtl4-inline-residency-pso`
+
+### dead-baremetal-guest-mixed-demote
+
+- **title** Demoting mixed guest-descriptor refusals (BAREMETAL_GUEST_MIXED=0)
+- **domain** Guest Validation & UMA
+- **evidence** mac_verified
+- **source** BareMetalVI #1132 (closed, warm 300s A/B)
+- **outcome** Despite mixed guest-descriptor refusals representing 580,360 / 96.5% of 601,684 refusals in a 1200s census, BAREMETAL_GUEST_MIXED=0 delivered zero gain (strict 24.3/24.2 fps, 6,976/6,912f vs demote 24.3 fps, 6,976f).
+- **lesson** Keep strict guest-descriptor validation enabled by default; high refusal counts do not guarantee frame-time savings without verifying critical-path cost.
+- **instead_see**
+  - `pat-watch-compaction`
+  - `pat-apple7-ablation-pager-recordhigh`
+
+### dead-barrier-reach-thermal-cpu
+
+- **title** BARRIER_REACH=1 (~3.3M reachability checks) under thermal level 2
+- **domain** TBDR & Thermal
+- **evidence** mac_verified
+- **source** sahib453/WinMac #241 (77ead6e, M4 Max 36G macOS 27.2.1)
+- **outcome** Over 117,615 CBs, BARRIER_REACH=1 ran ~3.3M checks adding +6-12 ms CPU (Frame-GPU gap 0.00->6.10 ms) under thermal level 2 and dropping real FPS 28.88 -> 24.92.
+- **lesson** Avoid expensive per-CB CPU barrier-reachability graph walks on shared-TDP MacBooks; use targeted static/CFG barrier pruning instead.
+- **instead_see**
+  - `pat-apple9-serial-compute-f16-rtfast`
+  - `pat-cfg-uav-bvhbox-zero-loss`
+
+### dead-live-compile-slots2-qos-starvation
+
+- **title** LIVE_COMPILE_SLOTS=2 + QOS=1 mesh PSO starvation past frame 1200
+- **domain** Runtime & PSO Scheduling
+- **evidence** mac_verified
+- **source** sahib453/WinMac #241 / #598 (Rosetta & ARM64)
+- **outcome** Restricting LIVE_COMPILE_SLOTS=2 together with QOS=1 starved mesh PSO compilation once past frame 1200, collapsing real FPS from 25.86 down to 8.50.
+- **lesson** Do not combine tight live-compile slot caps with deprioritized QoS on mesh-heavy streaming phases; fix Mach precedence mapping and keep adequate compile concurrency.
+- **instead_see**
+  - `pat-pe-core-qos-affinity`
   - `pat-v311-mtl4-inline-residency-pso`

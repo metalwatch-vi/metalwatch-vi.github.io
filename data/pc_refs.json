@@ -4,17 +4,17 @@
     "initials": "LB",
     "repo": "larp-more-better/larp-more-better",
     "url": "https://github.com/larp-more-better/larp-more-better",
-    "score": 95.1,
+    "score": 94.6,
     "milestone": "Playable · #1 Active GitHub >=100 PortWatch Lab PC",
     "gpu": "NVIDIA / AMD (Windows D3D12)",
-    "fps": "28.8 FPS Lab · 0.39 crashes/h",
-    "status": "GitHub Live (★ 1.68k · v0.8.1) · #1 Active GitHub >=100 PortWatch Lab (95.1%)",
-    "summary": "Active open-source Windows D3D12 compatibility layer (larp-more-better/larp-more-better, ★ 1.68k, v0.8.1) taking #1 active GitHub >=100 testers on PortWatch Lab at 95.1% (2026-12-23T00:22:04Z, 5,469 reports across 4,942 testers) with 128 testers, 28.8 native FPS, and 0.39 crashes/h (excluded Radicle-only builds: PengVIn 97.2% / 196 testers; victory-bogdy 94.1% / 158 testers).",
+    "fps": "28.4 FPS Lab · 0.34 crashes/h",
+    "status": "GitHub Live (★ 1.73k · v0.8.1) · #1 Active GitHub >=100 PortWatch Lab (94.6%)",
+    "summary": "Active open-source Windows D3D12 compatibility layer (larp-more-better/larp-more-better, ★ 1.73k, v0.8.1) taking #1 active GitHub >=100 testers on PortWatch Lab at 94.6% (2026-12-23T05:37:31Z, 5,497 reports across 4,973 testers) with 136 testers, 28.4 native FPS, and 0.34 crashes/h (excluded Radicle-only builds: PengVIn 97.2% / 200 testers; victory-bogdy 93.8% / 159 testers).",
     "submetrics": {
       "story": "70%+",
       "rendering": "88% Lab (RT on)",
-      "perf": "28.8 FPS Lab",
-      "stability": "0.39 crashes/h"
+      "perf": "28.4 FPS Lab",
+      "stability": "0.34 crashes/h"
     }
   },
   {
@@ -25,13 +25,13 @@
     "score": 94.1,
     "milestone": "Playable · #2 >=100 PortWatch Lab PC (Mirror Live)",
     "gpu": "NVIDIA / AMD (Windows D3D12)",
-    "fps": "30.2 FPS Lab · 0.12 crashes/h",
-    "status": "Self-hosted / Mirror Live (v0.9.0 · GitHub 451) · #2 >=100 PortWatch Lab (94.1%)",
-    "summary": "Leading open-source Windows D3D12 compatibility layer (skuza-oss/vodka hit GitHub HTTP 451 in the Dec 22 DMCA wave and moved to self-hosted vodka.build / git.vodka.build and live mirror git.gtahub.st/skuza/vodka, stable v0.9.0), holding #2 >=100 testers on PortWatch Lab at 94.1% (2026-12-23T00:22:04Z, 5,469 reports across 4,942 testers) with 914 testers, 30.2 native FPS, and 0.12 crashes/h (vodka-rdna #5 at 92.4% / 117 testers), inspiring 3-Mac Verified mathiash98/vodka-macos.",
+    "fps": "30.0 FPS Lab · 0.12 crashes/h",
+    "status": "Self-hosted / Mirror Live (v0.9.1 · GitHub 451) · #2 >=100 PortWatch Lab (94.1%)",
+    "summary": "Leading open-source Windows D3D12 compatibility layer (skuza-oss/vodka hit GitHub HTTP 451 in the Dec 22 DMCA wave and moved to self-hosted git.vodka.build/skuza/vodka and live mirror git.gtahub.st/skuza/vodka, releasing v0.9.1 with raw reflections and FIFO texture streaming drain), holding #2 >=100 testers on PortWatch Lab at 94.1% (2026-12-23T05:37:31Z, 5,497 reports across 4,973 testers) with 920 testers, 30.0 native FPS, and 0.12 crashes/h, inspiring 3-Mac Verified mathiash98/vodka-macos.",
     "submetrics": {
       "story": "70%+",
       "rendering": "87% Lab (RT on)",
-      "perf": "30.2 FPS Lab",
+      "perf": "30.0 FPS Lab",
       "stability": "0.12 crashes/h"
     }
   }

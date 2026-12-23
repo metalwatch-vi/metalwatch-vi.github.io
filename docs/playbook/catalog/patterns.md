@@ -1,8 +1,8 @@
-# Patterns | MetalWatch VI v3.11
+# Patterns | MetalWatch VI v3.12
 
 [Router](../index.md) · [Core](../../playbook.md) · [Source data](../../playbook.json)
 
-## Patterns (58)
+## Patterns (64)
 
 ### pat-residency-cliff
 
@@ -2551,3 +2551,228 @@
 - **related_ids** []
 - **guide** [shaders-air-agx](../guides/shaders-air-agx.md)
 - **last_verified_utc** 2026-12-21T00:45:00Z
+
+### pat-metalfx-temporal-clamp-f16
+
+- **title** Clamp negative f16 scene color before MetalFX Temporal and inline Metal 4 FSR 4
+- **tier** 1
+- **domain** Upscaling & Shaders
+- **evidence** mac_verified
+- **lifecycle** active
+- **effort** Low
+- **applies_to_chips**
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Hybrid Wine + Direct Metal
+  - Pure ARM64 + Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **applies_to_os**
+  - macOS 26
+  - macOS 27
+- **symbols_or_flags**
+  - `WINMAC_METALFX_TEMPORAL_CLAMP=1`
+- **donors**
+  - **label** WinMac #364 (72c1ccb/0cf0799, closes #356) · **url** <https://github.com/sahib453/WinMac/pull/364>
+- **impact_measured** Eliminates dark-scene green/magenta temporal edge fringes on Apple10/11 (M5/M6) before MTLFXTemporalScaler and inline Metal 4 FSR 4.
+- **mechanism** Native f16 RNE rounding produces small negative scene-color values in dark regions that temporal upscaler history feedback amplifies into bright green/magenta edge halos; clamping negative color to >=0.0 prior to temporal accumulation prevents feedback amplification with negligible cost.
+- **caveats**
+  - Promoted from unproven in v3.11 after merge of WinMac PR #364 closing #356.
+- **requires** []
+- **do_not_combine_with** []
+- **related_ids**
+  - `pat-fsr4-nax-int8-mfxswitch`
+  - `pat-compute-only-nobounds-and-f16-rne`
+- **guide** [upscaling-nax-metalfx](../guides/upscaling-nax-metalfx.md)
+- **last_verified_utc** 2026-12-23T07:55:00Z
+
+### pat-apple9-serial-compute-f16-rtfast
+
+- **title** Apple9 GPU triad: SERIAL_COMPUTE=0, NATIVE_F16=1, and RT_FAST_TRACE + VIEW_USAGE
+- **tier** 1
+- **domain** Shaders & TBDR
+- **evidence** mac_verified
+- **lifecycle** active
+- **effort** Low
+- **applies_to_chips**
+  - M3
+  - M4
+- **applies_to_stacks**
+  - Hybrid Wine + Direct Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **applies_to_os**
+  - macOS 26
+  - macOS 27
+- **symbols_or_flags**
+  - `WINMAC_METAL_SERIAL_COMPUTE=0`
+  - `WINMAC_NATIVE_F16=1`
+  - `RT_FAST_TRACE=1`
+  - `VIEW_USAGE=1`
+- **donors**
+  - **label** WinMac #458 (d4e8a5d/17a3118) · **url** <https://github.com/sahib453/WinMac/pull/458>
+  - **label** WinMac #374 (d4e8a5d) · **url** <https://github.com/sahib453/WinMac/issues/374>
+  - **label** WinMac #241 (77ead6e) · **url** <https://github.com/sahib453/WinMac/issues/241>
+- **impact_measured** M4 Max 64G SERIAL_COMPUTE=0: +5.3% M3 (-1.35 ms GPU, 42.08-42.39 FPS) & +7.0% M4 (-1.6 ms GPU, 43.89-43.96 FPS, 0 freezes/172s); M4 Pro 48G NATIVE_F16=1: +0.51 mean (27.92->28.43), min floor 14.1->22.6 FPS (-0.64 ms GPU); M4 Max 36G RT_FAST_TRACE+VIEW_USAGE (117,615 CBs): -1.3 ms mean GPU (35.2->33.9 ms, max 67.6->39.1 ms).
+- **mechanism** Combines targeted compute concurrency (with #381 barriers active, not blanket barrier stripping), Apple9 native half-precision ALU lowering, and fast RT traversal plus tight texture usage flags to cut redundant waits and GPU memory bandwidth.
+- **caveats**
+  - Keep #381 targeted compute barriers enabled; never pair with BARRIER_REACH=1 under thermal load (see dead-barrier-reach-thermal-cpu).
+- **requires** []
+- **do_not_combine_with** []
+- **related_ids**
+  - `pat-serial-compute-direct`
+  - `pat-winmac-381-f16-and-pixelformatview`
+  - `dead-barrier-reach-thermal-cpu`
+- **guide** [tbdr-pass-fusion](../guides/tbdr-pass-fusion.md)
+- **last_verified_utc** 2026-12-23T07:55:00Z
+
+### pat-rt-tlas-top-refit
+
+- **title** Top-level TLAS refit cadence (WINMAC_METAL_RT_TOP_REFIT=12)
+- **tier** 1
+- **domain** Ray Tracing & BVH
+- **evidence** mac_verified
+- **lifecycle** active
+- **effort** Low
+- **applies_to_chips**
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Hybrid Wine + Direct Metal
+  - Pure ARM64 + Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **applies_to_os**
+  - macOS 26
+  - macOS 27
+- **symbols_or_flags**
+  - `WINMAC_METAL_RT_TOP_REFIT=12`
+- **donors**
+  - **label** WinMac #543 (df352c8, merged) · **url** <https://github.com/sahib453/WinMac/pull/543>
+- **impact_measured** M4 Max 64G CrossArch: cuts 5-TLAS rebuild time 1.25->0.2 ms, raising ABBA +3.4% med / -1.0 ms GPU (32.40->33.49 FPS, p99 36.6->36.0 ms) and 9m22s soak 35.01->36.33 med (91.5% refits, 0 errors).
+- **mechanism** Refits top-level acceleration structures across 11 of 12 frames while triggering periodic full rebuilds every 12th frame to bound BVH quality degradation and prevent stale-bounds traversal blowup.
+- **caveats**
+  - Requires periodic full rebuild cadence; do not refit indefinitely without bounding tree drift.
+- **requires** []
+- **do_not_combine_with** []
+- **related_ids**
+  - `pat-hwrt-tlas-fast-intersect`
+- **guide** [rt-bvh-metalfx-denoised](../guides/rt-bvh-metalfx-denoised.md)
+- **last_verified_utc** 2026-12-23T07:55:00Z
+
+### pat-crossarch-arm64-16gb-lift
+
+- **title** Native ARM64 CrossArch vs Rosetta 2 on 16 GB Apple9 (+18-20% native FPS)
+- **tier** 1
+- **domain** Post-Rosetta & UMA
+- **evidence** mac_verified
+- **lifecycle** active
+- **effort** Med
+- **applies_to_chips**
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Hybrid Wine + Direct Metal
+  - Wine + D3DMetal / Mullion
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **applies_to_os**
+  - macOS 27
+- **symbols_or_flags**
+  - `CrossArch ARM64 Wine 12`
+  - `GOVERNOR=0`
+  - `KEPT_MIPS_MB=256`
+- **donors**
+  - **label** WinMac #524 (Ejlerr A/B, d4e8a5d) · **url** <https://github.com/sahib453/WinMac/issues/524>
+- **impact_measured** Base M4 10c 16 GB (1440p Quality RAYS=1, GOVERNOR=0): Native ARM64 CrossArch 11.5-12.6 vs Rosetta 2 9.6-11.1 native FPS (+18-20%), 0.4 ms CPU gap, 109-190 vs 205-246 ms worst frame; FEX-darwin 2-4x slower.
+- **mechanism** Running host Metal translation and Wine runtime natively as ARM64 under macOS 27 CrossArchitecture eliminates Rosetta translation tax on hot submission/driver paths and shrinks worst-frame CPU stalls on memory-constrained 16 GB Macs.
+- **caveats**
+  - Pair with GOVERNOR=0 on 16 GB Macs to avoid 2.8 s eviction storms (see trap-16gb-governor-eviction-storm).
+- **requires** []
+- **do_not_combine_with** []
+- **related_ids**
+  - `pat-arm64ec-crossarch-wine12-metal4`
+  - `trap-16gb-governor-eviction-storm`
+- **guide** [aot-hw-tso-post-rosetta](../guides/aot-hw-tso-post-rosetta.md)
+- **last_verified_utc** 2026-12-23T07:55:00Z
+
+### pat-apple7-ablation-pager-recordhigh
+
+- **title** Apple7 M1 Max ablation stack + PAGER_ARENA motorway fix & record_high priority
+- **tier** 1
+- **domain** Apple7 UMA & Scheduling
+- **evidence** mac_verified
+- **lifecycle** active
+- **effort** Low-Med
+- **applies_to_chips**
+  - M1
+- **applies_to_stacks**
+  - Hybrid Wine + Direct Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **applies_to_os**
+  - macOS 27
+- **symbols_or_flags**
+  - `VICTORY_PAGER_ARENA=1`
+  - `VICTORY_METAL_RESIDENCY_KEEP=250`
+  - `VICTORY_THREAD_PRIORITY=record_high`
+- **donors**
+  - **label** ZverDVD v0.3.3 (29d353f) & v0.4.0 (e94bf8f/ac97c3c) · **url** <https://github.com/Animacustoms/ZverDVD_M1_Max/releases/tag/zverdvd-v0.4.0>
+- **impact_measured** M1 Max 32c ablation: SERIAL_COMPUTE=0 (-19.5 ms), F16_HOST+LEGACY_MUL (-12.1 ms), MESH_PULL (-8.8 ms), SKIP_DISPATCH (-1.7..-2.2 ms), RECT_VERTEX (-1.7 ms), NOBOUNDS_ALL (-0.8..-1.0 ms), NOFENCE (-0.75 ms). v0.4.0: PAGER_ARENA=1 + RESIDENCY_KEEP=250 cuts page mappings 743->25 ms/5s & eliminates motorway pauses 5/5 runs; record_high lifts prio 40 vs 36 (Pro 720p 21.1->23.1 fps, 59.0->53.2 ms).
+- **mechanism** Pre-backing guest pager mappings in a persistent arena with a 250-frame residency retention window eliminates synchronous streaming map spikes during fast driving, while elevating the command-recording thread priority to 40 prevents guest worker preemption from stalling GPU submission.
+- **caveats**
+  - PAGER_ARENA=1 adds 7-9 ms recording wait and is strictly for >24 GB Macs (16 GB untested).
+- **requires** []
+- **do_not_combine_with** []
+- **related_ids**
+  - `pat-v311-mvk-pso-d3dmetal-apple7`
+  - `pat-pe-core-qos-affinity`
+- **guide** [mach-vm-uma](../guides/mach-vm-uma.md)
+- **last_verified_utc** 2026-12-23T07:55:00Z
+
+### pat-winemetal-native-addr-wait
+
+- **title** Native WineMetal address waits across command ring, compiler, and parser locks
+- **tier** 1
+- **domain** CPU Wall & Synchronization
+- **evidence** mac_verified_adjacent
+- **lifecycle** active
+- **effort** Low-Med
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Wine + D3DMetal / Mullion
+  - Hybrid Wine + Direct Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+  - Adjacent D3D12/Wine12
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symbols_or_flags**
+  - `os_sync_wait_on_address`
+  - `os_sync_wake_by_address_any`
+- **donors**
+  - **label** dttdrv/mullion #654 (392e6ac, merged) · **url** <https://github.com/dttdrv/mullion/pull/654>
+- **impact_measured** Eliminates FEX/guest atomic spin stalls across WineMetal command ring, shader compiler, and parser lock paths on Apple9 Wine 12.
+- **mechanism** Replacing guest-side atomic spin-loops and emulated futex calls with native Darwin address-wait primitives inside the WineMetal host bridge removes translated spin-lock contention and kernel wake jitter.
+- **caveats**
+  - Adjacent Wine 12/Mullion verification; verify 4/8-byte aligned wait words on Darwin.
+- **requires** []
+- **do_not_combine_with** []
+- **related_ids**
+  - `pat-shared-tdp-passive-sync`
+  - `trap-libcpp-atomic-wait`
+- **guide** [cpu-wall-hle-offloads](../guides/cpu-wall-hle-offloads.md)
+- **last_verified_utc** 2026-12-23T07:55:00Z

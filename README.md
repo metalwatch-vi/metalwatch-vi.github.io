@@ -5,16 +5,16 @@
 > **Official Live Web App & Benchmarks:** [https://metalwatch-vi.github.io/](https://metalwatch-vi.github.io/) - use the live web tracker for interactive chip filtering, native FPS benchmarks, and hubs: [Compare Ports](https://metalwatch-vi.github.io/compare/) · [16 GB Guide](https://metalwatch-vi.github.io/16gb/) · [Mac Fixes & Archived Repos](https://metalwatch-vi.github.io/fixes/) · [Log Analyzer (/bench/)](https://metalwatch-vi.github.io/bench/) · [Porting Playbook](https://metalwatch-vi.github.io/playbook/).
 
 > [!IMPORTANT]
-> **Apple Silicon Porting Playbook (v3.11): For Mac Graphics Devs & AI Coding Agents**
-> 58 Mac-verified & clean-room patterns (Tier 0-3) · 21 quarantined PC->Mac hypotheses (with 1h validation tests) · 48 Darwin/Metal traps · 29 compiler errata · 9 clean-room guest quirks · 46 verified dead ends · 8 Ranked Deep Blueprints (v1.8/v1.10/v1.1).
+> **Apple Silicon Porting Playbook (v3.12): For Mac Graphics Devs & AI Coding Agents**
+> 64 Mac-verified & clean-room patterns (Tier 0-3) · 21 quarantined PC->Mac hypotheses (with 1h validation tests) · 51 Darwin/Metal traps · 29 compiler errata · 9 clean-room guest quirks · 49 verified dead ends · 8 Ranked Deep Blueprints (v1.9/v1.2/v1.11).
 > **Ranked Deep Blueprints (8):** [mach-vm-uma](https://metalwatch-vi.github.io/playbook/guides/mach-vm-uma/) · [shaders-air-agx](https://metalwatch-vi.github.io/playbook/guides/shaders-air-agx/) · [rt-bvh-metalfx-denoised](https://metalwatch-vi.github.io/playbook/guides/rt-bvh-metalfx-denoised/) · [upscaling-nax-metalfx](https://metalwatch-vi.github.io/playbook/guides/upscaling-nax-metalfx/) · [cpu-wall-hle-offloads](https://metalwatch-vi.github.io/playbook/guides/cpu-wall-hle-offloads/) · [tbdr-pass-fusion](https://metalwatch-vi.github.io/playbook/guides/tbdr-pass-fusion/) · [darwin-io-tdp-runtime](https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime/) · [aot-hw-tso-post-rosetta](https://metalwatch-vi.github.io/playbook/guides/aot-hw-tso-post-rosetta/)
 > **Read HTML:** [metalwatch-vi.github.io/playbook/](https://metalwatch-vi.github.io/playbook/) · **Router:** [index.md](https://metalwatch-vi.github.io/playbook/index.md) · **Delta:** [delta.md](https://metalwatch-vi.github.io/playbook/delta.md) · **Raw AI Agent `.md`:** [playbook.md](https://metalwatch-vi.github.io/playbook.md) · **Structured JSON:** [playbook.json](https://metalwatch-vi.github.io/playbook.json)
 > Quick agent pull: `curl -sL https://metalwatch-vi.github.io/playbook/index.md`
 
 - **Live dashboard:** [https://metalwatch-vi.github.io/](https://metalwatch-vi.github.io/) ([EN](https://metalwatch-vi.github.io/) · [ES](https://metalwatch-vi.github.io/es/) · [FR](https://metalwatch-vi.github.io/fr/) · [DE](https://metalwatch-vi.github.io/de/) · [PT](https://metalwatch-vi.github.io/pt/))
 - **Chip guides:** [Compare Ports](https://metalwatch-vi.github.io/compare/) · [16 GB Guide](https://metalwatch-vi.github.io/16gb/) · [Apple M1](https://metalwatch-vi.github.io/m1/) · [Apple M2](https://metalwatch-vi.github.io/m2/) · [Apple M3](https://metalwatch-vi.github.io/m3/) · [Apple M4](https://metalwatch-vi.github.io/m4/) · [Apple M5](https://metalwatch-vi.github.io/m5/) · [Apple M6](https://metalwatch-vi.github.io/m6/) · **[Log Analyzer](https://metalwatch-vi.github.io/bench/)** · **[Porting Playbook](https://metalwatch-vi.github.io/playbook/)** ([Raw AI Agent `.md`](https://metalwatch-vi.github.io/playbook.md))
-- **Direct sections:** [Fast Track](https://metalwatch-vi.github.io/#fast-race) · [Native Metal](https://metalwatch-vi.github.io/#native-race) · [170 Mac Benchmarks](https://metalwatch-vi.github.io/#mac-tests) · [Hardware Matrix](https://metalwatch-vi.github.io/#hardware) · [Scoring](https://metalwatch-vi.github.io/#scoring) · [FAQ](https://metalwatch-vi.github.io/#faq) · [Atom Feed](https://metalwatch-vi.github.io/feed.xml) · [llms.txt](https://metalwatch-vi.github.io/llms.txt)
-- **Last updated (UTC):** `2026-12-23T00:46:00Z`
+- **Direct sections:** [Fast Track](https://metalwatch-vi.github.io/#fast-race) · [Native Metal](https://metalwatch-vi.github.io/#native-race) · [173 Mac Benchmarks](https://metalwatch-vi.github.io/#mac-tests) · [Hardware Matrix](https://metalwatch-vi.github.io/#hardware) · [Scoring](https://metalwatch-vi.github.io/#scoring) · [FAQ](https://metalwatch-vi.github.io/#faq) · [Atom Feed](https://metalwatch-vi.github.io/feed.xml) · [llms.txt](https://metalwatch-vi.github.io/llms.txt)
+- **Last updated (UTC):** `2026-12-23T07:55:00Z`
 - **Audit log:** `data/changelog.json`
 - **Policy:** Independent technical tracker. Zero game files, binaries, title shaders, screenshots, videos, or game download links. Public open-source metadata and user-reported hardware observations only.
 
@@ -84,8 +84,8 @@
 
 | Project | Score | GPU / Performance | Status |
 | :--- | :---: | :--- | :--- |
-| **larp-more-better** | **95.1%** | NVIDIA / AMD (Windows D3D12) · 28.8 FPS Lab · 0.39 crashes/h | GitHub Live (★ 1.68k · v0.8.1) · #1 Active GitHub >=100 PortWatch Lab (95.1%) |
-| **vodka** | **94.1%** | NVIDIA / AMD (Windows D3D12) · 30.2 FPS Lab · 0.12 crashes/h | Self-hosted / Mirror Live (v0.9.0 · GitHub 451) · #2 >=100 PortWatch Lab (94.1%) |
+| **larp-more-better** | **94.6%** | NVIDIA / AMD (Windows D3D12) · 28.4 FPS Lab · 0.34 crashes/h | GitHub Live (★ 1.73k · v0.8.1) · #1 Active GitHub >=100 PortWatch Lab (94.6%) |
+| **vodka** | **94.1%** | NVIDIA / AMD (Windows D3D12) · 30.0 FPS Lab · 0.12 crashes/h | Self-hosted / Mirror Live (v0.9.1 · GitHub 451) · #2 >=100 PortWatch Lab (94.1%) |
 
 ## PS5 Dump Watch & Native Tools
 

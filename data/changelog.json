@@ -1,6 +1,27 @@
 [
   {
     "date": "2026-12-23",
+    "timestamp": "2026-12-23T07:55:00Z",
+    "audience": "user",
+    "expires_at": "2026-12-30T07:55:00Z",
+    "tag": "ZverDVD v0.4.0 (mt-171..mt-173), VODKA v0.9.1 Mirror, Playbook v3.12 (13 GOLD Leads), srt54558 #390 & WinMac #578/#613",
+    "delta": "ZverDVD ★ 16 v0.4.0 (e94bf8f..f9398e6, mt-171..mt-173 19.4/20.2/23.1 avg FG off, PAGER_ARENA 5/5) · VODKA v0.9.1 (git.vodka.build / git.gtahub.st) · PortWatch Lab 94.6% / 94.1% · srt54558 #390 pan-hitch root cause · WinMac ★ 608 (#578/#607/#608/#613) · vodka-macos 9d506ba · florida-boot 10.3 GB note · Playbook v3.12 (13 GOLD leads drained)",
+    "title": "ZverDVD v0.4.0 logs Rush Hour runs up to 23.1 avg FG off (mt-171..mt-173); VODKA v0.9.1 ships on self-hosted Forgejo; Playbook v3.12 drains 13 GOLD leads",
+    "text": "Updated Animacustoms/ZverDVD_M1_Max to v0.4.0 (e94bf8f..f9398e6, ★ 16, 64.8% Verified held awaiting 2nd-Mac v0.4.0/16 GB logs), adding the experimental ZverDVD.app launcher, VICTORY_PAGER_ARENA=1 + RESIDENCY_KEEP=250 eliminating motorway world-pauses across 5/5 Rush Hour runs (>24 GB only), and VICTORY_THREAD_PRIORITY=record_high. Appended 3 standardized Rush Hour FG-off author benchmarks on M1 Max 32c / 32 GB (mt-171..mt-173, total 173): 19.4 avg Max 1080p, 20.2 avg Max 720p, and 23.1 avg Pro 720p zverdvd_eco (0 crashes, 0 GPU errors). Synced PC Ceiling to PortWatch Lab 2026-12-23T05:37:31Z (4,973 testers / 5,497 reports): #1 larp-more-better at 94.6% (★ 1.73k, 136 testers, 28.4 FPS, 0.34 c/h) and #2 vodka at 94.1% (920 testers, 30.0 FPS, 0.12 c/h) following the v0.9.1 release on git.vodka.build/skuza/vodka and git.gtahub.st/skuza/vodka (raw reflections, FIFO texture streaming drain). Updated srt54558/macbox-gdk (#390 isolating beta 1138797 40-56 pan hitches to publish_owned_span forcing zc_pins_valid ~1,400-texture re-uploads, with patch cutting back to 16-26), sahib453/WinMac (★ 608; #578 MTL4_FG_ASYNC_Q=1 ~10s freezes every ~3s in staging, #613 PS_BlitColour letterbox glare root cause, #607 M3/M4 FSR4 simdgroup PR, #608 present filter PR), mathiash98/vodka-macos (9d506ba: direct MVFG 2x & saved FSR4 Series X story play, Series S depth hints, #46 HDR10 pow(0) PR, #49 macOS 26.6.2 Rosetta startup crash, author 2h M5 Pro Series X ~23 native FPS X note), and florida_boot (Dec 23 X note claiming GPU memory down to 10.3 GB with full fidelity & RT, still Private / Unlisted, 20.0% held). Drained all 13 GOLD leads into Playbook v3.12 across the core hub, catalogs, and blueprints.",
+    "highlights": [
+      "**`ZverDVD v0.4.0` (`★ 16`, `f9398e6`) & Rush Hour (`mt-171..mt-173`, total `173`):** Ships experimental `ZverDVD.app` launcher, `PAGER_ARENA=1` eliminating motorway pauses (`5/5` runs), and `record_high`; M1 Max 32 GB logs `19.4 avg` Max 1080p, `20.2 avg` Max 720p, and `23.1 avg` Pro 720p FG off (`64.8%` held).",
+      "**`VODKA v0.9.1` & PortWatch Lab (`94.6%` / `94.1%`):** `VODKA v0.9.1` releases on `git.vodka.build` and `git.gtahub.st` (raw reflections, FIFO texture streaming drain); PortWatch Lab (`4,973` testers / `5,497` reports) tracks `#1 larp-more-better` (`94.6%`, `0.34 c/h`) and `#2 vodka` (`94.1%`, `0.12 c/h`).",
+      "**`Playbook v3.12` (13 GOLD Leads) & Active Port Telemetry:** Drains 13 verified leads across patterns, traps, bottlenecks, dead ends, and blueprints; logs `srt54558 #390` pan-hitch root cause, `WinMac #578/#607/#608/#613` (`★ 608`), `vodka-macos 9d506ba` (`#46/#49`), and `florida_boot` `10.3 GB` GPU memory note."
+    ],
+    "human_wins": [
+      "ZverDVD v0.4.0 M1 Max Stutter Fix & Benchmarks: Adds an experimental native launcher and pager-arena memory handling that removes motorway pauses across five consecutive Rush Hour runs, reaching 19.4 avg native FPS at Max 1080p and 23.1 avg at Pro 720p with Frame Gen off.",
+      "VODKA v0.9.1 Self-Hosted Release: Ships raw reflections and FIFO texture streaming drain on self-hosted and mirror infrastructure while holding 94.1% behind larp-more-better at 94.6% in PC testing.",
+      "Playbook v3.12 Engineering Update: Integrates 13 newly verified Apple Silicon findings across temporal clamping, Metal 4 safety, Apple9 ray-tracing refits, ARM64 CrossArch 16 GB speedups, and M1 Max tuning.",
+      "Active Diagnostics Across Leading Ports: MacBox GDK isolates beta camera-pan hitches to unnecessary texture re-uploads, WinMac diagnoses cutscene glare and prepares faster M3/M4 FSR4 math, vodka-macos saves Series X FSR4 story settings, and private native port florida_boot reports cutting GPU memory to 10.3 GB."
+    ]
+  },
+  {
+    "date": "2026-12-23",
     "timestamp": "2026-12-23T00:46:00Z",
     "audience": "user",
     "expires_at": "2026-12-30T00:46:00Z",

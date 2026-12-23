@@ -130,6 +130,100 @@ class RadarTests(unittest.TestCase):
         radar.record_candidate(headlines, "Demo", "M4 21 FPS regression, FG off", True)
         self.assertEqual(set(headlines), {"benchmark", "second", "regression"})
 
+    def test_forgejo_window_releases_commits_and_partial_failure(self):
+        since = radar.parse_iso("2026-12-21T07:00:00Z")
+        now = radar.parse_iso("2026-12-21T10:00:00Z")
+        base = "https://git.vodka.build/api/v1/repos/skuza/vodka"
+        releases = [
+            {"tag_name": "draft", "draft": True, "created_at": now.isoformat()},
+            {"tag_name": "future", "published_at": "2026-12-22T00:00:00Z"},
+            {"tag_name": "v0.9.1", "published_at": since.isoformat(), "body": "Release notes"},
+        ]
+        commit = {"sha": "abcd1234", "commit": {"author": {"date": now.isoformat()}, "message": "fix\nnotes"}}
+        active, candidates = set(), []
+        replies = [(200, {}, {}, False), (200, [commit], {}, False), (200, releases, {}, False)]
+        with patch.object(radar, "fetch_json", side_effect=replies) as fetch:
+            ok, lines, status, changed = radar.check_forgejo_repo(
+                "git.vodka.build", "skuza/vodka", "PC Upstream VODKA", since, now, active, candidates
+            )
+        self.assertEqual((ok, status, changed), (True, "OK", True))
+        self.assertEqual([c.args[0] for c in fetch.call_args_list],
+                         [base, base + "/commits?limit=20", base + "/releases?limit=5"])
+        for call in fetch.call_args_list:
+            self.assertEqual(call.kwargs["timeout"], 25)
+            self.assertNotIn("Authorization", call.args[1])
+        self.assertEqual(active, {"git.vodka.build/skuza/vodka"})
+        self.assertIn("abcd123", "\n".join(lines))
+        self.assertEqual([c[3] for c in candidates], ["Release v0.9.1"])
+
+        with patch.object(radar, "fetch_json", side_effect=[replies[0], (503, {}, {}, False), replies[2]]):
+            ok, lines, status, changed = radar.check_forgejo_repo(
+                "git.vodka.build", "skuza/vodka", "PC Upstream VODKA", since, now, set()
+            )
+        self.assertEqual((ok, status, changed), (False, "commits HTTP 503", True))
+        self.assertIn("v0.9.1", "\n".join(lines))
+
+    def test_vodka_alias_falls_back_to_live_owner_only(self):
+        now = radar.parse_iso("2026-12-21T10:00:00Z")
+        replies = [(503, {}, {}, False), (200, {}, {}, False), (200, [], {}, False)]
+        with patch.object(radar, "fetch_json", side_effect=replies) as fetch:
+            ok, lines, status = radar.check_gtahub("skuza-oss/vodka", now, now, set())
+        self.assertEqual((ok, status), (True, "OK"))
+        self.assertEqual(fetch.call_args_list[0].args[0], "https://git.vodka.build/api/v1/repos/skuza/vodka")
+        self.assertIn("https://git.gtahub.st/skuza/vodka", lines[0])
+        self.assertNotIn("skuza-oss", str(fetch.call_args_list))
+
+    def test_catalog_excludes_direct_targets_and_normalized_mirrors(self):
+        slugs = [slug for _, slug, _ in radar.FORGEJO_DIRECT_WATCH]
+        slugs.extend(["github/Baghdady92usa--WinMac", "larpcity/larp", "github/skuza--vodka",
+                      "github/skuza-oss--vodka", "new/PengVIn", "github/new--PengVIn"])
+        items = [{"full_name": slug, "description": "Metal"} for slug in slugs[:-2]]
+        items += [{"full_name": slug} for slug in slugs[-2:]]
+        with patch.object(radar, "fetch_json", return_value=(200, {"data": items}, {}, False)) as fetch:
+            result = radar.discover_gtahub_catalog(datetime.now(timezone.utc), {"skuza-oss/vodka"})
+        self.assertEqual(re.findall(r"`([^`]+)`", "\n".join(result)), ["new/PengVIn"])
+        urls = [c.args[0] for c in fetch.call_args_list]
+        for term in ("vodka", "winmac", "larp", "victory"):
+            self.assertTrue(any(url.endswith(f"q={term}&limit=25") for url in urls))
+
+    def test_direct_watch_routes_sections_and_skips_duplicate_451_probe(self):
+        self.write_masters()
+        refs = [{"name": "Vodka", "repo": "skuza-oss/vodka", "status": "451", "score": 90, "fps": "-"}]
+        (self.data / "pc_refs.json").write_text(json.dumps(refs), encoding="utf-8")
+        targets = (("git.vodka.build", "skuza/vodka", "PC Upstream VODKA"),
+                   ("git.gtahub.st", "baghdady92usa/WinMac", "Mac Fork"))
+        stamp = "2026-12-21T09:00:00Z"
+
+        def fake_fetch(url, *args, **kwargs):
+            if "/api/v1/repos/" in url:
+                if "/releases?" in url:
+                    old = "2026-12-20T09:00:00Z"
+                    tag, published = ("v0.9.1", old) if "vodka" in url else ("mac-1", stamp)
+                    return 200, [{"tag_name": tag, "published_at": published}], {}, False
+                return 200, [] if "/commits?" in url else {}, {}, False
+            return 503, {}, {}, False
+
+        with patch.multiple(radar, EXTRA_MAC_WATCH=(), EXTRA_PS5_WATCH=(), ECOSYSTEM_TOOL_WATCH=(),
+                            EXTRA_MAC_BRANCH_WATCH=(), DYNAMIC_BRANCH_WATCH_REPOS=(), KNOWN_404_MIRRORS=[],
+                            FORGEJO_DIRECT_WATCH=targets, get_token=lambda: None, fetch_json=fake_fetch), \
+                patch.object(radar, "datetime", wraps=datetime) as clock, \
+                patch.object(radar, "discover_repos", return_value=[]) as discover, \
+                patch.object(radar, "check_gtahub") as mirror, patch.object(radar.subprocess, "run"), \
+                patch.object(radar.sys, "argv", ["radar.py", "3", "--discover"]), redirect_stderr(io.StringIO()):
+            clock.now.return_value = datetime(2026, 12, 21, 10, tzinfo=timezone.utc)
+            radar.main()
+        mirror.assert_not_called()
+        self.assertTrue({"skuza/vodka", "baghdady92usa/winmac"} <= discover.call_args.args[-1])
+        report = (self.root / "radar_latest.md").read_text(encoding="utf-8")
+        mac = report.split("## Apple Silicon Repos", 1)[1].split("## PS5 Watch", 1)[0]
+        pc = report.split("## PC Reference Repos", 1)[1].split("## Official GitHub", 1)[0]
+        self.assertIn("git.gtahub.st/baghdady92usa/WinMac", mac)
+        self.assertIn("mac-1", mac)
+        self.assertIn("Latest release: `v0.9.1`", pc)
+        self.assertEqual(report.count("git.vodka.build/skuza/vodka"), 1)
+        self.assertIn("Repositorios con cambios en 3 h** 1", report)
+        self.assertIn("| Forgejo/Gitea | OK | 2 direct repo checks", report)
+
     def test_offline_radar_summary_and_clipboard_failure(self):
         self.write_masters()
         self.book.write_bytes(b"a" * 50)
@@ -153,6 +247,7 @@ class RadarTests(unittest.TestCase):
         with patch.multiple(radar, EXTRA_MAC_WATCH=("owner/Offline",), EXTRA_PS5_WATCH=(),
                             ECOSYSTEM_TOOL_WATCH=(), EXTRA_MAC_BRANCH_WATCH=(("owner/Demo", "dev"),),
                             DYNAMIC_BRANCH_WATCH_REPOS=(), KNOWN_404_MIRRORS=[], UPSTREAM_WATCH_REPOS=[],
+                            FORGEJO_DIRECT_WATCH=(),
                             get_token=lambda: None, fetch_json=fake_fetch), \
                 patch.object(radar, "datetime", wraps=datetime) as clock, \
                 patch.object(radar, "discover_repos", return_value=["weekly evidence"]) as discover, \

@@ -1,8 +1,8 @@
-# Traps, compiler errata and guest quirks | MetalWatch VI v3.11
+# Traps, compiler errata and guest quirks | MetalWatch VI v3.12
 
 [Router](../index.md) · [Core](../../playbook.md) · [Source data](../../playbook.json)
 
-## Traps (48)
+## Traps (51)
 
 ### trap-residency-queue
 
@@ -1193,6 +1193,81 @@
   - vodka #32
   - WinMac #276/#331/#482/#388/#445
 - **related_ids** []
+
+### trap-mtl4-residency-uaf-and-tlab-overflow
+
+- **category** metal4_residency_and_tlab
+- **severity** Critical
+- **title** In-flight scaler/private texture residency UAF & Metal 4 mtl4_pres_push/tlab_push offset-0 clobber
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 26
+  - macOS 27
+- **symptom** Replacing scaler or private textures while in-flight CBs still reference them causes GPU residency UAF faults; overflowing Metal 4 mtl4_pres_push() or mtl4_tlab_push() silently returned offset 0, clobbering active frame uniforms.
+- **fix** Drain replaced allocations post-CB-completion via defer_unresident(); allocate a temporary resident fallback buffer when mtl4_pres_push()/mtl4_tlab_push() overflows instead of returning offset 0.
+- **refs**
+  - sahib453/WinMac #414 (6a4422e)
+  - sahib453/WinMac #415 (3772e67)
+- **related_ids**
+  - `pat-v311-mtl4-inline-residency-pso`
+  - `pat-residency-eviction-and-lazy-sparse`
+- **mechanism** Asynchronous GPU command buffer lifetime vs immediate residency removal, and unchecked bump-allocator wrap to zero.
+
+### trap-16gb-governor-eviction-storm
+
+- **category** uma_16gb_governor
+- **severity** High
+- **title** GOVERNOR=1 triggers 2.8 s eviction-storm freezes on 16 GB Macs (~2.98 GiB non-evictable floor)
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 26
+  - macOS 27
+- **symptom** Enabling GOVERNOR=1 on base M4 16 GB (1440p Quality RAYS=1) causes repeated 2.8 s eviction-storm freezes because ~2.98 GiB of non-evictable overhead keeps the governor permanently above threshold.
+- **fix** Disable GOVERNOR=0 and cap retained mipmaps (e.g. KEPT_MIPS_MB=256) on 16 GB Macs, or subtract non-evictable static overhead from the governor target budget.
+- **refs**
+  - sahib453/WinMac #524 (d4e8a5d)
+- **related_ids**
+  - `pat-crossarch-arm64-16gb-lift`
+  - `pat-residency-cliff`
+- **mechanism** Memory governor compares total footprint against a budget tighter than the non-evictable working floor, causing continuous eviction thrashing.
+
+### trap-wine-qos-eperm-priority-inversion
+
+- **category** darwin_thread_qos
+- **severity** High
+- **title** Wine pthread_set_qos_class_self_np EPERM (52/52) & unconditional Mach +31 priority inversion
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 26
+  - macOS 27
+- **symptom** pthread_set_qos_class_self_np() fails with EPERM on 52/52 UTILITY requests from Wine threads; falling back to unconditional THREAD_PRECEDENCE_POLICY importance +31 inverted UTILITY threads from priority 36 up to 62.
+- **fix** Check return codes and map Mach THREAD_PRECEDENCE_POLICY explicitly by role (UTILITY -> -15, BACKGROUND -> -31; verified 8/8 readback) rather than applying +31 unconditionally.
+- **refs**
+  - sahib453/WinMac #241
+  - sahib453/WinMac #598
+- **related_ids**
+  - `trap-wine-qos-eperm-spin`
+  - `pat-pe-core-qos-affinity`
+  - `dead-live-compile-slots2-qos-starvation`
+- **mechanism** Wine thread QoS overrides block pthread_set_qos_class_self_np with EPERM; positive Mach importance boosts background/utility threads above render threads.
 
 ## Compiler errata (29)
 

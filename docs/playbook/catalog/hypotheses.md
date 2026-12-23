@@ -1,4 +1,4 @@
-# Hypotheses for validation | MetalWatch VI v3.11
+# Hypotheses for validation | MetalWatch VI v3.12
 
 [Router](../index.md) · [Core](../../playbook.md) · [Source data](../../playbook.json)
 

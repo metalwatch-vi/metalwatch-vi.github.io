@@ -1,6 +1,6 @@
-# MetalWatch-VI Playbook Router (v3.11)
+# MetalWatch-VI Playbook Router (v3.12)
 
-Updated 2026-12-21T00:45:00Z · Schema v2.1 · Clean-room metadata only.
+Updated 2026-12-23T07:55:00Z · Schema v2.1 · Clean-room metadata only.
 
 [Changes](delta.md) · [Core](../playbook.md) · [JSON](../playbook.json) · [Online](https://metalwatch-vi.github.io/playbook/)
 
@@ -37,22 +37,22 @@ Start with https://metalwatch-vi.github.io/playbook.md for full routing and conf
 
 |Blueprint|Priority|Markdown|
 |:--|:--|:--|
-|[Zero-Copy Guest Physical Memory, Residency & UMA Budgets (v1.10)](guides/mach-vm-uma.md)|Critical · #1|https://metalwatch-vi.github.io/playbook/guides/mach-vm-uma.md|
-|[Wave64->Wave32, MSC/AIR Codegen, RT/BVH & AGX Errata (v1.10)](guides/shaders-air-agx.md)|Critical · #2|https://metalwatch-vi.github.io/playbook/guides/shaders-air-agx.md|
-|[Persistent Console BVH Mirroring, HW RT & MetalFX Reconstruction (v1.8)](guides/rt-bvh-metalfx-denoised.md)|Critical · #3|https://metalwatch-vi.github.io/playbook/guides/rt-bvh-metalfx-denoised.md|
-|[MetalFX 4, FSR 4 INT8 NAX, MTLTensor & HDR10 Reconstruction (v1.1)](guides/upscaling-nax-metalfx.md)|Critical · #4|https://metalwatch-vi.github.io/playbook/guides/upscaling-nax-metalfx.md|
-|[Breaking the CPU Wall: Lock-Free Recording, GPU Descriptors & HLE (v1.8)](guides/cpu-wall-hle-offloads.md)|Critical · #5|https://metalwatch-vi.github.io/playbook/guides/cpu-wall-hle-offloads.md|
-|[TBDR Pass Fusion, Indirect Splits, Tile Limits & Compression (v1.10)](guides/tbdr-pass-fusion.md)|High · #6|https://metalwatch-vi.github.io/playbook/guides/tbdr-pass-fusion.md|
-|[Darwin DirectStorage, Presentation, Fault Recovery & Shared-TDP (v1.10)](guides/darwin-io-tdp-runtime.md)|High · #7|https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime.md|
-|[Post-Rosetta (macOS 28) Static AOT, HW TSO, Patching & ABI (v1.8)](guides/aot-hw-tso-post-rosetta.md)|Strategic · #8|https://metalwatch-vi.github.io/playbook/guides/aot-hw-tso-post-rosetta.md|
+|[Zero-Copy Guest Physical Memory, Residency & UMA Budgets (v1.11)](guides/mach-vm-uma.md)|Critical · #1|https://metalwatch-vi.github.io/playbook/guides/mach-vm-uma.md|
+|[Wave64->Wave32, MSC/AIR Codegen, RT/BVH & AGX Errata (v1.11)](guides/shaders-air-agx.md)|Critical · #2|https://metalwatch-vi.github.io/playbook/guides/shaders-air-agx.md|
+|[Persistent Console BVH Mirroring, HW RT & MetalFX Reconstruction (v1.9)](guides/rt-bvh-metalfx-denoised.md)|Critical · #3|https://metalwatch-vi.github.io/playbook/guides/rt-bvh-metalfx-denoised.md|
+|[MetalFX 4, FSR 4 INT8 NAX, MTLTensor & HDR10 Reconstruction (v1.2)](guides/upscaling-nax-metalfx.md)|Critical · #4|https://metalwatch-vi.github.io/playbook/guides/upscaling-nax-metalfx.md|
+|[Breaking the CPU Wall: Lock-Free Recording, GPU Descriptors & HLE (v1.9)](guides/cpu-wall-hle-offloads.md)|Critical · #5|https://metalwatch-vi.github.io/playbook/guides/cpu-wall-hle-offloads.md|
+|[TBDR Pass Fusion, Indirect Splits, Tile Limits & Compression (v1.11)](guides/tbdr-pass-fusion.md)|High · #6|https://metalwatch-vi.github.io/playbook/guides/tbdr-pass-fusion.md|
+|[Darwin DirectStorage, Presentation, Fault Recovery & Shared-TDP (v1.11)](guides/darwin-io-tdp-runtime.md)|High · #7|https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime.md|
+|[Post-Rosetta (macOS 28) Static AOT, HW TSO, Patching & ABI (v1.9)](guides/aot-hw-tso-post-rosetta.md)|Strategic · #8|https://metalwatch-vi.github.io/playbook/guides/aot-hw-tso-post-rosetta.md|
 
 ## Catalogs (4)
 
 |Catalog|Entries|Markdown|
 |:--|--:|:--|
-|[Patterns](catalog/patterns.md)|58|https://metalwatch-vi.github.io/playbook/catalog/patterns.md|
-|[Traps, compiler errata and guest quirks](catalog/traps-errata.md)|86|https://metalwatch-vi.github.io/playbook/catalog/traps-errata.md|
-|[Dead ends](catalog/dead-ends.md)|46|https://metalwatch-vi.github.io/playbook/catalog/dead-ends.md|
+|[Patterns](catalog/patterns.md)|64|https://metalwatch-vi.github.io/playbook/catalog/patterns.md|
+|[Traps, compiler errata and guest quirks](catalog/traps-errata.md)|89|https://metalwatch-vi.github.io/playbook/catalog/traps-errata.md|
+|[Dead ends](catalog/dead-ends.md)|49|https://metalwatch-vi.github.io/playbook/catalog/dead-ends.md|
 |[Hypotheses for validation](catalog/hypotheses.md)|21|https://metalwatch-vi.github.io/playbook/catalog/hypotheses.md|
 
 ## Agent Quick-Start
