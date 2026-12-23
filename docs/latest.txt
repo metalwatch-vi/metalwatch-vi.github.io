@@ -1,20 +1,20 @@
-METALWATCH-VI WIRE - 2026-12-22T09:45:00Z
+METALWATCH-VI WIRE - 2026-12-23T00:46:00Z
 Dashboard: https://metalwatch-vi.github.io/ (EN · ES · FR · DE · PT)
 Fast Track #1:   WinMac (sahib453) (71.0% · Verified) - Playable (#1 Global · 34.4->38.5 FPS M5 Pro 1080p FG off · M5 Ultra 4K 29.1 med ARM64 · M5 Max 1440p 30.0 med · Verified)
 Native Metal #1: BareMetalVI (59.7% · Verified) - Playable (10–18 FPS M5 Pro · 11.4–11.9 M4 Pro · 10m rooftop M5 Max · Pure ARM64)
-PC #1 Ceiling:   larp-more-better (95.8% · 28.8 FPS Lab · 0.15 crashes/h · NVIDIA / AMD (Windows D3D12))
-Coverage: 43 Apple Silicon projects (38 open-source, 5 private) · 167 audited M1-M6 Mac benchmarks
+PC #1 Ceiling:   larp-more-better (95.1% · 28.8 FPS Lab · 0.39 crashes/h · NVIDIA / AMD (Windows D3D12))
+Coverage: 43 Apple Silicon projects (38 open-source, 5 private) · 170 audited M1-M6 Mac benchmarks
 
 Latest updates:
-Delta (2026-12-22): WinMac ★ 572 d58509e (89.1 MW-Score, #51 M4 Max 30.0 med FG off, #524 M4 16G +18-20%, #538 M4 24G reg) · mt-163..mt-167 (167 tests) · vodka-macos 949d419 Rush Hour & #40 16G · ZverDVD v0.3.3 · FDS v0.5.4 · VIa 404 archived · Americas v3.6.1 · PC larp-more-better 95.8% & vodka v0.9.0 94.1%
-* `WinMac d58509e` (`★ 572`, `71.0%` Held / `89.1` MW-Score): Adds opt-in `WINMAC_HDR=1` and wire overlay fixes; `#51` M4 Max `v0.1.15` locks `30.0 med / 29.99 avg` FG off (`mt-165`), `#524` base M4 16 GB CrossArch gains `+18-20%` over Rosetta (`mt-166`), and `#538` logs an M4 24 GB Metal 4 regression (`mt-167`, fix in PR `#546`).
-* `vodka-macos 949d419` (`★ 66`) & Rush Hour (`mt-163..mt-164`, total `167`): Defaults ARM64EC host + CoreAudio driver; author 150s Rush Hour drives log `27.65 avg` Series S and `22.88 avg` Series X native 1080p FG off while `#40` flags 16 GB `19.4-19.8 GiB` overflow hangs.
-* `ZverDVD v0.3.3`, `FDS v0.5.4`, `VIa` Archived, `Americas v3.6.1` & PC `95.8%`: `ZverDVD v0.3.3` adds unified profile & M1 Max ablation table; `FDS v0.5.4` ships M1/24 GB/MetalFX fixes (held `Self-reported`); `via-mandy-macos` archived on GitHub HTTP 404; `Americas Launcher v3.6.1` adds Simplified Chinese; PortWatch Lab hits `95.8%` (`larp-more-better`) & `94.1%` (`vodka v0.9.0`).
+Delta (2026-12-23): WinMac ★ 602 54821e1 (64-bit atomics, #529 bindless RT, #543 refit, #489 FG fix; mt-168 33.09 avg M5 Pro / mt-169 38.3 med M5 Ultra; #517 M6 16G reg) · srt54558 #389 mt-170 (27.0 avg M4 Max) & #388 · FDS v0.7.0 · vodka-macos 6db4b17 (0.9.0 + #43 + #40) · skuza/vodka HTTP 451 -> git.gtahub.st & vodka.build · PC Lab 95.1% / 94.1%
+* `WinMac 54821e1` (`★ 602`) & M5 Benchmarks (`mt-168..mt-169`): Merges GPU 64-bit atomics, `#529` bindless RT, `#543` TLAS refit (`+3.4%` ABBA), and `#489` M2 Max FG fix; `#241` logs M5 Pro `33.09 avg` (`mt-168`) and M5 Ultra `38.3 med / 40.7 avg` FG off (`mt-169`), while `#517` flags an M6 16 GB Metal 4 stall regression.
+* `srt54558` (`★ 365`, `mt-170`), `FDS v0.7.0` & `vodka-macos 6db4b17` (`★ 73`): `srt54558 #389` profiles M4 Max 128 GB at `27.0 avg` native over 240s (`#388` logs DualShock 4 XInput freezes); `FDS v0.7.0` ships M3/M4 native FP16, shared RT pools, and Play Online (held `Self-reported`); `vodka-macos` merges VODKA `0.9.0`, `--low-memory`, and `#43` overlay fix.
+* DMCA HTTP 451 Mirror Sync & PC Lab (`95.1%` / `94.1%`): `skuza-oss/vodka` moved to `vodka.build` and live mirror `git.gtahub.st/skuza/vodka` (`v0.9.0`); PortWatch Lab (`4,942` testers / `5,469` reports) tracks `#1 larp-more-better` (`95.1%`, `0.39 c/h`) and `#2 vodka` (`94.1%`, `0.12 c/h`); `larp-macos` (`5866f17`) and `VIne` (`880109a`) refreshed.
 
 Earlier updates:
+- [2026-12-22] WinMac v0.1.15 locks 30.0 med on M4 Max & lifts base M4 16 GB +18-20% via CrossArch (#538 reg logged); vodka-macos Rush Hour (mt-163..mt-167); Zver...
 - [2026-12-21] WinMac v0.1.15 ships solid power lines & scene memory cleanup; M4 Max hits 43.9 avg FG off (mt-161..mt-162); FDS v0.5.0 open-sources Rust tree; PC...
 - [2026-12-21] WinMac merges water/fog & temporal clamp fixes (16 GB #492 regression logged); ScarlettMac v0.2.0, VIne #47 & 4 new benchmarks (mt-157..mt-160)
-- [2026-12-21] Playbook v3.11 lands across 6 engineering blueprints; AnyPS5-ARM v0.2.44-arm attribution corrected; launcher cards synced
 
 JSON API: https://metalwatch-vi.github.io/api/v1/latest.json
 Submit Mac test or private fork: https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new/choose

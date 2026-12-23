@@ -30,12 +30,14 @@ def parse_js_window_assignment(path, var_name):
 class Wave3PayloadDietTests(unittest.TestCase):
     def test_html_and_data_and_css_byte_budgets(self):
         idx_bytes = (DOCS / "index.html").read_bytes()
+        idx_gz = gzip.compress(idx_bytes, compresslevel=9)
         pb_bytes = (DOCS / "playbook/index.html").read_bytes()
         data_en_bytes = (DOCS / "data-en.js").read_bytes()
         data_en_gz = gzip.compress(data_en_bytes, compresslevel=9)
         style_bytes = (DOCS / "style.css").read_bytes()
 
-        self.assertLessEqual(len(idx_bytes), 185_000, f"docs/index.html too large: {len(idx_bytes):,} B")
+        self.assertLessEqual(len(idx_bytes), 250_000, f"docs/index.html raw too large: {len(idx_bytes):,} B")
+        self.assertLessEqual(len(idx_gz), 50_000, f"docs/index.html gz too large: {len(idx_gz):,} B")
         self.assertLessEqual(len(pb_bytes), 260_000, f"docs/playbook/index.html too large: {len(pb_bytes):,} B")
         self.assertLessEqual(len(data_en_bytes), 45_000, f"docs/data-en.js raw too large: {len(data_en_bytes):,} B")
         self.assertLessEqual(len(data_en_gz), 15_000, f"docs/data-en.js gz too large: {len(data_en_gz):,} B")

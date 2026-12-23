@@ -1,5 +1,26 @@
 [
   {
+    "date": "2026-12-23",
+    "timestamp": "2026-12-23T00:46:00Z",
+    "audience": "user",
+    "expires_at": "2026-12-30T00:46:00Z",
+    "tag": "WinMac 54821e1 (mt-168/mt-169 M5 Pro 33.1 / M5 Ultra 38.3 med), srt54558 #389 (mt-170 27.0 avg), FDS v0.7.0, vodka-macos 0.9.0 & DMCA 451 Mirror Sync",
+    "delta": "WinMac ★ 602 54821e1 (64-bit atomics, #529 bindless RT, #543 refit, #489 FG fix; mt-168 33.09 avg M5 Pro / mt-169 38.3 med M5 Ultra; #517 M6 16G reg) · srt54558 #389 mt-170 (27.0 avg M4 Max) & #388 · FDS v0.7.0 · vodka-macos 6db4b17 (0.9.0 + #43 + #40) · skuza/vodka HTTP 451 -> git.gtahub.st & vodka.build · PC Lab 95.1% / 94.1%",
+    "title": "WinMac main merges 64-bit atomics & bindless RT as M5 Pro hits 33.1 avg and M5 Ultra hits 38.3 med (mt-168..mt-170); FDS v0.7.0, vodka-macos 0.9.0 merge & VODKA DMCA mirror sync",
+    "text": "Updated sahib453/WinMac to main 54821e1 (★ 602, v0.1.15+, 71.0% legacy held / 89.1 MW-Score v2 with #492 -2.0 penalty active), merging GPU 64-bit atomics (WINMAC_NATIVE_ATOMICS fixing ~0.4 s crowd freezes), #529 bindless heap ray queries (fixing #385 smoke veil), #543 WINMAC_METAL_RT_TOP_REFIT=12 (+3.4% ABBA / 36.33 med 9m22s soak), #489 M2 Max FG UI-setter fix (f77c5e9, awaiting confirm), #542 MTL4 alias visibility, #545 wire anti-flicker, RAYS=1 tier-2 radiance restore (619032d), and WINMAC_METALFX_FG_SETTLE=1 default, while logging #517 (M6 16 GB CrossArch MTL4_CMD=1 4s submit-stall regression) and #601 (M4 24 GB 42m 0x80000003 hang). Appended 3 verified benchmarks (mt-168..mt-170, total 170): WinMac #241 M5 Pro 48 GB 5-zone ABBA at 33.09 avg native FPS (mt-168) and M5 Ultra 80c / 256 GB ARM64 CrossArch 64/64 ray queries at 38.3 med / 40.7 avg FG off on seriesx-all-prs 96ea401 (mt-169, plus 64.5m 4K FG marathon 0 errors); plus srt54558/macbox-gdk #389 M4 Max 128 GB 240s scripted camera-pan profile averaging 27.0 native FPS (mt-170, ~34 ms GPU / ~20 ms compute) alongside #388 DualShock 4 XInput ~1/min freezes and ASCII-pointer crashes. Updated Florida Driving Sim to v0.7.0 (9d39880, M3/M4 native FP16 -2.0-2.4 ms GPU, -1.2-1.5 GB shared RT pools, 18-24 GB 1024px cap, Play Online hub, held 58.0% Self-reported), vodka-macos to 6db4b17 (★ 73, merging VODKA 0.9.0, --low-memory 16 GB preset, #43 D3DMetal overlay fix, #40 18.5 GiB RAM cap update, #44 HDR black overlays, PR #45 88.2 kHz audio reserve), larp-macos (git.gtahub.st 5866f17), and VIne (880109a). Following the Dec 22 GitHub HTTP 451 DMCA wave, PC Ceiling #2 skuza-oss/vodka moved to vodka.build / git.vodka.build and live mirror git.gtahub.st/skuza/vodka (v0.9.0), holding 94.1% (914 testers, 30.2 FPS, 0.12 c/h) behind #1 larp-more-better at 95.1% (★ 1.68k, 128 testers, 28.8 FPS, 0.39 c/h) on PortWatch Lab (2026-12-23T00:22:04Z, 4,942 testers / 5,469 reports).",
+    "highlights": [
+      "**`WinMac 54821e1` (`★ 602`) & M5 Benchmarks (`mt-168..mt-169`):** Merges GPU 64-bit atomics, `#529` bindless RT, `#543` TLAS refit (`+3.4%` ABBA), and `#489` M2 Max FG fix; `#241` logs M5 Pro `33.09 avg` (`mt-168`) and M5 Ultra `38.3 med / 40.7 avg` FG off (`mt-169`), while `#517` flags an M6 16 GB Metal 4 stall regression.",
+      "**`srt54558` (`★ 365`, `mt-170`), `FDS v0.7.0` & `vodka-macos 6db4b17` (`★ 73`):** `srt54558 #389` profiles M4 Max 128 GB at `27.0 avg` native over 240s (`#388` logs DualShock 4 XInput freezes); `FDS v0.7.0` ships M3/M4 native FP16, shared RT pools, and Play Online (held `Self-reported`); `vodka-macos` merges VODKA `0.9.0`, `--low-memory`, and `#43` overlay fix.",
+      "**DMCA HTTP 451 Mirror Sync & PC Lab (`95.1%` / `94.1%`):** `skuza-oss/vodka` moved to `vodka.build` and live mirror `git.gtahub.st/skuza/vodka` (`v0.9.0`); PortWatch Lab (`4,942` testers / `5,469` reports) tracks `#1 larp-more-better` (`95.1%`, `0.39 c/h`) and `#2 vodka` (`94.1%`, `0.12 c/h`); `larp-macos` (`5866f17`) and `VIne` (`880109a`) refreshed."
+    ],
+    "human_wins": [
+      "WinMac Native Speed & RT Upgrades: Main adds native 64-bit atomics and bindless ray tracing; independent testing hit 33.1 avg native FPS at 1440p on M5 Pro and 38.3 median native FPS on M5 Ultra with Frame Gen off.",
+      "MacBox GDK 240s M4 Max Profile: Standardized 240-second camera-pan benchmarks on Mac Studio M4 Max averaged 27.0 native FPS with zero GPU errors while isolating compute bottlenecks.",
+      "Florida Driving Sim v0.7.0 & vodka-macos 0.9.0: Florida Driving Sim adds M3/M4 native FP16, shared render-target pools saving over 1.2 GB RAM, and Play Online, while vodka-macos merges VODKA 0.9.0 with custom display profiles and a low-memory preset.",
+      "PC Ceiling Mirror Continuity: After a major GitHub takedown wave, VODKA moved cleanly to self-hosted and mirror infrastructure without interrupting updates, holding 94.1% behind larp-more-better at 95.1%."
+    ]
+  },
+  {
     "date": "2026-12-22",
     "timestamp": "2026-12-22T09:45:00Z",
     "audience": "user",
