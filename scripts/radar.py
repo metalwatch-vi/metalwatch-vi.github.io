@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MetalWatch-VI real-time radar v2.9.5 (Python 3.9+ stdlib, GitHub and direct Forgejo/Gitea watch).
+MetalWatch-VI real-time radar v2.9.6 (Python 3.9+ stdlib, GitHub and direct Forgejo/Gitea watch).
 Reads tracked repos from data/*.json, fetches GitHub (ETag 304, prioritized Apple Silicon
 benchmarks, ETag-cached README delta diffs, non-default branch push fallback, GraphQL Discussions,
 code dorks, doesleonidaboot index, github/dmca), PortWatch live
@@ -42,7 +42,7 @@ HOME = os.path.expanduser("~")
 CACHE_FILE = os.path.join(HOME, ".metalwatch_cache.json")
 TOKEN_FILE = os.path.join(HOME, ".watch_mac_token")
 REQUEST_DELAY = 0.12
-RADAR_VERSION = "2.9.5"
+RADAR_VERSION = "2.9.6"
 
 # Unpromoted Mac watch repos (promoted repos are pulled automatically from data/projects.json)
 EXTRA_MAC_WATCH = (
@@ -61,6 +61,8 @@ EXTRA_MAC_WATCH = (
 ECOSYSTEM_TOOL_WATCH = (
     "dazacode/vilauncher",
     "JzM1ckey/AmericasLauncher-MacOS",
+    "metalsharp/MetalSharp-Wine",
+    "metalsharp/MetalVulkan",
 )
 # Specific non-default feature branches actively developing Mac/Metal backends
 # Why: Pruned HTTP 451 PigBun branches in v2.6.0; pruned HTTP 451 2vv22mchg6-star/VIctory-macOS & LeonMarzollDev/VIctory-macOS in v2.8.0; added BareMetalVI & srt54558 beta branches
@@ -73,7 +75,7 @@ EXTRA_MAC_BRANCH_WATCH = (
 # Repos whose non-default branches are discovered dynamically via /branches (ETag 304 cached)
 DYNAMIC_BRANCH_WATCH_REPOS = ("srt54558/macbox-gdk", "sahib453/WinMac")
 MIGRATION_SIGNALS = (
-    r"vodka\.build|oceanport\.site|larpcity\.xyz|hedgehogwsi|xbox-metal-layer|shadeslyf|jasonbotterill|leonidamp"
+    r"vodka\.build|oceanport\.site|larpcity\.xyz|hedgehogwsi|xbox-metal-layer|shadeslyf|jasonbotterill|leonidamp|mastframework|metalsharp|m4vice"
 )
 # Why: Require explicit port/clean-room/technical tokens to drop generic macOS launchers
 RE_DISCOVER_RELEVANT = re.compile(
@@ -108,10 +110,10 @@ KNOWN_404_MIRRORS = [
 ]
 # The active upstream moved to a new owner. The old github/skuza-oss--vodka snapshot is frozen.
 GTAHUB_ALIAS_SLUGS = {
-    "skuza-oss/vodka": [("git.vodka.build", "skuza/vodka"), ("git.gtahub.st", "skuza/vodka")],
+    "skuza-oss/vodka": [("git.gtahub.st", "skuza/vodka"), ("git.vodka.build", "skuza/vodka")],
 }
 FORGEJO_DIRECT_WATCH = (
-    ("git.vodka.build", "skuza/vodka", "PC Upstream VODKA"),
+    ("git.gtahub.st", "skuza/vodka", "PC Upstream VODKA"),
     ("git.gtahub.st", "baghdady92usa/WinMac", "Mac Fork"),
     ("git.gtahub.st", "baghdady92usa/Kerosene-macos", "Mac Tool"),
     ("git.gtahub.st", "baghdady92usa/vicehook-macos", "Mac Tool"),

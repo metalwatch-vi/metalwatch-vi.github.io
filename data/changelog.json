@@ -1,5 +1,26 @@
 [
   {
+    "date": "2026-12-24",
+    "timestamp": "2026-12-24T08:25:00Z",
+    "audience": "user",
+    "expires_at": "2026-12-31T08:25:00Z",
+    "tag": "WinMac M3 Tests (mt-174..mt-175), VODKA v0.9.2 #1 Swap, vodka-macos 0.9.1 + Wine 17.0, FDS v0.7.9 Cleanup & /bench/ Parser Fix",
+    "delta": "WinMac ★ 628 (#630 M3 Pro 18G 25.7 med mt-174; #638 M3 Max 28.9 MetalFX / 26.6 FSR 4 v4.7 mt-175; #617/#648/#649) · PC Lab swap #1 vodka v0.9.2 93.4% / #2 larp-more-better 93.3% · vodka-macos ★ 78 05f2b82 (VODKA 0.9.1 + MetalSharp Wine 17.0, #46/#52/#53/#54/#55) · FDS v0.7.9 (ref mt-117, #1/#2 closed, #8/#9 open) · srt54558 ★ 367 (#391/#392) · ZverDVD ★ 18 03319a5 · larp-macos 6b8589c · Xenora 7341ee5 · /bench/ FPS parser fix + Radar v2.9.6 / Clipper v3.4.1",
+    "title": "WinMac M3 Pro 18 GB hits 25.7 med & M3 Max runs FSR 4 v4.7 Lite natively (mt-174..mt-175); VODKA v0.9.2 retakes #1 PC Ceiling; vodka-macos merges 0.9.1 + Wine 17.0; FDS v0.7.9 cleanup & /bench/ parser fix",
+    "text": "Appended 2 independent M3 WinMac benchmarks (mt-174..mt-175, total 175): #630 M3 Pro 18 GB on main 54821e1 sustaining 25.7 med native FPS (83.5% >=20, 32.0 ms GPU, FG off) and #638 M3 Max 128 GB interleaved 240s A/B/A/B comparing MetalFX Temporal (28.9 med) vs FSR 4 v4.7 Lite v5_int8-simd (26.6 med, ~2 ms/frame cost, 0 fallbacks, 7/7 modes pass; #562 notes WINMAC_WAIT_FOR_CULL=1 stops distant blinking at ~9 FPS cost). WinMac (★ 628, 71.0% held / #492 -2.0 active) also tracks PR #617 (Metal 4 4s stall present-when-done fix), #649 (macOS 27.3.1 Native ARM64 Wine link failure), and #648 (iogpu==14 teardown). PortWatch Lab (2026-12-24T07:52:31Z, 5,078 testers / 5,602 reports) swaps #1 and #2: vodka v0.9.2 (now updating via git.gtahub.st/skuza/vodka; 0 shader rebuilds, flat pacing, DualSense) retakes #1 at 93.4% (947 testers, 29.2 FPS, 0.14 c/h) ahead of #2 larp-more-better at 93.3% (★ 1.90k, 156 testers, 27.9 FPS, 0.20 c/h). Updated vodka-macos (★ 78, 05f2b82: VODKA 0.9.1 merged, MetalSharp Wine 17.0 parity 30.0/30.1 FPS, CrossArch Metal 3 default, Series S FSR 4, settle FG, #46 HDR10 fix confirmed; open #52/#53/#54/#55), Florida Driving Sim (v0.7.9: 18 GB OOM cap -2-2.8 GB, 32-48 GB+ wired-memory trim, macOS 26 fixes, 16 GB shader fix, steady wires, Clear cache; reference test switched to mt-117 and Codeberg #1/#2 closed, #8/#9 open, held Self-reported awaiting 1 independent FG-off log), srt54558/macbox-gdk (★ 367, #391 R8_UINT 32-bit atomic OOB corruption & #392 LOD_BIAS_SEC ignored), ZverDVD M1 Max (★ 18, 03319a5, merged #11/#13, #12 M1 Max 64 GB test), larp-macos (6b8589c), and Xenora (7341ee5, xenora doctor & PR #3117; 9.8% Groundwork held). Fixed the /bench/ FPS parser bug (Issue #52) to reject bare avg=/median= counters and cross-check against frame_ms, and updated Radar v2.9.6 & Clipper v3.4.1.",
+    "highlights": [
+      "**`WinMac` M3 Benchmarks (`mt-174..mt-175`, total `175`, `★ 628`):** M3 Pro 18 GB hits `25.7 med` native (`83.5% >=20`, FG off), and M3 Max 128 GB runs FSR 4 v4.7 Lite natively (`26.6 med` vs `28.9 med` MetalFX, `0` fallbacks); `#649` flags macOS 27.3.1 ARM64 Wine link failure.",
+      "**PC Ceiling Swap (`93.4%` vs `93.3%`) & `vodka-macos 05f2b82` (`★ 78`):** `VODKA v0.9.2` (`git.gtahub.st/skuza/vodka`) retakes `#1` (`93.4%`, `0.14 c/h`) over `larp-more-better` (`93.3%`, `0.20 c/h`); `vodka-macos` merges VODKA `0.9.1`, MetalSharp Wine `17.0`, and Series S FSR 4 while isolating `#53` M4 `R8_UINT` atomic page faults and `#55` Metal 4 occlusion hangs.",
+      "**`FDS v0.7.9` Cleanup, `srt54558` `#391/#392` & `/bench/` Parser Fix:** `Florida Driving Sim v0.7.9` ships 16-48 GB stability fixes (closes `#1/#2`, switches reference to `mt-117`, awaits 1 independent FG-off log); `srt54558` logs `#391` `R8_UINT` OOB & `#392` `LOD_BIAS_SEC`; `/bench/` parser tightened with `frame_ms` cross-check."
+    ],
+    "human_wins": [
+      "WinMac M3 Pro 18 GB & Native FSR 4 v4.7: Independent testing on an 18 GB M3 Pro reached 25.7 median native FPS with Frame Gen off, while a 240-second M3 Max comparison confirmed FSR 4 v4.7 Lite runs natively with zero fallbacks at 26.6 median FPS versus 28.9 on MetalFX.",
+      "VODKA v0.9.2 Retakes Top PC Ceiling & vodka-macos Upgrades: VODKA v0.9.2 adds flat frame pacing and DualSense support with zero shader rebuilds to retake first place at 93.4%, while vodka-macos merges VODKA 0.9.1, MetalSharp Wine 17.0, and Series S FSR 4.",
+      "Florida Driving Sim v0.7.9 Memory & Stability Wave: Adds 18 GB out-of-memory caps saving over 2 GB, wired-memory trims for 32-48 GB+ Macs, macOS 26 streaming fixes, and steady power lines, needing one clean independent native FPS log to unlock Verified status.",
+      "Cross-Port Graphics Diagnostics & Bench Tool Fix: Engineers isolated a cross-port 32-bit atomic texture bug on M4 GPUs and missing secondary sampler LOD bias, while the MetalWatch Bench analyzer now rejects bogus non-FPS counters by cross-checking frame time."
+    ]
+  },
+  {
     "date": "2026-12-23",
     "timestamp": "2026-12-23T07:55:00Z",
     "audience": "user",

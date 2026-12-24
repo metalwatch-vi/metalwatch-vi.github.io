@@ -6351,11 +6351,16 @@ BENCH_JS = """
     const fgHudPairA = raw.match(/(\\d+(?:\\.\\d+)?)\\s*FPS\\s*FG\\s*\\(\\s*(\\d+(?:\\.\\d+)?)\\s*real\\s*\\)/i);
     const fgHudPairB = raw.match(/(\\d+(?:\\.\\d+)?)\\s*real\\s*FPS\\s*\\/\\s*(\\d+(?:\\.\\d+)?)\\s*(?:displayed|FG)/i);
 
-    const nativeFpsStr = firstMatch(raw, /native_fps\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i) || firstMatch(raw, /([0-9]+(?:\\.[0-9]+)?)\\s*native\\s*FPS/i);
-    const medFpsStr = firstMatch(raw, /\\bmed\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i) || firstMatch(raw, /Median\\s+fps[\\s|:=]+([0-9]+(?:\\.[0-9]+)?)/i);
-    let meanFpsStr = firstMatch(raw, /\\bmean\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
+    const validFpsStr = (s) => {
+      if (!s) return null;
+      const v = parseFloat(s);
+      return (!isNaN(v) && v > 0 && v <= 240) ? s : null;
+    };
+    const nativeFpsStr = validFpsStr(firstMatch(raw, /\\bnative_fps\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i) || firstMatch(raw, /\\b([0-9]+(?:\\.[0-9]+)?)\\s*native\\s*FPS\\b/i));
+    const medFpsStr = validFpsStr(firstMatch(raw, /\\bmed\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i) || firstMatch(raw, /\\bMedian\\s+fps[\\s|:=]+([0-9]+(?:\\.[0-9]+)?)/i));
+    let meanFpsStr = validFpsStr(firstMatch(raw, /\\bmean\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i));
     const p5FpsStr = firstMatch(raw, /\\bp5\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
-    const avgFpsStr = firstMatch(raw, /(?:avg|median|fps)\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i) || firstMatch(raw, /([0-9]+(?:\\.[0-9]+)?)\\s*FPS/i);
+    const avgFpsStr = validFpsStr(firstMatch(raw, /\\b(?:avg_fps|median_fps|fps_avg|fps_median|fps)\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i) || firstMatch(raw, /\\b([0-9]+(?:\\.[0-9]+)?)\\s*FPS\\b/i));
     const dispFpsStr = firstMatch(raw, /(?:displayed_fps|fg_fps)\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
     let minFpsStr = firstMatch(raw, /min\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
     const p10FpsStr = firstMatch(raw, /p10\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
@@ -6407,14 +6412,14 @@ BENCH_JS = """
       fgDetected = true;
       fgReason = "Explicit Frame Generation HUD pair detected (" + displayedFps.toFixed(1) + " displayed vs " + nativeFps.toFixed(1) + " real native FPS). Reporting real physical Native FPS only.";
     } else if (!nativeFpsStr && !medFpsStr) {
-      const fpsListRe = /(?:([0-9]+(?:\\.[0-9]+)?)\\s*fps|\\bfps\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?))/gi;
+      const fpsListRe = /(?:\\b([0-9]+(?:\\.[0-9]+)?)\\s*fps\\b|\\bfps\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?))/gi;
       const allSamples = [];
       let fm;
       while ((fm = fpsListRe.exec(raw)) !== null) {
         const v = parseFloat(fm[1] || fm[2]);
-        if (!isNaN(v)) allSamples.push(v);
+        if (!isNaN(v) && v > 0 && v <= 240) allSamples.push(v);
       }
-      const nonZero = allSamples.filter((v) => v > 0);
+      const nonZero = allSamples.filter((v) => v > 0 && v <= 240);
       const validSamples = nonZero.length >= 3 ? nonZero : (allSamples.length >= 2 ? allSamples : []);
       if (validSamples.length >= 2) {
         const sorted = validSamples.slice().sort((a, b) => a - b);
@@ -6445,6 +6450,13 @@ BENCH_JS = """
           ? "Explicit Frame Generation / 2x HUD flag detected in log. Reporting real physical Native FPS only."
           : "Reported FPS (" + displayedFps.toFixed(1) + ") exceeds physical 1000/ms ceiling (" + msCeiling.toFixed(1) + " FPS), indicating Frame Gen inflation.";
       }
+    }
+
+    if (nativeFps !== null && (isNaN(nativeFps) || nativeFps <= 0 || nativeFps > 240)) {
+      nativeFps = null;
+    }
+    if (frameMs && frameMs >= 4 && (nativeFps === null || nativeFps > (1000 / frameMs) * 3)) {
+      nativeFps = Math.round((1000 / frameMs) * 10) / 10;
     }
 
     const workSetStr = firstMatch(raw, /working_set_gib\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i)

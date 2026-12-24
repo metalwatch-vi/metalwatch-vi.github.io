@@ -59,7 +59,13 @@ class RecommendationTests(unittest.TestCase):
     def test_missing_m3_24gb(self):
         projects = build.load_json("projects.json")
         runs = build.load_json("mac_tests.json")
+        # Since mt-174 added Verified M3 Pro 18 GB, M3 24 GB resolves via <=24 GB fallback.
         winner, reason = build.recommend_port(projects, runs, chip="m3", ram_gb=24)
+        self.assertEqual(winner["id"], "winmac-sahib453")
+        self.assertIn("fallback outside requested tier", reason)
+        # Without <=24 GB M3 evidence, M3 24 GB must report insufficient verified evidence.
+        runs_no_m3_le24 = [r for r in runs if not (r.get("family") == "m3" and int(r.get("ram_gb") or 0) <= 24)]
+        winner, reason = build.recommend_port(projects, runs_no_m3_le24, chip="m3", ram_gb=24)
         self.assertIsNone(winner)
         self.assertIn("Insufficient verified evidence", reason)
         winner, _ = build.recommend_port(projects, runs, chip="m5", ram_gb=24)

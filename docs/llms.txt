@@ -10,8 +10,8 @@
 - Flagship Port Hubs: https://metalwatch-vi.github.io/ports/winmac/ (WinMac), https://metalwatch-vi.github.io/ports/macbox-gdk/ (MacBox GDK), https://metalwatch-vi.github.io/ports/baremetalvi/ (BareMetalVI)
 - Troubleshooting, Crashes & Archived Repo Successors: https://metalwatch-vi.github.io/fixes/
 - MacBook Air M4 & M5 Thermal Pad Mod Guide (16 GB / 24 GB / 32 GB): https://metalwatch-vi.github.io/air-mod/
-- Last updated (UTC): 2026-12-23T07:55:00Z
-- Tracked Apple Silicon projects: 43 (34 active, 9 archived) | Audited M1–M6 Mac benchmarks: 173
+- Last updated (UTC): 2026-12-24T08:25:00Z
+- Tracked Apple Silicon projects: 43 (34 active, 9 archived) | Audited M1–M6 Mac benchmarks: 175
 - Policy: Independent technical tracker. Zero game files, binaries, title shaders, screenshots, videos, or game download links. Public open-source metadata and user-reported hardware observations only.
 
 ## Key Hardware & RAM Thresholds (Apple Silicon)
@@ -45,8 +45,8 @@
 - 3r1 Native Metal (ARM64 + UMA) - 45.0% (Self-reported): In the world (2.0–5.9 HUD FPS · V42 ARM64 AOT + Direct Metal · M1 Max 32 GB) | https://metalwatch-vi.github.io/#proj-3r1-native-metal
 
 ## PC Ceiling Reference (PortWatch Lab Live Top 2)
-- larp-more-better - 94.6% (28.4 FPS Lab · 0.34 crashes/h · NVIDIA / AMD (Windows D3D12) · GitHub Live (★ 1.73k · v0.8.1) · #1 Active GitHub >=100 PortWatch Lab (94.6%))
-- vodka - 94.1% (30.0 FPS Lab · 0.12 crashes/h · NVIDIA / AMD (Windows D3D12) · Self-hosted / Mirror Live (v0.9.1 · GitHub 451) · #2 >=100 PortWatch Lab (94.1%))
+- vodka - 93.4% (29.2 FPS Lab · 0.14 crashes/h · NVIDIA / AMD (Windows D3D12) · Mirror Live (v0.9.2 · GitHub 451) · #1 >=100 PortWatch Lab (93.4%))
+- larp-more-better - 93.3% (27.9 FPS Lab · 0.20 crashes/h · NVIDIA / AMD (Windows D3D12) · GitHub Live (★ 1.90k · v0.8.1) · #2 >=100 PortWatch Lab (93.3%))
 
 ## Structured Endpoints
 - Sitemap: https://metalwatch-vi.github.io/sitemap.xml

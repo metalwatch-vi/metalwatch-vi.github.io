@@ -1,27 +1,27 @@
 {
   "schema_version": "1.0",
-  "as_of_date": "2026-12-23",
-  "last_updated_utc": "2026-12-23T07:55:00Z",
+  "as_of_date": "2026-12-24",
+  "last_updated_utc": "2026-12-24T08:25:00Z",
   "window_days": 7,
   "current_window": {
-    "start": "2026-12-17",
-    "end": "2026-12-23"
+    "start": "2026-12-18",
+    "end": "2026-12-24"
   },
   "prior_window": {
-    "start": "2026-12-10",
-    "end": "2026-12-16"
+    "start": "2026-12-11",
+    "end": "2026-12-17"
   },
   "runs": {
-    "total_7d": 45,
-    "total_prior_7d": 35,
-    "total_delta": 10,
-    "verified_7d": 28,
-    "verified_prior_7d": 21,
-    "verified_delta": 7,
-    "all_time_total": 173,
-    "all_time_verified": 101
+    "total_7d": 44,
+    "total_prior_7d": 31,
+    "total_delta": 13,
+    "verified_7d": 29,
+    "verified_prior_7d": 18,
+    "verified_delta": 11,
+    "all_time_total": 175,
+    "all_time_verified": 103
   },
-  "active_ports_updated_7d": 12,
+  "active_ports_updated_7d": 13,
   "new_hardware_configs_7d": 16,
   "active_alerts_count": 1,
   "active_alerts": [

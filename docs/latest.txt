@@ -1,20 +1,20 @@
-METALWATCH-VI WIRE - 2026-12-23T07:55:00Z
+METALWATCH-VI WIRE - 2026-12-24T08:25:00Z
 Dashboard: https://metalwatch-vi.github.io/ (EN · ES · FR · DE · PT)
 Fast Track #1:   WinMac (sahib453) (71.0% · Verified) - Playable (#1 Global · 34.4->38.5 FPS M5 Pro 1080p FG off · M5 Ultra 4K 29.1 med ARM64 · M5 Max 1440p 30.0 med · Verified)
 Native Metal #1: BareMetalVI (59.7% · Verified) - Playable (10–18 FPS M5 Pro · 11.4–11.9 M4 Pro · 10m rooftop M5 Max · Pure ARM64)
-PC #1 Ceiling:   larp-more-better (94.6% · 28.4 FPS Lab · 0.34 crashes/h · NVIDIA / AMD (Windows D3D12))
-Coverage: 43 Apple Silicon projects (38 open-source, 5 private) · 173 audited M1-M6 Mac benchmarks
+PC #1 Ceiling:   vodka (93.4% · 29.2 FPS Lab · 0.14 crashes/h · NVIDIA / AMD (Windows D3D12))
+Coverage: 43 Apple Silicon projects (38 open-source, 5 private) · 175 audited M1-M6 Mac benchmarks
 
 Latest updates:
-Delta (2026-12-23): ZverDVD ★ 16 v0.4.0 (e94bf8f..f9398e6, mt-171..mt-173 19.4/20.2/23.1 avg FG off, PAGER_ARENA 5/5) · VODKA v0.9.1 (git.vodka.build / git.gtahub.st) · PortWatch Lab 94.6% / 94.1% · srt54558 #390 pan-hitch root cause · WinMac ★ 608 (#578/#607/#608/#613) · vodka-macos 9d506ba · florida-boot 10.3 GB note · Playbook v3.12 (13 GOLD leads drained)
-* `ZverDVD v0.4.0` (`★ 16`, `f9398e6`) & Rush Hour (`mt-171..mt-173`, total `173`): Ships experimental `ZverDVD.app` launcher, `PAGER_ARENA=1` eliminating motorway pauses (`5/5` runs), and `record_high`; M1 Max 32 GB logs `19.4 avg` Max 1080p, `20.2 avg` Max 720p, and `23.1 avg` Pro 720p FG off (`64.8%` held).
-* `VODKA v0.9.1` & PortWatch Lab (`94.6%` / `94.1%`): `VODKA v0.9.1` releases on `git.vodka.build` and `git.gtahub.st` (raw reflections, FIFO texture streaming drain); PortWatch Lab (`4,973` testers / `5,497` reports) tracks `#1 larp-more-better` (`94.6%`, `0.34 c/h`) and `#2 vodka` (`94.1%`, `0.12 c/h`).
-* `Playbook v3.12` (13 GOLD Leads) & Active Port Telemetry: Drains 13 verified leads across patterns, traps, bottlenecks, dead ends, and blueprints; logs `srt54558 #390` pan-hitch root cause, `WinMac #578/#607/#608/#613` (`★ 608`), `vodka-macos 9d506ba` (`#46/#49`), and `florida_boot` `10.3 GB` GPU memory note.
+Delta (2026-12-24): WinMac ★ 628 (#630 M3 Pro 18G 25.7 med mt-174; #638 M3 Max 28.9 MetalFX / 26.6 FSR 4 v4.7 mt-175; #617/#648/#649) · PC Lab swap #1 vodka v0.9.2 93.4% / #2 larp-more-better 93.3% · vodka-macos ★ 78 05f2b82 (VODKA 0.9.1 + MetalSharp Wine 17.0, #46/#52/#53/#54/#55) · FDS v0.7.9 (ref mt-117, #1/#2 closed, #8/#9 open) · srt54558 ★ 367 (#391/#392) · ZverDVD ★ 18 03319a5 · larp-macos 6b8589c · Xenora 7341ee5 · /bench/ FPS parser fix + Radar v2.9.6 / Clipper v3.4.1
+* `WinMac` M3 Benchmarks (`mt-174..mt-175`, total `175`, `★ 628`): M3 Pro 18 GB hits `25.7 med` native (`83.5% >=20`, FG off), and M3 Max 128 GB runs FSR 4 v4.7 Lite natively (`26.6 med` vs `28.9 med` MetalFX, `0` fallbacks); `#649` flags macOS 27.3.1 ARM64 Wine link failure.
+* PC Ceiling Swap (`93.4%` vs `93.3%`) & `vodka-macos 05f2b82` (`★ 78`): `VODKA v0.9.2` (`git.gtahub.st/skuza/vodka`) retakes `#1` (`93.4%`, `0.14 c/h`) over `larp-more-better` (`93.3%`, `0.20 c/h`); `vodka-macos` merges VODKA `0.9.1`, MetalSharp Wine `17.0`, and Series S FSR 4 while isolating `#53` M4 `R8_UINT` atomic page faults and `#55` Metal 4 occlusion hangs.
+* `FDS v0.7.9` Cleanup, `srt54558` `#391/#392` & `/bench/` Parser Fix: `Florida Driving Sim v0.7.9` ships 16-48 GB stability fixes (closes `#1/#2`, switches reference to `mt-117`, awaits 1 independent FG-off log); `srt54558` logs `#391` `R8_UINT` OOB & `#392` `LOD_BIAS_SEC`; `/bench/` parser tightened with `frame_ms` cross-check.
 
 Earlier updates:
+- [2026-12-23] ZverDVD v0.4.0 logs Rush Hour runs up to 23.1 avg FG off (mt-171..mt-173); VODKA v0.9.1 ships on self-hosted Forgejo; Playbook v3.12 drains 13 GOLD...
 - [2026-12-23] WinMac main merges 64-bit atomics & bindless RT as M5 Pro hits 33.1 avg and M5 Ultra hits 38.3 med (mt-168..mt-170); FDS v0.7.0, vodka-macos 0.9.0...
 - [2026-12-22] WinMac v0.1.15 locks 30.0 med on M4 Max & lifts base M4 16 GB +18-20% via CrossArch (#538 reg logged); vodka-macos Rush Hour (mt-163..mt-167); Zver...
-- [2026-12-21] WinMac v0.1.15 ships solid power lines & scene memory cleanup; M4 Max hits 43.9 avg FG off (mt-161..mt-162); FDS v0.5.0 open-sources Rust tree; PC...
 
 JSON API: https://metalwatch-vi.github.io/api/v1/latest.json
 Submit Mac test or private fork: https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new/choose

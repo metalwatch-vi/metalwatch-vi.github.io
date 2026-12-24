@@ -169,8 +169,8 @@ class RadarTests(unittest.TestCase):
         with patch.object(radar, "fetch_json", side_effect=replies) as fetch:
             ok, lines, status = radar.check_gtahub("skuza-oss/vodka", now, now, set())
         self.assertEqual((ok, status), (True, "OK"))
-        self.assertEqual(fetch.call_args_list[0].args[0], "https://git.vodka.build/api/v1/repos/skuza/vodka")
-        self.assertIn("https://git.gtahub.st/skuza/vodka", lines[0])
+        self.assertEqual(fetch.call_args_list[0].args[0], "https://git.gtahub.st/api/v1/repos/skuza/vodka")
+        self.assertIn("https://git.vodka.build/skuza/vodka", lines[0])
         self.assertNotIn("skuza-oss", str(fetch.call_args_list))
 
     def test_catalog_excludes_direct_targets_and_normalized_mirrors(self):
@@ -374,6 +374,41 @@ class Wave4ContractTests(unittest.TestCase):
                 publish.warn_ops_sizes()
                 warn.assert_called_once()
                 self.assertIn("10241 B", warn.call_args.args[0])
+
+    def test_bench_fps_parser_rejects_bogus_avg_and_derives_from_frame_ms(self):
+        html = (ROOT / "docs/bench/index.html").read_text(encoding="utf-8")
+        scripts = re.findall(r"<script[^>]*>(.*?)</script>", html, re.S)
+        bench_js = max(scripts, key=len)
+        self.assertIn("avg_fps|median_fps|fps_avg|fps_median|fps", bench_js)
+        self.assertIn("1000 / frameMs", bench_js)
+        jsc = Path("/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc")
+        if not jsc.is_file():
+            return
+        harness = (
+            "const els = {};\n"
+            "function mk(id){ if(!els[id]) els[id]={id,value:'',href:'',innerHTML:'',textContent:'',style:{},classList:{remove(){},add(){}},setAttribute(){},removeAttribute(){},scrollIntoView(){},click(){},focus(){},addEventListener(e,fn){this['on_'+e]=fn;}}; return els[id]; }\n"
+            "['bn-input','bn-chip','bn-ram','bn-port','bn-profile','bn-scene','bn-fg','bn-commit','bn-status','bn-results','bn-card-fps','bn-card-bottleneck','bn-card-fixes','bn-summary-pre','bn-issue-link','bn-copy-sum','bn-copy-specs','bn-drop','bn-file','bn-run','bn-clear'].forEach(mk);\n"
+            "['bn-chip','bn-ram','bn-port','bn-profile','bn-fg'].forEach(id => els[id].value = 'auto');\n"
+            "els['bn-scene'].value = 'Open-world driving';\n"
+            "const document = { getElementById: mk, querySelectorAll: () => [] };\n"
+            "const window = { location: { origin: 'https://metalwatch-vi.github.io', pathname: '/bench/' } };\n"
+            "const navigator = { clipboard: { writeText: () => Promise.resolve() } };\n"
+            "function localHref(p) { return p; }\n"
+            "class URLSearchParams { constructor(o) { this.o = o || {}; } toString() { return ''; } }\n"
+            + bench_js + "\n"
+            "els['bn-input'].value = 'Apple M4 Pro 24 GB\\nstat counter avg=37316.5\\nmetal frame summary: frame_ms=53.8 gpu_ms=43.65\\n';\n"
+            "els['bn-run'].on_click();\n"
+            "print(els['bn-card-fps'].innerHTML);\n"
+        )
+        with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as tmp:
+            tmp.write(harness)
+            tmp_path = Path(tmp.name)
+        try:
+            proc = subprocess.run([str(jsc), str(tmp_path)], capture_output=True, text=True, check=True)
+        finally:
+            tmp_path.unlink(missing_ok=True)
+        self.assertIn(">18.6<", proc.stdout)
+        self.assertNotIn("37316.5", proc.stdout)
 
 
 if __name__ == "__main__":
