@@ -163,20 +163,45 @@ class RadarTests(unittest.TestCase):
         self.assertEqual((ok, status, changed), (False, "commits HTTP 503", True))
         self.assertIn("v0.9.1", "\n".join(lines))
 
-    def test_vodka_alias_falls_back_to_live_owner_only(self):
-        now = radar.parse_iso("2026-12-21T10:00:00Z")
+    def test_gtahub_alias_fallback_and_html_error_sanitization(self):
+        # Deleted skuza/vodka removed from live alias & direct watch; post-VODKA continuations added
+        self.assertNotIn("skuza-oss/vodka", radar.GTAHUB_ALIAS_SLUGS)
+        direct_slugs = {slug for _, slug, _ in radar.FORGEJO_DIRECT_WATCH}
+        self.assertNotIn("skuza/vodka", direct_slugs)
+        self.assertTrue({
+            "LITH/vodka-reflection-fixes",
+            "ClemEsBot1/vodka-continued",
+            "InternalEXE/coroq",
+        } <= direct_slugs)
+        self.assertIn("Silica01/Silica", radar.EXTRA_MAC_WATCH)
+        self.assertIn("zidhuship/silvex", radar.ECOSYSTEM_TOOL_WATCH)
+
+        now = radar.parse_iso("2026-12-24T19:00:00Z")
+        aliases = {"old/demo": [("git.gtahub.st", "new/demo"), ("git.alt.test", "new/demo")]}
         replies = [(503, {}, {}, False), (200, {}, {}, False), (200, [], {}, False)]
-        with patch.object(radar, "fetch_json", side_effect=replies) as fetch:
-            ok, lines, status = radar.check_gtahub("skuza-oss/vodka", now, now, set())
+        with patch.dict(radar.GTAHUB_ALIAS_SLUGS, aliases, clear=True), \
+                patch.object(radar, "fetch_json", side_effect=replies) as fetch:
+            ok, lines, status = radar.check_gtahub("old/demo", now, now, set())
         self.assertEqual((ok, status), (True, "OK"))
-        self.assertEqual(fetch.call_args_list[0].args[0], "https://git.gtahub.st/api/v1/repos/skuza/vodka")
-        self.assertIn("https://git.vodka.build/skuza/vodka", lines[0])
-        self.assertNotIn("skuza-oss", str(fetch.call_args_list))
+        self.assertEqual(fetch.call_args_list[0].args[0], "https://git.gtahub.st/api/v1/repos/new/demo")
+        self.assertIn("https://git.alt.test/new/demo", lines[0])
+        self.assertNotIn("old/demo", str(fetch.call_args_list))
+
+        # HTML error payloads (dict message or raw str) are sanitized to single-line concise errors
+        for payload in ({"message": "<!DOCTYPE html>\n<html><body>503 Service Unavailable</body></html>"},
+                        "<html>\n<head><title>502</title></head>\n</html>"):
+            with patch.object(radar, "fetch_json", return_value=(503, payload, {}, False)):
+                ok, lines, status = radar.check_gtahub("owner/repo", now, now, set())
+            self.assertFalse(ok)
+            self.assertEqual(status, "HTTP 503 (HTML error page)")
+            self.assertNotIn("\n", status)
+            self.assertNotIn("<html", lines[0].lower())
 
     def test_catalog_excludes_direct_targets_and_normalized_mirrors(self):
         slugs = [slug for _, slug, _ in radar.FORGEJO_DIRECT_WATCH]
-        slugs.extend(["github/Baghdady92usa--WinMac", "larpcity/larp", "github/skuza--vodka",
-                      "github/skuza-oss--vodka", "new/PengVIn", "github/new--PengVIn"])
+        slugs.extend(["github/Baghdady92usa--WinMac", "larpcity/larp",
+                      "github/LITH--vodka-reflection-fixes", "github/skuza-oss--vodka",
+                      "new/PengVIn", "github/new--PengVIn"])
         items = [{"full_name": slug, "description": "Metal"} for slug in slugs[:-2]]
         items += [{"full_name": slug} for slug in slugs[-2:]]
         with patch.object(radar, "fetch_json", return_value=(200, {"data": items}, {}, False)) as fetch:
@@ -186,26 +211,31 @@ class RadarTests(unittest.TestCase):
         for term in ("vodka", "winmac", "larp", "victory"):
             self.assertTrue(any(url.endswith(f"q={term}&limit=25") for url in urls))
 
-    def test_direct_watch_routes_sections_and_skips_duplicate_451_probe(self):
+    def test_direct_watch_routes_sections_and_skips_discontinued_or_duplicate_451_probe(self):
         self.write_masters()
-        refs = [{"name": "Vodka", "repo": "skuza-oss/vodka", "status": "451", "score": 90, "fps": "-"}]
+        refs = [
+            {"name": "Vodka", "repo": "skuza-oss/vodka", "status": "Discontinued (GitHub 451 · No Mirror)", "score": 93.4, "fps": "-"},
+            {"name": "Alias", "repo": "owner/alias", "status": "451", "score": 90, "fps": "-"},
+        ]
         (self.data / "pc_refs.json").write_text(json.dumps(refs), encoding="utf-8")
-        targets = (("git.vodka.build", "skuza/vodka", "PC Upstream VODKA"),
+        targets = (("git.gtahub.st", "LITH/vodka-reflection-fixes", "PC Upstream VODKA/Anachronic"),
                    ("git.gtahub.st", "baghdady92usa/WinMac", "Mac Fork"))
+        aliases = {"owner/alias": [("git.gtahub.st", "LITH/vodka-reflection-fixes")]}
         stamp = "2026-12-21T09:00:00Z"
 
         def fake_fetch(url, *args, **kwargs):
             if "/api/v1/repos/" in url:
                 if "/releases?" in url:
                     old = "2026-12-20T09:00:00Z"
-                    tag, published = ("v0.9.1", old) if "vodka" in url else ("mac-1", stamp)
+                    tag, published = ("v0.9.1", old) if "vodka-reflection-fixes" in url else ("mac-1", stamp)
                     return 200, [{"tag_name": tag, "published_at": published}], {}, False
                 return 200, [] if "/commits?" in url else {}, {}, False
             return 503, {}, {}, False
 
         with patch.multiple(radar, EXTRA_MAC_WATCH=(), EXTRA_PS5_WATCH=(), ECOSYSTEM_TOOL_WATCH=(),
                             EXTRA_MAC_BRANCH_WATCH=(), DYNAMIC_BRANCH_WATCH_REPOS=(), KNOWN_404_MIRRORS=[],
-                            FORGEJO_DIRECT_WATCH=targets, get_token=lambda: None, fetch_json=fake_fetch), \
+                            FORGEJO_DIRECT_WATCH=targets, GTAHUB_ALIAS_SLUGS=aliases,
+                            get_token=lambda: None, fetch_json=fake_fetch), \
                 patch.object(radar, "datetime", wraps=datetime) as clock, \
                 patch.object(radar, "discover_repos", return_value=[]) as discover, \
                 patch.object(radar, "check_gtahub") as mirror, patch.object(radar.subprocess, "run"), \
@@ -213,14 +243,14 @@ class RadarTests(unittest.TestCase):
             clock.now.return_value = datetime(2026, 12, 21, 10, tzinfo=timezone.utc)
             radar.main()
         mirror.assert_not_called()
-        self.assertTrue({"skuza/vodka", "baghdady92usa/winmac"} <= discover.call_args.args[-1])
+        self.assertTrue({"lith/vodka-reflection-fixes", "baghdady92usa/winmac"} <= discover.call_args.args[-1])
         report = (self.root / "radar_latest.md").read_text(encoding="utf-8")
         mac = report.split("## Apple Silicon Repos", 1)[1].split("## PS5 Watch", 1)[0]
         pc = report.split("## PC Reference Repos", 1)[1].split("## Official GitHub", 1)[0]
         self.assertIn("git.gtahub.st/baghdady92usa/WinMac", mac)
         self.assertIn("mac-1", mac)
         self.assertIn("Latest release: `v0.9.1`", pc)
-        self.assertEqual(report.count("git.vodka.build/skuza/vodka"), 1)
+        self.assertEqual(report.count("git.gtahub.st/LITH/vodka-reflection-fixes"), 1)
         self.assertIn("Repositorios con cambios en 3 h** 1", report)
         self.assertIn("| Forgejo/Gitea | OK | 2 direct repo checks", report)
 
@@ -308,6 +338,17 @@ class InboxTests(unittest.TestCase):
         self.assertNotIn("orphan", result)
         self.assertEqual(inbox.merge_captures(result, new), result)
         self.assertEqual(inbox.merge_captures(result, title), result)
+
+    def test_merge_strips_old_italic_cleared_header_note(self):
+        old = inbox.CAPTURE_TITLE + "\n\n*(Inbox cleared after 2026-12-24 AM daily radar.)*\n"
+        incoming = (
+            inbox.CAPTURE_TITLE + "\n- **Capturado (UTC):** 2026-12-24 · **Items:** 1\n\n"
+            "## X (1)\n- **Fresh** https://x.com/demo/status/99\n"
+        )
+        merged = inbox.merge_captures(old, incoming)
+        self.assertIn("**Items:** 1", merged)
+        self.assertNotIn("Inbox cleared", merged)
+        self.assertNotIn("*(", merged)
 
     def test_url_fallback_compares_full_blocks(self):
         block = "- **Local**\n  > Same title\n  - *Top comment:* "

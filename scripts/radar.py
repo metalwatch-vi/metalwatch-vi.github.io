@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MetalWatch-VI real-time radar v2.9.6 (Python 3.9+ stdlib, GitHub and direct Forgejo/Gitea watch).
+MetalWatch-VI real-time radar v2.9.7 (Python 3.9+ stdlib, GitHub and direct Forgejo/Gitea watch).
 Reads tracked repos from data/*.json, fetches GitHub (ETag 304, prioritized Apple Silicon
 benchmarks, ETag-cached README delta diffs, non-default branch push fallback, GraphQL Discussions,
 code dorks, doesleonidaboot index, github/dmca), PortWatch live
@@ -42,7 +42,7 @@ HOME = os.path.expanduser("~")
 CACHE_FILE = os.path.join(HOME, ".metalwatch_cache.json")
 TOKEN_FILE = os.path.join(HOME, ".watch_mac_token")
 REQUEST_DELAY = 0.12
-RADAR_VERSION = "2.9.6"
+RADAR_VERSION = "2.9.7"
 
 # Unpromoted Mac watch repos (promoted repos are pulled automatically from data/projects.json)
 EXTRA_MAC_WATCH = (
@@ -55,6 +55,7 @@ EXTRA_MAC_WATCH = (
     "froziiik/strongmetal",
     "dttdrv/mullion",
     "zzoko/larp-macos",
+    "Silica01/Silica",
 )
 # Cross-platform ecosystem tools monitored in compact release/macOS-only mode (avoids Windows support ticket noise)
 # Why: PastiiJay/klbf-lab (HTTP 451, author stepped back) pruned in v2.5.0
@@ -63,6 +64,7 @@ ECOSYSTEM_TOOL_WATCH = (
     "JzM1ckey/AmericasLauncher-MacOS",
     "metalsharp/MetalSharp-Wine",
     "metalsharp/MetalVulkan",
+    "zidhuship/silvex",
 )
 # Specific non-default feature branches actively developing Mac/Metal backends
 # Why: Pruned HTTP 451 PigBun branches in v2.6.0; pruned HTTP 451 2vv22mchg6-star/VIctory-macOS & LeonMarzollDev/VIctory-macOS in v2.8.0; added BareMetalVI & srt54558 beta branches
@@ -75,7 +77,7 @@ EXTRA_MAC_BRANCH_WATCH = (
 # Repos whose non-default branches are discovered dynamically via /branches (ETag 304 cached)
 DYNAMIC_BRANCH_WATCH_REPOS = ("srt54558/macbox-gdk", "sahib453/WinMac")
 MIGRATION_SIGNALS = (
-    r"vodka\.build|oceanport\.site|larpcity\.xyz|hedgehogwsi|xbox-metal-layer|shadeslyf|jasonbotterill|leonidamp|mastframework|metalsharp|m4vice"
+    r"vodka\.build|oceanport\.site|larpcity\.xyz|hedgehogwsi|xbox-metal-layer|shadeslyf|jasonbotterill|leonidamp|mastframework|metalsharp|m4vice|silvex|silica01|anachronic|coroq|sebmac"
 )
 # Why: Require explicit port/clean-room/technical tokens to drop generic macOS launchers
 RE_DISCOVER_RELEVANT = re.compile(
@@ -108,12 +110,12 @@ KNOWN_404_MIRRORS = [
     "ProjectLeonida/mandy",  # HTTP 451 on Dec 3; mirror live on git.gtahub.st
     "xcl-dev/xcl",  # HTTP 451 on Dec 3; mirror live on git.gtahub.st
 ]
-# The active upstream moved to a new owner. The old github/skuza-oss--vodka snapshot is frozen.
-GTAHUB_ALIAS_SLUGS = {
-    "skuza-oss/vodka": [("git.gtahub.st", "skuza/vodka"), ("git.vodka.build", "skuza/vodka")],
-}
+# Optional mirror alias overrides when an active upstream moves owners on Forgejo.
+GTAHUB_ALIAS_SLUGS = {}
 FORGEJO_DIRECT_WATCH = (
-    ("git.gtahub.st", "skuza/vodka", "PC Upstream VODKA"),
+    ("git.gtahub.st", "LITH/vodka-reflection-fixes", "PC Upstream VODKA/Anachronic"),
+    ("git.gtahub.st", "ClemEsBot1/vodka-continued", "PC Upstream VODKA Continued"),
+    ("git.gtahub.st", "InternalEXE/coroq", "PC Upstream Coroq"),
     ("git.gtahub.st", "baghdady92usa/WinMac", "Mac Fork"),
     ("git.gtahub.st", "baghdady92usa/Kerosene-macos", "Mac Tool"),
     ("git.gtahub.st", "baghdady92usa/vicehook-macos", "Mac Tool"),
@@ -560,7 +562,18 @@ def check_gtahub(slug, since_dt, now, active_repos, *, skip_targets=()):
                 return True, lines, "OK"
             last_err = f"commits HTTP {c_code}"
             continue
-        last_err = f"HTTP {code}: {info.get('message', '')}" if isinstance(info, dict) else f"HTTP {code}"
+        if isinstance(info, dict):
+            raw_msg = str(info.get("message", "") or "")
+        elif isinstance(info, str):
+            raw_msg = info
+        else:
+            raw_msg = ""
+        low_msg = raw_msg.lower()
+        if "<html" in low_msg or "<!doctype" in low_msg:
+            last_err = f"HTTP {code} (HTML error page)"
+        else:
+            clean_msg = clean(raw_msg, 120)
+            last_err = f"HTTP {code}: {clean_msg}" if clean_msg else f"HTTP {code}"
     return False, [f"- Mirror check failed ({last_err})"], last_err
 
 
@@ -2522,7 +2535,13 @@ def main():
     pc_slugs_from_refs = [r["repo"] for r in pc_refs if is_github_slug(r.get("repo")) and "404" not in str(r.get("status", "")) and "451" not in str(r.get("status", ""))]
     pc_live_repos = list(dict.fromkeys(pc_slugs_from_refs + UPSTREAM_WATCH_REPOS))
     known_404_repos = list(dict.fromkeys(
-        [r["repo"] for r in pc_refs if is_github_slug(r.get("repo")) and ("404" in str(r.get("status", "")) or "451" in str(r.get("status", "")))]
+        [
+            r["repo"] for r in pc_refs
+            if is_github_slug(r.get("repo"))
+            and ("404" in str(r.get("status", "")) or "451" in str(r.get("status", "")))
+            and "discontinued" not in str(r.get("status", "")).lower()
+            and "no mirror" not in str(r.get("status", "")).lower()
+        ]
         + KNOWN_404_MIRRORS
     ))
     tool_repos = list(dict.fromkeys(ECOSYSTEM_TOOL_WATCH))

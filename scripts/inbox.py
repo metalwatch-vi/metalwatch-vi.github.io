@@ -77,7 +77,8 @@ def merge_captures(existing, incoming):
 
     out = [re.sub(r"(\*\*Items:\*\*\s*)\d+", rf"\g<1>{len(seen)}", line) for line in header]
     out.extend(line for line in old_header if line.strip() and line not in header
-               and not line.startswith((CAPTURE_TITLE, "- **Capturado (UTC):**", "- **Política:**", "*(0 pending")))
+               and not line.startswith((CAPTURE_TITLE, "- **Capturado (UTC):**", "- **Política:**", "*(0 pending"))
+               and not re.match(r"^\*\(.*\)\*$", line.strip()))
     for name, records in groups.items():
         if out and out[-1].strip():
             out.append("")

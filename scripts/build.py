@@ -61,6 +61,9 @@ def collect_dynamic_strings(projects, pc_refs, ps5_tools, changelog, hardware, m
         for sm in (p.get("submetrics") or {}).values():
             if isinstance(sm, dict):
                 add(sm.get("label"))
+        for b in p.get("blockers") or []:
+            if b.get("impact_state") == "active" and str(b.get("severity") or "").lower() in ("warning", "major_regression", "disqualifying"):
+                add(b.get("summary"))
 
     for r in pc_refs:
         add(r.get("milestone"))
@@ -1444,27 +1447,66 @@ def build_progress_json(meta, projects, mac_tests):
     return json.dumps(compute_progress_pulse(meta, projects, mac_tests), indent=2, ensure_ascii=False) + "\n"
 
 
-def render_active_16gb_alert_html(asset_prefix="", t_py=None, on_16gb_page=False):
-    """Reusable Active 16 GB Alert Banner for /, /16gb/, and /ports/winmac/."""
-    kicker = t_py("alert_16gb_kicker") if t_py else "ACTIVE 16 GB ALERT"
-    title = t_py("alert_16gb_title") if t_py else "M5 Air 16 GB: Stay on WinMac v0.1.13 with WINMAC_SET=16gb"
-    body = t_py("alert_16gb_body") if t_py else (
-        "WinMac v0.1.14 (#492) introduces a +833 MiB wrapped memory spike on M5 Air 16 GB, "
-        "dropping rendered FPS from 14.4 to 8.8 avg. Stay on v0.1.13 with WINMAC_SET=16gb until fixed."
-    )
+def render_active_16gb_alert_html(projects, asset_prefix="", t_py=None, on_16gb_page=False, tr_py=None):
+    """Data-driven Active 16 GB Alert Banner for /, /16gb/, and /ports/<slug>/."""
+    sev_rank = {"disqualifying": 0, "major_regression": 1, "warning": 2}
+    sev_labels = {
+        "disqualifying": "DISQUALIFYING",
+        "major_regression": "MAJOR REGRESSION",
+        "warning": "WARNING",
+    }
+    matches = []
+    for p in projects or []:
+        if not p or p.get("archived"):
+            continue
+        for b in p.get("blockers") or []:
+            if b.get("impact_state") != "active":
+                continue
+            sev = str(b.get("severity") or "").lower()
+            if sev not in sev_rank:
+                continue
+            summary_raw = str(b.get("summary") or "").strip()
+            if not re.search(r"\b16(?:\s*[-/]\s*\d+)?\s*(?:gb|gib|g)\b", summary_raw, re.I):
+                continue
+            dt_num = int(re.sub(r"\D", "", str(b.get("date") or ""))[:8] or "0")
+            matches.append((sev_rank[sev], -dt_num, str(b.get("id") or ""), p, b, sev))
+    if not matches:
+        return ""
+    matches.sort(key=lambda item: (item[0], item[1], item[2]))
+    _, _, _, top_p, top_b, top_sev = matches[0]
+
+    base_kicker = t_py("alert_16gb_kicker") if t_py else "ACTIVE 16 GB ALERT"
+    sev_badge = sev_labels[top_sev]
+    kicker = f"{base_kicker} · {sev_badge}"
+    proj_name = str(top_p.get("name") or top_p.get("id") or "Port")
+    title_tpl = t_py("alert_16gb_title") if t_py else "{project}: Active 16 GB Advisory ({severity})"
+    title = title_tpl.replace("{project}", proj_name).replace("{severity}", sev_badge)
+
+    raw_summary = str(top_b.get("summary") or "").strip()
+    summary_txt = tr_py(raw_summary) if tr_py else raw_summary
+    body_tpl = t_py("alert_16gb_body") if t_py else "{summary}"
+    body = body_tpl.replace("{summary}", summary_txt)
+
     cta_guide = t_py("alert_16gb_cta_guide") if t_py else "16 GB Guide ->"
-    cta_issue = t_py("alert_16gb_cta_issue") if t_py else "Track #492 ↗"
     guide_href = "#stacks" if on_16gb_page else f"{asset_prefix}16gb/"
+
+    issue_url, issue_ref = blocker_source_url(top_b, top_p.get("url") or "")
+    cta_issue_tpl = t_py("alert_16gb_cta_issue") if t_py else "Track {ref} ↗"
+    cta_issue = cta_issue_tpl.replace("{ref}", issue_ref or proj_name)
+    issue_btn = (
+        f'<a class="alert-16gb-btn" href="{html.escape(issue_url)}" target="_blank" rel="noopener noreferrer">{html.escape(cta_issue)}</a>'
+        if issue_url else ""
+    )
     return (
         f'<aside class="alert-16gb" id="active-alert" role="note" aria-label="{html.escape(title)}">'
         f'<div class="alert-16gb-main">'
-        f'<div class="alert-16gb-kicker" data-i18n="alert_16gb_kicker">{html.escape(kicker)}</div>'
-        f'<div class="alert-16gb-title" data-i18n="alert_16gb_title">{html.escape(title)}</div>'
-        f'<p class="alert-16gb-body" data-i18n="alert_16gb_body">{html.escape(body)}</p>'
+        f'<div class="alert-16gb-kicker">{html.escape(kicker)}</div>'
+        f'<div class="alert-16gb-title">{html.escape(title)}</div>'
+        f'<p class="alert-16gb-body">{html.escape(body)}</p>'
         f'</div>'
         f'<div class="alert-16gb-actions">'
         f'<a class="alert-16gb-btn primary" href="{guide_href}" data-i18n="alert_16gb_cta_guide">{html.escape(cta_guide)}</a>'
-        f'<a class="alert-16gb-btn" href="https://github.com/sahib453/WinMac/issues/492" target="_blank" rel="noopener noreferrer" data-i18n="alert_16gb_cta_issue">{html.escape(cta_issue)}</a>'
+        f'{issue_btn}'
         f'</div>'
         f'</aside>'
     )
@@ -4510,7 +4552,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
     data_tests_js_text = f"window.METALWATCH_TESTS = {tests_payload};\n"
     tests_ver = text_hash(data_tests_js_text)[:8]
 
-    active_16gb_alert_html = render_active_16gb_alert_html(asset_prefix, t_py=t_py)
+    active_16gb_alert_html = render_active_16gb_alert_html(projects, asset_prefix, t_py=t_py, tr_py=tr_py)
     pc_ps5_fold_summary = (
         t_py("fold_pc_ps5_summary")
         .replace("{pc_name}", str(pc_top["name"]))
@@ -5955,7 +5997,7 @@ def build_16gb_hub_html(meta, projects, hardware, mac_tests, ecosystem, playbook
       </div>
     </section>
 
-    {render_active_16gb_alert_html(asset_prefix="../", on_16gb_page=True)}
+    {render_active_16gb_alert_html(projects, asset_prefix="../", on_16gb_page=True)}
 
     <section class="section-block" id="stacks">
       <div class="sec-head"><div>
@@ -8725,7 +8767,7 @@ def build_port_hub_html(hub, meta, projects, mac_tests, ecosystem, playbook, sit
     p_ver = str(primary.get("verification") or "Unverified")
     as_of_day = str(meta.get("last_updated_utc") or "")[:10]
     p_mw = compute_mw_score_v2(primary, mac_tests, as_of_day=as_of_day)
-    winmac_alert_html = render_active_16gb_alert_html(asset_prefix="../../") if slug == "winmac" else ""
+    winmac_alert_html = render_active_16gb_alert_html(hub_projects, asset_prefix="../../")
     primary_short = str(primary.get("summary_short") or primary.get("milestone") or "")
     primary_full = str(primary.get("summary") or "")
 

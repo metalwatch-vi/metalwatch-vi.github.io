@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "as_of_date": "2026-12-24",
-  "last_updated_utc": "2026-12-24T08:25:00Z",
+  "last_updated_utc": "2026-12-24T19:45:00Z",
   "window_days": 7,
   "current_window": {
     "start": "2026-12-18",
@@ -12,40 +12,40 @@
     "end": "2026-12-17"
   },
   "runs": {
-    "total_7d": 44,
+    "total_7d": 45,
     "total_prior_7d": 31,
-    "total_delta": 13,
+    "total_delta": 14,
     "verified_7d": 29,
     "verified_prior_7d": 18,
     "verified_delta": 11,
-    "all_time_total": 175,
+    "all_time_total": 176,
     "all_time_verified": 103
   },
-  "active_ports_updated_7d": 13,
+  "active_ports_updated_7d": 14,
   "new_hardware_configs_7d": 16,
   "active_alerts_count": 1,
   "active_alerts": [
     {
       "project_id": "winmac-sahib453",
       "project_name": "WinMac (sahib453)",
-      "blocker_id": "winmac-492",
-      "severity": "major_regression",
-      "summary": "M5 Air 16 GB v0.1.14 uses +833 MiB wrapped memory and drops rendered FPS from 14.4 to 8.8 vs v0.1.13."
+      "blocker_id": "winmac-538",
+      "severity": "warning",
+      "summary": "v0.1.15 hits 16-24 GB Metal 4 residency cliff (#538); #546 merged on main (2b186a6) - use WINMAC_METAL4_CMD=0 or main until v0.1.16."
     }
   ],
   "leaders_mw_v2": {
     "overall": {
       "id": "winmac-sahib453",
       "name": "WinMac (sahib453)",
-      "mw_score": 89.1,
-      "mw_grade": "A+",
+      "mw_score": 90.1,
+      "mw_grade": "S",
       "legacy_score": 71.0
     },
     "fast_track": {
       "id": "winmac-sahib453",
       "name": "WinMac (sahib453)",
-      "mw_score": 89.1,
-      "mw_grade": "A+",
+      "mw_score": 90.1,
+      "mw_grade": "S",
       "legacy_score": 71.0
     },
     "native": {
