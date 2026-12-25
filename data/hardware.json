@@ -235,7 +235,7 @@
     "hw_rt": "Yes (Gen 3)",
     "mesh": "Yes",
     "simd": "Wave32",
-    "verdict": "WinMac build 3dda229 reached 20-24 native FPS for 45 min on 16 GB. On M5 Air 16 GB, stay on v0.1.13 with WINMAC_SET=16gb (#492). MacBox GDK reached ~22 FPS on 24 GB."
+    "verdict": "WinMac build 3dda229 reached 20-24 native FPS for 45 min on 16 GB (use WINMAC_SET=16gb and check the active advisory banner). MacBox GDK reached ~22 FPS on 24 GB."
   },
   {
     "name": "Apple M5 Pro (20c)",

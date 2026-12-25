@@ -93,8 +93,34 @@ class RecommendationTests(unittest.TestCase):
             for value in (tid, run["fps_label"], run["verification"]):
                 self.assertIn(value, row)
         self.assertIn("3dda229", page)
-        self.assertIn("#492", page)
-        self.assertIn("stay on v0.1.13", page)
+        self.assertIn("#663", page)
+        self.assertNotIn("#492", page)
+        self.assertNotIn("v0.1.13", page)
+        hub_16 = html.unescape(read(DOCS / "16gb/index.html"))
+        hub_16_live = re.sub(r'<table class="hw-table mt-table">.*?</table>', "", hub_16, flags=re.S)
+        self.assertIn("#663", hub_16_live)
+        self.assertNotIn("#492", hub_16_live)
+        self.assertNotIn("v0.1.13", hub_16_live)
+        self.assertNotIn("stay on v0.1.13", hub_16)
+        home = read(DOCS / "index.html")
+        home_live = re.sub(r'<details id="changelog-details".*?</details>', "", home, flags=re.S)
+        home_live_no_cards = re.sub(r'<details class="rc-tech-details".*?</details>', "", home_live, flags=re.S)
+        self.assertIn("#663", home_live_no_cards)
+        self.assertNotIn("#492", home_live_no_cards)
+        self.assertNotIn("stay on v0.1.13", home)
+        for sec_id in ("active-alert", "mac-launcher", "hardware", "faq"):
+            m_sec = re.search(rf'id="{sec_id}"[^>]*>(.*?)</(?:aside|section)>', home, re.S)
+            self.assertIsNotNone(m_sec, sec_id)
+            self.assertNotIn("#492", m_sec.group(1), sec_id)
+            self.assertNotIn("v0.1.13", m_sec.group(1), sec_id)
+        self.assertIn('id="dev-breakthroughs"', home)
+        book = build.load_json("playbook.json")
+        featured = book["meta"]["featured_breakthroughs"]
+        self.assertEqual(len(featured), 3)
+        for item in featured:
+            self.assertIn(f'id="{item["id"]}"', home)
+            self.assertIn(f'href="playbook/guides/{item["guide_slug"]}/"', home)
+        self.assertIn('href="playbook/delta.md"', home)
         tests = build.load_json("mac_tests.json")
         for lang in build.SUPPORTED_LANGS:
             raw = read(DOCS / f"data-{lang}.js").split(" = ", 1)[1].strip().rstrip(";")
@@ -152,7 +178,7 @@ class PlaybookTests(unittest.TestCase):
 
     def test_guide_version_parity(self):
         guides = self.book["guides"]
-        self.assertEqual(len(guides), 8)
+        self.assertEqual(len(guides), 9)
         for guide in guides:
             name = guide["slug"] + ".md"
             source = read(ROOT / "data/guides" / name)
@@ -233,7 +259,7 @@ class SiteTests(unittest.TestCase):
     def test_sitemap_and_seo(self):
         sitemap = ET.parse(DOCS / "sitemap.xml")
         urls = {loc.text for loc in sitemap.findall(".//{*}loc")}
-        self.assertEqual(len(urls), 28)
+        self.assertEqual(len(urls), 29)
         for path in ("air-mod", "m6", "ports/winmac", "ports/macbox-gdk", "ports/baremetalvi"):
             self.assertIn(f"https://metalwatch-vi.github.io/{path}/", urls)
             page = read(DOCS / path / "index.html")

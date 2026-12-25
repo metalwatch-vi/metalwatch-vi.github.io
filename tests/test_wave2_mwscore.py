@@ -148,7 +148,7 @@ class MWScoreV2Tests(unittest.TestCase):
         wm_p = next(p for p in projects if p["id"] == "winmac-sahib453")
         wm_tips = build.compute_mw_climb_tips(wm_p, by_id["winmac-sahib453"], t_py)
         self.assertTrue(wm_tips and all(isinstance(s, str) for s in wm_tips))
-        self.assertTrue(any("#538" in s for s in wm_tips))
+        self.assertTrue(any("#663" in s for s in wm_tips))
 
         pre_p = next(p for p in projects if not (p.get("scoring") or {}).get("playable"))
         pre_tips = build.compute_mw_climb_tips(pre_p, by_id[pre_p["id"]], t_py)
@@ -172,7 +172,7 @@ class MWScoreV2Tests(unittest.TestCase):
         ]
         self.assertEqual(build.compute_mw_score_v2(heavy, [self.high_run], as_of_day="2026-12-24")["breakdown"]["penalty"], -4.0)
 
-        # Live WinMac state: #492 closed/resolved, #538 active warning (-1.0)
+        # Live WinMac state: #492 closed/resolved, #538 resolved in v0.1.16, #663 active warning (-1.0)
         meta = build.load_json("meta.json")
         projects = build.load_json("projects.json")
         mac_tests = build.load_json("mac_tests.json")
@@ -183,8 +183,11 @@ class MWScoreV2Tests(unittest.TestCase):
         self.assertEqual(b492["impact_state"], "resolved")
         b538 = next(b for b in winmac["blockers"] if b["id"] == "winmac-538")
         self.assertEqual(b538["ticket_state"], "open")
-        self.assertEqual(b538["impact_state"], "active")
-        self.assertEqual(b538["severity"], "warning")
+        self.assertEqual(b538["impact_state"], "resolved")
+        b663 = next(b for b in winmac["blockers"] if b["id"] == "winmac-663")
+        self.assertEqual(b663["ticket_state"], "open")
+        self.assertEqual(b663["impact_state"], "active")
+        self.assertEqual(b663["severity"], "warning")
 
         res = build.compute_mw_score_v2(winmac, mac_tests, as_of_day=as_of)
         self.assertEqual(res["breakdown"]["penalty"], -1.0)
@@ -192,18 +195,18 @@ class MWScoreV2Tests(unittest.TestCase):
 
         resolved_copy = copy.deepcopy(winmac)
         for b in resolved_copy["blockers"]:
-            if b["id"] == "winmac-538":
+            if b["id"] == "winmac-663":
                 b["impact_state"] = "resolved"
         res_fixed = build.compute_mw_score_v2(resolved_copy, mac_tests, as_of_day=as_of)
         self.assertEqual(res_fixed["breakdown"]["penalty"], 0.0)
         self.assertAlmostEqual(res_fixed["score"] - res["score"], 1.0, places=1)
 
-        # Data-driven 16 GB alert banner: renders live #538 warning and hides automatically when resolved
+        # Data-driven 16-18 GB / Metal 4 alert banner: renders live #663 warning and hides automatically when resolved
         banner_live = build.render_active_16gb_alert_html(projects)
         self.assertIn('id="active-alert"', banner_live)
         self.assertIn("WinMac (sahib453)", banner_live)
         self.assertIn("WARNING", banner_live)
-        self.assertIn("issues/538", banner_live)
+        self.assertIn("issues/663", banner_live)
         self.assertNotIn("#492", banner_live)
         self.assertNotIn("v0.1.13", banner_live)
         self.assertEqual(build.render_active_16gb_alert_html([resolved_copy]), "")

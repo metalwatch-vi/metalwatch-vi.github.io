@@ -927,7 +927,11 @@ def compute_mw_climb_tips(project, mw_res, t_py):
     pen = float(bd.get("penalty") or 0.0)
     if pen < 0.0:
         reg_b = next(
-            (b for b in (project.get("blockers") or []) if b.get("impact_state") == "active" and b.get("severity")),
+            (
+                b for b in (project.get("blockers") or [])
+                if b.get("impact_state") == "active"
+                and MW_PENALTY_BY_SEV.get(str(b.get("severity") or "").strip().lower(), 0.0) < 0.0
+            ),
             None,
         )
         reg_id = str(reg_b.get("source") or reg_b.get("id") or "active regression") if reg_b else "active regression"
@@ -1447,17 +1451,21 @@ def build_progress_json(meta, projects, mac_tests):
     return json.dumps(compute_progress_pulse(meta, projects, mac_tests), indent=2, ensure_ascii=False) + "\n"
 
 
-def render_active_16gb_alert_html(projects, asset_prefix="", t_py=None, on_16gb_page=False, tr_py=None):
-    """Data-driven Active 16 GB Alert Banner for /, /16gb/, and /ports/<slug>/."""
+EVERGREEN_16GB_GUIDANCE = "Use WINMAC_SET=16gb for tuned Series S memory budgets on 16 GB Macs."
+_UMA_ALERT_RE = re.compile(
+    r"\b(?:(?:16|18)(?:\s*[-/]\s*\d+)?\s*(?:gb|gib|g)|metal\s*4|mtl4|apple9|uma)\b",
+    re.I,
+)
+
+
+def find_active_uma_blocker(projects, project_id=None):
+    """Return top active warning/critical blocker affecting 16-18 GB / Metal 4 UMA, or None."""
     sev_rank = {"disqualifying": 0, "major_regression": 1, "warning": 2}
-    sev_labels = {
-        "disqualifying": "DISQUALIFYING",
-        "major_regression": "MAJOR REGRESSION",
-        "warning": "WARNING",
-    }
     matches = []
     for p in projects or []:
         if not p or p.get("archived"):
+            continue
+        if project_id and p.get("id") != project_id:
             continue
         for b in p.get("blockers") or []:
             if b.get("impact_state") != "active":
@@ -1466,14 +1474,67 @@ def render_active_16gb_alert_html(projects, asset_prefix="", t_py=None, on_16gb_
             if sev not in sev_rank:
                 continue
             summary_raw = str(b.get("summary") or "").strip()
-            if not re.search(r"\b16(?:\s*[-/]\s*\d+)?\s*(?:gb|gib|g)\b", summary_raw, re.I):
+            if not _UMA_ALERT_RE.search(summary_raw):
                 continue
             dt_num = int(re.sub(r"\D", "", str(b.get("date") or ""))[:8] or "0")
             matches.append((sev_rank[sev], -dt_num, str(b.get("id") or ""), p, b, sev))
     if not matches:
-        return ""
+        return None
     matches.sort(key=lambda item: (item[0], item[1], item[2]))
     _, _, _, top_p, top_b, top_sev = matches[0]
+    return top_p, top_b, top_sev
+
+
+def active_project_warning(projects, project_id):
+    """Return (tag, raw_summary) for top active warning/critical blocker on project_id, or ('', '')."""
+    sev_rank = {"disqualifying": 0, "major_regression": 1, "warning": 2}
+    matches = []
+    for p in projects or []:
+        if not p or p.get("archived") or p.get("id") != project_id:
+            continue
+        for b in p.get("blockers") or []:
+            if b.get("impact_state") != "active":
+                continue
+            sev = str(b.get("severity") or "").lower()
+            if sev not in sev_rank:
+                continue
+            dt_num = int(re.sub(r"\D", "", str(b.get("date") or ""))[:8] or "0")
+            matches.append((sev_rank[sev], -dt_num, str(b.get("id") or ""), b))
+    if not matches:
+        return "", ""
+    matches.sort(key=lambda item: (item[0], item[1], item[2]))
+    top_b = matches[0][3]
+    summary_raw = str(top_b.get("summary") or "").strip()
+    src = str(top_b.get("source") or "").strip()
+    m_num = re.search(r"#(\d+)$", src)
+    tag = f"#{m_num.group(1)}" if m_num else ""
+    return tag, summary_raw
+
+
+def active_uma_warning_text(projects, project_id=None):
+    """Live active 16-18 GB / Metal 4 UMA warning summary from projects.json, with evergreen fallback."""
+    hit = find_active_uma_blocker(projects, project_id=project_id)
+    if not hit:
+        return EVERGREEN_16GB_GUIDANCE
+    top_p, top_b, _ = hit
+    summary_raw = str(top_b.get("summary") or "").strip()
+    src = str(top_b.get("source") or "").strip()
+    m_num = re.search(r"#(\d+)$", src)
+    ref = f" #{m_num.group(1)}" if m_num else ""
+    return f"Active advisory ({top_p.get('name') or top_p.get('id')}{ref}): {summary_raw}"
+
+
+def render_active_16gb_alert_html(projects, asset_prefix="", t_py=None, on_16gb_page=False, tr_py=None):
+    """Data-driven Active 16-18 GB / Metal 4 Advisory Banner for /, /16gb/, and /ports/<slug>/."""
+    sev_labels = {
+        "disqualifying": "DISQUALIFYING",
+        "major_regression": "MAJOR REGRESSION",
+        "warning": "WARNING",
+    }
+    hit = find_active_uma_blocker(projects)
+    if not hit:
+        return ""
+    top_p, top_b, top_sev = hit
 
     base_kicker = t_py("alert_16gb_kicker") if t_py else "ACTIVE 16 GB ALERT"
     sev_badge = sev_labels[top_sev]
@@ -1614,7 +1675,7 @@ summary::-webkit-details-marker { display: none; }
 .topbar-inner, .mc-spot-head, .mc-verdict-row, .alert-16gb, .wins-head, .bar-track-head, .sec-head, .rc-v2-top, .rc-v2-meta, .rc-drawer-foot, .pb-teaser, .footer-inner, .pop-cluster-row, .hero-tier-top, .lang-opt, .mini-top, .pb-card-head, .rc-mw-pill-top { display: flex; align-items: center; justify-content: space-between; }
 .tech-log-details[open] .faq-chev, .faq-item[open] .faq-chev, .sec-fold[open] > .sec-fold-summary .faq-chev, .rc-tech-details[open] .rc-tech-chev { transform: rotate(45deg); }
 .nav-links::-webkit-scrollbar, .mobile-nav::-webkit-scrollbar, .mc-hubs::-webkit-scrollbar { display: none; }
-.section-block, .launcher-box, .race-card, .mac-checker-spotlight, .alert-16gb, .wins-section, .cmp-lch-strip { scroll-margin-top: 84px; }
+.section-block, .launcher-box, .bt-box, .race-card, .mac-checker-spotlight, .alert-16gb, .wins-section, .cmp-lch-strip { scroll-margin-top: 84px; }
 .wins-section, .overall-card, .scoring-card, .hub-hero, .sec-fold, .hw-table-wrap, .faq-item, .pb-card, .mini-card, .race-card, .lch-col, .hw-th, .mw-pillar-card, .rc-mw-pill, .rc-parity-foot { background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
 .mc-spot-verdict, .mc-hub-pill, .win-card, .tech-log-details, .ticker-item, .stat-tile, .bar-mode-toggle, .act-badge, .fps60-track, .rc-tech-details, .sc-track-card, .sc-gw-pill, .sc-formula, .cmp-lch-strip { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; }
 .nav-links .nav-pb, .icon-btn, .hero-cta, .hero-fresh-pill, .hero-star-pill, .hero-tier-grade, .mc-pill-btn, .mc-rec-link, .mc-jump-btn, .mc-hub-pill, .alert-16gb-btn, .brief-delta, .bar-mode-toggle, .bar-mode-btn, .pin-cluster-badge, .master-track, .master-fill, .seg-pills, .seg-btn, .sort-select, .pill, .mw-grade-pill, .act-badge, .fps60-track, .fps60-fill, .rc-btn, .rc-mw-bar-track, .rc-mw-bar-fill, .ports-reveal-btn, .lch-pill, .inline-bar, .inline-bar-fill, .mt-cta, .mt-note-btn, .mt-more-btn, .sc-gw-pill { border-radius: 99px; }
@@ -1917,6 +1978,29 @@ summary::-webkit-details-marker { display: none; }
 .ports-reveal-wrap { display: flex; justify-content: center; margin-top: 18px; }
 .ports-reveal-btn { padding: 10px 20px; border: 1px solid var(--border-strong); background: var(--card); color: var(--text); font-size: .8rem; font-weight: 700; }
 
+/* ADAMANTIUM BREAKTHROUGHS SPOTLIGHT */
+.bt-box { margin-top: 34px; border: 1px solid color-mix(in srgb,var(--purple) 36%,transparent); border-radius: 18px; padding: 22px 24px; background: linear-gradient(135deg,color-mix(in srgb,var(--purple) 9%,var(--card)),color-mix(in srgb,var(--pink) 6%,var(--card)) 56%,var(--card)); }
+.bt-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.bt-kicker { font-family: var(--font-mono); font-size: .7rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--purple); }
+.bt-sub { font-size: .84rem; color: var(--text-2); margin-top: 4px; max-width: 72ch; }
+.bt-ver-pill { font-family: var(--font-mono); font-size: .72rem; font-weight: 800; padding: 4px 10px; border-radius: 99px; border: 1px solid color-mix(in srgb,var(--pink) 42%,transparent); background: color-mix(in srgb,var(--pink) 12%,var(--card)); color: var(--pink); white-space: nowrap; }
+.bt-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin-top: 14px; }
+.bt-card { border: 1px solid var(--border-strong); border-radius: 14px; background: var(--card); padding: 14px 15px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.bt-card:hover { border-color: color-mix(in srgb,var(--purple) 55%,transparent); }
+.bt-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.bt-tier { font-family: var(--font-mono); font-size: .66rem; font-weight: 800; letter-spacing: .05em; padding: 2px 8px; border-radius: 99px; border: 1px solid color-mix(in srgb,var(--gold) 45%,transparent); background: color-mix(in srgb,var(--gold) 12%,var(--card-2)); color: var(--gold); }
+.bt-hw { font-family: var(--font-mono); font-size: .68rem; color: var(--text-3); }
+.bt-metric { font-family: var(--font-mono); font-size: .75rem; font-weight: 800; color: var(--green); }
+.bt-title { font-size: .92rem; font-weight: 800; line-height: 1.3; color: var(--text); }
+.bt-desc { font-size: .8rem; color: var(--text-2); line-height: 1.46; }
+.bt-card-foot { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.bt-src { font-family: var(--font-mono); font-size: .68rem; color: var(--text-3); }
+.bt-link { font-family: var(--font-mono); font-size: .74rem; font-weight: 800; color: var(--pink); }
+.bt-link:hover { text-decoration: underline; }
+.bt-foot { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.bt-foot-txt { font-size: .79rem; color: var(--text-2); flex: 1 1 380px; min-width: 0; }
+.bt-foot-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
 /* LAUNCHERS */
 .launcher-box { margin-top: 40px; border: 1px solid color-mix(in srgb,var(--cyan) 36%,transparent); border-radius: 18px; padding: 24px 26px; background: linear-gradient(135deg,color-mix(in srgb,var(--cyan) 8%,var(--card)),color-mix(in srgb,var(--green) 5%,var(--card)) 55%,var(--card)); }
 .lch-kicker { font-size: .72rem; font-weight: 800; color: var(--cyan); }
@@ -2086,7 +2170,7 @@ summary::-webkit-details-marker { display: none; }
 }
 @media (max-width: 920px) {
   .hero { min-height: 0; }
-  .overall-top, .hero-grid, .wins-grid, .launcher-grid-2, .mw-pillars-grid, .rc-status-grid, .mini-grid, .scoring-grid, .brief-list, .pb-grid { grid-template-columns: minmax(0,1fr); }
+  .overall-top, .hero-grid, .wins-grid, .bt-grid, .launcher-grid-2, .mw-pillars-grid, .rc-status-grid, .mini-grid, .scoring-grid, .brief-list, .pb-grid { grid-template-columns: minmax(0,1fr); }
   .stat-tiles, .hw-thresholds, .sc-track-grid, .rc-mw-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .milestone-row { display: none; }
 }
@@ -2106,7 +2190,7 @@ summary::-webkit-details-marker { display: none; }
   .hero-tier-card { padding: 9px 10px; }
   .hero-tier-lbl { font-size: .66rem; }
   .hero-tier-grade { font-size: .66rem; padding: 1px 5px; }
-  .mac-checker-spotlight, .race-card, .launcher-box, .mini-card, .pb-card, .pb-teaser, .hub-hero { padding: 14px; }
+  .mac-checker-spotlight, .race-card, .bt-box, .launcher-box, .mini-card, .pb-card, .pb-teaser, .hub-hero { padding: 14px; }
   .hub-hero { margin-top: 16px; }
   .hub-h1 { font-size: clamp(1.75rem,8vw,2.3rem); }
   .overall-card { padding: 20px 14px; overflow: hidden; }
@@ -4450,12 +4534,13 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
     lch_americas = next((l for l in launchers_list if l.get("id") == "americas-launcher-macos"), launchers_list[0] if launchers_list else None)
     lch_winmac = next((l for l in launchers_list if l.get("id") == "winmac-launcher-macos"), launchers_list[1] if len(launchers_list) > 1 else None)
 
-    def _compact_lch_col(lch, desc_key, warn_key="", col_id=""):
+    def _compact_lch_col(lch, desc_key, warn_pair=("", ""), col_id=""):
         if not lch:
             return ""
         l_id = html.escape(str(lch.get("id") or ""))
         l_name = html.escape(str(lch.get("name") or ""))
-        l_ver = html.escape(str(lch.get("version") or ""))
+        l_ver_raw = str(lch.get("version") or "")
+        l_ver = html.escape(l_ver_raw)
         l_stars = lch.get("stars")
         stars_span = f'<span class="lch-pill">★ {html.escape(str(l_stars))}</span>' if l_stars is not None else ""
         logo_rel = lch.get("logo")
@@ -4463,13 +4548,20 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
             f'<img class="lch-col-logo" src="{asset_prefix}{html.escape(logo_rel)}" alt="{l_name} logo" width="48" height="48" loading="eager" decoding="async">'
             if logo_rel else ""
         )
-        warn_html = f'<div class="lch-col-warn" data-i18n="{warn_key}">{html.escape(t_py(warn_key))}</div>' if warn_key else ""
+        desc_txt = t_py(desc_key).replace("{version}", l_ver_raw)
+        w_tag, w_raw = warn_pair
+        if w_raw:
+            w_tr = tr_py(w_raw) if tr_py else w_raw
+            w_prefix = f"{w_tag}: " if w_tag else ""
+            warn_html = f'<div class="lch-col-warn">{html.escape(w_prefix + w_tr)}</div>'
+        else:
+            warn_html = ""
         id_attr = f' id="{html.escape(col_id)}"' if col_id else ""
         return (
             f'<div class="lch-col"{id_attr}>'
             f'<div class="lch-col-head">{logo_img}<div><h3 class="lch-col-title">{l_name}</h3>'
             f'<div class="lch-meta-row" style="margin-top:4px"><span class="lch-pill ver">{l_ver}</span>{stars_span}</div></div></div>'
-            f'<p class="lch-col-desc" data-i18n="{desc_key}">{html.escape(t_py(desc_key))}</p>'
+            f'<p class="lch-col-desc">{html.escape(desc_txt)}</p>'
             f'{warn_html}'
             f'<div class="lch-col-foot">'
             f'<a class="lch-cta-primary" href="{html.escape(lch.get("releases_url") or "")}" target="_blank" rel="noopener noreferrer" data-i18n="launcher_btn_download" data-umami-event="launcher-download" data-umami-event-launcher="{l_id}">{html.escape(t_py("launcher_btn_download"))}</a>'
@@ -4477,13 +4569,14 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
             f'</div></div>'
         )
 
+    winmac_lch_warn = active_project_warning(projects, "winmac-sahib453")
     launcher_section_html = (
         f'\n    <section class="launcher-box" id="mac-launcher">\n'
         f'      <div class="lch-kicker" data-i18n="launcher_kicker">{html.escape(t_py("launcher_kicker"))}</div>\n'
         f'      <h2 class="sec-title" style="margin-top:4px;font-size:1.3rem" data-i18n="launcher_unified_title">{html.escape(t_py("launcher_unified_title"))}</h2>\n'
         f'      <div class="launcher-grid-2">\n'
         f'        {_compact_lch_col(lch_americas, "launcher_americas_short")}\n'
-        f'        {_compact_lch_col(lch_winmac, "launcher_winmac_short", warn_key="launcher_winmac_16g_note", col_id="launcher-winmac-launcher-macos")}\n'
+        f'        {_compact_lch_col(lch_winmac, "launcher_winmac_short", warn_pair=winmac_lch_warn, col_id="launcher-winmac-launcher-macos")}\n'
         f'      </div>\n'
         f'      <div class="lch-reqs-bar">\n'
         f'        <div data-i18n="launcher_req_hw">{html.escape(t_py("launcher_req_hw"))}</div>\n'
@@ -4492,6 +4585,41 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         f'      </div>\n'
         f'    </section>\n'
     ) if launchers_list else ""
+
+    featured_bt = (pb.get("meta") or {}).get("featured_breakthroughs") or []
+    bt_cards_html = "".join(
+        f'<article class="bt-card" id="{html.escape(str(item.get("id") or ""))}">'
+        f'<div class="bt-top"><span class="bt-tier">{html.escape(str(item.get("tier") or "ADAMANTIUM"))}</span>'
+        f'<span class="bt-hw">{html.escape(str(item.get("hardware") or ""))}</span></div>'
+        f'<div class="bt-metric">{html.escape(str(item.get("metric") or ""))}</div>'
+        f'<h3 class="bt-title">{html.escape(str(item.get("title") or ""))}</h3>'
+        f'<p class="bt-desc">{html.escape(str(item.get("summary") or ""))}</p>'
+        f'<div class="bt-card-foot">'
+        f'<span class="bt-src">{html.escape(str(item.get("source_ref") or ""))}</span>'
+        f'<a class="bt-link" href="{asset_prefix}playbook/guides/{html.escape(str(item.get("guide_slug") or ""))}/" data-umami-event="spotlight-guide" data-umami-event-guide="{html.escape(str(item.get("guide_slug") or ""))}">{html.escape(t_py("bt_read_guide"))}</a>'
+        f'</div></article>'
+        for item in featured_bt[:3]
+    )
+    breakthroughs_section_html = (
+        f'\n    <section class="bt-box" id="dev-breakthroughs" aria-labelledby="bt-heading">\n'
+        f'      <div class="bt-head">\n'
+        f'        <div>\n'
+        f'          <div class="bt-kicker" data-i18n="bt_kicker">{html.escape(t_py("bt_kicker"))}</div>\n'
+        f'          <h2 class="sec-title" id="bt-heading" style="margin-top:4px;font-size:1.28rem" data-i18n="bt_title">{html.escape(t_py("bt_title"))}</h2>\n'
+        f'          <p class="bt-sub" data-i18n="bt_sub">{html.escape(t_py("bt_sub"))}</p>\n'
+        f'        </div>\n'
+        f'        <span class="bt-ver-pill">Playbook {html.escape(pb_ver)} · {guides_n} Blueprints</span>\n'
+        f'      </div>\n'
+        f'      <div class="bt-grid">{bt_cards_html}</div>\n'
+        f'      <div class="bt-foot">\n'
+        f'        <div class="bt-foot-txt">{html.escape(t_py("bt_more_leads"))}</div>\n'
+        f'        <div class="bt-foot-actions">\n'
+        f'          <a class="rc-btn" href="{asset_prefix}playbook/" data-i18n="bt_cta_playbook" data-umami-event="spotlight-playbook">{html.escape(t_py("bt_cta_playbook"))}</a>\n'
+        f'          <a class="rc-btn" href="{asset_prefix}playbook/delta.md" data-i18n="bt_cta_delta" data-umami-event="spotlight-delta">{html.escape(t_py("bt_cta_delta"))}</a>\n'
+        f'        </div>\n'
+        f'      </div>\n'
+        f'    </section>\n'
+    ) if featured_bt else ""
 
     def _clip_mini(txt, lim=145):
         s = re.sub(r"\s+", " ", str(txt or "")).strip()
@@ -4987,7 +5115,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         <button id="show-all-ports-btn" class="ports-reveal-btn" type="button" aria-expanded="false">{html.escape(show_all_ports_txt)}</button>
       </div>
     </section>
-{launcher_section_html}
+{breakthroughs_section_html}{launcher_section_html}
     <section class="section-block" id="mac-tests">
       <div class="sec-head">
         <div>
@@ -5227,11 +5355,6 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
     return html_out, data_js_text, data_tests_js_text
 
 
-AIR_16_WARNING = (
-    "On the 16 GB M5 Air, stay on v0.1.13 with WINMAC_SET=16gb. "
-    "WinMac v0.1.14 has a memory regression (#492, +833 MiB wrapped, 14.4 to 8.8 avg FPS)."
-)
-
 CHIP_HUBS = ("m1", "m2", "m3", "m4", "m5", "m6")
 CHIP_PROFILES = {
     "m1": {
@@ -5379,8 +5502,8 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
         "best_16_run": best_16_run,
     }
     ram_guidance = prof["ram_guidance"].format(**ctx)
-    if chip_key == "m5":
-        ram_guidance += " " + AIR_16_WARNING
+    if chip_key in ("m3", "m4", "m5"):
+        ram_guidance += " " + active_uma_warning_text(projects)
     faq_items = [(q.format(**ctx), a.format(**ctx)) for q, a in prof["faq"]]
 
     page_title = (
@@ -5701,13 +5824,14 @@ def build_16gb_hub_html(meta, projects, hardware, mac_tests, ecosystem, playbook
     vivid_txt = _proj_stat(vivid, "VIvid")
     vine_txt = _proj_stat(vine, "VIne")
     srt_txt = _proj_stat(srt, "MacBox GDK (srt54558)")
+    uma_warn = active_uma_warning_text(projects)
     primary_16_flag = (
-        f'Use <code>WINMAC_SET=16gb</code> for Series S memory tuning. <strong>{html.escape(AIR_16_WARNING)}</strong>'
+        f'Use <code>WINMAC_SET=16gb</code> for Series S memory tuning. <strong>{html.escape(uma_warn)}</strong>'
         if primary_16 and primary_16.get("id") == "winmac-sahib453"
         else f"Selected via unified Verified rubric ({html.escape(rec_16_reason)})."
     )
     primary_16_faq_flag = (
-        " with WINMAC_SET=16gb (use v0.1.13 on M5 Air 16 GB due to #492)"
+        f" ({uma_warn})"
         if primary_16 and primary_16.get("id") == "winmac-sahib453"
         else ""
     )
@@ -7259,17 +7383,18 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
     neon_txt = _pstat(neon) if neon else "NeonFrames"
     spec_m1 = _pstat(zverdvd) if zverdvd else (_pstat(forjavi) if forjavi else "ForjaVI")
 
+    uma_warn = active_uma_warning_text(projects)
     pick_16_flag = " with WINMAC_SET=16gb" if pick_16["id"] == "winmac-sahib453" else ""
-    pick_16_warning = f"{AIR_16_WARNING} " if pick_16["id"] == "winmac-sahib453" else ""
+    pick_16_warning = f"{uma_warn} " if pick_16["id"] == "winmac-sahib453" else ""
     pick_16_card_detail = (
         'Build <code>3dda229</code> sustained 20-24 native FPS for 45 min on a base M5 with 16 GB '
         '(full run 14.0 mean / 16.3 median). '
-        f'<strong>{html.escape(AIR_16_WARNING)}</strong>'
+        f'<strong>{html.escape(uma_warn)}</strong>'
         if pick_16["id"] == "winmac-sahib453"
         else f'Selected by the unified Verified rubric ({html.escape(rec_16_reason)}).'
     )
     lch_16_card_detail = (
-        f'Available via <a href="../#mac-launcher">{html.escape(lch_label)}</a> or standalone WinMac.app. {html.escape(AIR_16_WARNING)}'
+        f'Available via <a href="../#mac-launcher">{html.escape(lch_label)}</a> or standalone WinMac.app. {html.escape(uma_warn)}'
         if lch_16["id"] == "winmac-sahib453"
         else f'Installed via <a href="../#mac-launcher">{html.escape(lch_label)}</a> with shared prefix save switching.'
     )
@@ -7635,11 +7760,12 @@ def build_fixes_html(meta, projects, mac_tests, ecosystem, playbook, site_root, 
         )
     archived_html = "".join(archived_rows)
 
+    uma_warn = active_uma_warning_text(projects)
     faq_items = [
         (
             "Why does MacBox GDK or WinMac crash or turn blurry on a 16 GB Mac?",
-            f"16 GB Apple Silicon Macs hit a hard ~11.8 GiB UMA working set cliff under Wine + D3DMetal, causing mip-downscale texture blur or Mach VM OOM crashes. {AIR_16_WARNING} For other 16 GB Macs, test the WinMac Series S memory preset, or run zero-Wine Pure ARM64 {native_top['name']} at ~9.4 GiB wired memory. See /16gb/, /air-mod/, and /playbook/guides/mach-vm-uma/.",
-            f'16 GB Apple Silicon Macs hit a hard <strong>~11.8 GiB UMA working set cliff</strong> under Wine + D3DMetal, causing mip-downscale texture blur or Mach VM OOM crashes. <strong>{html.escape(AIR_16_WARNING)}</strong> For other 16 GB Macs, test the WinMac Series S memory preset, or run zero-Wine Pure ARM64 <strong>{html.escape(native_top["name"])}</strong> at ~9.4 GiB wired memory. See the <a href="../16gb/">16 GB Survival Guide</a>, <a href="../air-mod/">Air Thermal Mod Guide</a>, and <a href="../playbook/guides/mach-vm-uma/">Mach VM &amp; UMA Blueprint</a>.',
+            f"16 GB Apple Silicon Macs hit a hard ~11.8 GiB UMA working set cliff under Wine + D3DMetal, causing mip-downscale texture blur or Mach VM OOM crashes. {uma_warn} For other 16 GB Macs, test the WinMac Series S memory preset, or run zero-Wine Pure ARM64 {native_top['name']} at ~9.4 GiB wired memory. See /16gb/, /air-mod/, and /playbook/guides/mach-vm-uma/.",
+            f'16 GB Apple Silicon Macs hit a hard <strong>~11.8 GiB UMA working set cliff</strong> under Wine + D3DMetal, causing mip-downscale texture blur or Mach VM OOM crashes. <strong>{html.escape(uma_warn)}</strong> For other 16 GB Macs, test the WinMac Series S memory preset, or run zero-Wine Pure ARM64 <strong>{html.escape(native_top["name"])}</strong> at ~9.4 GiB wired memory. See the <a href="../16gb/">16 GB Survival Guide</a>, <a href="../air-mod/">Air Thermal Mod Guide</a>, and <a href="../playbook/guides/mach-vm-uma/">Mach VM &amp; UMA Blueprint</a>.',
         ),
         (
             "How do I fix severe stutter and high kernel CPU usage under Wine on macOS?",
@@ -7820,7 +7946,7 @@ def build_fixes_html(meta, projects, mac_tests, ecosystem, playbook, site_root, 
             <h3 class="pb-card-title">1. 16 GB Mac OOM Crash &amp; Blurry Textures</h3>
             <span class="pb-card-meta">~11.8 GiB UMA Cliff</span>
           </div>
-          <p class="pb-card-desc">Wine + D3DMetal world heaps exceed the ~11.8 GiB UMA working set cliff on 16 GB Macs, causing mip-downscale blur or swap stalls. <strong>{html.escape(AIR_16_WARNING)}</strong> Other options include {html.escape(winmac['name'])} (<code>WINMAC_SET=16gb</code> native Metal memory governor, optional FSR 4 v4.7 <code>#133 isDepthReversed</code> fix, <code>KEPT_MIPS_MB=320</code>) or Pure ARM64 <strong>{html.escape(native_top['name'])}</strong> (~9.4 GiB wired). Read the <a href="../16gb/">16 GB Guide</a>, <a href="../air-mod/">Air Thermal Mod</a>, and <a href="../playbook/guides/mach-vm-uma/">Mach VM &amp; UMA Blueprint</a>.</p>
+          <p class="pb-card-desc">Wine + D3DMetal world heaps exceed the ~11.8 GiB UMA working set cliff on 16 GB Macs, causing mip-downscale blur or swap stalls. <strong>{html.escape(uma_warn)}</strong> Other options include {html.escape(winmac['name'])} (<code>WINMAC_SET=16gb</code> native Metal memory governor, optional FSR 4 v4.7 <code>#133 isDepthReversed</code> fix, <code>KEPT_MIPS_MB=320</code>) or Pure ARM64 <strong>{html.escape(native_top['name'])}</strong> (~9.4 GiB wired). Read the <a href="../16gb/">16 GB Guide</a>, <a href="../air-mod/">Air Thermal Mod</a>, and <a href="../playbook/guides/mach-vm-uma/">Mach VM &amp; UMA Blueprint</a>.</p>
         </article>
         <article class="pb-card">
           <div class="pb-card-head">
@@ -8647,7 +8773,7 @@ def build_air_mod_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
         </article>
         <article class="am-trick">
           <h3>3. Dial In the Exact VI / Leonida 16 GB Flags</h3>
-          <p><strong>{html.escape(AIR_16_WARNING)}</strong> For other 16 GB models, test {html.escape(winmac['name'])} with <code>WINMAC_SET=16gb</code> (native Metal memory governor), <code>RAYS=0</code>, optional FSR 4 v4.7 M1-M6 defaults, and <code>WINMAC_OUTPUT=1280x720</code> (480p-&gt;720p) and check usage against the ~11.8 GiB working set. Also test macOS Game Mode ON vs OFF (some M4 testers saw Game Mode trigger premature throttling). See <a href="../16gb/" data-umami-event="air-mod-to-16gb">16 GB Guide</a> and <a href="../bench/" data-umami-event="air-mod-to-bench">/bench/ Log Analyzer</a>.</p>
+          <p><strong>{html.escape(active_uma_warning_text(projects))}</strong> For other 16 GB models, test {html.escape(winmac['name'])} with <code>WINMAC_SET=16gb</code> (native Metal memory governor), <code>RAYS=0</code>, optional FSR 4 v4.7 M1-M6 defaults, and <code>WINMAC_OUTPUT=1280x720</code> (480p-&gt;720p) and check usage against the ~11.8 GiB working set. Also test macOS Game Mode ON vs OFF (some M4 testers saw Game Mode trigger premature throttling). See <a href="../16gb/" data-umami-event="air-mod-to-16gb">16 GB Guide</a> and <a href="../bench/" data-umami-event="air-mod-to-bench">/bench/ Log Analyzer</a>.</p>
         </article>
         <article class="am-trick">
           <h3>4. Hard Desk Surface (Optional +32% Bonus for 1-Hour Sessions)</h3>
@@ -8713,7 +8839,7 @@ FLAGSHIP_PORT_HUBS = (
         "h1": "WinMac (sahib453): Apple Silicon Benchmarks, Setup & Compatibility",
         "project_ids": ("winmac-sahib453",),
         "stack_label": "Hybrid Direct Metal (Rosetta 2 + Wine + native Metal backend, zero D3DMetal)",
-        "ram_guidance": "16 GB tuned minimum · 24 GB+ Series S · 32-48+ GB Series X and 4K RT. " + AIR_16_WARNING,
+        "ram_guidance": "16 GB tuned minimum · 24 GB+ Series S · 32-48+ GB Series X and 4K RT.",
         "launcher_note": "Supported via Americas Launcher MacOS (1-click) AND the official standalone WinMac.app SwiftUI launcher (zero bundled title shaders, native Metal ray queries).",
         "blueprints": ("mach-vm-uma", "shaders-air-agx", "rt-bvh-metalfx-denoised", "tbdr-pass-fusion"),
         "keywords": ["WinMac", "sahib453/WinMac", "WinMac.app", "WINMAC_SET=16gb", "Apple Silicon", "macOS", "Native Metal", "Direct Metal", "Native FPS"],
@@ -8865,13 +8991,14 @@ def build_port_hub_html(hub, meta, projects, mac_tests, ecosystem, playbook, sit
         if slug == "winmac"
         else f"Tracked launcher version: {americas_lbl}."
     )
+    hub_ram_guidance = hub["ram_guidance"] + (f" {active_uma_warning_text(hub_projects)}" if slug == "winmac" else "")
     launcher_card = (
         f'<article class="pb-card">'
         f'<div class="pb-card-head">'
         f'<h3 class="pb-card-title">RAM Floor &amp; 1-Click Launcher Setup</h3>'
         f'<span class="pill mt-pill">Setup</span>'
         f'</div>'
-        f'<p class="pb-card-desc"><strong>RAM guidance:</strong> {html.escape(hub["ram_guidance"])}</p>'
+        f'<p class="pb-card-desc"><strong>RAM guidance:</strong> {html.escape(hub_ram_guidance)}</p>'
         f'<p class="pb-card-desc"><strong>Launcher support:</strong> {html.escape(hub["launcher_note"])}</p>'
         f'<p class="pb-card-desc" style="font-size:0.82rem;color:var(--text-3)">{html.escape(tracked_lch_card_txt)}</p>'
         f'<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:10px;font-size:0.84rem">'
@@ -8967,7 +9094,7 @@ def build_port_hub_html(hub, meta, projects, mac_tests, ecosystem, playbook, sit
         ),
         (
             f"How much unified RAM does {hub['short']} need on macOS?",
-            f"{hub['ram_guidance']} Best audited <=18 GB run for this hub: {best_16_txt}.",
+            f"{hub_ram_guidance} Best audited <=18 GB run for this hub: {best_16_txt}.",
         ),
         (
             f"How do I install {hub['short']} and what are the closest alternatives?",
@@ -10133,7 +10260,10 @@ def build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, i
         )
 
     def rt_links(ids, guide_slug=None):
-        out_l = "".join(f'<a href="#{html.escape(rid)}">#{html.escape(rid)}</a>' for rid in (ids or []))
+        arr = list(ids or [])
+        if len(arr) > 6:
+            arr = arr[:2] + arr[-4:]
+        out_l = "".join(f'<a href="#{html.escape(rid)}">#{html.escape(rid)}</a>' for rid in arr)
         if guide_slug:
             out_l += f'<a href="guides/{html.escape(guide_slug)}/">Blueprint: {html.escape(guide_slug)} -&gt;</a>'
         return out_l
@@ -10147,7 +10277,7 @@ def build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, i
     def anchor_btn(item_id):
         return f'<button type="button" class="pb-ab">#{html.escape(item_id)}</button>'
 
-    wn_items = "".join(f"<li>{html.escape(r)}</li>" for r in pm.get("whats_new", []))
+    wn_items = "".join(f"<li>{html.escape(r)}</li>" for r in (pm.get("whats_new") or [])[:2])
     qs_items = "".join(f"<li>{html.escape(r)}</li>" for r in pm["agent_quickstart"])
     rt_rows = "".join(
         f'<tr><td><strong>{html.escape(r["symptom"])}</strong></td><td>{rt_links(r["ids"], r.get("guide"))}</td></tr>'
@@ -11399,7 +11529,7 @@ def build_llms_txt(meta, projects, pc_refs, ps5_tools, mac_tests, site_root, pla
         "",
         "## Key Hardware & RAM Thresholds (Apple Silicon)",
         "- 16 GB unified RAM: tight Series S floor (Wine+D3DMetal heap ~17-18 GB triggers swap unless tuned; Verified WinMac build 3dda229 with WINMAC_SET=16gb sustained 45 min at 20-24 real FPS on base M5 16 GB, BareMetalVI Pure ARM64 sustains 25 min at 9.4 GB wired, and VIvid fits ~12.3 GB).",
-        f"- {AIR_16_WARNING}",
+        f"- {active_uma_warning_text(projects)}",
         "- 24 GB unified RAM: practical testing floor for Series S.",
         "- 32–48+ GB unified RAM: comfortable headroom for Series S and Series X.",
         "- M3/M4/M5/M6 cutoff: hardware Ray Tracing and hardware Mesh Shaders (absent on M1/M2); all Apple GPUs use Wave32 vs console RDNA2 Wave64.",

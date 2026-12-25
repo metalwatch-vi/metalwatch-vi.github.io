@@ -10,13 +10,13 @@
 - Flagship Port Hubs: https://metalwatch-vi.github.io/ports/winmac/ (WinMac), https://metalwatch-vi.github.io/ports/macbox-gdk/ (MacBox GDK), https://metalwatch-vi.github.io/ports/baremetalvi/ (BareMetalVI)
 - Troubleshooting, Crashes & Archived Repo Successors: https://metalwatch-vi.github.io/fixes/
 - MacBook Air M4 & M5 Thermal Pad Mod Guide (16 GB / 24 GB / 32 GB): https://metalwatch-vi.github.io/air-mod/
-- Last updated (UTC): 2026-12-24T19:45:00Z
-- Tracked Apple Silicon projects: 44 (35 active, 9 archived) | Audited M1–M6 Mac benchmarks: 176
+- Last updated (UTC): 2026-12-25T09:00:00Z
+- Tracked Apple Silicon projects: 44 (35 active, 9 archived) | Audited M1–M6 Mac benchmarks: 178
 - Policy: Independent technical tracker. Zero game files, binaries, title shaders, screenshots, videos, or game download links. Public open-source metadata and user-reported hardware observations only.
 
 ## Key Hardware & RAM Thresholds (Apple Silicon)
 - 16 GB unified RAM: tight Series S floor (Wine+D3DMetal heap ~17-18 GB triggers swap unless tuned; Verified WinMac build 3dda229 with WINMAC_SET=16gb sustained 45 min at 20-24 real FPS on base M5 16 GB, BareMetalVI Pure ARM64 sustains 25 min at 9.4 GB wired, and VIvid fits ~12.3 GB).
-- On the 16 GB M5 Air, stay on v0.1.13 with WINMAC_SET=16gb. WinMac v0.1.14 has a memory regression (#492, +833 MiB wrapped, 14.4 to 8.8 avg FPS).
+- Active advisory (WinMac (sahib453) #663): v0.1.16 Apple9 (M3/M3 Pro 18 GB, M4 Pro 48 GB): METAL4_CMD=1 triggers iogpu=3/AGX hangs; use WINMAC_METAL4_CMD=0 (#664 ABI 38 dylib).
 - 24 GB unified RAM: practical testing floor for Series S.
 - 32–48+ GB unified RAM: comfortable headroom for Series S and Series X.
 - M3/M4/M5/M6 cutoff: hardware Ray Tracing and hardware Mesh Shaders (absent on M1/M2); all Apple GPUs use Wave32 vs console RDNA2 Wave64.
@@ -45,8 +45,8 @@
 - 3r1 Native Metal (ARM64 + UMA) - 45.0% (Self-reported): In the world (2.0–5.9 HUD FPS · V42 ARM64 AOT + Direct Metal · M1 Max 32 GB) | https://metalwatch-vi.github.io/#proj-3r1-native-metal
 
 ## PC Ceiling Reference (PortWatch Lab Live Top 2)
-- vodka - 93.4% (29.2 FPS Lab · 0.15 crashes/h · NVIDIA / AMD (Windows D3D12) · Discontinued (v0.9.2 · GitHub 451 · No Mirror) · #1 >=100 PortWatch Lab (93.4%))
-- larp-more-better - 93.3% (27.9 FPS Lab · 0.21 crashes/h · NVIDIA / AMD (Windows D3D12) · GitHub Live (★ 2.05k · v0.8.1) · #2 >=100 PortWatch Lab (93.3%))
+- vodka - 93.9% (29.3 FPS Lab · 0.15 crashes/h · NVIDIA / AMD (Windows D3D12) · Discontinued (v0.9.2 · GitHub 451 · No Mirror) · #1 >=100 PortWatch Lab (93.9%))
+- larp-more-better - 93.5% (27.8 FPS Lab · 0.20 crashes/h · NVIDIA / AMD (Windows D3D12) · GitHub Live (★ 2.15k · v0.8.1) · #2 >=100 PortWatch Lab (93.5%))
 
 ## Structured Endpoints
 - Sitemap: https://metalwatch-vi.github.io/sitemap.xml
@@ -77,11 +77,12 @@
 - Hypotheses for validation: https://metalwatch-vi.github.io/playbook/catalog/hypotheses.md
 
 ## Deep Architectural Blueprints (On-Demand Raw Markdown)
-- Zero-Copy Guest Physical Memory, Residency & UMA Budgets (v1.11): https://metalwatch-vi.github.io/playbook/guides/mach-vm-uma.md
-- Wave64->Wave32, MSC/AIR Codegen, RT/BVH & AGX Errata (v1.11): https://metalwatch-vi.github.io/playbook/guides/shaders-air-agx.md
-- Persistent Console BVH Mirroring, HW RT & MetalFX Reconstruction (v1.9): https://metalwatch-vi.github.io/playbook/guides/rt-bvh-metalfx-denoised.md
-- MetalFX 4, FSR 4 INT8 NAX, MTLTensor & HDR10 Reconstruction (v1.2): https://metalwatch-vi.github.io/playbook/guides/upscaling-nax-metalfx.md
-- Breaking the CPU Wall: Lock-Free Recording, GPU Descriptors & HLE (v1.9): https://metalwatch-vi.github.io/playbook/guides/cpu-wall-hle-offloads.md
-- TBDR Pass Fusion, Indirect Splits, Tile Limits & Compression (v1.11): https://metalwatch-vi.github.io/playbook/guides/tbdr-pass-fusion.md
-- Darwin DirectStorage, Presentation, Fault Recovery & Shared-TDP (v1.11): https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime.md
-- Post-Rosetta (macOS 28) Static AOT, HW TSO, Patching & ABI (v1.9): https://metalwatch-vi.github.io/playbook/guides/aot-hw-tso-post-rosetta.md
+- Zero-Copy Guest Physical Memory, Residency & UMA Budgets (v1.12): https://metalwatch-vi.github.io/playbook/guides/mach-vm-uma.md
+- Wave64->Wave32, MSC/AIR Codegen, RT/BVH & AGX Errata (v1.12): https://metalwatch-vi.github.io/playbook/guides/shaders-air-agx.md
+- Persistent Console BVH Mirroring, HW RT & MetalFX Reconstruction (v1.10): https://metalwatch-vi.github.io/playbook/guides/rt-bvh-metalfx-denoised.md
+- MetalFX 4, FSR 4 INT8 NAX, MTLTensor & HDR10 Reconstruction (v1.3): https://metalwatch-vi.github.io/playbook/guides/upscaling-nax-metalfx.md
+- Breaking the CPU Wall: Lock-Free Recording, GPU Descriptors & HLE (v1.10): https://metalwatch-vi.github.io/playbook/guides/cpu-wall-hle-offloads.md
+- TBDR Pass Fusion, Indirect Splits, Tile Limits & Compression (v1.12): https://metalwatch-vi.github.io/playbook/guides/tbdr-pass-fusion.md
+- Darwin DirectStorage, Presentation, Fault Recovery & Shared-TDP (v1.12): https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime.md
+- Post-Rosetta (macOS 28) Static AOT, HW TSO, Patching & ABI (v1.10): https://metalwatch-vi.github.io/playbook/guides/aot-hw-tso-post-rosetta.md
+- Direct In-Process AIR, MTLB Containers, Pipeline Archives & Validation (v1.0): https://metalwatch-vi.github.io/playbook/guides/air-mtlb-archives.md

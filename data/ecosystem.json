@@ -12,7 +12,7 @@
       "release_tag": "mac-3.6.1",
       "release_date": "2026-12-22",
       "license": "GPL-3.0",
-      "stars": 69,
+      "stars": 73,
       "platforms": "Apple Silicon (M1-M6) · macOS 15+",
       "ui_stack": "Native macOS .app (Avalonia)",
       "tagline": "The easiest multi-runner way to try VI on Mac without Terminal: v3.6.1 adds Simplified Chinese localization (#12) on top of v3.6.0's WinMac 0.1.14 shared saves (~/Library/Application Support/WinMac/Saves), Rosetta 2 vs Native ARM64 Wine 12 selector before installing WinMac (sharing saves across both), tabbed Settings (Picture, Controls, DualSense, World, System), and save detection for Palmera alongside larp-macos, vodka-macos, MacBox GDK, srt54558, and BareMetalVI.",
@@ -49,37 +49,37 @@
       "repo": "sahib453/WinMac",
       "url": "https://github.com/sahib453/WinMac",
       "releases_url": "https://github.com/sahib453/WinMac/releases",
-      "version": "v0.1.15",
-      "release_tag": "v0.1.15",
-      "release_date": "2026-12-21",
+      "version": "v0.1.16",
+      "release_tag": "v0.1.16",
+      "release_date": "2026-12-24",
       "license": "GPL-3.0",
-      "stars": 572,
+      "stars": 665,
       "platforms": "Apple Silicon (M1-M6) · macOS 15+",
       "ui_stack": "Native SwiftUI .app",
-      "tagline": "Official standalone native SwiftUI launcher shipped directly with WinMac: guides Rosetta 2, Xcode CLT, Homebrew, GPTK, and optional Native ARM64 Wine 12 + CrossArch setup; v0.1.15 (fef6720) enables solid power lines default (WINMAC_WIRE_OVERLAY=1), scene-change render-target eviction (WINMAC_METAL_TARGET_EVICT_ANY=1), #414/#415 Metal 4 residency fixes, #336/#498/#502, and ABI 38 on top of inline Metal 4 FSR 4, 16:10 outputs, shared Saves, DualSense, 16 GB governor, and SHA-256 auto-updates without Terminal.",
+      "tagline": "Official standalone native SwiftUI launcher shipped directly with WinMac: guides Rosetta 2, Xcode CLT, Homebrew, GPTK, and optional Native ARM64 Wine 12 + CrossArch setup; v0.1.16 (7f643b4, ABI 41) ships faster M3-M5 shaders, the 16-24 GB Metal 4 residency detach fix (#546), macOS 26 crash and 4 s stall fixes (#617/#618), opt-in HDR10, 2304x1440 Series S output, ARM64 SDK link fix (#649), and SHA-256 auto-updates without Terminal. Apple9 (M3/M4 Pro) note: set WINMAC_METAL4_CMD=0 while #663 is active.",
       "steps": [
         {
           "num": "01",
           "title": "Download & Extract Folder",
-          "desc": "Grab WinMac-v0.1.15-macOS-arm64.zip (SHA-256 verified, with signed Radicle mirror fallback when GitHub fails), unzip to a writable folder, read START HERE.txt, and keep WinMac.app beside setup.sh. Saves live in one shared ~/Library/Application Support/WinMac/Saves folder across Rosetta 2 and Native ARM64 Wine. After installing once, future updates run in-app via WinMac -> Check for Updates (Update & Restart)."
+          "desc": "Grab WinMac-v0.1.16-macOS-arm64.zip (SHA-256 verified, with signed Radicle mirror fallback when GitHub fails), unzip to a writable folder, read START HERE.txt, and keep WinMac.app beside setup.sh. Saves live in one shared ~/Library/Application Support/WinMac/Saves folder across Rosetta 2 and Native ARM64 Wine. After installing once, future updates run in-app via WinMac -> Check for Updates (Update & Restart); ARM64 prebuilder users should verify arm64-unix/winmac_metal.dylib updated to ABI 41 (#664)."
         },
         {
           "num": "02",
           "title": "Guided System, GPTK & Optional ARM64 Wine",
-          "desc": "Open System inside WinMac.app to check Rosetta 2, Xcode Command Line Tools, and Homebrew, select your Apple Game Porting Toolkit 4.0 beta 3+ .dmg, and monitor the one-time ~1 hour setup.sh build live in Session. Optionally enable experimental Native ARM64 Wine 12 + CrossArch setup (#200) with loader download timeout/retry."
+          "desc": "Open System inside WinMac.app to check Rosetta 2, Xcode Command Line Tools, and Homebrew, select your Apple Game Porting Toolkit 4.0 beta 3+ .dmg, and monitor the one-time ~1 hour setup.sh build live in Session. Optionally enable experimental Native ARM64 Wine 12 + CrossArch setup (#200, macOS 27.3.1 SDK link fix #649 included in v0.1.16)."
         },
         {
           "num": "03",
-          "title": "Inline Metal 4 FSR 4, 16:10, Apple10 lodBias & Controls",
-          "desc": "v0.1.14 runs FSR 4 inline on Metal 4 (closing #452 stalls), adds 16:10/ultrawide outputs (#351/#426/#427), Apple10 native lodBias (#431), #450 FG UI-split guards, targeted compute barriers default on (17a3118), WINMAC_FRAME_RATE (10-240), and shared Configs (winmac.sahib.win). Pick No rays, Hardware rays (zero bundled title shaders; optional WINMAC_SHADERS_DIR), or Compute rays; install optional FSR 4 v4.7, set WINMAC_SET=16gb for the Metal governor, and toggle opt-in native DualSense (#225)."
+          "title": "Faster M3-M5 Shaders, HDR10, 2304x1440 & Controls",
+          "desc": "v0.1.16 (7f643b4, ABI 41) combines inline Metal 4 FSR 4, faster M3-M5 shaders, opt-in HDR10 (WINMAC_HDR=1), 2304x1440 Series S output, solid power lines, #546 16-24 GB residency detach, #617/#618 stall fixes, and shared Configs (winmac.sahib.win). Pick No rays, Hardware rays (zero bundled title shaders; optional WINMAC_SHADERS_DIR), or Compute rays; set WINMAC_SET=16gb on 16 GB Macs and WINMAC_METAL4_CMD=0 on Apple9 (M3/M4 Pro) until #663 is resolved."
         },
         {
           "num": "04",
           "title": "First-Run Shader Warmup & Logs",
-          "desc": "Select your own Series S executable under Play, let the first start finish translating shaders (v0.1.14 caps cold compute PSO waits at 100 ms via 5a3113f so caches warm smoothly), then quit and relaunch for full cached speed with optional bench-logs recording."
+          "desc": "Select your own Series S executable under Play, let the first start finish translating shaders (cold compute PSO waits capped at 100 ms and pause-menu archive lookup bounded via #618), then quit and relaunch for full cached speed with optional bench-logs recording."
         }
       ],
-      "latest_release_note": "v0.1.15 (fef6720, 2026-12-21) enables solid power lines by default (WINMAC_WIRE_OVERLAY=1), adds scene-change render-target eviction (WINMAC_METAL_TARGET_EVICT_ANY=1), ships #414/#415 Metal 4 residency fixes plus #336/#498/#502 and ABI 38 on top of inline Metal 4 FSR 4 and 16:10 outputs.",
+      "latest_release_note": "v0.1.16 (7f643b4, ABI 41, 2026-12-24) ships faster M3-M5 shaders, the #546 16-24 GB Metal 4 residency detach fix, macOS 26 crash and #617/#618 stall fixes, opt-in HDR10, 2304x1440 Series S output, and the #649 ARM64 SDK link fix. Apple9 (M3/M3 Pro 18 GB, M4 Pro 48 GB) advisory: set WINMAC_METAL4_CMD=0 while #663 Metal 4 lockups are investigated.",
       "disclaimer": "Official WinMac-only launcher (use Americas Launcher above for multi-port switching across MacBox GDK, WinMac, and BareMetalVI). Unnotarized preview; zero game files, title shaders, keys, or SDKs included."
     }
   ]

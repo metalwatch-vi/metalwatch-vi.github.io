@@ -3,183 +3,183 @@
   <id>https://metalwatch-vi.github.io/</id>
   <title>MetalWatch VI - Apple Silicon Compatibility Changelog</title>
   <subtitle>Every serious attempt to run, translate or recompile the leaked Xbox Series and PS5 builds on Apple Silicon, separating Native Metal / ARM64 from Fast-Track Wine.</subtitle>
-  <updated>2026-12-24T19:45:00Z</updated>
+  <updated>2026-12-25T09:00:00Z</updated>
   <link rel="self" type="application/atom+xml" href="https://metalwatch-vi.github.io/feed.xml"/>
   <link rel="alternate" type="text/html" href="https://metalwatch-vi.github.io/"/>
   <author><name>MetalWatch-VI</name></author>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-4148e6bdc968</id>
+    <id>https://metalwatch-vi.github.io/#changelog-6ece359b1b8e</id>
+    <title>WinMac v0.1.16 ships with base M4 &amp; M1 16 GB benchmarks (mt-177..mt-178) and #663 Apple9 advisory; FDS v0.8.3 hardens RT; Playbook v3.13 add</title>
+    <updated>2026-12-25T09:00:00Z</updated>
+    <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
+    <summary>`WinMac v0.1.16` (`7f643b4`, ABI `41`, `★ 665`, `MW-Score 90.1` S) &amp; `mt-177..mt-178`: Ships `#546` 16-24 GB residency detach, faster M3-M5 shaders, HDR10, and `#649` ARM64 link fix; base M4 16 GB hits `10.8 med / 11.3 avg` (`RAYS=1`) and base M1 16 GB hits `10.2 avg` (`10.6` tuned, `RAYS=0`); active `#663` warning flags Apple9 `WINMAC_METAL4_CMD=0` workaround. | `FDS v0.8.3` (`95bbdb7`, `★ 6`), `vodka-macos` (`★ 87`) &amp; PC Ceiling (`93.9%` / `93.5%`): FDS hardens M3-M6 HW RT, 18 GB residency, and character geometry (logs `#14` M5 Max freeze, held `52.0` cap); `vodka-macos` confirms 2-Mac macOS 26.6.2 Rosetta AVX store fault (`#54`); PC Lab (`5,206` testers) syncs `vodka` `93.9%` and `larp-more-better` `93.5%`. | `Playbook v3.13` (9th Blueprint + Frontpage Spotlight) &amp; Stale-Copy Elimination: Splits `shaders-air-agx.md` losslessly into `air-mtlb-archives.md`, drains 13 verified leads (Game Mode DPS=2 paradox, `nextDrawable` + Metal 4 `status=5`, `ResourceAlias` law &amp; AGX 577-659), launches the data-driven Frontpage Adamantium Spotlight, and removes all hardcoded stale release warnings.</summary>
+  </entry>
+  <entry>
+    <id>https://metalwatch-vi.github.io/#changelog-331ebe8dce3f</id>
     <title>WinMac reaches MW-Score 90.1 (Grade S) after 2b186a6 merge wave; FDS v0.8.0 ships HW Metal RT; BareMetalVI restarts; VIctory-SebMac joins (m</title>
     <updated>2026-12-24T19:45:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>`WinMac 2b186a6` (`★ 646`, `MW-Score 90.1` Grade S): Closes `#492`/`#487` and merges `#546` (16-24 GB MTL4 residency detach), `#617` (4s stall fix), `#618` (pause-menu freeze fix), `#613` (cutscene glare), and Apple10 RT refit (`25.3-&gt;27.0 FPS` M5 Pro); `#538` stays active `-1.0` warning until `v0.1.16` tags `#546`, now driving the 100% data-driven 16 GB alert banner. | `FDS v0.8.0` HW RT, `BareMetalVI` Restart (`0c885ee`) &amp; `VIctory-SebMac v1.0.2` (`mt-176`): `Florida Driving Sim v0.8.0` ships native Metal HW RT on M3-M6, leaner pools, and f16 shaders (hits `52.0` Self-reported ceiling); `BareMetalVI` restarts development merging `#1082/#650/#658/#440` with early Metal HW RT trials; `VIctory-SebMac` joins at `14.56 avg` rendered native FPS on M1 Max (`mt-176`, total `176`). | PC VODKA Discontinued, `vodka-macos` (`★ 86`) &amp; Tooling (`Radar v2.9.7` / `Clipper v3.4.2`): SKUZA discontinued PC VODKA on Dec 24 while `v0.9.2` holds `93.4%` (`0.15 c/h`) over `larp-more-better` (`93.3%`) and community forks (`Anachronic` / `vodka-continued`) take over; `vodka-macos` stays active (`#56/#57/#58`), `VIne` (`bb56c33`) reverts regressions, and Radar/Clipper/inbox.py ship cleanup fixes.</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-6a26bb8a884e</id>
+    <id>https://metalwatch-vi.github.io/#changelog-dc0b865d5ee3</id>
     <title>WinMac M3 Pro 18 GB hits 25.7 med &amp; M3 Max runs FSR 4 v4.7 Lite natively (mt-174..mt-175); VODKA v0.9.2 retakes #1 PC Ceiling; vodka-macos m</title>
     <updated>2026-12-24T08:25:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>`WinMac` M3 Benchmarks (`mt-174..mt-175`, total `175`, `★ 628`): M3 Pro 18 GB hits `25.7 med` native (`83.5% &gt;=20`, FG off), and M3 Max 128 GB runs FSR 4 v4.7 Lite natively (`26.6 med` vs `28.9 med` MetalFX, `0` fallbacks); `#649` flags macOS 27.3.1 ARM64 Wine link failure. | PC Ceiling Swap (`93.4%` vs `93.3%`) &amp; `vodka-macos 05f2b82` (`★ 78`): `VODKA v0.9.2` (`git.gtahub.st/skuza/vodka`) retakes `#1` (`93.4%`, `0.14 c/h`) over `larp-more-better` (`93.3%`, `0.20 c/h`); `vodka-macos` merges VODKA `0.9.1`, MetalSharp Wine `17.0`, and Series S FSR 4 while isolating `#53` M4 `R8_UINT` atomic page faults and `#55` Metal 4 occlusion hangs. | `FDS v0.7.9` Cleanup, `srt54558` `#391/#392` &amp; `/bench/` Parser Fix: `Florida Driving Sim v0.7.9` ships 16-48 GB stability fixes (closes `#1/#2`, switches reference to `mt-117`, awaits 1 independent FG-off log); `srt54558` logs `#391` `R8_UINT` OOB &amp; `#392` `LOD_BIAS_SEC`; `/bench/` parser tightened with `frame_ms` cross-check.</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-78b6239d8572</id>
+    <id>https://metalwatch-vi.github.io/#changelog-7ff3576333a9</id>
     <title>ZverDVD v0.4.0 logs Rush Hour runs up to 23.1 avg FG off (mt-171..mt-173); VODKA v0.9.1 ships on self-hosted Forgejo; Playbook v3.12 drains </title>
     <updated>2026-12-23T07:55:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>`ZverDVD v0.4.0` (`★ 16`, `f9398e6`) &amp; Rush Hour (`mt-171..mt-173`, total `173`): Ships experimental `ZverDVD.app` launcher, `PAGER_ARENA=1` eliminating motorway pauses (`5/5` runs), and `record_high`; M1 Max 32 GB logs `19.4 avg` Max 1080p, `20.2 avg` Max 720p, and `23.1 avg` Pro 720p FG off (`64.8%` held). | `VODKA v0.9.1` &amp; PortWatch Lab (`94.6%` / `94.1%`): `VODKA v0.9.1` releases on `git.vodka.build` and `git.gtahub.st` (raw reflections, FIFO texture streaming drain); PortWatch Lab (`4,973` testers / `5,497` reports) tracks `#1 larp-more-better` (`94.6%`, `0.34 c/h`) and `#2 vodka` (`94.1%`, `0.12 c/h`). | `Playbook v3.12` (13 GOLD Leads) &amp; Active Port Telemetry: Drains 13 verified leads across patterns, traps, bottlenecks, dead ends, and blueprints; logs `srt54558 #390` pan-hitch root cause, `WinMac #578/#607/#608/#613` (`★ 608`), `vodka-macos 9d506ba` (`#46/#49`), and `florida_boot` `10.3 GB` GPU memory note.</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-dbbec32629fb</id>
+    <id>https://metalwatch-vi.github.io/#changelog-9664f46baba5</id>
     <title>WinMac main merges 64-bit atomics &amp; bindless RT as M5 Pro hits 33.1 avg and M5 Ultra hits 38.3 med (mt-168..mt-170); FDS v0.7.0, vodka-macos</title>
     <updated>2026-12-23T00:46:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>`WinMac 54821e1` (`★ 602`) &amp; M5 Benchmarks (`mt-168..mt-169`): Merges GPU 64-bit atomics, `#529` bindless RT, `#543` TLAS refit (`+3.4%` ABBA), and `#489` M2 Max FG fix; `#241` logs M5 Pro `33.09 avg` (`mt-168`) and M5 Ultra `38.3 med / 40.7 avg` FG off (`mt-169`), while `#517` flags an M6 16 GB Metal 4 stall regression. | `srt54558` (`★ 365`, `mt-170`), `FDS v0.7.0` &amp; `vodka-macos 6db4b17` (`★ 73`): `srt54558 #389` profiles M4 Max 128 GB at `27.0 avg` native over 240s (`#388` logs DualShock 4 XInput freezes); `FDS v0.7.0` ships M3/M4 native FP16, shared RT pools, and Play Online (held `Self-reported`); `vodka-macos` merges VODKA `0.9.0`, `--low-memory`, and `#43` overlay fix. | DMCA HTTP 451 Mirror Sync &amp; PC Lab (`95.1%` / `94.1%`): `skuza-oss/vodka` moved to `vodka.build` and live mirror `git.gtahub.st/skuza/vodka` (`v0.9.0`); PortWatch Lab (`4,942` testers / `5,469` reports) tracks `#1 larp-more-better` (`95.1%`, `0.39 c/h`) and `#2 vodka` (`94.1%`, `0.12 c/h`); `larp-macos` (`5866f17`) and `VIne` (`880109a`) refreshed.</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-183cd9e75bb0</id>
+    <id>https://metalwatch-vi.github.io/#changelog-e96d1c99b42e</id>
     <title>WinMac v0.1.15 locks 30.0 med on M4 Max &amp; lifts base M4 16 GB +18-20% via CrossArch (#538 reg logged); vodka-macos Rush Hour (mt-163..mt-167</title>
     <updated>2026-12-22T09:45:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>`WinMac d58509e` (`★ 572`, `71.0%` Held / `89.1` MW-Score): Adds opt-in `WINMAC_HDR=1` and wire overlay fixes; `#51` M4 Max `v0.1.15` locks `30.0 med / 29.99 avg` FG off (`mt-165`), `#524` base M4 16 GB CrossArch gains `+18-20%` over Rosetta (`mt-166`), and `#538` logs an M4 24 GB Metal 4 regression (`mt-167`, fix in PR `#546`). | `vodka-macos 949d419` (`★ 66`) &amp; Rush Hour (`mt-163..mt-164`, total `167`): Defaults ARM64EC host + CoreAudio driver; author 150s Rush Hour drives log `27.65 avg` Series S and `22.88 avg` Series X native 1080p FG off while `#40` flags 16 GB `19.4-19.8 GiB` overflow hangs. | `ZverDVD v0.3.3`, `FDS v0.5.4`, `VIa` Archived, `Americas v3.6.1` &amp; PC `95.8%`: `ZverDVD v0.3.3` adds unified profile &amp; M1 Max ablation table; `FDS v0.5.4` ships M1/24 GB/MetalFX fixes (held `Self-reported`); `via-mandy-macos` archived on GitHub HTTP 404; `Americas Launcher v3.6.1` adds Simplified Chinese; PortWatch Lab hits `95.8%` (`larp-more-better`) &amp; `94.1%` (`vodka v0.9.0`).</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-46b2122dabcf</id>
+    <id>https://metalwatch-vi.github.io/#changelog-c1c7116dcf27</id>
     <title>WinMac v0.1.15 ships solid power lines &amp; scene memory cleanup; M4 Max hits 43.9 avg FG off (mt-161..mt-162); FDS v0.5.0 open-sources Rust tr</title>
     <updated>2026-12-21T19:40:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>`WinMac v0.1.15` (`fef6720`, `★ 561`, `71.0%` Held / `89.1` MW-Score): Ships `WINMAC_WIRE_OVERLAY=1`, `WINMAC_METAL_TARGET_EVICT_ANY=1`, merged `#336/#414/#415/#429/#485/#498/#502/#102`, and ABI `38`; `#492` `-2.0` stays active pending M5 Air 16 GB retest. | 2 Verified Benchmarks (`mt-161..mt-162`, total `162`): `#374` M4 Pro 48 GB (`29.8 med / 28.43 mean` with `NATIVE_F16=1`, `+8.4` min floor) and `#458` M4 Max 64 GB CrossArch flyover (`43.93 avg` MTL4 / `42.24` MTL3 FG off, `22.7 ms` GPU). | `FDS v0.5.0`, `vodka-macos`, `VIne`, `srt54558` &amp; PC Ceiling Swap: `FDS v0.5.0` open-sources full Rust tree on Codeberg (held `Self-reported`); `vodka-macos` `5f3f4dd` adds Rush Hour bench + 16:10 + `#3` crackle; `VIne` `4b22ebd` adds SwiftUI launcher; PortWatch Lab swaps PC Top 2 to `larp-more-better` (`94.5%`) `#1` and `vodka` (`93.8%`) `#2`.</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-7b961ef09bee</id>
+    <id>https://metalwatch-vi.github.io/#changelog-f74f84721465</id>
     <title>WinMac merges water/fog &amp; temporal clamp fixes (16 GB #492 regression logged); ScarlettMac v0.2.0, VIne #47 &amp; 4 new benchmarks (mt-157..mt-1</title>
     <updated>2026-12-21T10:00:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>`WinMac d4e8a5d` (`★ 549`, `71.0%` Held): Merges `#364` temporal clamp (closes `#356`) and `#469` water/fog default on; logs `#495` Base M4 16 GB (`18.8 med RAYS=1`), `#492` M5 Air 16 GB `+833 MiB` / `14.4-&gt;8.8` FPS regression, `#487` M2 Max FG crash, and `#494` Series X green MetalFX tint. | 4 New Benchmarks (`mt-157..mt-160`, total `160`): `VIne` `#47` base M5 16 GB (`4.83 med / 4.75 avg` 60f), `ScarlettMac v0.2.0` M3 Max 48 GiB (`37.46 avg` 3 Prologue walks / `31.65` app run), `WinMac` `#495` M4 16 GB (`18.8 med`), and `WinMac` `#492` M5 Air 16 GB (`8.8 mean` regression). | Ecosystem &amp; PC Ceiling: `vodka-macos cc9684e` (default CrossArch + ARM64EC on macOS 27+), `BareMetalVI` `#1132/#1123-#1126` cleanup, `srt54558` `#377` fixed on beta, `AnyPS5-ARM` `#280` upstream sync + nightly, and PortWatch Lab (`vodka 94.1%`, `vodka-rdna 93.3%`).</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-4f70872cd16f</id>
+    <id>https://metalwatch-vi.github.io/#changelog-1e4db45773fc</id>
     <title>Playbook v3.11 lands across 6 engineering blueprints; AnyPS5-ARM v0.2.44-arm attribution corrected; launcher cards synced</title>
     <updated>2026-12-21T00:45:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>Playbook `v3.11`: 2 compact pattern packs (inline Metal 4 FSR 4, residency lifetime &amp; write-watch locks, 100 ms PSO wait, MoltenVK giant SPIR-V &amp; mip clamp, PSO dedup, D3DMetal perspective recovery, Apple7/8 mesh pull &amp; refresh-aware FG pacing), 1 hypothesis, 1 trap, 1 erratum (`#1118`), and 1 dead end (`#321` &amp; `v3.11` discards). | Corrections &amp; `ps5_tools.json`: `WinMac #381` marked merged (`2026-12-19`) with ablation + `17a3118`, XNU `64-448 GiB` GPU carveout corrected, `RESIDENCY_SETS=heap` retracted, and `AnyPS5-ARM v0.2.44-arm` attribution fixed (`#274/#275` in tag; `#256/#259/#271/#273/#281` post-tag). | Launcher Sync: `WinMac.app` updated to `v0.1.14` (`544` stars, inline Metal 4 FSR 4, 16:10, `#431`, `#450`, `#456`, `5a3113f`, `17a3118`) and `Americas Launcher` refreshed to `67` stars.</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-1f02d8b4d580</id>
+    <id>https://metalwatch-vi.github.io/#changelog-747e903a9c8b</id>
     <title>WinMac v0.1.14 ships inline Metal 4 FSR 4, 16:10 and face fixes; ZverDVD hits 23.6 avg on M1 Max; 7 new benchmarks (#150-#156)</title>
     <updated>2026-12-20T23:25:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>`WinMac v0.1.14` (`★ 544`, `71.0%` Held): Inline FSR 4 on Metal 4 closes `#452` (`40,499` frames, 0 stalls); adds `16:10` outputs, `#456` face fix, `#431` native `lodBias`, `#450` FG color guard, and `#414` root cause (`6ba7583`). | 7 New Benchmarks (`#150-#156`, total `156`): `M5 Pro` 76m CrossArch (`29.7` rendered), `M6 24G` (`23.2 med`), `M4 Max` 16:10 (`28.88 med`), `M5 Ultra` 4K 150% (`30.0 med`), `M5 Max` 1440p FG off (`29.8 med`), `ZverDVD M1 Max` (`23.6 avg`, Self-reported), and `vodka-macos` 80m `3440x1440` (`24.9 med`). | Ecosystem &amp; PC Ceiling: `vodka-macos` (`7b16444`, optional ARM64EC DLL), `larp-macos` (`a89ce59`), `BareMetalVI` (`#1119`/`#562` closed), `srt54558` (`#373-#375`), `AnyPS5-ARM v0.2.44-arm`, and PortWatch Lab (`vodka 93.8%`, `vodka-rdna 92.7%`).</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-5c17caac7752</id>
+    <id>https://metalwatch-vi.github.io/#changelog-9d70ae45f96b</id>
     <title>WinMac fixes FSR 4 Metal 4 stalls and far-scenery blink; 3 new verified benchmarks (#147-#149); FDS v0.3.1 cuts frame time and DMG size</title>
     <updated>2026-12-20T10:31:50Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>`WinMac d3541b3` (`★ 532`, `71.0%` Held) &amp; Tests `#147-#149`: `2d54c51` defaults FSR 4 to Metal 3 queue (fixing `#452` stalls); `d3541b3` stops far-scenery blink; new logs cover M5 Pro 300 s FG off (`29.5 mean / 30.0 med`), M4 Max Stage 0 matrix, and 47m M5 Pro CrossArch (`28.2` rendered). | `FDS v0.3.1` (`58.0%` Held) &amp; Ecosystem Watches: Concurrent GPU compute (`-4.9 ms` median driving), `~20 GB` cache cleanup, and `101 MB` `.dmg` (Self-reported); `srt54558` `#371/#372`, `BareMetalVI` `#1118` SRV bounds, `0xjohnnydev` `#2/#121`, `Xenora` synthetic-only merges, `ZverDVD` `#10` closed. | PC Ceiling Sync (`vodka 93.6%`, `vodka-rdna 92.4%`): PortWatch Lab (`4,824` testers / `5,004` reports) keeps Radicle-only `PengVIn` (`148` testers), off-GitHub `victory-bogdy` (`157`), and `&lt;100` `larp-more-better` (`79`) excluded.</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-287d3954c3c6</id>
+    <id>https://metalwatch-vi.github.io/#changelog-41e5bb3d55ed</id>
     <title>Night sync: WinMac v0.1.13 ships #200 ARM64EC and #381 defaults (34.4-&gt;38.5 FPS M5 Pro 1080p FG off); 4 new audited tests (#143-#146); FDS v</title>
     <updated>2026-12-19T22:06:36Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>`WinMac v0.1.13` (`★ 522`, `71.0%` Held) &amp; Tests `#143-#146`: `#381` defaults lift `M5 Pro 24G` `1080p` FG-off mean `34.4-&gt;38.5 FPS`; new benchmarks log `M5 Ultra` ARM64 Wine 4K (`29.1 med`), `M5 Max` 1440p (`30.0 med`), `M2 Max` (`13.5 avg`), and `M1 Pro` `macvan` ABBA (`+24.7%`). | `srt54558 review19`, `vodka-macos`, `FDS v0.3.0` &amp; `MetalVI #28`: `srt54558` merges `#355/#357/#358/#369/#370`; `vodka-macos` tracks `#35/#34` and `#32` ultrawide Rosetta assert; `FDS v0.3.0` stays `Self-reported`; `MetalVI` merges `PR #28` (`42b134f`). | PC Ceiling (`vodka 93.5%`, `vodka-rdna 92.1%`) &amp; Launcher Follow-Up: PortWatch Lab (`4,911` reports) excludes Radicle-only `PengVIn` (`132` testers); `AmericasLauncher mac-3.5.4` &amp; `WinMac.app v0.1.13` flagged for separate `ecosystem.json` pass.</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-40709babcfc1</id>
+    <id>https://metalwatch-vi.github.io/#changelog-47f0bcae1cf1</id>
     <title>PC Ceiling swaps in vodka-rdna (91.5%, 109 testers) alongside vodka v0.8.1 (93.3%); Issues #41-#43 add Troy and un-archive larp-macos on git</title>
     <updated>2026-12-19T09:41:54Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>PC Ceiling Shift (`vodka 93.3%` &amp; `vodka-rdna 91.5%`): `skuza-oss/vodka` (`v0.8.1`, `754` testers) leads active GitHub; `VGLALALA/vodka-rdna` (`109` testers, `31.7 FPS`) replaces the `larp-amd` mirror in slot `#2`. | Issues `#41-#43` (`43` projects, `35` active): Logged `BareMetalVI` `#41` (`17.9` med, `6.8 GB` peak) as `#137`, added frozen M1 Max research fork `fugegate/troy` (`60.4%`, `#138`), and un-archived `baghdady92usa/larp-macos` on `git.gtahub.st` (Fast Track `65.5%`). | `WinMac` `0768efa`, `srt54558 review18`, `vodka-macos c610c19` &amp; `FDS v0.2.2`: Added verified tests `#139-#141` (`#381` `+20.2%` 1440p, `M5 Ultra` `41m` 4K `29.7` med, `M4 Max` `23.3` med), updated `FDS v0.2.1/v0.2.2`, and queued 6 clean-room Playbook leads.</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-e010d4fae66c</id>
+    <id>https://metalwatch-vi.github.io/#changelog-9436081d99e4</id>
     <title>Evening sync: FDS reaches v0.2.0 (held 66.7% after Codeberg #1 2.4 FPS report); WinMac defaults Metal 4 compiler on Apple9/10 with #339/#374</title>
     <updated>2026-12-18T18:06:10Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>`Florida Driving Sim v0.2.0` (`66.7%` Held) &amp; `Codeberg #1` (`#136`): Release adds Indoors auto-RT, live-view mip streaming, and HDR10 XDR, but independent `M5 Pro 24G` test (`#136`) hit black screen with HUD/prewarm and `2.4` native FPS med outdoors (`351 ms` idle); held outside `#mac-launcher` pending fixes and provenance closure. | `WinMac` (`★ 491`, `71.0%` Held) &amp; `vodka-macos` (`★ 36`, `68.1%` Held): `WinMac` defaults Metal 4 compiler on `Apple9/Apple10` (`d964b8f/adbb887`) and adds `#134` (`#339` `28.1/27.5` vs `26.2/26.0`) &amp; `#135` (`#374` `24.1` vs `22.5` crowd); `vodka-macos` merges `b6791c3` CrossArch TEB fix and standalone `MetalSharp-Wine-15.0` option. | `Clipper v3.3.2`, PC Ceiling Sync &amp; Queue (`35 -&gt; 40`): Fixed Reddit search/new `raw_json=1`, `t=day`, strict `is-stickied`, and 429 undated guard; PortWatch Lab syncs `vodka` (`92.9%`, `718` testers) and `larp-amd` (`89.6%`, `411` testers); 5 clean-room leads queued.</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-c64ff696dbbe</id>
+    <id>https://metalwatch-vi.github.io/#changelog-446ad9cc4fb3</id>
     <title>ZverDVD M1 Max promoted to 64.8% Verified on 2nd-Mac corroboration; WinMac v0.1.10 drops all bundled title shaders; vodka-macos merges Cross</title>
     <updated>2026-12-18T07:20:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>`ZverDVD M1 Max` -&gt; `64.8% Verified` (Fastest Verified M1, `#130-#131`): Independent 2nd-Mac `PR #9` (`h2o-cbr`, M1 Max 64G: `18.4` med / `~20` real world) corroborates author&#x27;s `28m` `19.5` avg M1 Max 32G run (`cfa2683`, `15.3 GiB`, `0` crashes), lifting `/m1/` Verified ceiling to `18 FPS`. | `WinMac v0.1.10` (`★ 480`, `71.0%` `#1` Held) &amp; `vodka-macos` CrossArch Wave (`68.1%` Held): `WinMac v0.1.10` (`7.1 MB` `WinMac.app`) ships zero bundled title shaders, integrates `#233/#234`, and adds `#133` (`M5 Pro 24G` `27.6-29.5` avg on macOS 26); `vodka-macos` `84679d0` defaults to CrossArch on macOS 27+ and merges `#13/#16/#18-#21` (`#129` `3h` SX `20.3` med &amp; `#132` `98m` `24.2` avg). | PC `vodka` Retakes `#1` Overall (`92.6%`) &amp; `35` Clean-Room Playbook Leads Queued: PortWatch Lab (`4,514` reports) syncs `vodka v0.7.7` to `92.6%` (`688` testers) and `larp-amd` to `89.4%` (`411` testers); queued `BareMetalVI #1110/#1108`, `WinMac #345/#355/#331/#339/#344`, `ZverDVD 510f2d1`, `vodka-macos #23/#24/#22`, and `AnyPS5-ARM #271-#275`.</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-676648ccb54f</id>
+    <id>https://metalwatch-vi.github.io/#changelog-54461078c3ea</id>
     <title>PC Ceiling climbs on vodka v0.7.7 (92.3%) and larp-amd (89.2%); WinMac merges Batch G on main; 4 new clean-room Metal/Rosetta leads and #269</title>
     <updated>2026-12-17T11:10:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>PC Ceiling Sync (`vodka v0.7.7` `92.3%` &amp; `larp-amd` `89.2%`): PortWatch Lab (`4,115` testers) lifts `skuza-oss/vodka` (`★ 12.75k`, `v0.7.7` Wave 1-3 PGO &amp; 8 GB VRAM fixes) to `92.3%` (`28.3 FPS`, `620` testers) and `larp-amd` (`git.gtahub.st` mirror) to `89.2%` (`25.9 FPS`, `406` testers). | `WinMac` `Batch G` on `main` (`c12b068`, `★ 466`, `71.0%` Held): Merges `#283` (radial stick curves, PS5 rumble split, `controls.ini` hot-reload), `#284` (Metal SDR PNG Photo Mode), `#285` (stability hardening &amp; mod loader), and `#286` (`F11` Metal Perf Advisor); all `128` audited Mac tests and project scores hold steady. | `Playbook v3.10` Queue Hardening (`26` Leads): Corrected `WinMac #269` (hang + ANE abort also occurs on FSR 4 Lite at `60%` render scale); queued `WinMac #274/#276/#267`, `srt54558 #362`, `vodka-macos #16` (`D3DMetal` HDR10 `pow(0)` NaN), and `mullion #636-#639` (`&lt;=16 GB` budget contraction &amp; Metal 4 teardown safety).</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-6fda135229f3</id>
+    <id>https://metalwatch-vi.github.io/#changelog-8d7f1c303aac</id>
     <title>WinMac v0.1.9 ships native USB/BT DualSense and FG pacing switches; 3 new benchmarks (#126-#128) span M2 Pro 16G to M5 Pro 48G; srt54558 mer</title>
     <updated>2026-12-16T23:45:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>`WinMac v0.1.9` (`★ 453`, `71.0%` `#1` Held) &amp; `#126-#128` (`128` Tests): Adds opt-in native DualSense (`#225`), FG pacing/projection switches, `#262` Dynamic LPT, and `#257` Apple8 fix; new tests log `M5 Pro 48G` `29.15 med` FG off (`#38`), first `Base M5 24G` `20.9 med` (`#268`), `mixVI` `M2 Pro 16G` `12.59 med` (`#95`, `Self-reported`), and `M5 Ultra` `626004c` (`#39`). | `srt54558` (`★ 352`, `70.5%` Held) Merge Wave (`286/286` main / `292/292` beta): Merges `#346/#347` completion-handler waits, `#310` external fullscreen fix, `#303`, `#324`, `#277`, `#351` (532 flags), and `#350/#352` USB Xbox + DualSense rumble; open `#279` saves `11.3-16.2 ms` on M1 Max Apple7. | PC Ceiling Sync &amp; `Playbook v3.10` Queue (`22` Leads): PortWatch Lab syncs `vodka` (`91.1%`, `592` testers) &amp; `larp-amd` (`88.9%`, `405` testers); queued `WinMac #269` FSR 4.1.1 full ANE crash, `srt54558 #359` P10 teardown wedge, and `mullion #633` `~4,032 MB` Metal ICB ceiling.</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-2a3549f3b6a9</id>
+    <id>https://metalwatch-vi.github.io/#changelog-701464b95cfe</id>
     <title>First Apple M5 Ultra 80c / 256 GB test hits 30.0 med native FPS at Series X 4K Quality (#124); WinMac merges native DualSense; Americas Laun</title>
     <updated>2026-12-16T09:25:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>First M5 Ultra 80c / 256 GB 4K Series X Test (`#124`, `30.0` med) &amp; M4 Max `1080p` (`#125`): `WinMac #230` / `MetalWatch #37` holds `30.0` med / `29.0` mean native FPS over `41m` at `3840x2160` Quality + `RAYS=1` (`FG` idle, `0` errors), lifting `/m5/` Verified ceiling to `30 FPS`; `WinMac #244` logs `18.8` med native `1080p` `RAYS=compute` on M4 Max. | `WinMac` Native DualSense (`#225`), `Americas Launcher v3.5.2`, `FDS v0.1.4` &amp; `ZverDVD`: `WinMac` (`★ 437`) merges USB/BT DualSense haptics + `#229` cuts real `16 GB` M6 `buf_heaps` peaks (`p10` `17.7 -&gt; 20.1-21.2`); `Americas Launcher v3.5.2` adds DualSense tab &amp; FSR 4 M1-M6 defaults; Codeberg `FDS v0.1.4` adds optional M5 FSR 4 Lite; `ZverDVD` `c9e89f5` segments pipeline archives. | Dec 15-16 GitHub DMCA Wave (`67c2cd4`) &amp; PC Ceiling Sync: `iceboerg00/larp-amd` (HTTP 451 -&gt; `git.gtahub.st` mirror live), `larpcity/larp`, `VIctory-xmem`, `ReVIctory`, `Darner`, `victory-bogdy`, and watchlist `claytonblythe/Native-Victory-macOS` removed from GitHub; PC Ceiling syncs `vodka` (`90.5%`, `527` testers) &amp; `larp-amd` (`89.4%`, `400` testers); 5 leads queued for Playbook `v3.10`.</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-7e873e4d3835</id>
+    <id>https://metalwatch-vi.github.io/#changelog-f7bb16ed0691</id>
     <title>WinMac v0.1.8 expands FSR 4 v4.7 to M1-M6 and turns on the 16 GB Metal governor; srt54558 ships MacBox Launcher &amp; beta fixes; Americas Launc</title>
     <updated>2026-12-15T21:55:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>`WinMac v0.1.8` (`★ 419`, `71.0%` `#1` Held) &amp; `#119-#123` (`M2..M6`): `FSR 4 v4.7` now defaults on `M1-M6` once installed (`#133` fixed, `lite-rg`/`full-rg`), `WINMAC_SET=16gb` enables the Metal governor, and new verified tests log `M6 16G` `23.9 med` (`49m`), `M5 Pro 24G` `28.2/27.9 avg`, `M5 Air 16G` `15.8 med`, `M2 Pro 16G` `9.77 med` FG off, plus `M5 Max 48G` `39.8/32.2` cap-40 hook (`Self-reported`). | `srt54558` (`★ 349`, `70.5%` Held) &amp; `Americas Launcher v3.5.1` (`★ 61`): `srt54558` merges native SwiftUI `MacBox Launcher` (`#337`) on `main` and lands `#307`/`#308`/`#312` (`281/281` tests) on `beta 1138797`; `Americas Launcher v3.5.1` adopts `mathiash98/vodka-macos`, native macOS styling, and WinMac Wine-prefix shader cache clearing. | `Florida Driving Sim v0.1.3`, `ScarlettMac`, PC Ceiling &amp; Queue: Codeberg `v0.1.3` cuts Rosetta descriptor faults and top-mip UMA (`66.7%` held); `ScarlettMac` wraps `WinMac v0.1.6` (`26.76 FPS` M3 Max Balanced walk, `63.8%` held); PC Ceiling syncs `vodka` (`93.0%`) &amp; `larp-amd` (`91.2%`); 8 verified leads (incl. `#36` / `WinMac #202`) queued for Playbook `v3.10`.</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-3761413f67dc</id>
+    <id>https://metalwatch-vi.github.io/#changelog-070a3730afe5</id>
     <title>Playbook v3.9 (Schema 2.1) ships 5 new Mac-verified patterns, 3 traps, 1 dead end, 4 calibrations, Oct 2026 Apple10/11 Feature Set Table law</title>
     <updated>2026-12-15T11:00:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>5 New Patterns &amp; 4 Calibrations: `FSR 4.1.2 INT8 Lite` + `MFXSwitch` (`1.75 ms` 1080p / `2.75 ms` 1440p; `M6` `25.0 vs 24.9 FPS` neutral), compute-only MSC `nobounds` (`-1.52..1.71 ms` GPU `M4 Pro`) + native `fptrunc` RNE (`+15.3%` FPS `M5 Pro`), `WinMac #136` `ARM64EC CrossArch` (`+10.2%` FPS, `-33.6%` submit CPU), `Metal 4` shared-vertex archive prebuild + `registryID` reboot fix, `3x3` conservative raster + `RGB9E5` (`-33.4%`) + `32x` scratch skip, and `8-lane` `ContentHash` + adaptive `WASAPI` + exact VRR pacing. | Oct 2026 `Apple10`/`Apple11` Laws, 3 Traps &amp; 1 Dead End: Added `MTLTensorDataType` (`int8`/`int4`/`fp8` `32`-elem/`128 B` alignment), `Apple11` vertex `INF/NAN` + Compute Forward Progress, `_MFXTemporalScalingEffectBBR` `isDepthReversed` trap, `#321`/`#338`/`#1097` async/watch/descriptor traps, `FB25478288` Metal 4 `.unspecialized` trap, and `WINMAC_METAL_RESERVE_WORKER=1` starvation dead end (`4 -&gt; 187` misses). | 7 Upgraded Deep Blueprints &amp; Drained Queue: Updated all 7 `data/guides/*.md` (`mach-vm-uma` `v1.8`, `shaders-air-agx` `v1.8`, `rt-bvh-metalfx-denoised` `v1.7`, `cpu-wall-hle-offloads` `v1.7`, `tbdr-pass-fusion` `v1.8`, `darwin-io-tdp-runtime` `v1.8`, `aot-hw-tso-post-rosetta` `v1.6`) and drained `ops/playbook_queue.md` to 3 open trackers.</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-e90c398c8389</id>
+    <id>https://metalwatch-vi.github.io/#changelog-bd6075a6a860</id>
     <title>Promoted Florida Driving Sim (66.7%) &amp; mixVI (61.2%); WinMac v0.1.6 adds editable PC controls; 5 new benchmarks (#114-#118) span M1 16G to M</title>
     <updated>2026-12-15T08:45:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>2 New Fast Track Ports (`Self-reported`): `RobinWithoutBatman/florida-driving-sim` on Codeberg (`66.7%`, `v0.1.1`, `26` native FPS `M5 Pro 48 GB`, `298.8 MB` `.dmg`) and `mixVITeam/mixVI` (`61.2%`, `★ 7`, `12.11` med native `M4 16 GB`, `28,163/28,164` Metal 4 PSOs). | `WinMac v0.1.6` (`★ 375`, `71.0%` `#1` Held) &amp; `#114-#118` (`M1..M6`): Adds editable `controls.ini` + `WINMAC_KEYMAP=xbox`; new tests span `M1 16G` (`5-10 FPS`), `M1 Max 32G` (`13.5 med`), `M4 16G` (`12.11 med`), `M5 Pro 48G` (`26 FPS`), and `M6 32G` (`25.0 med` FSR 4 Lite vs `24.9` MetalFX). | Launchers, `srt54558`, `vodka-macos` &amp; PC Ceiling: `Americas Launcher v3.4.0` (`★ 60`, Game Screen &amp; `WinMac-16GB`); `srt54558` (`★ 347`) confirms `#312` `30 s` stall fix; `vodka-macos` (`★ 15`) merges `#9/#10/#4`; PC Ceiling syncs `vodka v0.7.5` (`93.3%`, `882` testers) &amp; `larp-amd` (`91.0%`, `701` testers).</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-869ae203706d</id>
+    <id>https://metalwatch-vi.github.io/#changelog-60b04fc2930c</id>
     <title>WinMac v0.1.5 ships 1-click optional FSR 4.1.2 Lite (M5+ NAX), in-app SHA-256 auto-updater, audio priority &amp; cache-keep fixes; Americas Laun</title>
     <updated>2026-12-14T19:50:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>`sahib453/WinMac v0.1.5` (`★ 338`, `WinMac.app v0.1.5`, `71.0%` `#1` Held): Adds `1`-click optional FSR 4.1.2 INT8 Lite on `Apple10` M5/M6 GPUs (`1080p`, FG-compatible, external `30 MB` bridge, `0` weights in Git), in-app SHA-256 Update &amp; Restart, `ba9a910` release cache preservation (`#52`), `6228e31` audio mixer priority (`#49/#50`), and `47ee61d` async MetalFX prewarm (`#29`). | `Americas Launcher MacOS v3.2.1` (`★ 59`) &amp; `vodka-macos` CrossArch: Launcher `v3.1.0-v3.2.1` adds `larp-macos` + `Vodka macOS` CrossOver runners, dedicated Game Settings window, Series S/X slider, Uninstall, and macOS 27 Liquid Glass UI; `mathiash98/vodka-macos` (`★ 14`, `68.1%` held) adds opt-in CrossArch ARM64 Wine and PR `#9` conservative rasterization emulation. | PC Ceiling Sync &amp; `Playbook v3.9` Queue: PortWatch Lab (`8,911` testers) updates `vodka v0.7.3` (`93.6%`, `34.0 FPS`, `818` testers) and restores `LarpCity` (`90.6%`, `1,518` testers) above `larp-amd` (`90.2%`); `Xenora` holds `9.8%` pending a 5-10 line log on `PR #28`; queued FSR 4.1.2/MFXSwitch + `srt54558 #329` (`21 us/sync`) + `BareMetalVI #1098`.</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-51d95f48268c</id>
+    <id>https://metalwatch-vi.github.io/#changelog-7e06ba8404f9</id>
     <title>WinMac ships v0.1.2 (FG tearing fix, P3 sRGB, default shader cache, #24/#30/#33/#36/#40) &amp; adds #113 M4 16 GB benchmark (15.8-19.0 real FPS)</title>
     <updated>2026-12-14T09:45:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>`sahib453/WinMac v0.1.2` (`★ 303`, `WinMac.app v0.1.2`, `71.0%` `#1` Held) &amp; Benchmark `#113` (`M4 16 GB`): Merges `#37` (FG tearing fix, P3 `sRGB`, `K_RESOLVE`, default batch cache), `#24/#30/#33/#36/#40`; new independent Mac mini M4 `10c / 16 GB` test (`WinMac #42`, `RAYS=0`, real FPS excl. FG) logs `15.8-19.0` med (`480p-&gt;720p`, `52 ms`) and `15.1` (`624p-&gt;1080p`, `65 ms`) with `0` GPU errors. | `Americas Launcher MacOS v3.0.4` (`★ 59`) &amp; `WinMac.app v0.1.2`: Americas Launcher `mac-3.0.4` adds per-runner WinMac `Lighting` (`RAYS` auto/manual) plus `v3.0.3` source-update fix; `ZverDVD_M1_Max` (`ee04345`, `#8`) fixes ~25m OOM leak (`62.6%` held); `Xenora` (`★ 202`) holds `9.8%` pending `PR #28` clarification on `draws=0`. | PC Ceiling Sync &amp; Playbook Queue: PortWatch Lab (`8,794` testers) lifts `vodka v0.7.1` to `93.6%` (`33.2 FPS`, `755` testers) and brings clean-room `iceboerg00/larp-amd` (`90.9%`, `683` testers) to `#2` qualifying ahead of `LarpCity` (`90.5%`, `1,509` testers); queued `mullion #621-#626`, `srt54558 #318-#326`, and `WinMac #37-#46`.</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-49022694c793</id>
+    <id>https://metalwatch-vi.github.io/#changelog-c9e7e1cfaf69</id>
     <title>New #1 Global: WinMac (sahib453) rises to 71.0% Verified (#111 M5 Pro 24G 86m RAYS=1 26.9-27.9 FPS) while srt54558 holds 70.5% (#2); vodka-m</title>
     <updated>2026-12-14T00:30:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>New `#1` Global `sahib453/WinMac` (`71.0%` Verified, `★ 274`, `v0.1.1`): Independent M5 Pro `24 GB` benchmark (`#111`, `WinMac #35`, `RAYS=1` HW RT, Balanced `58%`) averages `26.9-27.9` native FPS over `86 min` with `0` GPU errors (while isolating a `62%`/Quality cliff fix upcoming); `srt54558/macbox-gdk` (`★ 336`, `aeadfef`) holds `70.5%` Verified (`#2`) amid active stabilization PRs (`#285/#307/#312/#317`). | `mathiash98/vodka-macos` Upgraded to `68.1%` Verified (`#4` Global, `#1` Wine + D3DMetal): Corroborated across `3` independent Macs (`#110` MetalWatch `#25` M4 Pro `24 GB` Series X `17.5` med / `17.7` avg; `#112` M4 Max `128 GB` `78m` `28.07` avg + `210m+` Series X; `#107` M5 Pro `48 GB` `23.14` avg `48m`) with `#6` `LARP_RGB32_RAW=1`. | `Americas Launcher MacOS v3.0.2`, PC Ceiling &amp; Playbook Queue: Launcher `v3.0.2` (`★ 58`) ships `v3.0` dark sidebar UI, RT button, and auto `16 GB` `srt54558` patch (`~10.5 GB` GPU on M1 Pro `16 GB`, `0` OOM); PC Ceiling syncs `vodka` (`93.3%`, `704` testers) and `LarpCity` (`#2`, `90.4%`, `1,500` testers); queued `#26/#27` and `srt54558 #312` AGX cross-VA cache findings.</summary>
   </entry>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-d4cc2fff615f</id>
+    <id>https://metalwatch-vi.github.io/#changelog-86e5a7cb2045</id>
     <title>Integrated WinMac Launcher (WinMac.app v0.1.1, d08a11c, native SwiftUI) as a second non-scored card in #mac-launcher alongside Americas Laun</title>
     <updated>2026-12-13T12:45:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
     <summary>`WinMac.app v0.1.1` Added to `#mac-launcher`: Official standalone native SwiftUI launcher (`10.9 MB` prebuilt zip, `GPL-3.0`) rendered as a second non-scored `.launcher-box` card with clean-room geometric SVG icon below `Americas Launcher MacOS v2.2.6` (`★ 52`). | `sahib453/WinMac v0.1.1` (`d08a11c`, `★ 229`, `69.1%` Verified Held): Syncs `1f59afa` M5 Metal descriptor/RT/mip-band improvements, bundled Metal Hardware RT (`RAYS=1`, `64` tracing shaders) + `8` compute helpers (`RAYS=compute`), merged PC KBM default (`#21`), `16:9` letterboxing (`#22`), and Balanced `58%` default render scale (`WINMAC_UPSCALER_MODE=quality` for `1280x720`).</summary>
-  </entry>
-  <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-5433aac43130</id>
-    <title>Promoted mathiash98/vodka-macos (66.3% Self-reported, #107 23.14 avg 48m); archived baghdady92usa/larp-macos (404); added #108 ScarlettMac (</title>
-    <updated>2026-12-13T08:45:00Z</updated>
-    <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
-    <summary>`mathiash98/vodka-macos` Promoted (`66.3%` Self-reported, `#107`) &amp; `larp-macos` Archived (`404`): First public Mac fork of `skuza-oss/vodka` (`tip 797182d`) logs `23.14` native FPS over `48 min` (`23.57` over `9m 19s`, HW Metal RT, `0` crashes) on M5 Pro `48 GB`; `baghdady92usa/larp-macos` archived after GitHub returned HTTP `404` (`2026-12-13`, cause unknown, no mirror). | `109` Audited Mac Tests (`#108` ScarlettMac &amp; `#109` WinMac M2 Pro 16G): `ScarlettMac` `d39973f` averages `30.20` native FPS Prologue FG off (`853x480-&gt;720p`, `26.60` corridor, `63.8%` unchanged); `WinMac #28` logs `8-12` native FPS (`78 ms`, `720p`) on M2 Pro `16 GB` (`69.1%` unchanged); `ZverDVD #7/#8` corroborates `11-13` FPS on a 2nd M1 Max (`62.6%` unchanged). | `srt54558` `aeadfef` (`70.5%`), `BareMetalVI` (`59.7%`) &amp; PC Ceiling (`vodka v0.7.0`): `srt54558` merges `#272` ARM64EC CrossArchitecture, `#273/#274` Metal 4, reverts `#256` `agx_fast_valu` to opt-in (`0`), and bisects `#278/#285` heap-chunking stalls; `vodka v0.7.0` holds `#1` PortWatch Lab (`93.8%`, `551` testers, `0.11` crashes/h) above `LarpCity` (`90.3%`, `1,475` testers).</summary>
   </entry>
 </feed>

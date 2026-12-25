@@ -1,8 +1,8 @@
-# Traps, compiler errata and guest quirks | MetalWatch VI v3.12
+# Traps, compiler errata and guest quirks | MetalWatch VI v3.13
 
 [Router](../index.md) · [Core](../../playbook.md) · [Source data](../../playbook.json)
 
-## Traps (51)
+## Traps (56)
 
 ### trap-residency-queue
 
@@ -1269,7 +1269,124 @@
   - `dead-live-compile-slots2-qos-starvation`
 - **mechanism** Wine thread QoS overrides block pthread_set_qos_class_self_np with EPERM; positive Mach importance boosts background/utility threads above render threads.
 
-## Compiler errata (29)
+### trap-game-mode-dps2-gpu-clamp
+
+- **category** darwin_tdp_game_mode
+- **severity** Critical
+- **title** macOS Game Mode gamepolicyd 'Set DPS to 2' 338 MHz GPU throttle on GPU-bound Pro/Max
+- **applies_to_chips**
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 26
+  - macOS 27
+- **symptom** GPU-bound workloads on AC power (<4 W) collapse from 618-1490 MHz to 338 MHz after 45-180 s (9.5 -> 18.0 ms) once Game Mode activates.
+- **fix** Ship Game Mode opt-in only, verify powermetrics GPU MHz >180 s per SKU, and suppress App Nap independently via NSProcessInfo beginActivityWithOptions.
+- **refs**
+  - seedds/nxnative #349
+  - sahib453/WinMac #508
+- **related_ids**
+  - `pat-game-mode-optin-appnap-union-span`
+- **mechanism** gamepolicyd applies Set DPS to 2 after sustained Game Mode activity, aggressively capping GPU frequency on GPU-bound Pro/Max systems.
+
+### trap-mtl4-status5-error-publish
+
+- **category** metal4_command_status
+- **severity** Critical
+- **title** Metal 4 WMTCommandBufferStatusError (5) passes status >= Committed check
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 26
+  - macOS 27
+- **symptom** On MTL4CommitOptions allocation failure, command buffers reach status 5 (Error) and publish unwritten/garbage textures to AsyncPresentRing.
+- **fix** Replace status >= Committed with strict range check Committed <= status <= Completed before publishing any frame.
+- **refs**
+  - dttdrv/mullion #705
+  - dttdrv/mullion #706
+- **related_ids**
+  - `pat-async-present-ring-mtl4-present-done`
+- **mechanism** WMTCommandBufferStatusError equals 5, which is numerically greater than Committed (2) and Completed (4).
+
+### trap-apple9-mtl4-alias-agx-hangs
+
+- **category** metal4_apple9_sync
+- **severity** Critical
+- **title** Metal 4 ResourceAlias 24/24 stale-read law, Apple9 iogpu=3 / AGX 577-659 hangs & WindowServer panic
+- **applies_to_chips**
+  - M3
+  - M4
+  - M5
+- **applies_to_os**
+  - macOS 26
+  - macOS 27
+- **symptom** Disabling MTL4VisibilityOptionResourceAlias causes 24/24 stale reads (#542), while Apple9 WINMAC_METAL4_CMD=1 with ALIAS_VISIBILITY+NATIVE_ATOMICS+32 MiB heaps triggers iogpu=3 (AGX 577 Tiler, 578 Frag, 579 CDM, 659 CDM Kill, 673-675 MMU); 2 WindowServer 40 s watchdog kills in 120 s panic macOS.
+- **fix** Never disable .resourceAlias globally; scope strictly to aliased VA pairs (Mesa MR !45950), enforce .blit -> .accelerationStructure -> .dispatch ordering, and fall back to WINMAC_METAL4_CMD=0 on affected Apple9 builds (#663).
+- **refs**
+  - sahib453/WinMac #542
+  - sahib453/WinMac #663
+  - sahib453/WinMac #241
+  - Mesa MR !45950
+- **related_ids**
+  - `pat-mtl4-samequeue-tilemaps-tbdr-keepopen`
+  - `err-mtl4-mesh-specialization-drop`
+- **mechanism** Metal 4 provides zero automatic hazard tracking across aliased physical pages; Apple9 Metal 4 command path currently trips AGX domain lockups under combined alias+atomic+32 MiB heap pressure.
+
+### trap-d3dmetal-viewheap-init-race
+
+- **category** d3dmetal_descriptor_race
+- **severity** High
+- **title** D3DMetal concurrent 2.36M-slot host view-heap init race silently drops shader writes
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symptom** 62/100 runs silently drop shader writes to zero when GPU submissions overlap D3DMetal's 30-50 ms 2.36M-slot host view-heap initialization.
+- **fix** Serialize view-heap initialization under the submission lock (62/100 -> 0/100 failures) and enforce D3D12 512 MiB raw ByteAddressBuffer view chunking (WINMAC_RAW_VIEWS_512MIB=1).
+- **refs**
+  - WinMac/docs/macos.md
+- **related_ids**
+  - `pat-mtl4-residency-detach-and-48g-pool`
+- **mechanism** Concurrent command submission observes partially initialized host descriptor backing before D3DMetal completes allocating its 2.36M view slots.
+
+### trap-updater-arm64-dylib-abi-skew
+
+- **category** packaging_abi_skew
+- **severity** High
+- **title** In-app updater leaves stale ABI 38 arm64-unix/winmac_metal.dylib beside ABI 41 binaries
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 26
+  - macOS 27
+- **symptom** ARM64 shader prebuilder device creation fails silently after an in-app update even though .so/.dll files updated to ABI 41.
+- **fix** Version-check every native companion .dylib on startup and atomically unlink-before-replace during in-app updates.
+- **refs**
+  - sahib453/WinMac #664
+- **related_ids**
+  - `pat-air-archive-bound-and-lazy`
+- **mechanism** Partial updater manifest updates Wine .so/.dll binaries without replacing the companion arm64-unix Metal dylib.
+
+## Compiler errata (31)
 
 ### err-kk-wa3-ballot
 
@@ -1812,6 +1929,40 @@
 - **workaround** Per-dword load w/ u32 wrap guard if range unproven (GPU ms unmeasured).
 - **related_ids** []
 - **guide** [shaders-air-agx](../guides/shaders-air-agx.md)
+
+### err-r8uint-32bit-image-atomic-oob
+
+- **code** srt54558 #391 / vodka-macos #53 (Apple9 M4)
+- **applies_to_chips**
+  - M3
+  - M4
+  - M5
+- **applies_to_os**
+  - macOS 26
+  - macOS 27
+- **bug** 32-bit image_atomic_or on R8_UINT (MTLPixelFormatR8Uint, 320x180 alpha-prepass) is illegal in D3D12/Metal; unvalidated M4 strides 4 B/texel writing up to 145 KB past texture end (heap corruption / kIOGPUCommandBufferCallbackErrorPageFault in 3/10 runs).
+- **workaround** Guard or lower sub-32-bit image atomics onto validated R32_UINT shadow buffers rather than emitting 32-bit atomics directly on R8_UINT textures.
+- **related_ids**
+  - `pat-sampler-lodbias-sec-and-m1-clean`
+- **guide** [shaders-air-agx](../guides/shaders-air-agx.md)
+
+### err-mtl4-mesh-specialization-drop
+
+- **code** nxnative 8ecae8c4 (Apple9-11 Metal 4)
+- **applies_to_chips**
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 26
+  - macOS 27
+- **bug** Metal 4 mesh pipeline specialization drops maxTotalThreadgroupsPerMeshGrid and imageblockSampleLength, causing deterministic GPU hangs on M4 Pro / M5 Max / M6.
+- **workaround** Build whole MTL4MeshRenderPipelineDescriptor pipelines without partial specialization.
+- **related_ids**
+  - `pat-air-archive-bound-and-lazy`
+  - `trap-apple9-mtl4-alias-agx-hangs`
+- **guide** [air-mtlb-archives](../guides/air-mtlb-archives.md)
 
 ## Guest quirks (9)
 

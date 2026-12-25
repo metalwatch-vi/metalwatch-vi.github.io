@@ -1,8 +1,8 @@
-# Dead ends | MetalWatch VI v3.12
+# Dead ends | MetalWatch VI v3.13
 
 [Router](../index.md) · [Core](../../playbook.md) · [Source data](../../playbook.json)
 
-## Dead ends (49)
+## Dead ends (51)
 
 ### dead-clean-block-twin-fast
 
@@ -585,3 +585,27 @@
 - **instead_see**
   - `pat-pe-core-qos-affinity`
   - `pat-v311-mtl4-inline-residency-pso`
+
+### dead-desc-lock-sharding-air-regression
+
+- **title** Per-thread descriptor lock sharding regressing 10c fanless M5 Air (83x microbench trap)
+- **domain** CPU Wall & Synchronization
+- **evidence** mac_verified
+- **source** sahib453/WinMac #600 (Coderunner07 M5 Air 16 GB 6-run ABBAAB)
+- **outcome** Won 83x in synthetic offline microbench (1,824 -> 22 ns) and ran neutral on 16c M4 Max, yet regressed 10c fanless M5 Air 17.5 -> 14.6 rendered FPS (p95 76 -> 101 ms) when stacked with #583.
+- **lesson** Never ship offline CPU microbenchmark wins without real-title interleaved ABBAAB verification on a constrained 4P+6E fanless Air.
+- **instead_see**
+  - `pat-pe-core-qos-affinity`
+  - `pat-winemetal-native-addr-wait`
+
+### dead-f16-fptrunc-cache-bust-fds12
+
+- **title** Busting shader caches solely for speed-neutral native fptrunc narrowing (FDS #12)
+- **domain** Shaders & Codegen
+- **evidence** mac_verified
+- **source** Florida Driving Sim #12 (singhalrishi27 M2 Max interleaved A/B)
+- **outcome** Native fptrunc (3 ops vs 18-op f16_bits_rne) matched IEEE RNE bit-for-bit across 253,984 inputs, but real frame-time delta was +0.1 ms (95% CI -0.9 to +2.2 ms, speed-neutral).
+- **lesson** Verify real-title frame-time wins before invalidating user shader caches for instruction-count micro-optimizations.
+- **instead_see**
+  - `pat-sampler-lodbias-sec-and-m1-clean`
+  - `pat-compute-only-nobounds-and-f16-rne`

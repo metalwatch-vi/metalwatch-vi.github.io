@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MetalWatch-VI real-time radar v2.9.7 (Python 3.9+ stdlib, GitHub and direct Forgejo/Gitea watch).
+MetalWatch-VI real-time radar v2.9.8 (Python 3.9+ stdlib, GitHub and direct Forgejo/Gitea watch).
 Reads tracked repos from data/*.json, fetches GitHub (ETag 304, prioritized Apple Silicon
 benchmarks, ETag-cached README delta diffs, non-default branch push fallback, GraphQL Discussions,
 code dorks, doesleonidaboot index, github/dmca), PortWatch live
@@ -42,7 +42,7 @@ HOME = os.path.expanduser("~")
 CACHE_FILE = os.path.join(HOME, ".metalwatch_cache.json")
 TOKEN_FILE = os.path.join(HOME, ".watch_mac_token")
 REQUEST_DELAY = 0.12
-RADAR_VERSION = "2.9.7"
+RADAR_VERSION = "2.9.8"
 
 # Unpromoted Mac watch repos (promoted repos are pulled automatically from data/projects.json)
 EXTRA_MAC_WATCH = (
@@ -56,6 +56,7 @@ EXTRA_MAC_WATCH = (
     "dttdrv/mullion",
     "zzoko/larp-macos",
     "Silica01/Silica",
+    "TheHandsomeShr3k/HybridMac",
 )
 # Cross-platform ecosystem tools monitored in compact release/macOS-only mode (avoids Windows support ticket noise)
 # Why: PastiiJay/klbf-lab (HTTP 451, author stepped back) pruned in v2.5.0
@@ -77,7 +78,7 @@ EXTRA_MAC_BRANCH_WATCH = (
 # Repos whose non-default branches are discovered dynamically via /branches (ETag 304 cached)
 DYNAMIC_BRANCH_WATCH_REPOS = ("srt54558/macbox-gdk", "sahib453/WinMac")
 MIGRATION_SIGNALS = (
-    r"vodka\.build|oceanport\.site|larpcity\.xyz|hedgehogwsi|xbox-metal-layer|shadeslyf|jasonbotterill|leonidamp|mastframework|metalsharp|m4vice|silvex|silica01|anachronic|coroq|sebmac"
+    r"vodka\.build|oceanport\.site|larpcity\.xyz|hedgehogwsi|xbox-metal-layer|shadeslyf|jasonbotterill|leonidamp|mastframework|metalsharp|m4vice|silvex|silica01|anachronic|coroq|sebmac|hybridmac|thehandsomeshr3k"
 )
 # Why: Require explicit port/clean-room/technical tokens to drop generic macOS launchers
 RE_DISCOVER_RELEVANT = re.compile(

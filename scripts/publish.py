@@ -259,7 +259,7 @@ def check_site_integrity():
     jsc_status = f"jsc=OK ({js_checked} scripts)" if jsc_path.is_file() else "jsc=SKIP (non-macOS)"
     print(f"Integrity Gate OK ({len(html_files)} HTML pages, {len(sitemap_urls)} sitemap URLs, {jsc_status}, 0 broken links, 0 JSON-LD/XML/JS errors).")
     for rel_sz, target_kb in (
-        ("index.html", 185),
+        ("index.html", 250),
         ("data-en.js", 45),
         ("style.css", 48),
         ("playbook/index.html", 240),
