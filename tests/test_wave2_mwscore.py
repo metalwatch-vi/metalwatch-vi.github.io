@@ -141,14 +141,14 @@ class MWScoreV2Tests(unittest.TestCase):
         self.assertGreater(by_id["winmac-sahib453"]["score"], by_id["vodka-macos"]["score"])
         self.assertGreater(by_id["vodka-macos"]["score"], by_id["srt54558-macbox-gdk"]["score"])
         self.assertGreater(by_id["srt54558-macbox-gdk"]["score"], by_id["0xjohnny-halfwave-metal"]["score"])
-        self.assertGreaterEqual(by_id["baremetalvi"]["score"], 64.0)
+        self.assertGreaterEqual(by_id["baremetalvi"]["score"], 70.0)
 
         i18n = {"ui": json.loads(read(ROOT / "data/i18n/ui.json")), "content": {}}
         t_py, _, _, _ = build.make_translators(i18n, "en")
         wm_p = next(p for p in projects if p["id"] == "winmac-sahib453")
         wm_tips = build.compute_mw_climb_tips(wm_p, by_id["winmac-sahib453"], t_py)
         self.assertTrue(wm_tips and all(isinstance(s, str) for s in wm_tips))
-        self.assertTrue(any("#663" in s for s in wm_tips))
+        self.assertFalse(any("#663" in s for s in wm_tips))
 
         pre_p = next(p for p in projects if not (p.get("scoring") or {}).get("playable"))
         pre_tips = build.compute_mw_climb_tips(pre_p, by_id[pre_p["id"]], t_py)
@@ -172,7 +172,7 @@ class MWScoreV2Tests(unittest.TestCase):
         ]
         self.assertEqual(build.compute_mw_score_v2(heavy, [self.high_run], as_of_day="2026-12-24")["breakdown"]["penalty"], -4.0)
 
-        # Live WinMac state: #492 closed/resolved, #538 resolved in v0.1.16, #663 active warning (-1.0)
+        # Live WinMac state: #492/#538/#663/#517 all resolved -> 91.1 (Grade S, 0 active penalty)
         meta = build.load_json("meta.json")
         projects = build.load_json("projects.json")
         mac_tests = build.load_json("mac_tests.json")
@@ -186,30 +186,40 @@ class MWScoreV2Tests(unittest.TestCase):
         self.assertEqual(b538["impact_state"], "resolved")
         b663 = next(b for b in winmac["blockers"] if b["id"] == "winmac-663")
         self.assertEqual(b663["ticket_state"], "open")
-        self.assertEqual(b663["impact_state"], "active")
-        self.assertEqual(b663["severity"], "warning")
+        self.assertEqual(b663["impact_state"], "resolved")
+        b517 = next(b for b in winmac["blockers"] if b["id"] == "winmac-517")
+        self.assertEqual(b517["ticket_state"], "open")
+        self.assertEqual(b517["impact_state"], "resolved")
 
         res = build.compute_mw_score_v2(winmac, mac_tests, as_of_day=as_of)
-        self.assertEqual(res["breakdown"]["penalty"], -1.0)
-        self.assertAlmostEqual(res["score"], 90.1, places=1)
+        self.assertEqual(res["breakdown"]["penalty"], 0.0)
+        self.assertAlmostEqual(res["score"], 91.1, places=1)
+        self.assertEqual(res["grade"], "S")
 
-        resolved_copy = copy.deepcopy(winmac)
-        for b in resolved_copy["blockers"]:
-            if b["id"] == "winmac-663":
-                b["impact_state"] = "resolved"
-        res_fixed = build.compute_mw_score_v2(resolved_copy, mac_tests, as_of_day=as_of)
-        self.assertEqual(res_fixed["breakdown"]["penalty"], 0.0)
-        self.assertAlmostEqual(res_fixed["score"] - res["score"], 1.0, places=1)
+        # Dynamic 16-18 GB / Metal 4 alert banner auto-hides cleanly when 0 active warnings exist
+        self.assertEqual(build.render_active_16gb_alert_html(projects), "")
 
-        # Data-driven 16-18 GB / Metal 4 alert banner: renders live #663 warning and hides automatically when resolved
-        banner_live = build.render_active_16gb_alert_html(projects)
-        self.assertIn('id="active-alert"', banner_live)
-        self.assertIn("WinMac (sahib453)", banner_live)
-        self.assertIn("WARNING", banner_live)
-        self.assertIn("issues/663", banner_live)
-        self.assertNotIn("#492", banner_live)
-        self.assertNotIn("v0.1.13", banner_live)
-        self.assertEqual(build.render_active_16gb_alert_html([resolved_copy]), "")
+        # Inject a synthetic active warning blocker to prove the dynamic banner & penalty trigger cleanly
+        synth_copy = copy.deepcopy(winmac)
+        synth_copy["blockers"].append({
+            "id": "winmac-synth-999",
+            "source": "sahib453/WinMac#999",
+            "date": "2026-12-26",
+            "ticket_state": "open",
+            "impact_state": "active",
+            "severity": "warning",
+            "summary": "Synthetic 16 GB Metal 4 advisory check for dynamic banner verification.",
+        })
+        res_synth = build.compute_mw_score_v2(synth_copy, mac_tests, as_of_day=as_of)
+        self.assertEqual(res_synth["breakdown"]["penalty"], -1.0)
+        self.assertAlmostEqual(res["score"] - res_synth["score"], 1.0, places=1)
+        banner_synth = build.render_active_16gb_alert_html([synth_copy])
+        self.assertIn('id="active-alert"', banner_synth)
+        self.assertIn("WinMac (sahib453)", banner_synth)
+        self.assertIn("WARNING", banner_synth)
+        self.assertIn("issues/999", banner_synth)
+        self.assertNotIn("#492", banner_synth)
+        self.assertNotIn("v0.1.13", banner_synth)
 
     def test_self_reported_hard_cap(self):
         sr = copy.deepcopy(self.base_proj)
@@ -314,8 +324,8 @@ class Wave2ArtifactsAndSiteTests(unittest.TestCase):
             self.assertNotIn("timer-card", hero, lang)
             self.assertNotIn('id="cd-d"', hero, lang)
 
-            # Active 16 GB alert + human wins + collapsed technical sync log
-            self.assertIn('id="active-alert"', page, lang)
+            # Zero active 16 GB alert auto-hides cleanly; human wins + collapsed technical sync log remain
+            self.assertNotIn('id="active-alert"', page, lang)
             self.assertIn('id="changelog-details"', page, lang)
             self.assertNotIn('<details id="changelog-details" class="tech-log-details" open', page, lang)
 
@@ -347,9 +357,9 @@ class Wave2ArtifactsAndSiteTests(unittest.TestCase):
         self.assertIn("min-width: 0", m_640.group(1))
         self.assertIn("scroll-margin-top: 84px", css)
 
-        # Reusable 16 GB alert on /16gb/ and /ports/winmac/
-        self.assertIn('id="active-alert"', read(DOCS / "16gb/index.html"))
-        self.assertIn('id="active-alert"', read(DOCS / "ports/winmac/index.html"))
+        # Reusable 16 GB alert auto-hides cleanly on /16gb/ and /ports/winmac/ when 0 active warnings exist
+        self.assertNotIn('id="active-alert"', read(DOCS / "16gb/index.html"))
+        self.assertNotIn('id="active-alert"', read(DOCS / "ports/winmac/index.html"))
 
         # Compare keeps #americas-launcher anchor merged neatly inside #pick
         cmp_html = read(DOCS / "compare/index.html")

@@ -10,13 +10,13 @@
 - Flagship Port Hubs: https://metalwatch-vi.github.io/ports/winmac/ (WinMac), https://metalwatch-vi.github.io/ports/macbox-gdk/ (MacBox GDK), https://metalwatch-vi.github.io/ports/baremetalvi/ (BareMetalVI)
 - Troubleshooting, Crashes & Archived Repo Successors: https://metalwatch-vi.github.io/fixes/
 - MacBook Air M4 & M5 Thermal Pad Mod Guide (16 GB / 24 GB / 32 GB): https://metalwatch-vi.github.io/air-mod/
-- Last updated (UTC): 2026-12-25T09:00:00Z
-- Tracked Apple Silicon projects: 44 (35 active, 9 archived) | Audited M1–M6 Mac benchmarks: 178
+- Last updated (UTC): 2026-12-25T23:00:00Z
+- Tracked Apple Silicon projects: 44 (35 active, 9 archived) | Audited M1–M6 Mac benchmarks: 182
 - Policy: Independent technical tracker. Zero game files, binaries, title shaders, screenshots, videos, or game download links. Public open-source metadata and user-reported hardware observations only.
 
 ## Key Hardware & RAM Thresholds (Apple Silicon)
 - 16 GB unified RAM: tight Series S floor (Wine+D3DMetal heap ~17-18 GB triggers swap unless tuned; Verified WinMac build 3dda229 with WINMAC_SET=16gb sustained 45 min at 20-24 real FPS on base M5 16 GB, BareMetalVI Pure ARM64 sustains 25 min at 9.4 GB wired, and VIvid fits ~12.3 GB).
-- Active advisory (WinMac (sahib453) #663): v0.1.16 Apple9 (M3/M3 Pro 18 GB, M4 Pro 48 GB): METAL4_CMD=1 triggers iogpu=3/AGX hangs; use WINMAC_METAL4_CMD=0 (#664 ABI 38 dylib).
+- Use WINMAC_SET=16gb for tuned Series S memory budgets on 16 GB Macs.
 - 24 GB unified RAM: practical testing floor for Series S.
 - 32–48+ GB unified RAM: comfortable headroom for Series S and Series X.
 - M3/M4/M5/M6 cutoff: hardware Ray Tracing and hardware Mesh Shaders (absent on M1/M2); all Apple GPUs use Wave32 vs console RDNA2 Wave64.
@@ -24,7 +24,7 @@
 ## Quick Port & Launcher Decision Matrix
 - Best 24 GB+ Fast Track port: WinMac (sahib453) (71.0% Verified, Verified on 20-28 GB tier (stability 0.35, score 71.0%, latest 2026-12-20)) | https://metalwatch-vi.github.io/compare/
 - Best 16-18 GB port: WinMac (sahib453) (71.0% Verified, WINMAC_SET=16gb) | https://metalwatch-vi.github.io/16gb/
-- Best zero-Wine Pure ARM64 port: BareMetalVI (59.7% Verified, ~9.4-9.6 GB wired) | https://metalwatch-vi.github.io/compare/
+- Best zero-Wine Pure ARM64 port: BareMetalVI (62.9% Verified, ~9.4-9.6 GB wired) | https://metalwatch-vi.github.io/compare/
 - Fast Track options: WinMac (sahib453) or MacBox GDK · srt54558 Fork (@1kristijan) | https://metalwatch-vi.github.io/compare/
 - Americas Launcher MacOS runner pick: WinMac (sahib453) (24 GB+ Fast Track, 16-18 GB), vodka-macos (mathiash98) (CrossArch), BareMetalVI (Pure ARM64) | https://metalwatch-vi.github.io/compare/#americas-launcher
 
@@ -32,12 +32,12 @@
 - WinMac (sahib453) - 71.0% (Verified): Playable (#1 Global · 34.4->38.5 FPS M5 Pro 1080p FG off · M5 Ultra 4K 29.1 med ARM64 · M5 Max 1440p 30.0 med · Verified) | https://metalwatch-vi.github.io/#proj-winmac-sahib453
 - MacBox GDK · srt54558 Fork (@1kristijan) - 70.5% (Verified): Playable (25.34 avg opening mission & 19-24 downtown night M4 Pro 24G · Verified · Hybrid Direct Metal) | https://metalwatch-vi.github.io/#proj-srt54558-macbox-gdk
 - MacBox GDK (0xjohnny Direct Metal) - 69.4% (Verified): Playable (20–30 FPS M4 Max · ~22 FPS M5 24G · 50m Retina M5 Max Verified · Hybrid Direct Metal) | https://metalwatch-vi.github.io/#proj-0xjohnny-halfwave-metal
-- vodka-macos (mathiash98) - 68.1% (Verified): Playable (28.07 avg 78m M4 Max · 24.2 98m M5 Pro · 17.5 med SX M4 Pro 24G · 3-Mac Verified · vodka lineage) | https://metalwatch-vi.github.io/#proj-vodka-macos
+- vodka-macos (mathiash98) - 68.1% (Verified): Playable (30.0 med SX 1080p M5 Max · 28.07 avg 78m M4 Max · 24.2 98m M5 Pro · 3-Mac Verified) | https://metalwatch-vi.github.io/#proj-vodka-macos
 - ZverDVD M1 Max (Animacustoms) - 64.8% (Verified): Playable (19.5 avg 28m M1 Max 32G · 18.4 med / ~20 real M1 Max 64G · 2-Mac Verified · Fastest M1) | https://metalwatch-vi.github.io/#proj-zverdvd-m1-max
 - 3r1 MetalBridge (ex 3r1 Graphics) - 64.1% (Verified): Playable (35.9–41.3 FPS M5 Pro 64G opt-in · M6 32G 36m · M1 Max ~8 FPS) | https://metalwatch-vi.github.io/#proj-3r1-graphics-macos
 
 ## Top Native Metal Track (Zero Wine · Direct to Metal / ARM64)
-- BareMetalVI - 59.7% (Verified): Playable (10–18 FPS M5 Pro · 11.4–11.9 M4 Pro · 10m rooftop M5 Max · Pure ARM64) | https://metalwatch-vi.github.io/#proj-baremetalvi
+- BareMetalVI - 62.9% (Verified): Playable (17.7 med M4 Pro 24G Verified · 24.0 med M5 Pro · Metal HW RT · Pure ARM64) | https://metalwatch-vi.github.io/#proj-baremetalvi
 - VIvid (Deya012 Native Metal · 16 GB) - 54.8% (Verified): Playable (2–3 FPS on 16 GB M4 · 30m no-OOM · Native Metal) | https://metalwatch-vi.github.io/#proj-deya012-macos-metal
 - shitisix Native-Victory (ARM64) - 54.4% (Self-reported): Playable (13.4 FPS cell / 10.5 corridor · M5 Max 128 GB · Pure ARM64 AOT + Direct Metal) | https://metalwatch-vi.github.io/#proj-shitisix-native-victory
 - Leonida Native (LakshanSivakumar) - 54.1% (Self-reported): Playable (~4 FPS prologue + saves · 1 Mac self-reported · Native Metal) | https://metalwatch-vi.github.io/#proj-leonida-native
@@ -45,8 +45,8 @@
 - 3r1 Native Metal (ARM64 + UMA) - 45.0% (Self-reported): In the world (2.0–5.9 HUD FPS · V42 ARM64 AOT + Direct Metal · M1 Max 32 GB) | https://metalwatch-vi.github.io/#proj-3r1-native-metal
 
 ## PC Ceiling Reference (PortWatch Lab Live Top 2)
-- vodka - 93.9% (29.3 FPS Lab · 0.15 crashes/h · NVIDIA / AMD (Windows D3D12) · Discontinued (v0.9.2 · GitHub 451 · No Mirror) · #1 >=100 PortWatch Lab (93.9%))
-- larp-more-better - 93.5% (27.8 FPS Lab · 0.20 crashes/h · NVIDIA / AMD (Windows D3D12) · GitHub Live (★ 2.15k · v0.8.1) · #2 >=100 PortWatch Lab (93.5%))
+- larp-more-better - 93.9% (28.0 FPS Lab · 0.18 crashes/h · NVIDIA / AMD (Windows D3D12) · GitHub Live (★ 2.26k · v0.8.1) · #1 >=100 PortWatch Lab (93.9%))
+- vodka - 93.6% (29.0 FPS Lab · 0.15 crashes/h · NVIDIA / AMD (Windows D3D12) · Discontinued (v0.9.2 · GitHub 451 · No Mirror) · #2 >=100 PortWatch Lab (93.6%))
 
 ## Structured Endpoints
 - Sitemap: https://metalwatch-vi.github.io/sitemap.xml

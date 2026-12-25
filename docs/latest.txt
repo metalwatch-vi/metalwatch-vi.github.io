@@ -1,20 +1,20 @@
-METALWATCH-VI WIRE - 2026-12-25T09:00:00Z
+METALWATCH-VI WIRE - 2026-12-25T23:00:00Z
 Dashboard: https://metalwatch-vi.github.io/ (EN · ES · FR · DE · PT)
 Fast Track #1:   WinMac (sahib453) (71.0% · Verified) - Playable (#1 Global · 34.4->38.5 FPS M5 Pro 1080p FG off · M5 Ultra 4K 29.1 med ARM64 · M5 Max 1440p 30.0 med · Verified)
-Native Metal #1: BareMetalVI (59.7% · Verified) - Playable (10–18 FPS M5 Pro · 11.4–11.9 M4 Pro · 10m rooftop M5 Max · Pure ARM64)
-PC #1 Ceiling:   vodka (93.9% · 29.3 FPS Lab · 0.15 crashes/h · NVIDIA / AMD (Windows D3D12))
-Coverage: 44 Apple Silicon projects (39 open-source, 5 private) · 178 audited M1-M6 Mac benchmarks
+Native Metal #1: BareMetalVI (62.9% · Verified) - Playable (17.7 med M4 Pro 24G Verified · 24.0 med M5 Pro · Metal HW RT · Pure ARM64)
+PC #1 Ceiling:   larp-more-better (93.9% · 28.0 FPS Lab · 0.18 crashes/h · NVIDIA / AMD (Windows D3D12))
+Coverage: 44 Apple Silicon projects (39 open-source, 5 private) · 182 audited M1-M6 Mac benchmarks
 
 Latest updates:
-Delta (2026-12-25): WinMac v0.1.16 (7f643b4, ABI 41, ★ 665; mt-177 M4 16G 10.8 med / mt-178 M1 16G 10.2 avg; #538/#649 resolved, #663 Apple9 MTL4_CMD=0 warning -> MW 90.1 S) · FDS v0.8.3 (95bbdb7, ★ 6, RT/18 GB fixes, open #14) · vodka-macos ★ 87 (#54 2-Mac Rosetta EmulateForward) · PC Lab 93.9% / 93.5% (5,206 testers) · Playbook v3.13 (9th Blueprint air-mtlb-archives + 13 leads + Frontpage Adamantium Spotlight) · Dynamic frontpage advisory & launcher sync · Clipper v3.4.3 / Radar v2.9.8
-* `WinMac v0.1.16` (`7f643b4`, ABI `41`, `★ 665`, `MW-Score 90.1` S) & `mt-177..mt-178`: Ships `#546` 16-24 GB residency detach, faster M3-M5 shaders, HDR10, and `#649` ARM64 link fix; base M4 16 GB hits `10.8 med / 11.3 avg` (`RAYS=1`) and base M1 16 GB hits `10.2 avg` (`10.6` tuned, `RAYS=0`); active `#663` warning flags Apple9 `WINMAC_METAL4_CMD=0` workaround.
-* `FDS v0.8.3` (`95bbdb7`, `★ 6`), `vodka-macos` (`★ 87`) & PC Ceiling (`93.9%` / `93.5%`): FDS hardens M3-M6 HW RT, 18 GB residency, and character geometry (logs `#14` M5 Max freeze, held `52.0` cap); `vodka-macos` confirms 2-Mac macOS 26.6.2 Rosetta AVX store fault (`#54`); PC Lab (`5,206` testers) syncs `vodka` `93.9%` and `larp-more-better` `93.5%`.
-* `Playbook v3.13` (9th Blueprint + Frontpage Spotlight) & Stale-Copy Elimination: Splits `shaders-air-agx.md` losslessly into `air-mtlb-archives.md`, drains 13 verified leads (Game Mode DPS=2 paradox, `nextDrawable` + Metal 4 `status=5`, `ResourceAlias` law & AGX 577-659), launches the data-driven Frontpage Adamantium Spotlight, and removes all hardcoded stale release warnings.
+Delta (2026-12-25): WinMac v0.1.18 (62e2c02, ★ 687, #663/#517/#664 resolved -> MW 91.1 S, ready-built 4 GB engine, built-in benchmarks, mt-179 M4 Pro 28.8-30.0 med) · BareMetalVI 0e40aee (★ 152, #1149 Verified HW Metal RT -> 62.9% PW / 70.4 B+ MW, mt-180 M5 Pro 24.0 med, mt-181 M4 Pro 24G 17.7 med, #1152 OOM) · Americas Launcher v3.7.2 (★ 74, live MW-Score v2.0 API) · vodka-macos 1fb9306 (★ 92, mt-182 M5 Max 64G SX 30.0 med -> MW 77.9 A-) · ZverDVD v0.5.0 (★ 20) · FDS v0.8.7 (★ 7, #15) · larp-macos 9b242c6 · PC #1 larp-more-better 93.9% / #2 vodka 93.6%
+* `WinMac v0.1.18` (`62e2c02`, `★ 687`, `MW-Score 91.1` S) & `mt-179`: Ships redesigned app, ready-built 4 GB engine (minutes, no Homebrew/Xcode), built-in signed A/B benchmarks, and resolves `#663` Apple9 freezes (`mt-179` M4 Pro 48 GB `28.8 med / 26.6 avg` over 22m, `30.0 med` over 57m), `#664` ABI sync, and M6 `#517` stalls; live alert banner auto-hides cleanly.
+* `BareMetalVI 0e40aee` (`★ 152`, `62.9%` PW / `70.4` B+ MW) & `mt-180..mt-181`: Merges `#1149` Metal HW Ray Tracing (`--hardware-rays`), halving texture footprint to `4 GiB`; M5 Pro 48 GB logs `24.0 med` (`mt-180`) and 2nd-Mac Verified M4 Pro 24 GB hits `17.7 med` (`mt-181`, faster than RT off; `#1152` 24 GB highway OOM logged).
+* `Americas Launcher v3.7.2`, `vodka-macos` (`mt-182`), `ZverDVD v0.5.0`, `FDS v0.8.7` & PC Swap: Americas Launcher (`★ 74`) adopts live MW-Score v2.0 runner sorting + SHA-256 checks; `vodka-macos` (`1fb9306`, `★ 92`) hits `30.0 med / 29.89 avg` Series X 1080p on M5 Max 64 GB (`MW 77.9` A-); `ZverDVD v0.5.0` adds 1-button play; `FDS v0.8.7` fixes macOS 27 sudden quits; PC Ceiling swaps `#1 larp-more-better` (`93.9%`) over `#2 vodka` (`93.6%`).
 
 Earlier updates:
+- [2026-12-25] WinMac v0.1.16 ships with base M4 & M1 16 GB benchmarks (mt-177..mt-178) and #663 Apple9 advisory; FDS v0.8.3 hardens RT; Playbook v3.13 adds 9th B...
 - [2026-12-24] WinMac reaches MW-Score 90.1 (Grade S) after 2b186a6 merge wave; FDS v0.8.0 ships HW Metal RT; BareMetalVI restarts; VIctory-SebMac joins (mt-176);...
 - [2026-12-24] WinMac M3 Pro 18 GB hits 25.7 med & M3 Max runs FSR 4 v4.7 Lite natively (mt-174..mt-175); VODKA v0.9.2 retakes #1 PC Ceiling; vodka-macos merges 0...
-- [2026-12-23] ZverDVD v0.4.0 logs Rush Hour runs up to 23.1 avg FG off (mt-171..mt-173); VODKA v0.9.1 ships on self-hosted Forgejo; Playbook v3.12 drains 13 GOLD...
 
 JSON API: https://metalwatch-vi.github.io/api/v1/latest.json
 Submit Mac test or private fork: https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new/choose

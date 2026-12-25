@@ -1,38 +1,38 @@
 [
   {
-    "name": "vodka",
-    "initials": "VK",
-    "repo": "skuza-oss/vodka",
-    "url": "https://git.gtahub.st/LITH/vodka-reflection-fixes",
-    "score": 93.9,
-    "milestone": "Playable · #1 >=100 PortWatch Lab PC (Discontinued · Community Forks)",
-    "gpu": "NVIDIA / AMD (Windows D3D12)",
-    "fps": "29.3 FPS Lab · 0.15 crashes/h",
-    "status": "Discontinued (v0.9.2 · GitHub 451 · No Mirror) · #1 >=100 PortWatch Lab (93.9%)",
-    "summary": "Leading open-source Windows D3D12 compatibility layer: SKUZA discontinued VODKA on Dec 24 (vodka.build 503, git.gtahub.st/skuza/vodka 404, Fluxer gone) after v0.9.2 shipped 0 shader rebuilds, flat pacing, and DualSense support. v0.9.2 holds #1 >=100 testers on PortWatch Lab at 93.9% (2026-12-25T07:37:33Z, 5,733 reports across 5,206 testers) with 948 testers, 29.3 native FPS, and 0.15 crashes/h (excluded Radicle-only builds: PengVIn 97.2% across 226 testers; victory-bogdy 94.5% across 173 testers), while community continuations (Anachronic v1.0.0 at LITH/vodka-reflection-fixes and ClemEsBot1/vodka-continued v1.0.2) and 3-Mac Verified mathiash98/vodka-macos carry development forward.",
-    "submetrics": {
-      "story": "70%+",
-      "rendering": "87% Lab (RT on)",
-      "perf": "29.3 FPS Lab",
-      "stability": "0.15 crashes/h"
-    }
-  },
-  {
     "name": "larp-more-better",
     "initials": "LB",
     "repo": "larp-more-better/larp-more-better",
     "url": "https://github.com/larp-more-better/larp-more-better",
-    "score": 93.5,
-    "milestone": "Playable · #2 Active GitHub >=100 PortWatch Lab PC",
+    "score": 93.9,
+    "milestone": "Playable · #1 Active GitHub >=100 PortWatch Lab PC",
     "gpu": "NVIDIA / AMD (Windows D3D12)",
-    "fps": "27.8 FPS Lab · 0.20 crashes/h",
-    "status": "GitHub Live (★ 2.15k · v0.8.1) · #2 >=100 PortWatch Lab (93.5%)",
-    "summary": "Active open-source Windows D3D12 compatibility layer (larp-more-better/larp-more-better, ★ 2.15k, v0.8.1) holding #2 >=100 testers on PortWatch Lab at 93.5% (2026-12-25T07:37:33Z, 5,733 reports across 5,206 testers) with 181 testers, 27.8 native FPS, and 0.20 crashes/h (excluded Radicle-only builds: PengVIn 97.2% across 226 testers; victory-bogdy 94.5% across 173 testers).",
+    "fps": "28.0 FPS Lab · 0.18 crashes/h",
+    "status": "GitHub Live (★ 2.26k · v0.8.1) · #1 >=100 PortWatch Lab (93.9%)",
+    "summary": "Active open-source Windows D3D12 compatibility layer (larp-more-better/larp-more-better, ★ 2.26k, v0.8.1) holding #1 >=100 testers on PortWatch Lab at 93.9% (2026-12-25T22:37:24Z, 5,853 reports across 5,323 testers) with 190 testers, 28.0 native FPS, and 0.18 crashes/h (excluded Radicle-only/off-GitHub builds: PengVIn 97.2% across 233 testers, victory-bogdy 94.7% across 178 testers, coroq 92.7% across 47 testers).",
     "submetrics": {
       "story": "70%+",
       "rendering": "88% Lab (RT on)",
-      "perf": "27.8 FPS Lab",
-      "stability": "0.20 crashes/h"
+      "perf": "28.0 FPS Lab",
+      "stability": "0.18 crashes/h"
+    }
+  },
+  {
+    "name": "vodka",
+    "initials": "VK",
+    "repo": "skuza-oss/vodka",
+    "url": "https://git.gtahub.st/LITH/vodka-reflection-fixes",
+    "score": 93.6,
+    "milestone": "Playable · #2 >=100 PortWatch Lab PC (Discontinued · Community Forks)",
+    "gpu": "NVIDIA / AMD (Windows D3D12)",
+    "fps": "29.0 FPS Lab · 0.15 crashes/h",
+    "status": "Discontinued (v0.9.2 · GitHub 451 · No Mirror) · #2 >=100 PortWatch Lab (93.6%)",
+    "summary": "Leading discontinued open-source Windows D3D12 compatibility layer: SKUZA ended VODKA on Dec 24 after v0.9.2 shipped 0 shader rebuilds, flat pacing, and DualSense support. v0.9.2 holds #2 >=100 testers on PortWatch Lab at 93.6% (2026-12-25T22:37:24Z, 5,853 reports across 5,323 testers) with 948 testers, 29.0 native FPS, and 0.15 crashes/h, while community continuations (Anachronic v1.0.1-rc.1 and vodka-continued v1.0.2 / 1.1.0-beta.2) and 3-Mac Verified mathiash98/vodka-macos carry development forward.",
+    "submetrics": {
+      "story": "70%+",
+      "rendering": "87% Lab (RT on)",
+      "perf": "29.0 FPS Lab",
+      "stability": "0.15 crashes/h"
     }
   }
 ]
