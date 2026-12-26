@@ -2,8 +2,8 @@
   "schema_version": "1.0",
   "project": "MetalWatch-VI",
   "site_url": "https://metalwatch-vi.github.io/",
-  "last_updated_utc": "2026-12-26T18:20:00Z",
-  "portwatch_synced_utc": "2026-12-26T11:37:32Z",
+  "last_updated_utc": "2026-12-26T19:00:00Z",
+  "portwatch_synced_utc": "2026-12-26T18:37:20Z",
   "policy": "Independent technical tracker. Zero game files, binaries, title shaders, screenshots, videos, or game download links. Public open-source metadata and user-reported hardware observations only.",
   "counts": {
     "projects_total": 45,
@@ -11,7 +11,7 @@
     "projects_private": 5,
     "native_track": 16,
     "fast_track": 29,
-    "mac_tests": 206
+    "mac_tests": 208
   },
   "leaders": {
     "native": {
@@ -33,17 +33,17 @@
       "initials": "LB",
       "repo": "larp-more-better/larp-more-better",
       "url": "https://github.com/larp-more-better/larp-more-better",
-      "score": 95.7,
+      "score": 94.4,
       "milestone": "Playable · #1 Active GitHub >=100 PortWatch Lab PC",
       "gpu": "NVIDIA / AMD (Windows D3D12)",
-      "fps": "29.4 FPS Lab · 0.17 crashes/h",
-      "status": "GitHub Live (★ 2.34k · v0.9.0 Moonshot) · #1 >=100 PortWatch Lab (95.7%)",
-      "summary": "Active open-source Windows D3D12 compatibility layer (larp-more-better/larp-more-better, ★ 2.34k, v0.9.0 Moonshot native PC runtime with GPU-decompressed DirectStorage, bindless D3D12, mesh multidraw, and async compute) holding #1 >=100 testers on PortWatch Lab at 95.7% (2026-12-26T11:37:32Z, 2,921 reports across 2,436 testers) with 205 testers, 29.4 native FPS, and 0.17 crashes/h (excluded Radicle-only/off-GitHub builds: PengVIn 97.2% across 242 testers, victory-bogdy 94.6% across 151 testers, coroq 93.3% across 66 testers).",
+      "fps": "28.1 FPS Lab · 0.15 crashes/h",
+      "status": "GitHub Live (★ 2.49k · v0.9.1) · #1 >=100 PortWatch Lab (94.4%)",
+      "summary": "Active open-source Windows D3D12 compatibility layer (larp-more-better/larp-more-better, ★ 2.49k, v0.9.1 hotfix disabling LARP_GI_STEADY default to fix vehicle ghosting on top of v0.9.0 Moonshot GPU-decompressed DirectStorage, bindless D3D12, mesh multidraw, and async compute) holding #1 >=100 testers on PortWatch Lab at 94.4% (2026-12-26T18:37:20Z, 2,930 reports across 2,449 testers) with 220 testers, 28.1 native FPS, and 0.15 crashes/h (excluded Radicle-only/off-GitHub builds: PengVIn 97.2% across 247 testers, victory-bogdy 94.6% across 156 testers; Suspect 93.5% across 43 testers <100).",
       "submetrics": {
         "story": "70%+",
         "rendering": "90% Lab (RT on)",
-        "perf": "29.4 FPS Lab",
-        "stability": "0.17 crashes/h"
+        "perf": "28.1 FPS Lab",
+        "stability": "0.15 crashes/h"
       }
     }
   },
@@ -390,7 +390,7 @@
       },
       "activity_status": "Very Active",
       "playable": true,
-      "milestone": "Playable (v0.10.0 CrossArch · 28.0 med M5 Pro · 26.2 med M6 16G · 24.0 med M6 SX HDR10 · M1-M6 Verified)",
+      "milestone": "Playable (v0.10.1 CrossArch · 28.0 med M5 Pro · 26.2 med M6 16G · 24.0 med M6 SX HDR10 · M1-M6 Verified)",
       "reviewed_date": "2026-12-26",
       "builds_on_this": [],
       "permalink": "https://metalwatch-vi.github.io/#proj-florida-driving-sim",
@@ -410,25 +410,25 @@
       "is_private": false,
       "verification": "Verified",
       "score": 64.8,
-      "mw_score": 59.9,
-      "mw_grade": "C+",
+      "mw_score": 62.2,
+      "mw_grade": "B-",
       "mw_breakdown": {
         "base": 30.0,
-        "perf": 7.13,
+        "perf": 8.4,
         "perf_base": 0.0,
-        "perf_high": 6.13,
+        "perf_high": 7.4,
         "perf_console": 1.0,
         "visuals": 10.1,
         "stability": 7.7,
-        "breadth": 1.0,
+        "breadth": 2.0,
         "arch": 2.5,
         "accessibility": 1.5,
         "penalty": 0.0
       },
       "activity_status": "Very Active",
       "playable": true,
-      "milestone": "Playable (19.5 avg 28m M1 Max 32G · 18.4 med / ~20 real M1 Max 64G · 2-Mac Verified · Fastest M1)",
-      "reviewed_date": "2026-12-25",
+      "milestone": "Playable (22.2-28.4 avg M2 Max 32G Verified · 18.4 med M1 Max 64G Verified · M1+M2 Verified)",
+      "reviewed_date": "2026-12-26",
       "builds_on_this": [],
       "permalink": "https://metalwatch-vi.github.io/#proj-zverdvd-m1-max",
       "badge_url": "https://metalwatch-vi.github.io/badges/zverdvd-m1-max.svg"
@@ -633,14 +633,14 @@
       "is_private": false,
       "verification": "Verified",
       "score": 62.9,
-      "mw_score": 70.4,
+      "mw_score": 71.9,
       "mw_grade": "B+",
       "mw_breakdown": {
         "base": 30.0,
-        "perf": 7.56,
+        "perf": 9.06,
         "perf_base": 0.66,
         "perf_high": 5.9,
-        "perf_console": 1.0,
+        "perf_console": 2.5,
         "visuals": 10.0,
         "stability": 7.3,
         "breadth": 6.5,
@@ -826,7 +826,7 @@
           "project_id": "zverdvd-m1-max",
           "name": "ZverDVD M1 Max (Animacustoms)",
           "score": 64.8,
-          "milestone": "Playable (19.5 avg 28m M1 Max 32G · 18.4 med / ~20 real M1 Max 64G · 2-Mac Verified · Fastest M1)",
+          "milestone": "Playable (22.2-28.4 avg M2 Max 32G Verified · 18.4 med M1 Max 64G Verified · M1+M2 Verified)",
           "verification": "Verified"
         }
       ],
@@ -1975,7 +1975,7 @@
       "activity_status": "Very Active",
       "playable": false,
       "milestone": "Groundwork (threaded Metal fixture)",
-      "reviewed_date": "2026-12-24",
+      "reviewed_date": "2026-12-26",
       "builds_on_this": [],
       "permalink": "https://metalwatch-vi.github.io/#proj-xenora",
       "badge_url": "https://metalwatch-vi.github.io/badges/xenora.svg"
@@ -8161,6 +8161,66 @@
       "fps_median": 24.0,
       "frame_generation": "off",
       "verification": "Verified"
+    },
+    {
+      "family": "m2",
+      "mac": "MacBook Pro M2 Max (30c)",
+      "ram_gb": 32,
+      "project": "ZverDVD M1 Max (Animacustoms)",
+      "track": "hybrid",
+      "profile": "Xbox Series S (Max 1080p)",
+      "fps_sort": 22.2,
+      "fps_label": "22.2-28.4 avg (42.7-35 ms GPU)",
+      "status": "Verified",
+      "notes": "Independent M2 Max (Mac14,5, 30c GPU, 32 GB, macOS 27.3.1 26C91) warm-cache run by Neophrom on tag zverdvd-v0.5.0 (a55e301, D3DMetal 4.0b3, profile Max, Series S 1280x720->1920x1080, FG off, five VICTORY_POSTFX_* off, sandboxed with VICTORY_DSTORAGE_UNPACK empty): 22.2 avg native FPS (21.2-22.9, 12 runs, 42.7 ms GPU) in early opening segment 1, 22.4 avg (21.9-22.9, 10 runs, 44 ms GPU) in segment 2, and 28.4 avg (27.8-28.6, 7 runs, 35 ms GPU) in segment 3 (21 runs reached world, 0 crashes, 0 GPU errors). Also verified VICTORY_HALVES_WALK_COPIES=1 removes dark horizontal stripes (50/114 & 59/119 -> 0/106 & 0/110 frames) with negligible FPS cost.",
+      "source_label": "ZverDVD #16",
+      "source_url": "https://github.com/Animacustoms/ZverDVD_M1_Max/issues/16",
+      "date": "2026-12-26",
+      "id": "mt-207",
+      "project_id": "zverdvd-m1-max",
+      "tested_at": "2026-12-26",
+      "build_ref": "v0.5.0 (a55e301)",
+      "model": "Mac14,5",
+      "chip": "Apple M2 Max (30c GPU)",
+      "gpu_cores": 30,
+      "macos": "27.3.1 (26C91)",
+      "resolution": "1280x720->1920x1080",
+      "preset": "Series S (Max, POSTFX off)",
+      "scene": "Opening story cutscenes (warm cache, Max 720p->1080p, FG off)",
+      "fps_avg": 22.2,
+      "fps_median": null,
+      "frame_generation": "off",
+      "verification": "Verified"
+    },
+    {
+      "family": "m3",
+      "mac": "MacBook Pro M3 Max (40c)",
+      "ram_gb": 48,
+      "project": "BareMetalVI",
+      "track": "native",
+      "profile": "Xbox Series X (HW Metal RT)",
+      "fps_sort": 15.8,
+      "fps_label": "15.8 med (62.5 ms)",
+      "status": "Verified",
+      "notes": "Independent 3x 280s warm-cache Series X HW Metal RT run by lageorgem on M3 Max (40c GPU, 48 GB, macOS 27.2.1, beta c4925b71 --hardware-rays, FG off): 15.8 med native FPS (runs 15.8/15.5/17.0, 62.5 ms steady block, p10 13.6) at 1280x720->1920x1080 (0.6667x), and 13.8 med (runs 12.9/13.8/14.0, 73.0 ms) at 1920x1080->2560x1440 (0.75x).",
+      "source_label": "BareMetalVI #1023",
+      "source_url": "https://github.com/BareMetalVI/BareMetalVI/issues/1023",
+      "date": "2026-12-26",
+      "id": "mt-208",
+      "project_id": "baremetalvi",
+      "tested_at": "2026-12-26",
+      "build_ref": "beta c4925b71 (#1023)",
+      "model": "M3 Max",
+      "chip": "Apple M3 Max (40c GPU)",
+      "gpu_cores": 40,
+      "macos": "27.2.1",
+      "resolution": "1280x720->1920x1080",
+      "preset": "Series X (--hardware-rays, upscaler 6)",
+      "scene": "3x 280s stationary free-roam save (720p->1080p & 1080p->1440p, FG off)",
+      "fps_avg": null,
+      "fps_median": 15.8,
+      "frame_generation": "off",
+      "verification": "Verified"
     }
   ],
   "pc_refs": [
@@ -8169,17 +8229,17 @@
       "initials": "LB",
       "repo": "larp-more-better/larp-more-better",
       "url": "https://github.com/larp-more-better/larp-more-better",
-      "score": 95.7,
+      "score": 94.4,
       "milestone": "Playable · #1 Active GitHub >=100 PortWatch Lab PC",
       "gpu": "NVIDIA / AMD (Windows D3D12)",
-      "fps": "29.4 FPS Lab · 0.17 crashes/h",
-      "status": "GitHub Live (★ 2.34k · v0.9.0 Moonshot) · #1 >=100 PortWatch Lab (95.7%)",
-      "summary": "Active open-source Windows D3D12 compatibility layer (larp-more-better/larp-more-better, ★ 2.34k, v0.9.0 Moonshot native PC runtime with GPU-decompressed DirectStorage, bindless D3D12, mesh multidraw, and async compute) holding #1 >=100 testers on PortWatch Lab at 95.7% (2026-12-26T11:37:32Z, 2,921 reports across 2,436 testers) with 205 testers, 29.4 native FPS, and 0.17 crashes/h (excluded Radicle-only/off-GitHub builds: PengVIn 97.2% across 242 testers, victory-bogdy 94.6% across 151 testers, coroq 93.3% across 66 testers).",
+      "fps": "28.1 FPS Lab · 0.15 crashes/h",
+      "status": "GitHub Live (★ 2.49k · v0.9.1) · #1 >=100 PortWatch Lab (94.4%)",
+      "summary": "Active open-source Windows D3D12 compatibility layer (larp-more-better/larp-more-better, ★ 2.49k, v0.9.1 hotfix disabling LARP_GI_STEADY default to fix vehicle ghosting on top of v0.9.0 Moonshot GPU-decompressed DirectStorage, bindless D3D12, mesh multidraw, and async compute) holding #1 >=100 testers on PortWatch Lab at 94.4% (2026-12-26T18:37:20Z, 2,930 reports across 2,449 testers) with 220 testers, 28.1 native FPS, and 0.15 crashes/h (excluded Radicle-only/off-GitHub builds: PengVIn 97.2% across 247 testers, victory-bogdy 94.6% across 156 testers; Suspect 93.5% across 43 testers <100).",
       "submetrics": {
         "story": "70%+",
         "rendering": "90% Lab (RT on)",
-        "perf": "29.4 FPS Lab",
-        "stability": "0.17 crashes/h"
+        "perf": "28.1 FPS Lab",
+        "stability": "0.15 crashes/h"
       }
     },
     {
@@ -8190,13 +8250,13 @@
       "score": 93.7,
       "milestone": "Playable · #2 >=100 PortWatch Lab PC (Discontinued · Community Forks)",
       "gpu": "NVIDIA / AMD (Windows D3D12)",
-      "fps": "29.3 FPS Lab · 0.15 crashes/h",
+      "fps": "29.2 FPS Lab · 0.15 crashes/h",
       "status": "Discontinued (v0.9.2 · GitHub 451 · No Mirror) · #2 >=100 PortWatch Lab (93.7%)",
-      "summary": "Leading discontinued open-source Windows D3D12 compatibility layer: SKUZA ended VODKA on Dec 24 after v0.9.2 shipped 0 shader rebuilds, flat pacing, and DualSense support. v0.9.2 holds #2 >=100 testers on PortWatch Lab at 93.7% (2026-12-26T11:37:32Z, 2,921 reports across 2,436 testers) with 790 testers, 29.3 native FPS, and 0.15 crashes/h, while community continuations (Anachronic v1.0.1 stable and vodka-continued v1.1.1 / 1.1.2-beta.2) and 3-Mac Verified mathiash98/vodka-macos carry development forward.",
+      "summary": "Leading discontinued open-source Windows D3D12 compatibility layer: SKUZA ended VODKA on Dec 24 after v0.9.2 shipped 0 shader rebuilds, flat pacing, and DualSense support. v0.9.2 holds #2 >=100 testers on PortWatch Lab at 93.7% (2026-12-26T18:37:20Z, 2,930 reports across 2,449 testers) with 763 testers, 29.2 native FPS, and 0.15 crashes/h, while community continuations (Anachronic v1.0.1 stable and vodka-continued 1.1.2-beta.3 & native-renderer-test-1) and 3-Mac Verified mathiash98/vodka-macos carry development forward.",
       "submetrics": {
         "story": "70%+",
         "rendering": "87% Lab (RT on)",
-        "perf": "29.3 FPS Lab",
+        "perf": "29.2 FPS Lab",
         "stability": "0.15 crashes/h"
       }
     }
@@ -8264,6 +8324,27 @@
     }
   ],
   "recent_changelog": [
+    {
+      "date": "2026-12-26",
+      "timestamp": "2026-12-26T19:00:00Z",
+      "audience": "user",
+      "expires_at": "2027-01-02T19:00:00Z",
+      "tag": "FDS v0.10.1 Hotfix, BareMetalVI Hits 71.9 B+ (#5 Overall, mt-208 M3 Max SX HW RT & Beta 24 GB Leak Fix), ZverDVD M2 Max Verified (mt-207, 62.2 B-), WinMac M6 1h57m Endurance & PC Ceiling v0.9.1",
+      "delta": "Florida Driving Sim v0.10.1 (macOS 27 Native Apple Silicon launch crash fix w/ auto-migration from v0.10.0 + bundled FreeType/GnuTLS/SDL2/SDL3) · BareMetalVI ★ 165 (main 61a69be / beta 422332a, Launcher 0.2.1 Main/Beta + auto-clone, #1152 beta M4 Pro 24 GB 0 black screens & RT held_mb flat 757 MB, mt-208 Verified M3 Max 40c 48 GB SX HW RT 15.8 med -> MW 71.9 B+ overtaking srt54558 for #5 overall, #1158 BVH_BUILDER=0 note, #1168/#1169 audio reverb) · ZverDVD M1 Max v0.5.0 (mt-207 #16 Verified M2 Max 30c 32 GB 22.2-28.4 avg FG off + VICTORY_HALVES_WALK_COPIES=1 dark-stripe fix -> M1+M2 Verified, MW 62.2 B-; 208 total tests) · WinMac ★ 715 (#517 1h57m M6 CrossArch 0-error endurance +12% vs Rosetta, #725 M1 16 GB FEX 0 GPU err, #731 open info blocker M1 Max fullscreen+Game Mode kernel panic) · HybridMac ★ 22 (9921af4, #12/#13) · vodka-macos ★ 98 (PR #60 ANR 2x/3x FG guide) · Xenora ★ 203 (7341ee5 / PR #3117 refresh, 9.8% held) · PC Ceiling larp-more-better v0.9.1 94.4% vs vodka 93.7%",
+      "title": "BareMetalVI climbs to #5 overall (71.9 B+) on Verified M3 Max Series X HW RT & beta 24 GB leak fix; FDS v0.10.1 fixes macOS 27 launch crash; ZverDVD adds Verified M2 Max (208 total tests)",
+      "text": "Shipped Florida Driving Sim v0.10.1 fixing the macOS 27 Native Apple Silicon launch crash with automatic migration from v0.10.0 and bundling FreeType, GnuTLS, and SDL2/SDL3 inside the native ARM64 runtime. Updated BareMetalVI (★ 165, main 61a69be / beta 422332a) with Launcher 0.2.1 Main/Beta selection and auto-clone, #1152 beta 05cf932e M4 Pro 24 GB verification (0 black screens, 0 GPU OOM, RT held_mb flat at 757 MB vs 2,869 MB), independent Verified M3 Max 40c 48 GB Series X HW Metal RT run mt-208 (#1023 by lageorgem: 15.8 med 1080p / 13.8 med 1440p FG off, lifting BareMetalVI to MW-Score 71.9 Grade B+ and #5 overall ahead of srt54558), #1158 note (BAREMETAL_METAL_RT=0 requires BAREMETAL_BVH_BUILDER=0), and #1168/#1169 audio convolution reverb PR. Verified ZverDVD M1 Max v0.5.0 on M2 Max 30c / 32 GB via mt-207 (#16 by Neophrom, 22.2-28.4 avg FG off across early opening story cutscenes, 21 runs 0 crashes/0 GPU errors) plus VICTORY_HALVES_WALK_COPIES=1 dark-stripe elimination (broadening Verified coverage to M1+M2 and lifting ZverDVD to MW-Score 62.2 Grade B-; 208 total audited Mac tests). Updated WinMac (★ 715, noting #517 1h57m M6 32 GB CrossArch 0-error endurance +12% over Rosetta, #725 first M1 16 GB FEX run with 0 GPU errors, and open info blocker #731 for Apple7 M1 Max fullscreen + Game Mode agx_background kernel panic), HybridMac (★ 22, 9921af4, #12 KBM hints, M3/M4 shader speedup rename, #13 Exit Game), vodka-macos (★ 98, PR #60 opt-in ANR 2x/3x neural FG guide & 3x HUD preservation), Xenora (★ 203, main 7341ee5 + PR #3117 summary refresh, keeping honest 9.8% Groundwork pending PR #28 boot log), and PortWatch Lab PC Ceiling (2026-12-26T18:37:20Z, 2,449 testers / 2,930 reports: #1 larp-more-better v0.9.1 at 94.4% with 28.1 FPS / 0.15 c/h vs #2 vodka v0.9.2 at 93.7%).",
+      "highlights": [
+        "**`BareMetalVI` Climbs to `#5` Overall (`71.9` B+ MW, `mt-208`, `★ 165`):** Verified M3 Max 48 GB Series X HW Metal RT (`15.8 med` 1080p / `13.8 med` 1440p FG off) lifts Pure ARM64 ahead of `srt54558`; beta `05cf932e` fixes the 24 GB M4 Pro RT leak (`757 MB` flat, `0` black screens / `0` OOM) alongside Launcher `0.2.1` Main/Beta auto-clone and `#1168/#1169` audio reverb.",
+        "**`Florida Driving Sim v0.10.1` & `ZverDVD` Verified M2 Max (`mt-207`, `208` Total Tests):** `FDS v0.10.1` fixes the macOS 27 Native Apple Silicon launch crash with auto-migration and bundled FreeType/GnuTLS/SDL2/SDL3; `ZverDVD v0.5.0` adds Verified M2 Max 30c / 32 GB (`22.2-28.4 avg` FG off, `0` crashes) + dark-stripe fix, rising to `62.2` B- (`M1+M2`).",
+        "**`WinMac` (`★ 715`), `HybridMac` (`9921af4`), `vodka-macos` (`★ 98`), `Xenora` & PC Ceiling:** `WinMac` logs `1h57m` M6 CrossArch 0-error endurance (`+12%` vs Rosetta), first M1 16 GB FEX run, and M1 Max fullscreen+Game Mode panic watch (`#731`); `HybridMac` merges KBM hints & Exit Game; `vodka-macos` tests ANR 2x/3x FG HUD preservation; PC Ceiling syncs `larp-more-better v0.9.1` (`94.4%`) vs `vodka` (`93.7%`)."
+      ],
+      "human_wins": [
+        "BareMetalVI Climbs to Fifth Overall at 71.9 Grade B+: Pure ARM64 verified Series X hardware Metal ray tracing at 15.8 median native FPS on M3 Max 48 GB, beta builds eliminate the 24 GB ray-tracing leak and black screens (holding RT memory flat at 757 MB), and Launcher 0.2.1 adds Main/Beta selection with auto-clone.",
+        "Florida Driving Sim v0.10.1 Hotfix: Resolves the macOS 27 Native Apple Silicon launch crash with automatic migration from v0.10.0 and bundles FreeType, GnuTLS, and SDL2/SDL3 directly inside the native ARM64 runtime.",
+        "ZverDVD Expands Verified Coverage to M2 Max (208 Audited Runs): Independent Frame Gen off testing on M2 Max 32 GB verified 22.2 to 28.4 average native FPS across early opening story cutscenes with zero crashes and confirmed the dark-stripe fix, lifting ZverDVD to 62.2 Grade B-.",
+        "WinMac Endurance, Ecosystem Polish & PC Ceiling v0.9.1: WinMac logged nearly two error-free hours on M6 32 GB Native ARM64 (+12% over Rosetta) alongside a watch item for an M1 Max fullscreen + Game Mode kernel panic, HybridMac added keyboard/mouse hints and verified Exit Game, vodka-macos published a 2x/3x neural Frame Generation HUD guide, and larp-more-better v0.9.1 holds the PC Ceiling at 94.4%."
+      ]
+    },
     {
       "date": "2026-12-26",
       "timestamp": "2026-12-26T18:20:00Z",
@@ -8409,27 +8490,6 @@
         "VODKA v0.9.1 Self-Hosted Release: Ships raw reflections and FIFO texture streaming drain on self-hosted and mirror infrastructure while holding 94.1% behind larp-more-better at 94.6% in PC testing.",
         "Playbook v3.12 Engineering Update: Integrates 13 newly verified Apple Silicon findings across temporal clamping, Metal 4 safety, Apple9 ray-tracing refits, ARM64 CrossArch 16 GB speedups, and M1 Max tuning.",
         "Active Diagnostics Across Leading Ports: MacBox GDK isolates beta camera-pan hitches to unnecessary texture re-uploads, WinMac diagnoses cutscene glare and prepares faster M3/M4 FSR4 math, vodka-macos saves Series X FSR4 story settings, and private native port florida_boot reports cutting GPU memory to 10.3 GB."
-      ]
-    },
-    {
-      "date": "2026-12-23",
-      "timestamp": "2026-12-23T00:46:00Z",
-      "audience": "user",
-      "expires_at": "2026-12-30T00:46:00Z",
-      "tag": "WinMac 54821e1 (mt-168/mt-169 M5 Pro 33.1 / M5 Ultra 38.3 med), srt54558 #389 (mt-170 27.0 avg), FDS v0.7.0, vodka-macos 0.9.0 & DMCA 451 Mirror Sync",
-      "delta": "WinMac ★ 602 54821e1 (64-bit atomics, #529 bindless RT, #543 refit, #489 FG fix; mt-168 33.09 avg M5 Pro / mt-169 38.3 med M5 Ultra; #517 M6 16G reg) · srt54558 #389 mt-170 (27.0 avg M4 Max) & #388 · FDS v0.7.0 · vodka-macos 6db4b17 (0.9.0 + #43 + #40) · skuza/vodka HTTP 451 -> git.gtahub.st & vodka.build · PC Lab 95.1% / 94.1%",
-      "title": "WinMac main merges 64-bit atomics & bindless RT as M5 Pro hits 33.1 avg and M5 Ultra hits 38.3 med (mt-168..mt-170); FDS v0.7.0, vodka-macos 0.9.0 merge & VODKA DMCA mirror sync",
-      "text": "Updated sahib453/WinMac to main 54821e1 (★ 602, v0.1.15+, 71.0% legacy held / 89.1 MW-Score v2 with #492 -2.0 penalty active), merging GPU 64-bit atomics (WINMAC_NATIVE_ATOMICS fixing ~0.4 s crowd freezes), #529 bindless heap ray queries (fixing #385 smoke veil), #543 WINMAC_METAL_RT_TOP_REFIT=12 (+3.4% ABBA / 36.33 med 9m22s soak), #489 M2 Max FG UI-setter fix (f77c5e9, awaiting confirm), #542 MTL4 alias visibility, #545 wire anti-flicker, RAYS=1 tier-2 radiance restore (619032d), and WINMAC_METALFX_FG_SETTLE=1 default, while logging #517 (M6 16 GB CrossArch MTL4_CMD=1 4s submit-stall regression) and #601 (M4 24 GB 42m 0x80000003 hang). Appended 3 verified benchmarks (mt-168..mt-170, total 170): WinMac #241 M5 Pro 48 GB 5-zone ABBA at 33.09 avg native FPS (mt-168) and M5 Ultra 80c / 256 GB ARM64 CrossArch 64/64 ray queries at 38.3 med / 40.7 avg FG off on seriesx-all-prs 96ea401 (mt-169, plus 64.5m 4K FG marathon 0 errors); plus srt54558/macbox-gdk #389 M4 Max 128 GB 240s scripted camera-pan profile averaging 27.0 native FPS (mt-170, ~34 ms GPU / ~20 ms compute) alongside #388 DualShock 4 XInput ~1/min freezes and ASCII-pointer crashes. Updated Florida Driving Sim to v0.7.0 (9d39880, M3/M4 native FP16 -2.0-2.4 ms GPU, -1.2-1.5 GB shared RT pools, 18-24 GB 1024px cap, Play Online hub, held 58.0% Self-reported), vodka-macos to 6db4b17 (★ 73, merging VODKA 0.9.0, --low-memory 16 GB preset, #43 D3DMetal overlay fix, #40 18.5 GiB RAM cap update, #44 HDR black overlays, PR #45 88.2 kHz audio reserve), larp-macos (git.gtahub.st 5866f17), and VIne (880109a). Following the Dec 22 GitHub HTTP 451 DMCA wave, PC Ceiling #2 skuza-oss/vodka moved to vodka.build / git.vodka.build and live mirror git.gtahub.st/skuza/vodka (v0.9.0), holding 94.1% (914 testers, 30.2 FPS, 0.12 c/h) behind #1 larp-more-better at 95.1% (★ 1.68k, 128 testers, 28.8 FPS, 0.39 c/h) on PortWatch Lab (2026-12-23T00:22:04Z, 4,942 testers / 5,469 reports).",
-      "highlights": [
-        "**`WinMac 54821e1` (`★ 602`) & M5 Benchmarks (`mt-168..mt-169`):** Merges GPU 64-bit atomics, `#529` bindless RT, `#543` TLAS refit (`+3.4%` ABBA), and `#489` M2 Max FG fix; `#241` logs M5 Pro `33.09 avg` (`mt-168`) and M5 Ultra `38.3 med / 40.7 avg` FG off (`mt-169`), while `#517` flags an M6 16 GB Metal 4 stall regression.",
-        "**`srt54558` (`★ 365`, `mt-170`), `FDS v0.7.0` & `vodka-macos 6db4b17` (`★ 73`):** `srt54558 #389` profiles M4 Max 128 GB at `27.0 avg` native over 240s (`#388` logs DualShock 4 XInput freezes); `FDS v0.7.0` ships M3/M4 native FP16, shared RT pools, and Play Online (held `Self-reported`); `vodka-macos` merges VODKA `0.9.0`, `--low-memory`, and `#43` overlay fix.",
-        "**DMCA HTTP 451 Mirror Sync & PC Lab (`95.1%` / `94.1%`):** `skuza-oss/vodka` moved to `vodka.build` and live mirror `git.gtahub.st/skuza/vodka` (`v0.9.0`); PortWatch Lab (`4,942` testers / `5,469` reports) tracks `#1 larp-more-better` (`95.1%`, `0.39 c/h`) and `#2 vodka` (`94.1%`, `0.12 c/h`); `larp-macos` (`5866f17`) and `VIne` (`880109a`) refreshed."
-      ],
-      "human_wins": [
-        "WinMac Native Speed & RT Upgrades: Main adds native 64-bit atomics and bindless ray tracing; independent testing hit 33.1 avg native FPS at 1440p on M5 Pro and 38.3 median native FPS on M5 Ultra with Frame Gen off.",
-        "MacBox GDK 240s M4 Max Profile: Standardized 240-second camera-pan benchmarks on Mac Studio M4 Max averaged 27.0 native FPS with zero GPU errors while isolating compute bottlenecks.",
-        "Florida Driving Sim v0.7.0 & vodka-macos 0.9.0: Florida Driving Sim adds M3/M4 native FP16, shared render-target pools saving over 1.2 GB RAM, and Play Online, while vodka-macos merges VODKA 0.9.0 with custom display profiles and a low-memory preset.",
-        "PC Ceiling Mirror Continuity: After a major GitHub takedown wave, VODKA moved cleanly to self-hosted and mirror infrastructure without interrupting updates, holding 94.1% behind larp-more-better at 95.1%."
       ]
     }
   ]

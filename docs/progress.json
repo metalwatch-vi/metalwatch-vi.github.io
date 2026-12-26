@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "as_of_date": "2026-12-26",
-  "last_updated_utc": "2026-12-26T18:20:00Z",
+  "last_updated_utc": "2026-12-26T19:00:00Z",
   "window_days": 7,
   "current_window": {
     "start": "2026-12-20",
@@ -12,17 +12,17 @@
     "end": "2026-12-19"
   },
   "runs": {
-    "total_7d": 59,
+    "total_7d": 61,
     "total_prior_7d": 40,
-    "total_delta": 19,
-    "verified_7d": 46,
+    "total_delta": 21,
+    "verified_7d": 48,
     "verified_prior_7d": 25,
-    "verified_delta": 21,
-    "all_time_total": 206,
-    "all_time_verified": 129
+    "verified_delta": 23,
+    "all_time_total": 208,
+    "all_time_verified": 131
   },
   "active_ports_updated_7d": 13,
-  "new_hardware_configs_7d": 21,
+  "new_hardware_configs_7d": 22,
   "active_alerts_count": 0,
   "active_alerts": [],
   "leaders_mw_v2": {
@@ -43,7 +43,7 @@
     "native": {
       "id": "baremetalvi",
       "name": "BareMetalVI",
-      "mw_score": 70.4,
+      "mw_score": 71.9,
       "mw_grade": "B+",
       "legacy_score": 62.9
     }

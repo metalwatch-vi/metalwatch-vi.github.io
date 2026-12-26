@@ -1,20 +1,20 @@
-METALWATCH-VI WIRE - 2026-12-26T18:20:00Z
+METALWATCH-VI WIRE - 2026-12-26T19:00:00Z
 Dashboard: https://metalwatch-vi.github.io/ (EN · ES · FR · DE · PT)
 Fast Track #1:   WinMac (sahib453) (71.0% · Verified) - Playable (#1 Global · 34.4->38.5 FPS M5 Pro 1080p FG off · M5 Ultra 4K 29.1 med ARM64 · M5 Max 1440p 30.0 med · Verified)
 Native Metal #1: BareMetalVI (62.9% · Verified) - Playable (17.7 med M4 Pro 24G Verified · 24.0 med M5 Pro · Metal HW RT · Pure ARM64)
-PC #1 Ceiling:   larp-more-better (95.7% · 29.4 FPS Lab · 0.17 crashes/h · NVIDIA / AMD (Windows D3D12))
-Coverage: 45 Apple Silicon projects (40 open-source, 5 private) · 206 audited M1-M6 Mac benchmarks
+PC #1 Ceiling:   larp-more-better (94.4% · 28.1 FPS Lab · 0.15 crashes/h · NVIDIA / AMD (Windows D3D12))
+Coverage: 45 Apple Silicon projects (40 open-source, 5 private) · 208 audited M1-M6 Mac benchmarks
 
 Latest updates:
-Delta (2026-12-26): Florida Driving Sim v0.10.0 (Native Apple Silicon CrossArch on macOS 27+, 1.2s boot, ~3.5 ms faster GPU, -2.8 GB RAM; v0.9.3 M5/M6 RT deadlock #14 & M6 16G wired fix; v0.9.4 pause-menu mod compat; official 96x96 icon #65; 66.8% PW / 81.0 A MW) · 5 new Verified FG-off runs (mt-202..mt-206, total 206: M1 Pro 32G 10.6 med, M4 Pro 24G 16.2 1440p & 23.9 1080p, M6 16G 26.2 med, M6 32G SX HDR10 24.0 med) · BareMetalVI merged #1166 (BAREMETAL_SLOT_PIECES=1 <24G HW RT CPU trim) & #1167 (Launcher 0.2.1 auto-clone & build-tool checks)
-* `Florida Driving Sim v0.10.0` (`66.8%` PW / `81.0` Grade A MW, #2 Overall): Ships Native Apple Silicon CrossArchitecture mode on macOS 27+ (automatic Rosetta fallback on macOS 26; `1.2s` boot, `~3.5 ms` faster GPU, `-2.8 GB` RAM), `v0.9.3` M5/M6 RT deadlock (`#14`) & M6 16 GB wired fixes, `v0.9.4` pause-menu mod compatibility, and its official `96x96` app icon (`#65`).
-* 5 New Independent Verified Runs (`mt-202..mt-206`, `206` Total): Expands FDS to `10.0/10.0` Apple Silicon breadth across M1-M6: M1 Pro 32 GB (`10.6 med`), M4 Pro 24 GB (`16.2 med` 1440p Quality & `23.9 med` 1080p), base M6 16 GB Full RT (`26.2 med`, `11.0 GB` peak), and M6 32 GB Series X HDR10 (`24.0 med`, MetalFX BRNet4_1).
-* `BareMetalVI` Merged `#1166` & `#1167` (`62.9%` PW / `70.4` B+ MW): Merges `BAREMETAL_SLOT_PIECES=1` cutting `<24 GB` CPU overhead under `--hardware-rays` alongside Launcher `0.2.1` auto-cloning the repository and checking missing build tools on fresh Macs.
+Delta (2026-12-26): Florida Driving Sim v0.10.1 (macOS 27 Native Apple Silicon launch crash fix w/ auto-migration from v0.10.0 + bundled FreeType/GnuTLS/SDL2/SDL3) · BareMetalVI ★ 165 (main 61a69be / beta 422332a, Launcher 0.2.1 Main/Beta + auto-clone, #1152 beta M4 Pro 24 GB 0 black screens & RT held_mb flat 757 MB, mt-208 Verified M3 Max 40c 48 GB SX HW RT 15.8 med -> MW 71.9 B+ overtaking srt54558 for #5 overall, #1158 BVH_BUILDER=0 note, #1168/#1169 audio reverb) · ZverDVD M1 Max v0.5.0 (mt-207 #16 Verified M2 Max 30c 32 GB 22.2-28.4 avg FG off + VICTORY_HALVES_WALK_COPIES=1 dark-stripe fix -> M1+M2 Verified, MW 62.2 B-; 208 total tests) · WinMac ★ 715 (#517 1h57m M6 CrossArch 0-error endurance +12% vs Rosetta, #725 M1 16 GB FEX 0 GPU err, #731 open info blocker M1 Max fullscreen+Game Mode kernel panic) · HybridMac ★ 22 (9921af4, #12/#13) · vodka-macos ★ 98 (PR #60 ANR 2x/3x FG guide) · Xenora ★ 203 (7341ee5 / PR #3117 refresh, 9.8% held) · PC Ceiling larp-more-better v0.9.1 94.4% vs vodka 93.7%
+* `BareMetalVI` Climbs to `#5` Overall (`71.9` B+ MW, `mt-208`, `★ 165`): Verified M3 Max 48 GB Series X HW Metal RT (`15.8 med` 1080p / `13.8 med` 1440p FG off) lifts Pure ARM64 ahead of `srt54558`; beta `05cf932e` fixes the 24 GB M4 Pro RT leak (`757 MB` flat, `0` black screens / `0` OOM) alongside Launcher `0.2.1` Main/Beta auto-clone and `#1168/#1169` audio reverb.
+* `Florida Driving Sim v0.10.1` & `ZverDVD` Verified M2 Max (`mt-207`, `208` Total Tests): `FDS v0.10.1` fixes the macOS 27 Native Apple Silicon launch crash with auto-migration and bundled FreeType/GnuTLS/SDL2/SDL3; `ZverDVD v0.5.0` adds Verified M2 Max 30c / 32 GB (`22.2-28.4 avg` FG off, `0` crashes) + dark-stripe fix, rising to `62.2` B- (`M1+M2`).
+* `WinMac` (`★ 715`), `HybridMac` (`9921af4`), `vodka-macos` (`★ 98`), `Xenora` & PC Ceiling: `WinMac` logs `1h57m` M6 CrossArch 0-error endurance (`+12%` vs Rosetta), first M1 16 GB FEX run, and M1 Max fullscreen+Game Mode panic watch (`#731`); `HybridMac` merges KBM hints & Exit Game; `vodka-macos` tests ANR 2x/3x FG HUD preservation; PC Ceiling syncs `larp-more-better v0.9.1` (`94.4%`) vs `vodka` (`93.7%`).
 
 Earlier updates:
+- [2026-12-26] Florida Driving Sim v0.10.0 climbs to #2 overall at MW-Score 81.0 (Grade A) with Native Apple Silicon CrossArch, 5 new M1-M6 benchmarks (206 total)...
 - [2026-12-26] HybridMac debuts Verified at MW-Score 76.7 (A-), Florida Driving Sim v0.9.2 unlocks Verified at 73.7 (B+), and 19 new audited runs cross 201 Mac tests
 - [2026-12-25] WinMac v0.1.18 reaches MW-Score 91.1 (Grade S) with ready-built 4 GB engine & Apple9/M6 freeze fixes; BareMetalVI merges Verified HW Metal RT; Amer...
-- [2026-12-25] WinMac v0.1.16 ships with base M4 & M1 16 GB benchmarks (mt-177..mt-178) and #663 Apple9 advisory; FDS v0.8.3 hardens RT; Playbook v3.13 adds 9th B...
 
 JSON API: https://metalwatch-vi.github.io/api/v1/latest.json
 Submit Mac test or private fork: https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new/choose

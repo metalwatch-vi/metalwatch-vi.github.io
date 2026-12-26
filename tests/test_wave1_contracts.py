@@ -134,7 +134,7 @@ class RecommendationTests(unittest.TestCase):
             self.assertIn(f'href="playbook/guides/{item["guide_slug"]}/"', home)
         self.assertIn('href="playbook/delta.md"', home)
         tests = build.load_json("mac_tests.json")
-        self.assertEqual(len(tests), 206)
+        self.assertEqual(len(tests), 208)
         for lang in build.SUPPORTED_LANGS:
             raw = read(DOCS / f"data-{lang}.js").split(" = ", 1)[1].strip().rstrip(";")
             rows = json.loads(raw)["mac_tests"]
