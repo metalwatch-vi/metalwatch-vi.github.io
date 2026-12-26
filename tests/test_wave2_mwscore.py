@@ -138,11 +138,14 @@ class MWScoreV2Tests(unittest.TestCase):
         mac_tests = build.load_json("mac_tests.json")
         as_of = meta["last_updated_utc"][:10]
         by_id = {p["id"]: build.compute_mw_score_v2(p, mac_tests, as_of_day=as_of) for p in projects}
-        self.assertGreater(by_id["winmac-sahib453"]["score"], by_id["vodka-macos"]["score"])
+        self.assertGreater(by_id["winmac-sahib453"]["score"], by_id["florida-driving-sim"]["score"])
+        self.assertGreater(by_id["florida-driving-sim"]["score"], by_id["vodka-macos"]["score"])
         self.assertGreater(by_id["vodka-macos"]["score"], by_id["hybridmac"]["score"])
-        self.assertGreater(by_id["hybridmac"]["score"], by_id["florida-driving-sim"]["score"])
-        self.assertGreater(by_id["florida-driving-sim"]["score"], by_id["srt54558-macbox-gdk"]["score"])
-        self.assertGreater(by_id["srt54558-macbox-gdk"]["score"], by_id["0xjohnny-halfwave-metal"]["score"])
+        self.assertGreater(by_id["hybridmac"]["score"], by_id["srt54558-macbox-gdk"]["score"])
+        self.assertGreater(by_id["srt54558-macbox-gdk"]["score"], by_id["baremetalvi"]["score"])
+        self.assertGreater(by_id["baremetalvi"]["score"], by_id["0xjohnny-halfwave-metal"]["score"])
+        self.assertAlmostEqual(by_id["florida-driving-sim"]["score"], 81.0, places=1)
+        self.assertEqual(by_id["florida-driving-sim"]["grade"], "A")
         self.assertGreaterEqual(by_id["baremetalvi"]["score"], 70.0)
         self.assertFalse(by_id["hybridmac"]["capped_self_reported"])
         self.assertFalse(by_id["florida-driving-sim"]["capped_self_reported"])

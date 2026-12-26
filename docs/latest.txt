@@ -1,20 +1,20 @@
-METALWATCH-VI WIRE - 2026-12-26T12:00:00Z
+METALWATCH-VI WIRE - 2026-12-26T18:20:00Z
 Dashboard: https://metalwatch-vi.github.io/ (EN · ES · FR · DE · PT)
 Fast Track #1:   WinMac (sahib453) (71.0% · Verified) - Playable (#1 Global · 34.4->38.5 FPS M5 Pro 1080p FG off · M5 Ultra 4K 29.1 med ARM64 · M5 Max 1440p 30.0 med · Verified)
 Native Metal #1: BareMetalVI (62.9% · Verified) - Playable (17.7 med M4 Pro 24G Verified · 24.0 med M5 Pro · Metal HW RT · Pure ARM64)
 PC #1 Ceiling:   larp-more-better (95.7% · 29.4 FPS Lab · 0.17 crashes/h · NVIDIA / AMD (Windows D3D12))
-Coverage: 45 Apple Silicon projects (40 open-source, 5 private) · 201 audited M1-M6 Mac benchmarks
+Coverage: 45 Apple Silicon projects (40 open-source, 5 private) · 206 audited M1-M6 Mac benchmarks
 
 Latest updates:
-Delta (2026-12-26): HybridMac promoted Verified (★ 17, 8ee2ec4 -> 67.8% PW / 76.7 A- MW; mt-185 34.5 med M5 Pro SS, mt-198 M4 Max SX 30.0 med, mt-201 22m M3 Max) · Florida Driving Sim v0.9.2 unlocked Verified (★ 7 -> 65.8% PW / 73.7 B+ MW; 5-Mac mt-187/mt-188/mt-192..mt-195, -76% TLAS, 2-click submitter) · 19 new runs (mt-183..mt-201, total 201) · WinMac 1e07684 (★ 700, #690 HDR10 HUD, #693 10h20m) · BareMetalVI beta 3bdaa61 (★ 156, 16-18 GB HW RT 14.0->12.6 GB) · VIctory-SebMac V1.05 (★ 6) · mixVI archived HTTP 404 · Americas Launcher v3.8.0 (★ 75, Mods page) · PC #1 larp-more-better v0.9.0 Moonshot 95.7% / #2 vodka 93.7%
-* `HybridMac` Verified Debut (`8ee2ec4`, `★ 17`, `67.8%` PW / `76.7` A- MW) & `PR #56` (`mt-183..mt-191`): Leads mathiash98's 5-port M5 Pro Rush Hour at `34.5 med / 34.0 avg` Series S (`mt-185`, one replacement shader disabled) and `25.9 med` Series X (`mt-186`), backed by 5 independent runs (`mt-197..mt-201`, incl. M4/M5 Max `30.0 med` SX and 22m M3 Max endurance).
-* `Florida Driving Sim v0.9.2` Unlocks Verified (`★ 7`, `65.8%` PW / `73.7` B+ MW) & `mt-192..mt-196`: Jumps off the `52.0` cap with 5 independent FG-off runs across M3 10c (`13.3 med`), M3 Pro 18 GB (`15.8-17.4 med`), M4 Max SX (`20.8 med`), and M5 Pro (`28.0 med` SS / `21.6 med` SX), adding `-76%` TLAS cost, FSR 4 Lite 1440p/4K, and a 2-click benchmark submitter.
-* Ecosystem & PC Ceiling (`201` Total Tests): `WinMac` (`1e07684`, `★ 700`) merges `#690` HDR10 HUD split and logs `10h20m` M5 Pro endurance; `BareMetalVI` beta (`3bdaa61`, `★ 156`) brings 16-18 GB HW RT down to `12.6 GB` peak; `Americas Launcher v3.8.0` (`★ 75`) adds a per-runner Mods page; `mixVI` archived (`HTTP 404`); PC Ceiling `#1 larp-more-better v0.9.0 Moonshot` hits `95.7%` vs `vodka` `93.7%`.
+Delta (2026-12-26): Florida Driving Sim v0.10.0 (Native Apple Silicon CrossArch on macOS 27+, 1.2s boot, ~3.5 ms faster GPU, -2.8 GB RAM; v0.9.3 M5/M6 RT deadlock #14 & M6 16G wired fix; v0.9.4 pause-menu mod compat; official 96x96 icon #65; 66.8% PW / 81.0 A MW) · 5 new Verified FG-off runs (mt-202..mt-206, total 206: M1 Pro 32G 10.6 med, M4 Pro 24G 16.2 1440p & 23.9 1080p, M6 16G 26.2 med, M6 32G SX HDR10 24.0 med) · BareMetalVI merged #1166 (BAREMETAL_SLOT_PIECES=1 <24G HW RT CPU trim) & #1167 (Launcher 0.2.1 auto-clone & build-tool checks)
+* `Florida Driving Sim v0.10.0` (`66.8%` PW / `81.0` Grade A MW, #2 Overall): Ships Native Apple Silicon CrossArchitecture mode on macOS 27+ (automatic Rosetta fallback on macOS 26; `1.2s` boot, `~3.5 ms` faster GPU, `-2.8 GB` RAM), `v0.9.3` M5/M6 RT deadlock (`#14`) & M6 16 GB wired fixes, `v0.9.4` pause-menu mod compatibility, and its official `96x96` app icon (`#65`).
+* 5 New Independent Verified Runs (`mt-202..mt-206`, `206` Total): Expands FDS to `10.0/10.0` Apple Silicon breadth across M1-M6: M1 Pro 32 GB (`10.6 med`), M4 Pro 24 GB (`16.2 med` 1440p Quality & `23.9 med` 1080p), base M6 16 GB Full RT (`26.2 med`, `11.0 GB` peak), and M6 32 GB Series X HDR10 (`24.0 med`, MetalFX BRNet4_1).
+* `BareMetalVI` Merged `#1166` & `#1167` (`62.9%` PW / `70.4` B+ MW): Merges `BAREMETAL_SLOT_PIECES=1` cutting `<24 GB` CPU overhead under `--hardware-rays` alongside Launcher `0.2.1` auto-cloning the repository and checking missing build tools on fresh Macs.
 
 Earlier updates:
+- [2026-12-26] HybridMac debuts Verified at MW-Score 76.7 (A-), Florida Driving Sim v0.9.2 unlocks Verified at 73.7 (B+), and 19 new audited runs cross 201 Mac tests
 - [2026-12-25] WinMac v0.1.18 reaches MW-Score 91.1 (Grade S) with ready-built 4 GB engine & Apple9/M6 freeze fixes; BareMetalVI merges Verified HW Metal RT; Amer...
 - [2026-12-25] WinMac v0.1.16 ships with base M4 & M1 16 GB benchmarks (mt-177..mt-178) and #663 Apple9 advisory; FDS v0.8.3 hardens RT; Playbook v3.13 adds 9th B...
-- [2026-12-24] WinMac reaches MW-Score 90.1 (Grade S) after 2b186a6 merge wave; FDS v0.8.0 ships HW Metal RT; BareMetalVI restarts; VIctory-SebMac joins (mt-176);...
 
 JSON API: https://metalwatch-vi.github.io/api/v1/latest.json
 Submit Mac test or private fork: https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new/choose

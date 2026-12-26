@@ -1,6 +1,27 @@
 [
   {
     "date": "2026-12-26",
+    "timestamp": "2026-12-26T18:20:00Z",
+    "audience": "user",
+    "expires_at": "2027-01-02T18:20:00Z",
+    "tag": "Florida Driving Sim v0.10.0 CrossArch Hits 81.0 (Grade A, #2 Overall), 5 New M1-M6 Verified Benchmarks (mt-202..mt-206, 206 Total), Official FDS Icon & BareMetalVI #1166/#1167",
+    "delta": "Florida Driving Sim v0.10.0 (Native Apple Silicon CrossArch on macOS 27+, 1.2s boot, ~3.5 ms faster GPU, -2.8 GB RAM; v0.9.3 M5/M6 RT deadlock #14 & M6 16G wired fix; v0.9.4 pause-menu mod compat; official 96x96 icon #65; 66.8% PW / 81.0 A MW) · 5 new Verified FG-off runs (mt-202..mt-206, total 206: M1 Pro 32G 10.6 med, M4 Pro 24G 16.2 1440p & 23.9 1080p, M6 16G 26.2 med, M6 32G SX HDR10 24.0 med) · BareMetalVI merged #1166 (BAREMETAL_SLOT_PIECES=1 <24G HW RT CPU trim) & #1167 (Launcher 0.2.1 auto-clone & build-tool checks)",
+    "title": "Florida Driving Sim v0.10.0 climbs to #2 overall at MW-Score 81.0 (Grade A) with Native Apple Silicon CrossArch, 5 new M1-M6 benchmarks (206 total), official icon, and BareMetalVI <24 GB CPU & Launcher 0.2.1 merges",
+    "text": "Upgraded Florida Driving Sim to v0.10.0 (66.8% PortWatch / 81.0 Grade A MW-Score, climbing to #2 overall behind WinMac): v0.10.0 ships Native Apple Silicon CrossArchitecture mode on macOS 27+ with automatic Rosetta 2 fallback on macOS 26 (1.2s boot, ~3.5 ms faster GPU, -2.8 GB RAM), following v0.9.3 (fixing the M5/M6 ~30s HW RT deadlock and resolving #14 plus M6 16 GB wired-memory sizing) and v0.9.4 (pause-menu mod compatibility). Ingested 5 new independent Verified Frame Gen off benchmarks for Florida Driving Sim (mt-202..mt-206, total 206 audited Mac runs): M4 Pro 16c 24 GB 1440p Quality Full RT at 16.2 med (mt-202, #62, 6m 25s, 12.9 GB peak), first verified M1-family run on M1 Pro 16c 32 GB at 10.6 med RT Off (mt-203, #63, 4m 11s, 11.4 GB peak), M4 Pro 20c 24 GB at 23.9 med Indoors RT (mt-204, #64, 3m 14s), base M6 12c 16 GB Full RT at 26.2 med with FSR 4 Lite (mt-205, #66, 6m 57s, 11.0 GB peak), and M6 12c 32 GB Series X Full RT HDR10 at 24.0 med with MetalFX BRNet4_1 (mt-206, #67, 4m 44s, 14.1 GB peak), reaching full 10.0/10.0 Apple Silicon breadth across M1 through M6, 16 GB, and Series X. Added Florida Driving Sim's official 96x96 PNG app icon (#65) with clean local_avatar path resolution across all pages and offline file://. Updated BareMetalVI with merged #1166 (BAREMETAL_SLOT_PIECES=1 cutting <24 GB CPU overhead under --hardware-rays) and #1167 (Launcher 0.2.1 auto-cloning the repo and naming missing build tools on fresh Macs).",
+    "highlights": [
+      "**`Florida Driving Sim v0.10.0` (`66.8%` PW / `81.0` Grade A MW, #2 Overall):** Ships Native Apple Silicon CrossArchitecture mode on macOS 27+ (automatic Rosetta fallback on macOS 26; `1.2s` boot, `~3.5 ms` faster GPU, `-2.8 GB` RAM), `v0.9.3` M5/M6 RT deadlock (`#14`) & M6 16 GB wired fixes, `v0.9.4` pause-menu mod compatibility, and its official `96x96` app icon (`#65`).",
+      "**5 New Independent Verified Runs (`mt-202..mt-206`, `206` Total):** Expands FDS to `10.0/10.0` Apple Silicon breadth across M1-M6: M1 Pro 32 GB (`10.6 med`), M4 Pro 24 GB (`16.2 med` 1440p Quality & `23.9 med` 1080p), base M6 16 GB Full RT (`26.2 med`, `11.0 GB` peak), and M6 32 GB Series X HDR10 (`24.0 med`, MetalFX BRNet4_1).",
+      "**`BareMetalVI` Merged `#1166` & `#1167` (`62.9%` PW / `70.4` B+ MW):** Merges `BAREMETAL_SLOT_PIECES=1` cutting `<24 GB` CPU overhead under `--hardware-rays` alongside Launcher `0.2.1` auto-cloning the repository and checking missing build tools on fresh Macs."
+    ],
+    "human_wins": [
+      "Florida Driving Sim v0.10.0 Climbs to Second Overall (81.0 Grade A): Native Apple Silicon CrossArchitecture mode launches on macOS 27+ with automatic Rosetta fallback on macOS 26 for faster boots, lower GPU time, and 2.8 GB less memory, while recent updates stop the M5/M6 ray-tracing deadlock and add pause-menu mod compatibility.",
+      "Five New Verified M1-M6 Benchmarks Reach 206 Audited Runs: Independent Frame Gen off testing now spans M1 Pro 32 GB, M4 Pro 24 GB at 1440p and 1080p, base M6 16 GB hitting 26.2 median native FPS with full hardware ray tracing, and M6 32 GB running Series X HDR10 at 24.0 median.",
+      "Official Florida Driving Sim Icon Live Across MetalWatch: The project's official 96x96 app icon now displays on cards and progress bar pins across every localized page and offline views.",
+      "BareMetalVI Lower-Memory Ray-Tracing CPU Trim & Launcher 0.2.1: Pure ARM64 BareMetalVI merges slot-piece batching to cut CPU work under hardware ray tracing on sub-24 GB Macs, while Launcher 0.2.1 automatically clones the repository and flags missing build tools on fresh setups."
+    ]
+  },
+  {
+    "date": "2026-12-26",
     "timestamp": "2026-12-26T12:00:00Z",
     "audience": "user",
     "expires_at": "2027-01-02T12:00:00Z",

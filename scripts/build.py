@@ -991,7 +991,7 @@ def compute_mw_climb_tips(project, mw_res, t_py):
 
 def project_ram_floor(project, t_py=None):
     pid = project.get("id") or ""
-    if pid in ("winmac-sahib453", "baremetalvi", "deya012-macos-metal", "vine-macos"):
+    if pid in ("winmac-sahib453", "florida-driving-sim", "baremetalvi", "deya012-macos-metal", "vine-macos"):
         return t_py("ram_16_tuned") if t_py else "16 GB (tuned)"
     if pid == "neonframes-macbox-gdk":
         return "48 GB+"
@@ -3424,6 +3424,7 @@ def cluster_track_pins(raw_pins, leader_id, max_span=6.5):
                     "initials": "",
                     "owner": "",
                     "use_github_avatar": False,
+                    "local_avatar": "",
                     "is_private": False,
                     "pin_kind": "cluster",
                     "pin_id": "",
@@ -3502,8 +3503,16 @@ def github_owner(repo, is_private=False, use_github_avatar=True):
     return ""
 
 
-def avatar_img_html(initials, owner, use_github_avatar=True):
-    """Render monogram fallback, custom vector emblem (when disabled), or GitHub avatar img."""
+def avatar_img_html(initials, owner, use_github_avatar=True, local_avatar="", asset_prefix=""):
+    """Render monogram fallback, local project icon, custom vector emblem (when disabled), or GitHub avatar img."""
+    loc = str(local_avatar or "").strip()
+    if loc:
+        src = loc if re.match(r"^(?:https?:|data:|/)", loc) else f"{asset_prefix}{loc}"
+        img = (
+            f'<img class="av-img" src="{html.escape(src)}" '
+            f'width="48" height="48" decoding="async" alt="" loading="lazy" onerror="this.remove()">'
+        )
+        return f'<span class="av-txt">{html.escape(initials)}</span>{img}'
     if use_github_avatar is False and initials == "NV":
         return NV_METAL_EMBLEM_SVG
     img = (
@@ -3950,7 +3959,7 @@ def render_cards_html(projects, track, t_py, tr_py, ver_key_py, asset_prefix="",
             f'<div class="rc-v2-top">'
             f'<div class="rc-v2-left">'
             f'<div class="rc-rank">{idx + 1}</div>'
-            f'<div class="rc-avatar" style="--accent:{html.escape(p["accent"])}">{avatar_img_html(p["initials"], owner, use_gh_av)}</div>'
+            f'<div class="rc-avatar" style="--accent:{html.escape(p["accent"])}">{avatar_img_html(p["initials"], owner, use_gh_av, local_avatar=p.get("local_avatar") or "", asset_prefix=asset_prefix)}</div>'
             f'<div style="min-width:0"><h3 class="rc-name">{html.escape(p["name"])}</h3>'
             f'<a class="rc-repo" href="{html.escape(p["url"])}" target="_blank" rel="noopener noreferrer">{html.escape(p["repo"])}</a></div>'
             f'</div>'
@@ -4380,6 +4389,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
                     "initials": p["initials"],
                     "owner": github_owner(p.get("repo"), p.get("is_private"), use_gh_av),
                     "use_github_avatar": use_gh_av,
+                    "local_avatar": str(p.get("local_avatar") or "").strip(),
                     "is_private": bool(p.get("is_private")),
                     "pin_kind": "project",
                     "pin_id": p["id"],
@@ -4434,7 +4444,13 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
                 if pin["display_pct"] > 60.0:
                     cls = f"{cls} pin-tip-right"
                 pin_av = (
-                    avatar_img_html(pin["initials"], pin["owner"], pin["use_github_avatar"])
+                    avatar_img_html(
+                        pin["initials"],
+                        pin["owner"],
+                        pin["use_github_avatar"],
+                        local_avatar=pin.get("local_avatar") or "",
+                        asset_prefix=asset_prefix,
+                    )
                     if include_avatars
                     else f'<span class="av-txt">{html.escape(pin["initials"])}</span>'
                 )

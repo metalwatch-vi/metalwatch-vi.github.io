@@ -134,7 +134,7 @@ class RecommendationTests(unittest.TestCase):
             self.assertIn(f'href="playbook/guides/{item["guide_slug"]}/"', home)
         self.assertIn('href="playbook/delta.md"', home)
         tests = build.load_json("mac_tests.json")
-        self.assertEqual(len(tests), 201)
+        self.assertEqual(len(tests), 206)
         for lang in build.SUPPORTED_LANGS:
             raw = read(DOCS / f"data-{lang}.js").split(" = ", 1)[1].strip().rstrip(";")
             rows = json.loads(raw)["mac_tests"]
@@ -233,6 +233,33 @@ class PlaybookTests(unittest.TestCase):
 
 
 class SiteTests(unittest.TestCase):
+    def test_fds_local_avatar_and_asset_prefixes(self):
+        icon_path = DOCS / "assets/florida-driving-sim-icon.png"
+        self.assertTrue(icon_path.is_file())
+        raw = icon_path.read_bytes()
+        self.assertTrue(raw.startswith(b"\x89PNG\r\n\x1a\n"))
+        self.assertLessEqual(len(raw), 15000)
+        w = int.from_bytes(raw[16:20], "big")
+        h = int.from_bytes(raw[20:24], "big")
+        self.assertEqual((w, h), (96, 96))
+
+        for prefix in ("", "../", "../../"):
+            frag = build.avatar_img_html(
+                "FD", "", use_github_avatar=False,
+                local_avatar="assets/florida-driving-sim-icon.png",
+                asset_prefix=prefix,
+            )
+            self.assertIn(f'src="{prefix}assets/florida-driving-sim-icon.png"', frag)
+            self.assertIn('width="48" height="48"', frag)
+
+        for lang in build.SUPPORTED_LANGS:
+            prefix = "" if lang == "en" else "../"
+            page = read(DOCS / ("" if lang == "en" else lang) / "index.html")
+            expected_src = f'src="{prefix}assets/florida-driving-sim-icon.png"'
+            self.assertIn(expected_src, page, lang)
+            card = page.split('id="proj-florida-driving-sim"', 1)[1].split("</article>", 1)[0]
+            self.assertIn(expected_src, card, lang)
+
     def test_no_em_dashes(self):
         for path in [ROOT / "data/i18n/ui.json", ROOT / "scripts/build.py", *DOCS.rglob("*.html")]:
             self.assertNotIn("\u2014", html.unescape(read(path)), str(path))
