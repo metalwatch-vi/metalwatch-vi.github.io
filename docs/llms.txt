@@ -10,8 +10,8 @@
 - Flagship Port Hubs: https://metalwatch-vi.github.io/ports/winmac/ (WinMac), https://metalwatch-vi.github.io/ports/macbox-gdk/ (MacBox GDK), https://metalwatch-vi.github.io/ports/baremetalvi/ (BareMetalVI)
 - Troubleshooting, Crashes & Archived Repo Successors: https://metalwatch-vi.github.io/fixes/
 - MacBook Air M4 & M5 Thermal Pad Mod Guide (16 GB / 24 GB / 32 GB): https://metalwatch-vi.github.io/air-mod/
-- Last updated (UTC): 2026-12-25T23:00:00Z
-- Tracked Apple Silicon projects: 44 (35 active, 9 archived) | Audited M1–M6 Mac benchmarks: 182
+- Last updated (UTC): 2026-12-26T12:00:00Z
+- Tracked Apple Silicon projects: 45 (35 active, 10 archived) | Audited M1–M6 Mac benchmarks: 201
 - Policy: Independent technical tracker. Zero game files, binaries, title shaders, screenshots, videos, or game download links. Public open-source metadata and user-reported hardware observations only.
 
 ## Key Hardware & RAM Thresholds (Apple Silicon)
@@ -33,8 +33,8 @@
 - MacBox GDK · srt54558 Fork (@1kristijan) - 70.5% (Verified): Playable (25.34 avg opening mission & 19-24 downtown night M4 Pro 24G · Verified · Hybrid Direct Metal) | https://metalwatch-vi.github.io/#proj-srt54558-macbox-gdk
 - MacBox GDK (0xjohnny Direct Metal) - 69.4% (Verified): Playable (20–30 FPS M4 Max · ~22 FPS M5 24G · 50m Retina M5 Max Verified · Hybrid Direct Metal) | https://metalwatch-vi.github.io/#proj-0xjohnny-halfwave-metal
 - vodka-macos (mathiash98) - 68.1% (Verified): Playable (30.0 med SX 1080p M5 Max · 28.07 avg 78m M4 Max · 24.2 98m M5 Pro · 3-Mac Verified) | https://metalwatch-vi.github.io/#proj-vodka-macos
-- ZverDVD M1 Max (Animacustoms) - 64.8% (Verified): Playable (19.5 avg 28m M1 Max 32G · 18.4 med / ~20 real M1 Max 64G · 2-Mac Verified · Fastest M1) | https://metalwatch-vi.github.io/#proj-zverdvd-m1-max
-- 3r1 MetalBridge (ex 3r1 Graphics) - 64.1% (Verified): Playable (35.9–41.3 FPS M5 Pro 64G opt-in · M6 32G 36m · M1 Max ~8 FPS) | https://metalwatch-vi.github.io/#proj-3r1-graphics-macos
+- HybridMac (TheHandsomeShr3k) - 67.8% (Verified): Playable (34.5 med M5 Pro Rush Hour · 30.0 med M4/M5 Max SX · 22m M3 Max · Verified) | https://metalwatch-vi.github.io/#proj-hybridmac
+- Florida Driving Sim - 65.8% (Verified): Playable (v0.9.2 · 28.0 med M5 Pro · 17.4 med M3 Pro 18G · 20.8 med M4 Max SX · Verified) | https://metalwatch-vi.github.io/#proj-florida-driving-sim
 
 ## Top Native Metal Track (Zero Wine · Direct to Metal / ARM64)
 - BareMetalVI - 62.9% (Verified): Playable (17.7 med M4 Pro 24G Verified · 24.0 med M5 Pro · Metal HW RT · Pure ARM64) | https://metalwatch-vi.github.io/#proj-baremetalvi
@@ -45,8 +45,8 @@
 - 3r1 Native Metal (ARM64 + UMA) - 45.0% (Self-reported): In the world (2.0–5.9 HUD FPS · V42 ARM64 AOT + Direct Metal · M1 Max 32 GB) | https://metalwatch-vi.github.io/#proj-3r1-native-metal
 
 ## PC Ceiling Reference (PortWatch Lab Live Top 2)
-- larp-more-better - 93.9% (28.0 FPS Lab · 0.18 crashes/h · NVIDIA / AMD (Windows D3D12) · GitHub Live (★ 2.26k · v0.8.1) · #1 >=100 PortWatch Lab (93.9%))
-- vodka - 93.6% (29.0 FPS Lab · 0.15 crashes/h · NVIDIA / AMD (Windows D3D12) · Discontinued (v0.9.2 · GitHub 451 · No Mirror) · #2 >=100 PortWatch Lab (93.6%))
+- larp-more-better - 95.7% (29.4 FPS Lab · 0.17 crashes/h · NVIDIA / AMD (Windows D3D12) · GitHub Live (★ 2.34k · v0.9.0 Moonshot) · #1 >=100 PortWatch Lab (95.7%))
+- vodka - 93.7% (29.3 FPS Lab · 0.15 crashes/h · NVIDIA / AMD (Windows D3D12) · Discontinued (v0.9.2 · GitHub 451 · No Mirror) · #2 >=100 PortWatch Lab (93.7%))
 
 ## Structured Endpoints
 - Sitemap: https://metalwatch-vi.github.io/sitemap.xml

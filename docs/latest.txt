@@ -1,20 +1,20 @@
-METALWATCH-VI WIRE - 2026-12-25T23:00:00Z
+METALWATCH-VI WIRE - 2026-12-26T12:00:00Z
 Dashboard: https://metalwatch-vi.github.io/ (EN · ES · FR · DE · PT)
 Fast Track #1:   WinMac (sahib453) (71.0% · Verified) - Playable (#1 Global · 34.4->38.5 FPS M5 Pro 1080p FG off · M5 Ultra 4K 29.1 med ARM64 · M5 Max 1440p 30.0 med · Verified)
 Native Metal #1: BareMetalVI (62.9% · Verified) - Playable (17.7 med M4 Pro 24G Verified · 24.0 med M5 Pro · Metal HW RT · Pure ARM64)
-PC #1 Ceiling:   larp-more-better (93.9% · 28.0 FPS Lab · 0.18 crashes/h · NVIDIA / AMD (Windows D3D12))
-Coverage: 44 Apple Silicon projects (39 open-source, 5 private) · 182 audited M1-M6 Mac benchmarks
+PC #1 Ceiling:   larp-more-better (95.7% · 29.4 FPS Lab · 0.17 crashes/h · NVIDIA / AMD (Windows D3D12))
+Coverage: 45 Apple Silicon projects (40 open-source, 5 private) · 201 audited M1-M6 Mac benchmarks
 
 Latest updates:
-Delta (2026-12-25): WinMac v0.1.18 (62e2c02, ★ 687, #663/#517/#664 resolved -> MW 91.1 S, ready-built 4 GB engine, built-in benchmarks, mt-179 M4 Pro 28.8-30.0 med) · BareMetalVI 0e40aee (★ 152, #1149 Verified HW Metal RT -> 62.9% PW / 70.4 B+ MW, mt-180 M5 Pro 24.0 med, mt-181 M4 Pro 24G 17.7 med, #1152 OOM) · Americas Launcher v3.7.2 (★ 74, live MW-Score v2.0 API) · vodka-macos 1fb9306 (★ 92, mt-182 M5 Max 64G SX 30.0 med -> MW 77.9 A-) · ZverDVD v0.5.0 (★ 20) · FDS v0.8.7 (★ 7, #15) · larp-macos 9b242c6 · PC #1 larp-more-better 93.9% / #2 vodka 93.6%
-* `WinMac v0.1.18` (`62e2c02`, `★ 687`, `MW-Score 91.1` S) & `mt-179`: Ships redesigned app, ready-built 4 GB engine (minutes, no Homebrew/Xcode), built-in signed A/B benchmarks, and resolves `#663` Apple9 freezes (`mt-179` M4 Pro 48 GB `28.8 med / 26.6 avg` over 22m, `30.0 med` over 57m), `#664` ABI sync, and M6 `#517` stalls; live alert banner auto-hides cleanly.
-* `BareMetalVI 0e40aee` (`★ 152`, `62.9%` PW / `70.4` B+ MW) & `mt-180..mt-181`: Merges `#1149` Metal HW Ray Tracing (`--hardware-rays`), halving texture footprint to `4 GiB`; M5 Pro 48 GB logs `24.0 med` (`mt-180`) and 2nd-Mac Verified M4 Pro 24 GB hits `17.7 med` (`mt-181`, faster than RT off; `#1152` 24 GB highway OOM logged).
-* `Americas Launcher v3.7.2`, `vodka-macos` (`mt-182`), `ZverDVD v0.5.0`, `FDS v0.8.7` & PC Swap: Americas Launcher (`★ 74`) adopts live MW-Score v2.0 runner sorting + SHA-256 checks; `vodka-macos` (`1fb9306`, `★ 92`) hits `30.0 med / 29.89 avg` Series X 1080p on M5 Max 64 GB (`MW 77.9` A-); `ZverDVD v0.5.0` adds 1-button play; `FDS v0.8.7` fixes macOS 27 sudden quits; PC Ceiling swaps `#1 larp-more-better` (`93.9%`) over `#2 vodka` (`93.6%`).
+Delta (2026-12-26): HybridMac promoted Verified (★ 17, 8ee2ec4 -> 67.8% PW / 76.7 A- MW; mt-185 34.5 med M5 Pro SS, mt-198 M4 Max SX 30.0 med, mt-201 22m M3 Max) · Florida Driving Sim v0.9.2 unlocked Verified (★ 7 -> 65.8% PW / 73.7 B+ MW; 5-Mac mt-187/mt-188/mt-192..mt-195, -76% TLAS, 2-click submitter) · 19 new runs (mt-183..mt-201, total 201) · WinMac 1e07684 (★ 700, #690 HDR10 HUD, #693 10h20m) · BareMetalVI beta 3bdaa61 (★ 156, 16-18 GB HW RT 14.0->12.6 GB) · VIctory-SebMac V1.05 (★ 6) · mixVI archived HTTP 404 · Americas Launcher v3.8.0 (★ 75, Mods page) · PC #1 larp-more-better v0.9.0 Moonshot 95.7% / #2 vodka 93.7%
+* `HybridMac` Verified Debut (`8ee2ec4`, `★ 17`, `67.8%` PW / `76.7` A- MW) & `PR #56` (`mt-183..mt-191`): Leads mathiash98's 5-port M5 Pro Rush Hour at `34.5 med / 34.0 avg` Series S (`mt-185`, one replacement shader disabled) and `25.9 med` Series X (`mt-186`), backed by 5 independent runs (`mt-197..mt-201`, incl. M4/M5 Max `30.0 med` SX and 22m M3 Max endurance).
+* `Florida Driving Sim v0.9.2` Unlocks Verified (`★ 7`, `65.8%` PW / `73.7` B+ MW) & `mt-192..mt-196`: Jumps off the `52.0` cap with 5 independent FG-off runs across M3 10c (`13.3 med`), M3 Pro 18 GB (`15.8-17.4 med`), M4 Max SX (`20.8 med`), and M5 Pro (`28.0 med` SS / `21.6 med` SX), adding `-76%` TLAS cost, FSR 4 Lite 1440p/4K, and a 2-click benchmark submitter.
+* Ecosystem & PC Ceiling (`201` Total Tests): `WinMac` (`1e07684`, `★ 700`) merges `#690` HDR10 HUD split and logs `10h20m` M5 Pro endurance; `BareMetalVI` beta (`3bdaa61`, `★ 156`) brings 16-18 GB HW RT down to `12.6 GB` peak; `Americas Launcher v3.8.0` (`★ 75`) adds a per-runner Mods page; `mixVI` archived (`HTTP 404`); PC Ceiling `#1 larp-more-better v0.9.0 Moonshot` hits `95.7%` vs `vodka` `93.7%`.
 
 Earlier updates:
+- [2026-12-25] WinMac v0.1.18 reaches MW-Score 91.1 (Grade S) with ready-built 4 GB engine & Apple9/M6 freeze fixes; BareMetalVI merges Verified HW Metal RT; Amer...
 - [2026-12-25] WinMac v0.1.16 ships with base M4 & M1 16 GB benchmarks (mt-177..mt-178) and #663 Apple9 advisory; FDS v0.8.3 hardens RT; Playbook v3.13 adds 9th B...
 - [2026-12-24] WinMac reaches MW-Score 90.1 (Grade S) after 2b186a6 merge wave; FDS v0.8.0 ships HW Metal RT; BareMetalVI restarts; VIctory-SebMac joins (mt-176);...
-- [2026-12-24] WinMac M3 Pro 18 GB hits 25.7 med & M3 Max runs FSR 4 v4.7 Lite natively (mt-174..mt-175); VODKA v0.9.2 retakes #1 PC Ceiling; vodka-macos merges 0...
 
 JSON API: https://metalwatch-vi.github.io/api/v1/latest.json
 Submit Mac test or private fork: https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new/choose

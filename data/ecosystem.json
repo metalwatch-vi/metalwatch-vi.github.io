@@ -8,19 +8,20 @@
       "repo": "JzM1ckey/AmericasLauncher-MacOS",
       "url": "https://github.com/JzM1ckey/AmericasLauncher-MacOS",
       "releases_url": "https://github.com/JzM1ckey/AmericasLauncher-MacOS/releases",
-      "version": "v3.7.2",
-      "release_tag": "mac-3.7.2",
-      "release_date": "2026-12-25",
+      "version": "v3.8.0",
+      "release_tag": "mac-3.8.0",
+      "release_date": "2026-12-26",
       "license": "GPL-3.0",
-      "stars": 74,
+      "stars": 75,
       "platforms": "Apple Silicon (M1-M6) · macOS 15+",
       "ui_stack": "Native macOS .app (Avalonia)",
-      "tagline": "The easiest multi-runner way to try VI on Mac without Terminal: v3.7.2 adopts live MetalWatch-VI MW-Score v2.0 (0-100 + grades S-D) from our JSON API for Port Status leaderboards and automatic runner ordering, adds SHA-256 update verification (#13), and keeps Rosetta 2 vs Native ARM64 Wine 12 switching, shared saves, tabbed Settings, and multi-runner management across WinMac, MacBox GDK, BareMetalVI, vodka-macos, larp-macos, and Palmera save detection.",
+      "short_desc": "Multi-port Avalonia app ({version}): adds a sidebar Mods page (.dll/.asi toggle isolated per runner for WinMac & Vodka macOS) alongside live MetalWatch-VI MW-Score v2.0 runner sorting, SHA-256 update checks, Rosetta 2 vs Native ARM64 Wine 12 switching, shared saves, and Palmera save detection.",
+      "tagline": "The easiest multi-runner way to try VI on Mac without Terminal: v3.8.0 adds a sidebar Mods page (.dll/.asi toggle isolated per runner for WinMac & Vodka macOS) alongside v3.7.2 live MetalWatch-VI MW-Score v2.0 (0-100 + grades S-D) runner sorting, SHA-256 update verification (#13), Rosetta 2 vs Native ARM64 Wine 12 switching, shared saves, tabbed Settings, and multi-runner management across WinMac, MacBox GDK, BareMetalVI, vodka-macos, larp-macos, and Palmera save detection.",
       "steps": [
         {
           "num": "01",
           "title": "Download & Check Your Mac",
-          "desc": "Unzip, drag the app to Applications, and let it scan your Mac (Apple Silicon, macOS 15+, 15 GB free). v3.7.2 verifies self-updates with SHA-256 (#13); you only supply your own game files and Apple's free Game Porting Toolkit .dmg in Downloads."
+          "desc": "Unzip, drag the app to Applications, and let it scan your Mac (Apple Silicon, macOS 15+, 15 GB free). v3.8.0 verifies self-updates with SHA-256 (#13); you only supply your own game files and Apple's free Game Porting Toolkit .dmg in Downloads."
         },
         {
           "num": "02",
@@ -29,8 +30,8 @@
         },
         {
           "num": "03",
-          "title": "Game Screen, 3-Tab Saves & F10 Settings",
-          "desc": "Monitor launches from the full-size Game Screen and persistent Now-Playing bar, configure Picture, Controls, DualSense, World, and System in the tabbed Settings card, manage shared WinMac saves plus 10-slot auto-backups, and clear per-runner shader caches in Storage."
+          "title": "Game Screen, Per-Runner Mods & 3-Tab Saves",
+          "desc": "Monitor launches from the full-size Game Screen and persistent Now-Playing bar, toggle .dll/.asi add-ons isolated per runner in the new v3.8.0 sidebar Mods page (WinMac & Vodka macOS), configure tabbed Settings, manage shared saves plus 10-slot auto-backups, and clear per-runner shader caches in Storage."
         },
         {
           "num": "04",
@@ -38,7 +39,7 @@
           "desc": "Source-built runners take ~1 hour once on first setup, and the first launch warms up shaders (restart once for full speed). Shows live FPS, RAM alerts, and the live MetalWatch-VI MW-Score v2.0 (0-100 + grades S-D) Port Status leaderboard."
         }
       ],
-      "latest_release_note": "v3.7.2 (mac-3.7.2, 2026-12-25) adopts live MetalWatch-VI MW-Score v2.0 (0-100 + grades S-D) from our JSON API for Port Status leaderboards and automatic runner ordering, adds SHA-256 update verification (#13), and keeps Rosetta 2 vs Native ARM64 Wine 12 switching and multi-runner management.",
+      "latest_release_note": "v3.8.0 (mac-3.8.0, 2026-12-26) adds a new sidebar Mods page (.dll/.asi toggle isolated per runner for WinMac & Vodka macOS) alongside v3.7.2 live MetalWatch-VI MW-Score v2.0 (0-100 + grades S-D) runner sorting, SHA-256 update verification (#13), and Rosetta 2 vs Native ARM64 Wine 12 switching.",
       "disclaimer": "Setup helper only: includes zero game files, keys, or console SDKs (bring your own legally dumped files). Experimental community builds; updates itself automatically with SHA-256 verification inside Settings."
     },
     {
@@ -53,9 +54,10 @@
       "release_tag": "v0.1.18",
       "release_date": "2026-12-25",
       "license": "GPL-3.0",
-      "stars": 687,
+      "stars": 700,
       "platforms": "Apple Silicon (M1-M6) · macOS 15+",
       "ui_stack": "Native SwiftUI .app",
+      "short_desc": "Official standalone SwiftUI app for WinMac ({version}): redesigned UI with a ready-built 4 GB engine (minutes, no Homebrew/Xcode), 4 play goals, explained switches, filterable Configs, built-in signed A/B benchmarks, and optional FSR 4 / Native ARM64 Wine.",
       "tagline": "Official standalone native SwiftUI app shipped directly with WinMac: v0.1.18 (62e2c02) brings a redesigned UI (4 play goals, inline switch explanations, filterable Configs, built-in signed A/B Benchmarks, light/dark mode) and a ready-built 49 MB engine that installs in minutes (~4 GB disk, no Homebrew or Xcode needed), plus fixed FSR 4 and Native ARM64 Wine setup and resolved Apple9 (#663) and M6 (#517) freezes.",
       "steps": [
         {

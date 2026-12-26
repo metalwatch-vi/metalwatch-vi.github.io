@@ -10995,5 +10995,621 @@
     "fr": "Sélectionnez votre propre exécutable Series S/X sous Play, laissez la traduction initiale des shaders se terminer (ou lancez Prepare all pipelines, restauré en v0.1.17), puis quittez et relancez pour profiter de la pleine vitesse en cache avec enregistrement de benchmark intégré en option.",
     "de": "Wähle deine eigene Series-S/X-Ausführungsdatei unter Play, lasse die erste Shader-Übersetzung abschließen (oder nutze Prepare all pipelines, in v0.1.17 wiederhergestellt), beende und starte dann neu für volles Cache-Tempo mit optionaler integrierter Benchmark-Aufzeichnung.",
     "pt": "Selecione seu próprio executável Series S/X em Play, aguarde a tradução inicial dos shaders terminar (ou execute Prepare all pipelines, restaurado na v0.1.17), feche e abra novamente para velocidade total em cache com gravação opcional de benchmarks integrada."
+  },
+  "4162b3ec44b5": {
+    "en": "Dec 26 (main 72d6722 / beta 3bdaa61, ★ 156): main merged #1141 (cube-array face unpack) and #1102 (v_writelane_b32 inactive-lane writes); beta 3bdaa61 ships #1153/#1156 first 16-18 GB --hardware-rays test build cutting 20m city peak 14.0 -> 12.6 GB (2,000 MB world cap + BAREMETAL_LOST_WRAPS=1 + 60-frame idle RT reclaim), repairing #1152 RT leak on beta and fixing a 1-in-40 startup crash.",
+    "es": "26 dic (main 72d6722 / beta 3bdaa61, ★ 156): main integró #1141 (desempaquetado de caras cube-array) y #1102 (escrituras en carriles inactivos v_writelane_b32); la beta 3bdaa61 incluye #1153/#1156, la primera build de prueba --hardware-rays para 16-18 GB reduciendo el pico urbano de 20m de 14.0 a 12.6 GB (tope de mundo de 2,000 MB + BAREMETAL_LOST_WRAPS=1 + liberación RT tras 60 frames inactivos), corrigiendo la fuga RT #1152 en beta y un cierre 1 de cada 40 al arrancar.",
+    "fr": "26 déc. (main 72d6722 / bêta 3bdaa61, ★ 156) : main a fusionné #1141 (dépaquetage de faces cube-array) et #1102 (écritures sur voies inactives v_writelane_b32) ; la bêta 3bdaa61 livre #1153/#1156, première build de test --hardware-rays 16-18 Go réduisant le pic urbain 20m de 14.0 à 12.6 Go (plafond monde 2,000 Mo + BAREMETAL_LOST_WRAPS=1 + récupération RT après 60 images inactives), réparant la fuite RT #1152 en bêta et un crash 1-sur-40 au démarrage.",
+    "de": "26. Dez. (main 72d6722 / Beta 3bdaa61, ★ 156): main integrierte #1141 (Cube-Array-Face-Unpack) und #1102 (v_writelane_b32-Schreibvorgänge inaktiver Lanes); Beta 3bdaa61 liefert #1153/#1156 als ersten 16-18-GB---hardware-rays-Testbuild, senkt den 20m-Stadtpeak von 14.0 auf 12.6 GB (2,000-MB-Weltlimit + BAREMETAL_LOST_WRAPS=1 + RT-Freigabe nach 60 inaktiven Frames), behebt den RT-Leak #1152 auf Beta und einen 1-von-40-Startabsturz.",
+    "pt": "26 dez (main 72d6722 / beta 3bdaa61, ★ 156): main integrou #1141 (desempacotamento de faces cube-array) e #1102 (escritas em lanes inativas v_writelane_b32); o beta 3bdaa61 traz #1153/#1156, primeira build de teste --hardware-rays para 16-18 GB reduzindo o pico urbano de 20m de 14.0 para 12.6 GB (limite de mundo de 2,000 MB + BAREMETAL_LOST_WRAPS=1 + liberação RT após 60 frames ociosos), corrigindo o vazamento RT #1152 no beta e uma falha 1-em-40 na inicialização."
+  },
+  "333633719a28": {
+    "en": "Dec 26 (main 1e07684, ★ 700): merged #690 HDR10 HUD split; matched PR #56 M5 Pro 20c 48 GB Rush Hour verified v0.1.18 at 33.9 med / 32.85 avg Series S (mt-183, 13.9 GB peak RAM) and 25.3 med / 24.55 avg Series X 1080p native (mt-184, 16.0 GB peak RAM; main 1e07684 hit 33.4 / 25.0 avg); #693 logged 10h20m continuous M5 Pro 24 GB endurance.",
+    "es": "26 dic (main 1e07684, ★ 700): fusionado #690 de división HUD HDR10; la comparativa Rush Hour en M5 Pro 20c 48 GB (PR #56) verificó v0.1.18 en 33.9 med / 32.85 avg Series S (mt-183, pico 13.9 GB RAM) y 25.3 med / 24.55 avg Series X 1080p nativo (mt-184, pico 16.0 GB RAM; main 1e07684 marcó 33.4 / 25.0 avg); #693 registró 10h20m de resistencia continua en M5 Pro 24 GB.",
+    "fr": "26 déc. (main 1e07684, ★ 700) : fusion de #690 (séparation HUD HDR10) ; la comparaison Rush Hour sur M5 Pro 20c 48 Go (PR #56) a vérifié v0.1.18 à 33.9 med / 32.85 avg Series S (mt-183, pic 13.9 Go RAM) et 25.3 med / 24.55 avg Series X 1080p natif (mt-184, pic 16.0 Go RAM ; main 1e07684 atteint 33.4 / 25.0 avg) ; #693 a consigné 10h20m d'endurance continue sur M5 Pro 24 Go.",
+    "de": "26. Dez. (main 1e07684, ★ 700): #690 HDR10-HUD-Split integriert; der abgeglichene Rush-Hour-Vergleich auf M5 Pro 20c 48 GB (PR #56) verifizierte v0.1.18 bei 33.9 Med. / 32.85 Schnitt Series S (mt-183, 13.9 GB Peak-RAM) und 25.3 Med. / 24.55 Schnitt Series X 1080p nativ (mt-184, 16.0 GB Peak-RAM; main 1e07684 erreichte 33.4 / 25.0 Schnitt); #693 protokollierte 10h20m Dauerlauf auf M5 Pro 24 GB.",
+    "pt": "26 dez (main 1e07684, ★ 700): integrado #690 de divisão de HUD HDR10; o comparativo Rush Hour em M5 Pro 20c 48 GB (PR #56) verificou v0.1.18 em 33.9 med / 32.85 avg Series S (mt-183, pico 13.9 GB RAM) e 25.3 med / 24.55 avg Series X 1080p nativo (mt-184, pico 16.0 GB RAM; main 1e07684 atingiu 33.4 / 25.0 avg); #693 registrou 10h20m de resistência contínua em M5 Pro 24 GB."
+  },
+  "4b8267277c57": {
+    "en": "Playable (v0.9.2 · 28.0 med M5 Pro · 17.4 med M3 Pro 18G · 20.8 med M4 Max SX · Verified)",
+    "es": "Jugable (v0.9.2 · 28.0 med M5 Pro · 17.4 med M3 Pro 18G · 20.8 med M4 Max SX · Verificado)",
+    "fr": "Jouable (v0.9.2 · 28.0 med M5 Pro · 17.4 med M3 Pro 18 Go · 20.8 med M4 Max SX · Vérifié)",
+    "de": "Spielbar (v0.9.2 · 28.0 Med. M5 Pro · 17.4 Med. M3 Pro 18G · 20.8 Med. M4 Max SX · Verifiziert)",
+    "pt": "Jogável (v0.9.2 · 28.0 med M5 Pro · 17.4 med M3 Pro 18G · 20.8 med M4 Max SX · Verificado)"
+  },
+  "8ca87151eabe": {
+    "en": "Clean-room Codeberg fork of the macbox-gdk / WinMac Rust workspace (GPL-3.0-or-later, v0.8.0, ★ 4 on Codeberg) with the full GPL-3.0 Rust source tree live in Codeberg crates/ plus the SwiftUI LauncherCore .dmg. Rapid releases from v0.4.0 through v0.7.9 added direct 1:1 mouse aim, an in-game keybind HUD, Play Online hub, M3/M4 native FP16, shared render-target pools, 18 GB OOM caps (-2-2.8 GB), 32-48 GB+ wired-memory trims, macOS 26 fixes, and steady wires. Dec 24 PM releases v0.7.10 and v0.8.0 add FPS limits (Auto/30/60/Uncapped), RT-off skip, 16-18 GB shader setup caps, native Metal hardware ray tracing on M3-M6, leaner GPU memory pools with FG unlocked on 16 GB, faster M1-M4 native f16 shaders, and a World detail setting, while Codeberg #1 and #2 closed on 2026-12-24. Held honestly at Self-reported (58.0% legacy / MW-Score v2 capped at 52.0) with open #8 (v0.7.9 0xC0000005 null write crash during opening Bink movie) and #9 (missing heads in intro on M5 Pro 48 GB): 1 clean independent 2nd-Mac native FPS log (FG off) unlocks Verified status. Dec 26 (v0.8.8..v0.9.2, ★ 7): unlocked full Verified status via 5 independent FG-off runs across M3 10c 24 GB (mt-192: 13.3 med, 10.3 GB peak), M3 Pro 18 GB (mt-193: 17.4 med Indoors RT; mt-194: 15.8 med Full RT, 12.2-12.3 GB peak), M4 Max 64 GB Series X (mt-195: 20.8 med, 19.1 GB peak), and M5 Pro 48 GB Rush Hour (mt-187: 28.0 med / 27.1 avg SS; mt-188: 21.6 med / 21.1 avg SX 1080p native with FDS_RAY_WALKS=1), plus author v0.9.1 M5 Pro FSR 4 Lite run at 33.3 med (mt-196). v0.9.0..v0.9.2 add FSR 4 Lite at 1440p/4K, native macOS Game Mode, 2-click MetalWatch benchmark submission, and -76% M5/M6 TLAS GPU cost (1.09 -> 0.26 ms/f) by reusing scene RT structures across frames.",
+    "es": "Fork clean-room en Codeberg del espacio Rust macbox-gdk / WinMac (GPL-3.0-or-later) con el árbol fuente Rust completo en crates/ y el .dmg SwiftUI LauncherCore. Las versiones v0.4.0 a v0.7.9 añadieron apuntado 1:1 con ratón, HUD de controles, hub Play Online, FP16 nativo M3/M4, pools compartidos, límites OOM 18 GB, recortes de memoria wired en 32-48 GB+ y correcciones macOS 26. v0.7.10 y v0.8.0 sumaron límites de FPS, salto con RT desactivado, Metal HW RT nativo en M3-M6, pools más ligeros y detalle de mundo. 26 dic (v0.8.8..v0.9.2, ★ 7): desbloqueado estado Verificado completo con 5 pruebas independientes sin FG en M3 10c 24 GB (mt-192: 13.3 med, 10.3 GB pico), M3 Pro 18 GB (mt-193: 17.4 med RT interior; mt-194: 15.8 med RT completo, 12.2-12.3 GB pico), M4 Max 64 GB Series X (mt-195: 20.8 med, 19.1 GB pico) y M5 Pro 48 GB Rush Hour (mt-187: 28.0 med / 27.1 avg SS; mt-188: 21.6 med / 21.1 avg SX 1080p nativo con FDS_RAY_WALKS=1), más prueba de autor v0.9.1 M5 Pro FSR 4 Lite en 33.3 med (mt-196). v0.9.0..v0.9.2 añaden FSR 4 Lite 1440p/4K, Game Mode nativo de macOS, envío de benchmark a MetalWatch en 2 clics y -76% coste GPU TLAS en M5/M6 (1.09 -> 0.26 ms/f).",
+    "fr": "Fork clean-room sur Codeberg de l'espace Rust macbox-gdk / WinMac (GPL-3.0-or-later) avec l'arbre Rust complet dans crates/ et le .dmg SwiftUI LauncherCore. v0.4.0 à v0.7.9 ont ajouté la visée souris 1:1, un HUD de touches, le hub Play Online, le FP16 natif M3/M4, des pools partagés, les limites OOM 18 Go et les correctifs macOS 26. v0.7.10 et v0.8.0 ont introduit les limites FPS, le Metal HW RT natif M3-M6, des pools allégés et le détail du monde. 26 déc. (v0.8.8..v0.9.2, ★ 7) : statut Vérifié complet débloqué via 5 tests indépendants sans FG sur M3 10c 24 Go (mt-192 : 13.3 med, pic 10.3 Go), M3 Pro 18 Go (mt-193 : 17.4 med RT intérieur ; mt-194 : 15.8 med RT complet, pic 12.2-12.3 Go), M4 Max 64 Go Series X (mt-195 : 20.8 med, pic 19.1 Go) et M5 Pro 48 Go Rush Hour (mt-187 : 28.0 med / 27.1 avg SS ; mt-188 : 21.6 med / 21.1 avg SX 1080p natif avec FDS_RAY_WALKS=1), plus le test auteur v0.9.1 M5 Pro FSR 4 Lite à 33.3 med (mt-196). v0.9.0..v0.9.2 ajoutent FSR 4 Lite 1440p/4K, le Mode Jeu macOS natif, la soumission de benchmark MetalWatch en 2 clics et -76% de coût GPU TLAS sur M5/M6 (1.09 -> 0.26 ms/f).",
+    "de": "Clean-Room-Codeberg-Fork des Rust-Workspaces macbox-gdk / WinMac (GPL-3.0-or-later) mit vollständigem Rust-Quellbaum in crates/ und SwiftUI-LauncherCore-.dmg. v0.4.0 bis v0.7.9 brachten 1:1-Mauszielen, Tasten-HUD, Play-Online-Hub, natives M3/M4-FP16, geteilte Pools, 18-GB-OOM-Limits und macOS-26-Fixes. v0.7.10 und v0.8.0 ergänzten FPS-Limits, natives Metal-HW-RT auf M3-M6, schlankere Pools und Weltdetails. 26. Dez. (v0.8.8..v0.9.2, ★ 7): voller Verifiziert-Status durch 5 unabhängige FG-aus-Läufe auf M3 10c 24 GB (mt-192: 13.3 Med., 10.3 GB Peak), M3 Pro 18 GB (mt-193: 17.4 Med. Innen-RT; mt-194: 15.8 Med. Voll-RT, 12.2-12.3 GB Peak), M4 Max 64 GB Series X (mt-195: 20.8 Med., 19.1 GB Peak) und M5 Pro 48 GB Rush Hour (mt-187: 28.0 Med. / 27.1 Schnitt SS; mt-188: 21.6 Med. / 21.1 Schnitt SX 1080p nativ mit FDS_RAY_WALKS=1), plus Autorenlauf v0.9.1 M5 Pro FSR 4 Lite mit 33.3 Med. (mt-196). v0.9.0..v0.9.2 bieten FSR 4 Lite 1440p/4K, nativen macOS-Spielemodus, 2-Klick-MetalWatch-Benchmark-Übermittlung und -76% M5/M6-TLAS-GPU-Kosten (1.09 -> 0.26 ms/f).",
+    "pt": "Fork clean-room no Codeberg do workspace Rust macbox-gdk / WinMac (GPL-3.0-or-later) com árvore Rust completa em crates/ e .dmg SwiftUI LauncherCore. v0.4.0 a v0.7.9 adicionaram mira 1:1 com mouse, HUD de atalhos, hub Play Online, FP16 nativo M3/M4, pools compartilhados, limites OOM de 18 GB e correções macOS 26. v0.7.10 e v0.8.0 somaram limites de FPS, Metal HW RT nativo em M3-M6, pools mais leves e detalhe de mundo. 26 dez (v0.8.8..v0.9.2, ★ 7): status Verificado completo desbloqueado via 5 testes independentes sem FG em M3 10c 24 GB (mt-192: 13.3 med, pico 10.3 GB), M3 Pro 18 GB (mt-193: 17.4 med RT interno; mt-194: 15.8 med RT completo, pico 12.2-12.3 GB), M4 Max 64 GB Series X (mt-195: 20.8 med, pico 19.1 GB) e M5 Pro 48 GB Rush Hour (mt-187: 28.0 med / 27.1 avg SS; mt-188: 21.6 med / 21.1 avg SX 1080p nativo com FDS_RAY_WALKS=1), mais teste do autor v0.9.1 M5 Pro FSR 4 Lite em 33.3 med (mt-196). v0.9.0..v0.9.2 trazem FSR 4 Lite 1440p/4K, Modo Jogo nativo do macOS, envio de benchmark MetalWatch em 2 cliques e -76% custo GPU TLAS em M5/M6 (1.09 -> 0.26 ms/f)."
+  },
+  "2fb1dfced7d1": {
+    "en": "Verified open-source Rust SwiftUI port at v0.9.2 with hardware Metal RT, FSR 4 Lite at 1440p and 4K, native Game Mode, and a 2-click benchmark submitter. Independently verified across M3, M3 Pro 18 GB, M4 Max Series X, and M5 Pro up to 28.0 median native FPS.",
+    "es": "Port Rust SwiftUI de código abierto verificado en v0.9.2 con Metal RT por hardware, FSR 4 Lite en 1440p y 4K, Game Mode nativo y envío de benchmarks en 2 clics. Verificado de forma independiente en M3, M3 Pro 18 GB, M4 Max Series X y M5 Pro hasta 28.0 FPS nativos medianos.",
+    "fr": "Portage Rust SwiftUI open-source vérifié en v0.9.2 avec Metal RT matériel, FSR 4 Lite en 1440p et 4K, Mode Jeu natif et envoi de benchmarks en 2 clics. Vérifié indépendamment sur M3, M3 Pro 18 Go, M4 Max Series X et M5 Pro jusqu'à 28.0 FPS natifs médians.",
+    "de": "Verifizierter Open-Source-Rust-SwiftUI-Port auf v0.9.2 mit Hardware-Metal-RT, FSR 4 Lite in 1440p und 4K, nativem Spielemodus und 2-Klick-Benchmark-Upload. Unabhängig verifiziert auf M3, M3 Pro 18 GB, M4 Max Series X und M5 Pro bis 28.0 mediane native FPS.",
+    "pt": "Port Rust SwiftUI de código aberto verificado na v0.9.2 com Metal RT por hardware, FSR 4 Lite em 1440p e 4K, Modo Jogo nativo e envio de benchmarks em 2 cliques. Verificado de forma independente em M3, M3 Pro 18 GB, M4 Max Series X e M5 Pro até 28.0 FPS nativos medianos."
+  },
+  "eea45a647098": {
+    "en": "Dec 26 (v0.8.8..v0.9.2, ★ 7): unlocked full Verified status with 5 independent FG-off runs across base M3 10c 24 GB (mt-192: 13.3 med, 0 GPU err), M3 Pro 18 GB (mt-193: 17.4 med Indoors RT; mt-194: 15.8 med Full RT, 12.2-12.3 GB peak), M4 Max 64 GB Series X (mt-195: 20.8 med), and M5 Pro 48 GB Rush Hour (mt-187: 28.0 med SS; mt-188: 21.6 med SX), plus author v0.9.1 M5 Pro FSR 4 Lite 33.3 med (mt-196); adds FSR 4 Lite 1440p/4K, native Game Mode, 2-click MetalWatch benchmark submitter, and -76% M5/M6 TLAS GPU cost (1.09 -> 0.26 ms/f)",
+    "es": "26 dic (v0.8.8..v0.9.2, ★ 7): desbloqueó Verificado completo con 5 pruebas independientes sin FG en M3 base 10c 24 GB (mt-192: 13.3 med, 0 err GPU), M3 Pro 18 GB (mt-193: 17.4 med RT interior; mt-194: 15.8 med RT completo, pico 12.2-12.3 GB), M4 Max 64 GB Series X (mt-195: 20.8 med) y M5 Pro 48 GB Rush Hour (mt-187: 28.0 med SS; mt-188: 21.6 med SX), más v0.9.1 autor M5 Pro FSR 4 Lite 33.3 med (mt-196); añade FSR 4 Lite 1440p/4K, Game Mode nativo, envío de benchmarks en 2 clics y -76% coste GPU TLAS M5/M6 (1.09 -> 0.26 ms/f)",
+    "fr": "26 déc. (v0.8.8..v0.9.2, ★ 7) : a débloqué le statut Vérifié complet avec 5 tests indépendants sans FG sur M3 base 10c 24 Go (mt-192 : 13.3 med, 0 err GPU), M3 Pro 18 Go (mt-193 : 17.4 med RT intérieur ; mt-194 : 15.8 med RT complet, pic 12.2-12.3 Go), M4 Max 64 Go Series X (mt-195 : 20.8 med) et M5 Pro 48 Go Rush Hour (mt-187 : 28.0 med SS ; mt-188 : 21.6 med SX), plus v0.9.1 auteur M5 Pro FSR 4 Lite 33.3 med (mt-196) ; ajoute FSR 4 Lite 1440p/4K, Mode Jeu natif, soumission de benchmark en 2 clics et -76% coût GPU TLAS M5/M6 (1.09 -> 0.26 ms/f)",
+    "de": "26. Dez. (v0.8.8..v0.9.2, ★ 7): schaltete vollen Verifiziert-Status mit 5 unabhängigen FG-aus-Läufen frei auf Basis-M3 10c 24 GB (mt-192: 13.3 Med., 0 GPU-Fehler), M3 Pro 18 GB (mt-193: 17.4 Med. Innen-RT; mt-194: 15.8 Med. Voll-RT, 12.2-12.3 GB Peak), M4 Max 64 GB Series X (mt-195: 20.8 Med.) und M5 Pro 48 GB Rush Hour (mt-187: 28.0 Med. SS; mt-188: 21.6 Med. SX), plus Autor v0.9.1 M5 Pro FSR 4 Lite 33.3 Med. (mt-196); ergänzt FSR 4 Lite 1440p/4K, nativen Spielemodus, 2-Klick-Benchmark-Upload und -76% M5/M6-TLAS-GPU-Kosten (1.09 -> 0.26 ms/f)",
+    "pt": "26 dez (v0.8.8..v0.9.2, ★ 7): desbloqueou Verificado completo com 5 testes independentes sem FG em M3 base 10c 24 GB (mt-192: 13.3 med, 0 err GPU), M3 Pro 18 GB (mt-193: 17.4 med RT interno; mt-194: 15.8 med RT completo, pico 12.2-12.3 GB), M4 Max 64 GB Series X (mt-195: 20.8 med) e M5 Pro 48 GB Rush Hour (mt-187: 28.0 med SS; mt-188: 21.6 med SX), mais autor v0.9.1 M5 Pro FSR 4 Lite 33.3 med (mt-196); adiciona FSR 4 Lite 1440p/4K, Modo Jogo nativo, envio de benchmark em 2 cliques e -76% custo GPU TLAS M5/M6 (1.09 -> 0.26 ms/f)"
+  },
+  "e24355c2c3b7": {
+    "en": "5-Mac Verified open world & boat runs",
+    "es": "Pruebas verificadas en 5 Macs (mundo abierto y barco)",
+    "fr": "Tests vérifiés sur 5 Mac (monde ouvert et bateau)",
+    "de": "Verifizierte 5-Mac-Läufe (Open World & Boot)",
+    "pt": "Testes verificados em 5 Macs (mundo aberto e barco)"
+  },
+  "57fe011e5dd3": {
+    "en": "HW Metal RT (-76% TLAS) + FSR 4 Lite 1440p/4K",
+    "es": "HW Metal RT (-76% TLAS) + FSR 4 Lite 1440p/4K",
+    "fr": "HW Metal RT (-76% TLAS) + FSR 4 Lite 1440p/4K",
+    "de": "HW Metal RT (-76% TLAS) + FSR 4 Lite 1440p/4K",
+    "pt": "HW Metal RT (-76% TLAS) + FSR 4 Lite 1440p/4K"
+  },
+  "718bac70adfc": {
+    "en": "28.0 med M5 Pro · 20.8 M4 Max SX · 17.4 M3 Pro 18G",
+    "es": "28.0 med M5 Pro · 20.8 M4 Max SX · 17.4 M3 Pro 18G",
+    "fr": "28.0 med M5 Pro · 20.8 M4 Max SX · 17.4 M3 Pro 18 Go",
+    "de": "28.0 Med. M5 Pro · 20.8 M4 Max SX · 17.4 M3 Pro 18G",
+    "pt": "28.0 med M5 Pro · 20.8 M4 Max SX · 17.4 M3 Pro 18G"
+  },
+  "2b65d0484864": {
+    "en": "0 GPU err across 5 Macs · 18 GB verified · <10m logs",
+    "es": "0 err GPU en 5 Macs · 18 GB verificado · logs <10m",
+    "fr": "0 err GPU sur 5 Mac · 18 Go vérifié · logs <10m",
+    "de": "0 GPU-Fehler auf 5 Macs · 18 GB verifiziert · <10m Logs",
+    "pt": "0 err GPU em 5 Macs · 18 GB verificado · logs <10m"
+  },
+  "a3a5025f37e7": {
+    "en": "Archived Hybrid Direct Metal 16 GB port after GitHub and git.gtahub.st returned HTTP 404 with no mirror. Previously self-reported 12.1-12.6 median native FPS on Base M4 and M2 Pro under a 9.5 GiB residency cap.",
+    "es": "Port Hybrid Direct Metal de 16 GB archivado tras devolver HTTP 404 en GitHub y git.gtahub.st sin espejo. Antes reportó 12.1-12.6 FPS nativos medianos en M4 base y M2 Pro con tope de residencia de 9.5 GiB.",
+    "fr": "Portage Hybrid Direct Metal 16 Go archivé après des réponses HTTP 404 sur GitHub et git.gtahub.st sans miroir. Avait auparavant auto-déclaré 12.1-12.6 FPS natifs médians sur M4 base et M2 Pro avec plafond de résidence 9.5 Gio.",
+    "de": "Archivierter 16-GB-Hybrid-Direct-Metal-Port nach HTTP 404 auf GitHub und git.gtahub.st ohne Mirror. Meldete zuvor 12.1-12.6 mediane native FPS auf Basis-M4 und M2 Pro mit 9.5-GiB-Residenzlimit.",
+    "pt": "Port Hybrid Direct Metal de 16 GB arquivado após GitHub e git.gtahub.st retornarem HTTP 404 sem espelho. Antes reportou 12.1-12.6 FPS nativos medianos no M4 base e M2 Pro com limite de residência de 9.5 GiB."
+  },
+  "3e2da883c4cc": {
+    "en": "Confirmed HTTP 404 on GitHub and git.gtahub.st on 2026-12-26 (no mirror); archived cleanly.",
+    "es": "HTTP 404 confirmado en GitHub y git.gtahub.st el 2026-12-26 (sin espejo); archivado limpiamente.",
+    "fr": "HTTP 404 confirmé sur GitHub et git.gtahub.st le 2026-12-26 (sans miroir) ; archivé proprement.",
+    "de": "HTTP 404 auf GitHub und git.gtahub.st am 2026-12-26 bestätigt (kein Mirror); sauber archiviert.",
+    "pt": "HTTP 404 confirmado no GitHub e git.gtahub.st em 2026-12-26 (sem espelho); arquivado de forma limpa."
+  },
+  "2e5efaa95a8a": {
+    "en": "Dec 26 (★ 97): matched M5 Pro 20c 48 GB Rush Hour self-reported runs in PR #56 logged 31.2 med / 30.1 avg Series S (mt-189, 9d506ba v0.9.0 base, P95 41.0 ms) and 24.2 med / 24.0 avg Series X 1080p native (mt-190, a6a10eb v0.9.1 base, P95 49.5 ms).",
+    "es": "26 dic (★ 97): las pruebas auto-reportadas Rush Hour en M5 Pro 20c 48 GB de PR #56 registraron 31.2 med / 30.1 avg Series S (mt-189, base 9d506ba v0.9.0, P95 41.0 ms) y 24.2 med / 24.0 avg Series X 1080p nativo (mt-190, base a6a10eb v0.9.1, P95 49.5 ms).",
+    "fr": "26 déc. (★ 97) : les tests Rush Hour auto-déclarés sur M5 Pro 20c 48 Go dans PR #56 ont relevé 31.2 med / 30.1 avg Series S (mt-189, base 9d506ba v0.9.0, P95 41.0 ms) et 24.2 med / 24.0 avg Series X 1080p natif (mt-190, base a6a10eb v0.9.1, P95 49.5 ms).",
+    "de": "26. Dez. (★ 97): selbstgemeldete M5-Pro-20c-48-GB-Rush-Hour-Läufe in PR #56 erreichten 31.2 Med. / 30.1 Schnitt Series S (mt-189, 9d506ba v0.9.0-Basis, P95 41.0 ms) und 24.2 Med. / 24.0 Schnitt Series X 1080p nativ (mt-190, a6a10eb v0.9.1-Basis, P95 49.5 ms).",
+    "pt": "26 dez (★ 97): execuções auto-reportadas Rush Hour no M5 Pro 20c 48 GB no PR #56 registraram 31.2 med / 30.1 avg Series S (mt-189, base 9d506ba v0.9.0, P95 41.0 ms) e 24.2 med / 24.0 avg Series X 1080p nativo (mt-190, base a6a10eb v0.9.1, P95 49.5 ms)."
+  },
+  "233c6002fa24": {
+    "en": "Playable (34.5 med M5 Pro Rush Hour · 30.0 med M4/M5 Max SX · 22m M3 Max · Verified)",
+    "es": "Jugable (34.5 med M5 Pro Rush Hour · 30.0 med M4/M5 Max SX · 22m M3 Max · Verificado)",
+    "fr": "Jouable (34.5 med M5 Pro Rush Hour · 30.0 med M4/M5 Max SX · 22m M3 Max · Vérifié)",
+    "de": "Spielbar (34.5 Med. M5 Pro Rush Hour · 30.0 Med. M4/M5 Max SX · 22m M3 Max · Verifiziert)",
+    "pt": "Jogável (34.5 med M5 Pro Rush Hour · 30.0 med M4/M5 Max SX · 22m M3 Max · Verificado)"
+  },
+  "d52cc26526d6": {
+    "en": "Clean-room GPL-3.0-or-later fork of WinMac v0.1.1 by bobaknabe (TheHandsomeShr3k/HybridMac, ★ 17, main 8ee2ec4) running Hybrid ARM64 Wine + direct Metal + Metal HW RT + FSR 4 + HDR10 + a built-in 4-minute benchmark on macOS 27+ (Classic Rosetta mode dropped Dec 25). Verified across M3, M4, and M5 Macs: matched PR #56 M5 Pro 20c 48 GB Rush Hour led all 5 ports at 34.5 med / 34.0 avg Series S (mt-185, P95 35.0 / P99 38.8 ms, 14.0 GB peak RAM) and 25.9 med / 25.4 avg Series X 1080p native (mt-186) with one replacement shader disabled; independent built-in benchmarks logged M4 Max 32c 36 GB Series X 30.0 med / 29.98 avg (mt-198, #11), M5 Max 40c 128 GB Series X 30.01 med / 29.91 avg (mt-199, #4), M3 Max 30c 36 GB Series S 25.07 med / 24.71 avg (mt-197, #59/#10), M3 Pro 14c 18 GB Series S 17.89 med / 18.4 avg (mt-200, #8), and a 22m M3 Max 40c 64 GB Series X fast driving endurance at 22.91 med / 21.1 avg (mt-201, #7, 16.81 GiB peak RAM).",
+    "es": "Fork clean-room GPL-3.0-or-later de WinMac v0.1.1 por bobaknabe (TheHandsomeShr3k/HybridMac, ★ 17, main 8ee2ec4) con Wine ARM64 híbrido + Metal directo + Metal HW RT + FSR 4 + HDR10 + benchmark integrado de 4 minutos en macOS 27+ (modo Rosetta clásico eliminado el 25 dic). Verificado en Macs M3, M4 y M5: en la comparativa Rush Hour M5 Pro 20c 48 GB de PR #56 lideró los 5 ports con 34.5 med / 34.0 avg Series S (mt-185, P95 35.0 / P99 38.8 ms, pico 14.0 GB RAM) y 25.9 med / 25.4 avg Series X 1080p nativo (mt-186) con un shader de reemplazo desactivado; los benchmarks independientes registraron M4 Max 32c 36 GB Series X 30.0 med / 29.98 avg (mt-198, #11), M5 Max 40c 128 GB Series X 30.01 med / 29.91 avg (mt-199, #4), M3 Max 30c 36 GB Series S 25.07 med / 24.71 avg (mt-197, #59/#10), M3 Pro 14c 18 GB Series S 17.89 med / 18.4 avg (mt-200, #8) y resistencia de 22m en M3 Max 40c 64 GB Series X a 22.91 med / 21.1 avg (mt-201, #7, pico 16.81 GiB RAM).",
+    "fr": "Fork clean-room GPL-3.0-or-later de WinMac v0.1.1 par bobaknabe (TheHandsomeShr3k/HybridMac, ★ 17, main 8ee2ec4) exécutant Wine ARM64 hybride + Metal direct + Metal HW RT + FSR 4 + HDR10 + benchmark intégré de 4 minutes sur macOS 27+ (mode Rosetta classique retiré le 25 déc.). Vérifié sur Mac M3, M4 et M5 : la comparaison Rush Hour M5 Pro 20c 48 Go de PR #56 a placé HybridMac en tête des 5 portages à 34.5 med / 34.0 avg Series S (mt-185, P95 35.0 / P99 38.8 ms, pic 14.0 Go RAM) et 25.9 med / 25.4 avg Series X 1080p natif (mt-186) avec un shader de remplacement désactivé ; les benchmarks indépendants ont relevé M4 Max 32c 36 Go Series X 30.0 med / 29.98 avg (mt-198, #11), M5 Max 40c 128 Go Series X 30.01 med / 29.91 avg (mt-199, #4), M3 Max 30c 36 Go Series S 25.07 med / 24.71 avg (mt-197, #59/#10), M3 Pro 14c 18 Go Series S 17.89 med / 18.4 avg (mt-200, #8) et une endurance de 22m sur M3 Max 40c 64 Go Series X à 22.91 med / 21.1 avg (mt-201, #7, pic 16.81 Gio RAM).",
+    "de": "Clean-Room-Fork (GPL-3.0-or-later) von WinMac v0.1.1 durch bobaknabe (TheHandsomeShr3k/HybridMac, ★ 17, main 8ee2ec4) mit Hybrid-ARM64-Wine + Direct Metal + Metal HW RT + FSR 4 + HDR10 + integriertem 4-Minuten-Benchmark auf macOS 27+ (klassischer Rosetta-Modus am 25. Dez. entfernt). Verifiziert auf M3-, M4- und M5-Macs: Im abgeglichenen Rush-Hour-Test auf M5 Pro 20c 48 GB (PR #56) führte HybridMac alle 5 Ports mit 34.5 Med. / 34.0 Schnitt Series S (mt-185, P95 35.0 / P99 38.8 ms, 14.0 GB Peak-RAM) und 25.9 Med. / 25.4 Schnitt Series X 1080p nativ (mt-186) bei einem deaktivierten Ersatz-Shader an; unabhängige Benchmarks lieferten M4 Max 32c 36 GB Series X 30.0 Med. / 29.98 Schnitt (mt-198, #11), M5 Max 40c 128 GB Series X 30.01 Med. / 29.91 Schnitt (mt-199, #4), M3 Max 30c 36 GB Series S 25.07 Med. / 24.71 Schnitt (mt-197, #59/#10), M3 Pro 14c 18 GB Series S 17.89 Med. / 18.4 Schnitt (mt-200, #8) sowie 22m Dauerlauf auf M3 Max 40c 64 GB Series X mit 22.91 Med. / 21.1 Schnitt (mt-201, #7, 16.81 GiB Peak-RAM).",
+    "pt": "Fork clean-room GPL-3.0-or-later do WinMac v0.1.1 por bobaknabe (TheHandsomeShr3k/HybridMac, ★ 17, main 8ee2ec4) rodando Wine ARM64 híbrido + Metal direto + Metal HW RT + FSR 4 + HDR10 + benchmark integrado de 4 minutos no macOS 27+ (modo Rosetta clássico removido em 25 dez). Verificado em Macs M3, M4 e M5: o comparativo Rush Hour M5 Pro 20c 48 GB do PR #56 liderou os 5 ports com 34.5 med / 34.0 avg Series S (mt-185, P95 35.0 / P99 38.8 ms, pico 14.0 GB RAM) e 25.9 med / 25.4 avg Series X 1080p nativo (mt-186) com um shader substituto desativado; benchmarks independentes registraram M4 Max 32c 36 GB Series X 30.0 med / 29.98 avg (mt-198, #11), M5 Max 40c 128 GB Series X 30.01 med / 29.91 avg (mt-199, #4), M3 Max 30c 36 GB Series S 25.07 med / 24.71 avg (mt-197, #59/#10), M3 Pro 14c 18 GB Series S 17.89 med / 18.4 avg (mt-200, #8) e resistência de 22m em M3 Max 40c 64 GB Series X a 22.91 med / 21.1 avg (mt-201, #7, pico 16.81 GiB RAM)."
+  },
+  "fb97555c8b48": {
+    "en": "Hybrid ARM64 Wine and direct Metal port with hardware ray tracing, FSR 4, HDR10, and a built-in 4-minute benchmark. Verified across M3, M4, and M5 Macs up to 34.5 median native FPS on M5 Pro and 30.0 on M4/M5 Max Series X; requires macOS 27+.",
+    "es": "Port híbrido con Wine ARM64 y Metal directo con ray tracing por hardware, FSR 4, HDR10 y benchmark integrado de 4 minutos. Verificado en Macs M3, M4 y M5 hasta 34.5 FPS nativos medianos en M5 Pro y 30.0 en M4/M5 Max Series X; requiere macOS 27+.",
+    "fr": "Portage hybride Wine ARM64 et Metal direct avec ray tracing matériel, FSR 4, HDR10 et benchmark intégré de 4 minutes. Vérifié sur Mac M3, M4 et M5 jusqu'à 34.5 FPS natifs médians sur M5 Pro et 30.0 sur M4/M5 Max Series X ; requiert macOS 27+.",
+    "de": "Hybrider ARM64-Wine- und Direct-Metal-Port mit Hardware-Raytracing, FSR 4, HDR10 und integriertem 4-Minuten-Benchmark. Verifiziert auf M3-, M4- und M5-Macs bis 34.5 mediane native FPS auf M5 Pro und 30.0 auf M4/M5 Max Series X; erfordert macOS 27+.",
+    "pt": "Port híbrido com Wine ARM64 e Metal direto com ray tracing por hardware, FSR 4, HDR10 e benchmark integrado de 4 minutos. Verificado em Macs M3, M4 e M5 até 34.5 FPS nativos medianos no M5 Pro e 30.0 no M4/M5 Max Series X; requer macOS 27+."
+  },
+  "28251a5d493d": {
+    "en": "Clean-room GPL-3.0-or-later fork of WinMac v0.1.1 by bobaknabe running Hybrid ARM64 Wine + direct Metal + Metal HW RT + FSR 4 + HDR10 + built-in 4-minute benchmark on macOS 27+",
+    "es": "Fork clean-room GPL-3.0-or-later de WinMac v0.1.1 por bobaknabe con Wine ARM64 híbrido + Metal directo + Metal HW RT + FSR 4 + HDR10 + benchmark integrado de 4 minutos en macOS 27+",
+    "fr": "Fork clean-room GPL-3.0-or-later de WinMac v0.1.1 par bobaknabe avec Wine ARM64 hybride + Metal direct + Metal HW RT + FSR 4 + HDR10 + benchmark intégré de 4 minutes sur macOS 27+",
+    "de": "Clean-Room-Fork (GPL-3.0-or-later) von WinMac v0.1.1 von bobaknabe mit Hybrid-ARM64-Wine + Direct Metal + Metal HW RT + FSR 4 + HDR10 + integriertem 4-Minuten-Benchmark auf macOS 27+",
+    "pt": "Fork clean-room GPL-3.0-or-later do WinMac v0.1.1 por bobaknabe com Wine ARM64 híbrido + Metal direto + Metal HW RT + FSR 4 + HDR10 + benchmark integrado de 4 minutos no macOS 27+"
+  },
+  "dfd5b67e6247": {
+    "en": "Matched M5 Pro 20c 48 GB Rush Hour (PR #56, main 7cf11d0, one replacement shader disabled, FG off): 34.5 med / 34.0 avg Series S (mt-185, P50 28.9 / P95 35.0 / P99 38.8 ms, 14.0 GB peak RAM) and 25.9 med / 25.4 avg Series X 1080p native (mt-186)",
+    "es": "Comparativa Rush Hour M5 Pro 20c 48 GB (PR #56, main 7cf11d0, un shader de reemplazo desactivado, FG off): 34.5 med / 34.0 avg Series S (mt-185, P50 28.9 / P95 35.0 / P99 38.8 ms, pico 14.0 GB RAM) y 25.9 med / 25.4 avg Series X 1080p nativo (mt-186)",
+    "fr": "Comparaison Rush Hour M5 Pro 20c 48 Go (PR #56, main 7cf11d0, un shader de remplacement désactivé, FG off) : 34.5 med / 34.0 avg Series S (mt-185, P50 28.9 / P95 35.0 / P99 38.8 ms, pic 14.0 Go RAM) et 25.9 med / 25.4 avg Series X 1080p natif (mt-186)",
+    "de": "Abgeglichener Rush-Hour-Lauf auf M5 Pro 20c 48 GB (PR #56, main 7cf11d0, ein Ersatz-Shader deaktiviert, FG aus): 34.5 Med. / 34.0 Schnitt Series S (mt-185, P50 28.9 / P95 35.0 / P99 38.8 ms, 14.0 GB Peak-RAM) und 25.9 Med. / 25.4 Schnitt Series X 1080p nativ (mt-186)",
+    "pt": "Comparativo Rush Hour M5 Pro 20c 48 GB (PR #56, main 7cf11d0, um shader substituto desativado, FG off): 34.5 med / 34.0 avg Series S (mt-185, P50 28.9 / P95 35.0 / P99 38.8 ms, pico 14.0 GB RAM) e 25.9 med / 25.4 avg Series X 1080p nativo (mt-186)"
+  },
+  "f1be62f31f5c": {
+    "en": "Independent multi-Mac built-in benchmarks (FG off): M4 Max 32c 36 GB Series X FSR 4 30.0 med / 29.98 avg (mt-198, #11, 96% >=30 FPS), M5 Max 40c 128 GB Series X FSR 4 30.01 med / 29.91 avg (mt-199, #4), M3 Max 30c 36 GB Series S FSR 4 25.07 med / 24.71 avg (mt-197, #59/#10), and M3 Pro 14c 18 GB Series S MetalFX 17.89 med / 18.4 avg (mt-200, #8)",
+    "es": "Benchmarks integrados independientes multi-Mac (FG off): M4 Max 32c 36 GB Series X FSR 4 30.0 med / 29.98 avg (mt-198, #11, 96% >=30 FPS), M5 Max 40c 128 GB Series X FSR 4 30.01 med / 29.91 avg (mt-199, #4), M3 Max 30c 36 GB Series S FSR 4 25.07 med / 24.71 avg (mt-197, #59/#10) y M3 Pro 14c 18 GB Series S MetalFX 17.89 med / 18.4 avg (mt-200, #8)",
+    "fr": "Benchmarks intégrés indépendants multi-Mac (FG off) : M4 Max 32c 36 Go Series X FSR 4 30.0 med / 29.98 avg (mt-198, #11, 96% >=30 FPS), M5 Max 40c 128 Go Series X FSR 4 30.01 med / 29.91 avg (mt-199, #4), M3 Max 30c 36 Go Series S FSR 4 25.07 med / 24.71 avg (mt-197, #59/#10) et M3 Pro 14c 18 Go Series S MetalFX 17.89 med / 18.4 avg (mt-200, #8)",
+    "de": "Unabhängige integrierte Multi-Mac-Benchmarks (FG aus): M4 Max 32c 36 GB Series X FSR 4 30.0 Med. / 29.98 Schnitt (mt-198, #11, 96% >=30 FPS), M5 Max 40c 128 GB Series X FSR 4 30.01 Med. / 29.91 Schnitt (mt-199, #4), M3 Max 30c 36 GB Series S FSR 4 25.07 Med. / 24.71 Schnitt (mt-197, #59/#10) und M3 Pro 14c 18 GB Series S MetalFX 17.89 Med. / 18.4 Schnitt (mt-200, #8)",
+    "pt": "Benchmarks integrados independentes multi-Mac (FG off): M4 Max 32c 36 GB Series X FSR 4 30.0 med / 29.98 avg (mt-198, #11, 96% >=30 FPS), M5 Max 40c 128 GB Series X FSR 4 30.01 med / 29.91 avg (mt-199, #4), M3 Max 30c 36 GB Series S FSR 4 25.07 med / 24.71 avg (mt-197, #59/#10) e M3 Pro 14c 18 GB Series S MetalFX 17.89 med / 18.4 avg (mt-200, #8)"
+  },
+  "9da10698ec1d": {
+    "en": "22-minute M3 Max 40c 64 GB Series X fast driving endurance (mt-201, #7, main d853e39, MetalFX, FG off): 22.91 med / 21.1 avg across 27,872 frames at 16.81 GiB peak RAM",
+    "es": "Resistencia de conducción rápida de 22 minutos en M3 Max 40c 64 GB Series X (mt-201, #7, main d853e39, MetalFX, FG off): 22.91 med / 21.1 avg en 27,872 frames con pico de 16.81 GiB RAM",
+    "fr": "Endurance conduite rapide de 22 minutes sur M3 Max 40c 64 Go Series X (mt-201, #7, main d853e39, MetalFX, FG off) : 22.91 med / 21.1 avg sur 27,872 images avec pic à 16.81 Gio RAM",
+    "de": "22-Minuten-Schnellfahr-Dauerlauf auf M3 Max 40c 64 GB Series X (mt-201, #7, main d853e39, MetalFX, FG aus): 22.91 Med. / 21.1 Schnitt über 27,872 Frames bei 16.81 GiB Peak-RAM",
+    "pt": "Resistência de direção rápida de 22 minutos no M3 Max 40c 64 GB Series X (mt-201, #7, main d853e39, MetalFX, FG off): 22.91 med / 21.1 avg em 27,872 frames com pico de 16.81 GiB RAM"
+  },
+  "7b7181545da3": {
+    "en": "One replacement shader caused ~4 s stalls preventing completion in PR #56 Rush Hour runs and car-paint glitter in one Series S run until disabled",
+    "es": "Un shader de reemplazo causó pausas de ~4 s que impidieron completar Rush Hour en PR #56 y destellos en pintura de coches en una prueba Series S hasta desactivarlo",
+    "fr": "Un shader de remplacement a provoqué des blocages de ~4 s empêchant la fin de Rush Hour dans PR #56 et des scintillements sur la peinture auto dans un test Series S tant qu'il restait actif",
+    "de": "Ein Ersatz-Shader verursachte ~4-s-Hänger, die den Abschluss von Rush Hour in PR #56 verhinderten, sowie Autolack-Glitzern in einem Series-S-Lauf bis zur Deaktivierung",
+    "pt": "Um shader substituto causou travamentos de ~4 s impedindo a conclusão do Rush Hour no PR #56 e brilho anômalo na pintura de carros em um teste Series S até ser desativado"
+  },
+  "1f2e58c69603": {
+    "en": "macOS 27+ required after Classic Rosetta mode was dropped on Dec 25; base M1/M2 and 16 GB verified FG-off logs remain pending",
+    "es": "Requiere macOS 27+ tras eliminar el modo Rosetta clásico el 25 dic; siguen pendientes registros verificados sin FG en M1/M2 base y 16 GB",
+    "fr": "macOS 27+ requis après la suppression du mode Rosetta classique le 25 déc. ; des journaux vérifiés sans FG sur M1/M2 de base et 16 Go restent en attente",
+    "de": "macOS 27+ erforderlich, nachdem der klassische Rosetta-Modus am 25. Dez. entfernt wurde; verifizierte FG-aus-Logs für Basis-M1/M2 und 16 GB stehen noch aus",
+    "pt": "Requer macOS 27+ após a remoção do modo Rosetta clássico em 25 dez; logs verificados sem FG em M1/M2 base e 16 GB continuam pendentes"
+  },
+  "85f9cce10940": {
+    "en": "22m driving endurance + 4m built-in bench",
+    "es": "Resistencia 22m + benchmark integrado 4m",
+    "fr": "Endurance 22m + benchmark intégré 4m",
+    "de": "22m Dauerlauf + 4m integrierter Bench",
+    "pt": "Resistência 22m + benchmark integrado 4m"
+  },
+  "d9bbe3966af7": {
+    "en": "Direct Metal + HW RT + FSR 4 + HDR10",
+    "es": "Metal directo + HW RT + FSR 4 + HDR10",
+    "fr": "Metal direct + HW RT + FSR 4 + HDR10",
+    "de": "Direct Metal + HW RT + FSR 4 + HDR10",
+    "pt": "Metal direto + HW RT + FSR 4 + HDR10"
+  },
+  "421f7786202d": {
+    "en": "34.5 med M5 Pro SS · 30.0 M4/M5 Max SX",
+    "es": "34.5 med M5 Pro SS · 30.0 M4/M5 Max SX",
+    "fr": "34.5 med M5 Pro SS · 30.0 M4/M5 Max SX",
+    "de": "34.5 Med. M5 Pro SS · 30.0 M4/M5 Max SX",
+    "pt": "34.5 med M5 Pro SS · 30.0 M4/M5 Max SX"
+  },
+  "3a5ed9923faa": {
+    "en": "22m M3 Max · 18 GB M3 Pro · 1 shader caveat",
+    "es": "22m M3 Max · 18 GB M3 Pro · aviso 1 shader",
+    "fr": "22m M3 Max · 18 Go M3 Pro · réserve 1 shader",
+    "de": "22m M3 Max · 18 GB M3 Pro · 1-Shader-Hinweis",
+    "pt": "22m M3 Max · 18 GB M3 Pro · ressalva 1 shader"
+  },
+  "2faba56f79ff": {
+    "en": "Playable (V1.05 / v0.1.5 · R7 Visual + Launcher 1.1.8 · Self-reported)",
+    "es": "Jugable (V1.05 / v0.1.5 · R7 Visual + Launcher 1.1.8 · Auto-reportado)",
+    "fr": "Jouable (V1.05 / v0.1.5 · R7 Visual + Launcher 1.1.8 · Auto-déclaré)",
+    "de": "Spielbar (V1.05 / v0.1.5 · R7 Visual + Launcher 1.1.8 · Selbstgemeldet)",
+    "pt": "Jogável (V1.05 / v0.1.5 · R7 Visual + Launcher 1.1.8 · Auto-reportado)"
+  },
+  "bab5b17b7d4a": {
+    "en": "Open-source M1/M2-focused Hybrid Direct Metal fork at V1.05 pairing R7 Visual and Launcher 1.1.8 with resumable shader prep and pre-built caches. Caveat: remains self-reported pending an independent second-Mac native log with Frame Gen off.",
+    "es": "Fork Hybrid Direct Metal de código abierto centrado en M1/M2 en V1.05 que combina R7 Visual y Launcher 1.1.8 con preparación reanudable de shaders y cachés precompiladas. Aviso: sigue auto-reportado a la espera de un log nativo independiente de un segundo Mac sin Frame Gen.",
+    "fr": "Fork Hybrid Direct Metal open-source centré sur M1/M2 en V1.05 associant R7 Visual et Launcher 1.1.8 avec préparation de shaders reprenable et caches précompilés. Réserve : reste auto-déclaré en attendant un journal natif indépendant sur un second Mac sans Frame Gen.",
+    "de": "Open-Source-Hybrid-Direct-Metal-Fork mit Fokus auf M1/M2 auf V1.05, der R7 Visual und Launcher 1.1.8 mit fortsetzbarer Shader-Vorbereitung und vorgebauten Caches kombiniert. Hinweis: bleibt selbstgemeldet bis ein unabhängiges Zweit-Mac-Log ohne Frame Gen vorliegt.",
+    "pt": "Fork Hybrid Direct Metal de código aberto focado em M1/M2 na V1.05 combinando R7 Visual e Launcher 1.1.8 com preparação retomável de shaders e caches pré-compilados. Ressalva: permanece auto-reportado aguardando log nativo independente de um segundo Mac sem Frame Gen."
+  },
+  "4c52281f673f": {
+    "en": "Dec 26 (V1.05 / v0.1.5, 74b278b, ★ 6): updates R7 Visual + Launcher 1.1.8 with resumable shader prep and an M1 Max 64 GB playtest (~15.32 native FPS estimate with FG on; awaiting an independent FG-off 2nd-Mac log to unlock Verified).",
+    "es": "26 dic (V1.05 / v0.1.5, 74b278b, ★ 6): actualiza R7 Visual + Launcher 1.1.8 con preparación reanudable de shaders y una prueba en M1 Max 64 GB (~15.32 FPS nativos estimados con FG activo; esperando log independiente sin FG de un 2.º Mac para desbloquear Verificado).",
+    "fr": "26 déc. (V1.05 / v0.1.5, 74b278b, ★ 6) : met à jour R7 Visual + Launcher 1.1.8 avec préparation de shaders reprenable et un test sur M1 Max 64 Go (~15.32 FPS natifs estimés avec FG actif ; en attente d'un log indépendant sans FG sur un 2e Mac pour débloquer Vérifié).",
+    "de": "26. Dez. (V1.05 / v0.1.5, 74b278b, ★ 6): aktualisiert R7 Visual + Launcher 1.1.8 mit fortsetzbarer Shader-Vorbereitung und einem M1-Max-64-GB-Playtest (~15.32 geschätzte native FPS mit aktivem FG; wartet auf unabhängiges FG-aus-Zweit-Mac-Log für Verifiziert).",
+    "pt": "26 dez (V1.05 / v0.1.5, 74b278b, ★ 6): atualiza R7 Visual + Launcher 1.1.8 com preparação retomável de shaders e um teste no M1 Max 64 GB (~15.32 FPS nativos estimados com FG ligado; aguardando log independente sem FG em um 2º Mac para desbloquear Verificado)."
+  },
+  "7adbaa4e5474": {
+    "en": "Active open-source Windows D3D12 compatibility layer (larp-more-better/larp-more-better, ★ 2.34k, v0.9.0 Moonshot native PC runtime with GPU-decompressed DirectStorage, bindless D3D12, mesh multidraw, and async compute) holding #1 >=100 testers on PortWatch Lab at 95.7% (2026-12-26T11:37:32Z, 2,921 reports across 2,436 testers) with 205 testers, 29.4 native FPS, and 0.17 crashes/h (excluded Radicle-only/off-GitHub builds: PengVIn 97.2% across 242 testers, victory-bogdy 94.6% across 151 testers, coroq 93.3% across 66 testers).",
+    "es": "Capa de compatibilidad Windows D3D12 de código abierto activa (larp-more-better/larp-more-better, ★ 2.34k, runtime PC nativo v0.9.0 Moonshot con DirectStorage descomprimido en GPU, D3D12 bindless, mesh multidraw y compute asíncrono) en #1 >=100 testers en PortWatch Lab con 95.7% (2026-12-26T11:37:32Z, 2,921 reportes en 2,436 testers), 205 testers, 29.4 FPS nativos y 0.17 cierres/h (excluidas builds solo Radicle/fuera de GitHub: PengVIn 97.2% en 242 testers, victory-bogdy 94.6% en 151 testers, coroq 93.3% en 66 testers).",
+    "fr": "Couche de compatibilité Windows D3D12 open-source active (larp-more-better/larp-more-better, ★ 2.34k, runtime PC natif v0.9.0 Moonshot avec DirectStorage décompressé GPU, D3D12 bindless, mesh multidraw et async compute) n°1 >=100 testeurs sur PortWatch Lab à 95.7% (2026-12-26T11:37:32Z, 2,921 rapports sur 2,436 testeurs) avec 205 testeurs, 29.4 FPS natifs et 0.17 crash/h (hors builds uniquement Radicle/hors GitHub : PengVIn 97.2% sur 242 testeurs, victory-bogdy 94.6% sur 151 testeurs, coroq 93.3% sur 66 testeurs).",
+    "de": "Aktive Open-Source-Windows-D3D12-Kompatibilitätsschicht (larp-more-better/larp-more-better, ★ 2.34k, native PC-Runtime v0.9.0 Moonshot mit GPU-dekomprimiertem DirectStorage, Bindless-D3D12, Mesh-Multidraw und Async-Compute) auf #1 >=100 Tester im PortWatch Lab mit 95.7% (2026-12-26T11:37:32Z, 2,921 Berichte von 2,436 Testern), 205 Testern, 29.4 nativen FPS und 0.17 Abstürzen/h (ausgenommen reine Radicle-/Off-GitHub-Builds: PengVIn 97.2% bei 242 Testern, victory-bogdy 94.6% bei 151 Testern, coroq 93.3% bei 66 Testern).",
+    "pt": "Camada de compatibilidade Windows D3D12 de código aberto ativa (larp-more-better/larp-more-better, ★ 2.34k, runtime PC nativo v0.9.0 Moonshot com DirectStorage descomprimido em GPU, D3D12 bindless, mesh multidraw e compute assíncrono) em #1 >=100 testadores no PortWatch Lab com 95.7% (2026-12-26T11:37:32Z, 2,921 relatos em 2,436 testadores), 205 testadores, 29.4 FPS nativos e 0.17 quedas/h (excluindo builds apenas Radicle/fora do GitHub: PengVIn 97.2% em 242 testadores, victory-bogdy 94.6% em 151 testadores, coroq 93.3% em 66 testadores)."
+  },
+  "a342aec3a5e5": {
+    "en": "GitHub Live (★ 2.34k · v0.9.0 Moonshot) · #1 >=100 PortWatch Lab (95.7%)",
+    "es": "GitHub Activo (★ 2.34k · v0.9.0 Moonshot) · #1 >=100 PortWatch Lab (95.7%)",
+    "fr": "GitHub Actif (★ 2.34k · v0.9.0 Moonshot) · #1 >=100 PortWatch Lab (95.7%)",
+    "de": "GitHub Aktiv (★ 2.34k · v0.9.0 Moonshot) · #1 >=100 PortWatch Lab (95.7%)",
+    "pt": "GitHub Ativo (★ 2.34k · v0.9.0 Moonshot) · #1 >=100 PortWatch Lab (95.7%)"
+  },
+  "7ec834d4170a": {
+    "en": "Leading discontinued open-source Windows D3D12 compatibility layer: SKUZA ended VODKA on Dec 24 after v0.9.2 shipped 0 shader rebuilds, flat pacing, and DualSense support. v0.9.2 holds #2 >=100 testers on PortWatch Lab at 93.7% (2026-12-26T11:37:32Z, 2,921 reports across 2,436 testers) with 790 testers, 29.3 native FPS, and 0.15 crashes/h, while community continuations (Anachronic v1.0.1 stable and vodka-continued v1.1.1 / 1.1.2-beta.2) and 3-Mac Verified mathiash98/vodka-macos carry development forward.",
+    "es": "Principal capa Windows D3D12 de código abierto descontinuada: SKUZA cerró VODKA el 24 dic tras lanzar v0.9.2 con 0 recompilaciones de shaders, pacing plano y DualSense. v0.9.2 mantiene #2 >=100 testers en PortWatch Lab con 93.7% (2026-12-26T11:37:32Z, 2,921 reportes en 2,436 testers), 790 testers, 29.3 FPS nativos y 0.15 cierres/h, mientras las continuaciones comunitarias (Anachronic v1.0.1 estable y vodka-continued v1.1.1 / 1.1.2-beta.2) y mathiash98/vodka-macos (Verificado en 3 Macs) siguen avanzando.",
+    "fr": "Principale couche Windows D3D12 open-source arrêtée : SKUZA a mis fin à VODKA le 24 déc. après v0.9.2 (0 recompilation de shaders, pacing régulier et DualSense). v0.9.2 reste n°2 >=100 testeurs sur PortWatch Lab à 93.7% (2026-12-26T11:37:32Z, 2,921 rapports sur 2,436 testeurs) avec 790 testeurs, 29.3 FPS natifs et 0.15 crash/h, tandis que les continuations communautaires (Anachronic v1.0.1 stable et vodka-continued v1.1.1 / 1.1.2-beta.2) et mathiash98/vodka-macos (Vérifié sur 3 Mac) poursuivent le développement.",
+    "de": "Führende eingestellte Open-Source-Windows-D3D12-Kompatibilitätsschicht: SKUZA beendete VODKA am 24. Dez. nach v0.9.2 (0 Shader-Rebuilds, glattes Pacing, DualSense). v0.9.2 hält #2 >=100 Tester im PortWatch Lab mit 93.7% (2026-12-26T11:37:32Z, 2,921 Berichte von 2,436 Testern), 790 Testern, 29.3 nativen FPS und 0.15 Abstürzen/h, während Community-Fortsetzungen (Anachronic v1.0.1 stabil und vodka-continued v1.1.1 / 1.1.2-beta.2) sowie das auf 3 Macs verifizierte mathiash98/vodka-macos weiterentwickeln.",
+    "pt": "Principal camada Windows D3D12 de código aberto descontinuada: SKUZA encerrou o VODKA em 24 dez após v0.9.2 entregar 0 recompilações de shaders, pacing plano e DualSense. v0.9.2 mantém #2 >=100 testadores no PortWatch Lab com 93.7% (2026-12-26T11:37:32Z, 2,921 relatos em 2,436 testadores), 790 testadores, 29.3 FPS nativos e 0.15 quedas/h, enquanto continuações comunitárias (Anachronic v1.0.1 estável e vodka-continued v1.1.1 / 1.1.2-beta.2) e mathiash98/vodka-macos (Verificado em 3 Macs) levam o projeto adiante."
+  },
+  "fecb9e73cde5": {
+    "en": "Discontinued (v0.9.2 · GitHub 451 · No Mirror) · #2 >=100 PortWatch Lab (93.7%)",
+    "es": "Descontinuado (v0.9.2 · GitHub 451 · Sin espejo) · #2 >=100 PortWatch Lab (93.7%)",
+    "fr": "Arrêté (v0.9.2 · GitHub 451 · Sans miroir) · #2 >=100 PortWatch Lab (93.7%)",
+    "de": "Eingestellt (v0.9.2 · GitHub 451 · Kein Mirror) · #2 >=100 PortWatch Lab (93.7%)",
+    "pt": "Descontinuado (v0.9.2 · GitHub 451 · Sem espelho) · #2 >=100 PortWatch Lab (93.7%)"
+  },
+  "4e97bb2e8078": {
+    "en": "HybridMac debuts Verified at MW-Score 76.7 (A-), Florida Driving Sim v0.9.2 unlocks Verified at 73.7 (B+), and 19 new audited runs cross 201 Mac tests",
+    "es": "HybridMac debuta Verificado con MW-Score 76.7 (A-), Florida Driving Sim v0.9.2 desbloquea Verificado con 73.7 (B+) y 19 nuevas pruebas superan los 201 tests en Mac",
+    "fr": "HybridMac débute Vérifié à MW-Score 76.7 (A-), Florida Driving Sim v0.9.2 passe Vérifié à 73.7 (B+) et 19 nouveaux tests audités franchissent les 201 tests Mac",
+    "de": "HybridMac startet Verifiziert mit MW-Score 76.7 (A-), Florida Driving Sim v0.9.2 wird mit 73.7 (B+) Verifiziert und 19 neue geprüfte Läufe überschreiten 201 Mac-Tests",
+    "pt": "HybridMac estreia Verificado com MW-Score 76.7 (A-), Florida Driving Sim v0.9.2 vira Verificado com 73.7 (B+) e 19 novos testes auditados ultrapassam 201 testes Mac"
+  },
+  "43590af933c7": {
+    "en": "Promoted TheHandsomeShr3k/HybridMac (★ 17, main 8ee2ec4, GPL-3.0-or-later Hybrid ARM64 Wine + direct Metal + HW RT + FSR 4 + HDR10 on macOS 27+) directly to Verified Fast Track (67.8% PortWatch / 76.7 Grade A- MW-Score): mathiash98's matched 5-port M5 Pro 20c 48 GB Rush Hour comparison (PR #56, mt-183..mt-191) showed HybridMac leading at 34.5 med / 34.0 avg Series S (mt-185, P95 35.0 ms, 14.0 GB peak, with one replacement shader disabled) and 25.9 med / 25.4 avg Series X 1080p native (mt-186), backed by 5 independent community runs across M3 Pro 18 GB (mt-200: 17.9 med), M3 Max 36 GB (mt-197: 25.1 med), M3 Max 64 GB 22m endurance (mt-201: 22.9 med), M4 Max 36 GB Series X (mt-198: 30.0 med), and M5 Max 128 GB Series X (mt-199: 30.0 med). Unlocked Florida Driving Sim v0.9.2 (★ 7, Codeberg) from its 52.0 Self-reported cap to full Verified (65.8% PortWatch / 73.7 Grade B+ MW-Score) via 5 independent FG-off runs across base M3 10c 24 GB (mt-192: 13.3 med), M3 Pro 18 GB (mt-193: 17.4 med Indoors RT; mt-194: 15.8 med Full RT, 12.2-12.3 GB peak), M4 Max 64 GB Series X (mt-195: 20.8 med), and M5 Pro 48 GB Rush Hour (mt-187: 28.0 med SS; mt-188: 21.6 med SX), plus author v0.9.1 M5 Pro FSR 4 Lite at 33.3 med (mt-196), -76% M5/M6 TLAS cost, FSR 4 Lite 1440p/4K, Game Mode, and a 2-click MetalWatch benchmark submitter. Updated WinMac (★ 700, 1e07684, #690 HDR10 HUD split, mt-183 33.9 med SS / mt-184 25.3 med SX, #693 10h20m M5 Pro 24 GB endurance), BareMetalVI (★ 156, main 72d6722 merging #1141/#1102 and beta 3bdaa61 cutting 16-18 GB --hardware-rays 20m city peak 14.0 -> 12.6 GB and repairing #1152 RT leak on beta), VIctory-SebMac (V1.05 / v0.1.5, 74b278b, ★ 6, resumable shader prep), vodka-macos (★ 97, PR #56 mt-189 31.2 med SS / mt-190 24.2 med SX), Americas Launcher MacOS v3.8.0 (★ 75, sidebar Mods page isolated per runner), archived mixVI after confirmed HTTP 404 on GitHub and git.gtahub.st, and synced PortWatch Lab PC Ceiling (2026-12-26T11:37:32Z, 2,436 testers / 2,921 reports): #1 larp-more-better v0.9.0 Moonshot climbs to 95.7% (29.4 FPS, 0.17 c/h) over #2 vodka 93.7% (29.3 FPS, 0.15 c/h).",
+    "es": "Promovido TheHandsomeShr3k/HybridMac (★ 17, main 8ee2ec4, GPL-3.0-or-later Hybrid ARM64 Wine + Metal directo + HW RT + FSR 4 + HDR10 en macOS 27+) directamente a Fast Track Verificado (67.8% PortWatch / 76.7 Grado A- MW-Score): la comparativa Rush Hour de 5 ports en M5 Pro 20c 48 GB de mathiash98 (PR #56, mt-183..mt-191) mostró a HybridMac liderando con 34.5 med / 34.0 avg Series S (mt-185, P95 35.0 ms, pico 14.0 GB, con un shader de reemplazo desactivado) y 25.9 med / 25.4 avg Series X 1080p nativo (mt-186), respaldado por 5 pruebas comunitarias independientes en M3 Pro 18 GB (mt-200: 17.9 med), M3 Max 36 GB (mt-197: 25.1 med), M3 Max 64 GB resistencia 22m (mt-201: 22.9 med), M4 Max 36 GB Series X (mt-198: 30.0 med) y M5 Max 128 GB Series X (mt-199: 30.0 med). Desbloqueado Florida Driving Sim v0.9.2 (★ 7, Codeberg) de su tope 52.0 Auto-reportado a Verificado completo (65.8% PortWatch / 73.7 Grado B+ MW-Score) mediante 5 pruebas independientes sin FG en M3 base 10c 24 GB (mt-192: 13.3 med), M3 Pro 18 GB (mt-193: 17.4 med RT interior; mt-194: 15.8 med RT completo), M4 Max 64 GB Series X (mt-195: 20.8 med) y M5 Pro 48 GB Rush Hour (mt-187: 28.0 med SS; mt-188: 21.6 med SX), más prueba de autor v0.9.1 M5 Pro FSR 4 Lite 33.3 med (mt-196), -76% coste TLAS M5/M6, FSR 4 Lite 1440p/4K, Game Mode y envío de benchmark en 2 clics. Actualizados WinMac (★ 700, 1e07684, #690 HDR10 HUD, mt-183/mt-184, #693 10h20m), BareMetalVI (★ 156, main 72d6722 #1141/#1102 y beta 3bdaa61 16-18 GB --hardware-rays 14.0 -> 12.6 GB), VIctory-SebMac (V1.05 / v0.1.5, 74b278b, ★ 6), vodka-macos (★ 97, mt-189/mt-190), Americas Launcher MacOS v3.8.0 (★ 75, página Mods por runner), archivado mixVI tras HTTP 404 y sincronizado Techo PC PortWatch Lab (2026-12-26T11:37:32Z): #1 larp-more-better v0.9.0 Moonshot sube a 95.7% sobre #2 vodka 93.7%.",
+    "fr": "Promotion de TheHandsomeShr3k/HybridMac (★ 17, main 8ee2ec4, GPL-3.0-or-later Hybrid ARM64 Wine + Metal direct + HW RT + FSR 4 + HDR10 sur macOS 27+) en Fast Track Vérifié (67.8% PortWatch / 76.7 Grade A- MW-Score) : la comparaison Rush Hour sur 5 portages M5 Pro 20c 48 Go de mathiash98 (PR #56, mt-183..mt-191) place HybridMac en tête à 34.5 med / 34.0 avg Series S (mt-185, P95 35.0 ms, pic 14.0 Go, un shader de remplacement désactivé) et 25.9 med / 25.4 avg Series X 1080p natif (mt-186), appuyé par 5 tests indépendants sur M3 Pro 18 Go (mt-200 : 17.9 med), M3 Max 36 Go (mt-197 : 25.1 med), M3 Max 64 Go endurance 22m (mt-201 : 22.9 med), M4 Max 36 Go Series X (mt-198 : 30.0 med) et M5 Max 128 Go Series X (mt-199 : 30.0 med). Florida Driving Sim v0.9.2 (★ 7, Codeberg) quitte son plafond 52.0 Auto-déclaré pour Vérifié complet (65.8% PortWatch / 73.7 Grade B+ MW-Score) via 5 tests indépendants sans FG sur M3 base 10c 24 Go (mt-192 : 13.3 med), M3 Pro 18 Go (mt-193 : 17.4 med RT intérieur ; mt-194 : 15.8 med RT complet), M4 Max 64 Go Series X (mt-195 : 20.8 med) et M5 Pro 48 Go Rush Hour (mt-187 : 28.0 med SS ; mt-188 : 21.6 med SX), plus test auteur v0.9.1 M5 Pro FSR 4 Lite 33.3 med (mt-196), -76% coût TLAS M5/M6, FSR 4 Lite 1440p/4K, Mode Jeu et soumission en 2 clics. Mises à jour de WinMac (★ 700, 1e07684, #690 HDR10 HUD, mt-183/mt-184, #693 10h20m), BareMetalVI (★ 156, main 72d6722 #1141/#1102 et bêta 3bdaa61 16-18 Go --hardware-rays 14.0 -> 12.6 Go), VIctory-SebMac (V1.05 / v0.1.5, 74b278b, ★ 6), vodka-macos (★ 97, mt-189/mt-190), Americas Launcher MacOS v3.8.0 (★ 75, page Mods par runner), archivage de mixVI (HTTP 404) et synchro Plafond PC PortWatch Lab (2026-12-26T11:37:32Z) : #1 larp-more-better v0.9.0 Moonshot monte à 95.7% devant #2 vodka 93.7%.",
+    "de": "TheHandsomeShr3k/HybridMac (★ 17, main 8ee2ec4, GPL-3.0-or-later Hybrid ARM64 Wine + Direct Metal + HW RT + FSR 4 + HDR10 auf macOS 27+) direkt zu Fast Track Verifiziert befördert (67.8% PortWatch / 76.7 Note A- MW-Score): Im 5-Port-M5-Pro-20c-48-GB-Rush-Hour-Vergleich von mathiash98 (PR #56, mt-183..mt-191) führte HybridMac mit 34.5 Med. / 34.0 Schnitt Series S (mt-185, P95 35.0 ms, 14.0 GB Peak, ein Ersatz-Shader deaktiviert) und 25.9 Med. / 25.4 Schnitt Series X 1080p nativ (mt-186), gestützt durch 5 unabhängige Community-Läufe auf M3 Pro 18 GB (mt-200: 17.9 Med.), M3 Max 36 GB (mt-197: 25.1 Med.), M3 Max 64 GB 22m Dauerlauf (mt-201: 22.9 Med.), M4 Max 36 GB Series X (mt-198: 30.0 Med.) und M5 Max 128 GB Series X (mt-199: 30.0 Med.). Florida Driving Sim v0.9.2 (★ 7, Codeberg) von der 52.0-Selbstgemeldet-Grenze auf voll Verifiziert (65.8% PortWatch / 73.7 Note B+ MW-Score) entsperrt über 5 unabhängige FG-aus-Läufe auf Basis-M3 10c 24 GB (mt-192: 13.3 Med.), M3 Pro 18 GB (mt-193: 17.4 Med. Innen-RT; mt-194: 15.8 Med. Voll-RT), M4 Max 64 GB Series X (mt-195: 20.8 Med.) und M5 Pro 48 GB Rush Hour (mt-187: 28.0 Med. SS; mt-188: 21.6 Med. SX), plus Autor v0.9.1 M5 Pro FSR 4 Lite 33.3 Med. (mt-196), -76% M5/M6-TLAS-Kosten, FSR 4 Lite 1440p/4K, Spielemodus und 2-Klick-Submitter. Aktualisiert: WinMac (★ 700, 1e07684, #690 HDR10-HUD, mt-183/mt-184, #693 10h20m), BareMetalVI (★ 156, main 72d6722 #1141/#1102 und Beta 3bdaa61 16-18 GB --hardware-rays 14.0 -> 12.6 GB), VIctory-SebMac (V1.05 / v0.1.5, 74b278b, ★ 6), vodka-macos (★ 97, mt-189/mt-190), Americas Launcher MacOS v3.8.0 (★ 75, Mods-Seite je Runner), mixVI archiviert (HTTP 404) und PortWatch Lab PC-Obergrenze synchronisiert (2026-12-26T11:37:32Z): #1 larp-more-better v0.9.0 Moonshot steigt auf 95.7% vor #2 vodka 93.7%.",
+    "pt": "Promovido TheHandsomeShr3k/HybridMac (★ 17, main 8ee2ec4, GPL-3.0-or-later Hybrid ARM64 Wine + Metal direto + HW RT + FSR 4 + HDR10 no macOS 27+) diretamente para Fast Track Verificado (67.8% PortWatch / 76.7 Nota A- MW-Score): o comparativo Rush Hour de 5 ports em M5 Pro 20c 48 GB de mathiash98 (PR #56, mt-183..mt-191) mostrou HybridMac liderando em 34.5 med / 34.0 avg Series S (mt-185, P95 35.0 ms, pico 14.0 GB, com um shader substituto desativado) e 25.9 med / 25.4 avg Series X 1080p nativo (mt-186), respaldado por 5 testes comunitários independentes em M3 Pro 18 GB (mt-200: 17.9 med), M3 Max 36 GB (mt-197: 25.1 med), M3 Max 64 GB resistência 22m (mt-201: 22.9 med), M4 Max 36 GB Series X (mt-198: 30.0 med) e M5 Max 128 GB Series X (mt-199: 30.0 med). Desbloqueado Florida Driving Sim v0.9.2 (★ 7, Codeberg) do teto 52.0 Auto-reportado para Verificado completo (65.8% PortWatch / 73.7 Nota B+ MW-Score) via 5 testes independentes sem FG em M3 base 10c 24 GB (mt-192: 13.3 med), M3 Pro 18 GB (mt-193: 17.4 med RT interno; mt-194: 15.8 med RT completo), M4 Max 64 GB Series X (mt-195: 20.8 med) e M5 Pro 48 GB Rush Hour (mt-187: 28.0 med SS; mt-188: 21.6 med SX), mais teste autor v0.9.1 M5 Pro FSR 4 Lite 33.3 med (mt-196), -76% custo TLAS M5/M6, FSR 4 Lite 1440p/4K, Modo Jogo e envio em 2 cliques. Atualizados WinMac (★ 700, 1e07684, #690 HDR10 HUD, mt-183/mt-184, #693 10h20m), BareMetalVI (★ 156, main 72d6722 #1141/#1102 e beta 3bdaa61 16-18 GB --hardware-rays 14.0 -> 12.6 GB), VIctory-SebMac (V1.05 / v0.1.5, 74b278b, ★ 6), vodka-macos (★ 97, mt-189/mt-190), Americas Launcher MacOS v3.8.0 (★ 75, página Mods por runner), arquivado mixVI (HTTP 404) e sincronizado Teto PC PortWatch Lab (2026-12-26T11:37:32Z): #1 larp-more-better v0.9.0 Moonshot sobe a 95.7% sobre #2 vodka 93.7%."
+  },
+  "528216589445": {
+    "en": "HybridMac Verified Debut (76.7 A-), Florida Driving Sim v0.9.2 Unlocked Verified (73.7 B+), 201 Audited Tests (PR #56 Rush Hour), BareMetalVI 16-18 GB HW RT Beta & Americas v3.8.0",
+    "es": "Debut Verificado de HybridMac (76.7 A-), Florida Driving Sim v0.9.2 Verificado (73.7 B+), 201 pruebas auditadas (PR #56 Rush Hour), Beta HW RT 16-18 GB de BareMetalVI y Americas v3.8.0",
+    "fr": "Début Vérifié HybridMac (76.7 A-), Florida Driving Sim v0.9.2 Vérifié (73.7 B+), 201 tests audités (PR #56 Rush Hour), Bêta HW RT 16-18 Go BareMetalVI & Americas v3.8.0",
+    "de": "HybridMac Verifiziert-Debüt (76.7 A-), Florida Driving Sim v0.9.2 Verifiziert (73.7 B+), 201 geprüfte Tests (PR #56 Rush Hour), BareMetalVI 16-18 GB HW-RT-Beta & Americas v3.8.0",
+    "pt": "Estreia Verificada HybridMac (76.7 A-), Florida Driving Sim v0.9.2 Verificado (73.7 B+), 201 testes auditados (PR #56 Rush Hour), Beta HW RT 16-18 GB BareMetalVI e Americas v3.8.0"
+  },
+  "57a18c25e9c2": {
+    "en": "**`HybridMac` Verified Debut (`8ee2ec4`, `★ 17`, `67.8%` PW / `76.7` A- MW) & `PR #56` (`mt-183..mt-191`):** Leads mathiash98's 5-port M5 Pro Rush Hour at `34.5 med / 34.0 avg` Series S (`mt-185`, one replacement shader disabled) and `25.9 med` Series X (`mt-186`), backed by 5 independent runs (`mt-197..mt-201`, incl. M4/M5 Max `30.0 med` SX and 22m M3 Max endurance).",
+    "es": "**Debut Verificado de `HybridMac` (`8ee2ec4`, `★ 17`, `67.8%` PW / `76.7` A- MW) y `PR #56` (`mt-183..mt-191`):** Lidera la prueba Rush Hour de 5 ports en M5 Pro de mathiash98 con `34.5 med / 34.0 avg` Series S (`mt-185`, un shader de reemplazo desactivado) y `25.9 med` Series X (`mt-186`), respaldado por 5 pruebas independientes (`mt-197..mt-201`, incl. M4/M5 Max `30.0 med` SX y 22m M3 Max).",
+    "fr": "**Début Vérifié de `HybridMac` (`8ee2ec4`, `★ 17`, `67.8%` PW / `76.7` A- MW) & `PR #56` (`mt-183..mt-191`) :** Mène le comparatif Rush Hour 5 ports sur M5 Pro de mathiash98 à `34.5 med / 34.0 avg` Series S (`mt-185`, un shader de remplacement désactivé) et `25.9 med` Series X (`mt-186`), appuyé par 5 tests indépendants (`mt-197..mt-201`, dont M4/M5 Max `30.0 med` SX et 22m M3 Max).",
+    "de": "**`HybridMac` Verifiziert-Debüt (`8ee2ec4`, `★ 17`, `67.8%` PW / `76.7` A- MW) & `PR #56` (`mt-183..mt-191`):** Führt mathiash98s 5-Port-M5-Pro-Rush-Hour mit `34.5 Med. / 34.0 Schnitt` Series S (`mt-185`, ein Ersatz-Shader aus) und `25.9 Med.` Series X (`mt-186`) an, gestützt durch 5 unabhängige Läufe (`mt-197..mt-201`, inkl. M4/M5 Max `30.0 Med.` SX und 22m M3 Max).",
+    "pt": "**Estreia Verificada do `HybridMac` (`8ee2ec4`, `★ 17`, `67.8%` PW / `76.7` A- MW) e `PR #56` (`mt-183..mt-191`):** Lidera o comparativo Rush Hour de 5 ports no M5 Pro de mathiash98 em `34.5 med / 34.0 avg` Series S (`mt-185`, um shader substituto desativado) e `25.9 med` Series X (`mt-186`), apoiado por 5 testes independentes (`mt-197..mt-201`, incl. M4/M5 Max `30.0 med` SX e 22m M3 Max)."
+  },
+  "cdad38850248": {
+    "en": "**`Florida Driving Sim v0.9.2` Unlocks Verified (`★ 7`, `65.8%` PW / `73.7` B+ MW) & `mt-192..mt-196`:** Jumps off the `52.0` cap with 5 independent FG-off runs across M3 10c (`13.3 med`), M3 Pro 18 GB (`15.8-17.4 med`), M4 Max SX (`20.8 med`), and M5 Pro (`28.0 med` SS / `21.6 med` SX), adding `-76%` TLAS cost, FSR 4 Lite 1440p/4K, and a 2-click benchmark submitter.",
+    "es": "**`Florida Driving Sim v0.9.2` Desbloquea Verificado (`★ 7`, `65.8%` PW / `73.7` B+ MW) y `mt-192..mt-196`:** Salta del tope `52.0` con 5 pruebas independientes sin FG en M3 10c (`13.3 med`), M3 Pro 18 GB (`15.8-17.4 med`), M4 Max SX (`20.8 med`) y M5 Pro (`28.0 med` SS / `21.6 med` SX), sumando `-76%` coste TLAS, FSR 4 Lite 1440p/4K y envío de benchmark en 2 clics.",
+    "fr": "**`Florida Driving Sim v0.9.2` Passe Vérifié (`★ 7`, `65.8%` PW / `73.7` B+ MW) & `mt-192..mt-196` :** Quitte le plafond `52.0` avec 5 tests indépendants sans FG sur M3 10c (`13.3 med`), M3 Pro 18 Go (`15.8-17.4 med`), M4 Max SX (`20.8 med`) et M5 Pro (`28.0 med` SS / `21.6 med` SX), ajoutant `-76%` coût TLAS, FSR 4 Lite 1440p/4K et soumission en 2 clics.",
+    "de": "**`Florida Driving Sim v0.9.2` Wird Verifiziert (`★ 7`, `65.8%` PW / `73.7` B+ MW) & `mt-192..mt-196`:** Springt von der `52.0`-Grenze mit 5 unabhängigen FG-aus-Läufen auf M3 10c (`13.3 Med.`), M3 Pro 18 GB (`15.8-17.4 Med.`), M4 Max SX (`20.8 Med.`) und M5 Pro (`28.0 Med.` SS / `21.6 Med.` SX), plus `-76%` TLAS-Kosten, FSR 4 Lite 1440p/4K und 2-Klick-Submitter.",
+    "pt": "**`Florida Driving Sim v0.9.2` Vira Verificado (`★ 7`, `65.8%` PW / `73.7` B+ MW) e `mt-192..mt-196`:** Sai do teto `52.0` com 5 testes independentes sem FG em M3 10c (`13.3 med`), M3 Pro 18 GB (`15.8-17.4 med`), M4 Max SX (`20.8 med`) e M5 Pro (`28.0 med` SS / `21.6 med` SX), somando `-76%` custo TLAS, FSR 4 Lite 1440p/4K e envio em 2 cliques."
+  },
+  "8a099830ddd8": {
+    "en": "**Ecosystem & PC Ceiling (`201` Total Tests):** `WinMac` (`1e07684`, `★ 700`) merges `#690` HDR10 HUD split and logs `10h20m` M5 Pro endurance; `BareMetalVI` beta (`3bdaa61`, `★ 156`) brings 16-18 GB HW RT down to `12.6 GB` peak; `Americas Launcher v3.8.0` (`★ 75`) adds a per-runner Mods page; `mixVI` archived (`HTTP 404`); PC Ceiling `#1 larp-more-better v0.9.0 Moonshot` hits `95.7%` vs `vodka` `93.7%`.",
+    "es": "**Ecosistema y Techo PC (`201` pruebas totales):** `WinMac` (`1e07684`, `★ 700`) fusiona `#690` HDR10 HUD split y registra `10h20m` en M5 Pro; beta `BareMetalVI` (`3bdaa61`, `★ 156`) baja HW RT 16-18 GB a `12.6 GB` pico; `Americas Launcher v3.8.0` (`★ 75`) añade página Mods por runner; `mixVI` archivado (`HTTP 404`); Techo PC `#1 larp-more-better v0.9.0 Moonshot` sube a `95.7%` vs `vodka` `93.7%`.",
+    "fr": "**Écosystème & Plafond PC (`201` tests au total) :** `WinMac` (`1e07684`, `★ 700`) fusionne `#690` HDR10 HUD split et relève `10h20m` sur M5 Pro ; la bêta `BareMetalVI` (`3bdaa61`, `★ 156`) ramène le HW RT 16-18 Go à `12.6 Go` de pic ; `Americas Launcher v3.8.0` (`★ 75`) ajoute une page Mods par runner ; `mixVI` archivé (`HTTP 404`) ; Plafond PC `#1 larp-more-better v0.9.0 Moonshot` atteint `95.7%` vs `vodka` `93.7%`.",
+    "de": "**Ökosystem & PC-Obergrenze (`201` Tests gesamt):** `WinMac` (`1e07684`, `★ 700`) integriert `#690` HDR10-HUD-Split und meldet `10h20m` auf M5 Pro; `BareMetalVI`-Beta (`3bdaa61`, `★ 156`) senkt 16-18-GB-HW-RT auf `12.6 GB` Peak; `Americas Launcher v3.8.0` (`★ 75`) ergänzt eine Mods-Seite je Runner; `mixVI` archiviert (`HTTP 404`); PC-Obergrenze `#1 larp-more-better v0.9.0 Moonshot` erreicht `95.7%` vs `vodka` `93.7%`.",
+    "pt": "**Ecossistema e Teto PC (`201` testes totais):** `WinMac` (`1e07684`, `★ 700`) integra `#690` HDR10 HUD split e registra `10h20m` no M5 Pro; beta `BareMetalVI` (`3bdaa61`, `★ 156`) reduz HW RT 16-18 GB para `12.6 GB` de pico; `Americas Launcher v3.8.0` (`★ 75`) adiciona página Mods por runner; `mixVI` arquivado (`HTTP 404`); Teto PC `#1 larp-more-better v0.9.0 Moonshot` atinge `95.7%` vs `vodka` `93.7%`."
+  },
+  "88a3dbee3e31": {
+    "en": "HybridMac Debuts Verified at Grade A- (76.7): Backed by seven independent M3, M4, and M5 native runs, the macOS 27 ARM64 Wine and direct Metal port topped a matched five-port M5 Pro Rush Hour test at 34.5 median native FPS and held 30.0 median on M4 Max and M5 Max Series X.",
+    "es": "HybridMac debuta Verificado con Grado A- (76.7): respaldado por siete pruebas nativas independientes en M3, M4 y M5, el port Wine ARM64 y Metal directo para macOS 27 lideró una comparativa igualada de cinco ports en M5 Pro a 34.5 FPS nativos medianos y sostuvo 30.0 medianos en M4 Max y M5 Max Series X.",
+    "fr": "HybridMac débute Vérifié au Grade A- (76.7) : appuyé par sept tests natifs indépendants sur M3, M4 et M5, le portage Wine ARM64 et Metal direct sur macOS 27 a dominé un comparatif à matériel égal sur M5 Pro à 34.5 FPS natifs médians et tenu 30.0 médians sur M4 Max et M5 Max Series X.",
+    "de": "HybridMac startet Verifiziert mit Note A- (76.7): Gestützt auf sieben unabhängige native M3-, M4- und M5-Läufe führte der macOS-27-Port mit ARM64-Wine und Direct Metal einen 5-Port-M5-Pro-Vergleich bei 34.5 medianen nativen FPS an und hielt 30.0 Median auf M4 Max und M5 Max Series X.",
+    "pt": "HybridMac estreia Verificado na Nota A- (76.7): apoiado por sete testes nativos independentes em M3, M4 e M5, o port Wine ARM64 e Metal direto para macOS 27 liderou um comparativo de cinco ports em M5 Pro com 34.5 FPS nativos medianos e manteve 30.0 medianos em M4 Max e M5 Max Series X."
+  },
+  "bf54e7433acd": {
+    "en": "Florida Driving Sim v0.9.2 Unlocks Verified Status (73.7 Grade B+): Five independent Frame Gen off benchmarks across M3, 18 GB M3 Pro, M4 Max Series X, and M5 Pro lift it off the self-reported ceiling alongside 76% lower M5/M6 ray-tracing build cost and a 2-click benchmark submitter.",
+    "es": "Florida Driving Sim v0.9.2 desbloquea Verificado (73.7 Grado B+): cinco benchmarks independientes sin Frame Gen en M3, M3 Pro de 18 GB, M4 Max Series X y M5 Pro lo liberan del techo auto-reportado junto a un 76% menos de coste en ray tracing M5/M6 y un enviador de benchmarks en 2 clics.",
+    "fr": "Florida Driving Sim v0.9.2 passe Vérifié (73.7 Grade B+) : cinq benchmarks indépendants sans Frame Gen sur M3, M3 Pro 18 Go, M4 Max Series X et M5 Pro lèvent le plafond auto-déclaré, avec 76% de coût ray tracing en moins sur M5/M6 et un envoi de benchmark en 2 clics.",
+    "de": "Florida Driving Sim v0.9.2 wird Verifiziert (73.7 Note B+): Fünf unabhängige Benchmarks ohne Frame Gen auf M3, 18-GB-M3 Pro, M4 Max Series X und M5 Pro heben die Selbstgemeldet-Grenze auf, begleitet von 76% weniger M5/M6-Raytracing-Kosten und 2-Klick-Benchmark-Upload.",
+    "pt": "Florida Driving Sim v0.9.2 desbloqueia Verificado (73.7 Nota B+): cinco benchmarks independentes sem Frame Gen em M3, M3 Pro de 18 GB, M4 Max Series X e M5 Pro o tiram do teto auto-reportado junto a 76% menos custo de ray tracing em M5/M6 e envio de benchmark em 2 cliques."
+  },
+  "c0cc928ef0bd": {
+    "en": "201 Audited Mac Benchmarks & BareMetalVI 16-18 GB HW RT Beta: Nineteen newly audited runs compare five active ports side by side on identical M5 Pro hardware, while BareMetalVI's beta branch trims 16-18 GB hardware ray-tracing city peak memory from 14.0 to 12.6 GB.",
+    "es": "201 benchmarks auditados en Mac y Beta HW RT 16-18 GB de BareMetalVI: diecinueve nuevas pruebas comparan cinco ports activos lado a lado en hardware M5 Pro idéntico, mientras la rama beta de BareMetalVI reduce el pico urbano con ray tracing por hardware en 16-18 GB de 14.0 a 12.6 GB.",
+    "fr": "201 benchmarks Mac audités et bêta HW RT 16-18 Go BareMetalVI : dix-neuf nouveaux tests comparent cinq portages actifs côte à côte sur le même M5 Pro, tandis que la branche bêta de BareMetalVI réduit le pic mémoire urbain HW RT 16-18 Go de 14.0 à 12.6 Go.",
+    "de": "201 geprüfte Mac-Benchmarks & BareMetalVI 16-18-GB-HW-RT-Beta: Neunzehn neue Läufe vergleichen fünf aktive Ports direkt auf identischer M5-Pro-Hardware, während der BareMetalVI-Beta-Zweig den 16-18-GB-Hardware-RT-Stadtpeak von 14.0 auf 12.6 GB senkt.",
+    "pt": "201 benchmarks Mac auditados e Beta HW RT 16-18 GB do BareMetalVI: dezenove novos testes comparam cinco ports ativos lado a lado no mesmo M5 Pro, enquanto a branch beta do BareMetalVI reduz o pico urbano com ray tracing por hardware em 16-18 GB de 14.0 para 12.6 GB."
+  },
+  "6b7a6f81d8b2": {
+    "en": "Americas Launcher v3.8.0 Mods Page & PC Moonshot Jump: Americas Launcher adds an isolated per-runner sidebar Mods page for WinMac and Vodka macOS, WinMac adds HDR10 HUD splitting and a 10-hour endurance report, and larp-more-better v0.9.0 Moonshot raises the PC Ceiling to 95.7%.",
+    "es": "Página Mods de Americas Launcher v3.8.0 y salto PC Moonshot: Americas Launcher añade una página lateral de Mods aislada por runner para WinMac y Vodka macOS, WinMac suma división HUD HDR10 y una prueba de 10 horas, y larp-more-better v0.9.0 Moonshot eleva el Techo PC a 95.7%.",
+    "fr": "Page Mods d'Americas Launcher v3.8.0 et bond PC Moonshot : Americas Launcher ajoute une page latérale Mods isolée par runner pour WinMac et Vodka macOS, WinMac ajoute la séparation HUD HDR10 et un test d'endurance de 10 heures, et larp-more-better v0.9.0 Moonshot porte le Plafond PC à 95.7%.",
+    "de": "Americas Launcher v3.8.0 Mods-Seite & PC-Moonshot-Sprung: Americas Launcher ergänzt eine pro Runner isolierte Mods-Seite für WinMac und Vodka macOS, WinMac liefert HDR10-HUD-Split und einen 10-Stunden-Dauerlauf, und larp-more-better v0.9.0 Moonshot hebt die PC-Obergrenze auf 95.7%.",
+    "pt": "Página Mods do Americas Launcher v3.8.0 e salto PC Moonshot: Americas Launcher adiciona uma página lateral de Mods isolada por runner para WinMac e Vodka macOS, WinMac traz divisão de HUD HDR10 e relato de 10 horas, e larp-more-better v0.9.0 Moonshot eleva o Teto PC para 95.7%."
+  },
+  "5295be4a7af3": {
+    "en": "Matched M5 Pro 20c 48 GB Rush Hour comparison by mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, WinMac v0.1.18 62e2c02, Series S HW RT, 1280x720->1920x1080 MetalFX Temporal, 2x 140s FG off): 33.9 med / 32.85 avg native FPS, P50 29.5 / P95 38.8 / P99 46.4 ms, 13.9 GB peak RAM; newer main 1e07684 hit 33.4 avg in a single run.",
+    "es": "Comparativa igualada Rush Hour en M5 Pro 20c 48 GB por mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, WinMac v0.1.18 62e2c02, Series S HW RT, 1280x720->1920x1080 MetalFX Temporal, 2x 140s FG off): 33.9 med / 32.85 avg FPS nativos, P50 29.5 / P95 38.8 / P99 46.4 ms, pico 13.9 GB RAM; main más reciente 1e07684 marcó 33.4 avg en una pasada.",
+    "fr": "Comparaison Rush Hour à matériel égal sur M5 Pro 20c 48 Go par mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, WinMac v0.1.18 62e2c02, Series S HW RT, 1280x720->1920x1080 MetalFX Temporal, 2x 140s FG off) : 33.9 med / 32.85 avg FPS natifs, P50 29.5 / P95 38.8 / P99 46.4 ms, pic 13.9 Go RAM ; main plus récent 1e07684 atteint 33.4 avg sur un essai.",
+    "de": "Abgeglichener M5-Pro-20c-48-GB-Rush-Hour-Vergleich von mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, WinMac v0.1.18 62e2c02, Series S HW RT, 1280x720->1920x1080 MetalFX Temporal, 2x 140s FG aus): 33.9 Med. / 32.85 Schnitt native FPS, P50 29.5 / P95 38.8 / P99 46.4 ms, 13.9 GB Peak-RAM; neuerer main 1e07684 erreichte 33.4 Schnitt in einem Einzellauf.",
+    "pt": "Comparativo Rush Hour igualado no M5 Pro 20c 48 GB por mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, WinMac v0.1.18 62e2c02, Series S HW RT, 1280x720->1920x1080 MetalFX Temporal, 2x 140s FG off): 33.9 med / 32.85 avg FPS nativos, P50 29.5 / P95 38.8 / P99 46.4 ms, pico 13.9 GB RAM; main mais recente 1e07684 atingiu 33.4 avg em uma execução."
+  },
+  "2daae4457021": {
+    "en": "33.9 med / 32.9 avg",
+    "es": "33.9 med / 32.9 avg",
+    "fr": "33.9 med / 32.9 avg",
+    "de": "33.9 Med. / 32.9 Schnitt",
+    "pt": "33.9 med / 32.9 avg"
+  },
+  "d79da2616915": {
+    "en": "Matched M5 Pro 20c 48 GB Rush Hour comparison by mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, WinMac v0.1.18 62e2c02, Series X 1920x1080 native no upscaling, HW RT, 2x 140s FG off): 25.3 med / 24.55 avg native FPS, P50 39.6 / P95 52.7 / P99 64.5 ms, 16.0 GB peak RAM; newer main 1e07684 hit 25.0 avg.",
+    "es": "Comparativa igualada Rush Hour en M5 Pro 20c 48 GB por mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, WinMac v0.1.18 62e2c02, Series X 1920x1080 nativo sin reescalado, HW RT, 2x 140s FG off): 25.3 med / 24.55 avg FPS nativos, P50 39.6 / P95 52.7 / P99 64.5 ms, pico 16.0 GB RAM; main más reciente 1e07684 marcó 25.0 avg.",
+    "fr": "Comparaison Rush Hour à matériel égal sur M5 Pro 20c 48 Go par mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, WinMac v0.1.18 62e2c02, Series X 1920x1080 natif sans mise à l'échelle, HW RT, 2x 140s FG off) : 25.3 med / 24.55 avg FPS natifs, P50 39.6 / P95 52.7 / P99 64.5 ms, pic 16.0 Go RAM ; main 1e07684 atteint 25.0 avg.",
+    "de": "Abgeglichener M5-Pro-20c-48-GB-Rush-Hour-Vergleich von mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, WinMac v0.1.18 62e2c02, Series X 1920x1080 nativ ohne Upscaling, HW RT, 2x 140s FG aus): 25.3 Med. / 24.55 Schnitt native FPS, P50 39.6 / P95 52.7 / P99 64.5 ms, 16.0 GB Peak-RAM; neuerer main 1e07684 erreichte 25.0 Schnitt.",
+    "pt": "Comparativo Rush Hour igualado no M5 Pro 20c 48 GB por mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, WinMac v0.1.18 62e2c02, Series X 1920x1080 nativo sem upscaling, HW RT, 2x 140s FG off): 25.3 med / 24.55 avg FPS nativos, P50 39.6 / P95 52.7 / P99 64.5 ms, pico 16.0 GB RAM; main 1e07684 atingiu 25.0 avg."
+  },
+  "de11051bda85": {
+    "en": "25.3 med / 24.6 avg",
+    "es": "25.3 med / 24.6 avg",
+    "fr": "25.3 med / 24.6 avg",
+    "de": "25.3 Med. / 24.6 Schnitt",
+    "pt": "25.3 med / 24.6 avg"
+  },
+  "4fbd219e79ad": {
+    "en": "Matched M5 Pro 20c 48 GB Rush Hour comparison by mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, HybridMac main 7cf11d0, Series S HW RT, 1280x720->1920x1080 MetalFX Temporal, 2x 140s FG off): 34.5 med / 34.0 avg native FPS. Ran with one replacement shader disabled (with it on, ~4 s stalls prevented completion; car paint glittered in one Series S run). P50 28.9 / P95 35.0 / P99 38.8 ms, 14.0 GB peak RAM.",
+    "es": "Comparativa igualada Rush Hour en M5 Pro 20c 48 GB por mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, HybridMac main 7cf11d0, Series S HW RT, 1280x720->1920x1080 MetalFX Temporal, 2x 140s FG off): 34.5 med / 34.0 avg FPS nativos. Ejecutado con un shader de reemplazo desactivado (activo causaba pausas de ~4 s que impedían terminar; brillo anómalo en pintura de coches en una pasada Series S). P50 28.9 / P95 35.0 / P99 38.8 ms, pico 14.0 GB RAM.",
+    "fr": "Comparaison Rush Hour à matériel égal sur M5 Pro 20c 48 Go par mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, HybridMac main 7cf11d0, Series S HW RT, 1280x720->1920x1080 MetalFX Temporal, 2x 140s FG off) : 34.5 med / 34.0 avg FPS natifs. Exécuté avec un shader de remplacement désactivé (actif, des blocages de ~4 s empêchaient l'achèvement ; scintillement sur la peinture auto dans un essai Series S). P50 28.9 / P95 35.0 / P99 38.8 ms, pic 14.0 Go RAM.",
+    "de": "Abgeglichener M5-Pro-20c-48-GB-Rush-Hour-Vergleich von mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, HybridMac main 7cf11d0, Series S HW RT, 1280x720->1920x1080 MetalFX Temporal, 2x 140s FG aus): 34.5 Med. / 34.0 Schnitt native FPS. Mit einem deaktivierten Ersatz-Shader gelaufen (aktiv verhinderten ~4-s-Hänger den Abschluss; Autolack-Glitzern in einem Series-S-Lauf). P50 28.9 / P95 35.0 / P99 38.8 ms, 14.0 GB Peak-RAM.",
+    "pt": "Comparativo Rush Hour igualado no M5 Pro 20c 48 GB por mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, HybridMac main 7cf11d0, Series S HW RT, 1280x720->1920x1080 MetalFX Temporal, 2x 140s FG off): 34.5 med / 34.0 avg FPS nativos. Executado com um shader substituto desativado (ativado causava travamentos de ~4 s impedindo a conclusão; brilho anômalo na pintura de carros em um teste Series S). P50 28.9 / P95 35.0 / P99 38.8 ms, pico 14.0 GB RAM."
+  },
+  "2699a96b363c": {
+    "en": "34.5 med / 34.0 avg",
+    "es": "34.5 med / 34.0 avg",
+    "fr": "34.5 med / 34.0 avg",
+    "de": "34.5 Med. / 34.0 Schnitt",
+    "pt": "34.5 med / 34.0 avg"
+  },
+  "4e168da66ea1": {
+    "en": "Matched M5 Pro 20c 48 GB Rush Hour comparison by mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, HybridMac main 7cf11d0, Series X 1920x1080 native no upscaling, HW RT, 2x 140s FG off): 25.9 med / 25.4 avg native FPS. Ran with one replacement shader disabled. P50 38.6 / P95 48.9 / P99 55.6 ms.",
+    "es": "Comparativa igualada Rush Hour en M5 Pro 20c 48 GB por mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, HybridMac main 7cf11d0, Series X 1920x1080 nativo sin reescalado, HW RT, 2x 140s FG off): 25.9 med / 25.4 avg FPS nativos. Ejecutado con un shader de reemplazo desactivado. P50 38.6 / P95 48.9 / P99 55.6 ms.",
+    "fr": "Comparaison Rush Hour à matériel égal sur M5 Pro 20c 48 Go par mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, HybridMac main 7cf11d0, Series X 1920x1080 natif sans mise à l'échelle, HW RT, 2x 140s FG off) : 25.9 med / 25.4 avg FPS natifs. Exécuté avec un shader de remplacement désactivé. P50 38.6 / P95 48.9 / P99 55.6 ms.",
+    "de": "Abgeglichener M5-Pro-20c-48-GB-Rush-Hour-Vergleich von mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, HybridMac main 7cf11d0, Series X 1920x1080 nativ ohne Upscaling, HW RT, 2x 140s FG aus): 25.9 Med. / 25.4 Schnitt native FPS. Mit einem deaktivierten Ersatz-Shader gelaufen. P50 38.6 / P95 48.9 / P99 55.6 ms.",
+    "pt": "Comparativo Rush Hour igualado no M5 Pro 20c 48 GB por mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, HybridMac main 7cf11d0, Series X 1920x1080 nativo sem upscaling, HW RT, 2x 140s FG off): 25.9 med / 25.4 avg FPS nativos. Executado com um shader substituto desativado. P50 38.6 / P95 48.9 / P99 55.6 ms."
+  },
+  "4a243cd749bf": {
+    "en": "25.9 med / 25.4 avg",
+    "es": "25.9 med / 25.4 avg",
+    "fr": "25.9 med / 25.4 avg",
+    "de": "25.9 Med. / 25.4 Schnitt",
+    "pt": "25.9 med / 25.4 avg"
+  },
+  "d4090d657d3c": {
+    "en": "Matched M5 Pro 20c 48 GB Rush Hour comparison by mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, Florida Driving Sim v0.8.5, Series S HW RT with FDS_RAY_WALKS=1 enabling full RT everywhere, 1280x720->1920x1080 MetalFX Temporal, 2x 140s FG off): 28.0 med / 27.1 avg native FPS, P50 35.7 / P95 47.6 / P99 55.6 ms.",
+    "es": "Comparativa igualada Rush Hour en M5 Pro 20c 48 GB por mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, Florida Driving Sim v0.8.5, Series S HW RT con FDS_RAY_WALKS=1 activando RT completo en todas partes, 1280x720->1920x1080 MetalFX Temporal, 2x 140s FG off): 28.0 med / 27.1 avg FPS nativos, P50 35.7 / P95 47.6 / P99 55.6 ms.",
+    "fr": "Comparaison Rush Hour à matériel égal sur M5 Pro 20c 48 Go par mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, Florida Driving Sim v0.8.5, Series S HW RT avec FDS_RAY_WALKS=1 activant le RT complet partout, 1280x720->1920x1080 MetalFX Temporal, 2x 140s FG off) : 28.0 med / 27.1 avg FPS natifs, P50 35.7 / P95 47.6 / P99 55.6 ms.",
+    "de": "Abgeglichener M5-Pro-20c-48-GB-Rush-Hour-Vergleich von mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, Florida Driving Sim v0.8.5, Series S HW RT mit FDS_RAY_WALKS=1 für volles RT überall, 1280x720->1920x1080 MetalFX Temporal, 2x 140s FG aus): 28.0 Med. / 27.1 Schnitt native FPS, P50 35.7 / P95 47.6 / P99 55.6 ms.",
+    "pt": "Comparativo Rush Hour igualado no M5 Pro 20c 48 GB por mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, Florida Driving Sim v0.8.5, Series S HW RT com FDS_RAY_WALKS=1 ativando RT completo em toda parte, 1280x720->1920x1080 MetalFX Temporal, 2x 140s FG off): 28.0 med / 27.1 avg FPS nativos, P50 35.7 / P95 47.6 / P99 55.6 ms."
+  },
+  "abdeeece706d": {
+    "en": "28.0 med / 27.1 avg",
+    "es": "28.0 med / 27.1 avg",
+    "fr": "28.0 med / 27.1 avg",
+    "de": "28.0 Med. / 27.1 Schnitt",
+    "pt": "28.0 med / 27.1 avg"
+  },
+  "72a9fa05c648": {
+    "en": "Matched M5 Pro 20c 48 GB Rush Hour comparison by mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, Florida Driving Sim v0.8.5, Series X 1920x1080 native no upscaling, HW RT with FDS_RAY_WALKS=1, 2x 140s FG off): 21.6 med / 21.1 avg native FPS, P50 46.3 / P95 61.0 / P99 76.5 ms.",
+    "es": "Comparativa igualada Rush Hour en M5 Pro 20c 48 GB por mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, Florida Driving Sim v0.8.5, Series X 1920x1080 nativo sin reescalado, HW RT con FDS_RAY_WALKS=1, 2x 140s FG off): 21.6 med / 21.1 avg FPS nativos, P50 46.3 / P95 61.0 / P99 76.5 ms.",
+    "fr": "Comparaison Rush Hour à matériel égal sur M5 Pro 20c 48 Go par mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, Florida Driving Sim v0.8.5, Series X 1920x1080 natif sans mise à l'échelle, HW RT avec FDS_RAY_WALKS=1, 2x 140s FG off) : 21.6 med / 21.1 avg FPS natifs, P50 46.3 / P95 61.0 / P99 76.5 ms.",
+    "de": "Abgeglichener M5-Pro-20c-48-GB-Rush-Hour-Vergleich von mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, Florida Driving Sim v0.8.5, Series X 1920x1080 nativ ohne Upscaling, HW RT mit FDS_RAY_WALKS=1, 2x 140s FG aus): 21.6 Med. / 21.1 Schnitt native FPS, P50 46.3 / P95 61.0 / P99 76.5 ms.",
+    "pt": "Comparativo Rush Hour igualado no M5 Pro 20c 48 GB por mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, Florida Driving Sim v0.8.5, Series X 1920x1080 nativo sem upscaling, HW RT com FDS_RAY_WALKS=1, 2x 140s FG off): 21.6 med / 21.1 avg FPS nativos, P50 46.3 / P95 61.0 / P99 76.5 ms."
+  },
+  "814d85333c47": {
+    "en": "21.6 med / 21.1 avg",
+    "es": "21.6 med / 21.1 avg",
+    "fr": "21.6 med / 21.1 avg",
+    "de": "21.6 Med. / 21.1 Schnitt",
+    "pt": "21.6 med / 21.1 avg"
+  },
+  "a257fbd7e273": {
+    "en": "Author matched M5 Pro 20c 48 GB Rush Hour comparison by mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, vodka-macos 9d506ba v0.9.0 base, Series S HW RT, 1280x720->1920x1080 MetalFX Temporal, 2x 140s FG off): 31.2 med / 30.1 avg native FPS, P50 32.1 / P95 41.0 / P99 49.2 ms. Marked Self-reported as author of vodka-macos.",
+    "es": "Comparativa igualada de autor Rush Hour en M5 Pro 20c 48 GB por mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, vodka-macos 9d506ba base v0.9.0, Series S HW RT, 1280x720->1920x1080 MetalFX Temporal, 2x 140s FG off): 31.2 med / 30.1 avg FPS nativos, P50 32.1 / P95 41.0 / P99 49.2 ms. Marcado Auto-reportado por ser autor de vodka-macos.",
+    "fr": "Comparaison Rush Hour auteur à matériel égal sur M5 Pro 20c 48 Go par mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, vodka-macos 9d506ba base v0.9.0, Series S HW RT, 1280x720->1920x1080 MetalFX Temporal, 2x 140s FG off) : 31.2 med / 30.1 avg FPS natifs, P50 32.1 / P95 41.0 / P99 49.2 ms. Marqué Auto-déclaré en tant qu'auteur de vodka-macos.",
+    "de": "Abgeglichener Autoren-Rush-Hour-Vergleich auf M5 Pro 20c 48 GB von mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, vodka-macos 9d506ba v0.9.0-Basis, Series S HW RT, 1280x720->1920x1080 MetalFX Temporal, 2x 140s FG aus): 31.2 Med. / 30.1 Schnitt native FPS, P50 32.1 / P95 41.0 / P99 49.2 ms. Als Selbstgemeldet markiert (Autor von vodka-macos).",
+    "pt": "Comparativo Rush Hour do autor no M5 Pro 20c 48 GB por mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, vodka-macos 9d506ba base v0.9.0, Series S HW RT, 1280x720->1920x1080 MetalFX Temporal, 2x 140s FG off): 31.2 med / 30.1 avg FPS nativos, P50 32.1 / P95 41.0 / P99 49.2 ms. Marcado Auto-reportado como autor do vodka-macos."
+  },
+  "0df0c69469ff": {
+    "en": "31.2 med / 30.1 avg",
+    "es": "31.2 med / 30.1 avg",
+    "fr": "31.2 med / 30.1 avg",
+    "de": "31.2 Med. / 30.1 Schnitt",
+    "pt": "31.2 med / 30.1 avg"
+  },
+  "62db8f60ff90": {
+    "en": "Author matched M5 Pro 20c 48 GB Rush Hour comparison by mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, vodka-macos a6a10eb v0.9.1 base, Series X 1920x1080 native no upscaling, HW RT, 3x 140s FG off): 24.2 med / 24.0 avg native FPS, P50 41.3 / P95 49.5 / P99 54.2 ms. Marked Self-reported as author of vodka-macos.",
+    "es": "Comparativa igualada de autor Rush Hour en M5 Pro 20c 48 GB por mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, vodka-macos a6a10eb base v0.9.1, Series X 1920x1080 nativo sin reescalado, HW RT, 3x 140s FG off): 24.2 med / 24.0 avg FPS nativos, P50 41.3 / P95 49.5 / P99 54.2 ms. Marcado Auto-reportado por ser autor de vodka-macos.",
+    "fr": "Comparaison Rush Hour auteur à matériel égal sur M5 Pro 20c 48 Go par mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, vodka-macos a6a10eb base v0.9.1, Series X 1920x1080 natif sans mise à l'échelle, HW RT, 3x 140s FG off) : 24.2 med / 24.0 avg FPS natifs, P50 41.3 / P95 49.5 / P99 54.2 ms. Marqué Auto-déclaré en tant qu'auteur de vodka-macos.",
+    "de": "Abgeglichener Autoren-Rush-Hour-Vergleich auf M5 Pro 20c 48 GB von mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, vodka-macos a6a10eb v0.9.1-Basis, Series X 1920x1080 nativ ohne Upscaling, HW RT, 3x 140s FG aus): 24.2 Med. / 24.0 Schnitt native FPS, P50 41.3 / P95 49.5 / P99 54.2 ms. Als Selbstgemeldet markiert (Autor von vodka-macos).",
+    "pt": "Comparativo Rush Hour do autor no M5 Pro 20c 48 GB por mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, vodka-macos a6a10eb base v0.9.1, Series X 1920x1080 nativo sem upscaling, HW RT, 3x 140s FG off): 24.2 med / 24.0 avg FPS nativos, P50 41.3 / P95 49.5 / P99 54.2 ms. Marcado Auto-reportado como autor do vodka-macos."
+  },
+  "4a69a119e49d": {
+    "en": "24.2 med / 24.0 avg",
+    "es": "24.2 med / 24.0 avg",
+    "fr": "24.2 med / 24.0 avg",
+    "de": "24.2 Med. / 24.0 Schnitt",
+    "pt": "24.2 med / 24.0 avg"
+  },
+  "15e3f58a98ef": {
+    "en": "Matched M5 Pro 20c 48 GB Rush Hour comparison by mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, MacBox GDK main 77be796, Series S HW RT, 1280x720->1920x1080 MetalFX Temporal, 2x 120s FG off): 20.0 med / 18.9 avg native FPS, P50 50.0 / P95 74.8 / P99 96.3 ms. First 120s scored only as route drifted near end; Series X did not finish.",
+    "es": "Comparativa igualada Rush Hour en M5 Pro 20c 48 GB por mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, MacBox GDK main 77be796, Series S HW RT, 1280x720->1920x1080 MetalFX Temporal, 2x 120s FG off): 20.0 med / 18.9 avg FPS nativos, P50 50.0 / P95 74.8 / P99 96.3 ms. Solo se puntuaron los primeros 120s al desviarse la ruta cerca del final; Series X no terminó.",
+    "fr": "Comparaison Rush Hour à matériel égal sur M5 Pro 20c 48 Go par mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, MacBox GDK main 77be796, Series S HW RT, 1280x720->1920x1080 MetalFX Temporal, 2x 120s FG off) : 20.0 med / 18.9 avg FPS natifs, P50 50.0 / P95 74.8 / P99 96.3 ms. Seules les 120 premières secondes ont été mesurées suite à une dérive de trajectoire en fin de parcours ; Series X n'a pas terminé.",
+    "de": "Abgeglichener M5-Pro-20c-48-GB-Rush-Hour-Vergleich von mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, MacBox GDK main 77be796, Series S HW RT, 1280x720->1920x1080 MetalFX Temporal, 2x 120s FG aus): 20.0 Med. / 18.9 Schnitt native FPS, P50 50.0 / P95 74.8 / P99 96.3 ms. Nur die ersten 120s gewertet, da die Route gegen Ende abwich; Series X lief nicht durch.",
+    "pt": "Comparativo Rush Hour igualado no M5 Pro 20c 48 GB por mathiash98 (PR #56, Mac17,9, macOS 27.2.1 26B131, MacBox GDK main 77be796, Series S HW RT, 1280x720->1920x1080 MetalFX Temporal, 2x 120s FG off): 20.0 med / 18.9 avg FPS nativos, P50 50.0 / P95 74.8 / P99 96.3 ms. Apenas os primeiros 120s foram pontuados porque a rota desviou perto do fim; Series X não concluiu."
+  },
+  "cb1416e023f2": {
+    "en": "20.0 med / 18.9 avg",
+    "es": "20.0 med / 18.9 avg",
+    "fr": "20.0 med / 18.9 avg",
+    "de": "20.0 Med. / 18.9 Schnitt",
+    "pt": "20.0 med / 18.9 avg"
+  },
+  "a8c79f8fbff1": {
+    "en": "Independent base M3 10c 24 GB run by banditpablo-a11y (MetalWatch #55, Mac15,3, macOS 27.3.0 26C60, Florida Driving Sim v0.9.0, Series S RT Off, 1024x576->1920x1080 MetalFX Performance, 1m38s open world benchmark, FG off): 13.3 med native FPS (75.3 ms frame, 62.8 ms GPU), peak RAM 10.3 GB, 0 GPU errors, submitted via FDS v0.9.0 Benchmark Mode.",
+    "es": "Prueba independiente en M3 base 10c 24 GB por banditpablo-a11y (MetalWatch #55, Mac15,3, macOS 27.3.0 26C60, Florida Driving Sim v0.9.0, Series S RT Off, 1024x576->1920x1080 MetalFX Performance, benchmark mundo abierto 1m38s, FG off): 13.3 med FPS nativos (75.3 ms frame, 62.8 ms GPU), pico RAM 10.3 GB, 0 errores GPU, enviado con FDS v0.9.0 Benchmark Mode.",
+    "fr": "Test indépendant sur M3 base 10c 24 Go par banditpablo-a11y (MetalWatch #55, Mac15,3, macOS 27.3.0 26C60, Florida Driving Sim v0.9.0, Series S RT Off, 1024x576->1920x1080 MetalFX Performance, benchmark monde ouvert 1m38s, FG off) : 13.3 med FPS natifs (75.3 ms image, 62.8 ms GPU), pic RAM 10.3 Go, 0 erreur GPU, soumis via FDS v0.9.0 Benchmark Mode.",
+    "de": "Unabhängiger Lauf auf Basis-M3 10c 24 GB von banditpablo-a11y (MetalWatch #55, Mac15,3, macOS 27.3.0 26C60, Florida Driving Sim v0.9.0, Series S RT Aus, 1024x576->1920x1080 MetalFX Performance, 1m38s Open-World-Benchmark, FG aus): 13.3 Med. native FPS (75.3 ms Frame, 62.8 ms GPU), 10.3 GB Peak-RAM, 0 GPU-Fehler, über FDS v0.9.0 Benchmark Mode eingereicht.",
+    "pt": "Teste independente em M3 base 10c 24 GB por banditpablo-a11y (MetalWatch #55, Mac15,3, macOS 27.3.0 26C60, Florida Driving Sim v0.9.0, Series S RT Off, 1024x576->1920x1080 MetalFX Performance, benchmark mundo aberto 1m38s, FG off): 13.3 med FPS nativos (75.3 ms frame, 62.8 ms GPU), pico RAM 10.3 GB, 0 erros GPU, enviado via FDS v0.9.0 Benchmark Mode."
+  },
+  "ef5519a93c2e": {
+    "en": "13.3 med (75.3 ms)",
+    "es": "13.3 med (75.3 ms)",
+    "fr": "13.3 med (75.3 ms)",
+    "de": "13.3 Med. (75.3 ms)",
+    "pt": "13.3 med (75.3 ms)"
+  },
+  "bda9902679aa": {
+    "en": "Independent M3 Pro 18c 18 GB run by AndreiWasFound (MetalWatch #57, Mac15,6, macOS 27.3.0 26C62, Florida Driving Sim v0.9.0, Series S HW RT Indoors, 1120x624->1920x1080 MetalFX Balanced, 5m56s open world benchmark, FG off): 17.4 med native FPS (57.5 ms frame, 47.1 ms GPU), peak RAM 12.3 GB, 0 GPU errors, 0 mods.",
+    "es": "Prueba independiente en M3 Pro 18c 18 GB por AndreiWasFound (MetalWatch #57, Mac15,6, macOS 27.3.0 26C62, Florida Driving Sim v0.9.0, Series S HW RT interior, 1120x624->1920x1080 MetalFX Balanced, benchmark mundo abierto 5m56s, FG off): 17.4 med FPS nativos (57.5 ms frame, 47.1 ms GPU), pico RAM 12.3 GB, 0 errores GPU, 0 mods.",
+    "fr": "Test indépendant sur M3 Pro 18c 18 Go par AndreiWasFound (MetalWatch #57, Mac15,6, macOS 27.3.0 26C62, Florida Driving Sim v0.9.0, Series S HW RT intérieur, 1120x624->1920x1080 MetalFX Balanced, benchmark monde ouvert 5m56s, FG off) : 17.4 med FPS natifs (57.5 ms image, 47.1 ms GPU), pic RAM 12.3 Go, 0 erreur GPU, 0 mod.",
+    "de": "Unabhängiger Lauf auf M3 Pro 18c 18 GB von AndreiWasFound (MetalWatch #57, Mac15,6, macOS 27.3.0 26C62, Florida Driving Sim v0.9.0, Series S HW RT Innenräume, 1120x624->1920x1080 MetalFX Balanced, 5m56s Open-World-Benchmark, FG aus): 17.4 Med. native FPS (57.5 ms Frame, 47.1 ms GPU), 12.3 GB Peak-RAM, 0 GPU-Fehler, 0 Mods.",
+    "pt": "Teste independente em M3 Pro 18c 18 GB por AndreiWasFound (MetalWatch #57, Mac15,6, macOS 27.3.0 26C62, Florida Driving Sim v0.9.0, Series S HW RT interno, 1120x624->1920x1080 MetalFX Balanced, benchmark mundo aberto 5m56s, FG off): 17.4 med FPS nativos (57.5 ms frame, 47.1 ms GPU), pico RAM 12.3 GB, 0 erros GPU, 0 mods."
+  },
+  "232fb9c8b290": {
+    "en": "17.4 med (57.5 ms)",
+    "es": "17.4 med (57.5 ms)",
+    "fr": "17.4 med (57.5 ms)",
+    "de": "17.4 Med. (57.5 ms)",
+    "pt": "17.4 med (57.5 ms)"
+  },
+  "896872039c73": {
+    "en": "Independent M3 Pro 18c 18 GB run by ruslan-kyrylyuk (MetalWatch #58, Mac15,6, macOS 27.2.1 26B131, Florida Driving Sim v0.9.0, Series S HW RT Full, 1120x624->1920x1080 MetalFX Balanced, 3m40s open world benchmark, FG off): 15.8 med native FPS (63.4 ms frame, 53.3 ms GPU), peak RAM 12.2 GB, 0 GPU errors.",
+    "es": "Prueba independiente en M3 Pro 18c 18 GB por ruslan-kyrylyuk (MetalWatch #58, Mac15,6, macOS 27.2.1 26B131, Florida Driving Sim v0.9.0, Series S HW RT completo, 1120x624->1920x1080 MetalFX Balanced, benchmark mundo abierto 3m40s, FG off): 15.8 med FPS nativos (63.4 ms frame, 53.3 ms GPU), pico RAM 12.2 GB, 0 errores GPU.",
+    "fr": "Test indépendant sur M3 Pro 18c 18 Go par ruslan-kyrylyuk (MetalWatch #58, Mac15,6, macOS 27.2.1 26B131, Florida Driving Sim v0.9.0, Series S HW RT complet, 1120x624->1920x1080 MetalFX Balanced, benchmark monde ouvert 3m40s, FG off) : 15.8 med FPS natifs (63.4 ms image, 53.3 ms GPU), pic RAM 12.2 Go, 0 erreur GPU.",
+    "de": "Unabhängiger Lauf auf M3 Pro 18c 18 GB von ruslan-kyrylyuk (MetalWatch #58, Mac15,6, macOS 27.2.1 26B131, Florida Driving Sim v0.9.0, Series S HW RT Voll, 1120x624->1920x1080 MetalFX Balanced, 3m40s Open-World-Benchmark, FG aus): 15.8 Med. native FPS (63.4 ms Frame, 53.3 ms GPU), 12.2 GB Peak-RAM, 0 GPU-Fehler.",
+    "pt": "Teste independente em M3 Pro 18c 18 GB por ruslan-kyrylyuk (MetalWatch #58, Mac15,6, macOS 27.2.1 26B131, Florida Driving Sim v0.9.0, Series S HW RT completo, 1120x624->1920x1080 MetalFX Balanced, benchmark mundo aberto 3m40s, FG off): 15.8 med FPS nativos (63.4 ms frame, 53.3 ms GPU), pico RAM 12.2 GB, 0 erros GPU."
+  },
+  "cf0d0ce7b59a": {
+    "en": "15.8 med (63.4 ms)",
+    "es": "15.8 med (63.4 ms)",
+    "fr": "15.8 med (63.4 ms)",
+    "de": "15.8 Med. (63.4 ms)",
+    "pt": "15.8 med (63.4 ms)"
+  },
+  "b4d175644c6e": {
+    "en": "Independent M4 Max 40c 64 GB run by rbalage (MetalWatch #60, Mac16,9, macOS 27.4.0 26D5036l, Florida Driving Sim v0.9.0, Series X HW RT Indoors, Quality Auto, 3m50s boat & water benchmark, FG off): 20.8 med native FPS (48.2 ms frame, 47.8 ms GPU), peak RAM 19.1 GB, 0 GPU errors.",
+    "es": "Prueba independiente en M4 Max 40c 64 GB por rbalage (MetalWatch #60, Mac16,9, macOS 27.4.0 26D5036l, Florida Driving Sim v0.9.0, Series X HW RT interior, Quality Auto, benchmark barco y agua 3m50s, FG off): 20.8 med FPS nativos (48.2 ms frame, 47.8 ms GPU), pico RAM 19.1 GB, 0 errores GPU.",
+    "fr": "Test indépendant sur M4 Max 40c 64 Go par rbalage (MetalWatch #60, Mac16,9, macOS 27.4.0 26D5036l, Florida Driving Sim v0.9.0, Series X HW RT intérieur, Quality Auto, benchmark bateau et eau 3m50s, FG off) : 20.8 med FPS natifs (48.2 ms image, 47.8 ms GPU), pic RAM 19.1 Go, 0 erreur GPU.",
+    "de": "Unabhängiger Lauf auf M4 Max 40c 64 GB von rbalage (MetalWatch #60, Mac16,9, macOS 27.4.0 26D5036l, Florida Driving Sim v0.9.0, Series X HW RT Innenräume, Quality Auto, 3m50s Boot- & Wasser-Benchmark, FG aus): 20.8 Med. native FPS (48.2 ms Frame, 47.8 ms GPU), 19.1 GB Peak-RAM, 0 GPU-Fehler.",
+    "pt": "Teste independente em M4 Max 40c 64 GB por rbalage (MetalWatch #60, Mac16,9, macOS 27.4.0 26D5036l, Florida Driving Sim v0.9.0, Series X HW RT interno, Quality Auto, benchmark barco e água 3m50s, FG off): 20.8 med FPS nativos (48.2 ms frame, 47.8 ms GPU), pico RAM 19.1 GB, 0 erros GPU."
+  },
+  "26873bbac047": {
+    "en": "20.8 med (48.2 ms)",
+    "es": "20.8 med (48.2 ms)",
+    "fr": "20.8 med (48.2 ms)",
+    "de": "20.8 Med. (48.2 ms)",
+    "pt": "20.8 med (48.2 ms)"
+  },
+  "f8541031cd45": {
+    "en": "Author M5 Pro 20c 48 GB run by RobinLbt (MetalWatch #61, Mac17,8, macOS 27.0.1 26A434, Florida Driving Sim v0.9.1, Series S HW RT Full, 1120x624->1920x1080 FSR 4 Lite Balanced, 3m48s open world benchmark, FG off): 33.3 med native FPS (30.0 ms frame, 29.2 ms GPU), peak RAM 14.1 GB, 0 GPU errors, World Full. Marked Self-reported as author of Florida Driving Sim.",
+    "es": "Prueba de autor en M5 Pro 20c 48 GB por RobinLbt (MetalWatch #61, Mac17,8, macOS 27.0.1 26A434, Florida Driving Sim v0.9.1, Series S HW RT completo, 1120x624->1920x1080 FSR 4 Lite Balanced, benchmark mundo abierto 3m48s, FG off): 33.3 med FPS nativos (30.0 ms frame, 29.2 ms GPU), pico RAM 14.1 GB, 0 errores GPU, World Full. Marcado Auto-reportado por ser autor de Florida Driving Sim.",
+    "fr": "Test auteur sur M5 Pro 20c 48 Go par RobinLbt (MetalWatch #61, Mac17,8, macOS 27.0.1 26A434, Florida Driving Sim v0.9.1, Series S HW RT complet, 1120x624->1920x1080 FSR 4 Lite Balanced, benchmark monde ouvert 3m48s, FG off) : 33.3 med FPS natifs (30.0 ms image, 29.2 ms GPU), pic RAM 14.1 Go, 0 erreur GPU, World Full. Marqué Auto-déclaré en tant qu'auteur de Florida Driving Sim.",
+    "de": "Autorenlauf auf M5 Pro 20c 48 GB von RobinLbt (MetalWatch #61, Mac17,8, macOS 27.0.1 26A434, Florida Driving Sim v0.9.1, Series S HW RT Voll, 1120x624->1920x1080 FSR 4 Lite Balanced, 3m48s Open-World-Benchmark, FG aus): 33.3 Med. native FPS (30.0 ms Frame, 29.2 ms GPU), 14.1 GB Peak-RAM, 0 GPU-Fehler, World Full. Als Selbstgemeldet markiert (Autor von Florida Driving Sim).",
+    "pt": "Teste do autor em M5 Pro 20c 48 GB por RobinLbt (MetalWatch #61, Mac17,8, macOS 27.0.1 26A434, Florida Driving Sim v0.9.1, Series S HW RT completo, 1120x624->1920x1080 FSR 4 Lite Balanced, benchmark mundo aberto 3m48s, FG off): 33.3 med FPS nativos (30.0 ms frame, 29.2 ms GPU), pico RAM 14.1 GB, 0 erros GPU, World Full. Marcado Auto-reportado como autor do Florida Driving Sim."
+  },
+  "2220d4702f29": {
+    "en": "33.3 med (30.0 ms)",
+    "es": "33.3 med (30.0 ms)",
+    "fr": "33.3 med (30.0 ms)",
+    "de": "33.3 Med. (30.0 ms)",
+    "pt": "33.3 med (30.0 ms)"
+  },
+  "2ba90224591e": {
+    "en": "Independent M3 Max 30c 36 GB run by evkaw (MetalWatch #59 / HybridMac #10, Mac15,10, macOS 27.0.1 26A434, HybridMac main e831103, Series S HW RT, 1280x720->1920x1080 FSR 4, 4m built-in benchmark, FG off): 25.07 med / 24.71 avg native FPS, 39.9 ms frame, 39.8 ms GPU, 5,932 frames, 1% low 15.26 FPS, 99.5% GPU busy.",
+    "es": "Prueba independiente en M3 Max 30c 36 GB por evkaw (MetalWatch #59 / HybridMac #10, Mac15,10, macOS 27.0.1 26A434, HybridMac main e831103, Series S HW RT, 1280x720->1920x1080 FSR 4, benchmark integrado 4m, FG off): 25.07 med / 24.71 avg FPS nativos, 39.9 ms frame, 39.8 ms GPU, 5,932 frames, 1% low 15.26 FPS, 99.5% uso GPU.",
+    "fr": "Test indépendant sur M3 Max 30c 36 Go par evkaw (MetalWatch #59 / HybridMac #10, Mac15,10, macOS 27.0.1 26A434, HybridMac main e831103, Series S HW RT, 1280x720->1920x1080 FSR 4, benchmark intégré 4m, FG off) : 25.07 med / 24.71 avg FPS natifs, 39.9 ms image, 39.8 ms GPU, 5,932 images, 1% low 15.26 FPS, 99.5% GPU occupé.",
+    "de": "Unabhängiger Lauf auf M3 Max 30c 36 GB von evkaw (MetalWatch #59 / HybridMac #10, Mac15,10, macOS 27.0.1 26A434, HybridMac main e831103, Series S HW RT, 1280x720->1920x1080 FSR 4, integrierter 4m-Benchmark, FG aus): 25.07 Med. / 24.71 Schnitt native FPS, 39.9 ms Frame, 39.8 ms GPU, 5,932 Frames, 1% Low 15.26 FPS, 99.5% GPU-Auslastung.",
+    "pt": "Teste independente em M3 Max 30c 36 GB por evkaw (MetalWatch #59 / HybridMac #10, Mac15,10, macOS 27.0.1 26A434, HybridMac main e831103, Series S HW RT, 1280x720->1920x1080 FSR 4, benchmark integrado 4m, FG off): 25.07 med / 24.71 avg FPS nativos, 39.9 ms frame, 39.8 ms GPU, 5,932 frames, 1% low 15.26 FPS, 99.5% uso GPU."
+  },
+  "38a8fa297324": {
+    "en": "25.1 med / 24.7 avg",
+    "es": "25.1 med / 24.7 avg",
+    "fr": "25.1 med / 24.7 avg",
+    "de": "25.1 Med. / 24.7 Schnitt",
+    "pt": "25.1 med / 24.7 avg"
+  },
+  "773b89ebcf76": {
+    "en": "Independent M4 Max 32c 36 GB run by Stooovie (HybridMac #11, Mac16,9, macOS 27.3 26C62, HybridMac main 8ee2ec4, Series X HW RT, 1280x720->1920x1080 FSR 4, 4m built-in benchmark, FG off): 30.0 med / 29.98 avg native FPS, min 29.1, p5 30.0, >=30 FPS 96%, M5 shader speedups on.",
+    "es": "Prueba independiente en M4 Max 32c 36 GB por Stooovie (HybridMac #11, Mac16,9, macOS 27.3 26C62, HybridMac main 8ee2ec4, Series X HW RT, 1280x720->1920x1080 FSR 4, benchmark integrado 4m, FG off): 30.0 med / 29.98 avg FPS nativos, min 29.1, p5 30.0, >=30 FPS 96%, aceleraciones de shaders M5 activadas.",
+    "fr": "Test indépendant sur M4 Max 32c 36 Go par Stooovie (HybridMac #11, Mac16,9, macOS 27.3 26C62, HybridMac main 8ee2ec4, Series X HW RT, 1280x720->1920x1080 FSR 4, benchmark intégré 4m, FG off) : 30.0 med / 29.98 avg FPS natifs, min 29.1, p5 30.0, >=30 FPS 96%, accélérations shader M5 activées.",
+    "de": "Unabhängiger Lauf auf M4 Max 32c 36 GB von Stooovie (HybridMac #11, Mac16,9, macOS 27.3 26C62, HybridMac main 8ee2ec4, Series X HW RT, 1280x720->1920x1080 FSR 4, integrierter 4m-Benchmark, FG aus): 30.0 Med. / 29.98 Schnitt native FPS, Min 29.1, p5 30.0, >=30 FPS 96%, M5-Shader-Beschleunigungen aktiv.",
+    "pt": "Teste independente em M4 Max 32c 36 GB por Stooovie (HybridMac #11, Mac16,9, macOS 27.3 26C62, HybridMac main 8ee2ec4, Series X HW RT, 1280x720->1920x1080 FSR 4, benchmark integrado 4m, FG off): 30.0 med / 29.98 avg FPS nativos, min 29.1, p5 30.0, >=30 FPS 96%, acelerações de shaders M5 ativadas."
+  },
+  "9c8519cc41b6": {
+    "en": "30.0 med / 30.0 avg",
+    "es": "30.0 med / 30.0 avg",
+    "fr": "30.0 med / 30.0 avg",
+    "de": "30.0 Med. / 30.0 Schnitt",
+    "pt": "30.0 med / 30.0 avg"
+  },
+  "dff2158406d4": {
+    "en": "Independent M5 Max 40c 128 GB run by CrayPhotography (HybridMac #4, Mac17,7, macOS 27.0.1 26A434, HybridMac main 78f5f3f, Series X HW RT, 1280x720->1920x1080 FSR 4, 4m built-in benchmark, FG off): 30.01 med / 29.91 avg native FPS, 33.3 ms frame, 30.2 ms GPU, 7,178 frames in 240s, >=30 FPS 87%.",
+    "es": "Prueba independiente en M5 Max 40c 128 GB por CrayPhotography (HybridMac #4, Mac17,7, macOS 27.0.1 26A434, HybridMac main 78f5f3f, Series X HW RT, 1280x720->1920x1080 FSR 4, benchmark integrado 4m, FG off): 30.01 med / 29.91 avg FPS nativos, 33.3 ms frame, 30.2 ms GPU, 7,178 frames en 240s, >=30 FPS 87%.",
+    "fr": "Test indépendant sur M5 Max 40c 128 Go par CrayPhotography (HybridMac #4, Mac17,7, macOS 27.0.1 26A434, HybridMac main 78f5f3f, Series X HW RT, 1280x720->1920x1080 FSR 4, benchmark intégré 4m, FG off) : 30.01 med / 29.91 avg FPS natifs, 33.3 ms image, 30.2 ms GPU, 7,178 images en 240s, >=30 FPS 87%.",
+    "de": "Unabhängiger Lauf auf M5 Max 40c 128 GB von CrayPhotography (HybridMac #4, Mac17,7, macOS 27.0.1 26A434, HybridMac main 78f5f3f, Series X HW RT, 1280x720->1920x1080 FSR 4, integrierter 4m-Benchmark, FG aus): 30.01 Med. / 29.91 Schnitt native FPS, 33.3 ms Frame, 30.2 ms GPU, 7,178 Frames in 240s, >=30 FPS 87%.",
+    "pt": "Teste independente em M5 Max 40c 128 GB por CrayPhotography (HybridMac #4, Mac17,7, macOS 27.0.1 26A434, HybridMac main 78f5f3f, Series X HW RT, 1280x720->1920x1080 FSR 4, benchmark integrado 4m, FG off): 30.01 med / 29.91 avg FPS nativos, 33.3 ms frame, 30.2 ms GPU, 7,178 frames em 240s, >=30 FPS 87%."
+  },
+  "14ced8154a5f": {
+    "en": "30.0 med / 29.9 avg",
+    "es": "30.0 med / 29.9 avg",
+    "fr": "30.0 med / 29.9 avg",
+    "de": "30.0 Med. / 29.9 Schnitt",
+    "pt": "30.0 med / 29.9 avg"
+  },
+  "b59e4c4e0e12": {
+    "en": "Independent M3 Pro 14c 18 GB run by FuchsLo (HybridMac #8, Mac15,6, macOS 27.3.1 26C91, HybridMac main 78f5f3f, Series S HW RT, 1280x720->1920x1080 MetalFX, 4m built-in benchmark, FG off): 17.89 med / 18.4 avg native FPS, 55.9 ms frame, 53.4 ms GPU, 4,416 frames.",
+    "es": "Prueba independiente en M3 Pro 14c 18 GB por FuchsLo (HybridMac #8, Mac15,6, macOS 27.3.1 26C91, HybridMac main 78f5f3f, Series S HW RT, 1280x720->1920x1080 MetalFX, benchmark integrado 4m, FG off): 17.89 med / 18.4 avg FPS nativos, 55.9 ms frame, 53.4 ms GPU, 4,416 frames.",
+    "fr": "Test indépendant sur M3 Pro 14c 18 Go par FuchsLo (HybridMac #8, Mac15,6, macOS 27.3.1 26C91, HybridMac main 78f5f3f, Series S HW RT, 1280x720->1920x1080 MetalFX, benchmark intégré 4m, FG off) : 17.89 med / 18.4 avg FPS natifs, 55.9 ms image, 53.4 ms GPU, 4,416 images.",
+    "de": "Unabhängiger Lauf auf M3 Pro 14c 18 GB von FuchsLo (HybridMac #8, Mac15,6, macOS 27.3.1 26C91, HybridMac main 78f5f3f, Series S HW RT, 1280x720->1920x1080 MetalFX, integrierter 4m-Benchmark, FG aus): 17.89 Med. / 18.4 Schnitt native FPS, 55.9 ms Frame, 53.4 ms GPU, 4,416 Frames.",
+    "pt": "Teste independente em M3 Pro 14c 18 GB por FuchsLo (HybridMac #8, Mac15,6, macOS 27.3.1 26C91, HybridMac main 78f5f3f, Series S HW RT, 1280x720->1920x1080 MetalFX, benchmark integrado 4m, FG off): 17.89 med / 18.4 avg FPS nativos, 55.9 ms frame, 53.4 ms GPU, 4,416 frames."
+  },
+  "f598e7ae9bb9": {
+    "en": "17.9 med / 18.4 avg",
+    "es": "17.9 med / 18.4 avg",
+    "fr": "17.9 med / 18.4 avg",
+    "de": "17.9 Med. / 18.4 Schnitt",
+    "pt": "17.9 med / 18.4 avg"
+  },
+  "70e49c608b81": {
+    "en": "Independent M3 Max 40c 64 GB endurance run by siebertvisuals (HybridMac #7, Mac15,8, macOS 27.3.1 26C91, HybridMac main d853e39, Series X HW RT, 1280x720->1920x1080 MetalFX, 22m fast driving endurance, FG off): 22.91 med / 21.1 avg native FPS, 43.7 ms frame, 35.6 ms GPU, 27,872 frames in 1,321s, peak RAM 16.81 GiB.",
+    "es": "Prueba independiente de resistencia en M3 Max 40c 64 GB por siebertvisuals (HybridMac #7, Mac15,8, macOS 27.3.1 26C91, HybridMac main d853e39, Series X HW RT, 1280x720->1920x1080 MetalFX, conducción rápida 22m, FG off): 22.91 med / 21.1 avg FPS nativos, 43.7 ms frame, 35.6 ms GPU, 27,872 frames en 1,321s, pico RAM 16.81 GiB.",
+    "fr": "Test indépendant d'endurance sur M3 Max 40c 64 Go par siebertvisuals (HybridMac #7, Mac15,8, macOS 27.3.1 26C91, HybridMac main d853e39, Series X HW RT, 1280x720->1920x1080 MetalFX, conduite rapide 22m, FG off) : 22.91 med / 21.1 avg FPS natifs, 43.7 ms image, 35.6 ms GPU, 27,872 images en 1,321s, pic RAM 16.81 Gio.",
+    "de": "Unabhängiger Dauerlauf auf M3 Max 40c 64 GB von siebertvisuals (HybridMac #7, Mac15,8, macOS 27.3.1 26C91, HybridMac main d853e39, Series X HW RT, 1280x720->1920x1080 MetalFX, 22m Schnellfahrt, FG aus): 22.91 Med. / 21.1 Schnitt native FPS, 43.7 ms Frame, 35.6 ms GPU, 27,872 Frames in 1,321s, 16.81 GiB Peak-RAM.",
+    "pt": "Teste independente de resistência em M3 Max 40c 64 GB por siebertvisuals (HybridMac #7, Mac15,8, macOS 27.3.1 26C91, HybridMac main d853e39, Series X HW RT, 1280x720->1920x1080 MetalFX, direção rápida 22m, FG off): 22.91 med / 21.1 avg FPS nativos, 43.7 ms frame, 35.6 ms GPU, 27,872 frames em 1,321s, pico RAM 16.81 GiB."
+  },
+  "be0193440c70": {
+    "en": "22.9 med / 21.1 avg",
+    "es": "22.9 med / 21.1 avg",
+    "fr": "22.9 med / 21.1 avg",
+    "de": "22.9 Med. / 21.1 Schnitt",
+    "pt": "22.9 med / 21.1 avg"
+  },
+  "654ee7f11b60": {
+    "en": "Multi-port Avalonia app ({version}): adds a sidebar Mods page (.dll/.asi toggle isolated per runner for WinMac & Vodka macOS) alongside live MetalWatch-VI MW-Score v2.0 runner sorting, SHA-256 update checks, Rosetta 2 vs Native ARM64 Wine 12 switching, shared saves, and Palmera save detection.",
+    "es": "App Avalonia multipuerto ({version}): añade una página lateral de Mods (.dll/.asi aislados por runner para WinMac y Vodka macOS) junto a la clasificación en vivo por MW-Score v2.0 de MetalWatch-VI, verificación SHA-256, cambio Rosetta 2 vs Wine 12 ARM64 nativo, partidas compartidas y detección de partidas de Palmera.",
+    "fr": "App Avalonia multi-ports ({version}) : ajoute une page latérale Mods (.dll/.asi isolés par runner pour WinMac et Vodka macOS) avec tri en direct par MW-Score v2.0 de MetalWatch-VI, vérification SHA-256, bascule Rosetta 2 vs Wine 12 ARM64 natif, sauvegardes partagées et détection Palmera.",
+    "de": "Multi-Port-Avalonia-App ({version}): ergänzt eine Seitenleisten-Mods-Seite (.dll/.asi pro Runner isoliert für WinMac & Vodka macOS) neben Live-MetalWatch-VI-MW-Score-v2.0-Sortierung, SHA-256-Prüfung, Rosetta-2- vs. ARM64-Wine-12-Wechsel, gemeinsamen Spielständen und Palmera-Erkennung.",
+    "pt": "App Avalonia multi-ports ({version}): adiciona uma página lateral de Mods (.dll/.asi isolados por runner para WinMac e Vodka macOS) junto à ordenação ao vivo por MW-Score v2.0 do MetalWatch-VI, verificação SHA-256, alternância Rosetta 2 vs Wine 12 ARM64 nativo, saves compartilhados e detecção de saves do Palmera."
+  },
+  "5e2b6df1b41a": {
+    "en": "The easiest multi-runner way to try VI on Mac without Terminal: v3.8.0 adds a sidebar Mods page (.dll/.asi toggle isolated per runner for WinMac & Vodka macOS) alongside v3.7.2 live MetalWatch-VI MW-Score v2.0 (0-100 + grades S-D) runner sorting, SHA-256 update verification (#13), Rosetta 2 vs Native ARM64 Wine 12 switching, shared saves, tabbed Settings, and multi-runner management across WinMac, MacBox GDK, BareMetalVI, vodka-macos, larp-macos, and Palmera save detection.",
+    "es": "La forma multirunner más sencilla de probar VI en Mac sin Terminal: v3.8.0 añade una página lateral de Mods (.dll/.asi aislados por runner para WinMac y Vodka macOS) junto a la clasificación en vivo por MW-Score v2.0 (0-100 + grados S-D) de v3.7.2, verificación SHA-256 (#13), cambio Rosetta 2 vs Wine 12 ARM64 nativo, partidas compartidas, Ajustes por pestañas y gestión multirunner en WinMac, MacBox GDK, BareMetalVI, vodka-macos, larp-macos y detección de partidas de Palmera.",
+    "fr": "Le moyen multi-runners le plus simple d'essayer VI sur Mac sans Terminal : v3.8.0 ajoute une page latérale Mods (.dll/.asi isolés par runner pour WinMac et Vodka macOS) avec le tri en direct MW-Score v2.0 (0-100 + grades S-D) de v3.7.2, la vérification SHA-256 (#13), la bascule Rosetta 2 vs Wine 12 ARM64 natif, les sauvegardes partagées, les Réglages par onglets et la gestion de WinMac, MacBox GDK, BareMetalVI, vodka-macos, larp-macos et Palmera.",
+    "de": "Der einfachste Multi-Runner-Weg, VI ohne Terminal auf dem Mac zu testen: v3.8.0 ergänzt eine Seitenleisten-Mods-Seite (.dll/.asi pro Runner isoliert für WinMac & Vodka macOS) neben der Live-MW-Score-v2.0-Sortierung (0-100 + Noten S-D) aus v3.7.2, SHA-256-Update-Prüfung (#13), Rosetta-2- vs. ARM64-Wine-12-Wechsel, gemeinsamen Spielständen, Tab-Einstellungen und Multi-Runner-Verwaltung für WinMac, MacBox GDK, BareMetalVI, vodka-macos, larp-macos und Palmera.",
+    "pt": "A forma multi-runner mais fácil de testar VI no Mac sem Terminal: v3.8.0 adiciona uma página lateral de Mods (.dll/.asi isolados por runner para WinMac e Vodka macOS) junto à ordenação ao vivo por MW-Score v2.0 (0-100 + notas S-D) da v3.7.2, verificação SHA-256 (#13), alternância Rosetta 2 vs Wine 12 ARM64 nativo, saves compartilhados, Configurações em abas e gestão de WinMac, MacBox GDK, BareMetalVI, vodka-macos, larp-macos e Palmera."
+  },
+  "e66630ddd009": {
+    "en": "v3.8.0 (mac-3.8.0, 2026-12-26) adds a new sidebar Mods page (.dll/.asi toggle isolated per runner for WinMac & Vodka macOS) alongside v3.7.2 live MetalWatch-VI MW-Score v2.0 (0-100 + grades S-D) runner sorting, SHA-256 update verification (#13), and Rosetta 2 vs Native ARM64 Wine 12 switching.",
+    "es": "v3.8.0 (mac-3.8.0, 2026-12-26) añade una nueva página lateral de Mods (.dll/.asi aislados por runner para WinMac y Vodka macOS) junto a la clasificación en vivo por MW-Score v2.0 (0-100 + grados S-D) de v3.7.2, verificación SHA-256 (#13) y cambio Rosetta 2 vs Wine 12 ARM64 nativo.",
+    "fr": "v3.8.0 (mac-3.8.0, 2026-12-26) ajoute une nouvelle page latérale Mods (.dll/.asi isolés par runner pour WinMac et Vodka macOS) avec le tri en direct MW-Score v2.0 (0-100 + grades S-D) de v3.7.2, la vérification SHA-256 (#13) et la bascule Rosetta 2 vs Wine 12 ARM64 natif.",
+    "de": "v3.8.0 (mac-3.8.0, 2026-12-26) ergänzt eine neue Seitenleisten-Mods-Seite (.dll/.asi pro Runner isoliert für WinMac & Vodka macOS) neben der Live-MW-Score-v2.0-Sortierung (0-100 + Noten S-D) aus v3.7.2, SHA-256-Prüfung (#13) und Rosetta-2- vs. ARM64-Wine-12-Wechsel.",
+    "pt": "v3.8.0 (mac-3.8.0, 2026-12-26) adiciona uma nova página lateral de Mods (.dll/.asi isolados por runner para WinMac e Vodka macOS) junto à ordenação ao vivo por MW-Score v2.0 (0-100 + notas S-D) da v3.7.2, verificação SHA-256 (#13) e alternância Rosetta 2 vs Wine 12 ARM64 nativo."
+  },
+  "484cf3022900": {
+    "en": "Unzip, drag the app to Applications, and let it scan your Mac (Apple Silicon, macOS 15+, 15 GB free). v3.8.0 verifies self-updates with SHA-256 (#13); you only supply your own game files and Apple's free Game Porting Toolkit .dmg in Downloads.",
+    "es": "Descomprime, arrastra la app a Aplicaciones y deja que analice tu Mac (Apple Silicon, macOS 15+, 15 GB libres). v3.8.0 verifica autoactualizaciones con SHA-256 (#13); solo aportas tus propios archivos del juego y el .dmg gratuito de Game Porting Toolkit de Apple en Descargas.",
+    "fr": "Décompressez, glissez l'app dans Applications et laissez-la analyser votre Mac (Apple Silicon, macOS 15+, 15 Go libres). v3.8.0 vérifie les mises à jour automatiques par SHA-256 (#13) ; vous fournissez uniquement vos propres fichiers de jeu et le .dmg gratuit Game Porting Toolkit d'Apple dans Téléchargements.",
+    "de": "Entpacken, die App in Programme ziehen und deinen Mac prüfen lassen (Apple Silicon, macOS 15+, 15 GB frei). v3.8.0 prüft Selbst-Updates per SHA-256 (#13); du stellst nur deine eigenen Spieldateien und Apples kostenloses Game Porting Toolkit .dmg in Downloads bereit.",
+    "pt": "Descompacte, arraste o app para Aplicativos e deixe-o verificar seu Mac (Apple Silicon, macOS 15+, 15 GB livres). v3.8.0 verifica autoatualizações com SHA-256 (#13); você fornece apenas seus próprios arquivos do jogo e o .dmg gratuito do Game Porting Toolkit da Apple em Downloads."
+  },
+  "08b6694a84fd": {
+    "en": "Game Screen, Per-Runner Mods & 3-Tab Saves",
+    "es": "Pantalla de juego, Mods por runner y Partidas en 3 pestañas",
+    "fr": "Écran de jeu, Mods par runner et Sauvegardes 3 onglets",
+    "de": "Spielbildschirm, Mods je Runner & 3-Tab-Spielstände",
+    "pt": "Tela de Jogo, Mods por Runner e Saves em 3 Abas"
+  },
+  "d6b4edfd8c04": {
+    "en": "Monitor launches from the full-size Game Screen and persistent Now-Playing bar, toggle .dll/.asi add-ons isolated per runner in the new v3.8.0 sidebar Mods page (WinMac & Vodka macOS), configure tabbed Settings, manage shared saves plus 10-slot auto-backups, and clear per-runner shader caches in Storage.",
+    "es": "Supervisa los arranques desde la Pantalla de juego y la barra persistente, activa complementos .dll/.asi aislados por runner en la nueva página lateral de Mods de v3.8.0 (WinMac y Vodka macOS), configura Ajustes por pestañas, gestiona partidas compartidas con 10 copias automáticas y limpia cachés de shaders por runner en Almacenamiento.",
+    "fr": "Suivez les lancements depuis l'Écran de jeu et la barre persistante, activez les modules .dll/.asi isolés par runner dans la nouvelle page latérale Mods de v3.8.0 (WinMac et Vodka macOS), réglez les paramètres par onglets, gérez les sauvegardes partagées avec 10 sauvegardes automatiques et videz les caches shader par runner dans Stockage.",
+    "de": "Überwache Starts im Spielbildschirm und in der Statusleiste, schalte .dll/.asi-Add-ons pro Runner isoliert auf der neuen v3.8.0-Mods-Seite um (WinMac & Vodka macOS), konfiguriere Tab-Einstellungen, verwalte gemeinsame Spielstände plus 10 Auto-Backups und leere Shader-Caches pro Runner unter Speicher.",
+    "pt": "Acompanhe inicializações pela Tela de Jogo e barra persistente, alterne add-ons .dll/.asi isolados por runner na nova página lateral Mods da v3.8.0 (WinMac e Vodka macOS), configure Ajustes em abas, gerencie saves compartilhados com 10 backups automáticos e limpe caches de shaders por runner em Armazenamento."
+  },
+  "c5b87e3cc68c": {
+    "en": "Official standalone SwiftUI app for WinMac ({version}): redesigned UI with a ready-built 4 GB engine (minutes, no Homebrew/Xcode), 4 play goals, explained switches, filterable Configs, built-in signed A/B benchmarks, and optional FSR 4 / Native ARM64 Wine.",
+    "es": "App SwiftUI oficial independiente para WinMac ({version}): interfaz rediseñada con motor precompilado de 4 GB (minutos, sin Homebrew/Xcode), 4 objetivos de juego, opciones explicadas, Configs filtrables, benchmarks A/B firmados integrados y FSR 4 / Wine ARM64 nativo opcional.",
+    "fr": "App SwiftUI officielle autonome pour WinMac ({version}) : interface repensée avec moteur précompilé de 4 Go (quelques minutes, sans Homebrew/Xcode), 4 objectifs de jeu, options expliquées, Configs filtrables, benchmarks A/B signés intégrés et FSR 4 / Wine ARM64 natif optionnel.",
+    "de": "Offizielle eigenständige SwiftUI-App für WinMac ({version}): überarbeitete Oberfläche mit vorgebauter 4-GB-Engine (Minuten, ohne Homebrew/Xcode), 4 Spielzielen, erklärten Schaltern, filterbaren Configs, integrierten signierten A/B-Benchmarks und optionalem FSR 4 / nativem ARM64 Wine.",
+    "pt": "App SwiftUI oficial independente para WinMac ({version}): interface redesenhada com motor pronto de 4 GB (minutos, sem Homebrew/Xcode), 4 metas de jogo, opções explicadas, Configs filtráveis, benchmarks A/B assinados integrados e FSR 4 / Wine ARM64 nativo opcional."
   }
 }

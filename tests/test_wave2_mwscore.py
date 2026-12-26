@@ -139,9 +139,13 @@ class MWScoreV2Tests(unittest.TestCase):
         as_of = meta["last_updated_utc"][:10]
         by_id = {p["id"]: build.compute_mw_score_v2(p, mac_tests, as_of_day=as_of) for p in projects}
         self.assertGreater(by_id["winmac-sahib453"]["score"], by_id["vodka-macos"]["score"])
-        self.assertGreater(by_id["vodka-macos"]["score"], by_id["srt54558-macbox-gdk"]["score"])
+        self.assertGreater(by_id["vodka-macos"]["score"], by_id["hybridmac"]["score"])
+        self.assertGreater(by_id["hybridmac"]["score"], by_id["florida-driving-sim"]["score"])
+        self.assertGreater(by_id["florida-driving-sim"]["score"], by_id["srt54558-macbox-gdk"]["score"])
         self.assertGreater(by_id["srt54558-macbox-gdk"]["score"], by_id["0xjohnny-halfwave-metal"]["score"])
         self.assertGreaterEqual(by_id["baremetalvi"]["score"], 70.0)
+        self.assertFalse(by_id["hybridmac"]["capped_self_reported"])
+        self.assertFalse(by_id["florida-driving-sim"]["capped_self_reported"])
 
         i18n = {"ui": json.loads(read(ROOT / "data/i18n/ui.json")), "content": {}}
         t_py, _, _, _ = build.make_translators(i18n, "en")
@@ -341,6 +345,19 @@ class Wave2ArtifactsAndSiteTests(unittest.TestCase):
             self.assertEqual(sum(1 for c in fast_articles if "is-extra-hidden" not in c), 5, lang)
             self.assertEqual(sum(1 for c in nat_articles if "is-extra-hidden" not in c), 3, lang)
 
+            # Collapsed project fold exposes active-this-week count + Dev Activity & Next-to-climb on active folded cards
+            reveal_btn = re.search(r'<button id="show-all-ports-btn"[^>]*>(.*?)</button>', page, re.S).group(1)
+            self.assertIn("·", reveal_btn, lang)
+            folded_active_cards = re.findall(
+                r'<article class="race-card is-compact is-extra-hidden"[^>]*>.*?</article>',
+                page,
+                re.S,
+            )
+            self.assertGreater(len(folded_active_cards), 0, lang)
+            for fc in folded_active_cards:
+                self.assertIn('class="act-badge ', fc, lang)
+                self.assertIn('class="rc-compact-climb"', fc, lang)
+
             # Verified-first SSR order in #mac-tests
             tbody = re.search(r'<tbody id="mt-tbody">(.*?)</tbody>', page, re.S).group(1)
             first_row = re.search(r'<tr>(.*?)</tr>', tbody, re.S).group(1)
@@ -405,11 +422,12 @@ class Wave2ArtifactsAndSiteTests(unittest.TestCase):
         self.assertNotIn('class="submetrics"', page)
         self.assertNotIn('class="builds-box"', page)
 
-        # 4. Americas Launcher MacOS latest version synced on / and /compare/
+        # 4. Americas Launcher MacOS latest version & auto-synced short_desc synced on / and /compare/
         eco = build.load_json("ecosystem.json")
         americas = next(l for l in eco["launchers"] if l["id"] == "americas-launcher-macos")
         americas_ver = americas["version"]
         self.assertIn(americas_ver, page)
+        self.assertIn("Mods page", page)
         self.assertIn("Rosetta 2", page)
         self.assertIn("Palmera", page)
         cmp_html = read(DOCS / "compare/index.html")

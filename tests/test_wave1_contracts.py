@@ -59,8 +59,13 @@ class RecommendationTests(unittest.TestCase):
     def test_missing_m3_24gb(self):
         projects = build.load_json("projects.json")
         runs = build.load_json("mac_tests.json")
-        # Since mt-174 added Verified M3 Pro 18 GB, M3 24 GB resolves via <=24 GB fallback.
+        # Since mt-192 added Verified M3 10c 24 GB for FDS, M3 24 GB resolves on exact 20-28 GB tier.
         winner, reason = build.recommend_port(projects, runs, chip="m3", ram_gb=24)
+        self.assertEqual(winner["id"], "florida-driving-sim")
+        self.assertIn("20-28 GB tier", reason)
+        # Without exact M3 20-28 GB evidence, M3 24 GB falls back to <=24 GB (WinMac mt-174 18 GB).
+        runs_no_m3_exact24 = [r for r in runs if not (r.get("family") == "m3" and 20 <= int(r.get("ram_gb") or 0) <= 28)]
+        winner, reason = build.recommend_port(projects, runs_no_m3_exact24, chip="m3", ram_gb=24)
         self.assertEqual(winner["id"], "winmac-sahib453")
         self.assertIn("fallback outside requested tier", reason)
         # Without <=24 GB M3 evidence, M3 24 GB must report insufficient verified evidence.
@@ -108,7 +113,8 @@ class RecommendationTests(unittest.TestCase):
         home_live_no_cards = re.sub(r'<details class="rc-tech-details".*?</details>', "", home_live, flags=re.S)
         home_live_no_tables = re.sub(r'<table class="hw-table mt-table">.*?</table>', "", home_live_no_cards, flags=re.S)
         self.assertIn("v0.1.18", home_live_no_tables)
-        self.assertIn("v3.7.2", home_live_no_tables)
+        self.assertIn("v3.8.0", home_live_no_tables)
+        self.assertIn("Mods page", home_live_no_tables)
         self.assertNotIn('id="active-alert"', home_live_no_tables)
         self.assertNotIn("#492", home_live_no_tables)
         self.assertNotIn("v0.1.16", home_live_no_tables)
@@ -128,6 +134,7 @@ class RecommendationTests(unittest.TestCase):
             self.assertIn(f'href="playbook/guides/{item["guide_slug"]}/"', home)
         self.assertIn('href="playbook/delta.md"', home)
         tests = build.load_json("mac_tests.json")
+        self.assertEqual(len(tests), 201)
         for lang in build.SUPPORTED_LANGS:
             raw = read(DOCS / f"data-{lang}.js").split(" = ", 1)[1].strip().rstrip(";")
             rows = json.loads(raw)["mac_tests"]

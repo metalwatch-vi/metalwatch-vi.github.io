@@ -263,9 +263,13 @@
   function syncShowAllBtn() {
     if (!showAllPortsBtn) return;
     const totalN = PROJECTS.length;
+    const foldedAct = Number(DATA.folded_active_7d || 0);
+    const collapsedTxt = (foldedAct > 0 && t('ports_show_all_active') !== 'ports_show_all_active')
+      ? t('ports_show_all_active').replace('{n}', String(totalN)).replace('{active}', String(foldedAct))
+      : t('ports_show_all').replace('{n}', String(totalN));
     showAllPortsBtn.textContent = showAllPorts
       ? t('ports_show_leaders')
-      : t('ports_show_all').replace('{n}', String(totalN));
+      : collapsedTxt;
     showAllPortsBtn.setAttribute('aria-expanded', String(showAllPorts));
   }
   if (showAllPortsBtn) {

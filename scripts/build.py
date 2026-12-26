@@ -93,6 +93,7 @@ def collect_dynamic_strings(projects, pc_refs, ps5_tools, changelog, hardware, m
         add(mt.get("fps_label"))
 
     for lch in ((ecosystem or {}).get("launchers") or []):
+        add(lch.get("short_desc"))
         add(lch.get("tagline"))
         add(lch.get("platforms"))
         add(lch.get("ui_stack"))
@@ -1022,7 +1023,7 @@ def format_short_date(dt, lang="en"):
 HOME_JS_UI_KEYS = (
     "theme_to_light", "theme_to_dark", "updated_prefix",
     "time_s_ago", "time_m_ago", "time_h_ago", "time_d_ago",
-    "btn_badge", "btn_copied", "ports_show_all", "ports_show_leaders", "no_projects",
+    "btn_badge", "btn_copied", "ports_show_all", "ports_show_all_active", "ports_show_leaders", "no_projects",
     "mw_grade_prefix", "pop_fast", "pop_native", "pop_private", "bar_cluster_projects",
     "mc_default", "mc_jump_all", "mc_jump_matching", "mc_m1_ram",
     "mc_v_16", "mc_v_24", "mc_v_32", "mc_v_48", "mc_gpu_old", "mc_gpu_new",
@@ -1965,6 +1966,8 @@ summary::-webkit-details-marker { display: none; }
 .rc-climb-list { font-size: .82rem; line-height: 1.46; }
 .rc-climb-list li { display: flex; gap: 7px; align-items: flex-start; }
 .rc-climb-list li::before { content: '→'; font-weight: 800; color: var(--pink); }
+.rc-compact-climb { margin: 0 0 8px; padding: 6px 10px; border-radius: 8px; font-size: .76rem; line-height: 1.4; color: var(--text-2); background: color-mix(in srgb,var(--purple) 8%,transparent); border: 1px solid color-mix(in srgb,var(--purple) 26%,transparent); }
+.rc-compact-climb strong { color: var(--purple); font-weight: 800; }
 .wb-list li { display: flex; gap: 9px; align-items: flex-start; font-size: .84rem; color: var(--text-2); line-height: 1.46; }
 .wb-list.works li::before { content: '✓'; color: var(--green); font-weight: 800; }
 .wb-list.blocking li::before { content: '–'; color: var(--red); font-weight: 800; }
@@ -2588,9 +2591,13 @@ APP_JS = "(function () {\n" + FILE_LINKS_JS + NOTE_TOGGLE_JS + r"""
   function syncShowAllBtn() {
     if (!showAllPortsBtn) return;
     const totalN = PROJECTS.length;
+    const foldedAct = Number(DATA.folded_active_7d || 0);
+    const collapsedTxt = (foldedAct > 0 && t('ports_show_all_active') !== 'ports_show_all_active')
+      ? t('ports_show_all_active').replace('{n}', String(totalN)).replace('{active}', String(foldedAct))
+      : t('ports_show_all').replace('{n}', String(totalN));
     showAllPortsBtn.textContent = showAllPorts
       ? t('ports_show_leaders')
-      : t('ports_show_all').replace('{n}', String(totalN));
+      : collapsedTxt;
     showAllPortsBtn.setAttribute('aria-expanded', String(showAllPorts));
   }
   if (showAllPortsBtn) {
@@ -3711,6 +3718,20 @@ def _localized_parity_text(p, score, is_arch, t_py, tr_py):
     return f"{pw_lbl}: {score:.1f}% ({tr_py(p['milestone'])})"
 
 
+def count_folded_active_7d(projects, mac_tests, as_of_day):
+    """Count non-archived ports inside the collapsed fold updated within 7 days."""
+    total = 0
+    for tr_key, cap in (("fast_track", 5), ("native", 3)):
+        active_items = [p for p in (projects or []) if p.get("track") == tr_key and not p.get("archived")]
+        mw_map = {p["id"]: compute_mw_score_v2(p, mac_tests or [], as_of_day=as_of_day) for p in active_items}
+        active_items.sort(key=lambda x: (-mw_map[x["id"]]["score"], -float(x["score"]), x["id"]))
+        for p in active_items[cap:]:
+            act_k, _ = compute_activity_status(p, as_of_day)
+            if act_k in ("act_very_active", "act_active"):
+                total += 1
+    return total
+
+
 def render_cards_html(projects, track, t_py, tr_py, ver_key_py, asset_prefix="", mac_tests=None, as_of_day=None, lang="en"):
     enriched = {p["id"]: _enrich_project_for_ui(p, mac_tests or [], as_of_day, t_py, tr_py=tr_py) for p in projects}
     active_items = sorted(
@@ -3801,16 +3822,34 @@ def render_cards_html(projects, track, t_py, tr_py, ver_key_py, asset_prefix="",
         if is_secondary:
             # Compact SSR card for secondary & archived ports (preserves #proj-* anchor, hub link & PortWatch parity)
             sec_actions = f'<div class="rc-v2-actions">{hub_btn}{mirror_btn}</div>' if (hub_btn or mirror_btn) else ""
+            sec_act_html = ""
+            sec_climb_html = ""
+            if not is_arch:
+                sec_act_txt = t_py(act_key)
+                upd_iso = str(p.get("updated_at") or p.get("reviewed_date") or "")[:10]
+                if act_key in ("act_very_active", "act_active") and re.fullmatch(r"\d{4}-\d{2}-\d{2}", upd_iso):
+                    upd_dt = date.fromisoformat(upd_iso)
+                    sec_act_txt = f"{sec_act_txt} · {format_short_date(upd_dt, lang)}"
+                sec_act_html = f'<span class="act-badge {act_cls}"><i></i>{html.escape(sec_act_txt)}</span>'
+                if ui_info["climb_tips"]:
+                    top_tip = ui_info["climb_tips"][0]
+                    sec_climb_html = (
+                        f'<div class="rc-compact-climb"><strong>{html.escape(t_py("next_to_climb"))}:</strong> '
+                        f'{html.escape(top_tip)}</div>'
+                    )
             out.append(
                 f'<article class="{card_cls}" id="proj-{html.escape(p["id"])}">'
                 f'<div class="rc-v2-top">'
                 f'<div class="rc-v2-left"><span class="rc-rank">{idx + 1}</span>'
                 f'<h3 class="rc-name"><a href="{html.escape(p["url"])}" target="_blank" rel="noopener">{html.escape(p["name"])} ↗</a></h3></div>'
+                f'<div class="rc-v2-right">'
                 f'<div class="mw-score-badge"><span class="mw-score-num rc-mw-score">{mw["score"]:.1f}</span>'
-                f'<span class="mw-grade-pill {grade_tone}">{html.escape(mw["grade"])}</span></div></div>'
+                f'<span class="mw-grade-pill {grade_tone}">{html.escape(mw["grade"])}</span></div>'
+                f'{sec_act_html}</div></div>'
                 f'<div class="rc-v2-meta"><div class="pill-row"><span class="pill {ver_cls}">{html.escape(ver_label)}</span>{stack_pill}</div>'
                 f'<span class="rc-spec-strip">PW <strong>{score:.1f}%</strong> · {html.escape(ui_info["ram_floor"])}</span></div>'
                 f'<p class="rc-short">{html.escape(short_txt)}</p>'
+                f'{sec_climb_html}'
                 f'{sec_actions}</article>'
             )
             continue
@@ -4548,7 +4587,11 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
             f'<img class="lch-col-logo" src="{asset_prefix}{html.escape(logo_rel)}" alt="{l_name} logo" width="48" height="48" loading="eager" decoding="async">'
             if logo_rel else ""
         )
-        desc_txt = t_py(desc_key).replace("{version}", l_ver_raw)
+        short_desc_raw = lch.get("short_desc")
+        if short_desc_raw:
+            desc_txt = tr_py(short_desc_raw).replace("{version}", l_ver_raw)
+        else:
+            desc_txt = t_py(desc_key).replace("{version}", l_ver_raw)
         w_tag, w_raw = warn_pair
         if w_raw:
             w_tr = tr_py(w_raw) if tr_py else w_raw
@@ -4686,7 +4729,15 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         .replace("{pc_name}", str(pc_top["name"]))
         .replace("{pc_score}", f"{float(pc_top['score']):.1f}")
     )
-    show_all_ports_txt = t_py("ports_show_all").replace("{n}", str(len(projects)))
+    folded_active_7d = count_folded_active_7d(projects, mac_tests, as_of_day)
+    if folded_active_7d > 0:
+        show_all_ports_txt = (
+            t_py("ports_show_all_active")
+            .replace("{n}", str(len(projects)))
+            .replace("{active}", str(folded_active_7d))
+        )
+    else:
+        show_all_ports_txt = t_py("ports_show_all").replace("{n}", str(len(projects)))
     mc_jump_init_txt = t_py("mc_jump_all").replace("{n}", str(len(mac_tests)))
     hero_alert_link = (
         f'<span class="hero-pulse-sep" aria-hidden="true">·</span>'
@@ -4704,6 +4755,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
             "page_lang": lang,
             "meta": slim_meta,
             "active_alerts": progress_pulse.get("active_alerts") or [],
+            "folded_active_7d": folded_active_7d,
             "tests_src": f"data-tests-{lang}.js?v={tests_ver}",
             "projects_slim": projects_slim,
             "eligible_projects": [p["id"] for p in projects if eligible_project(p)],
