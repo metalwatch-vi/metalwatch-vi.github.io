@@ -10995,5 +10995,131 @@
     "fr": "Sélectionnez votre propre exécutable Series S/X sous Play, laissez la traduction initiale des shaders se terminer (ou lancez Prepare all pipelines, restauré en v0.1.17), puis quittez et relancez pour profiter de la pleine vitesse en cache avec enregistrement de benchmark intégré en option.",
     "de": "Wähle deine eigene Series-S/X-Ausführungsdatei unter Play, lasse die erste Shader-Übersetzung abschließen (oder nutze Prepare all pipelines, in v0.1.17 wiederhergestellt), beende und starte dann neu für volles Cache-Tempo mit optionaler integrierter Benchmark-Aufzeichnung.",
     "pt": "Selecione seu próprio executável Series S/X em Play, aguarde a tradução inicial dos shaders terminar (ou execute Prepare all pipelines, restaurado na v0.1.17), feche e abra novamente para velocidade total em cache com gravação opcional de benchmarks integrada."
+  },
+  "2daae4457021": {
+    "en": "33.9 med / 32.9 avg",
+    "es": "33.9 med / 32.9 avg",
+    "fr": "33.9 méd. / 32.9 moy.",
+    "de": "33.9 Med. / 32.9 Avg.",
+    "pt": "33.9 med / 32.9 avg"
+  },
+  "72549dfd35d0": {
+    "en": "Rush Hour, independent run by mathiash98 on Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 GB, macOS 27.2.1), v0.1.18 (62e2c02), FG off, HW RT, no FPS cap, fans at full speed: 32.85 avg native FPS over 2 runs of 140 s (frame time 29.5 ms median, 38.8 ms P95, 46.4 ms P99), 8,000 draws/frame, 13.9 GB peak RAM. Built with a small local patch that adds the Rush Hour route and frame log. Newer main (1e07684): 33.4 avg in a single run.",
+    "es": "Rush Hour, prueba independiente de mathiash98 en Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 GB, macOS 27.2.1), v0.1.18 (62e2c02), FG off, HW RT, sin límite de FPS, ventiladores al máximo: 32.85 FPS nativos de media en 2 pruebas de 140 s (tiempo de fotograma: mediana 29.5 ms, P95 38.8 ms, P99 46.4 ms), 8,000 llamadas de dibujo/fotograma, pico de 13.9 GB de RAM. Compilado con un pequeño parche local que añade la ruta Rush Hour y el registro de fotogramas. main más reciente (1e07684): 33.4 de media en una sola prueba.",
+    "fr": "Rush Hour, test indépendant de mathiash98 sur Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 Go, macOS 27.2.1), v0.1.18 (62e2c02), FG off, HW RT, sans limite de FPS, ventilateurs au maximum : 32.85 FPS natifs en moyenne sur 2 tests de 140 s (temps d’image : médiane 29.5 ms, P95 38.8 ms, P99 46.4 ms), 8,000 appels de dessin/image, pic de 13.9 Go de RAM. Compilé avec un petit patch local qui ajoute le parcours Rush Hour et le journal des images. main plus récent (1e07684) : 33.4 en moyenne sur un seul test.",
+    "de": "Rush Hour, unabhängiger Lauf von mathiash98 auf Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 GB, macOS 27.2.1), v0.1.18 (62e2c02), FG off, HW RT, ohne FPS-Limit, Lüfter auf voller Drehzahl: 32.85 native FPS im Schnitt über 2 Läufe à 140 s (Bildzeit: Median 29.5 ms, P95 38.8 ms, P99 46.4 ms), 8,000 Draw Calls/Bild, maximal 13.9 GB RAM. Mit einem kleinen lokalen Patch gebaut, der die Rush-Hour-Route und das Bildprotokoll ergänzt. Neuerer main-Stand (1e07684): 33.4 im Schnitt in einem einzelnen Lauf.",
+    "pt": "Rush Hour, teste independente de mathiash98 no Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 GB, macOS 27.2.1), v0.1.18 (62e2c02), FG off, HW RT, sem limite de FPS, ventoinhas no máximo: 32.85 FPS nativos em média em 2 testes de 140 s (tempo de quadro: mediana 29.5 ms, P95 38.8 ms, P99 46.4 ms), 8,000 chamadas de desenho/quadro, pico de 13.9 GB de RAM. Compilado com um pequeno patch local que adiciona a rota Rush Hour e o registro de quadros. main mais recente (1e07684): 33.4 em média em um único teste."
+  },
+  "de11051bda85": {
+    "en": "25.3 med / 24.6 avg",
+    "es": "25.3 med / 24.6 avg",
+    "fr": "25.3 méd. / 24.6 moy.",
+    "de": "25.3 Med. / 24.6 Avg.",
+    "pt": "25.3 med / 24.6 avg"
+  },
+  "6a2ee0f46bc7": {
+    "en": "Rush Hour, independent run by mathiash98 on Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 GB, macOS 27.2.1), v0.1.18 (62e2c02), FG off, HW RT, no FPS cap, fans at full speed: 24.55 avg native FPS over 2 runs of 140 s (frame time 39.6 ms median, 52.7 ms P95, 64.5 ms P99), 8,701 draws/frame, 16.0 GB peak RAM. Built with a small local patch that adds the Rush Hour route and frame log. Newer main (1e07684): 25.0 avg in a single run.",
+    "es": "Rush Hour, prueba independiente de mathiash98 en Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 GB, macOS 27.2.1), v0.1.18 (62e2c02), FG off, HW RT, sin límite de FPS, ventiladores al máximo: 24.55 FPS nativos de media en 2 pruebas de 140 s (tiempo de fotograma: mediana 39.6 ms, P95 52.7 ms, P99 64.5 ms), 8,701 llamadas de dibujo/fotograma, pico de 16.0 GB de RAM. Compilado con un pequeño parche local que añade la ruta Rush Hour y el registro de fotogramas. main más reciente (1e07684): 25.0 de media en una sola prueba.",
+    "fr": "Rush Hour, test indépendant de mathiash98 sur Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 Go, macOS 27.2.1), v0.1.18 (62e2c02), FG off, HW RT, sans limite de FPS, ventilateurs au maximum : 24.55 FPS natifs en moyenne sur 2 tests de 140 s (temps d’image : médiane 39.6 ms, P95 52.7 ms, P99 64.5 ms), 8,701 appels de dessin/image, pic de 16.0 Go de RAM. Compilé avec un petit patch local qui ajoute le parcours Rush Hour et le journal des images. main plus récent (1e07684) : 25.0 en moyenne sur un seul test.",
+    "de": "Rush Hour, unabhängiger Lauf von mathiash98 auf Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 GB, macOS 27.2.1), v0.1.18 (62e2c02), FG off, HW RT, ohne FPS-Limit, Lüfter auf voller Drehzahl: 24.55 native FPS im Schnitt über 2 Läufe à 140 s (Bildzeit: Median 39.6 ms, P95 52.7 ms, P99 64.5 ms), 8,701 Draw Calls/Bild, maximal 16.0 GB RAM. Mit einem kleinen lokalen Patch gebaut, der die Rush-Hour-Route und das Bildprotokoll ergänzt. Neuerer main-Stand (1e07684): 25.0 im Schnitt in einem einzelnen Lauf.",
+    "pt": "Rush Hour, teste independente de mathiash98 no Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 GB, macOS 27.2.1), v0.1.18 (62e2c02), FG off, HW RT, sem limite de FPS, ventoinhas no máximo: 24.55 FPS nativos em média em 2 testes de 140 s (tempo de quadro: mediana 39.6 ms, P95 52.7 ms, P99 64.5 ms), 8,701 chamadas de desenho/quadro, pico de 16.0 GB de RAM. Compilado com um pequeno patch local que adiciona a rota Rush Hour e o registro de quadros. main mais recente (1e07684): 25.0 em média em um único teste."
+  },
+  "2699a96b363c": {
+    "en": "34.5 med / 34.0 avg",
+    "es": "34.5 med / 34.0 avg",
+    "fr": "34.5 méd. / 34.0 moy.",
+    "de": "34.5 Med. / 34.0 Avg.",
+    "pt": "34.5 med / 34.0 avg"
+  },
+  "085a5287a19f": {
+    "en": "Rush Hour, independent run by mathiash98 on Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 GB, macOS 27.2.1), main 7cf11d0, FG off, HW RT, no FPS cap, fans at full speed: 34.00 avg native FPS over 2 runs of 140 s (frame time 28.9 ms median, 35.0 ms P95, 38.8 ms P99), 7,969 draws/frame, 14.0 GB peak RAM. Built with a small local patch that adds the Rush Hour route and frame log. One of its 72 replacement shaders (6d7fe7745ab9c6d8) was off: with it on, the picture froze for about 4 s and no run finished. Car paint glittered in one Series S run.",
+    "es": "Rush Hour, prueba independiente de mathiash98 en Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 GB, macOS 27.2.1), main 7cf11d0, FG off, HW RT, sin límite de FPS, ventiladores al máximo: 34.00 FPS nativos de media en 2 pruebas de 140 s (tiempo de fotograma: mediana 28.9 ms, P95 35.0 ms, P99 38.8 ms), 7,969 llamadas de dibujo/fotograma, pico de 14.0 GB de RAM. Compilado con un pequeño parche local que añade la ruta Rush Hour y el registro de fotogramas. Uno de sus 72 shaders de reemplazo (6d7fe7745ab9c6d8) estaba desactivado: con él activo, la imagen se congelaba unos 4 s y ninguna prueba terminó. La pintura de los coches brillaba de forma anómala en una prueba de Series S.",
+    "fr": "Rush Hour, test indépendant de mathiash98 sur Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 Go, macOS 27.2.1), main 7cf11d0, FG off, HW RT, sans limite de FPS, ventilateurs au maximum : 34.00 FPS natifs en moyenne sur 2 tests de 140 s (temps d’image : médiane 28.9 ms, P95 35.0 ms, P99 38.8 ms), 7,969 appels de dessin/image, pic de 14.0 Go de RAM. Compilé avec un petit patch local qui ajoute le parcours Rush Hour et le journal des images. Un de ses 72 shaders de remplacement (6d7fe7745ab9c6d8) était désactivé : activé, l’image se figeait environ 4 s et aucun test n’aboutissait. La peinture des voitures scintillait dans un test Series S.",
+    "de": "Rush Hour, unabhängiger Lauf von mathiash98 auf Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 GB, macOS 27.2.1), main 7cf11d0, FG off, HW RT, ohne FPS-Limit, Lüfter auf voller Drehzahl: 34.00 native FPS im Schnitt über 2 Läufe à 140 s (Bildzeit: Median 28.9 ms, P95 35.0 ms, P99 38.8 ms), 7,969 Draw Calls/Bild, maximal 14.0 GB RAM. Mit einem kleinen lokalen Patch gebaut, der die Rush-Hour-Route und das Bildprotokoll ergänzt. Einer der 72 Ersatz-Shader (6d7fe7745ab9c6d8) war aus: Mit ihm fror das Bild etwa 4 s ein und kein Lauf wurde fertig. Der Autolack glitzerte in einem Series-S-Lauf.",
+    "pt": "Rush Hour, teste independente de mathiash98 no Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 GB, macOS 27.2.1), main 7cf11d0, FG off, HW RT, sem limite de FPS, ventoinhas no máximo: 34.00 FPS nativos em média em 2 testes de 140 s (tempo de quadro: mediana 28.9 ms, P95 35.0 ms, P99 38.8 ms), 7,969 chamadas de desenho/quadro, pico de 14.0 GB de RAM. Compilado com um pequeno patch local que adiciona a rota Rush Hour e o registro de quadros. Um dos 72 shaders de substituição (6d7fe7745ab9c6d8) estava desligado: com ele ligado, a imagem congelava por cerca de 4 s e nenhum teste terminou. A pintura dos carros cintilou em um teste do Series S."
+  },
+  "4a243cd749bf": {
+    "en": "25.9 med / 25.4 avg",
+    "es": "25.9 med / 25.4 avg",
+    "fr": "25.9 méd. / 25.4 moy.",
+    "de": "25.9 Med. / 25.4 Avg.",
+    "pt": "25.9 med / 25.4 avg"
+  },
+  "6630b8b9311c": {
+    "en": "Rush Hour, independent run by mathiash98 on Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 GB, macOS 27.2.1), main 7cf11d0, FG off, HW RT, no FPS cap, fans at full speed: 25.45 avg native FPS over 2 runs of 140 s (frame time 38.6 ms median, 48.9 ms P95, 55.6 ms P99), 8,511 draws/frame, 16.3 GB peak RAM. Built with a small local patch that adds the Rush Hour route and frame log. One of its 72 replacement shaders (6d7fe7745ab9c6d8) was off: with it on, the picture froze for about 4 s and no run finished. Car paint glittered in one Series S run.",
+    "es": "Rush Hour, prueba independiente de mathiash98 en Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 GB, macOS 27.2.1), main 7cf11d0, FG off, HW RT, sin límite de FPS, ventiladores al máximo: 25.45 FPS nativos de media en 2 pruebas de 140 s (tiempo de fotograma: mediana 38.6 ms, P95 48.9 ms, P99 55.6 ms), 8,511 llamadas de dibujo/fotograma, pico de 16.3 GB de RAM. Compilado con un pequeño parche local que añade la ruta Rush Hour y el registro de fotogramas. Uno de sus 72 shaders de reemplazo (6d7fe7745ab9c6d8) estaba desactivado: con él activo, la imagen se congelaba unos 4 s y ninguna prueba terminó. La pintura de los coches brillaba de forma anómala en una prueba de Series S.",
+    "fr": "Rush Hour, test indépendant de mathiash98 sur Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 Go, macOS 27.2.1), main 7cf11d0, FG off, HW RT, sans limite de FPS, ventilateurs au maximum : 25.45 FPS natifs en moyenne sur 2 tests de 140 s (temps d’image : médiane 38.6 ms, P95 48.9 ms, P99 55.6 ms), 8,511 appels de dessin/image, pic de 16.3 Go de RAM. Compilé avec un petit patch local qui ajoute le parcours Rush Hour et le journal des images. Un de ses 72 shaders de remplacement (6d7fe7745ab9c6d8) était désactivé : activé, l’image se figeait environ 4 s et aucun test n’aboutissait. La peinture des voitures scintillait dans un test Series S.",
+    "de": "Rush Hour, unabhängiger Lauf von mathiash98 auf Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 GB, macOS 27.2.1), main 7cf11d0, FG off, HW RT, ohne FPS-Limit, Lüfter auf voller Drehzahl: 25.45 native FPS im Schnitt über 2 Läufe à 140 s (Bildzeit: Median 38.6 ms, P95 48.9 ms, P99 55.6 ms), 8,511 Draw Calls/Bild, maximal 16.3 GB RAM. Mit einem kleinen lokalen Patch gebaut, der die Rush-Hour-Route und das Bildprotokoll ergänzt. Einer der 72 Ersatz-Shader (6d7fe7745ab9c6d8) war aus: Mit ihm fror das Bild etwa 4 s ein und kein Lauf wurde fertig. Der Autolack glitzerte in einem Series-S-Lauf.",
+    "pt": "Rush Hour, teste independente de mathiash98 no Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 GB, macOS 27.2.1), main 7cf11d0, FG off, HW RT, sem limite de FPS, ventoinhas no máximo: 25.45 FPS nativos em média em 2 testes de 140 s (tempo de quadro: mediana 38.6 ms, P95 48.9 ms, P99 55.6 ms), 8,511 chamadas de desenho/quadro, pico de 16.3 GB de RAM. Compilado com um pequeno patch local que adiciona a rota Rush Hour e o registro de quadros. Um dos 72 shaders de substituição (6d7fe7745ab9c6d8) estava desligado: com ele ligado, a imagem congelava por cerca de 4 s e nenhum teste terminou. A pintura dos carros cintilou em um teste do Series S."
+  },
+  "abdeeece706d": {
+    "en": "28.0 med / 27.1 avg",
+    "es": "28.0 med / 27.1 avg",
+    "fr": "28.0 méd. / 27.1 moy.",
+    "de": "28.0 Med. / 27.1 Avg.",
+    "pt": "28.0 med / 27.1 avg"
+  },
+  "0addbf49818d": {
+    "en": "Rush Hour, independent run by mathiash98 on Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 GB, macOS 27.2.1), v0.8.5 (acb23a0), FG off, HW RT, no FPS cap, fans at full speed: 27.15 avg native FPS over 2 runs of 140 s (frame time 35.7 ms median, 47.6 ms P95, 55.6 ms P99), 7,986 draws/frame, 14.6 GB peak RAM. Built with a small local patch that adds the Rush Hour route and frame log. FDS_RAY_WALKS=1 kept ray tracing on everywhere; it is not the default.",
+    "es": "Rush Hour, prueba independiente de mathiash98 en Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 GB, macOS 27.2.1), v0.8.5 (acb23a0), FG off, HW RT, sin límite de FPS, ventiladores al máximo: 27.15 FPS nativos de media en 2 pruebas de 140 s (tiempo de fotograma: mediana 35.7 ms, P95 47.6 ms, P99 55.6 ms), 7,986 llamadas de dibujo/fotograma, pico de 14.6 GB de RAM. Compilado con un pequeño parche local que añade la ruta Rush Hour y el registro de fotogramas. FDS_RAY_WALKS=1 mantuvo el trazado de rayos activo en todas partes; no es el valor por defecto.",
+    "fr": "Rush Hour, test indépendant de mathiash98 sur Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 Go, macOS 27.2.1), v0.8.5 (acb23a0), FG off, HW RT, sans limite de FPS, ventilateurs au maximum : 27.15 FPS natifs en moyenne sur 2 tests de 140 s (temps d’image : médiane 35.7 ms, P95 47.6 ms, P99 55.6 ms), 7,986 appels de dessin/image, pic de 14.6 Go de RAM. Compilé avec un petit patch local qui ajoute le parcours Rush Hour et le journal des images. FDS_RAY_WALKS=1 gardait le ray tracing actif partout ; ce n’est pas le réglage par défaut.",
+    "de": "Rush Hour, unabhängiger Lauf von mathiash98 auf Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 GB, macOS 27.2.1), v0.8.5 (acb23a0), FG off, HW RT, ohne FPS-Limit, Lüfter auf voller Drehzahl: 27.15 native FPS im Schnitt über 2 Läufe à 140 s (Bildzeit: Median 35.7 ms, P95 47.6 ms, P99 55.6 ms), 7,986 Draw Calls/Bild, maximal 14.6 GB RAM. Mit einem kleinen lokalen Patch gebaut, der die Rush-Hour-Route und das Bildprotokoll ergänzt. FDS_RAY_WALKS=1 hielt Raytracing überall aktiv; das ist nicht die Voreinstellung.",
+    "pt": "Rush Hour, teste independente de mathiash98 no Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 GB, macOS 27.2.1), v0.8.5 (acb23a0), FG off, HW RT, sem limite de FPS, ventoinhas no máximo: 27.15 FPS nativos em média em 2 testes de 140 s (tempo de quadro: mediana 35.7 ms, P95 47.6 ms, P99 55.6 ms), 7,986 chamadas de desenho/quadro, pico de 14.6 GB de RAM. Compilado com um pequeno patch local que adiciona a rota Rush Hour e o registro de quadros. FDS_RAY_WALKS=1 manteve o ray tracing ativo em toda parte; não é o padrão."
+  },
+  "814d85333c47": {
+    "en": "21.6 med / 21.1 avg",
+    "es": "21.6 med / 21.1 avg",
+    "fr": "21.6 méd. / 21.1 moy.",
+    "de": "21.6 Med. / 21.1 Avg.",
+    "pt": "21.6 med / 21.1 avg"
+  },
+  "a681e525e73b": {
+    "en": "Rush Hour, independent run by mathiash98 on Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 GB, macOS 27.2.1), v0.8.5 (acb23a0), FG off, HW RT, no FPS cap, fans at full speed: 21.10 avg native FPS over 2 runs of 140 s (frame time 46.3 ms median, 61.0 ms P95, 76.5 ms P99), 8,601 draws/frame, 16.4 GB peak RAM. Built with a small local patch that adds the Rush Hour route and frame log. FDS_RAY_WALKS=1 kept ray tracing on everywhere; it is not the default.",
+    "es": "Rush Hour, prueba independiente de mathiash98 en Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 GB, macOS 27.2.1), v0.8.5 (acb23a0), FG off, HW RT, sin límite de FPS, ventiladores al máximo: 21.10 FPS nativos de media en 2 pruebas de 140 s (tiempo de fotograma: mediana 46.3 ms, P95 61.0 ms, P99 76.5 ms), 8,601 llamadas de dibujo/fotograma, pico de 16.4 GB de RAM. Compilado con un pequeño parche local que añade la ruta Rush Hour y el registro de fotogramas. FDS_RAY_WALKS=1 mantuvo el trazado de rayos activo en todas partes; no es el valor por defecto.",
+    "fr": "Rush Hour, test indépendant de mathiash98 sur Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 Go, macOS 27.2.1), v0.8.5 (acb23a0), FG off, HW RT, sans limite de FPS, ventilateurs au maximum : 21.10 FPS natifs en moyenne sur 2 tests de 140 s (temps d’image : médiane 46.3 ms, P95 61.0 ms, P99 76.5 ms), 8,601 appels de dessin/image, pic de 16.4 Go de RAM. Compilé avec un petit patch local qui ajoute le parcours Rush Hour et le journal des images. FDS_RAY_WALKS=1 gardait le ray tracing actif partout ; ce n’est pas le réglage par défaut.",
+    "de": "Rush Hour, unabhängiger Lauf von mathiash98 auf Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 GB, macOS 27.2.1), v0.8.5 (acb23a0), FG off, HW RT, ohne FPS-Limit, Lüfter auf voller Drehzahl: 21.10 native FPS im Schnitt über 2 Läufe à 140 s (Bildzeit: Median 46.3 ms, P95 61.0 ms, P99 76.5 ms), 8,601 Draw Calls/Bild, maximal 16.4 GB RAM. Mit einem kleinen lokalen Patch gebaut, der die Rush-Hour-Route und das Bildprotokoll ergänzt. FDS_RAY_WALKS=1 hielt Raytracing überall aktiv; das ist nicht die Voreinstellung.",
+    "pt": "Rush Hour, teste independente de mathiash98 no Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 GB, macOS 27.2.1), v0.8.5 (acb23a0), FG off, HW RT, sem limite de FPS, ventoinhas no máximo: 21.10 FPS nativos em média em 2 testes de 140 s (tempo de quadro: mediana 46.3 ms, P95 61.0 ms, P99 76.5 ms), 8,601 chamadas de desenho/quadro, pico de 16.4 GB de RAM. Compilado com um pequeno patch local que adiciona a rota Rush Hour e o registro de quadros. FDS_RAY_WALKS=1 manteve o ray tracing ativo em toda parte; não é o padrão."
+  },
+  "e6b2699a0821": {
+    "en": "31.1 med / 30.1 avg",
+    "es": "31.1 med / 30.1 avg",
+    "fr": "31.1 méd. / 30.1 moy.",
+    "de": "31.1 Med. / 30.1 Avg.",
+    "pt": "31.1 med / 30.1 avg"
+  },
+  "2adbf392e21a": {
+    "en": "Rush Hour, author run by mathiash98 on Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 GB, macOS 27.2.1), v0.9.0 base (9d506ba), FG off, HW RT, no FPS cap: 30.15 avg native FPS over 2 runs of 140 s (frame time 32.1 ms median, 41.0 ms P95, 49.2 ms P99), 7,968 draws/frame, 19.1 GB peak RAM. Built with a small local patch that adds the Rush Hour route and frame log.",
+    "es": "Rush Hour, prueba del autor mathiash98 en Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 GB, macOS 27.2.1), v0.9.0 base (9d506ba), FG off, HW RT, sin límite de FPS: 30.15 FPS nativos de media en 2 pruebas de 140 s (tiempo de fotograma: mediana 32.1 ms, P95 41.0 ms, P99 49.2 ms), 7,968 llamadas de dibujo/fotograma, pico de 19.1 GB de RAM. Compilado con un pequeño parche local que añade la ruta Rush Hour y el registro de fotogramas.",
+    "fr": "Rush Hour, test de l’auteur mathiash98 sur Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 Go, macOS 27.2.1), v0.9.0 base (9d506ba), FG off, HW RT, sans limite de FPS : 30.15 FPS natifs en moyenne sur 2 tests de 140 s (temps d’image : médiane 32.1 ms, P95 41.0 ms, P99 49.2 ms), 7,968 appels de dessin/image, pic de 19.1 Go de RAM. Compilé avec un petit patch local qui ajoute le parcours Rush Hour et le journal des images.",
+    "de": "Rush Hour, Lauf des Autors mathiash98 auf Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 GB, macOS 27.2.1), v0.9.0 base (9d506ba), FG off, HW RT, ohne FPS-Limit: 30.15 native FPS im Schnitt über 2 Läufe à 140 s (Bildzeit: Median 32.1 ms, P95 41.0 ms, P99 49.2 ms), 7,968 Draw Calls/Bild, maximal 19.1 GB RAM. Mit einem kleinen lokalen Patch gebaut, der die Rush-Hour-Route und das Bildprotokoll ergänzt.",
+    "pt": "Rush Hour, teste do autor mathiash98 no Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 GB, macOS 27.2.1), v0.9.0 base (9d506ba), FG off, HW RT, sem limite de FPS: 30.15 FPS nativos em média em 2 testes de 140 s (tempo de quadro: mediana 32.1 ms, P95 41.0 ms, P99 49.2 ms), 7,968 chamadas de desenho/quadro, pico de 19.1 GB de RAM. Compilado com um pequeno patch local que adiciona a rota Rush Hour e o registro de quadros."
+  },
+  "4a69a119e49d": {
+    "en": "24.2 med / 24.0 avg",
+    "es": "24.2 med / 24.0 avg",
+    "fr": "24.2 méd. / 24.0 moy.",
+    "de": "24.2 Med. / 24.0 Avg.",
+    "pt": "24.2 med / 24.0 avg"
+  },
+  "777761ec5ddf": {
+    "en": "Rush Hour, author run by mathiash98 on Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 GB, macOS 27.2.1), v0.9.1 base (a6a10eb), FG off, HW RT, no FPS cap: 23.97 avg native FPS over 3 runs of 140 s (frame time 41.3 ms median, 49.5 ms P95, 54.2 ms P99), 8,722 draws/frame, 22.2 GB peak RAM. Built with a small local patch that adds the Rush Hour route and frame log.",
+    "es": "Rush Hour, prueba del autor mathiash98 en Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 GB, macOS 27.2.1), v0.9.1 base (a6a10eb), FG off, HW RT, sin límite de FPS: 23.97 FPS nativos de media en 3 pruebas de 140 s (tiempo de fotograma: mediana 41.3 ms, P95 49.5 ms, P99 54.2 ms), 8,722 llamadas de dibujo/fotograma, pico de 22.2 GB de RAM. Compilado con un pequeño parche local que añade la ruta Rush Hour y el registro de fotogramas.",
+    "fr": "Rush Hour, test de l’auteur mathiash98 sur Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 Go, macOS 27.2.1), v0.9.1 base (a6a10eb), FG off, HW RT, sans limite de FPS : 23.97 FPS natifs en moyenne sur 3 tests de 140 s (temps d’image : médiane 41.3 ms, P95 49.5 ms, P99 54.2 ms), 8,722 appels de dessin/image, pic de 22.2 Go de RAM. Compilé avec un petit patch local qui ajoute le parcours Rush Hour et le journal des images.",
+    "de": "Rush Hour, Lauf des Autors mathiash98 auf Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 GB, macOS 27.2.1), v0.9.1 base (a6a10eb), FG off, HW RT, ohne FPS-Limit: 23.97 native FPS im Schnitt über 3 Läufe à 140 s (Bildzeit: Median 41.3 ms, P95 49.5 ms, P99 54.2 ms), 8,722 Draw Calls/Bild, maximal 22.2 GB RAM. Mit einem kleinen lokalen Patch gebaut, der die Rush-Hour-Route und das Bildprotokoll ergänzt.",
+    "pt": "Rush Hour, teste do autor mathiash98 no Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 GB, macOS 27.2.1), v0.9.1 base (a6a10eb), FG off, HW RT, sem limite de FPS: 23.97 FPS nativos em média em 3 testes de 140 s (tempo de quadro: mediana 41.3 ms, P95 49.5 ms, P99 54.2 ms), 8,722 chamadas de desenho/quadro, pico de 22.2 GB de RAM. Compilado com um pequeno patch local que adiciona a rota Rush Hour e o registro de quadros."
+  },
+  "cb1416e023f2": {
+    "en": "20.0 med / 18.9 avg",
+    "es": "20.0 med / 18.9 avg",
+    "fr": "20.0 méd. / 18.9 moy.",
+    "de": "20.0 Med. / 18.9 Avg.",
+    "pt": "20.0 med / 18.9 avg"
+  },
+  "434dc6e45eca": {
+    "en": "Rush Hour, independent run by mathiash98 on Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 GB, macOS 27.2.1), 77be796, FG off, HW RT, no FPS cap: 18.85 avg native FPS over 2 runs of 120 s (frame time 50.0 ms median, 74.8 ms P95, 96.3 ms P99), 7,443 draws/frame, 29.2 GB peak RAM. Built with a small local patch that adds the Rush Hour route and frame log. It often left the route near the end, so only the first 120 s count. Series X at 1080p never finished the route.",
+    "es": "Rush Hour, prueba independiente de mathiash98 en Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 GB, macOS 27.2.1), 77be796, FG off, HW RT, sin límite de FPS: 18.85 FPS nativos de media en 2 pruebas de 120 s (tiempo de fotograma: mediana 50.0 ms, P95 74.8 ms, P99 96.3 ms), 7,443 llamadas de dibujo/fotograma, pico de 29.2 GB de RAM. Compilado con un pequeño parche local que añade la ruta Rush Hour y el registro de fotogramas. A menudo se salía de la ruta cerca del final, así que solo cuentan los primeros 120 s. Series X a 1080p nunca terminó la ruta.",
+    "fr": "Rush Hour, test indépendant de mathiash98 sur Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 Go, macOS 27.2.1), 77be796, FG off, HW RT, sans limite de FPS : 18.85 FPS natifs en moyenne sur 2 tests de 120 s (temps d’image : médiane 50.0 ms, P95 74.8 ms, P99 96.3 ms), 7,443 appels de dessin/image, pic de 29.2 Go de RAM. Compilé avec un petit patch local qui ajoute le parcours Rush Hour et le journal des images. Il quittait souvent le parcours vers la fin, donc seules les 120 premières secondes comptent. Series X en 1080p n’a jamais terminé le parcours.",
+    "de": "Rush Hour, unabhängiger Lauf von mathiash98 auf Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 GB, macOS 27.2.1), 77be796, FG off, HW RT, ohne FPS-Limit: 18.85 native FPS im Schnitt über 2 Läufe à 120 s (Bildzeit: Median 50.0 ms, P95 74.8 ms, P99 96.3 ms), 7,443 Draw Calls/Bild, maximal 29.2 GB RAM. Mit einem kleinen lokalen Patch gebaut, der die Rush-Hour-Route und das Bildprotokoll ergänzt. Er verließ die Route oft kurz vor dem Ende, daher zählen nur die ersten 120 s. Series X in 1080p beendete die Route nie.",
+    "pt": "Rush Hour, teste independente de mathiash98 no Mac17,9 (M5 Pro 18c CPU / 20c GPU, 48 GB, macOS 27.2.1), 77be796, FG off, HW RT, sem limite de FPS: 18.85 FPS nativos em média em 2 testes de 120 s (tempo de quadro: mediana 50.0 ms, P95 74.8 ms, P99 96.3 ms), 7,443 chamadas de desenho/quadro, pico de 29.2 GB de RAM. Compilado com um pequeno patch local que adiciona a rota Rush Hour e o registro de quadros. Muitas vezes saía da rota perto do fim, então só contam os primeiros 120 s. O Series X em 1080p nunca terminou a rota."
   }
 }
