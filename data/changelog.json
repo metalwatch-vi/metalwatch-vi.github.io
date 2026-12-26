@@ -1,6 +1,27 @@
 [
   {
     "date": "2026-12-26",
+    "timestamp": "2026-12-26T20:00:00Z",
+    "audience": "user",
+    "expires_at": "2027-01-02T20:00:00Z",
+    "tag": "Playbook v3.14 (12 Lossless Engineering Blueprints + 16 Verified Leads) & Frontpage Adamantium Spotlight Auto-Sync",
+    "delta": "Playbook v3.14 (12 Blueprints: +darwin-scheduler-present, +residency-heaps-uma, +metal4-sync-compute-tbdr; 16 leads drained + 6 primary-source audits; +7 patterns, +5 traps, +2 compiler errata, +1 dead end) · Frontpage #dev-breakthroughs dynamic auto-sync (Wine 484 ms SIGKILL drain Mullion #718, Darwin sched_yield 10 ms trap & Rosetta rank-31 starvation WinMac #623/#625, Apple9 16x coherent compute 512 cap Mullion #725 + FB22683138 singleton MTL4Compiler + R8/R16 atomic OOB/drop WinMac #679/#700) · Frontpage SEO & pinned stale-copy refresh across EN/ES/FR/DE/PT",
+    "title": "Playbook v3.14 expands to 12 lossless Apple Silicon engineering Blueprints, drains 16 verified leads, and auto-syncs the Frontpage Adamantium Spotlight",
+    "text": "Released Apple Silicon Porting Playbook v3.14 (Schema v2.1), losslessly splitting the three ~46 KB guides into three new dedicated Blueprints (12 Blueprints total: +darwin-scheduler-present, +residency-heaps-uma, +metal4-sync-compute-tbdr) so every guide stays well under 50 KB while preserving 100% of prior engineering detail and integrating all 16 verified leads calibrated against 6 primary-source Apple, XNU, Wine, and Mesa audits. Added 7 structured patterns, 5 traps, 2 compiler errata, and 1 dead end covering Wine's 484.375 ms SIGKILL shutdown timer and bounded DLL_PROCESS_DETACH archive drain (Mullion #718), Darwin sched_yield() -> swtch_pri(0) 10 ms DEPRESSPRI parks with PTHREAD_YIELD_TO_ZERO=0 and Rosetta com.apple.rosetta.exceptionserver rank-31 starvation (WinMac #623/#625), Apple9 GroupsStateAcrossBarrier 512 threads/core coherent compute cap (89-92 -> 5.7 ms / 16x, Mullion #725), macOS 26 concurrent MTL4Compiler heap corruption (FB22683138 / KK_WORKAROUND_11, distinct from libmetalirconverter DTS 901525022), narrow-int R8/R16 texture atomic corruption and R32Uint promotion (WinMac #679/#700, vodka-macos #53, srt54558 #391), split frame-vs-present CBs and two-mode adaptive MTLResidencySet fallback (Mullion #744 + MoltenVK #2890 521k -> 303 wire events / 3.4x FPS), TBDR HSR/Early-Z visibility buffers and -96.875% SIMD atomic reduction (Mullion #743), depth-prepass defused FMA invariance (Mullion #730), CAMetalLayer.framebufferOnly=true fullscreen render-pass law, MetalFX requiresSynchronousInitialization (Mullion #724), Apple7 agx_background far=0x10 RTKit panic isolate matrix (WinMac #731), FDS -76% TLAS reuse, BareMetalVI HW RT 16-24 GB caps and mono convolution reverb (#1149/#1152/#1153/#1158/#1169), and WinMac #685/#688/#663/#517/#627/#630/#25. Upgraded #dev-breakthroughs on the front page to auto-sync footer summaries and Delta version badges directly from data/playbook.json and refreshed localized SEO and pinned copy across EN/ES/FR/DE/PT.",
+    "highlights": [
+      "**`Playbook v3.14` Expands to `12` Lossless Engineering Blueprints:** Splits the three largest guides cleanly into `darwin-scheduler-present.md`, `residency-heaps-uma.md`, and `metal4-sync-compute-tbdr.md`, preserving 100% of prior detail and draining all 16 verified leads + 6 primary-source Apple/XNU/Wine audits.",
+      "**Three New Frontpage Adamantium Breakthroughs (Auto-Synced):** Highlights Wine's `484.375 ms` SIGKILL exit guillotine (`Mullion #718`), Darwin's `10 ms` `sched_yield()` trap + `PTHREAD_YIELD_TO_ZERO=0` & Rosetta rank-31 fault starvation (`WinMac #623/#625`), and Apple9's `16x` coherent compute cap (`Mullion #725`) + `FB22683138` singleton `MTL4Compiler` + `R8/R16` atomic corruption (`WinMac #679/#700`).",
+      "**Frontpage Auto-Sync & Stale-Copy Cleanup:** Makes `#dev-breakthroughs` footer leads and Delta version buttons read dynamically from `data/playbook.json` and updates localized SEO descriptions and pinned copy across all 5 languages (`EN`/`ES`/`FR`/`DE`/`PT`)."
+    ],
+    "human_wins": [
+      "Playbook v3.14 Expands to 12 Lossless Engineering Blueprints: Adds three dedicated guides for Darwin scheduling and split presentation, adaptive Metal residency and 16 GB heaps, and Metal 4 sync and Apple9 coherent compute, keeping every technical guide crisp without summarizing away prior engineering details.",
+      "Sixteen Verified Breakthroughs Integrated from Primary Sources: Documents actionable fixes for Wine shutdown cache loss, macOS thread-yield pauses, Rosetta fault starvation, Apple9 compute stalls, macOS 26 compiler crashes, narrow-integer texture atomics, Early-Z depth invariance, and hardware ray-tracing memory caps.",
+      "Frontpage Engineering Spotlight Now Auto-Syncs: The home page engineering breakthroughs box now pulls its summary footer and versioned Delta button straight from the Playbook data, eliminating manual version drift.",
+      "Localized Frontpage Descriptions Refreshed Across Five Languages: Updated search descriptions and spotlight text across English, Spanish, French, German, and Portuguese to reflect live top ports, 208 audited runs, and 12 Blueprints."
+    ]
+  },
+  {
+    "date": "2026-12-26",
     "timestamp": "2026-12-26T19:00:00Z",
     "audience": "user",
     "expires_at": "2027-01-02T19:00:00Z",

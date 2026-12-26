@@ -1,8 +1,8 @@
-# Traps, compiler errata and guest quirks | MetalWatch VI v3.13
+# Traps, compiler errata and guest quirks | MetalWatch VI v3.14
 
 [Router](../index.md) · [Core](../../playbook.md) · [Source data](../../playbook.json)
 
-## Traps (56)
+## Traps (61)
 
 ### trap-residency-queue
 
@@ -1386,7 +1386,134 @@
   - `pat-air-archive-bound-and-lazy`
 - **mechanism** Partial updater manifest updates Wine .so/.dll binaries without replacing the companion arm64-unix Metal dylib.
 
-## Compiler errata (31)
+### trap-wine-484ms-sigkill-exit
+
+- **category** wine_shutdown
+- **severity** Critical
+- **title** Wine closes fd_socket before exit(), firing 484.375 ms SIGKILL on atexit() shader caches
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symptom** Queued MTLBinaryArchive or shader-store writes initiated during atexit() or C++ static destructors silently vanish when exiting a Wine title.
+- **fix** Drain shader-store writes inside DllMain(DLL_PROCESS_DETACH, reserved != NULL) via __wine_unix_call with a bounded 10s wait (zero Win32 locks) plus periodic runtime checkpoints and atomic .tmp.<pid> + F_BARRIERFSYNC + rename(2).
+- **refs**
+  - dttdrv/mullion #718
+  - Upstream Wine dlls/ntdll/unix/server.c + server/process.c
+- **related_ids**
+  - `pat-wine-detach-drain-484ms`
+  - `pat-air-archive-bound-and-lazy`
+- **mechanism** process_exit_wrapper() closes fd_socket to wineserver before libc exit(), starting start_sigkill_timer doubling 15.625 -> 46.875 -> 109.375 -> 234.375 -> 484.375 ms SIGKILL.
+
+### trap-darwin-sched-yield-depress-rosetta-pri31
+
+- **category** darwin_scheduler
+- **severity** High
+- **title** Darwin sched_yield() 10 ms DEPRESSPRI=0 park & Rosetta exceptionserver rank-31 starvation
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symptom** Yielding spinloops park for up to 10 ms under contention, and Rosetta 2 write-watch/guard faults stall 216-240.6 ms behind Wine HIGHEST worker threads.
+- **fix** Test PTHREAD_YIELD_TO_ZERO=0 or replace sched_yield() with swtch() + <=50 us mach_wait_until (#623); opt-in promote com.apple.rosetta.exceptionserver to rank 63 via public Mach APIs while holding NSActivityLatencyCritical so XNU tep_qos_clamp does not override importance (#625).
+- **refs**
+  - sahib453/WinMac #623
+  - sahib453/WinMac #625
+  - XNU syscall_subr.c / sched_prim.c / thread_policy.c
+- **related_ids**
+  - `pat-darwin-short-yield-rosetta-pri63`
+  - `trap-wine-qos-eperm-priority-inversion`
+- **mechanism** libpthread sched_yield() invokes swtch_pri(0) setting TH_SFLAG_DEPRESS (DEPRESSPRI=0 for std_quantum=10 ms, overriding mutex promos); Rosetta spawns a single com.apple.rosetta.exceptionserver at rank 31 (TH_BUCKET_SHARE_DF, WCEL=75 ms) below Wine ranks 40-49.
+
+### trap-apple7-agx-background-far0x10-panic
+
+- **category** rtkit_firmware
+- **severity** High
+- **title** Apple7 M1 Max GFX DATA ABORT (agx_background far=0x10) RTKit panic on fullscreen + Game Mode
+- **applies_to_chips**
+  - M1
+- **applies_to_os**
+  - macOS 27
+- **symptom** macOS kernel panic (GFX DATA ABORT - agx_background, far=0x10) when entering fullscreen + Game Mode on Apple7 M1 Max under ARM64 CrossArch.
+- **fix** Enforce an explicit GPU queue drain barrier before fullscreen/resize swapchain recreation and set MetalFX shouldResetHistory=YES; run the 9-arm isolate matrix rather than imposing a blanket M1/M2 Metal 4 ban.
+- **refs**
+  - sahib453/WinMac #731
+  - Asahi AGX G13 notes
+  - seedds/nxnative #1789/#3164
+- **related_ids**
+  - `trap-game-mode-dps2-gpu-clamp`
+  - `pat-async-present-ring-mtl4-present-done`
+- **mechanism** Confirmed RTKit AGX background firmware NULL+0x10 dereference incident triggered across fullscreen/Game Mode swapchain transition on Apple7.
+
+### trap-framebufferonly-blit-illegal-3xfg
+
+- **category** presentation_compression
+- **severity** Medium
+- **title** MTLBlitCommandEncoder.copy illegal on framebufferOnly=YES drawables vs uncompressed 3x FG cost
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symptom** Validation error when blitting into a framebufferOnly=YES CAMetalDrawable, or lost lossless compression and Direct-to-Display scanout when clearing framebufferOnly=NO for 3x FG HUD snapshots.
+- **fix** Keep CAMetalLayer.framebufferOnly=YES and present via a single fullscreen-triangle render pass (DontCare/Store) from a private compressed offscreen composite texture; if clearing framebufferOnly=NO (vodka-macos #60), release t=1/3 HUD snapshots immediately via MTLSharedEventListener.
+- **refs**
+  - Apple CAMetalLayer docs
+  - dttdrv/mullion #187
+  - mathiash98/vodka-macos #60
+- **related_ids**
+  - `pat-tbdr-hsr-visibility-fma-invariance`
+  - `pat-minimal-tex-usage`
+- **mechanism** framebufferOnly=YES restricts drawable usage strictly to RenderTarget (forbidding blit/compute/read); clearing it disables lossless framebuffer compression and scanout eligibility (2.2-31.85 GB/s uncompressed 3-4 pass traffic across 1080p-4K).
+
+### trap-baremetal-rt-off-swbvh-and-mip768
+
+- **category** runtime_config
+- **severity** Medium
+- **title** BAREMETAL_METAL_RT=0 silently falls back to slow SW BVH; WINMAC_KEPT_MIPS_MB=768 eviction storm
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symptom** Disabling Metal HW RT with BAREMETAL_METAL_RT=0 alone degrades performance via software BVH, and static WINMAC_KEPT_MIPS_MB=768 forces 27k-33k mip evictions/600f even with 3-4 GiB free.
+- **fix** Pair BAREMETAL_METAL_RT=0 with BAREMETAL_BVH_BUILDER=0 for true RT-off baselines (#1158), and tie kept-mip ceilings to dynamic UMA budget rather than a static 768 MiB floor (#630; 4 GiB zero-evict minimum on M3 Max, #25).
+- **refs**
+  - BareMetalVI #1158
+  - sahib453/WinMac #630
+  - sahib453/WinMac #25
+- **related_ids**
+  - `pat-metalfx-sync-init-rt-reuse-uma16`
+  - `dead-m3pro-18gb-priority-arena-combo`
+- **mechanism** Separating Metal RT execution from BVH builder activation leaves CPU/SW BVH construction active; an overly tight static mip cap evicts live working-set textures continuously and triggers GRAVE release spikes.
+
+## Compiler errata (33)
 
 ### err-kk-wa3-ballot
 
@@ -1963,6 +2090,43 @@
   - `pat-air-archive-bound-and-lazy`
   - `trap-apple9-mtl4-alias-agx-hangs`
 - **guide** [air-mtlb-archives](../guides/air-mtlb-archives.md)
+
+### err-mtl4compiler-concurrent-fb22683138
+
+- **code** Apple FB22683138 / KK_WORKAROUND_11 (macOS 26, fixed macOS 27 beta 5)
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 26
+- **bug** Creating multiple concurrent MTL4Compiler instances on macOS 26 corrupts heap memory (reproduced in standalone Mesa KosmicKrisp test and WinMac #516; fixed in macOS 27 beta 5). Distinct from libmetalirconverter IRCompilerAllocCompileAndLink non-thread-safety (Apple DTS 901525022).
+- **workaround** Share strictly 1 singleton MTL4Compiler per physical MTLDevice (mutex-protected init, shared across graphics/compute/mesh/RT/MTL4FX; a single MTL4Compiler is Sendable and compiles concurrently internally). Keep libmetalirconverter serialized or out-of-process separately.
+- **related_ids**
+  - `pat-air-archive-bound-and-lazy`
+  - `err-mtl4-mesh-specialization-drop`
+- **guide** [air-mtlb-archives](../guides/air-mtlb-archives.md)
+
+### err-narrow-int-texture-atomics-r8-r16
+
+- **code** Apple9/10 Narrow-Int Texture Atomics (WinMac #679/#700 + srt54558 #391 + vodka-macos #53)
+- **applies_to_chips**
+  - M3
+  - M4
+  - M5
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **bug** MTLTextureUsageShaderAtomic is legal only on R32Uint/R32Sint (Apple6+) and RG32Uint (Apple8/9+). Dispatching atomics on R8_UINT/R16_UINT silently drops 0/64 (R8) and 32/64 (R16) writes on Apple10 M5 Pro and overwrites up to 144 KB (33,024 words) / 96 KB (20,736 words) OOB on Apple9 M4 Pro, causing GPU page faults.
+- **workaround** Promote atomic R8_UINT/R16_UINT UAV textures to R32Uint (WINMAC_METAL_SMALL_ATOMICS=1) using compute pack/unpack on copies/uploads/readbacks, 0xFF/0xFFFF clear masks, and dedicated storage or packed-buffer CAS under placed-heap aliasing (never cross-bpp texture views).
+- **related_ids**
+  - `pat-r32-small-atomics-bounds-apple7-clean`
+  - `err-r8uint-32bit-image-atomic-oob`
+- **guide** [shaders-air-agx](../guides/shaders-air-agx.md)
 
 ## Guest quirks (9)
 

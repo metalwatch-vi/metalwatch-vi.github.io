@@ -1,8 +1,8 @@
-# Patterns | MetalWatch VI v3.13
+# Patterns | MetalWatch VI v3.14
 
 [Router](../index.md) · [Core](../../playbook.md) · [Source data](../../playbook.json)
 
-## Patterns (71)
+## Patterns (78)
 
 ### pat-residency-cliff
 
@@ -3077,3 +3077,320 @@
   - `trap-x18-tso-sptm-darwin`
 - **guide** [aot-hw-tso-post-rosetta](../guides/aot-hw-tso-post-rosetta.md)
 - **last_verified_utc** 2026-12-25T09:00:00Z
+
+### pat-wine-detach-drain-484ms
+
+- **title** Bounded DLL_PROCESS_DETACH shader-store drain before Wine 484.375 ms SIGKILL
+- **tier** 0
+- **domain** Wine Runtime & Persistence
+- **evidence** mac_verified_adjacent
+- **lifecycle** active
+- **effort** Low
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Hybrid Wine + Direct Metal
+  - Wine + D3DMetal / Mullion
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+  - Adjacent Wine / Metal / Mullion titles
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symbols_or_flags**
+  - `DLL_PROCESS_DETACH`
+  - `__wine_unix_call`
+  - `F_BARRIERFSYNC`
+  - `rename(2)`
+- **donors**
+  - **label** dttdrv/mullion #718 (merged 2026-12-26) · **url** <https://github.com/dttdrv/mullion/pull/718>
+  - **label** Upstream Wine server/process.c + dlls/ntdll/unix/server.c · **url** <https://gitlab.winehq.org/wine/wine>
+- **impact_measured** Prevents silent loss of queued shader-store and archive writes killed at 484.375 ms by wineserver; bounded 10s drain completes cleanly before fd_socket close.
+- **mechanism** Upstream Wine process_exit_wrapper() closes fd_socket before libc exit(), arming a 15.625 -> 484.375 ms SIGKILL timer. Invoke __wine_unix_call from DllMain(DLL_PROCESS_DETACH, reserved != NULL) with zero Win32 locks, latch detached flag, enqueue a serial QOS_CLASS_UTILITY flush marker, wait bounded 10s (STATUS_TIMEOUT), and combine with periodic checkpoints plus atomic .tmp.<pid> + F_BARRIERFSYNC + rename(2).
+- **caveats**
+  - Async Wine exit drops queued writes rather than proving on-disk MTLBinaryArchive format corruption; never acquire Win32 loader/heap/COM locks inside DllMain.
+- **requires** []
+- **do_not_combine_with** []
+- **related_ids**
+  - `trap-wine-484ms-sigkill-exit`
+  - `pat-air-archive-bound-and-lazy`
+- **guide** [darwin-scheduler-present](../guides/darwin-scheduler-present.md)
+- **last_verified_utc** 2026-12-26T20:00:00Z
+
+### pat-split-present-adaptive-residency
+
+- **title** Split offscreen frame CB from nextDrawable() + two-mode adaptive MTLResidencySet
+- **tier** 0
+- **domain** Presentation & UMA Residency
+- **evidence** mac_verified_adjacent
+- **lifecycle** active
+- **effort** Medium
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+  - Wine + D3DMetal / Mullion
+  - MoltenVK / KosmicKrisp
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+  - Adjacent D3D9-D3D12 / Vulkan Metal titles
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symbols_or_flags**
+  - `CAMetalLayer.nextDrawable`
+  - `CAMetalLayer.residencySet`
+  - `MTLResidencySet`
+  - `beginCommandBufferWithAllocator:`
+- **donors**
+  - **label** dttdrv/mullion #744 (c61491c) · **url** <https://github.com/dttdrv/mullion/pull/744>
+  - **label** KhronosGroup/MoltenVK #2890 · **url** <https://github.com/KhronosGroup/MoltenVK/issues/2890>
+- **impact_measured** Eliminates GPU idle bubbles during nextDrawable() waits (AsyncPresentRing -63.2% producer burst 260.2 -> 95.8 ms) and cuts MoltenVK #2890 wired thrash 521,385 -> 303 wire events, P90 234.6 -> 21.0 ms, P50 36.8 -> 1.6 ms, 2.27 -> 8.80 FPS (3.4x) on M4 Pro 24 GB.
+- **mechanism** Commit offscreen frameCBs before calling [layer nextDrawable] inside @autoreleasepool, then execute Metal 4 waitForDrawable -> commit -> signalDrawable -> present -> signalEvent. Keep a global MTLResidencySet while currentAllocatedSize <= memory::Budget(device) and fall back with hysteresis to scoped per-encoder (Metal 3) or 16-64 MiB lifetime-partitioned per-CB residency sets (Metal 4, re-attached after every beginCommandBufferWithAllocator:).
+- **caveats**
+  - Do NOT claim a universal 50-80% hardware cliff; respect the 32-set cap, non-thread-safety, full-MTLHeap expansion invariant, and zero hazard tracking.
+- **requires** []
+- **do_not_combine_with** []
+- **related_ids**
+  - `pat-async-present-ring-mtl4-present-done`
+  - `pat-residency-eviction-and-lazy-sparse`
+  - `trap-residency-queue`
+- **guide** [residency-heaps-uma](../guides/residency-heaps-uma.md)
+- **last_verified_utc** 2026-12-26T20:00:00Z
+
+### pat-darwin-short-yield-rosetta-pri63
+
+- **title** Darwin PTHREAD_YIELD_TO_ZERO=0 / swtch()+micro-nap & opt-in Rosetta exceptionserver rank 63
+- **tier** 1
+- **domain** Darwin XNU Scheduler & Rosetta 2
+- **evidence** mac_verified
+- **lifecycle** active
+- **effort** Low
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Hybrid Wine + Direct Metal
+  - Wine + D3DMetal / Mullion
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+  - Adjacent Rosetta 2 / Wine workloads
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symbols_or_flags**
+  - `PTHREAD_YIELD_TO_ZERO=0`
+  - `WINMAC_SHORT_YIELD=1`
+  - `WINMAC_FAULT_PRIORITY=1`
+  - `swtch()`
+  - `THREAD_PRECEDENCE_POLICY`
+- **donors**
+  - **label** sahib453/WinMac #623 & #625 · **url** <https://github.com/sahib453/WinMac/issues/625>
+  - **label** Upstream Wine MR !12598 + XNU sched_prim.c · **url** <https://gitlab.winehq.org/wine/wine/-/merge_requests/12598>
+- **impact_measured** swtch() + <=50 us mach_wait_until cut wake lateness 6.8 ms -> 65 us and polling CPU 100% -> 3-4% (#623); rank-63 exceptionserver cut synthetic fault tail 216/240.6 ms -> 0.3/0.13 ms (p99 2,003 -> 40.6 us, neutral live M5 Pro FPS control, #625).
+- **mechanism** Avoid Darwin sched_yield() -> swtch_pri(0) 10 ms DEPRESSPRI=0 parks via zero-rebuild PTHREAD_YIELD_TO_ZERO=0 A/B or a 4-stage pause -> swtch() -> <=50 us mach_wait_until -> os_sync_wait_on_address ladder. Under Rosetta (sysctl.proc_translated==1), optionally promote com.apple.rosetta.exceptionserver from rank 31 (TH_BUCKET_SHARE_DF WCEL=75 ms) to rank 63 (TH_BUCKET_FIXPRI) via public Mach APIs while holding NSActivityLatencyCritical so XNU tep_qos_clamp does not override importance.
+- **caveats**
+  - Priority 63 on com.apple.rosetta.exceptionserver does NOT guarantee universal game FPS gains (neutral M5 Pro control); keep opt-in and always deallocate Mach thread ports + vm_deallocate.
+- **requires** []
+- **do_not_combine_with** []
+- **related_ids**
+  - `trap-darwin-sched-yield-depress-rosetta-pri31`
+  - `pat-game-mode-optin-appnap-union-span`
+- **guide** [darwin-scheduler-present](../guides/darwin-scheduler-present.md)
+- **last_verified_utc** 2026-12-26T20:00:00Z
+
+### pat-apple9-512-coherent-compute
+
+- **title** Empirical Apple9 GroupsStateAcrossBarrier 512 threads/core coherent compute cap
+- **tier** 0
+- **domain** Apple9 Compute & Metal 4
+- **evidence** mac_verified_adjacent
+- **lifecycle** active
+- **effort** Low
+- **applies_to_chips**
+  - M3
+  - M4
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+  - Wine + D3DMetal / Mullion
+  - MoltenVK / KosmicKrisp
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+  - Adjacent D3D12 / Metal compute workloads
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symbols_or_flags**
+  - `GroupsStateAcrossBarrier`
+  - `MTLForwardProgressUsage`
+  - `optimizeForPersistentKernel`
+  - `recommendedPersistentThreadgroupsPerGrid`
+- **donors**
+  - **label** dttdrv/mullion #725 (be9d613, M4 Pro) · **url** <https://github.com/dttdrv/mullion/pull/725>
+  - **label** Apple Metal Feature Set Tables (Oct 23, 2026) · **url** <https://developer.apple.com/metal/Metal-Feature-Set-Tables.pdf>
+- **impact_measured** Cut M4 Pro coherent barrier-state compute dispatch time 89-92 -> 5.7 ms (15.6-16.1x speedup / -93.7%) and eliminated 1,009-1,263 ms GPU watchdog timeouts.
+- **mechanism** When isApple9 && !isApple10 and shader reflection detects GroupsStateAcrossBarrier (globally coherent loop containing a group barrier with live per-thread SSA state across it), cap dispatchThreadBudget = 512 using max(512 / threadsPerThreadgroup, 1) while leaving barrier-free loops and lock-only pipelines at 1,024. On macOS 27+, pair with MTLForwardProgressUsage / optimizeForPersistentKernel / recommendedPersistentThreadgroupsPerGrid; hardware Compute Forward Progress starts strictly on Apple11 (M6).
+- **caveats**
+  - Verified empirical workaround on M3/M4, NOT a documented Apple hardware resident-thread limit; keep hardware microarchitectural root cause framed as a falsifiable hypothesis.
+- **requires** []
+- **do_not_combine_with** []
+- **related_ids**
+  - `pat-native-64bit-atomics-msl-cap`
+  - `trap-apple9-mtl4-alias-agx-hangs`
+- **guide** [metal4-sync-compute-tbdr](../guides/metal4-sync-compute-tbdr.md)
+- **last_verified_utc** 2026-12-26T20:00:00Z
+
+### pat-tbdr-hsr-visibility-fma-invariance
+
+- **title** TBDR HSR visibility buffers + SIMD atomic reduction, depth-prepass defused FMA & framebufferOnly render pass
+- **tier** 1
+- **domain** TBDR HSR & Metal 4 Presentation
+- **evidence** mac_verified_adjacent
+- **lifecycle** active
+- **effort** Medium
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+  - Wine + D3DMetal / Mullion
+  - MoltenVK / KosmicKrisp
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+  - Adjacent D3D11/D3D12/Vulkan Metal titles
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symbols_or_flags**
+  - `visibilityResultBuffer`
+  - `simd_is_helper_thread`
+  - `preserveInvariance`
+  - `fp contract(off)`
+  - `framebufferOnly`
+- **donors**
+  - **label** dttdrv/mullion #743 (a11bde2) & #730 · **url** <https://github.com/dttdrv/mullion/pull/743>
+  - **label** Apple MSL v4.1 + WWDC16 606 + vodka-macos #60 · **url** <https://github.com/mathiash98/vodka-macos/pull/60>
+- **impact_measured** Preserves HSR/Early-Z on non-discarding single-sample draws and cuts required PS stats atomics -96.875% (32 -> 1, #743); depth-prepass defused FMA lifts exact pixel parity 787,263 -> 999,615/999,615 on Metal 3 & 4 (#730).
+- **mechanism** Replace draw-level PS stats memory writes with hardware visibilityResultBuffer (<=256 KB, 8 B aligned) for non-discarding 1x draws, and aggregate required counters via simd_sum()/simd_or() masking !simd_is_helper_thread() (KK_WORKAROUND_3/4 safe). Set both [[position, invariant]] AND MTLCompileOptions.preserveInvariance=true (or MSC 0x10) plus defused mul+add FMA across Compute/Object/VS/HS/DS/GS/Mesh position chains. Present via a fullscreen-triangle render pass to keep CAMetalLayer.framebufferOnly=YES.
+- **caveats**
+  - [[early_fragment_tests]] is a compile error with [[depth]]/[[stencil]]; [[invariant]] alone is a silent no-op without preserveInvariance=true and does not cross lowered Compute/Object->Mesh boundaries.
+- **requires** []
+- **do_not_combine_with** []
+- **related_ids**
+  - `trap-framebufferonly-blit-illegal-3xfg`
+  - `pat-minimal-tex-usage`
+- **guide** [metal4-sync-compute-tbdr](../guides/metal4-sync-compute-tbdr.md)
+- **last_verified_utc** 2026-12-26T20:00:00Z
+
+### pat-r32-small-atomics-bounds-apple7-clean
+
+- **title** R32Uint promotion for narrow-int atomics, selective irradiance bounds & 2-Mac Apple7 clean passes
+- **tier** 1
+- **domain** Shaders & Codegen
+- **evidence** mac_verified
+- **lifecycle** active
+- **effort** Low
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Hybrid Wine + Direct Metal
+  - Pure ARM64 + Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symbols_or_flags**
+  - `WINMAC_METAL_SMALL_ATOMICS=1`
+  - `WINMAC_METAL_BOUNDS_FOR=1`
+  - `WINMAC_SHADER_CLEAN_PASSES=223`
+- **donors**
+  - **label** sahib453/WinMac #679/#700/#685/#494/#688/#667 · **url** <https://github.com/sahib453/WinMac/issues/679>
+  - **label** vodka-macos #53 + BareMetalVI #1141/#1102 · **url** <https://github.com/mathiash98/vodka-macos/issues/53>
+- **impact_measured** R32Uint promotion fixes 0/64 (R8) & 32/64 (R16) dropped atomics on M5 Pro (58,880/58,880 marked) and 3/3 -> 0/3 M4 Pro 144 KB OOB page faults at 0 FPS cost; selective bounds clears 56/56 -> 0/56 OOB irradiance reads at 0 ms vs ~5 ms/f global; Apple7 passes 64+128 lift M1 Max 16.28 -> 16.77 and base M1 10.2 -> 10.6 (+3.0%).
+- **mechanism** Promote atomic R8_UINT/R16_UINT UAV textures to R32Uint with compute pack/unpack on copies/uploads/readbacks and 0xFF/0xFFFF clear masks (never newTextureViewWithPixelFormat across bpp; use dedicated storage or packed-buffer CAS under placed-heap aliasing). Scope bounds checks strictly to the two irradiance-cache compute passes hitting the no-probe sentinel. Enable cleanup passes 64+128 on Apple7; apply BareMetalVI #1141 cube-array face unpack and #1102 v_writelane_b32 inactive-lane preservation.
+- **caveats**
+  - MTLTextureUsageShaderAtomic disables lossless compression; never disable global bounds across culling or unvalidated OOB_SELECT=3 passes.
+- **requires** []
+- **do_not_combine_with** []
+- **related_ids**
+  - `err-narrow-int-texture-atomics-r8-r16`
+  - `pat-sampler-lodbias-sec-and-m1-clean`
+- **guide** [shaders-air-agx](../guides/shaders-air-agx.md)
+- **last_verified_utc** 2026-12-26T20:00:00Z
+
+### pat-metalfx-sync-init-rt-reuse-uma16
+
+- **title** MetalFX synchronous init, FDS -76% TLAS reuse, Pure ARM64 HW RT/16-24G caps & cached binding plans
+- **tier** 1
+- **domain** Ray Tracing, MetalFX & CPU/UMA
+- **evidence** mac_verified
+- **lifecycle** active
+- **effort** Medium
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+  - Wine + D3DMetal / Mullion
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **applies_to_os**
+  - macOS 26
+  - macOS 27
+- **symbols_or_flags**
+  - `requiresSynchronousInitialization`
+  - `BAREMETAL_LOST_WRAPS=1`
+  - `LARP_MACOS_COMPOSITE=compact`
+- **donors**
+  - **label** dttdrv/mullion #724 (f47fdea) + FDS v0.9.1 · **url** <https://github.com/dttdrv/mullion/pull/724>
+  - **label** BareMetalVI #1149/#1152/#1153/#1156/#1169 + WinMac #627/#517/#25 · **url** <https://github.com/BareMetalVI/BareMetalVI/issues/1152>
+- **impact_measured** MetalFX sync init off-queue eliminates mid-sequence swaps (8.6 s vs 39.6 s); FDS v0.9.1 cuts M5/M6 TLAS -76% (1.09 -> 0.26 ms/f); BareMetalVI HW RT beats RT-off on M4 Pro (15.8-18.0 vs 13.8 med), cuts 16-18G peak 14.0 -> 12.6 GB, holds 24G RT flat at 757 MB (vs 2,869 MB OOM), and restores room reverb/radios (#1169); WinMac #517 M6 CrossArch holds +12% over 1h57m (27.01 vs 24.13 med, 0 errors).
+- **mechanism** Create MTLFXTemporalScaler/MTL4FXTemporalScaler with requiresSynchronousInitialization=YES on a background queue with temporary MTLFXSpatialScaler fallback (keeping host Wine loader code-signed). Reuse persistent scene RT structures across frames; pair 2,000 MB world cap + BAREMETAL_LOST_WRAPS=1 + 60-frame idle RT reclaim on 16-24 GB; precompute root-signature binding plans once per PSO across ~7,300 draws + 1,300 dispatches/f (#627); size M3 Max+ mip cap >=4 GiB (3,138 MiB zero-evict peak, #25).
+- **caveats**
+  - On BareMetalVI, disabling HW RT via BAREMETAL_METAL_RT=0 alone silently falls back to slow SW BVH unless BAREMETAL_BVH_BUILDER=0 is also set (#1158).
+- **requires** []
+- **do_not_combine_with** []
+- **related_ids**
+  - `trap-baremetal-rt-off-swbvh-and-mip768`
+  - `pat-rt-tlas-top-refit`
+  - `pat-crossarch-arm64-16gb-lift`
+- **guide** [rt-bvh-metalfx-denoised](../guides/rt-bvh-metalfx-denoised.md)
+- **last_verified_utc** 2026-12-26T20:00:00Z

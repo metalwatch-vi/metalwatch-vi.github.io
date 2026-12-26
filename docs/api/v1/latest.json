@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "project": "MetalWatch-VI",
   "site_url": "https://metalwatch-vi.github.io/",
-  "last_updated_utc": "2026-12-26T19:00:00Z",
+  "last_updated_utc": "2026-12-26T20:00:00Z",
   "portwatch_synced_utc": "2026-12-26T18:37:20Z",
   "policy": "Independent technical tracker. Zero game files, binaries, title shaders, screenshots, videos, or game download links. Public open-source metadata and user-reported hardware observations only.",
   "counts": {
@@ -64,62 +64,80 @@
     }
   },
   "playbook": {
-    "version": "v3.13",
-    "updated_utc": "2026-12-25T09:00:00Z",
+    "version": "v3.14",
+    "updated_utc": "2026-12-26T20:00:00Z",
     "blueprints": [
       {
         "slug": "mach-vm-uma",
-        "title": "Zero-Copy Guest Physical Memory, Residency & UMA Budgets (v1.12)",
+        "title": "Zero-Copy Guest Physical Memory, Residency & UMA Budgets (v1.13)",
         "priority": "Critical · #1",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/mach-vm-uma.md"
       },
       {
         "slug": "shaders-air-agx",
-        "title": "Wave64->Wave32, MSC/AIR Codegen, RT/BVH & AGX Errata (v1.12)",
+        "title": "Wave64->Wave32, MSC/AIR Codegen, RT/BVH & AGX Errata (v1.13)",
         "priority": "Critical · #2",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/shaders-air-agx.md"
       },
       {
         "slug": "rt-bvh-metalfx-denoised",
-        "title": "Persistent Console BVH Mirroring, HW RT & MetalFX Reconstruction (v1.10)",
+        "title": "Persistent Console BVH Mirroring, HW RT & MetalFX Reconstruction (v1.11)",
         "priority": "Critical · #3",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/rt-bvh-metalfx-denoised.md"
       },
       {
         "slug": "upscaling-nax-metalfx",
-        "title": "MetalFX 4, FSR 4 INT8 NAX, MTLTensor & HDR10 Reconstruction (v1.3)",
+        "title": "MetalFX 4, FSR 4 INT8 NAX, MTLTensor & HDR10 Reconstruction (v1.4)",
         "priority": "Critical · #4",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/upscaling-nax-metalfx.md"
       },
       {
         "slug": "cpu-wall-hle-offloads",
-        "title": "Breaking the CPU Wall: Lock-Free Recording, GPU Descriptors & HLE (v1.10)",
+        "title": "Breaking the CPU Wall: Lock-Free Recording, GPU Descriptors & HLE (v1.11)",
         "priority": "Critical · #5",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/cpu-wall-hle-offloads.md"
       },
       {
         "slug": "tbdr-pass-fusion",
-        "title": "TBDR Pass Fusion, Indirect Splits, Tile Limits & Compression (v1.12)",
+        "title": "TBDR Pass Fusion, Indirect Splits, Tile Limits & Compression (v1.13)",
         "priority": "High · #6",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/tbdr-pass-fusion.md"
       },
       {
         "slug": "darwin-io-tdp-runtime",
-        "title": "Darwin DirectStorage, Presentation, Fault Recovery & Shared-TDP (v1.12)",
+        "title": "Darwin DirectStorage, Fault Recovery, Audio & Shared-TDP (v1.13)",
         "priority": "High · #7",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime.md"
       },
       {
         "slug": "aot-hw-tso-post-rosetta",
-        "title": "Post-Rosetta (macOS 28) Static AOT, HW TSO, Patching & ABI (v1.10)",
+        "title": "Post-Rosetta (macOS 28) Static AOT, HW TSO, Patching & ABI (v1.11)",
         "priority": "Strategic · #8",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/aot-hw-tso-post-rosetta.md"
       },
       {
         "slug": "air-mtlb-archives",
-        "title": "Direct In-Process AIR, MTLB Containers, Pipeline Archives & Validation (v1.0)",
+        "title": "Direct In-Process AIR, MTLB Containers, Pipeline Archives & Validation (v1.1)",
         "priority": "High · #9",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/air-mtlb-archives.md"
+      },
+      {
+        "slug": "darwin-scheduler-present",
+        "title": "Darwin/XNU Scheduling, Rosetta Faults, Wine Exit & Split Present (v1.0)",
+        "priority": "Critical · #10",
+        "md_url": "https://metalwatch-vi.github.io/playbook/guides/darwin-scheduler-present.md"
+      },
+      {
+        "slug": "residency-heaps-uma",
+        "title": "MTLResidencySet, Adaptive UMA Fallback, Heap Partitioning & 16 GB Budgets (v1.0)",
+        "priority": "Critical · #11",
+        "md_url": "https://metalwatch-vi.github.io/playbook/guides/residency-heaps-uma.md"
+      },
+      {
+        "slug": "metal4-sync-compute-tbdr",
+        "title": "Metal 4 Sync, Apple9 Coherent Compute, HSR/Early-Z & Depth Invariance (v1.0)",
+        "priority": "Critical · #12",
+        "md_url": "https://metalwatch-vi.github.io/playbook/guides/metal4-sync-compute-tbdr.md"
       }
     ]
   },
@@ -8326,6 +8344,27 @@
   "recent_changelog": [
     {
       "date": "2026-12-26",
+      "timestamp": "2026-12-26T20:00:00Z",
+      "audience": "user",
+      "expires_at": "2027-01-02T20:00:00Z",
+      "tag": "Playbook v3.14 (12 Lossless Engineering Blueprints + 16 Verified Leads) & Frontpage Adamantium Spotlight Auto-Sync",
+      "delta": "Playbook v3.14 (12 Blueprints: +darwin-scheduler-present, +residency-heaps-uma, +metal4-sync-compute-tbdr; 16 leads drained + 6 primary-source audits; +7 patterns, +5 traps, +2 compiler errata, +1 dead end) · Frontpage #dev-breakthroughs dynamic auto-sync (Wine 484 ms SIGKILL drain Mullion #718, Darwin sched_yield 10 ms trap & Rosetta rank-31 starvation WinMac #623/#625, Apple9 16x coherent compute 512 cap Mullion #725 + FB22683138 singleton MTL4Compiler + R8/R16 atomic OOB/drop WinMac #679/#700) · Frontpage SEO & pinned stale-copy refresh across EN/ES/FR/DE/PT",
+      "title": "Playbook v3.14 expands to 12 lossless Apple Silicon engineering Blueprints, drains 16 verified leads, and auto-syncs the Frontpage Adamantium Spotlight",
+      "text": "Released Apple Silicon Porting Playbook v3.14 (Schema v2.1), losslessly splitting the three ~46 KB guides into three new dedicated Blueprints (12 Blueprints total: +darwin-scheduler-present, +residency-heaps-uma, +metal4-sync-compute-tbdr) so every guide stays well under 50 KB while preserving 100% of prior engineering detail and integrating all 16 verified leads calibrated against 6 primary-source Apple, XNU, Wine, and Mesa audits. Added 7 structured patterns, 5 traps, 2 compiler errata, and 1 dead end covering Wine's 484.375 ms SIGKILL shutdown timer and bounded DLL_PROCESS_DETACH archive drain (Mullion #718), Darwin sched_yield() -> swtch_pri(0) 10 ms DEPRESSPRI parks with PTHREAD_YIELD_TO_ZERO=0 and Rosetta com.apple.rosetta.exceptionserver rank-31 starvation (WinMac #623/#625), Apple9 GroupsStateAcrossBarrier 512 threads/core coherent compute cap (89-92 -> 5.7 ms / 16x, Mullion #725), macOS 26 concurrent MTL4Compiler heap corruption (FB22683138 / KK_WORKAROUND_11, distinct from libmetalirconverter DTS 901525022), narrow-int R8/R16 texture atomic corruption and R32Uint promotion (WinMac #679/#700, vodka-macos #53, srt54558 #391), split frame-vs-present CBs and two-mode adaptive MTLResidencySet fallback (Mullion #744 + MoltenVK #2890 521k -> 303 wire events / 3.4x FPS), TBDR HSR/Early-Z visibility buffers and -96.875% SIMD atomic reduction (Mullion #743), depth-prepass defused FMA invariance (Mullion #730), CAMetalLayer.framebufferOnly=true fullscreen render-pass law, MetalFX requiresSynchronousInitialization (Mullion #724), Apple7 agx_background far=0x10 RTKit panic isolate matrix (WinMac #731), FDS -76% TLAS reuse, BareMetalVI HW RT 16-24 GB caps and mono convolution reverb (#1149/#1152/#1153/#1158/#1169), and WinMac #685/#688/#663/#517/#627/#630/#25. Upgraded #dev-breakthroughs on the front page to auto-sync footer summaries and Delta version badges directly from data/playbook.json and refreshed localized SEO and pinned copy across EN/ES/FR/DE/PT.",
+      "highlights": [
+        "**`Playbook v3.14` Expands to `12` Lossless Engineering Blueprints:** Splits the three largest guides cleanly into `darwin-scheduler-present.md`, `residency-heaps-uma.md`, and `metal4-sync-compute-tbdr.md`, preserving 100% of prior detail and draining all 16 verified leads + 6 primary-source Apple/XNU/Wine audits.",
+        "**Three New Frontpage Adamantium Breakthroughs (Auto-Synced):** Highlights Wine's `484.375 ms` SIGKILL exit guillotine (`Mullion #718`), Darwin's `10 ms` `sched_yield()` trap + `PTHREAD_YIELD_TO_ZERO=0` & Rosetta rank-31 fault starvation (`WinMac #623/#625`), and Apple9's `16x` coherent compute cap (`Mullion #725`) + `FB22683138` singleton `MTL4Compiler` + `R8/R16` atomic corruption (`WinMac #679/#700`).",
+        "**Frontpage Auto-Sync & Stale-Copy Cleanup:** Makes `#dev-breakthroughs` footer leads and Delta version buttons read dynamically from `data/playbook.json` and updates localized SEO descriptions and pinned copy across all 5 languages (`EN`/`ES`/`FR`/`DE`/`PT`)."
+      ],
+      "human_wins": [
+        "Playbook v3.14 Expands to 12 Lossless Engineering Blueprints: Adds three dedicated guides for Darwin scheduling and split presentation, adaptive Metal residency and 16 GB heaps, and Metal 4 sync and Apple9 coherent compute, keeping every technical guide crisp without summarizing away prior engineering details.",
+        "Sixteen Verified Breakthroughs Integrated from Primary Sources: Documents actionable fixes for Wine shutdown cache loss, macOS thread-yield pauses, Rosetta fault starvation, Apple9 compute stalls, macOS 26 compiler crashes, narrow-integer texture atomics, Early-Z depth invariance, and hardware ray-tracing memory caps.",
+        "Frontpage Engineering Spotlight Now Auto-Syncs: The home page engineering breakthroughs box now pulls its summary footer and versioned Delta button straight from the Playbook data, eliminating manual version drift.",
+        "Localized Frontpage Descriptions Refreshed Across Five Languages: Updated search descriptions and spotlight text across English, Spanish, French, German, and Portuguese to reflect live top ports, 208 audited runs, and 12 Blueprints."
+      ]
+    },
+    {
+      "date": "2026-12-26",
       "timestamp": "2026-12-26T19:00:00Z",
       "audience": "user",
       "expires_at": "2027-01-02T19:00:00Z",
@@ -8469,27 +8508,6 @@
         "VODKA v0.9.2 Retakes Top PC Ceiling & vodka-macos Upgrades: VODKA v0.9.2 adds flat frame pacing and DualSense support with zero shader rebuilds to retake first place at 93.4%, while vodka-macos merges VODKA 0.9.1, MetalSharp Wine 17.0, and Series S FSR 4.",
         "Florida Driving Sim v0.7.9 Memory & Stability Wave: Adds 18 GB out-of-memory caps saving over 2 GB, wired-memory trims for 32-48 GB+ Macs, macOS 26 streaming fixes, and steady power lines, needing one clean independent native FPS log to unlock Verified status.",
         "Cross-Port Graphics Diagnostics & Bench Tool Fix: Engineers isolated a cross-port 32-bit atomic texture bug on M4 GPUs and missing secondary sampler LOD bias, while the MetalWatch Bench analyzer now rejects bogus non-FPS counters by cross-checking frame time."
-      ]
-    },
-    {
-      "date": "2026-12-23",
-      "timestamp": "2026-12-23T07:55:00Z",
-      "audience": "user",
-      "expires_at": "2026-12-30T07:55:00Z",
-      "tag": "ZverDVD v0.4.0 (mt-171..mt-173), VODKA v0.9.1 Mirror, Playbook v3.12 (13 GOLD Leads), srt54558 #390 & WinMac #578/#613",
-      "delta": "ZverDVD ★ 16 v0.4.0 (e94bf8f..f9398e6, mt-171..mt-173 19.4/20.2/23.1 avg FG off, PAGER_ARENA 5/5) · VODKA v0.9.1 (git.vodka.build / git.gtahub.st) · PortWatch Lab 94.6% / 94.1% · srt54558 #390 pan-hitch root cause · WinMac ★ 608 (#578/#607/#608/#613) · vodka-macos 9d506ba · florida-boot 10.3 GB note · Playbook v3.12 (13 GOLD leads drained)",
-      "title": "ZverDVD v0.4.0 logs Rush Hour runs up to 23.1 avg FG off (mt-171..mt-173); VODKA v0.9.1 ships on self-hosted Forgejo; Playbook v3.12 drains 13 GOLD leads",
-      "text": "Updated Animacustoms/ZverDVD_M1_Max to v0.4.0 (e94bf8f..f9398e6, ★ 16, 64.8% Verified held awaiting 2nd-Mac v0.4.0/16 GB logs), adding the experimental ZverDVD.app launcher, VICTORY_PAGER_ARENA=1 + RESIDENCY_KEEP=250 eliminating motorway world-pauses across 5/5 Rush Hour runs (>24 GB only), and VICTORY_THREAD_PRIORITY=record_high. Appended 3 standardized Rush Hour FG-off author benchmarks on M1 Max 32c / 32 GB (mt-171..mt-173, total 173): 19.4 avg Max 1080p, 20.2 avg Max 720p, and 23.1 avg Pro 720p zverdvd_eco (0 crashes, 0 GPU errors). Synced PC Ceiling to PortWatch Lab 2026-12-23T05:37:31Z (4,973 testers / 5,497 reports): #1 larp-more-better at 94.6% (★ 1.73k, 136 testers, 28.4 FPS, 0.34 c/h) and #2 vodka at 94.1% (920 testers, 30.0 FPS, 0.12 c/h) following the v0.9.1 release on git.vodka.build/skuza/vodka and git.gtahub.st/skuza/vodka (raw reflections, FIFO texture streaming drain). Updated srt54558/macbox-gdk (#390 isolating beta 1138797 40-56 pan hitches to publish_owned_span forcing zc_pins_valid ~1,400-texture re-uploads, with patch cutting back to 16-26), sahib453/WinMac (★ 608; #578 MTL4_FG_ASYNC_Q=1 ~10s freezes every ~3s in staging, #613 PS_BlitColour letterbox glare root cause, #607 M3/M4 FSR4 simdgroup PR, #608 present filter PR), mathiash98/vodka-macos (9d506ba: direct MVFG 2x & saved FSR4 Series X story play, Series S depth hints, #46 HDR10 pow(0) PR, #49 macOS 26.6.2 Rosetta startup crash, author 2h M5 Pro Series X ~23 native FPS X note), and florida_boot (Dec 23 X note claiming GPU memory down to 10.3 GB with full fidelity & RT, still Private / Unlisted, 20.0% held). Drained all 13 GOLD leads into Playbook v3.12 across the core hub, catalogs, and blueprints.",
-      "highlights": [
-        "**`ZverDVD v0.4.0` (`★ 16`, `f9398e6`) & Rush Hour (`mt-171..mt-173`, total `173`):** Ships experimental `ZverDVD.app` launcher, `PAGER_ARENA=1` eliminating motorway pauses (`5/5` runs), and `record_high`; M1 Max 32 GB logs `19.4 avg` Max 1080p, `20.2 avg` Max 720p, and `23.1 avg` Pro 720p FG off (`64.8%` held).",
-        "**`VODKA v0.9.1` & PortWatch Lab (`94.6%` / `94.1%`):** `VODKA v0.9.1` releases on `git.vodka.build` and `git.gtahub.st` (raw reflections, FIFO texture streaming drain); PortWatch Lab (`4,973` testers / `5,497` reports) tracks `#1 larp-more-better` (`94.6%`, `0.34 c/h`) and `#2 vodka` (`94.1%`, `0.12 c/h`).",
-        "**`Playbook v3.12` (13 GOLD Leads) & Active Port Telemetry:** Drains 13 verified leads across patterns, traps, bottlenecks, dead ends, and blueprints; logs `srt54558 #390` pan-hitch root cause, `WinMac #578/#607/#608/#613` (`★ 608`), `vodka-macos 9d506ba` (`#46/#49`), and `florida_boot` `10.3 GB` GPU memory note."
-      ],
-      "human_wins": [
-        "ZverDVD v0.4.0 M1 Max Stutter Fix & Benchmarks: Adds an experimental native launcher and pager-arena memory handling that removes motorway pauses across five consecutive Rush Hour runs, reaching 19.4 avg native FPS at Max 1080p and 23.1 avg at Pro 720p with Frame Gen off.",
-        "VODKA v0.9.1 Self-Hosted Release: Ships raw reflections and FIFO texture streaming drain on self-hosted and mirror infrastructure while holding 94.1% behind larp-more-better at 94.6% in PC testing.",
-        "Playbook v3.12 Engineering Update: Integrates 13 newly verified Apple Silicon findings across temporal clamping, Metal 4 safety, Apple9 ray-tracing refits, ARM64 CrossArch 16 GB speedups, and M1 Max tuning.",
-        "Active Diagnostics Across Leading Ports: MacBox GDK isolates beta camera-pan hitches to unnecessary texture re-uploads, WinMac diagnoses cutscene glare and prepares faster M3/M4 FSR4 math, vodka-macos saves Series X FSR4 story settings, and private native port florida_boot reports cutting GPU memory to 10.3 GB."
       ]
     }
   ]

@@ -127,6 +127,8 @@ class RecommendationTests(unittest.TestCase):
             self.assertNotIn("v0.1.16", m_sec.group(1), sec_id)
         self.assertIn('id="dev-breakthroughs"', home)
         book = build.load_json("playbook.json")
+        self.assertIn(f'Playbook {book["meta"]["version"]} · {len(book["guides"])} Blueprints', home)
+        self.assertIn(f'{book["meta"]["version"]} Delta ↗', home)
         featured = book["meta"]["featured_breakthroughs"]
         self.assertEqual(len(featured), 3)
         for item in featured:
@@ -191,7 +193,7 @@ class PlaybookTests(unittest.TestCase):
 
     def test_guide_version_parity(self):
         guides = self.book["guides"]
-        self.assertEqual(len(guides), 9)
+        self.assertEqual(len(guides), 12)
         for guide in guides:
             name = guide["slug"] + ".md"
             source = read(ROOT / "data/guides" / name)
@@ -299,7 +301,7 @@ class SiteTests(unittest.TestCase):
     def test_sitemap_and_seo(self):
         sitemap = ET.parse(DOCS / "sitemap.xml")
         urls = {loc.text for loc in sitemap.findall(".//{*}loc")}
-        self.assertEqual(len(urls), 29)
+        self.assertEqual(len(urls), 32)
         for path in ("air-mod", "m6", "ports/winmac", "ports/macbox-gdk", "ports/baremetalvi"):
             self.assertIn(f"https://metalwatch-vi.github.io/{path}/", urls)
             page = read(DOCS / path / "index.html")

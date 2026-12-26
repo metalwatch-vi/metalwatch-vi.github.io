@@ -262,7 +262,7 @@ def check_site_integrity():
         ("index.html", 250),
         ("data-en.js", 45),
         ("style.css", 48),
-        ("playbook/index.html", 240),
+        ("playbook/index.html", 320),
     ):
         sz_path = docs_dir / rel_sz
         if sz_path.is_file():

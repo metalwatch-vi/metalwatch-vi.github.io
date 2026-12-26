@@ -1,6 +1,6 @@
 # TBDR Pass Fusion, Indirect Splits, Tile Limits & Lossless Compression (M1-M6)
 
-> **Blueprint `v1.12` · `Playbook v3.13` · `Schema 2.1` (Updated 2026-12-25):** Hardware tile, mesh, MSAA, ICB, and barrier limits are `apple_docs`/`guest_exact` (Metal Feature Set Tables Oct 23, 2026, Metal 3/4 SDK headers & Tech Talk `111431`, MSL Spec, W3C `gpuweb #5351`, `wgpu`, D3D12 Enhanced Barriers, D3D11.3 15.4.1). Console-port behavior comes from `mac_verified` traces (`srt54558 1166ea8/600936f/76fe144/c412bb596/#31/#59/#114/#162/#166/#211/#250/#252/#269/#280/#307/#321/#329`, `0xjohnny #83`, `MetalX 8d83d80`, `WinMac d217a8a/#37/#158/#164`, `rustory-vi 6dc5e48`, `ForjaVI #13/#14/#16`, `BareMetalVI #8/#1008`, `ZverDVD 71e49fc`, `larp-macos 5e39f95`, `zzoko 0024`, `vodka-macos 11095dc/c1bdbde/42ac17f/#9`, `MetalWatch #25`, `florida-driving-sim v0.1.1`, `vodka b419376`, `larp #5225`). Adjacent evidence (`mac_verified_adjacent`) names its workload (`dttdrv/mullion #514/#538/#554/#559/#560/#583/#584/#590/#625`, `AnyPS5-ARM #248/#250/#257`, `Bloodborne Mac PR #33`, `nxnative`, `MacBox #43`, `KosmicKrisp`, `MoltenVK`, Asahi/Honeykrisp). Unproven Metal behaviors remain `hypothesis`.
+> **Blueprint `v1.13` · `Playbook v3.14` · `Schema 2.1` (Updated 2026-12-26):** Hardware tile, mesh, MSAA, ICB, and barrier limits are `apple_docs`/`guest_exact` (Metal Feature Set Tables Oct 23, 2026, Metal 3/4 SDK headers & Tech Talk `111431`, MSL Spec, `wgpu`, D3D12 Enhanced Barriers, D3D11.3 15.4.1). Console-port behavior comes from `mac_verified` traces (`srt54558 1166ea8/600936f/76fe144/c412bb596/#31/#59/#114/#162/#166/#211/#250/#252/#280/#307/#321/#329/#389`, `0xjohnny #83`, `MetalX 8d83d80`, `WinMac d217a8a/#158/#164/#241/#458/#652`, `rustory-vi 6dc5e48`, `ForjaVI #14/#16`, `BareMetalVI #8/#1008`, `ZverDVD 71e49fc/29d353f`, `larp-macos 5e39f95`, `zzoko 0024`, `vodka-macos #9`, `florida-driving-sim v0.1.1`). Adjacent evidence (`mac_verified_adjacent`) names its workload (`dttdrv/mullion #437/#514/#538/#554/#559/#560/#583/#584/#590/#625/#633/#634/#635/#703/#704/#709`, `AnyPS5-ARM #248/#250/#257`, `nxnative`, `MacBox #43`, `KosmicKrisp`, `MoltenVK #2841/#2893`). Unproven Metal behaviors remain `hypothesis`. Hidden TBDR killers (TVB Partial Renders, HSR/Early-Z, visibility buffers & SIMD-group atomic reduction `Mullion #743`), Apple9 coherent compute `512` cap (`Mullion #725`), depth-prepass FMA invariance (`Mullion #730`), Metal 4 `ResourceAlias` sync calibration (`WinMac #542/#663/#517`), lossless compression, `CAMetalLayer.framebufferOnly = true`, and Physical-Interval `HoistedCopy` (formerly Sections 5-6) were losslessly split into sibling blueprint **`metal4-sync-compute-tbdr.md`**.
 
 ## 1. TBDR Realities, Hardware Limits & Tile Format Expansion (`Apple 7-11`)
 
@@ -143,78 +143,9 @@ Omitting `DiscardResource` defaults discarded private RTs/depth to `MTLLoadActio
 
 ---
 
-## 5. Hidden TBDR Killers: Partial Renders (TVB), HSR vs Z-Prepass & Raster Order Groups
+## 5-6. Hidden TBDR Killers, HSR/Early-Z, Compression, `framebufferOnly` & Metal 4 Sync (Moved to `metal4-sync-compute-tbdr.md`)
 
-### Tiled Vertex Buffer (TVB) Overflow & Implicit Partial Renders
-
-- **Mechanism (`apple_docs` WWDC20 10602 + `mac_verified_adjacent` Asahi/Honeykrisp `hk_cmd_draw.c`):** AGX bins post-transform vertex/mesh outputs + per-tile primitive lists into the **Tiled Vertex Buffer (TVB)**. Overflowing TVB mid-pass forces firmware to trigger a **Partial Render**: halting tiling, executing partial fragment shading + **`partial_eot` store** of active tile state to DRAM, reclaiming TVB, resuming tiling, and running **`partial_bg` load** from DRAM!
-- **`Memoryless` Under Partial Render (`hypothesis`, Test 7.4):** Because AGX must preserve active tile state across a partial render, a TVB overflow on a pass with `MTLStorageModeMemoryless` attachments risks forcing hidden transient DRAM spill backing (defeating zero-RAM and zero-BW benefits) or instability; verify empirically via Test 7.4. Note that a TVB Partial Render is distinct from a tile-layout attachment spill.
-- **Mitigations:** Pack vertex/mesh varyings (`half`, `[[flat]]`), GPU frustum/cluster-cull before binning, avoid unnecessary layered shadow cascades in one massive pass, and if a pathological geometry pass still triggers Partial Renders, **an intentional pass split on compact intermediates beats a firmware Partial Render spilling all MRTs + Depth!**
-
-### Hardware HSR Preservation & Console Z-Prepass Decision Rule
-
-- **Exact HSR / Early-Z Disruptors (`apple_docs` WWDC20 + W3C `gpuweb #5351` Jan 2026):**
-  1. **`[[depth(any)]]`, `[[depth(less)]]`, AND `[[depth(greater)]]`:** Verified directly by Apple's Metal engineer in `gpuweb #5351` (Jan 2026): **"Metal always disables early Z if you write depth"**; `less`/`greater` offer zero early-Z/HSR benefit over `any` on Apple Silicon Metal today!
-  2. **`discard_fragment()` (alpha-test):** Forces fragment execution before visibility commit.
-  3. **Fragment `device` UAV writes / atomics without `[[early_fragment_tests]]`:** Conservatively forces late depth testing to avoid side effects on occluded pixels. Add `[[early_fragment_tests]]` ONLY when guest semantics guarantee no `discard` or depth write (note: verify on M5 `AGXG17C` when combining `[[early_fragment_tests]]` with 3D texture writes).
-  4. **`[[sample_mask]]` output & `alphaToCoverageEnabled`** (and watch KosmicKrisp's zero-color-attachment MSAA `sample_mask` erratum).
-  5. **Alpha blending / changing color write masks mid-pass:** Flushes HSR for all queued opaque surfaces behind translucent primitives in that tile.
-- **Mandatory Intra-Pass Draw Order:** (1) **All Opaque** (no CPU front-to-back sort needed; keep color write masks uniform) -> (2) **Alpha-Test / Depth-Feedback** -> (3) **Translucent / Blended** (back-to-front).
-- **Console Z-Prepass Keep-vs-Kill Rule:**
-  - **KILL / SKIP:** Standard opaque G-Buffer or forward passes where depth is not read by pre-shading compute. Redundant Z-prepasses double vertex/tiler cost, double TVB Partial-Render risk, and force a Depth store+reload while HSR already eliminates opaque overdraw for free.
-  - **KEEP / ADAPT:** (a) Dense alpha-tested foliage/fences (run cheap discard-only depth pre-pass, then shade heavy PBR with `MTLCompareFunctionEqual` and NO `discard_fragment()`), OR (b) when downstream compute (Hi-Z, SSAO/GTAO, compute light clustering) consumes depth prior to shading.
-
-### `[[raster_order_group(n)]]` Contention (`apple_docs`, `Apple 4-11`)
-
-Up to **8** raster order groups (`0..7`) enforce primitive-order pixel interlock (`wait_pix`/`signal_pix`) at the exact same `(x, y)` location. Overlapping fragments stall at `wait_pix`, cutting SIMD occupancy under high overdraw.
-- Use plain **`[[color(n)]]` programmable blending** (or fixed-function blend) for same-pixel color RMW whenever possible.
-- Reserve `[[raster_order_group(n)]]` for ordered same-pixel `device` buffer/OIT RMW, deferring the first ROG access as late as possible in the shader and putting disjoint resources in distinct group indices. ROGs cannot synchronize neighboring pixels (must split pass).
-
----
-
-## 6. Lossless Compression (`Apple 7-9` vs `Apple 10+`), Upload Optimization & Physical-Interval Hoisting
-
-### Family-Gated Compression Matrix (`apple_docs`, Tech Talk `111431` + `mac_verified_adjacent`)
-
-Lossless compression cuts DRAM read/write bandwidth `23-50%` (`gpuweb #744`; `Bloodborne Mac PR #33` lifted M3 Pro 18 GB 1440p **`28.5 -> 40.2 FPS`**) while slightly increasing metadata allocation size (`mach-vm-uma.md`):
-
-| Texture Property / Usage Flag | `Apple 7-9` (M1-M4) | `Apple 10-11` (M5/M6, Universal Texture Compression) |
-| :--- | :---: | :---: |
-| `Private` `ShaderRead \| RenderTarget` (uncompressed) | **Compressed** | **Compressed** |
-| **`MTLTextureUsageShaderWrite`** | **Decompressed** | **Compressed (`Tech Talk 111431`); DO NOT strip on Apple 10+!** |
-| **`MTLTextureUsageShaderAtomic`** | **Decompressed** | **Decompressed (`apple_docs`: explicitly disables lossless)** |
-| **`MTLTextureUsagePixelFormatView`** (cross-class cast) | **Decompressed** | **MUST declare for cross-class casts (`RGBA8 <-> R32/RG16`, `apple_docs` & `mullion 08e08be` M5 Pro corruption caveat!)** |
-| Linear <-> sRGB view / `MTLTextureSwizzleChannels` | **Compressed (free!)** | **Compressed (free!)**; no `PixelFormatView` needed (`gpuweb #744`) |
-| `X32_Stencil8` view of `Depth32Float_Stencil8` | Requires `PixelFormatView` | Requires `PixelFormatView` (`nxnative #106`, `gpuweb #6876`) |
-| `MTLTextureUsageUnknown` / Buffer-backed linear texture | **Decompressed** | **Decompressed** |
-
-- **`srt54558 #269` (`ArnaudJNV91` Base M5 24 GB) & `vodka-macos 11095dc / c1bdbde` & `b419376 / larp #5225`:**
-  - **Base M5 Compression Sensitivity (`srt54558 #269`):** Warm-up-controlled base M5 synthetic probes link lossless RT compression sensitivity to `PixelFormatView` rather than `ShaderWrite` (un-warmed probes produced a false `55%` GPU clock-ramp gain; always warm clocks before synthetic compression A/Bs).
-  - **Single-Sample 4K->720p HUD Compositor (`vodka-macos 11095dc`) & P3 `sRGB` (`WinMac #37`):** Samples 4K RGBA8 HUD once into a persistent `1280x720` plane for `2x` two-picture compositing (exact `3:1` center-texel parity at 720p; presenter pool `98 -> 70 MiB`, `-28.1 MiB`; M5 Pro composite `0.435 -> 0.195 ms` Metal 3 / `0.429 -> 0.185 ms` Metal 4). On P3 wide-gamut displays (`WinMac #37`), map `B4G4R4A4 -> RGBA8Unorm` and set `CAMetalLayer.colorspace = sRGB` to avoid washed-out/oversaturated HUD output.
-  - **Typed-View Probe (`vodka-macos c1bdbde` & `42ac17f`, calibrated by `MetalWatch #25`):** Probes `R32_UINT` writer + `RGB9E5` sampled views across `2,176` mip/volume/cube samples in a separate process (`20 -> 0` staged alias copies/frame; D3DMetal-only). **CRITICAL CAVEAT (`MetalWatch #25`, M4 Pro 24 GB):** `c1bdbde` packed lighting views crashed open world after `~2 min` on M4 Pro 24 GB (Metal 4 GPU page faults; Metal 3 broken geometry + hang; stable off); `vodka-macos 42ac17f` now probes Metal 4 before opting in.
-  - **16-px Reflection Alignment & `12x12` Halo Scratch (`vodka b419376` + `larp #5225`):** Unaligned scaled targets (non-multiples of 16 px, common on 16:10 MacBook viewports like `1512x982` or `853x480`) cause repeating reflection stripes; full-res `8x8` reflection groups with 2-texel halos require `12x12` scratch (stride `16`, `4,608 B` vs `1,536 B`).
-- **`optimizeContentsForGPUAccess:` ROI (`apple_docs`):** `Private` textures filled via render passes or `copyFromBuffer:toTexture:` compress automatically. Call `optimizeContentsForGPUAccess:` only once after CPU `replaceRegion:` on static `Shared` textures; never on `Private` RTs, BC/ASTC, or CPU-readback targets.
-- **Safe Pre-Bind Migration (`Bloodborne Mac PR #33` + `ForjaVI #13`):** Strip `ShaderWrite` only on `![device supportsFamily:MTLGPUFamilyApple10]` and `PixelFormatView` when no cross-class cast is predicted; upgrade out-of-pass via GPU copy + residency update.
-
-### Safe D3D12 Prelude Hoisting (`HoistedCopy` / `cs_hoist_try`) Under Physical Aliasing
-
-`Mullion #514` (`HoistedCopy`) cut copy benches `6.8x-147x` and `nxnative` `cs_hoist_try` cut render/compute encoders (`149 -> 129` / `28 -> 8`). **Handle-equality checks fail silently under DX12 `CreatePlacedResource` heap aliasing and Mach `mach_vm_remap` slabs.** Resolve every access of candidate prelude operation `O` and open-pass prefix `P` to canonical semi-open physical intervals:
-`PhysInterval = (storage_domain, backing_id, byte_start, byte_end)` + `alias_epoch` (using full allocation range for opaque tiled textures across distinct aliases; refining by `(mip, slice, plane)` only within one non-aliased allocation outside the sparse mip tail).
-
-```text
-Hoist O ahead of open-pass prefix P ONLY IF ALL 6 hold:
-  1. No RAW: W_phys(P) intersect R_phys(O) == empty   (a.start < b.end && b.start < a.end on same backing_id)
-  2. No WAR: R_phys(P) intersect W_phys(O) == empty   (prevents O overwriting inputs still read by P!)
-  3. No WAW: W_phys(P) intersect W_phys(O) == empty
-  4. Bindless / indirect escape hatch: if O or P has unconstrained bindless UAV/raw-pointer writes or unknown
-     indirect ranges, over-approximate to writable pool and FORBID hoisting (nxnative #213).
-  5. Barrier fence: any D3D12_RESOURCE_BARRIER_TYPE_ALIASING, global Enhanced Barrier (SYNC_ALL / LAYOUT_UNDEFINED),
-     fence, query, predication, or indirect-arg dependency acts as an impassable hoist stop.
-  6. Immutability & cross-VA visibility: dynamic upload-ring slices must stay immutable until P completes;
-     add MTL4VisibilityOptionResourceAlias on Metal 4 across mach_vm_remap dual-VA aliases.
-```
-
-Keep FIFO order among hoisted ops in the prelude (`MTL4ComputeCommandEncoder` runs blit + compute in one encoder).
+All TVB Partial Render analysis, HSR/Early-Z preservation rules, hardware `visibilityResultBuffer` + SIMD-group atomic reduction (`Mullion #743`), `[[raster_order_group(n)]]`, Apple9 coherent compute `512` threads/core workaround (`Mullion #725`), depth-prepass position invariance & defused FMA (`Mullion #730`), lossless compression matrix (`Apple 7-9` vs `Apple 10+`), `CAMetalLayer.framebufferOnly = true` fullscreen-triangle render-pass law, and Physical-Interval `HoistedCopy` now live losslessly in sibling blueprint **`metal4-sync-compute-tbdr.md`**.
 
 ---
 
@@ -278,10 +209,10 @@ static inline uint pack_rgb9e5_fast(float3 rgb) {
 - **Apple7 Compute Barrier & Dispatch Ablation (`ZverDVD v0.3.3 29d353f`, M1 Max 32 GB):** Quantified GPU cuts on Apple7: `SERIAL_COMPUTE=0` (`-19.5 ms`), `SKIP_DISPATCH` (`-1.7..-2.2 ms`), and `NOFENCE` (`-0.75 ms`, `pat-apple7-ablation-pager-recordhigh`).
 - **Zero-Size Indirect Compute Storm (`srt54558 #389`, M4 Max 128 GB, 240s, 0.3 ms spread):** Profiles `~34 ms` GPU (`~20 ms` compute across `~1,450` dispatches; `950/1,300` indirect dispatches zero-size at encode and completion; `~680` serial steps + `500-600` barriers), proving translator tweaks yield `<=0.5 ms` while beta `1138797` raised `>100 ms` pan hitches `14-20 -> 48-56` (`bn-shared-indirect-compute-zero-size`).
 
-### v3.13 Apple9 vs Apple10 Metal 4 `ResourceAlias` Law, Same-Queue Tile Maps & Shadow Twin Barriers
-- **Apple9 vs Apple10 Metal 4 Sync & `ResourceAlias` Law (`WinMac #542` + `#663` + `#241` + KosmicKrisp MR `!45950`):** Apple's Metal Feature Set Tables specify identical Metal 4 barrier, stage, and residency invariants across `Apple9` and `Apple10` (zero automatic hazard tracking, concurrent `MTL4ComputeCommandEncoder` across `.blit`/`.dispatch`/`.accelerationStructure`, non-transitive barriers, and zero intrapass `.fragment`/`.tile` barriers). `WinMac #542` proved disabling `MTL4VisibilityOptionResourceAlias` over aliased physical pages causes **`24/24` stale reads** across `Compute->Compute`, `Fragment->Compute`, and `Fragment->Fragment` (`0/24` with `.device | .resourceAlias`). Consequently, even though `Apple9` `#663`/`#241` bisected `iogpu=3` (`AGX 578/579/659`) freezes to `ALIAS_VISIBILITY=1 + NATIVE_ATOMICS=1 + 32 MiB` heaps (dropping errors `29 -> 0` across `92,622` CBs when toggled off), **never disable `.resourceAlias` globally** (silent rendering corruption risk). Scope `.resourceAlias` strictly to aliased VA pairs (per Mesa MR `!45950`), keep canonical buffers where possible, and note the `#241` counterexample (M4 Max 64 GB ran `48,442` TLAS refits with `0` errors), avoiding blanket Apple9 refit bans while enforcing `.blit -> .accelerationStructure -> .dispatch` ordering and scratch lifetime (`trap-apple9-mtl4-alias-agx-hangs`).
+### v3.13-v3.14 Same-Queue Tile Maps, TBDR Retention & Shadow Twin Barriers
 - **Same-Queue Metal 4 `UpdateTileMappings` & TBDR Pass Retention (`dttdrv/mullion #704/#703/#709/#634`):** Ordering `UpdateTileMappings` directly on the submitting `MTL4CommandQueue` via `signalEvent`/`waitForEvent` (`#704`) cuts `tiled_update` **`-45%`** (`0.772-0.842 -> 0.431-0.438 ms`, p95 `1.17-2.88 -> 0.55-0.89 ms`). `#703` (merged) keeps TBDR render passes open across VS+PS shared UAV reads and snapshots textures across disjoint `UpdateSubresource` calls; `#709` skips unused MRT color attachment descriptors; `#634` (merged) warp-packs single-point GS draws up to `32x` (`pat-mtl4-samequeue-tilemaps-tbdr-keepopen`).
 - **Compute-Written `D16_UNORM` Lamp Shadow Twin Barrier Drop (`WinMac #652` + `ZhongDev/macbox-gdk 4490a22`, cross-port):** Compute-written `D16_UNORM` lamp shadow maps render into writable twin textures; `barrier_groups()` passing empty sync masks dropped `~5` twin->depth copies per frame (`4,800` vs `7,800` over `600` frames), causing indoor lamp shadows to jump or vanish. Preserving the twin->depth copy fixes the artifact at **`0 ms` GPU cost** (`pat-mtl4-samequeue-tilemaps-tbdr-keepopen`).
+- *(Apple9 vs Apple10 Metal 4 `ResourceAlias` law, `WinMac #663/#517` multi-Mac Apple9/M6 fixes, Apple9 coherent compute `512` cap `Mullion #725`, HSR/Early-Z SIMD atomic reduction `Mullion #743`, and depth-prepass FMA invariance `Mullion #730` now live in sibling blueprint **`metal4-sync-compute-tbdr.md`**.)*
 
 ### 1-Hour Validation Suite (4-Arm A/B/B/A + Targeted Edge Probes)
 1. **SDK & Indirect Kick Probe (10 min):** Verify SDK headers (`MTLDispatchThreadgroupsIndirectArguments`, `setColorAttachmentMap:`, `Suspending/Resuming`); measure `0 / 512 / 4,096` zero- vs 1-group indirect/ICB draws (`Apple 9+`).

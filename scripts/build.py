@@ -4645,7 +4645,11 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         f'    </section>\n'
     ) if launchers_list else ""
 
-    featured_bt = (pb.get("meta") or {}).get("featured_breakthroughs") or []
+    pb_meta_dict = pb.get("meta") or {}
+    featured_bt = pb_meta_dict.get("featured_breakthroughs") or []
+    bt_more_txt = str(pb_meta_dict.get("featured_more_leads") or "").strip() or t_py("bt_more_leads")
+    bt_delta_tpl = str(t_py("bt_cta_delta") or "{ver} Delta ↗")
+    bt_delta_lbl = bt_delta_tpl.replace("{ver}", pb_ver) if "{ver}" in bt_delta_tpl else f"{pb_ver} Delta ↗"
     bt_cards_html = "".join(
         f'<article class="bt-card" id="{html.escape(str(item.get("id") or ""))}">'
         f'<div class="bt-top"><span class="bt-tier">{html.escape(str(item.get("tier") or "ADAMANTIUM"))}</span>'
@@ -4671,10 +4675,10 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         f'      </div>\n'
         f'      <div class="bt-grid">{bt_cards_html}</div>\n'
         f'      <div class="bt-foot">\n'
-        f'        <div class="bt-foot-txt">{html.escape(t_py("bt_more_leads"))}</div>\n'
+        f'        <div class="bt-foot-txt">{html.escape(bt_more_txt)}</div>\n'
         f'        <div class="bt-foot-actions">\n'
         f'          <a class="rc-btn" href="{asset_prefix}playbook/" data-i18n="bt_cta_playbook" data-umami-event="spotlight-playbook">{html.escape(t_py("bt_cta_playbook"))}</a>\n'
-        f'          <a class="rc-btn" href="{asset_prefix}playbook/delta.md" data-i18n="bt_cta_delta" data-umami-event="spotlight-delta">{html.escape(t_py("bt_cta_delta"))}</a>\n'
+        f'          <a class="rc-btn" href="{asset_prefix}playbook/delta.md" data-umami-event="spotlight-delta">{html.escape(bt_delta_lbl)}</a>\n'
         f'        </div>\n'
         f'      </div>\n'
         f'    </section>\n'

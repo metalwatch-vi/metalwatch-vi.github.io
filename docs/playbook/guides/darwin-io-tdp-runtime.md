@@ -1,6 +1,6 @@
-# Darwin DirectStorage, Presentation, Fault Recovery, Shared-TDP & Runtime Traps
+# Darwin DirectStorage, Fault Recovery, Audio & Shared-TDP
 
-> **Blueprint `v1.12` · `Playbook v3.13` · `Schema 2.1` (Updated 2026-12-25):** VFS `F_NOCACHE`, `os_sync_wait_on_address`, `TASK_OVERRIDE_QOS_POLICY`, `pthread_set_qos_class_self_np`, `CAMetalLayer`, `MTLFXFrameInterpolator`, `MTL4CommandQueue`, `MTLSharedEvent`, `MTLIOCommandQueue`, and `AudioWorkIntervalCreate` semantics are `apple_docs`/`guest_exact`. Console behavior comes from `mac_verified` traces (`0xjohnny #123/#133`, `srt54558 #87/#114/#166/#182/#262/#286/#291/#308/#311/#313`, `BareMetalVI #812/#953/#1011/#1019/#1082/#1085`, `larp-macos §4.14/§4.23/8b8de943/c97f36c`, `WinMac d217a8a/3dda229/#3/#10/#56/#111/6228e31`, `MetalX 8d83d80`, `BetterXen #904`, `ForjaVI #16/272b98b5d/715687658`, `ZverDVD 71e49fc`, `mullion 54b0c9abc`, `MacBox #29/#44/#47/#49`, `MetalWatch #26/#27`, `zzoko 0020`, `vodka ad61e45`, `vodka-macos 9f73c02/7d70665/a6d3b79/27e9e80`). Adjacent evidence (`mac_verified_adjacent`) names its workload (`dttdrv/mullion #540/#626`, `Uzen v4.7`, `AnyPS5-ARM #246`, `MoltenVK #2876`, `FH2-Port-AppleSilicon`, `deltafin`, `playport`, `nxnative`, `KosmicKrisp`). Unproven mechanisms remain `hypothesis`.
+> **Blueprint `v1.13` · `Playbook v3.14` · `Schema 2.1` (Updated 2026-12-26):** VFS `F_NOCACHE`, `os_sync_wait_on_address`, `TASK_OVERRIDE_QOS_POLICY`, `MTL4CommandQueue`, `MTLSharedEvent`, and `MTLIOCommandQueue` semantics are `apple_docs`/`guest_exact`. Console behavior comes from `mac_verified` traces (`0xjohnny #123/#133`, `srt54558 #262/#286/#291/#308/#311/#313`, `BareMetalVI #812/#953/#1011/#1082/#1085/#1168/#1169`, `larp-macos §4.23`, `WinMac d217a8a/#56/#111/#508/#731/6228e31`, `MetalX 8d83d80`, `ForjaVI #16/715687658`, `ZverDVD 71e49fc`, `mullion 54b0c9abc`, `MacBox #49`, `MetalWatch #27`, `vodka ad61e45`, `vodka-macos 9f73c02/7d70665/a6d3b79/27e9e80`). Adjacent evidence (`mac_verified_adjacent`) names its workload (`dttdrv/mullion #626`, `Uzen v4.7`, `nxnative #349/#1789/#3164`, `playport`, Asahi AGX G13 notes). Unproven mechanisms remain `hypothesis`. Presentation (`CAMetalLayer` 3-drawable cap, split present CB, `AsyncPresentRing`), Wine `484.375 ms` SIGKILL drain, Darwin `sched_yield()` / Rosetta rank-31 starvation, Wine/D3DMetal runtime traps, and `M1-M6` core topology / RT audio workgroups were losslessly split into sibling blueprint **`darwin-scheduler-present.md`**.
 
 ## 1. DirectStorage & Darwin NVMe I/O: `F_NOCACHE pread`, VFS Alignment & `MTLIOCommandQueue`
 
@@ -69,26 +69,9 @@ ssize_t pread_into_metal_staging(int fd, off_t file_size, void *dst_mtl_contents
 
 ---
 
-## 2. Presentation, `CAMetalLayer` 3-Drawable Cap, MetalFX FG & Metal 4 Pacing
+## 2. Presentation, `CAMetalLayer` Split Present & MetalFX FG (Moved to `darwin-scheduler-present.md`)
 
-### Drawable Exhaustion Under MetalFX Frame Generation (`apple_docs` + `mac_verified`)
-
-- **`CAMetalLayer` Hard Limits (`apple_docs`):** `maximumDrawableCount` accepts strictly **`2` or `3`** (default `3`; any other value throws an Objective-C exception). `allowsNextDrawableTimeout` defaults to `YES`, blocking `-[CAMetalLayer nextDrawable]` for **up to `1.0 s`** before returning `nil` when all 3 drawables are occupied (by WindowServer scanout, queued GPU work, or un-released app references).
-- **MetalFX Frame Interpolation Availability (`apple_docs`):** `MTLFXFrameInterpolatorDescriptor`, `MTLFXFrameInterpolator` (Metal 3 CB), and `MTL4FXFrameInterpolator` (Metal 4 CB) are **`macOS 26.0+`** SDK symbols. Always probe `[MTLFXFrameInterpolatorDescriptor supportsDevice:device]` or `supportsMetal4FX:device` at runtime and verify non-`nil` creation; fall back cleanly to scaling-only on macOS 15.
-- **The `90-560 ms` `nextDrawable` Stall (`mac_verified`, `srt54558/macbox-gdk 8ed3a75` & `b58d4e1`):**
-  - Frame Generation consumes **2 drawables per native rendered frame** (interpolated + real). When native GPU frame time exceeds **`~45 ms`** (plus interpolator cost), submitting both drawables while WindowServer still holds the on-glass drawable exhausts the 3-slot pool, stalling `nextDrawable` for **`90-560 ms`**.
-  - **Fix 1 (`8ed3a75`):** Gate FG submission on **`fg_inflight_drawables <= 1`** before acquiring the intermediate drawable (note: decrementing in `addCompletedHandler:` tracks GPU-pending FG drawables; Core Animation may still pin the drawable briefly afterward, so pair this gate with late acquisition and offscreen RTs).
-  - **Fix 2 (`b58d4e1`):** Keep **`displaySyncEnabled = YES`** when using paced FG presentation (`presentDrawable:afterMinimumDuration:` / `presentAtTime:`); disabling VSync under paced FG triggered `210-560 ms` stalls.
-
-### Offscreen Decoupling, Metal 4 Drawable Sync & Direct-to-Display
-
-1. **Late `nextDrawable` + Private Offscreen Back Buffers:** Render the 3D frame, MetalFX upscaling, and FG into bounded `MTLStorageModePrivate` textures (budget RAM carefully on 16-24 GB Macs: three `3840x2160` `RGBA16Float` targets cost `~190 MiB` before history/depth/motion). Acquire `CAMetalDrawable` inside a single presentation owner (`PresentThread` / `@autoreleasepool`) immediately before the final copy pass, and drop strong references right after scheduling presentation. Release all FG tokens on `nil` drawable, resize, occlusion, or commit error.
-2. **Metal 4 Explicit Drawable Ordering (`apple_docs`, macOS 26+):** Encode scene/upscale CBs before acquiring the drawable, then execute strictly:
-   `[queue waitForDrawable:d]` -> `[queue commit:cbs count:n options:opts]` -> `[queue signalDrawable:d]` -> `[d present]` (or `presentAfterMinimumDuration:` / `presentAtTime:`).
-   Calling `signalDrawable:` after `present` or twice violates the contract; `waitForDrawable:` orders GPU access only (it does not remove CPU blocking in `nextDrawable`).
-3. **`CAMetalDisplayLink` (`macOS 14+`) & `presentsWithTransaction`:** Prefer `CAMetalDisplayLink` (`update.drawable`, `targetTimestamp` vs `targetPresentationTimestamp`, `preferredFrameLatency = 2`; target 120 Hz on ProMotion fullscreen) over main-thread `MTKView` callbacks. Keep `presentsWithTransaction = NO` (avoids Core Animation main-thread transaction sync). Never pace frames with `waitUntilCompleted` (blocks longer under Direct scanout).
-4. **Direct-to-Display & `framebufferOnly = YES` (`apple_docs` + `mac_verified_adjacent`):** Keep **`CAMetalLayer.framebufferOnly = YES`** (preserve lossless framebuffer compression and scanout eligibility by running compute post-FX / MetalFX offscreen and using a final render-pass fullscreen triangle into the drawable). Direct-to-Display (`MTL_HUD_ENABLED=1` `"Direct"` vs `"Composited"`) requires AppKit fullscreen (`toggleFullScreen:`), `opaque = YES`, matching RGB format/colorspace, and no extraneous overlapping/underlying AppKit painting layers (especially strict on M1/M1 Max). Always verify `"Direct"` empirically in the HUD.
-5. **Game Mode `.app` Bundle Requirement (`apple_docs`, macOS 26+):** Raw binaries launched from Terminal do **NOT** trigger Game Mode; ship inside a `.app` bundle declaring `LSApplicationCategoryType = public.app-category.games`.
+All `CAMetalLayer` 3-drawable cap rules, MetalFX FG drawable gating (`8ed3a75` / `b58d4e1`), split frame-vs-present command buffer architecture (`Mullion #744`), Metal 4 drawable ordering (`waitForDrawable:` -> `commit:` -> `signalDrawable:` -> `present`), `AsyncPresentRing`, `CAMetalDisplayLink`, and Direct-to-Display rules now live losslessly in sibling blueprint **`darwin-scheduler-present.md`** (Sections 1-2). For the `CAMetalLayer.framebufferOnly = true` fullscreen-triangle render-pass law, see **`metal4-sync-compute-tbdr.md`** Section 5.
 
 ---
 
@@ -118,66 +101,9 @@ Validate every root descriptor at bind time (expected class, VA alignment, range
 
 ---
 
-## 4. Wine & D3DMetal Runtime Traps: Fence Recheck, Per-Thread Heaps & Loader Signing
+## 4. Wine/D3DMetal Traps, `484 ms` Exit Guillotine & Scheduling (Moved to `darwin-scheduler-present.md`)
 
-### D3DMetal Lost-Wakeup Fence Recheck (`mac_verified`, `larp-macos §4.14` + `apple_docs`)
-
-D3D12 fences under D3DMetal can reach their target `GetCompletedValue()` while the Win32 `HANDLE` registered via `SetEventOnCompletion` fails to wake the waiting thread (race between `MTLSharedEvent.notifyListener:` GCD dispatch and Win32 event signaling, or non-monotonic `Signal(0)` resets). Waiting on `WaitForSingleObject(INFINITE)` hangs permanently.
-
-```cpp
-// Run on a dedicated wait worker (never present thread). Bounds wait without busy-spinning.
-HRESULT wait_d3d12_fence_safe(ID3D12Fence *fence, uint64_t target, HANDLE hEvent,
-                              HANDLE hCancelEvent, uint64_t max_wait_ms,
-                              std::atomic<uint64_t> &lost_wakeups) {
-    uint64_t cur = fence->GetCompletedValue();
-    if (cur == UINT64_MAX) return DXGI_ERROR_DEVICE_REMOVED;
-    if (cur >= target) return S_OK;
-
-    HRESULT hr = fence->SetEventOnCompletion(target, hEvent); // Register ONCE per target
-    if (FAILED(hr)) return hr;
-    cur = fence->GetCompletedValue();
-    if (cur == UINT64_MAX) return DXGI_ERROR_DEVICE_REMOVED;
-    if (cur >= target) return S_OK;
-
-    HANDLE handles[2] = { hEvent, hCancelEvent };
-    DWORD nHandles = hCancelEvent ? 2 : 1;
-    uint32_t step_ms = 2; // Stepped passive backoff: 2 -> 4 -> 8 ms (initial tuning baseline)
-    uint64_t t0 = monotonic_ms();
-    for (;;) {
-        uint64_t elapsed = monotonic_ms() - t0;
-        if (elapsed >= max_wait_ms) return DXGI_ERROR_DEVICE_HUNG;
-        DWORD slice = (DWORD)std::min<uint64_t>(step_ms, max_wait_ms - elapsed);
-        DWORD r = WaitForMultipleObjects(nHandles, handles, FALSE, slice);
-        if (r == WAIT_OBJECT_0 + 1) return E_ABORT; // Generation canceled
-        if (r == WAIT_FAILED) return HRESULT_FROM_WIN32(GetLastError());
-
-        cur = fence->GetCompletedValue();
-        if (cur == UINT64_MAX) return DXGI_ERROR_DEVICE_REMOVED;
-        if (cur >= target) {
-            if (r == WAIT_TIMEOUT) lost_wakeups.fetch_add(1, std::memory_order_relaxed);
-            return S_OK; // Retain hEvent ownership until pending listener callback drains
-        }
-        step_ms = std::min<uint32_t>(step_ms * 2, 8);
-    }
-}
-```
-
-For titles that reset fences via `Signal(0)`, wrap `ID3D12Fence` with a monotonic epoch translator so underlying `MTLSharedEvent` values never go backward.
-
-### Per-Thread Wine Heaps (`123 s -> 57 s`) & Hidden macOS Multi-Threading Lock Convoys
-
-- **Wine `RtlAllocateHeap` Serialization (`apple_docs` / Wine `ntdll/heap.c` + `mac_verified`, `larp-macos`):** Wine's fallback path acquires a per-heap `RTL_CRITICAL_SECTION` (`heap_lock`), serializing multi-threaded shader translation on `GetProcessHeap()`. Giving workers 32 TID-indexed private heaps (`HeapCreate(HEAP_NO_SERIALIZE, ...)`, tracking owning heap for frees) cut 12-thread translation of 244 compute shaders from **`123.0 s -> 57.3 s` (`-53.4%`)** and 16-thread translation from **`135.8 s -> 51.5 s`** on M4 Max (`1` thread unchanged at `19.3` vs `19.4 s`). (Measure separately from AIR/PSO compilation and frame time.)
-- **Six Multi-Threading, Wine, D3DMetal & Lifetime Traps on macOS:**
-  1. **Single `MTL4Compiler`, `cores-1` Compile Pool & Prewarming (`KK_WORKAROUND_11`, `mullion #540`, `BetterXen #904`):** Strictly **1 `MTL4Compiler` per `MTLDevice`**; cap shader compiler threads to **`cores - 1` at below-normal priority (`mullion #540`)** to prevent game-thread CPU starvation, and launch background `-O3` PSO prewarming `45-163 s` ahead (`#904`).
-  2. **Mandatory `@autoreleasepool` & `ulimit -n 10240` (`BareMetalVI #1019`):** Wrap raw pthreads/Wine threads in `@autoreleasepool` (`600+ MiB/min` leaks without) and raise `ulimit -n 256 -> 10240`.
-  3. **D3DMetal `WriteBufferImmediate` No-Op & CoreAudio `44.1 kHz`:** Copy-zero indirect budgets via upload buffer (`8b8de943`); query `GetCurrentPadding()` or force `48 kHz` audio output (`WinMac`).
-  4. **Clean GPU Teardown, `MTLSharedEvent` Recovery & Serial Ring (`srt54558 #87/#114/#166`, `AnyPS5-ARM #246`):** Replace cross-CB `MTLFence` queue chaining with CPU-bumpable **`MTLSharedEvent` (`#114`, eliminates `31 s` AGX NOP wedges)** and a **growable serial-indexed completion ring (`#166`, prevents `>1,024`-serial gaps freeing live resources)**; defer BDA buffer free until CB/queue idle (`#246`).
-  5. **Relaunch Lock (`7873ab5`), `WINEMSYNC=1` (`WinMac #10`) & `LARP_KEEP_GRAPHICS_PIPELINES=1` (`larp-macos c97f36c`):** Guard launcher scripts during Wine shutdown. **`WinMac #10` (`2bacf6f`, 16 GB M5 Air):** `WINEMSYNC=1` Mach semaphores cut `wineserver` CPU **`20-47% -> 0.5-1%`** and eliminated **`~47 ms` `SetEvent` CPU/frame** (run `wineserver -k` once when toggling; use `16 KiB` `MTLHeap` align on Rosetta `26.4-26.5`). Verified negative result (`larp-macos c97f36c`): `LARP_KEEP_GRAPHICS_PIPELINES=1` gave `0 FPS` gain.
-  6. **Wine `mmdevapi` Spatial-Audio Leak (`srt54558 #182` / `zzoko 0020`, M5 Max 64 GB):** Reopening spatial audio output left child `ISpatialAudioObject` refs keeping `IAudioClient` + `audio_client_timer` alive; after `~1 h`, **`~4,502` leaked timer threads** waking every `10 ms` burned **`74%` kernel CPU** and collapsed FPS to `~15`. Fix: stop stream and timer on client release (`mmdevapi-spatial-stream-release.patch`).
-
-### Ad-Hoc Signing the Wine Loader & Preloader (`mac_verified`, `larp-macos #20/#21` & `WinMac #3/3dda229`)
-
-- **Empirical Mitigation (`WinMac #3`, `MetalWatch #26`):** CrossOver can launch via an unsigned named link to `wine-preloader` (`CS_VALID=0`) even when the Wine wrapper/loader are signed, silently downgrading `MTLFXTemporalScaler` to spatial fallback. **`MetalWatch #26` (`goodshepard`, M1 Max 64 GB):** A Wine process can also pass on-disk `codesign` yet **lose `CS_VALID` (`0x1` in `csops(CS_OPS_STATUS)`) upon first window focus** if bundled `libMoltenVK.dylib` fails `codesign --verify --strict --arch x86_64` (ad-hoc re-signing only `libMoltenVK.dylib` kept `CS_VALID=Valid` after focus and restored `MTLFXTemporalScaler`, `258/258` tests). Run **`codesign --force --sign -`** on `<wine_loader>`, **`wine-preloader`**, and bundled `libMoltenVK.dylib` (`CS_VALID=1`, without `-o runtime`), and log `supportsDevice` vs `nil` factory vs wrapper fallback at startup (`larp-macos #20/#21`: 93m + 26m 4K DXR 1.1 with 0 GPU errors on M4 Max 128 GB).
+All Wine & D3DMetal runtime traps (`wait_d3d12_fence_safe`, 32 TID-indexed Wine heaps `123 s -> 57 s`, `WINEMSYNC=1`, `mmdevapi` spatial-audio leak, loader/preloader/`libMoltenVK.dylib` `CS_VALID` ad-hoc signing), plus the v3.14 **Wine `484.375 ms` SIGKILL shutdown guillotine & bounded `DLL_PROCESS_DETACH` drain (`Mullion #718`)**, **Darwin `sched_yield()` -> `swtch_pri(0)` 10 ms `DEPRESSPRI` trap + `PTHREAD_YIELD_TO_ZERO=0` (`WinMac #623`)**, and **Rosetta 2 `com.apple.rosetta.exceptionserver` rank-31 starvation (`WinMac #625`)** now live losslessly in sibling blueprint **`darwin-scheduler-present.md`** (Sections 3-6).
 
 ---
 
@@ -207,34 +133,9 @@ On Apple Silicon, CPU and GPU share one SoC power and thermal budget:
 
 ---
 
-## 6. `M1-M6` Core Topology, Wine QoS `EPERM` & Real-Time Audio Workgroups
+## 6. `M1-M6` Core Topology, Wine QoS `EPERM` & Audio Workgroups (Moved to `darwin-scheduler-present.md`)
 
-### Name-Aware `hw.perflevel*` Discovery (`apple_docs`, Fixing `M5 Pro/Max` & `M6`)
-
-Hardcoding `hw.perflevel0` = P-cores and `hw.perflevel1` = E-cores **breaks on M5 Pro/Max and M6**:
-
-| Silicon Tier | `hw.nperflevels` | `perflevel0` | `perflevel1` | `perflevel2` | Legacy Assumption Bug |
-| :--- | :---: | :--- | :--- | :--- | :--- |
-| **M1-M4** (Base/Pro/Max) | `2` | `"Performance"` (4-12) | `"Efficiency"` (4-6) | none | Works |
-| **M5 Base** | `2` | `"Super"` | `"Efficiency"` | none | Tier 0 renamed |
-| **M5 Pro / M5 Max** | `2` | `"Super"` (5-6) | **`"Performance"` (10-12)** | **0 E-cores** | Reads 6 perf cores; misclassifies 12 P-cores as E-cores |
-| **M6** (macOS 27+) | **`3`** | `"Super"` (2) | `"Performance"` (4) | `"Efficiency"` (6) | Reads only 2 cores; drops Tier 2 entirely |
-
-**Required Startup Enumeration:** Loop `i = 0 .. hw.nperflevels - 1`, reading `hw.perflevel{i}.name` and `hw.perflevel{i}.physicalcpu`. Sum `"Super"` + `"Performance"` into `high_perf_cores` (fallback `perflevel0` if name unavailable) and `"Efficiency"` into `eff_cores` (may be `0`).
-- **Auto-Partitioning Ceiling:** Keep `USER_INTERACTIVE` / `USER_INITIATED` render, submit, and parallel Metal 4 encoding threads **strictly `<= high_perf_cores`** (`ForjaVI`: promoting 10 threads on a 6 P-core M2 Pro jumped `<5 FPS` windows from `0% -> 11%`). Intercept hardcoded console `SetThreadGroupAffinity` bitmasks. Size `QOS_CLASS_UTILITY` I/O & decode workers to `min(eff_cores, 4)` when `eff_cores > 0`, or `min(perf_cores / 2, 4)` on 0-E-core M5 Pro/Max (keeping Super cores clear).
-
-### Exact XNU Root Cause of Wine QoS `EPERM` (`libpthread/include/pthread/qos.h` + `ForjaVI 272b98b5d`)
-
-- Per `libpthread/include/pthread/qos.h` and XNU `bsdthread_set_self`, **any `pthread_setschedparam()` call** (or `THREAD_PRECEDENCE_POLICY` / `THREAD_EXTENDED_POLICY` / `THREAD_TIME_CONSTRAINT_POLICY`) **permanently opts a thread out of Darwin QoS** (`!thread_has_qos_policy(th)`), causing all subsequent `pthread_set_qos_class_self_np()` calls to fail with **`EPERM`**. Wine's `server/thread.c` invokes these Mach policies on guest threads.
-- **Clean Fix:** Distinguish **thread QoS** from **task-level `TASK_OVERRIDE_QOS_POLICY`** (Section 5: `task_policy_set(mach_task_self(), ...)` requires no root and restores P-cluster clocks). Keep `QOS_CLASS_USER_INTERACTIVE` threads `<= physical P-cores` (oversubscription spikes `<5 FPS` windows `0% -> 11%`), leave detile/BCPack/audio workers on `QOS_CLASS_UTILITY`, and ban `pthread_setschedparam()` outside isolated RT audio threads.
-
-### Real-Time Audio Workgroups (`apple_docs`, `<AudioToolbox/AudioWorkInterval.h>`)
-
-`AudioWorkIntervalCreate` is a **real public Apple SDK symbol** (macOS 11+, link `AudioToolbox`). Follow Apple's two-case contract (correcting earlier `playport 0172` iPhone A19 Pro notes, where `44-47%` measured real-time audio delivered under thermal clamp, not underruns):
-- **Case A (Helper threads synchronous/parallel with Core Audio HAL / AUHAL callback):** **DO join** the device's existing workgroup via `kAudioOutputUnitProperty_OSWorkgroup` (AUv2) or `AUAudioUnit.osWorkgroup` (AUv3) using `os_workgroup_join(wg, &token)` / `os_workgroup_leave(wg, &token)` on each helper thread.
-- **Case B (Independent async console audio mixer/producer on its own cadence):** Create an isolated interval via `AudioWorkIntervalCreate("AudioProducer", OS_CLOCK_MACH_ABSOLUTE_TIME, NULL)`, join with `os_workgroup_join()`, assign `THREAD_TIME_CONSTRAINT_POLICY` (converting real device period/compute budget to Mach ticks; do NOT call `pthread_set_qos_class_self_np` afterward), and bracket every cycle with `os_workgroup_interval_start()` / `os_workgroup_interval_finish()`. Keep I/O, decompression, allocations, and renderer locks strictly off the RT audio thread, and attach an auto-demote utilization guard if wrapping unverified guest audio code.
-
-*(Note: Dual-mapped JIT pools / `MAP_JIT` and ARM64 silent integer div-by-zero traps are documented in `aot-hw-tso-post-rosetta.md`.)*
+Name-aware `hw.perflevel*` discovery (`M1-M6` Super/Performance/Efficiency core mapping), the exact XNU root cause of Wine QoS `EPERM`, and `AudioWorkIntervalCreate` real-time audio workgroup contracts now live losslessly in sibling blueprint **`darwin-scheduler-present.md`** (Section 7). *(Dual-mapped JIT pools / `MAP_JIT` and ARM64 silent integer div-by-zero traps remain in `aot-hw-tso-post-rosetta.md`.)*
 
 ---
 
@@ -278,6 +179,13 @@ Hardcoding `hw.perflevel0` = P-cores and `hw.perflevel1` = E-cores **breaks on M
 - **`AsyncPresentRing` & Metal 4 `WMTCommandBufferStatusError == 5` Trap (`dttdrv/mullion #666/#705/#706`, masterhej + dttdrv M4 macOS 27.3):** `SyncInterval=0` blocks `8.3-9.1 ms/f` on CPU inside `CAMetalLayer.nextDrawable()` across both Metal 3 and Metal 4 (vs `0.15 ms` offscreen). Decoupling presentation into an off-thread `AsyncPresentRing` (`MULLION_ASYNC_PRESENT=1`) that retains the newest completed frame across drawable timeouts eliminates the CPU stall cleanly. **Critical Metal 4 bug (`#705`):** checking `status >= Committed` misclassifies `WMTCommandBufferStatusError == 5` as committed and publishes unwritten textures on `MTL4CommitOptions` allocation failure; gate strictly on **`Committed <= status <= Completed`** (`pat-async-present-ring-mtl4-present-done`, `trap-mtl4-status5-error-publish`).
 - **Metal 4 Post-Completion Display Present (`WinMac #617 2b186a6`, merged v0.1.16):** Metal 4 `4 s` stalls stemmed from the display queue present blocking on an in-flight temporal upscaler; `WINMAC_MTL4_PRESENT_WHEN_DONE=1` commits presentation strictly post-completion (`pat-async-present-ring-mtl4-present-done`).
 - **Exact AGX `bug_type: 284` Hang Decode Map & WindowServer Watchdog Escalation:** When triaging macOS `.ips` GPU reset logs (`bug_type: 284`), decode exact hardware domain codes: **`577`** = Tiler/TA lockup (`dm 1`), **`578`** = Fragment/3D lockup (`dm 2`), **`579`** = CDM/Compute lockup (`dm 3`), **`659`** = CDM Kill timeout (`restart_reason 9`, `dm 3`), **`673`/`674`/`675`** = MMU interrupt (`restart_reason 10`), and **`restart_reason 3`** = BIF0 page fault. **Escalation hazard:** 2 induced WindowServer `40 s` watchdog kills within `120 s` trigger a full macOS kernel panic (`trap-apple9-mtl4-alias-agx-hangs`).
+
+### v3.14 Apple7 M1 Max `agx_background` `far=0x10` RTKit Panic Incident & Mono Convolution Reverb
+- **Apple7 M1 Max `agx_background` `far=0x10` RTKit Panic Incident & 9-Arm Falsifiable Isolate Matrix (`WinMac #731` + Asahi AGX G13 notes + `nxnative #1789/#3164`):**
+  - **Epistemic Calibration:** `WinMac #731` observed a confirmed macOS kernel panic (`GFX DATA ABORT - agx_background`, `far=0x10` NULL+0x10 dereference inside AGX RTKit background firmware) on an Apple7 M1 Max entering fullscreen + Game Mode under v0.1.18 ARM64 CrossArch. Do **NOT** treat this single RTKit firmware incident as justification for a universal Metal 4 ban on M1/M2!
+  - **Mandatory Swapchain/Fullscreen Guardrail:** Before toggling fullscreen, resizing `CAMetalLayer.drawableSize`, or recreating MetalFX/FG buffers on Apple7/8, execute an explicit **GPU queue drain barrier** (`MTLSharedEvent` wait for all in-flight CBs to finish) AND set **`shouldResetHistory = YES`** (or `reset = YES` on `MTLFXTemporalScaler`) so no firmware workgroup touches torn-down swapchain or history surfaces mid-transition.
+  - **Falsifiable 9-Arm Isolate Matrix (`hypothesis`, before blacklisting any API):** Cross-test **(1-3) Backend** (`Metal 3` vs `Metal 4` vs `Metal 4 + fullscreen drain`) x **(4-6) Presentation/Mode** (`Windowed` vs `AppKit Fullscreen / Direct-to-Display` vs `Fullscreen + Game Mode`) x **(7-9) Upscaler/Runtime** (`FG OFF / MetalFX OFF` vs `MetalFX Temporal + shouldResetHistory` vs `Rosetta vs CrossArch`), capturing panic `.ips` `far=`/`elr=` registers and `agx_background` firmware build strings to isolate whether the trigger is Game Mode `Set DPS`, Direct-to-Display swapchain transition, or Metal 4 command allocation.
+- **Mono Convolution Reverb & Silent In-World Radios (`BareMetalVI #1168/#1169`, merged):** Pure ARM64 ports lacking Windows XAudio2/FMOD DSP modules drop room acoustics and in-world radio channels. Implementing clean-room **mono convolution reverb via overlap-add FFT spectra** (`#1168/#1169`) restores room reverb and previously silent in-world radios on macOS without external proprietary DSP dependencies.
 
 ### Four-Part 1-Hour Validation Protocol
 

@@ -1,8 +1,8 @@
-# Dead ends | MetalWatch VI v3.13
+# Dead ends | MetalWatch VI v3.14
 
 [Router](../index.md) · [Core](../../playbook.md) · [Source data](../../playbook.json)
 
-## Dead ends (51)
+## Dead ends (52)
 
 ### dead-clean-block-twin-fast
 
@@ -609,3 +609,15 @@
 - **instead_see**
   - `pat-sampler-lodbias-sec-and-m1-clean`
   - `pat-compute-only-nobounds-and-f16-rne`
+
+### dead-m3pro-18gb-priority-arena-combo
+
+- **title** Stacking METAL_THREAD_PRIORITY=1 + HOT_CODE=1 + ARENA_KEEP=256 on 18 GB M3 Pro (WinMac #630)
+- **domain** CPU Scheduling & 18 GB UMA
+- **evidence** mac_verified
+- **source** sahib453/WinMac #630 (ropro64 M3 Pro 18 GB v0.1.18 A/B)
+- **outcome** Tripled sub_wait_ms (9.76 -> 28.56 ms) and caused 10x more skipped frames on M3 Pro 18 GB (while WINMAC_NATIVE_ATOMICS=1 halved >=130 ms GPU stalls with 0 errors).
+- **lesson** Do not stack aggressive thread priority elevation and oversized arena retention on 18 GB Macs; benchmark each lever individually on constrained RAM/core counts.
+- **instead_see**
+  - `pat-darwin-short-yield-rosetta-pri63`
+  - `pat-split-present-adaptive-residency`
