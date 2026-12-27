@@ -1,20 +1,20 @@
-METALWATCH-VI WIRE - 2026-12-26T20:00:00Z
+METALWATCH-VI WIRE - 2026-12-27T09:00:00Z
 Dashboard: https://metalwatch-vi.github.io/ (EN · ES · FR · DE · PT)
 Fast Track #1:   WinMac (sahib453) (71.0% · Verified) - Playable (#1 Global · 34.4->38.5 FPS M5 Pro 1080p FG off · M5 Ultra 4K 29.1 med ARM64 · M5 Max 1440p 30.0 med · Verified)
 Native Metal #1: BareMetalVI (62.9% · Verified) - Playable (17.7 med M4 Pro 24G Verified · 24.0 med M5 Pro · Metal HW RT · Pure ARM64)
-PC #1 Ceiling:   larp-more-better (94.4% · 28.1 FPS Lab · 0.15 crashes/h · NVIDIA / AMD (Windows D3D12))
-Coverage: 45 Apple Silicon projects (40 open-source, 5 private) · 208 audited M1-M6 Mac benchmarks
+PC #1 Ceiling:   larp-more-better (94.4% · 28.1 FPS Lab · 0.26 crashes/h · NVIDIA / AMD (Windows D3D12))
+Coverage: 45 Apple Silicon projects (40 open-source, 5 private) · 224 audited M1-M6 Mac benchmarks
 
 Latest updates:
-Delta (2026-12-26): Playbook v3.14 (12 Blueprints: +darwin-scheduler-present, +residency-heaps-uma, +metal4-sync-compute-tbdr; 16 leads drained + 6 primary-source audits; +7 patterns, +5 traps, +2 compiler errata, +1 dead end) · Frontpage #dev-breakthroughs dynamic auto-sync (Wine 484 ms SIGKILL drain Mullion #718, Darwin sched_yield 10 ms trap & Rosetta rank-31 starvation WinMac #623/#625, Apple9 16x coherent compute 512 cap Mullion #725 + FB22683138 singleton MTL4Compiler + R8/R16 atomic OOB/drop WinMac #679/#700) · Frontpage SEO & pinned stale-copy refresh across EN/ES/FR/DE/PT
-* `Playbook v3.14` Expands to `12` Lossless Engineering Blueprints: Splits the three largest guides cleanly into `darwin-scheduler-present.md`, `residency-heaps-uma.md`, and `metal4-sync-compute-tbdr.md`, preserving 100% of prior detail and draining all 16 verified leads + 6 primary-source Apple/XNU/Wine audits.
-* Three New Frontpage Adamantium Breakthroughs (Auto-Synced): Highlights Wine's `484.375 ms` SIGKILL exit guillotine (`Mullion #718`), Darwin's `10 ms` `sched_yield()` trap + `PTHREAD_YIELD_TO_ZERO=0` & Rosetta rank-31 fault starvation (`WinMac #623/#625`), and Apple9's `16x` coherent compute cap (`Mullion #725`) + `FB22683138` singleton `MTL4Compiler` + `R8/R16` atomic corruption (`WinMac #679/#700`).
-* Frontpage Auto-Sync & Stale-Copy Cleanup: Makes `#dev-breakthroughs` footer leads and Delta version buttons read dynamically from `data/playbook.json` and updates localized SEO descriptions and pinned copy across all 5 languages (`EN`/`ES`/`FR`/`DE`/`PT`).
+Delta (2026-12-27): 16 Verified community runs (mt-209..mt-224, 224 total audited tests) · Florida Driving Sim v0.10.6 (a0362ef, ★ 10 -> MW 84.6 A #2 overall; M1-M6 Verified incl. mt-211 M5 Pro 64G SX 35.2 med, mt-215 M4 Pro 24G 20m 24s endurance -87% hitches, mt-212 17m 27s SX 28.1 med, mt-218 first M2 Air 16G 8.6 med) · BareMetalVI Version 11 merged to main (#1174, cbf1ea0, ★ 186; HW Metal RT, mended audio + mono convolution reverb #1169, 16-18 GB tuning #1173, 14,841f M5 Pro SX table; 71.9 B+ held pending multi-Mac v11 logs) · WinMac v0.1.19 (60f9694, ★ 743; live F10 HDR page, lower M5 FG & M3/M4 FSR 4 cost, #533 photo/#597 wire/#643 lamp grid fixes, mt-224 M5 Air 8c 16G 19m HW RT soak, #802 M2 Ultra watch) · HybridMac ★ 24 (mt-222 M3 Ultra 96G 29.8/30.0 & mt-223 M5 Max 48G 30.0/30.0 SX) · vodka-macos ★ 99 (#61 5h M4 Pro CrossArch) · VIctory-SebMac v0.1.6 ★ 7 · ZverDVD 003cc4b (#15/#16) · VIvid ★ 60 (#16/#17) · larp-macos a85099d · PC Ceiling larp-more-better 94.4% / vodka 93.7%
+* `Florida Driving Sim v0.10.6` Hits `84.6` A (`#2` Overall, `mt-209..mt-221`, `★ 10`): Completes full `M1-M6` Verified coverage across 13 new FG-off runs: M5 Pro 64 GB Series X `35.2 med` (`mt-211`), M5 Pro 24 GB 17m SX `28.1 med` (`mt-212`), M4 Pro 24 GB 20m 24s endurance with `-87%` hitches (`mt-215`), M5 16 GB Full RT `19.4 med` (`mt-220`), M4 16 GB `16.3 med` (`mt-221`), and first M2 Air 16 GB `8.6 med` (`mt-218`).
+* `BareMetalVI v11` Main Merge (`cbf1ea0`, `★ 186`) & `WinMac v0.1.19` (`60f9694`, `★ 743`): BareMetalVI merges HW Metal RT, mended audio + mono convolution reverb (`#1169`), `-4 ms` driving CPU, and `16-18 GB` retention (`#1173`) onto main (`71.9` B+ held pending post-merge logs); WinMac `v0.1.19` adds live F10 HDR controls, cuts M5 FG / M3-M4 FSR 4 cost, logs fanless M5 Air 19m HW RT (`mt-224`), and watches `#802` M2 Ultra.
+* `HybridMac` (`mt-222..mt-223`), Ecosystem Movers (`224` Total Tests) & PC Ceiling: HybridMac (`★ 24`) logs `30.0 med` SX on M3 Ultra 96 GB and M5 Max 48 GB; `vodka-macos` (`★ 99`) notes a 5h M4 Pro CrossArch session (`#61`); `VIctory-SebMac v0.1.6` (`★ 7`), `ZverDVD` (`003cc4b`), `VIvid` (`★ 60`), and `larp-macos` (`a85099d`) update; PC Ceiling syncs `larp-more-better` `94.4%` vs `vodka` `93.7%`.
 
 Earlier updates:
+- [2026-12-26] Playbook v3.14 expands to 12 lossless Apple Silicon engineering Blueprints, drains 16 verified leads, and auto-syncs the Frontpage Adamantium Spotl...
 - [2026-12-26] BareMetalVI climbs to #5 overall (71.9 B+) on Verified M3 Max Series X HW RT & beta 24 GB leak fix; FDS v0.10.1 fixes macOS 27 launch crash; ZverDV...
 - [2026-12-26] Florida Driving Sim v0.10.0 climbs to #2 overall at MW-Score 81.0 (Grade A) with Native Apple Silicon CrossArch, 5 new M1-M6 benchmarks (206 total)...
-- [2026-12-26] HybridMac debuts Verified at MW-Score 76.7 (A-), Florida Driving Sim v0.9.2 unlocks Verified at 73.7 (B+), and 19 new audited runs cross 201 Mac tests
 
 JSON API: https://metalwatch-vi.github.io/api/v1/latest.json
 Submit Mac test or private fork: https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new/choose

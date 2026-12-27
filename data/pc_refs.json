@@ -7,14 +7,14 @@
     "score": 94.4,
     "milestone": "Playable · #1 Active GitHub >=100 PortWatch Lab PC",
     "gpu": "NVIDIA / AMD (Windows D3D12)",
-    "fps": "28.1 FPS Lab · 0.15 crashes/h",
-    "status": "GitHub Live (★ 2.49k · v0.9.1) · #1 >=100 PortWatch Lab (94.4%)",
-    "summary": "Active open-source Windows D3D12 compatibility layer (larp-more-better/larp-more-better, ★ 2.49k, v0.9.1 hotfix disabling LARP_GI_STEADY default to fix vehicle ghosting on top of v0.9.0 Moonshot GPU-decompressed DirectStorage, bindless D3D12, mesh multidraw, and async compute) holding #1 >=100 testers on PortWatch Lab at 94.4% (2026-12-26T18:37:20Z, 2,930 reports across 2,449 testers) with 220 testers, 28.1 native FPS, and 0.15 crashes/h (excluded Radicle-only/off-GitHub builds: PengVIn 97.2% across 247 testers, victory-bogdy 94.6% across 156 testers; Suspect 93.5% across 43 testers <100).",
+    "fps": "28.1 FPS Lab · 0.26 crashes/h",
+    "status": "GitHub Live (★ 2.63k · v0.9.1) · #1 >=100 PortWatch Lab (94.4%)",
+    "summary": "Active open-source Windows D3D12 compatibility layer (larp-more-better/larp-more-better, ★ 2.63k, v0.9.1 hotfix disabling LARP_GI_STEADY default to fix vehicle ghosting on top of v0.9.0 Moonshot GPU-decompressed DirectStorage, bindless D3D12, mesh multidraw, and async compute) holding #1 >=100 testers on PortWatch Lab at 94.4% (2026-12-27T08:22:32Z, 2,943 reports across 2,459 testers) with 239 testers, 28.1 native FPS, and 0.26 crashes/h (excluded Radicle-only/off-GitHub builds: PengVIn 97.2% across 256 testers, victory-bogdy 94.3% across 160 testers; Suspect 94.1% across 50 testers <100).",
     "submetrics": {
       "story": "70%+",
       "rendering": "90% Lab (RT on)",
       "perf": "28.1 FPS Lab",
-      "stability": "0.15 crashes/h"
+      "stability": "0.26 crashes/h"
     }
   },
   {
@@ -27,7 +27,7 @@
     "gpu": "NVIDIA / AMD (Windows D3D12)",
     "fps": "29.2 FPS Lab · 0.15 crashes/h",
     "status": "Discontinued (v0.9.2 · GitHub 451 · No Mirror) · #2 >=100 PortWatch Lab (93.7%)",
-    "summary": "Leading discontinued open-source Windows D3D12 compatibility layer: SKUZA ended VODKA on Dec 24 after v0.9.2 shipped 0 shader rebuilds, flat pacing, and DualSense support. v0.9.2 holds #2 >=100 testers on PortWatch Lab at 93.7% (2026-12-26T18:37:20Z, 2,930 reports across 2,449 testers) with 763 testers, 29.2 native FPS, and 0.15 crashes/h, while community continuations (Anachronic v1.0.1 stable and vodka-continued 1.1.2-beta.3 & native-renderer-test-1) and 3-Mac Verified mathiash98/vodka-macos carry development forward.",
+    "summary": "Leading discontinued open-source Windows D3D12 compatibility layer: SKUZA ended VODKA on Dec 24 after v0.9.2 shipped 0 shader rebuilds, flat pacing, and DualSense support. v0.9.2 holds #2 >=100 testers on PortWatch Lab at 93.7% (2026-12-27T08:22:32Z, 2,943 reports across 2,459 testers) with 763 testers, 29.2 native FPS, and 0.15 crashes/h, while community continuations (Anachronic v1.0.2 and vodka-continued 1.1.2 / native-renderer-test-3) and 3-Mac Verified mathiash98/vodka-macos carry development forward.",
     "submetrics": {
       "story": "70%+",
       "rendering": "87% Lab (RT on)",

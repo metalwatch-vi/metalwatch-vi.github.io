@@ -6,6 +6,7 @@ import re
 import subprocess
 import tempfile
 import unittest
+import urllib.parse
 from contextlib import redirect_stderr
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -435,7 +436,7 @@ class Wave4ContractTests(unittest.TestCase):
             "const window = { location: { origin: 'https://metalwatch-vi.github.io', pathname: '/bench/' } };\n"
             "const navigator = { clipboard: { writeText: () => Promise.resolve() } };\n"
             "function localHref(p) { return p; }\n"
-            "class URLSearchParams { constructor(o) { this.o = o || {}; } toString() { return ''; } }\n"
+            "class URLSearchParams { constructor(o) { this.m = {}; if (o) Object.keys(o).forEach(k => this.m[k] = String(o[k])); } set(k, v) { this.m[k] = String(v); } toString() { return Object.keys(this.m).map(k => encodeURIComponent(k) + '=' + encodeURIComponent(this.m[k])).join('&'); } }\n"
             + bench_js + "\n"
             "els['bn-input'].value = 'Apple M4 Pro 24 GB\\nstat counter avg=37316.5\\nmetal frame summary: frame_ms=53.8 gpu_ms=43.65\\n';\n"
             "els['bn-run'].on_click();\n"
@@ -450,6 +451,199 @@ class Wave4ContractTests(unittest.TestCase):
             tmp_path.unlink(missing_ok=True)
         self.assertIn(">18.6<", proc.stdout)
         self.assertNotIn("37316.5", proc.stdout)
+
+    @staticmethod
+    def _parse_issue_form_fields(yml_text):
+        fields = {}
+        cur_id = None
+        in_opts = False
+        for line in yml_text.splitlines():
+            m_id = re.match(r"^\s+id:\s*(\S+)\s*$", line)
+            if m_id:
+                cur_id = m_id.group(1)
+                fields[cur_id] = []
+                in_opts = False
+                continue
+            if cur_id is not None:
+                if re.match(r"^\s+options:\s*$", line):
+                    in_opts = True
+                    continue
+                if in_opts:
+                    m_opt = re.match(r'^\s+-\s+"(.*)"\s*$', line)
+                    if m_opt:
+                        fields[cur_id].append(m_opt.group(1))
+                    elif re.match(r"^\s+\w+:", line) or line.startswith("  - "):
+                        in_opts = False
+        return fields
+
+    def test_readme_uses_live_mw_score_leaders_excludes_archived_and_stays_concise(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertLess(len(readme.encode("utf-8")), 14000)
+        self.assertNotIn("\u2014", readme)
+
+        meta = build.load_json("meta.json")
+        projects = build.load_json("projects.json")
+        mac_tests = build.load_json("mac_tests.json")
+        as_of = str(meta.get("last_updated_utc") or "")[:10]
+        mw_by_id = {
+            p["id"]: build.compute_mw_score_v2(p, mac_tests, as_of_day=as_of)
+            for p in projects
+            if not p.get("archived")
+        }
+        for leader_id in ("winmac-sahib453", "florida-driving-sim", "baremetalvi"):
+            score_str = f"**{mw_by_id[leader_id]['score']:.1f}**"
+            self.assertIn(score_str, readme, leader_id)
+        for expected_score in ("91.1", "84.6", "71.9"):
+            self.assertIn(expected_score, readme)
+
+        top_section = readme.split("## Live Top Active Ports", 1)[1].split("## Apple Silicon Reality Check", 1)[0]
+        for p in projects:
+            if p.get("archived"):
+                self.assertNotIn(f"#proj-{p['id']})", top_section, p["id"])
+                self.assertNotIn(f"**{p['name']}**", top_section, p["id"])
+
+    def test_issue_templates_and_bench_prefill_options_match_verbatim(self):
+        tpl_dir = ROOT / ".github/ISSUE_TEMPLATE"
+        for fname in ("benchmark_report.yml", "dev_correction.yml", "private_fork.yml"):
+            txt = (tpl_dir / fname).read_text(encoding="utf-8")
+            self.assertNotIn("\u2014", txt, fname)
+
+        bench_yml = (tpl_dir / "benchmark_report.yml").read_text(encoding="utf-8")
+        fields = self._parse_issue_form_fields(bench_yml)
+        for required_id in (
+            "project", "source_url", "build_type", "hardware", "track", "profile",
+            "scene", "ray_tracing", "fg_mode", "metrics", "stability", "visuals",
+            "notes", "compliance",
+        ):
+            self.assertIn(required_id, fields, required_id)
+        self.assertTrue(fields["track"][0].startswith("Hybrid - Wine"))
+
+        bench_html = (ROOT / "docs/bench/index.html").read_text(encoding="utf-8")
+        bench_js = max(re.findall(r"<script[^>]*>(.*?)</script>", bench_html, re.S), key=len)
+
+        def js_const_values(const_name):
+            m = re.search(rf"const {const_name} = \{{(.*?)\}};", bench_js, re.S)
+            self.assertIsNotNone(m, const_name)
+            return re.findall(r':\s*"([^"]+)"', m.group(1))
+
+        for const_name, yml_id in (
+            ("TRACK_OPTIONS", "track"),
+            ("RT_OPTIONS", "ray_tracing"),
+            ("BUILD_TYPE_OPTIONS", "build_type"),
+            ("FG_MODE_OPTIONS", "fg_mode"),
+        ):
+            emitted = js_const_values(const_name)
+            self.assertEqual(set(emitted), set(fields[yml_id]), f"{const_name} vs {yml_id}")
+            for opt in emitted:
+                self.assertIn(opt, fields[yml_id], f"{const_name}: {opt}")
+
+    def test_bench_parser_fds_hybridmac_winmac_and_issue52_under_jsc(self):
+        jsc = Path("/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc")
+        if not jsc.is_file():
+            self.skipTest("macOS jsc binary unavailable")
+
+        bench_yml = (ROOT / ".github/ISSUE_TEMPLATE/benchmark_report.yml").read_text(encoding="utf-8")
+        fields = self._parse_issue_form_fields(bench_yml)
+        bench_html = (ROOT / "docs/bench/index.html").read_text(encoding="utf-8")
+        bench_js = max(re.findall(r"<script[^>]*>(.*?)</script>", bench_html, re.S), key=len)
+
+        samples = {
+            "issue52_raw": "Apple M4 Pro 24 GB\n37316.5 FPS\nFrame 53.8 ms / GPU 43.65 ms\n",
+            "issue52_contradict": "Apple M4 Pro 24 GB\nnative_fps=120.0\nFrame 53.8 ms / GPU 43.65 ms\n",
+            "fds": (
+                "Florida Driving Sim v0.10.6\n"
+                "Model: Mac17,2 | Chip: Apple M5 | GPU: 10c | RAM: 16 GB | macOS: 27.3.1\n"
+                "Runtime: Native ARM64 (CrossArchitecture)\n"
+                "Profile: Xbox Series S | RT: HW RT Full | FG: OFF\n"
+                "19.4 native FPS med | Frame 51.6 ms / GPU 43.1 ms\n"
+                "Duration: 6m 05s | Peak RAM: 11.3 GB | GPU errors: 0\n"
+            ),
+            "hybridmac": (
+                "HybridMac benchmark log (commit 9921af4b5955)\n"
+                "Model: Mac15,14 | Chip: Apple M3 Ultra | GPU: 60c | RAM: 96 GB | macOS: 27.3.1\n"
+                "profile: Xbox Series X | res: 1920x1080 | RT: HW RT Full | fg=OFF\n"
+                "duration=4m native_fps=29.8 median_fps=30.01 p10=29.0 frame_ms=33.3 gpu_ms=28.5\n"
+                "peak_ram_gib=16.4 gpu_errors=0\n"
+            ),
+            "winmac": (
+                "[WinMac score-bench.sh] commit=60f9694\n"
+                "Model: Mac17,9 | Chip: Apple M5 Pro | GPU: 20c | RAM: 48 GB | macOS: 27.2.1\n"
+                "profile: Xbox Series S | res: 1280x720->1920x1080 | RT: HW RT Full | fg=OFF\n"
+                "duration=45m n=540 min=28.1 p5=29.4 p10=30.2 med=33.9 mean=32.9 gpu_ms=27.8 frame_ms=29.5\n"
+                "memory: peak_ram_gib=14.1 | swap_mb=0 | gpu_errors=0\n"
+            ),
+            "vodka": (
+                "vodka-macos commit=05f2b82 | CrossArch | D3DM_MTL4=1\n"
+                "Chip: Apple M5 Max | GPU: 40c | RAM: 64 GB | macOS: 27.3.1\n"
+                "Profile: Xbox Series X | 1920x1080 | HW RT\n"
+                "Real FPS, median: 30.0 | Avg FPS: 29.89 | frame_ms=33.4 gpu_ms=29.1 | duration=150s | gpu_errors=0\n"
+            ),
+        }
+        harness = (
+            "const els = {};\n"
+            "function mk(id){ if(!els[id]) els[id]={id,value:'',href:'',innerHTML:'',textContent:'',style:{},classList:{remove(){},add(){}},setAttribute(){},removeAttribute(){},scrollIntoView(){},click(){},focus(){},addEventListener(e,fn){this['on_'+e]=fn;}}; return els[id]; }\n"
+            "['bn-input','bn-chip','bn-ram','bn-port','bn-profile','bn-scene','bn-fg','bn-commit','bn-status','bn-results','bn-card-fps','bn-card-bottleneck','bn-card-fixes','bn-summary-pre','bn-issue-link','bn-copy-sum','bn-copy-specs','bn-drop','bn-file','bn-run','bn-clear'].forEach(mk);\n"
+            "els['bn-scene'].value = 'Open World - Free Roam / Driving / City / Highway (heaviest)';\n"
+            "const document = { getElementById: mk, querySelectorAll: () => [] };\n"
+            "const window = { location: { origin: 'https://metalwatch-vi.github.io', pathname: '/bench/' } };\n"
+            "const navigator = { clipboard: { writeText: () => Promise.resolve() } };\n"
+            "function localHref(p) { return p; }\n"
+            "class URLSearchParams { constructor(o) { this.m = {}; if (o) Object.keys(o).forEach(k => this.m[k] = String(o[k])); } set(k, v) { this.m[k] = String(v); } toString() { return Object.keys(this.m).map(k => encodeURIComponent(k) + '=' + encodeURIComponent(this.m[k])).join('&'); } }\n"
+            + bench_js
+            + "\nconst SAMPLES = " + json.dumps(samples) + ";\n"
+            "const out = {};\n"
+            "for (const [k, log] of Object.entries(SAMPLES)) {\n"
+            "  ['bn-chip','bn-ram','bn-port','bn-profile','bn-fg'].forEach(id => els[id].value = 'auto');\n"
+            "  els['bn-commit'].value = '';\n"
+            "  els['bn-input'].value = log;\n"
+            "  els['bn-run'].on_click();\n"
+            "  out[k] = { card: els['bn-card-fps'].innerHTML, href: els['bn-issue-link'].href };\n"
+            "}\n"
+            "print(JSON.stringify(out));\n"
+        )
+        with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as tmp:
+            tmp.write(harness)
+            tmp_path = Path(tmp.name)
+        try:
+            proc = subprocess.run([str(jsc), str(tmp_path)], capture_output=True, text=True, check=True)
+        finally:
+            tmp_path.unlink(missing_ok=True)
+        parsed = json.loads(proc.stdout)
+
+        for key in ("issue52_raw", "issue52_contradict"):
+            self.assertIn(">18.6<", parsed[key]["card"], key)
+            self.assertNotIn("37316.5", parsed[key]["card"], key)
+            self.assertIn("Sanity Guard Applied", parsed[key]["card"], key)
+
+        for key, res in parsed.items():
+            q = dict(urllib.parse.parse_qsl(res["href"].split("?", 1)[1]))
+            for yml_id in ("track", "ray_tracing", "fg_mode", "build_type", "profile", "scene"):
+                self.assertIn(q[yml_id], fields[yml_id], f"{key}.{yml_id}={q[yml_id]!r}")
+
+        fds_q = dict(urllib.parse.parse_qsl(parsed["fds"]["href"].split("?", 1)[1]))
+        self.assertEqual(fds_q["project"], "Florida Driving Sim")
+        self.assertEqual(fds_q["track"], fields["track"][0])
+        self.assertEqual(fds_q["ray_tracing"], fields["ray_tracing"][1])
+        self.assertIn(">19.4<", parsed["fds"]["card"])
+        self.assertIn("11.3 GB peak RAM", fds_q["stability"])
+        self.assertIn("0 GPU errors", fds_q["stability"])
+
+        hm_q = dict(urllib.parse.parse_qsl(parsed["hybridmac"]["href"].split("?", 1)[1]))
+        self.assertEqual(hm_q["project"], "HybridMac (TheHandsomeShr3k)")
+        self.assertEqual(hm_q["track"], fields["track"][0])
+        self.assertIn("29.8 avg / 30.0 median", hm_q["metrics"])
+        self.assertIn("4m", hm_q["stability"])
+        self.assertIn("16.4 GB peak RAM", hm_q["stability"])
+
+        wm_q = dict(urllib.parse.parse_qsl(parsed["winmac"]["href"].split("?", 1)[1]))
+        self.assertEqual(wm_q["project"], "WinMac (sahib453)")
+        self.assertEqual(wm_q["track"], fields["track"][0])
+        self.assertIn("32.9 avg / 33.9 median", wm_q["metrics"])
+
+        vk_q = dict(urllib.parse.parse_qsl(parsed["vodka"]["href"].split("?", 1)[1]))
+        self.assertEqual(vk_q["project"], "vodka-macos (mathiash98)")
+        self.assertEqual(vk_q["track"], fields["track"][3])
+        self.assertIn("29.9 avg / 30.0 median", vk_q["metrics"])
 
 
 if __name__ == "__main__":

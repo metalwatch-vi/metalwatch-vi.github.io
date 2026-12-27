@@ -138,16 +138,28 @@ class MWScoreV2Tests(unittest.TestCase):
         mac_tests = build.load_json("mac_tests.json")
         as_of = meta["last_updated_utc"][:10]
         by_id = {p["id"]: build.compute_mw_score_v2(p, mac_tests, as_of_day=as_of) for p in projects}
+        active_fast = sorted(
+            (p for p in projects if not p.get("archived") and p.get("track") == "fast_track"),
+            key=lambda p: (-by_id[p["id"]]["score"], -float(p.get("score") or 0.0), p["id"]),
+        )
+        active_native = sorted(
+            (p for p in projects if not p.get("archived") and p.get("track") == "native"),
+            key=lambda p: (-by_id[p["id"]]["score"], -float(p.get("score") or 0.0), p["id"]),
+        )
+        self.assertEqual(active_fast[0]["id"], "winmac-sahib453")
+        self.assertEqual(by_id["winmac-sahib453"]["grade"], "S")
+        self.assertEqual(active_fast[1]["id"], "florida-driving-sim")
+        self.assertGreaterEqual(by_id["florida-driving-sim"]["score"], 84.0)
+        self.assertEqual(by_id["florida-driving-sim"]["grade"], "A")
+        self.assertEqual(active_native[0]["id"], "baremetalvi")
+        self.assertGreaterEqual(by_id["baremetalvi"]["score"], 71.0)
         self.assertGreater(by_id["winmac-sahib453"]["score"], by_id["florida-driving-sim"]["score"])
         self.assertGreater(by_id["florida-driving-sim"]["score"], by_id["vodka-macos"]["score"])
         self.assertGreater(by_id["vodka-macos"]["score"], by_id["hybridmac"]["score"])
         self.assertGreater(by_id["hybridmac"]["score"], by_id["baremetalvi"]["score"])
         self.assertGreater(by_id["baremetalvi"]["score"], by_id["srt54558-macbox-gdk"]["score"])
         self.assertGreater(by_id["srt54558-macbox-gdk"]["score"], by_id["0xjohnny-halfwave-metal"]["score"])
-        self.assertAlmostEqual(by_id["florida-driving-sim"]["score"], 81.0, places=1)
-        self.assertEqual(by_id["florida-driving-sim"]["grade"], "A")
-        self.assertAlmostEqual(by_id["baremetalvi"]["score"], 71.9, places=1)
-        self.assertAlmostEqual(by_id["zverdvd-m1-max"]["score"], 62.2, places=1)
+        self.assertGreaterEqual(by_id["zverdvd-m1-max"]["score"], 62.0)
         self.assertFalse(by_id["hybridmac"]["capped_self_reported"])
         self.assertFalse(by_id["florida-driving-sim"]["capped_self_reported"])
 

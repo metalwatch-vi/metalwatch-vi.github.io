@@ -6352,11 +6352,29 @@ BENCH_JS = """
   };
 
   const TRACK_OPTIONS = {
-    pure_arm64: "Pure ARM64 + Direct Metal - Zero Wine, Zero Rosetta (e.g., BareMetalVI, shitisix)",
-    native_rosetta: "Native Metal + Rosetta 2 - Zero Wine, Zero D3DMetal (e.g., VIvid, Native-Victory, VIa/Mandy)",
-    hybrid: "Hybrid - Wine + Direct Metal, No D3DMetal (e.g., MacBox GDK, ForjaVI, VIne, MetalVI, ApplePickerVI)",
-    fast_track: "Fast Track - Rosetta 2 + CrossOver/Wine + D3DMetal or Mullion (e.g., larp-macos, 3r1-MetalBridge, BetterXen, ScarlettMac)",
-    experimental: "PS5 / Vulkan / Experimental (MoltenVK, FEXCore, other)"
+    hybrid: "Hybrid - Wine (Native ARM64 CrossArch or Rosetta 2) + Direct Metal (WinMac, Florida Driving Sim, HybridMac, MacBox GDK, ZverDVD, Silica)",
+    pure_arm64: "Pure ARM64 + Direct Metal - Zero Wine, Zero Rosetta (BareMetalVI, shitisix, Rustory VI)",
+    native_rosetta: "Native Metal + Rosetta 2 - Zero Wine, Zero D3DMetal (VIvid, Native-Victory, VIa/Mandy)",
+    fast_track: "Fast Track - Wine (CrossArch or Rosetta 2) + D3DMetal or Mullion (vodka-macos, larp-macos, 3r1-MetalBridge, BetterXen, ScarlettMac)",
+    experimental: "PS5 / Vulkan / Experimental (AnyPS5-ARM, MoltenVK, FEXCore, other)"
+  };
+
+  const RT_OPTIONS = {
+    stock: "Stock defaults / Not sure",
+    hw: "Hardware Metal RT (M3+ ray queries - Full or Indoors)",
+    sw: "Software / Compute BVH RT (default translated compute RT)",
+    off: "RT / BVH Disabled (RT Off / BVH_BUILDER=0)"
+  };
+
+  const BUILD_TYPE_OPTIONS = {
+    stock: "Stock release / unmodified main",
+    custom: "Custom build (open PRs, local patches, or custom branch)",
+    unsure: "Not sure"
+  };
+
+  const FG_MODE_OPTIONS = {
+    off: "Frame Generation OFF (preferred - pure native FPS)",
+    on_rendered: "FG ON during run, reporting rendered-only native FPS (includes FG GPU cost)"
   };
 
   const elInput = document.getElementById("bn-input");
@@ -6505,7 +6523,8 @@ BENCH_JS = """
     const m = raw.match(/Apple\\s+(M[1-6](?:\\s+(?:Pro|Max|Ultra))?)/i) || raw.match(/\\b(M[1-6]\\s+(?:Pro|Max|Ultra))\\b/i) || raw.match(/\\b(M[1-6])\\b/);
     if (!m) return "Apple Silicon (Unspecified)";
     const norm = m[1].replace(/\\s+/g, " ").trim();
-    return norm.charAt(0).toUpperCase() + norm.slice(1).replace(/\\b(pro|max|ultra)\\b/i, (x) => x.charAt(0).toUpperCase() + x.slice(1).toLowerCase());
+    const titled = norm.charAt(0).toUpperCase() + norm.slice(1).replace(/\\b(pro|max|ultra)\\b/i, (x) => x.charAt(0).toUpperCase() + x.slice(1).toLowerCase());
+    return "Apple " + titled;
   }
 
   function chipFamily(chipStr) {
@@ -6525,14 +6544,16 @@ BENCH_JS = """
   function detectPort(raw) {
     if (elPort.value !== "auto") return elPort.value;
     if (/winmac|score-bench\\.sh|WINMAC_SET/i.test(raw)) return "WinMac (sahib453)";
-    if (/baremetalvi|tools\\/macos\\/bench\\.sh/i.test(raw)) return "BareMetalVI";
+    if (/florida[\\s-]*driving[\\s-]*sim|RobinWithoutBatman|Runtime:\\s*Native\\s+ARM64\\s*\\(CrossArchitecture\\)/i.test(raw)) return "Florida Driving Sim";
+    if (/hybridmac|TheHandsomeShr3k/i.test(raw)) return "HybridMac (TheHandsomeShr3k)";
+    if (/vodka-macos|D3DM_MTL4|\\bvodka\\b/i.test(raw)) return "vodka-macos (mathiash98)";
+    if (/baremetalvi|tools\\/macos\\/bench\\.sh|BAREMETAL_/i.test(raw)) return "BareMetalVI";
     if (/neonframes/i.test(raw)) return "MacBox GDK · NeonFrames (Stefan2142)";
     if (/0xjohnny/i.test(raw)) return "MacBox GDK (0xjohnny Direct Metal)";
-    if (/vodka-macos|\\bvodka\\b/i.test(raw)) return "vodka-macos (mathiash98)";
-    if (/florida[\\s-]*driving[\\s-]*sim/i.test(raw)) return "Florida Driving Sim";
     if (/3r1[\\s-]*(?:metalbridge|graphics)/i.test(raw)) return "3r1 MetalBridge (ex 3r1 Graphics)";
     if (/\\bmixvi\\b|mixviteam/i.test(raw)) return "mixVI (mixVITeam)";
     if (/\\bvine\\b|vine-macos|eleshvaishnav/i.test(raw)) return "VIne (EleshVaishnav)";
+    if (/sebmac|victory-sebmac/i.test(raw)) return "VIctory-SebMac";
     if (/\\btroy\\b|fugegate/i.test(raw)) return "Troy (fugegate)";
     if (/\\bvivid\\b|deya012/i.test(raw)) return "VIvid (Deya012 Native Metal · 16 GB)";
     if (/shitisix/i.test(raw)) return "shitisix Native-Victory (ARM64)";
@@ -6541,20 +6562,48 @@ BENCH_JS = """
     if (/mandy-macos|via\\s*\\(mandy/i.test(raw)) return "VIa (Mandy-MacOS)";
     if (/larp-macos|baghdady92usa/i.test(raw)) return "larp-macos (baghdady92usa)";
     if (/scarlettmac|fps-report\\.py/i.test(raw)) return "ScarlettMac";
-    if (/zverdvd/i.test(raw)) return "ZverDVD M1 Max (Animacustoms)";
+    if (/zverdvd|Animacustoms/i.test(raw)) return "ZverDVD M1 Max (Animacustoms)";
+    if (/\\bsilica\\b|Silica01/i.test(raw)) return "Silica";
     if (/forjavi/i.test(raw)) return "ForjaVI (devkingsos)";
     if (/metalx/i.test(raw)) return "MetalX (saltignefer / @Jolymmiels)";
     if (/rustory/i.test(raw)) return "Rustory VI";
     if (/macbox|MACBOX_METAL_STATS|profile-harness\\.sh|srt54558/i.test(raw)) return "MacBox GDK · srt54558 Fork (@1kristijan)";
+    if (/Real\\s+FPS,\\s*median/i.test(raw) && /CrossArch/i.test(raw)) return "vodka-macos (mathiash98)";
+    if (/\\bVICTORY_[A-Z0-9_]+/.test(raw)) return "ZverDVD M1 Max (Animacustoms)";
     return "Other / Unspecified";
   }
 
-  function mapTrackOption(port) {
+  function mapTrackOption(port, raw) {
     if (/BareMetalVI|Rustory|shitisix/i.test(port)) return TRACK_OPTIONS.pure_arm64;
-    if (/VIvid|Mandy|Leonida Native|Mar[eé]/i.test(port)) return TRACK_OPTIONS.native_rosetta;
-    if (/WinMac|MacBox|ForjaVI|MetalX|Florida Driving Sim|mixVI|VIne|Troy|ScarlettMac|ZverDVD/i.test(port)) return TRACK_OPTIONS.hybrid;
-    if (/vodka-macos|larp-macos|3r1/i.test(port)) return TRACK_OPTIONS.fast_track;
+    if (/VIvid|Mandy|Leonida Native|Mar[eé]|Native-Victory/i.test(port)) return TRACK_OPTIONS.native_rosetta;
+    if (/vodka-macos|larp-macos|3r1|BetterXen|ScarlettMac/i.test(port)) return TRACK_OPTIONS.fast_track;
+    if (/WinMac|Florida Driving Sim|HybridMac|MacBox|ForjaVI|MetalX|mixVI|VIne|Troy|ZverDVD|Silica|VIctory-SebMac/i.test(port)) return TRACK_OPTIONS.hybrid;
+    if (/PS5|PPSA38500|MoltenVK|FEXCore|AnyPS5/i.test(raw || "")) return TRACK_OPTIONS.experimental;
+    if (/D3DM_MTL4|D3DMetal|Mullion/i.test(raw || "")) return TRACK_OPTIONS.fast_track;
     return TRACK_OPTIONS.hybrid;
+  }
+
+  function detectRayTracing(raw) {
+    if (/RT\\s*[:=]\\s*(?:HW\\s*RT\\s*)?(?:Off|Disabled|None|0)\\b|\\bRT\\s+Off\\b|\\bno[- ]?RT\\b|BVH_BUILDER\\s*=\\s*0|METAL_RT\\s*=\\s*0|RT\\s*skip/i.test(raw)) {
+      return RT_OPTIONS.off;
+    }
+    if (/RT\\s*[:=]\\s*HW\\s*RT(?:\\s+(?:Full|Indoors))?|\\bHW\\s*(?:Metal\\s*)?RT\\b|Hardware\\s+(?:Metal\\s+)?RT|--hardware-rays|METAL_RT\\s*=\\s*1/i.test(raw)) {
+      return RT_OPTIONS.hw;
+    }
+    if (/Software\\s*(?:\\/|\\s+)?(?:Compute\\s+)?BVH|Compute\\s+RT|\\bBVH\\b/i.test(raw)) {
+      return RT_OPTIONS.sw;
+    }
+    return RT_OPTIONS.stock;
+  }
+
+  function detectBuildType(raw) {
+    if (/custom\\s+build|local\\s+(?:patch|tweak|mod)|open\\s+PR|PR\\s*#\\d+|custom\\s+branch|non[- ]?stock|dirty\\b/i.test(raw)) {
+      return BUILD_TYPE_OPTIONS.custom;
+    }
+    if (/unmodified\\s+main|stock\\s+(?:release|main|defaults?)|\\bv\\d+\\.\\d+\\.\\d+\\b|\\bcommit[=:\\s]+[0-9a-f]{7,12}\\b/i.test(raw)) {
+      return BUILD_TYPE_OPTIONS.stock;
+    }
+    return BUILD_TYPE_OPTIONS.unsure;
   }
 
   function detectProfile(raw) {
@@ -6578,112 +6627,173 @@ BENCH_JS = """
     const fam = chipFamily(chip);
     const ram = detectRam(raw);
     const port = detectPort(raw);
-    const trackOpt = mapTrackOption(port);
+    const trackOpt = mapTrackOption(port, raw);
     const profile = detectProfile(raw);
     const scene = elScene.value;
 
-    const commitMatch = firstMatch(raw, /(?:commit|sha|rev)[=:\\s]+([0-9a-f]{7,12})/i) || firstMatch(raw, /(AmericasLauncher\\s+v[0-9.]+)/i);
+    const commitMatch = firstMatch(raw, /(?:commit|sha|rev)[=:\\s]+([0-9a-f]{7,12})/i)
+      || firstMatch(raw, /(AmericasLauncher\\s+v[0-9.]+)/i)
+      || firstMatch(raw, /\\b(v\\d+\\.\\d+(?:\\.\\d+)?)\\b/i);
     const commitVal = (elCommit.value || "").trim() || commitMatch || "";
     if (!elCommit.value && commitMatch) elCommit.value = commitMatch;
 
-    const fgHudPairA = raw.match(/(\\d+(?:\\.\\d+)?)\\s*FPS\\s*FG\\s*\\(\\s*(\\d+(?:\\.\\d+)?)\\s*real\\s*\\)/i);
-    const fgHudPairB = raw.match(/(\\d+(?:\\.\\d+)?)\\s*real\\s*FPS\\s*\\/\\s*(\\d+(?:\\.\\d+)?)\\s*(?:displayed|FG)/i);
-
-    const validFpsStr = (s) => {
-      if (!s) return null;
-      const v = parseFloat(s);
-      return (!isNaN(v) && v > 0 && v <= 240) ? s : null;
-    };
-    const nativeFpsStr = validFpsStr(firstMatch(raw, /\\bnative_fps\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i) || firstMatch(raw, /\\b([0-9]+(?:\\.[0-9]+)?)\\s*native\\s*FPS\\b/i));
-    const medFpsStr = validFpsStr(firstMatch(raw, /\\bmed\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i) || firstMatch(raw, /\\bMedian\\s+fps[\\s|:=]+([0-9]+(?:\\.[0-9]+)?)/i));
-    let meanFpsStr = validFpsStr(firstMatch(raw, /\\bmean\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i));
-    const p5FpsStr = firstMatch(raw, /\\bp5\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
-    const avgFpsStr = validFpsStr(firstMatch(raw, /\\b(?:avg_fps|median_fps|fps_avg|fps_median|fps)\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i) || firstMatch(raw, /\\b([0-9]+(?:\\.[0-9]+)?)\\s*FPS\\b/i));
-    const dispFpsStr = firstMatch(raw, /(?:displayed_fps|fg_fps)\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
-    let minFpsStr = firstMatch(raw, /min\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
-    const p10FpsStr = firstMatch(raw, /p10\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
-    let samplesStr = firstMatch(raw, /samples\\s*[=:]\\s*(\\d+)/i) || firstMatch(raw, /\\bn\\s*=\\s*(\\d+)/i);
-    const durStr = firstMatch(raw, /duration\\s*[=:]\\s*([0-9]+\\s*[mh])/i);
     const medNum = (arr) => {
       const a = arr.slice().sort((x, y) => x - y);
       const k = Math.floor(a.length / 2);
       return a.length % 2 === 1 ? a[k] : (a[k - 1] + a[k]) / 2;
     };
-    const sumRe = /metal frame summary[^\\n]*?frame_ms=([0-9]+(?:\\.[0-9]+)?)[^\\n]*?gpu_ms=([0-9]+(?:\\.[0-9]+)?)/gi;
+
+    const sumLineRe = /metal frame summary[^\\n]*/gi;
     const sumPairs = [];
-    let sm;
-    while ((sm = sumRe.exec(raw)) !== null) {
-      sumPairs.push({ f: parseFloat(sm[1]), g: parseFloat(sm[2]) });
+    let sl;
+    while ((sl = sumLineRe.exec(raw)) !== null) {
+      const line = sl[0];
+      const fmVal = firstMatch(line, /\\bframe_ms\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
+      const gmVal = firstMatch(line, /\\bgpu_ms\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
+      if (fmVal && gmVal) sumPairs.push({ f: parseFloat(fmVal), g: parseFloat(gmVal) });
     }
     const warmPairs = sumPairs.filter((p) => p.g >= 5.0 && p.f < 500.0);
     const pickPairs = warmPairs.length ? warmPairs : sumPairs;
-    const winGpuMs = firstMatch(raw, /\\bGPU\\s+([0-9]+(?:\\.[0-9]+)?)\\s*ms\\/frame/i);
 
-    const frameMsFallback = firstMatch(raw, /(?:Median\\s+frame\\s+time|wall)[\\s|:=]+([0-9]+(?:\\.[0-9]+)?)\\s*ms/i)
-      || firstMatch(raw, /(?:frame_ms|cpu_union)\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
-    const frameMs = pickPairs.length ? Math.round(medNum(pickPairs.map((p) => p.f)) * 10) / 10 : (frameMsFallback ? parseFloat(frameMsFallback) : null);
-    const frameMsStr = frameMs !== null ? String(frameMs) : null;
+    const frameMsFallback = firstMatch(raw, /\\bframe_ms\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i)
+      || firstMatch(raw, /\\b(?:Median\\s+frame\\s+time|Frame\\s+time|Frame|wall)[\\s|:=]+([0-9]+(?:\\.[0-9]+)?)\\s*ms\\b/i)
+      || firstMatch(raw, /\\b([0-9]+(?:\\.[0-9]+)?)\\s*ms\\s+frame\\b/i)
+      || firstMatch(raw, /\\bcpu_union\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
+    const frameMsCandidate = pickPairs.length ? (Math.round(medNum(pickPairs.map((p) => p.f)) * 10) / 10) : (frameMsFallback ? parseFloat(frameMsFallback) : null);
+    const frameMs = (frameMsCandidate !== null && !isNaN(frameMsCandidate) && frameMsCandidate > 0 && frameMsCandidate < 5000) ? frameMsCandidate : null;
 
-    const gpuMsExplicit = winGpuMs || firstMatch(raw, /(?:gpu_ms|gpu_busy_ms|gpu_busy|gpu_union|GPU\\s+busy[^0-9\\n]{0,16})[\\s|:=]+([0-9]+(?:\\.[0-9]+)?)\\s*ms/i);
+    const winGpuMs = firstMatch(raw, /\\bGPU\\s+([0-9]+(?:\\.[0-9]+)?)\\s*ms(?:\\/frame)?\\b/i)
+      || firstMatch(raw, /\\b([0-9]+(?:\\.[0-9]+)?)\\s*ms\\s+GPU\\b/i);
+    const gpuMsExplicit = winGpuMs || firstMatch(raw, /\\b(?:gpu_ms|gpu_busy_ms|gpu_busy|gpu_union|GPU\\s+time|GPU\\s+busy[^0-9\\n]{0,16})[\\s|:=]+([0-9]+(?:\\.[0-9]+)?)\\s*ms\\b/i);
     const gpuMsUnitless = firstMatch(raw, /\\bgpu_ms\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)(?![0-9.])(?!\\s*%)/i);
     const gpuBusyUnitless = firstMatch(raw, /\\bgpu_busy\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)(?![0-9.])(?!\\s*%)/i);
     const gpuBusyCandidate = (gpuBusyUnitless && parseFloat(gpuBusyUnitless) > 1.0 && (!frameMs || parseFloat(gpuBusyUnitless) <= frameMs * 1.35)) ? gpuBusyUnitless : null;
-    const gpuMsRaw = winGpuMs || (pickPairs.length ? String(Math.round(medNum(pickPairs.map((p) => p.g)) * 100) / 100) : null) || gpuMsExplicit || gpuMsUnitless || gpuBusyCandidate;
-    const gpuMsStr = (gpuMsRaw && parseFloat(gpuMsRaw) >= 2.0) ? gpuMsRaw : null;
-
+    const gpuMsRaw = (pickPairs.length ? String(Math.round(medNum(pickPairs.map((p) => p.g)) * 100) / 100) : null) || gpuMsExplicit || gpuMsUnitless || gpuBusyCandidate;
+    const gpuMsStr = (gpuMsRaw && parseFloat(gpuMsRaw) >= 2.0 && parseFloat(gpuMsRaw) < 5000) ? gpuMsRaw : null;
     const gpuMs = gpuMsStr ? parseFloat(gpuMsStr) : null;
+
+    const frameCeiling = (frameMs && frameMs >= 4) ? (1000.0 / frameMs) : null;
     const msCeiling = (gpuMs || frameMs) ? (1000.0 / Math.max(gpuMs || 0, frameMs || 0)) : null;
 
-    let nativeFps = nativeFpsStr ? parseFloat(nativeFpsStr) : (medFpsStr ? parseFloat(medFpsStr) : (avgFpsStr ? parseFloat(avgFpsStr) : null));
-    let displayedFps = dispFpsStr ? parseFloat(dispFpsStr) : (avgFpsStr ? parseFloat(avgFpsStr) : null);
+    const fgHudPairA = raw.match(/(\\d+(?:\\.\\d+)?)\\s*FPS\\s*FG\\s*\\(\\s*(\\d+(?:\\.\\d+)?)\\s*real\\s*\\)/i);
+    const fgHudPairB = raw.match(/(\\d+(?:\\.\\d+)?)\\s*real\\s*FPS\\s*\\/\\s*(\\d+(?:\\.\\d+)?)\\s*(?:displayed|FG)/i);
+    const explicitFg = /FG_HUD\\s*=\\s*ON|Frame\\s+Generation\\s*(?:ON|enabled|2x|3x)|Frame\\s+Interpolation|METALFX_FI\\s*=\\s*1|2x\\s+Display|\\bfg\\s*[:=]\\s*ON\\b|rendered[- ]only\\s+native\\s+FPS/i.test(raw);
+    const fgFlagged = (elFg.value === "on") || (elFg.value !== "off" && Boolean(fgHudPairA || fgHudPairB || explicitFg));
+
+    let sanityRejected = false;
+    const validFpsVal = (s) => {
+      if (!s) return null;
+      const v = parseFloat(s);
+      if (isNaN(v) || v <= 0 || v > 240) {
+        if (!isNaN(v) && v > 240) sanityRejected = true;
+        return null;
+      }
+      if (frameCeiling && !fgFlagged && v > frameCeiling * 2.2) {
+        sanityRejected = true;
+        return null;
+      }
+      return v;
+    };
+    const validDispVal = (s) => {
+      if (!s) return null;
+      const v = parseFloat(s);
+      return (!isNaN(v) && v > 0 && v <= 480) ? v : null;
+    };
+
+    const nativeEqRaw = firstMatch(raw, /\\bnative_fps\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
+    const medFpsRaw = firstMatch(raw, /\\b(?:median_fps|fps_median|med_fps|p50_fps|med)\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i)
+      || firstMatch(raw, /\\bMedian\\s+fps[\\s|:=]+([0-9]+(?:\\.[0-9]+)?)/i)
+      || firstMatch(raw, /\\b(?:Real\\s+FPS\\s*,?\\s*median|Median\\s+native\\s+FPS|Native\\s+FPS\\s*\\(median\\)|FPS\\s*\\(median\\))\\s*[:=|]\\s*([0-9]+(?:\\.[0-9]+)?)/i)
+      || firstMatch(raw, /\\b([0-9]+(?:\\.[0-9]+)?)\\s*(?:native\\s+)?FPS\\s+med(?:ian)?\\b/i)
+      || firstMatch(raw, /\\b([0-9]+(?:\\.[0-9]+)?)\\s*med(?:ian)?\\s+(?:native\\s+)?FPS\\b/i)
+      || firstMatch(raw, /\\b([0-9]+(?:\\.[0-9]+)?)\\s*(?:FPS\\s*)?\\(\\s*Real\\s+FPS\\s*,?\\s*median\\s*\\)/i)
+      || firstMatch(raw, /\\b([0-9]+(?:\\.[0-9]+)?)\\s*med\\b(?!\\s*ms)/i);
+    const avgFpsRaw = firstMatch(raw, /\\b(?:avg_fps|fps_avg|mean_fps|mean)\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i)
+      || firstMatch(raw, /\\b(?:Real\\s+FPS\\s*,?\\s*(?:avg|mean)|Avg(?:erage)?\\s+(?:native\\s+)?FPS|Mean\\s+(?:native\\s+)?FPS|Native\\s+FPS\\s*\\(avg\\)|FPS\\s*\\(avg\\))\\s*[:=|]\\s*([0-9]+(?:\\.[0-9]+)?)/i)
+      || firstMatch(raw, /\\b([0-9]+(?:\\.[0-9]+)?)\\s*(?:native\\s+)?FPS\\s+(?:avg|mean)\\b/i)
+      || firstMatch(raw, /\\b([0-9]+(?:\\.[0-9]+)?)\\s*(?:avg|mean)\\s+(?:native\\s+)?FPS\\b/i)
+      || firstMatch(raw, /\\b([0-9]+(?:\\.[0-9]+)?)\\s*avg\\b(?!\\s*ms)/i);
+    const nativeLabelRaw = firstMatch(raw, /\\b([0-9]+(?:\\.[0-9]+)?)\\s*native\\s+FPS\\b(?!\\s*(?:med|median|avg|mean)\\b)/i);
+    const genericFpsRaw = firstMatch(raw, /\\b(?:avg_fps|median_fps|fps_avg|fps_median|fps)\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i)
+      || firstMatch(raw, /\\b([0-9]+(?:\\.[0-9]+)?)\\s*FPS\\b/i);
+    const dispFpsRaw = firstMatch(raw, /\\b(?:displayed_fps|fg_fps)\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
+
+    let fpsMedian = validFpsVal(medFpsRaw);
+    let fpsAvg = validFpsVal(avgFpsRaw);
+    const nativeEqVal = validFpsVal(nativeEqRaw);
+    const nativeLabelVal = validFpsVal(nativeLabelRaw);
+    const genericFpsVal = validFpsVal(genericFpsRaw);
+    if (fpsAvg === null && nativeEqVal !== null && fpsMedian !== null) {
+      fpsAvg = nativeEqVal;
+    }
+
+    const p5FpsStr = firstMatch(raw, /\\bp5\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
+    let minFpsStr = firstMatch(raw, /\\bmin\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
+    const p10FpsStr = firstMatch(raw, /\\bp10\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
+    const slow5sStr = firstMatch(raw, /slowest\\s*5s\\s*[=:]?\\s*([0-9]+(?:\\.[0-9]+)?)/i);
+    let samplesStr = firstMatch(raw, /\\bsamples\\s*[=:]\\s*(\\d+)/i) || firstMatch(raw, /\\bn\\s*=\\s*(\\d+)/i);
+    const durStr = firstMatch(raw, /duration\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?\\s*[mhs](?:\\s*[0-9]+s)?)/i)
+      || firstMatch(raw, /\\b([0-9]+m\\s*[0-9]+s)\\b/i)
+      || firstMatch(raw, /\\b([0-9]+\\s*(?:min|m|h))\\s+crash[- ]?free\\b/i);
+
+    let nativeFps = (fpsMedian !== null)
+      ? fpsMedian
+      : (nativeEqVal !== null ? nativeEqVal : (nativeLabelVal !== null ? nativeLabelVal : (fpsAvg !== null ? fpsAvg : genericFpsVal)));
+    let displayedFps = validDispVal(dispFpsRaw) || validDispVal(genericFpsRaw);
 
     let fgDetected = false;
     let fgReason = "No Frame Generation flags or timing mismatch found.";
     if (fgHudPairA) {
-      displayedFps = parseFloat(fgHudPairA[1]);
-      nativeFps = parseFloat(fgHudPairA[2]);
+      displayedFps = validDispVal(fgHudPairA[1]);
+      nativeFps = validFpsVal(fgHudPairA[2]);
       fgDetected = true;
-      fgReason = "Explicit Frame Generation HUD pair detected (" + displayedFps.toFixed(1) + " FG vs " + nativeFps.toFixed(1) + " real native FPS). Reporting real physical Native FPS only.";
+      fgReason = "Explicit Frame Generation HUD pair detected (" + (displayedFps !== null ? displayedFps.toFixed(1) : "?") + " FG vs " + (nativeFps !== null ? nativeFps.toFixed(1) : "?") + " real native FPS). Reporting real physical Native FPS only.";
     } else if (fgHudPairB) {
-      nativeFps = parseFloat(fgHudPairB[1]);
-      displayedFps = parseFloat(fgHudPairB[2]);
+      nativeFps = validFpsVal(fgHudPairB[1]);
+      displayedFps = validDispVal(fgHudPairB[2]);
       fgDetected = true;
-      fgReason = "Explicit Frame Generation HUD pair detected (" + displayedFps.toFixed(1) + " displayed vs " + nativeFps.toFixed(1) + " real native FPS). Reporting real physical Native FPS only.";
-    } else if (!nativeFpsStr && !medFpsStr) {
+      fgReason = "Explicit Frame Generation HUD pair detected (" + (displayedFps !== null ? displayedFps.toFixed(1) : "?") + " displayed vs " + (nativeFps !== null ? nativeFps.toFixed(1) : "?") + " real native FPS). Reporting real physical Native FPS only.";
+    } else if (fpsMedian === null && fpsAvg === null && nativeEqVal === null && nativeLabelVal === null) {
       const fpsListRe = /(?:\\b([0-9]+(?:\\.[0-9]+)?)\\s*fps\\b|\\bfps\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?))/gi;
       const allSamples = [];
       let fm;
       while ((fm = fpsListRe.exec(raw)) !== null) {
         const v = parseFloat(fm[1] || fm[2]);
-        if (!isNaN(v) && v > 0 && v <= 240) allSamples.push(v);
+        if (!isNaN(v) && v > 0 && v <= 240 && (!frameCeiling || fgFlagged || v <= frameCeiling * 2.2)) {
+          allSamples.push(v);
+        } else if (!isNaN(v) && v > 240) {
+          sanityRejected = true;
+        }
       }
-      const nonZero = allSamples.filter((v) => v > 0 && v <= 240);
-      const validSamples = nonZero.length >= 3 ? nonZero : (allSamples.length >= 2 ? allSamples : []);
-      if (validSamples.length >= 2) {
-        const sorted = validSamples.slice().sort((a, b) => a - b);
+      if (allSamples.length >= 2) {
+        const sorted = allSamples.slice().sort((a, b) => a - b);
         const mid = Math.floor(sorted.length / 2);
         const p50 = (sorted.length % 2 === 1) ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
-        const meanVal = validSamples.reduce((acc, v) => acc + v, 0) / validSamples.length;
+        const meanVal = allSamples.reduce((acc, v) => acc + v, 0) / allSamples.length;
         nativeFps = Math.round(p50 * 10) / 10;
+        fpsMedian = nativeFps;
+        fpsAvg = Math.round(meanVal * 10) / 10;
         if (!minFpsStr) minFpsStr = sorted[0].toFixed(1);
-        if (!meanFpsStr) meanFpsStr = meanVal.toFixed(1);
-        if (!samplesStr) samplesStr = String(validSamples.length);
+        if (!samplesStr) samplesStr = String(allSamples.length);
       }
     }
 
     if (elFg.value === "on") {
       fgDetected = true;
       fgReason = "User selected FG was ON (2x Display). Dividing displayed FPS if needed.";
-      if (!nativeFpsStr && !fgHudPairA && !fgHudPairB && displayedFps) nativeFps = Math.round((displayedFps / 2) * 10) / 10;
+      if (nativeEqVal === null && nativeLabelVal === null && fpsMedian === null && !fgHudPairA && !fgHudPairB && displayedFps) {
+        nativeFps = Math.round((displayedFps / 2) * 10) / 10;
+      }
     } else if (elFg.value === "off") {
       fgDetected = false;
       fgReason = "User confirmed Frame Generation was OFF (Native).";
     } else if (!fgDetected) {
-      const explicitFg = /FG_HUD\\s*=\\s*ON|Frame\\s+Generation\\s*(?:ON|enabled|2x)|Frame\\s+Interpolation|METALFX_FI\\s*=\\s*1|2x\\s+Display/i.test(raw);
-      const ratioMismatch = (displayedFps && msCeiling && displayedFps > msCeiling * 1.35);
+      const ratioMismatch = (displayedFps !== null && msCeiling && !sanityRejected && displayedFps > msCeiling * 1.35 && displayedFps <= msCeiling * 2.2);
       if (explicitFg || ratioMismatch) {
         fgDetected = true;
-        if (!nativeFpsStr && !medFpsStr && msCeiling) nativeFps = Math.round(msCeiling * 10) / 10;
+        if (nativeEqVal === null && nativeLabelVal === null && fpsMedian === null && msCeiling) {
+          nativeFps = Math.round(msCeiling * 10) / 10;
+        }
         fgReason = explicitFg
           ? "Explicit Frame Generation / 2x HUD flag detected in log. Reporting real physical Native FPS only."
           : "Reported FPS (" + displayedFps.toFixed(1) + ") exceeds physical 1000/ms ceiling (" + msCeiling.toFixed(1) + " FPS), indicating Frame Gen inflation.";
@@ -6692,16 +6802,29 @@ BENCH_JS = """
 
     if (nativeFps !== null && (isNaN(nativeFps) || nativeFps <= 0 || nativeFps > 240)) {
       nativeFps = null;
+      sanityRejected = true;
     }
-    if (frameMs && frameMs >= 4 && (nativeFps === null || nativeFps > (1000 / frameMs) * 3)) {
-      nativeFps = Math.round((1000 / frameMs) * 10) / 10;
+    if (frameMs && frameMs >= 4) {
+      const physCap = 1000 / frameMs;
+      if (nativeFps === null || (!fgFlagged && nativeFps > physCap * 2.2) || nativeFps > physCap * 3) {
+        if (nativeFps !== null) sanityRejected = true;
+        nativeFps = Math.round(physCap * 10) / 10;
+      }
+    }
+    if (sanityRejected && !fgDetected) {
+      fgReason = "Parser sanity warning: ignored out-of-range FPS counter (>240 or >2.2x physical 1000/frame_ms ceiling); derived Native FPS from frame time.";
     }
 
     const workSetStr = firstMatch(raw, /working_set_gib\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i)
       || firstMatch(raw, /device\\s*[=:\\s]+([0-9]+(?:\\.[0-9]+)?)\\s*GiB/i)
       || firstMatch(raw, /of\\s+([0-9]+(?:\\.[0-9]+)?)\\s*GiB\\s+working\\s+set/i);
-    const peakRamStr = firstMatch(raw, /(?:peak_ram_gib|wired_gib)\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
-    const gpuErrStr = firstMatch(raw, /gpu_errors\\s*[=:]\\s*(\\d+)/i);
+    const peakRamStr = firstMatch(raw, /(?:peak_ram_gib|peak_ram_gb|wired_gib)\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i)
+      || firstMatch(raw, /Peak\\s+RAM\\s*[:=]\\s*([0-9]+(?:\\.[0-9]+)?)\\s*(?:Gi?B)?/i)
+      || firstMatch(raw, /([0-9]+(?:\\.[0-9]+)?)\\s*Gi?B\\s+peak(?:\\s+RAM)?/i);
+    const swapStr = firstMatch(raw, /swap_mb\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i)
+      || firstMatch(raw, /\\b(\\d+(?:\\.\\d+)?)\\s*(?:MB|GB)?\\s*swap\\b/i);
+    const thermalStr = firstMatch(raw, /thermal(?:\\s+level)?\\s*[:= ]\\s*([A-Za-z0-9]+)/i);
+    const gpuErrStr = firstMatch(raw, /(?:gpu_errors|GPU\\s+errors?)\\s*[=:]\\s*(\\d+)/i);
     const cpuUnion = firstMatch(raw, /cpu_union\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
     const gpuBusy = firstMatch(raw, /gpu_busy\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
 
@@ -6734,18 +6857,25 @@ BENCH_JS = """
     // Card 1: Native FPS & Anti-FG
     const fpsHead = nativeFps !== null ? nativeFps.toFixed(1) : "N/A";
     const subParts = [];
+    if (fpsAvg !== null) subParts.push("avg " + fpsAvg.toFixed(1));
+    if (fpsMedian !== null) subParts.push("med " + fpsMedian.toFixed(1));
     if (minFpsStr) subParts.push("min " + minFpsStr);
     if (p5FpsStr) subParts.push("p5 " + p5FpsStr);
     if (p10FpsStr) subParts.push("p10 " + p10FpsStr);
-    if (meanFpsStr) subParts.push("mean " + meanFpsStr);
+    if (slow5sStr) subParts.push("slowest 5s " + slow5sStr);
     if (samplesStr) subParts.push(samplesStr + " samples");
     if (durStr) subParts.push(durStr);
     const msTxt = [gpuMs !== null ? ("GPU " + gpuMs + " ms") : "", frameMs !== null ? ("Frame " + frameMs + " ms") : ""].filter(Boolean).join(" / ") || "Not logged";
 
+    const fpsBadgeCls = fgDetected ? "warn" : (sanityRejected ? "warn" : "ok");
+    const fpsBadgeLabel = fgDetected
+      ? "Frame Generation Detected / Suspected"
+      : (sanityRejected ? "Sanity Guard Applied (Derived from Frame Time)" : "Verified Native FPS");
+
     document.getElementById("bn-card-fps").innerHTML =
       '<div class="bn-card-kicker">1. REAL NATIVE FPS &amp; ANTI-FRAME GEN CHECK</div>' +
       '<div class="bn-fps-hero"><span class="bn-fps-num">' + escHtml(fpsHead) + '</span><span class="bn-fps-unit">Native FPS</span></div>' +
-      '<div class="bn-badge ' + (fgDetected ? "warn" : "ok") + '">' + (fgDetected ? "Frame Generation Detected / Suspected" : "Verified Native FPS") + '</div>' +
+      '<div class="bn-badge ' + fpsBadgeCls + '">' + escHtml(fpsBadgeLabel) + '</div>' +
       '<p class="bn-body">' + escHtml(fgReason) + '</p>' +
       '<div class="bn-kv">' +
         '<div class="bn-kv-box"><div class="bn-kv-lbl">Frame / GPU Time</div><div class="bn-kv-val">' + escHtml(msTxt) + '</div></div>' +
@@ -6808,15 +6938,15 @@ BENCH_JS = """
     if (/AUDCLNT_E_BUFFER_TOO_LARGE|thermal throttle|MacBook Air|App Nap/i.test(raw)) {
       addFix("Darwin I/O, TDP & Runtime Blueprint", "Mitigate AUDCLNT_E_BUFFER_TOO_LARGE, Air thermal throttling, and App Nap.", "../playbook/guides/darwin-io-tdp-runtime/");
     }
-    if (/Rosetta|FEX|ARM64EC/i.test(raw)) {
-      addFix("AOT, HW TSO & Post-Rosetta Blueprint", "Optimize Rosetta 2, FEX, and ARM64EC translation overhead.", "../playbook/guides/aot-hw-tso-post-rosetta/");
+    if (/Rosetta|FEX|ARM64EC|CrossArch/i.test(raw)) {
+      addFix("AOT, HW TSO & Post-Rosetta Blueprint", "Optimize CrossArch ARM64 Wine, Rosetta 2, FEX, and ARM64EC translation overhead.", "../playbook/guides/aot-hw-tso-post-rosetta/");
     }
 
     let fixesHtml = "";
     if (!fixes.length) {
       fixesHtml = '<div class="bn-badge ok">Zero critical errors detected in this log</div>' +
         '<p class="bn-body">Your log shows no critical GPU page faults, OOMs, or code-signing fallbacks. Browse the full Playbook for next-step optimizations.</p>' +
-        '<a class="bn-fix-item" href="' + escHtml(localHref("../playbook/")) + '" data-umami-event="bench-playbook-jump"><span class="bn-fix-title">Open Apple Silicon Porting Playbook</span><span class="bn-fix-desc">Explore all 8 deep architectural blueprints and autonomous profiling commands.</span><span class="bn-fix-path">../playbook/</span></a>';
+        '<a class="bn-fix-item" href="' + escHtml(localHref("../playbook/")) + '" data-umami-event="bench-playbook-jump"><span class="bn-fix-title">Open Apple Silicon Porting Playbook</span><span class="bn-fix-desc">Explore all deep architectural blueprints and autonomous profiling commands.</span><span class="bn-fix-path">../playbook/</span></a>';
     } else {
       fixesHtml = '<div class="bn-fix-list">' + fixes.map((f) =>
         '<a class="bn-fix-item" href="' + escHtml(localHref(f.href)) + '" data-umami-event="bench-playbook-jump">' +
@@ -6831,10 +6961,44 @@ BENCH_JS = """
 
     // Card 4: Privacy-Scrubbed Clean Summary & GitHub Issue Pre-fill
     const ramTxt = ram ? (ram + " GB") : "RAM unspecified";
-    const metricsLine = (nativeFps !== null ? (nativeFps.toFixed(1) + " native FPS") : "Native FPS n/a") +
-      (msTxt !== "Not logged" ? (" (" + msTxt + ")") : "") +
-      (durStr ? (", " + durStr) : "") +
+    let fpsPart = "Native FPS n/a";
+    if (fpsAvg !== null && fpsMedian !== null) {
+      fpsPart = fpsAvg.toFixed(1) + " avg / " + fpsMedian.toFixed(1) + " median native FPS";
+    } else if (fpsMedian !== null) {
+      fpsPart = fpsMedian.toFixed(1) + " median native FPS";
+    } else if (fpsAvg !== null) {
+      fpsPart = fpsAvg.toFixed(1) + " avg native FPS";
+    } else if (nativeFps !== null) {
+      fpsPart = nativeFps.toFixed(1) + " native FPS";
+    }
+    const extraPerf = [];
+    if (msTxt !== "Not logged") extraPerf.push(msTxt);
+    if (p10FpsStr) extraPerf.push("p10 " + p10FpsStr);
+    if (slow5sStr) extraPerf.push("slowest 5s " + slow5sStr);
+    const metricsLine = fpsPart +
+      (extraPerf.length ? (" (" + extraPerf.join(", ") + ")") : "") +
       (fgDetected ? " [FG excluded]" : "");
+
+    const stabParts = [];
+    if (durStr) stabParts.push(durStr);
+    if (peakRamStr) stabParts.push(peakRamStr + " GB peak RAM");
+    else if (workSetStr) stabParts.push(workSetStr + " GiB working set");
+    if (swapStr) stabParts.push(swapStr + " MB swap");
+    if (thermalStr) stabParts.push("thermal " + thermalStr);
+    if (gpuErrStr) stabParts.push(gpuErrStr + " GPU errors");
+    else if (hasPageFault) stabParts.push("GPU page fault");
+    const stabilityLine = stabParts.join(", ");
+
+    const modelStr = firstMatch(raw, /Model\\s*[:=]\\s*(Mac[0-9]+,[0-9]+)/i);
+    const gpuCoresStr = firstMatch(raw, /GPU\\s*[:=]\\s*(\\d+c)\\b/i) || firstMatch(raw, /\\((\\d+c)\\)/i);
+    const macosStr = firstMatch(raw, /macOS\\s*[:=]?\\s*([0-9]+(?:\\.[0-9]+){1,2}(?:\\s*\\([0-9A-Za-z]+\\))?)/i);
+    const hwParts = [];
+    if (modelStr) hwParts.push("Model: " + modelStr);
+    hwParts.push("Chip: " + chip);
+    if (gpuCoresStr) hwParts.push("GPU: " + gpuCoresStr);
+    hwParts.push("RAM: " + ramTxt);
+    if (macosStr) hwParts.push("macOS: " + macosStr);
+    const hwLine = hwParts.join(" | ");
 
     const rawSummary = [
       "Mac: " + chip + " (" + ramTxt + ") | Port: " + port + (commitVal ? (" [" + commitVal + "]") : ""),
@@ -6847,24 +7011,35 @@ BENCH_JS = """
     document.getElementById("bn-summary-pre").textContent = cleanSummary;
     elCopySum.onclick = () => copyText(cleanSummary, elCopySum, "Copy Clean Summary (Reddit / X / Discord)");
 
-    const rtGuess = /BVH_BUILDER=0|RT\\s*skip/i.test(raw)
-      ? "RT / BVH Disabled (e.g., BVH_BUILDER=0 or RT skip)"
-      : (/BVH/i.test(raw) ? "Software BVH ON (default translated compute RT)" : "Stock defaults / Not sure");
+    const rtGuess = detectRayTracing(raw);
+    const buildTypeGuess = detectBuildType(raw);
+    const fgModeOpt = fgDetected ? FG_MODE_OPTIONS.on_rendered : FG_MODE_OPTIONS.off;
+    const visualsLine = firstMatch(raw, /res(?:olution)?\\s*[:=]\\s*([^\\n|]+)/i)
+      || firstMatch(raw, /\\b(\\d{3,4}x\\d{3,4}(?:\\s*->\\s*\\d{3,4}x\\d{3,4})?)\\b/i)
+      || "";
+    const notesLine = scrubPrivacy(
+      "Analyzed via MetalWatch /bench/: " + verdictBadge.label +
+      " | Memory: " + memSummary +
+      " | GPU errors: " + errCount +
+      (sanityRejected ? " | Sanity guard applied" : "")
+    );
 
-    const params = new URLSearchParams({
-      template: "benchmark_report.yml",
-      title: "[Mac Test] " + port + " on " + chip + " / " + ramTxt + ": " + (nativeFps !== null ? (nativeFps.toFixed(1) + " native FPS") : scene),
-      project: port,
-      source_url: commitVal || "Public GitHub repo / launcher version",
-      hardware: "Chip: " + chip + " | RAM: " + ramTxt,
-      track: trackOpt,
-      profile: profile,
-      scene: scene,
-      ray_tracing: rtGuess,
-      metrics: metricsLine,
-      visuals: firstMatch(raw, /res\\s*[:=]\\s*([^\\n|]+)/i) || "",
-      notes: scrubPrivacy("Analyzed via MetalWatch /bench/: " + verdictBadge.label + " | Memory: " + memSummary + " | GPU errors: " + errCount)
-    });
+    const params = new URLSearchParams();
+    params.set("template", "benchmark_report.yml");
+    params.set("title", "[Mac Test] " + port + " on " + chip + " / " + ramTxt + ": " + (nativeFps !== null ? (nativeFps.toFixed(1) + " native FPS") : scene));
+    params.set("project", port);
+    params.set("source_url", commitVal || "Public GitHub repo / launcher version");
+    params.set("build_type", buildTypeGuess);
+    params.set("hardware", hwLine);
+    params.set("track", trackOpt);
+    params.set("profile", profile);
+    params.set("scene", scene);
+    params.set("ray_tracing", rtGuess);
+    params.set("fg_mode", fgModeOpt);
+    params.set("metrics", metricsLine);
+    params.set("stability", stabilityLine);
+    params.set("visuals", visualsLine);
+    params.set("notes", notesLine);
     if (isDemoLog) {
       elIssueLink.href = "#bn-input";
       elIssueLink.removeAttribute("target");
@@ -6904,7 +7079,7 @@ def build_bench_html(meta, projects, mac_tests, site_root, css_ver, img_size, be
     org_entity = _org_entity(site_root)
 
     page_title = "Apple Silicon FPS Log Analyzer & Benchmark Checker | MetalWatch VI"
-    page_desc = "100% local Mac browser tool: drop your MacBox GDK, WinMac, or BareMetalVI log to check real Native FPS (anti-FG), match Playbook fixes & file a report."
+    page_desc = "100% local Mac log analyzer for WinMac, Florida Driving Sim, HybridMac, vodka-macos, MacBox GDK & BareMetalVI: check real Native FPS & match Playbook fixes."
 
     bench_refs = [
         {
@@ -6931,6 +7106,8 @@ def build_bench_html(meta, projects, mac_tests, site_root, css_ver, img_size, be
         port_options.append(f'<option value="{p_name_esc}">{p_name_esc}</option>')
     if not any(p["id"] == "rustory-vi" for p in bench_port_projects):
         port_options.append('<option value="Rustory VI">Rustory VI</option>')
+    if not any(p["id"] == "silica" for p in bench_port_projects):
+        port_options.append('<option value="Silica">Silica</option>')
     port_options.append('<option value="Other">Other</option>')
     port_options_html = "\n              ".join(port_options)
 
@@ -6945,7 +7122,7 @@ def build_bench_html(meta, projects, mac_tests, site_root, css_ver, img_size, be
         ),
         (
             "Which Mac ports and log formats are supported?",
-            "It parses WinMac (score-bench.sh / play-logged.sh), MacBox GDK (metal frame summary / profile-harness.sh), BareMetalVI and Rustory VI (bench.sh), ScarlettMac (fps-report.py), and generic Apple Silicon FPS/ms logs.",
+            "It parses WinMac (score-bench.sh / play-logged.sh), Florida Driving Sim (v0.10.x CrossArch summary), HybridMac (built-in 4m benchmark log), vodka-macos (D3DM_MTL4 / CrossArch), MacBox GDK (metal frame summary / profile-harness.sh), BareMetalVI and Rustory VI (bench.sh), ZverDVD, Silica, ScarlettMac (fps-report.py), and generic Apple Silicon FPS/ms logs.",
         ),
     ]
     faq_blocks = "".join(
@@ -7097,16 +7274,18 @@ def build_bench_html(meta, projects, mac_tests, site_root, css_ver, img_size, be
         <span class="pill verified">Zero Uploads (Local JS)</span>
         <span class="pill native">Anti-Frame Gen Detector</span>
         <span class="pill">Auto-Strips /Users/ Paths</span>
-        <span class="pill hybrid">MacBox · WinMac · BareMetalVI · larp-macos</span>
+        <span class="pill hybrid">WinMac · Florida Driving Sim · HybridMac · vodka-macos · MacBox GDK · BareMetalVI</span>
       </div>
       <details class="pb-qs" style="margin-top:14px;margin-bottom:0">
         <summary>New here? Where to find your log &amp; Mac specs (10-second guide)</summary>
         <div class="bn-guide-grid">
-          <div class="bn-guide-item"><strong>Americas Launcher MacOS</strong><code>~/AmericasLauncher/</code></div>
           <div class="bn-guide-item"><strong>WinMac</strong><code>bench-logs/&lt;name&gt;.log</code> or <code>score-bench.sh</code></div>
+          <div class="bn-guide-item"><strong>Florida Driving Sim</strong><code>Benchmark summary / CrossArch log</code></div>
+          <div class="bn-guide-item"><strong>HybridMac</strong><code>Built-in 4m benchmark log</code></div>
+          <div class="bn-guide-item"><strong>vodka-macos</strong><code>D3DM_MTL4 / CrossArch Rush Hour log</code></div>
           <div class="bn-guide-item"><strong>MacBox GDK</strong><code>MACBOX_METAL_STATS=1</code> / <code>profile-harness.sh</code></div>
           <div class="bn-guide-item"><strong>BareMetalVI / Rustory VI</strong><code>tools/macos/bench.sh</code></div>
-          <div class="bn-guide-item"><strong>ScarlettMac</strong><code>fps-report.py</code></div>
+          <div class="bn-guide-item"><strong>Americas Launcher MacOS</strong><code>~/AmericasLauncher/</code></div>
         </div>
         <div class="bn-cmd-row">
           <button type="button" id="bn-copy-specs" class="rc-btn" data-umami-event="bench-copy-specs">Copy Mac Specs Command</button>
@@ -7130,7 +7309,7 @@ def build_bench_html(meta, projects, mac_tests, site_root, css_ver, img_size, be
           <input type="file" id="bn-file" accept=".log,.txt,.md,.csv" hidden>
         </div>
 
-        <textarea id="bn-input" class="bn-textarea" placeholder="Paste your score-bench.sh, profile-harness.sh, metal frame summary, or bench.sh log here..."></textarea>
+        <textarea id="bn-input" class="bn-textarea" placeholder="Paste your WinMac, Florida Driving Sim, HybridMac, vodka-macos, MacBox GDK, BareMetalVI, ZverDVD, or Silica log here..."></textarea>
 
         <div class="bn-form-grid">
           <div class="bn-field">
@@ -11672,95 +11851,184 @@ def build_llms_txt(meta, projects, pc_refs, ps5_tools, mac_tests, site_root, pla
 
 def build_readme(meta, projects, pc_refs, ps5_tools, mac_tests=None, playbook=None):
     site_root = meta["site_url"].rstrip("/")
+    repo_url = f"https://github.com/{meta['repo_slug']}"
+    as_of_day = str(meta.get("last_updated_utc") or "")[:10]
+    tests_list = mac_tests or []
+
     lang_links = " · ".join(
         f"[{lc.upper()}]({lang_canonical_url(site_root, lc)})" for lc in SUPPORTED_LANGS
     )
+    chip_links = " · ".join(f"[{ck.upper()}]({site_root}/{ck}/)" for ck in CHIP_HUBS)
+
+    active_projects = [p for p in projects if not p.get("archived")]
+    archived_count = len(projects) - len(active_projects)
+    mw_by_id = {
+        p["id"]: compute_mw_score_v2(p, tests_list, as_of_day=as_of_day)
+        for p in active_projects
+    }
+
+    def _short_chip(mac_label):
+        s = re.sub(r"\s*\([^)]*\)", "", str(mac_label or "")).strip()
+        s = re.sub(r"^(?:MacBook\s+(?:Pro|Air)(?:\s+\d{2})?|Mac\s+(?:Studio|mini)|iMac)\s+", "", s, flags=re.I)
+        return s.strip()
+
+    def _best_verified_cell(proj):
+        ver = str(proj.get("verification") or "Self-reported")
+        if ver != "Verified":
+            return "Self-reported" if ver == "Self-reported" else ver
+        runs = [
+            r for r in tests_list
+            if r.get("project_id") == proj["id"]
+            and (r.get("verification") or r.get("status")) == "Verified"
+            and not is_regression(r)
+            and _test_native_fps(r) > 0.0
+        ]
+        if not runs:
+            return "Verified"
+        runs.sort(key=lambda r: (-_test_native_fps(r), r.get("id", "")))
+        top = runs[0]
+        fps_val = _test_native_fps(top)
+        fps_lbl_low = str(top.get("fps_label") or "").lower()
+        if top.get("fps_median") is not None or "med" in fps_lbl_low:
+            kind = "med"
+        elif top.get("fps_avg") is not None or "avg" in fps_lbl_low:
+            kind = "avg"
+        else:
+            kind = "FPS"
+        chip = _short_chip(top.get("mac", ""))
+        ram_gb = top.get("ram_gb")
+        if chip and ram_gb:
+            hw = f"{chip} {ram_gb} GB"
+        elif chip:
+            hw = chip
+        elif ram_gb:
+            hw = f"{ram_gb} GB"
+        else:
+            hw = ""
+        return f"{fps_val:.1f} {kind} ({hw})" if hw else f"{fps_val:.1f} {kind}"
+
+    def _stack_cell(proj):
+        track = proj.get("track")
+        pill = proj.get("pill_override")
+        arch = str((proj.get("mw_v2") or {}).get("arch_tier") or "").strip().lower()
+        if track == "native":
+            if pill == "pill_arm64" or arch == "pure_arm64_aot":
+                return "Pure ARM64 · Direct Metal"
+            return "Native Metal · Rosetta"
+        if pill == "pill_hybrid":
+            if arch in ("arm64_default", "arm64_optin"):
+                return "Hybrid · ARM64 Wine"
+            return "Hybrid · Rosetta"
+        if arch in ("arm64_default", "arm64_optin"):
+            return "ARM64 Wine + D3DMetal"
+        return "Wine + D3DMetal"
+
+    def _repo_cell(proj):
+        repo = str(proj.get("repo") or "").strip()
+        url = str(proj.get("url") or "").strip()
+        if "Private / Unlisted" in repo:
+            m_iss = re.search(r"Issue\s*#(\d+)", repo)
+            label = f"Private (Issue #{m_iss.group(1)})" if m_iss else "Private / Unlisted"
+        elif repo.startswith("codeberg.org/"):
+            label = repo[len("codeberg.org/"):]
+        else:
+            label = repo or "Link"
+        return f"[{label}]({url})" if url else label
+
+    def _top_rows(track_name, limit):
+        pool = [p for p in active_projects if p.get("track") == track_name]
+        pool.sort(key=lambda p: (-mw_by_id[p["id"]]["score"], -float(p.get("score") or 0.0), p["id"]))
+        out = []
+        for p in pool[:limit]:
+            mw = mw_by_id[p["id"]]
+            score_cell = f"[**{mw['score']:.1f}** ({mw['grade']})]({site_root}/#proj-{p['id']})"
+            out.append(
+                f"| **{p['name']}** | {score_cell} | {_best_verified_cell(p)} | {_stack_cell(p)} | {_repo_cell(p)} |"
+            )
+        return out
+
     pb = playbook or {}
     pb_ver = (pb.get("meta") or {}).get("version", "v3.2")
     pb_guides = pb.get("guides") or []
-    bp_vers = "/".join(sorted({str(g.get("version") or "").strip() for g in pb_guides if g.get("version")}, reverse=True))
-    bp_suffix = f" · {len(pb_guides)} Ranked Deep Blueprints ({bp_vers})" if (pb_guides and bp_vers) else (f" · {len(pb_guides)} Ranked Deep Blueprints" if pb_guides else "")
-    guide_links = " · ".join(
-        f"[{g['slug']}]({site_root}/playbook/guides/{g['slug']}/)"
-        for g in pb_guides
-    )
+
+    ps5_watch_names = ", ".join(t["name"] for t in (ps5_tools or []) if t.get("score") is not None or "Mac" in str(t.get("badge") or ""))
+    if not ps5_watch_names:
+        ps5_watch_names = "AnyPS5-ARM, Metaspero, KytyPS5"
+
     lines = [
         "# MetalWatch VI",
         "",
-        f"> **{meta['tagline']}**",
+        "Independent tracker for running, translating, or recompiling Xbox Series and PS5 console builds on Apple Silicon (M1-M6), separating Native Metal / ARM64 ports from Wine / Hybrid builds. Every benchmark logs real rendered Native FPS with zero Frame Generation inflation and publishes clean-room text metadata only.",
         "",
-        f"> **Official Live Web App & Benchmarks:** [{site_root}/]({site_root}/) - use the live web tracker for interactive chip filtering, native FPS benchmarks, and hubs: [Compare Ports]({site_root}/compare/) · [16 GB Guide]({site_root}/16gb/) · [Mac Fixes & Archived Repos]({site_root}/fixes/) · [Log Analyzer (/bench/)]({site_root}/bench/) · [Porting Playbook]({site_root}/playbook/).",
+        f"**Live Dashboard:** [{site_root}/]({site_root}/) ({lang_links}) · [Compare Ports]({site_root}/compare/) · [16 GB Guide]({site_root}/16gb/) · [Fixes & Archive]({site_root}/fixes/) · [Log Analyzer (`/bench/`)]({site_root}/bench/) · [Porting Playbook]({site_root}/playbook/)",
         "",
-        "> [!IMPORTANT]",
-        f"> **Apple Silicon Porting Playbook ({pb_ver}): For Mac Graphics Devs & AI Coding Agents**",
-        f"> {len(pb.get('patterns', []))} Mac-verified & clean-room patterns (Tier 0-3) · {len(pb.get('hypotheses', []))} quarantined PC->Mac hypotheses (with 1h validation tests) · {len(pb.get('traps', []))} Darwin/Metal traps · {len(pb.get('compiler_errata', []))} compiler errata · {len(pb.get('guest_quirks', []))} clean-room guest quirks · {len(pb.get('dead_ends', []))} verified dead ends{bp_suffix}.",
-        f"> **Ranked Deep Blueprints ({len(pb_guides)}):** {guide_links}" if pb_guides else "",
-        f"> **Read HTML:** [metalwatch-vi.github.io/playbook/]({site_root}/playbook/) · **Router:** [index.md]({site_root}/playbook/index.md) · **Delta:** [delta.md]({site_root}/playbook/delta.md) · **Raw AI Agent `.md`:** [playbook.md]({site_root}/playbook.md) · **Structured JSON:** [playbook.json]({site_root}/playbook.json)",
-        f"> Quick agent pull: `curl -sL {site_root}/playbook/index.md`",
+        "## Live Top Active Ports (MW-Score v2.0)",
         "",
-        f"- **Live dashboard:** [{site_root}/]({site_root}/) ({lang_links})",
-        f"- **Chip guides:** [Compare Ports]({site_root}/compare/) · [16 GB Guide]({site_root}/16gb/) · " + " · ".join(f"[Apple {ck.upper()}]({site_root}/{ck}/)" for ck in CHIP_HUBS) + f" · **[Log Analyzer]({site_root}/bench/)** · **[Porting Playbook]({site_root}/playbook/)** ([Raw AI Agent `.md`]({site_root}/playbook.md))",
-        f"- **Direct sections:** [Fast Track]({site_root}/#fast-race) · [Native Metal]({site_root}/#native-race) · [{len(mac_tests or [])} Mac Benchmarks]({site_root}/#mac-tests) · [Hardware Matrix]({site_root}/#hardware) · [Scoring]({site_root}/#scoring) · [FAQ]({site_root}/#faq) · [Atom Feed]({site_root}/feed.xml) · [llms.txt]({site_root}/llms.txt)",
-        f"- **Last updated (UTC):** `{meta['last_updated_utc']}`",
-        f"- **Audit log:** `{meta['latest_audit']}`",
-        f"- **Policy:** {meta['disclaimer']}",
+        "### Fast Track & Hybrid (Wine + Direct Metal / D3DMetal)",
         "",
-        "## Apple Silicon Unified RAM & GPU Floors",
+        "| Port | MW-Score | Best Verified Native FPS | Stack | Repo |",
+        "| :--- | :---: | :--- | :--- | :--- |",
+    ]
+    lines += _top_rows("fast_track", 8)
+    lines += [
         "",
-        "| Hardware Tier | Role | Technical Reality |",
+        "### Native Metal (Zero Wine · Direct to Metal / ARM64)",
+        "",
+        "| Port | MW-Score | Best Verified Native FPS | Stack | Repo |",
+        "| :--- | :---: | :--- | :--- | :--- |",
+    ]
+    lines += _top_rows("native", 5)
+    lines += [
+        "",
+        f"Tracking **{len(projects)}** projects (**{len(active_projects)}** active, {archived_count} archived) and **{len(tests_list)}** audited M1-M6 Mac runs · Updated `{meta['last_updated_utc']}` · Full table & chip hubs: {chip_links}.",
+        "",
+        "## Apple Silicon Reality Check (RAM & GPU Floors)",
+        "",
+        "| Tier | Role | Reality |",
         "| :--- | :--- | :--- |",
-        "| **16 GB Unified RAM** | Extreme limit | Wine + D3DMetal world heap hits ~17–18 GB (Series S 720p only); select Native Metal builds run ~12.3 GB |",
-        "| **24 GB Unified RAM** | Practical floor | Usable Series S testing without severe swap stalls |",
-        "| **32–48+ GB Unified RAM** | Comfortable | Headroom for Series S and Series X profiles |",
-        "| **Apple M3 / M4 / M5+** | Architecture cutoff | Hardware Ray Tracing + Mesh Shaders (absent on M1/M2); Wave32 vs RDNA2 Wave64 |",
+        "| **16 GB RAM** | Tight Series S floor | Lean CrossArch / Native builds sit ~10-12.6 GB vs ~17-18 GB untuned Wine (stay under macOS's ~11.84 GiB Metal cliff) |",
+        "| **24 GB RAM** | Practical floor | Usable Series S 720p-1080p headroom without severe swap stalls |",
+        "| **32-48+ GB RAM** | Series X headroom | Comfortable margin for Series X profiles, higher resolutions, and long sessions |",
+        "| **M3-M6 (Apple9-11)** | HW RT + Mesh cutoff | Native Hardware RT and Mesh Shaders; M1/M2 (Apple7-8) emulate them via compute at higher GPU cost |",
         "",
-        "## Fast Track Race (Rosetta 2 + CrossOver Wine + D3DMetal / Hybrid Direct Metal)",
+        "## How MW-Score v2.0 Works",
         "",
-        "| Project | Dump | Upstream | Score | Milestone | Repo |",
-        "| :--- | :---: | :--- | :---: | :--- | :--- |",
-    ]
-    for p in sorted((x for x in projects if x["track"] == "fast_track"), key=lambda x: -x["score"]):
-        lines.append(f"| **{p['name']}** | {p['dump']} | {p['upstream']} | [**{p['score']:.1f}%**]({site_root}/#proj-{p['id']}) | {p['milestone']} | [{p['repo']}]({p['url']}) |")
-    lines += [
+        "- **30 + 70 rubric (Grades S to D):** Pre-playable ports score 0-30 on boot/render milestones; playable ports start at 30 and earn up to 70 across Native Perf (24), Visuals/RT (14), Stability (12), Breadth/16 GB (10), Native Arch (6), and Accessibility (4), minus active regression penalties.",
+        "- **Zero Frame Gen inflation:** Only real rendered Native FPS counts; Frame Generation and MetalFX Frame Interpolation are excluded.",
+        "- **Self-reported cap + PortWatch parity:** Unverified builds cap at **52.0 (C-)** until an independent second-Mac FG-off test is logged. Legacy PortWatch % parity stays visible on cards and in the JSON API.",
         "",
-        "## Native Metal Race (Zero Wine · Direct to Metal / ARM64)",
+        "## Contribute a Benchmark or Track Your Port",
         "",
-        "| Project | Dump | Upstream | Score | Milestone | Repo |",
-        "| :--- | :---: | :--- | :---: | :--- | :--- |",
-    ]
-    for p in sorted((x for x in projects if x["track"] == "native"), key=lambda x: -x["score"]):
-        lines.append(f"| **{p['name']}** | {p['dump']} | {p['upstream']} | [**{p['score']:.1f}%**]({site_root}/#proj-{p['id']}) | {p['milestone']} | [{p['repo']}]({p['url']}) |")
-    lines += [
+        f"- **Players:** Drop logs into the 100% local [Log Analyzer (`/bench/`)]({site_root}/bench/) (zero uploads, strips `/Users/` paths, 1-click prefill) or open the [Benchmark form]({repo_url}/issues/new?template=benchmark_report.yml).",
+        f"- **Maintainers:** List an unlisted build via [Register Private Fork]({repo_url}/issues/new?template=private_fork.yml) or flag factual fixes via [Developer Correction]({repo_url}/issues/new?template=dev_correction.yml).",
         "",
-        f"## PC Ceiling Reference (PortWatch Lab Live Top {len(pc_refs)})",
+        f"## For Port Developers & Coding Agents (Playbook {pb_ver})",
         "",
-        "| Project | Score | GPU / Performance | Status |",
+        f"**{len(pb.get('patterns', []))}** verified patterns · **{len(pb.get('traps', []))}** Darwin/Metal traps · **{len(pb.get('compiler_errata', []))}** compiler errata · **{len(pb.get('dead_ends', []))}** dead ends · **{len(pb_guides)}** deep blueprints.",
+        f"- **Read:** [HTML]({site_root}/playbook/) · [Router]({site_root}/playbook/index.md) · [Delta]({site_root}/playbook/delta.md) · [Raw `.md`]({site_root}/playbook.md) · [JSON]({site_root}/playbook.json)",
+        f"- **Agent pull:** `curl -sL {site_root}/playbook/index.md`",
+        "",
+        "## PC Ceiling & PS5 Watch",
+        "",
+        "| PC Reference | PortWatch Lab | Windows D3D12 | Status |",
         "| :--- | :---: | :--- | :--- |",
     ]
-    for r in pc_refs:
-        lines.append(f"| **{r['name']}** | **{r['score']:.1f}%** | {r['gpu']} · {r['fps']} | {r['status']} |")
+    for r in (pc_refs or [])[:2]:
+        lines.append(f"| **{r['name']}** | **{r['score']:.1f}%** | {r['fps']} | {r['status']} |")
     lines += [
         "",
-        "## PS5 Dump Watch & Native Tools",
+        f"- **PS5 Watch (PPSA38500):** 0 macOS / MoltenVK boots yet ({ps5_watch_names}) - see [PS5 Watch]({site_root}/#ps5).",
         "",
-    ]
-    for t in ps5_tools:
-        sc = f"{t['score']:.1f}%" if t["score"] is not None else "Tool"
-        lines.append(f"- **{t['name']}** ({t['badge']}, {sc}): {t['summary']}")
-    lines += [
+        "## Badges, API & Clean-Room Policy",
         "",
-        "## Live Status Badges for Maintainers",
-        "",
-        "Embed an auto-updating MetalWatch-VI SVG status badge in your repository README (rebuilt automatically on every verified update):",
+        "Auto-updating SVG badges (`badges/native-leader.svg`, `badges/fast-leader.svg`, `badges/benchmarks.svg`, or `<project-id>.svg`):",
         "",
         "```markdown",
         f"[![MetalWatch VI]({site_root}/badges/<project-id>.svg)]({site_root}/#proj-<project-id>)",
         "```",
         "",
-        f"- **Summary badges:** `badges/native-leader.svg` · `badges/fast-leader.svg` · `badges/benchmarks.svg`",
-        f"- **Static JSON API (bots, launchers & trackers):** [`api/v1/latest.json`]({site_root}/api/v1/latest.json)",
-        f"- **Plain-text briefing wire (10-line summary):** [`latest.txt`]({site_root}/latest.txt)",
-        f"- **Private / Unlisted Mac fork?** [Register or update via GitHub Issue](https://github.com/{meta['repo_slug']}/issues/new?template=private_fork.yml) - no public code required.",
+        f"- **API & feeds:** [`api/v1/latest.json`]({site_root}/api/v1/latest.json) · [`latest.txt`]({site_root}/latest.txt) · [`llms.txt`]({site_root}/llms.txt) · [`feed.xml`]({site_root}/feed.xml) · [`data/changelog.json`]({repo_url}/blob/main/data/changelog.json)",
+        f"- **Anti-DMCA:** {meta['disclaimer']}",
         "",
     ]
     return "\n".join(lines)

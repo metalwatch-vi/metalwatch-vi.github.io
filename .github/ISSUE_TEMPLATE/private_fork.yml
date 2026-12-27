@@ -18,7 +18,7 @@ body:
     id: name
     attributes:
       label: Project / Fork Name & Author Handle
-      placeholder: "e.g., Maré (author @handle)"
+      placeholder: "e.g., Mangrove (author @handle), Maré (author @handle)"
     validations:
       required: true
   - type: dropdown
@@ -26,17 +26,17 @@ body:
     attributes:
       label: Execution Track & Graphics Stack
       options:
-        - "Native Metal (Zero Wine · Direct to Metal · Rosetta 2)"
+        - "Hybrid (Native ARM64 CrossArch or Rosetta 2 Wine · Direct Metal, No D3DMetal)"
         - "Native Metal (Zero Wine · Pure ARM64 AOT / Static Recomp)"
-        - "Hybrid (Wine + Rosetta 2 · Direct Metal, No D3DMetal)"
-        - "Fast Track (Rosetta 2 + CrossOver/Wine + D3DMetal)"
+        - "Native Metal (Zero Wine · Direct to Metal · Rosetta 2)"
+        - "Fast Track (CrossArch ARM64 or Rosetta 2 Wine + D3DMetal / Mullion)"
     validations:
       required: true
   - type: input
     id: upstream
     attributes:
       label: Upstream Lineage (if any)
-      placeholder: "e.g., Independent, fork of Native-Victory-macOS, fork of VIctory-macOS, etc."
+      placeholder: "e.g., Independent, fork of WinMac, Florida Driving Sim, HybridMac, BareMetalVI, vodka-macos, ZverDVD, or MacBox GDK"
     validations:
       required: true
   - type: textarea
@@ -44,7 +44,7 @@ body:
     attributes:
       label: Mac Hardware, RAM & macOS Version
       description: Paste the 1-line Terminal command output above, plus console profile (Series S / Series X / PS5) and resolution.
-      placeholder: "Chip: Apple M4 Pro | RAM: 24 GB | macOS: 27.2.1 | GPU cores: 20 | Profile: Series S 720p"
+      placeholder: "Chip: Apple M4 Pro | RAM: 24 GB | macOS: 27.3.1 | GPU cores: 20 | Profile: Series S 720p"
     validations:
       required: true
   - type: textarea
@@ -58,7 +58,7 @@ body:
     id: testers
     attributes:
       label: Looking for Testers or Collaborators? (Optional)
-      description: Optional note if you want Mac testers (e.g., M3/M4/M5 24–64 GB) and a public contact handle (Discord/X/GitHub).
+      description: Optional note if you want Mac testers (e.g., M3/M4/M5 24-64 GB) and a public contact handle (Discord/X/GitHub).
       placeholder: "e.g., Looking for M4/M5 24 GB testers. DM @handle on Discord"
     validations:
       required: false
