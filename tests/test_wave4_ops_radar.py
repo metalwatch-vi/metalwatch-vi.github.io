@@ -1,14 +1,17 @@
 """Wave 4 contracts. No live network, desktop, clipboard, private ops or Git writes."""
 
+import base64
+import gzip
 import io
 import json
 import re
 import subprocess
 import tempfile
 import unittest
+import urllib.error
 import urllib.parse
 from contextlib import redirect_stderr
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
 
@@ -149,9 +152,11 @@ class RadarTests(unittest.TestCase):
             )
         self.assertEqual((ok, status, changed), (True, "OK", True))
         self.assertEqual([c.args[0] for c in fetch.call_args_list],
-                         [base, base + "/commits?limit=20", base + "/releases?limit=5"])
+                         [base, base + "/commits?limit=20&stat=false&verification=false&files=false",
+                          base + "/releases?limit=5"])
         for call in fetch.call_args_list:
-            self.assertEqual(call.kwargs["timeout"], 25)
+            self.assertEqual(call.kwargs["timeout"], 20)
+            self.assertFalse(call.kwargs.get("soft_fail", False))
             self.assertNotIn("Authorization", call.args[1])
         self.assertEqual(active, {"git.vodka.build/skuza/vodka"})
         self.assertIn("abcd123", "\n".join(lines))
@@ -307,6 +312,661 @@ class RadarTests(unittest.TestCase):
                 self.assertEqual(discover.call_count, int(weekly))
         self.assertIn("WARN: pbcopy failed (", stderr.getvalue())
         self.assertNotIn("copiado al portapapeles", stderr.getvalue())
+
+    def test_v210_regression_classifier_and_ranked_selection(self):
+        headlines = {}
+        # BareMetalVI #1176 fix PR must never trigger regression false positive
+        radar.record_candidate(
+            headlines,
+            "BareMetalVI/BareMetalVI #1176",
+            "Fix POS_W_FLOAT W vs 1/W sand artifact. Tested on M5 Pro, no regression in FPS and fixes regression from earlier pass.",
+            second_mac=False,
+            is_pr=True,
+            state="OPEN",
+            title="Fix POS_W_FLOAT W vs 1/W sand artifact",
+        )
+        radar.record_candidate(
+            headlines,
+            "BareMetalVI/BareMetalVI #1174",
+            "Merge v11 audio and RT improvements; caused a regression in test draft before fix.",
+            second_mac=False,
+            is_pr=True,
+            state="MERGED",
+            title="Merge v11 audio and RT improvements",
+        )
+        # Negated and fix-intent phrases on issues must not trigger regression
+        for benign in (
+            "Verified M4 Pro 24 GB: 0 regressions after shader rebuild",
+            "No regression observed on M5 Max 64 GB free roam",
+            "Fixes regression in water reflections without performance regression",
+            "Added regression test suite for 16 GB retention",
+            "Checked for regressions: regression-free build",
+        ):
+            radar.record_candidate(headlines, "owner/Demo #2", benign, is_pr=False)
+        self.assertNotIn("regression", headlines)
+
+        # Vague mention gets replaced by explicit user issue with numeric FPS drop
+        radar.record_candidate(headlines, "owner/Demo #5", "Possible regression on new build", is_pr=False)
+        self.assertIn("#5", headlines["regression"])
+        radar.record_candidate(
+            headlines,
+            "owner/Demo #9",
+            "M4 Pro 24 GB FPS dropped from 28 to 15 FPS in free roam",
+            is_pr=False,
+            title="M4 Pro 24 GB FPS drop in free roam",
+        )
+        self.assertIn("#9", headlines["regression"])
+        self.assertIn("28 to 15 FPS", headlines["regression"])
+
+        # Explicit Revert PR title still surfaces if no stronger issue exists
+        revert_hl = {}
+        radar.record_candidate(
+            revert_hl,
+            "owner/Demo #11",
+            "Revert shader cache due to 8 FPS drop",
+            is_pr=True,
+            state="MERGED",
+            title="Revert shader cache",
+        )
+        self.assertIn("regression", revert_hl)
+
+    def test_v210_micro_polish_regression_test_and_crabbyfiles_filter(self):
+        # 1. BareMetalVI #1177 phrasing ("and a regression for lift_settings_key") must NOT trigger regression
+        hl = {}
+        for phrasing in (
+            "Adds unit coverage and a regression for lift_settings_key",
+            "Add a regression for lift_settings_key on M4 Pro",
+            "Includes regression check for shader cache lift_settings_key",
+            "Wrote a regression test for ARM64 pipeline keys",
+        ):
+            radar.record_candidate(
+                hl,
+                "BareMetalVI/BareMetalVI #1177",
+                phrasing,
+                is_pr=False,
+                title=phrasing,
+            )
+        self.assertNotIn("regression", hl)
+
+        # 2. crabbyfiles blocked by RE_OFFTOPIC_DISCOVER_REPO and filtered in scan_private_fork_signals
+        self.assertIsNotNone(radar.RE_OFFTOPIC_DISCOVER_REPO.search("someone/crabbyfiles"))
+        self.assertIsNotNone(radar.RE_OFFTOPIC_DISCOVER_REPO.search("owner/misc crabbyfiles Metal port"))
+        now = datetime(2026, 12, 27, 12, 0, tzinfo=timezone.utc)
+        since_dt = now - timedelta(hours=6)
+        fake_payload = {
+            "items": [
+                {
+                    "repository_url": "https://api.github.com/repos/foo/crabbyfiles",
+                    "number": 7,
+                    "title": "macOS Apple Silicon MetalFX direct Metal issue",
+                    "body": "D3DMetal macbox-gdk reference",
+                    "updated_at": "2026-12-27T11:30:00Z",
+                },
+                {
+                    "repository_url": "https://api.github.com/repos/bar/unrelated-repo",
+                    "number": 9,
+                    "title": "crabbyfiles D3DMetal Apple Silicon discussion",
+                    "body": "macbox-gdk MetalFX",
+                    "updated_at": "2026-12-27T11:35:00Z",
+                },
+            ]
+        }
+        with patch.object(radar, "fetch_json", return_value=(200, fake_payload, {}, False)):
+            out = radar.scan_private_fork_signals(
+                {"apple_silicon_private": [], "ps5_private": []},
+                [],
+                since_dt,
+                now,
+                {},
+                {},
+                known_lower=set(),
+            )
+        self.assertEqual(out, ["_Sin menciones nuevas de forks privados en esta ventana._"])
+
+    def test_v210_fg_warning_precision(self):
+        # Shader interpolation, BG/FG, and explicit FG-off forms must NOT trigger [FG]
+        for safe_text in (
+            "Fix perspective interpolation in POS_W_FLOAT pixel shader",
+            "Barycentric interpolation mismatch on Apple Silicon",
+            "Split BG/FG render targets cleanly",
+            "M4 Pro 24 GB: 24.5 FPS native (FG is off)",
+            "M5 Pro 48 GB: 28 FPS, FG is disabled, FG=false",
+            "M3 Max: 21 FPS, not using FG, METALFX_FG=0 METALFX_FI=false",
+        ):
+            with self.subTest(safe_text=safe_text):
+                self.assertFalse(radar.has_fg_warning(safe_text))
+
+        # True frame generation / interpolation mentions MUST trigger [FG]
+        for fg_text in (
+            "M4 Pro 55 FPS with frame interpolation enabled",
+            "Showing 60 interpolated frames on M4 Max",
+            "Interpolated FPS reached 72 on M5",
+            "Running MacFrameGen at 2x on M3 Pro",
+            "AFMF / framegen gives 64 FPS",
+            "Tested with METALFX_FG=1 and 60 FPS",
+            "M4 Pro 48 FPS with FG on",
+            "M4 Max FG 2x mode 58 FPS",
+            "FG=true benchmark run",
+            "FG=1 enabled",
+        ):
+            with self.subTest(fg_text=fg_text):
+                self.assertTrue(radar.has_fg_warning(fg_text))
+
+    def test_v210_strict_benchmark_second_mac_and_inbox_filter(self):
+        # Routine commit mentioning metal/shader/crash/macOS is NOT a benchmark signal
+        self.assertFalse(radar.is_benchmark_signal("metal: fix shader crash on macOS"))
+        self.assertTrue(radar.is_benchmark_signal("M3 Pro 36 GB: 24.5 FPS in free roam (40.8 ms)"))
+        self.assertIsNotNone(radar.RE_PLAYBOOK_GOLD.search("alignment 0x100 boundary"))
+        self.assertIsNone(radar.RE_PLAYBOOK_GOLD.search("offset 0x1000 padding"))
+
+        # extract_benchmark_digest skips raw commit bullets and deduplicates comment prefixes
+        blocks = [(
+            "owner/Demo",
+            [
+                "- `abcdef1` (hace 1h) **M4 Pro 30 FPS shader tweak** - *dev*",
+                "- `beta` `1234567` (hace 1h) **M5 Pro 28 FPS branch test** - *dev*",
+                "- 🎯 2ND-MAC 📊 **#12** (hace 1h, *alice*): M3 Pro 24.5 FPS native in free roam",
+                "- 📊 **#12** (hace 2h, *bob*): M3 Pro 24.5 FPS native in free roam",
+            ],
+        )]
+        digest = radar.extract_benchmark_digest(blocks, "")
+        self.assertEqual(len(digest), 1)
+        self.assertIn("alice", digest[0])
+        self.assertNotIn("abcdef1", digest[0])
+        self.assertNotIn("1234567", digest[0])
+
+        # score_deep_signal excludes org MEMBER/OWNER/COLLABORATOR and includes concise 110-char external 2nd-Mac
+        self_rep = {"org/demo"}
+        concise_body = "Tested on M3 Pro 36 GB macOS 27.3: 24.2 native FPS median in free roam (41.3 ms), 0 crashes over 12 minutes."
+        self.assertGreater(len(concise_body), 80)
+        self.assertLess(len(concise_body), 200)
+        for assoc in ("OWNER", "MEMBER", "COLLABORATOR"):
+            score, is_2nd = radar.score_deep_signal(
+                "org/Demo", "M3 Pro benchmark", concise_body, "teammate", self_rep, author_association=assoc
+            )
+            self.assertFalse(is_2nd, assoc)
+            self.assertEqual(score, 0, assoc)
+
+        score, is_2nd = radar.score_deep_signal(
+            "org/Demo", "M3 Pro benchmark", concise_body, "external_user", self_rep, author_association="NONE"
+        )
+        self.assertTrue(is_2nd)
+        self.assertGreaterEqual(score, 40)
+
+        # inspect_github_repo promotes 110-char external 2nd-Mac into deep_candidates (>80 threshold)
+        now = radar.parse_iso("2026-12-27T12:00:00Z")
+        since = now - timedelta(hours=6)
+        stamp = "2026-12-27T11:00:00Z"
+        deep_cands = []
+        gh_stats = {"ok": 0, "hits": 0, "errors": [], "known_or_gone": [], "rem": "?", "active_repos": set()}
+        gt_stats = {"checks": 0, "errors": []}
+
+        def fake_repo_fetch(url, *args, **kwargs):
+            if url.endswith("/repos/org/Demo"):
+                return 200, {"pushed_at": "2026-12-20T00:00:00Z", "stargazers_count": 5}, {"X-RateLimit-Remaining": "4999"}, False
+            if "/issues?" in url:
+                return 200, [{
+                    "number": 42,
+                    "updated_at": stamp,
+                    "created_at": stamp,
+                    "state": "open",
+                    "user": {"login": "external_user"},
+                    "author_association": "NONE",
+                    "title": "M3 Pro free roam FPS report",
+                    "body": concise_body,
+                }], {"X-RateLimit-Remaining": "4998"}, False
+            if "/issues/comments?" in url:
+                return 304, [], {"X-RateLimit-Remaining": "4998"}, True
+            return 404, {}, {}, False
+
+        with patch.object(radar, "fetch_json", side_effect=fake_repo_fetch):
+            radar.inspect_github_repo(
+                "org/Demo", since, now, {}, {}, gh_stats, gt_stats,
+                self_reported_repos=self_rep, deep_candidates=deep_cands, headlines={},
+            )
+        self.assertEqual(len(deep_cands), 1)
+        self.assertTrue(deep_cands[0][6])
+        # Honest gh_stats: two 200 OK calls, one 304 cache hit (NOT double-counted in ok)
+        self.assertEqual((gh_stats["ok"], gh_stats["hits"]), (2, 1))
+
+        # filter_inbox_for_briefing keeps Mac/PS5 posts even when a comment casually mentions firefox/ddr3
+        inbox_sample = (
+            "# MetalWatch-VI Manual Radar Capture\n"
+            "- **Capturado (UTC):** 2026-12-27 · **Items:** 2\n\n"
+            "## Reddit (2)\n"
+            "- **Florida Driving Sim on Codeberg adds MTL4 support** https://codeberg.org/dev/fds\n"
+            "  > Tested Silica and mixVI too, 26 FPS native\n"
+            "  - *Top comment:* I read the notes in firefox on my ddr3 desktop\n"
+            "- **Qwen Code released today** https://x.com/ai/status/1\n"
+            "  > Big AI benchmark\n"
+        )
+        filtered = radar.filter_inbox_for_briefing(inbox_sample)
+        self.assertIn("Florida Driving Sim on Codeberg", filtered)
+        self.assertNotIn("Qwen Code released today", filtered)
+
+    def test_v210_forgejo_idle_skip_errors_gtahub_mirror_order_and_soft_fail(self):
+        since = radar.parse_iso("2026-12-27T06:00:00Z")
+        now = radar.parse_iso("2026-12-27T12:00:00Z")
+
+        # 1) Idle-skip: updated_at older than since - 10m makes only 1 call (skips /commits and /releases)
+        with patch.object(radar, "fetch_json", return_value=(200, {"updated_at": "2026-12-26T00:00:00Z", "stars_count": 9}, {}, False)) as fetch:
+            ok, lines, status, changed = radar.check_forgejo_repo(
+                "codeberg.org", "RobinWithoutBatman/florida-driving-sim", "Codeberg", since, now, set()
+            )
+        self.assertEqual((ok, status, changed), (True, "OK", False))
+        self.assertEqual(fetch.call_count, 1)
+        self.assertEqual(fetch.call_args.kwargs["timeout"], 30)
+        self.assertFalse(fetch.call_args.kwargs["soft_fail"])
+
+        # 2) Real error detail surfaced (not opaque "commits HTTP 0") + lightweight commits query
+        replies = [
+            (200, {"updated_at": "2026-12-27T11:30:00Z"}, {}, False),
+            (0, {"message": "TimeoutError: timed out"}, {}, False),
+            (200, [], {}, False),
+        ]
+        with patch.object(radar, "fetch_json", side_effect=replies) as fetch:
+            ok, lines, status, changed = radar.check_forgejo_repo(
+                "codeberg.org", "RobinWithoutBatman/florida-driving-sim", "Codeberg", since, now, set()
+            )
+        self.assertFalse(ok)
+        self.assertIn("TimeoutError: timed out", status)
+        self.assertNotIn("HTTP 0", status)
+        self.assertIn("stat=false&verification=false&files=false", fetch.call_args_list[1].args[0])
+
+        # 3) KNOWN_404_MIRRORS probes github/{owner}--{repo} FIRST on git.gtahub.st
+        with patch.object(
+            radar,
+            "fetch_json",
+            side_effect=[(200, {"updated_at": "2026-12-20T00:00:00Z"}, {}, False)],
+        ) as fetch:
+            ok, m_lines, m_status = radar.check_gtahub("Marvisak/VIctory", since, now, set())
+        self.assertTrue(ok)
+        self.assertEqual(fetch.call_count, 1)
+        self.assertTrue(fetch.call_args.args[0].endswith("/api/v1/repos/github/Marvisak--VIctory"))
+
+        # 4) oceanport.site uses timeout=10, soft_fail=True and does NOT flip partial=True in main()
+        self.write_masters()
+        (self.data / "projects.json").write_text(json.dumps([
+            {"repo": "RobinWithoutBatman/florida-driving-sim", "url": "https://codeberg.org/RobinWithoutBatman/florida-driving-sim",
+             "score": 84.6, "milestone": "Playable", "track": "native", "verification": "Verified"}
+        ]), encoding="utf-8")
+        self.book.write_bytes(b"a" * 50)
+
+        def fake_soft_and_429(url, *args, **kwargs):
+            if "oceanport.site" in url:
+                self.assertEqual(kwargs.get("timeout"), 10)
+                self.assertTrue(kwargs.get("soft_fail"))
+                return 0, {"message": "URLError: connection refused"}, {}, False
+            if "codeberg.org/api/v1/repos/search" in url:
+                return 429, {"message": "rate limited"}, {}, False
+            if "codeberg.org/api/v1/repos/RobinWithoutBatman/florida-driving-sim" in url:
+                return 200, {"updated_at": "2026-12-20T00:00:00Z", "stars_count": 42}, {}, False
+            if "portwatch-vi.xyz" in url:
+                return 200, {"updated": "2026-12-27", "builds": {}}, {}, False
+            if "api.github.com/repos/github/dmca/commits" in url:
+                return 200, [], {}, False
+            if "api.github.com/search/" in url:
+                return 200, {"items": []}, {}, False
+            if "api.github.com/repos/" in url:
+                return 200, [] if ("/issues" in url or "/commits" in url or "/forks" in url or "/branches" in url) else {"pushed_at": "2026-12-20T00:00:00Z"}, {}, False
+            return 200, [], {}, False
+
+        with patch.multiple(
+            radar,
+            EXTRA_MAC_WATCH=(),
+            EXTRA_PS5_WATCH=(),
+            ECOSYSTEM_TOOL_WATCH=(),
+            EXTRA_MAC_BRANCH_WATCH=(),
+            DYNAMIC_BRANCH_WATCH_REPOS=(),
+            KNOWN_404_MIRRORS=[],
+            UPSTREAM_WATCH_REPOS=[],
+            CORE_MAC_FORK_PARENTS=(),
+            UPSTREAM_FORK_HUNTER_PARENTS=(),
+            RADICLE_DIRECT_WATCH=(),
+            FORGEJO_DIRECT_WATCH=(("oceanport.site", "SpaYco/OceanDrive", "PC Upstream OceanDrive"),),
+            get_token=lambda: None,
+            fetch_json=fake_soft_and_429,
+        ), patch.object(radar, "datetime", wraps=datetime) as clock, \
+                patch.object(radar.subprocess, "run"), \
+                patch.object(radar.sys, "argv", ["radar.py", "6", "--discover"]), \
+                redirect_stderr(io.StringIO()):
+            clock.now.return_value = datetime(2026, 12, 27, 12, tzinfo=timezone.utc)
+            radar.main()
+        report = (self.root / "briefing_ia.md").read_text(encoding="utf-8")
+        self.assertIn("OK (1 soft-fail)", report)
+        self.assertIn("oceanport.site/SpaYco/OceanDrive", report)
+        self.assertIn("codeberg.org discover aborted on HTTP 429 (safe)", report)
+        self.assertNotIn("Cobertura parcial", report)
+
+        # 5) Codeberg discovery aborts on first HTTP 429 (never issues 2nd query)
+        radar.reset_transport_state()
+        notes = []
+        with patch.object(radar, "fetch_json", return_value=(429, {"message": "too many requests"}, {}, False)) as fetch:
+            res = radar.discover_codeberg_catalog(now, set(), since_dt=since, stats=notes)
+        self.assertEqual(res, [])
+        self.assertEqual(fetch.call_count, 1)
+        self.assertTrue(any("429" in n for n in notes))
+
+    def test_v210_transport_gzip_auth_safety_breaker_and_readme_cache(self):
+        radar.reset_transport_state()
+
+        class FakeResp:
+            def __init__(self, body_bytes, headers, status=200):
+                self._body = body_bytes
+                self.headers = headers
+                self.status = status
+
+            def read(self):
+                return self._body
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+        # Gzip decode + clean-room stripping of GitHub Bearer token on non-api.github.com hosts
+        captured_reqs = []
+
+        def fake_urlopen(req, timeout=18):
+            captured_reqs.append(req)
+            gz = gzip.compress(b'{"ok": true}')
+            return FakeResp(gz, {"Content-Encoding": "gzip", "ETag": '"e1"'})
+
+        cache = {}
+        with patch.object(radar.urllib.request, "urlopen", side_effect=fake_urlopen), \
+                patch.object(radar.time, "sleep"):
+            code, data, _, _ = radar.fetch_json(
+                "https://git.gtahub.st/api/v1/repos/a/b",
+                {"Authorization": "Bearer secret-gh-token", "User-Agent": "test"},
+                cache=cache,
+            )
+        self.assertEqual((code, data), (200, {"ok": True}))
+        sent_headers = {k.lower(): v for k, v in captured_reqs[0].header_items()}
+        self.assertEqual(sent_headers.get("accept-encoding"), "gzip")
+        self.assertNotIn("authorization", sent_headers)
+
+        # check_github_notifications refuses non-api.github.com latest_comment_url
+        gh_stats = {"ok": 0, "hits": 0, "errors": [], "known_or_gone": [], "rem": "?", "active_repos": set()}
+        notif_item = {
+            "id": "1",
+            "reason": "mention",
+            "updated_at": "2026-12-27T11:00:00Z",
+            "repository": {"full_name": "org/repo"},
+            "subject": {
+                "type": "Issue",
+                "title": "Hi",
+                "url": "https://api.github.com/repos/org/repo/issues/1",
+                "latest_comment_url": "https://evil.example.com/steal-token",
+            },
+        }
+        with patch.object(radar, "fetch_json", return_value=(200, [notif_item], {}, False)) as fetch:
+            radar.check_github_notifications(
+                datetime(2026, 12, 27, 12, tzinfo=timezone.utc),
+                {"Authorization": "Bearer gh"},
+                gh_stats,
+            )
+        self.assertEqual(fetch.call_count, 1)
+
+        # Circuit breaker trips after 2 consecutive transport errors without stalling on 3rd call
+        radar.reset_transport_state()
+        with patch.object(radar.urllib.request, "urlopen", side_effect=TimeoutError("timed out")) as mock_open, \
+                patch.object(radar.time, "sleep"):
+            c1, d1, _, _ = radar.fetch_json("https://down.forge.test/api/1", {}, use_cache=False, soft_fail=True)
+            c2, d2, _, _ = radar.fetch_json("https://down.forge.test/api/2", {}, use_cache=False, soft_fail=True)
+            c3, d3, _, _ = radar.fetch_json("https://down.forge.test/api/3", {}, use_cache=False, soft_fail=True)
+        self.assertEqual((c1, c2, c3), (0, 0, 0))
+        self.assertIn("TimeoutError: timed out", d1["message"])
+        self.assertIn("circuit-breaker", d3["message"])
+        self.assertEqual(mock_open.call_count, 2)
+
+        # check_readme_delta preserves previous baseline when response has invalid base64/UTF-8
+        r_url = "https://api.github.com/repos/org/Demo/readme"
+        readme_cache = {r_url: {"etag": '"good-etag"', "data": {"lines": ["M4 Pro 25 FPS native"]}, "ts": 1.0}}
+        with patch.object(
+            radar,
+            "fetch_json",
+            return_value=(200, {"content": "!!!not-base64!!!"}, {"ETag": '"bad-etag"'}, False),
+        ):
+            res = radar.check_readme_delta("org/Demo", {}, readme_cache, gh_stats)
+        self.assertEqual(res, [])
+        self.assertEqual(readme_cache[r_url]["etag"], '"good-etag"')
+        self.assertEqual(readme_cache[r_url]["data"]["lines"], ["M4 Pro 25 FPS native"])
+
+        # save_cache drops ephemeral date-stamped /search/* URLs and keeps /readme + radicle_head
+        radar.save_cache({
+            r_url: readme_cache[r_url],
+            "https://api.github.com/search/repositories?q=WinMac+pushed%3A%3E%3D2026-12-20": {"etag": '"s1"', "data": {}, "ts": 9999},
+            "radicle:head:rad:zzTqBG2epgPMY3n6xDmGw1L9eERL": {"radicle_head": "abc1234", "ts": 50},
+        })
+        saved = json.loads((self.root / "cache.json").read_text(encoding="utf-8"))
+        self.assertIn(r_url, saved)
+        self.assertIn("radicle:head:rad:zzTqBG2epgPMY3n6xDmGw1L9eERL", saved)
+        self.assertFalse(any("/search/" in k for k in saved))
+
+    def test_v210_radicle_cache_delegates_and_passive_harvest(self):
+        now = radar.parse_iso("2026-12-27T12:00:00Z")
+        since = now - timedelta(hours=6)
+        rid = "rad:zzTqBG2epgPMY3n6xDmGw1L9eERL"
+        did = "did:key:z6MksExampleDelegateKey12345"
+        meta_payload = {
+            "rid": rid,
+            "payloads": {
+                "xyz.radicle.project": {
+                    "data": {"name": "macbox-gdk", "defaultBranch": "main", "description": "Mac mirror"},
+                    "meta": {"head": "aaaa1111bbbb2222"},
+                }
+            },
+            "delegates": [{"id": did, "alias": "cnocnalog"}],
+            "seeding": 4,
+        }
+        commit_ts = int((now - timedelta(hours=1)).timestamp())
+        commits_payload = [{"id": "aaaa1111", "summary": "Metal shader update", "committer": {"time": commit_ts}}]
+        cache = {}
+        active = set()
+
+        # 1st check: iris fails -> falls back to seed.radicle.garden, fetches /commits, stores head SHA
+        with patch.object(
+            radar,
+            "fetch_json",
+            side_effect=[
+                (503, {"message": "down"}, {}, False),
+                (200, meta_payload, {}, False),
+                (200, commits_payload, {}, False),
+            ],
+        ) as fetch:
+            ok, lines, status, changed, delegates = radar.check_radicle_repo(
+                rid, "0xjohnnydev/macbox-gdk", "Mac Mirror", since, now, active, cache=cache
+            )
+        self.assertEqual((ok, status, changed), (True, "OK", True))
+        self.assertEqual(delegates, [did])
+        self.assertIn("seed.radicle.garden", fetch.call_args_list[1].args[0])
+        self.assertIn("/commits?perPage=15", fetch.call_args_list[2].args[0])
+        self.assertEqual(cache[f"radicle:head:{rid}"]["radicle_head"], "aaaa1111bbbb2222")
+
+        # 2nd check with unchanged head: skips /commits completely (only 1 call!)
+        with patch.object(radar, "fetch_json", return_value=(200, meta_payload, {}, False)) as fetch:
+            ok, lines, status, changed, _ = radar.check_radicle_repo(
+                rid, "0xjohnnydev/macbox-gdk", "Mac Mirror", since, now, set(), cache=cache
+            )
+        self.assertEqual((ok, changed), (True, False))
+        self.assertEqual(fetch.call_count, 1)
+        self.assertIn("cache SHA", "\n".join(lines))
+
+        # Decoupled PortWatch community.json runs even when tracker.json fails and harvests rad:z... RIDs
+        r1 = "rad:z3gqcJUoA1n9HaHKufZs5FCSGazv5"
+        r2 = "rad:z42hL2jL4XNk6K8oHQaSWfMgCL7ji"
+        r3 = "rad:z3trNP3EAF7c5q2K1x9M8vB4nJ6wP"
+        r4 = "rad:z2pQ7mN9vK3xR8sT5wY1cL6hD4fG2"
+        pw_harvest = set()
+
+        def fake_pw_fetch(url, *args, **kwargs):
+            if "tracker.json" in url:
+                return 503, {"message": "frozen"}, {}, False
+            if "community.json" in url:
+                return 200, {
+                    "updated": "2026-12-27T11:00:00Z",
+                    "builds": {
+                        "pengvin": {"name": "PengVIn", "repo": r1, "lab": {"score": 97.2, "testers": 200}, "fps": 30.0},
+                        "macfork": {"name": "WinMac-Codeberg", "repo": "https://codeberg.org/dev/winmac", "lab": {"score": 88.0, "testers": 12}},
+                    },
+                }, {}, False
+            return 404, {}, {}, False
+
+        with patch.object(radar, "fetch_json", side_effect=fake_pw_fetch):
+            pw_st, pw_lines, _, _, pw_leads = radar.fetch_portwatch({}, harvested_rids=pw_harvest)
+        self.assertEqual(pw_st, "OK (Lab only)")
+        self.assertIn(r1, pw_harvest)
+        self.assertTrue(any("codeberg.org/dev/winmac" in ln for ln in pw_leads))
+
+        # Delegate discovery + passive harvesting (probes at most 3 new RIDs, never calls /api/v1/repos list)
+        inbox_rids = radar.harvest_radicle_rids([f"See {r1}, {r2}, {r3}, {r4} and tracked {rid}"], known_rids={rid})
+        self.assertEqual(inbox_rids, [r1, r2, r3, r4])
+        seen_host = {("radicle", rid.lower())}
+
+        def fake_rad_disc(url, *args, **kwargs):
+            self.assertFalse(url.rstrip("/").endswith("/api/v1/repos"))
+            if "/api/v1/delegates/" in url:
+                return 200, [{
+                    "rid": "rad:zDelegateNewMacPort1234567890123",
+                    "payloads": {"xyz.radicle.project": {"data": {"name": "vodka-macos-rad", "description": "macOS Metal port"}, "meta": {"head": "9999aaa"}}},
+                }], {}, False
+            return 200, {
+                "rid": url.rsplit("/", 1)[-1],
+                "payloads": {"xyz.radicle.project": {"data": {"name": "harvested-port", "description": "VI Mac mirror"}, "meta": {"head": "1111bbb"}}},
+            }, {}, False
+
+        with patch.object(radar, "fetch_json", side_effect=fake_rad_disc) as fetch:
+            disc_out = radar.discover_radicle(now, seen_host, delegate_dids=[did], candidate_rids=inbox_rids, max_probe=3)
+        joined = "\n".join(disc_out)
+        self.assertIn("vodka-macos-rad", joined)
+        self.assertIn(r1, joined)
+        self.assertIn(r2, joined)
+        self.assertIn(r3, joined)
+        self.assertNotIn(r4, joined)
+        # 1 delegate query + 3 harvested RID probes = 4 calls total
+        self.assertEqual(fetch.call_count, 4)
+
+    def test_v210_dmca_rollover_discover_window_queries_and_relevance(self):
+        # 1) DMCA month-boundary rollover on 2027-01-02 queries BOTH 2027/01 and 2026/12 commits (never /contents/)
+        now_jan = datetime(2027, 1, 2, 10, 0, tzinfo=timezone.utc)
+        since_jan = now_jan - timedelta(hours=6)
+        gh_stats = {"ok": 0, "hits": 0, "errors": [], "known_or_gone": [], "rem": "?", "active_repos": set()}
+        dmca_commit = {
+            "sha": "deadbeef123",
+            "commit": {
+                "committer": {"date": "2026-12-31T23:00:00Z"},
+                "message": "2026-12-31-hybridmac-vodka-notice.md",
+            },
+        }
+
+        def fake_dmca(url, *args, **kwargs):
+            self.assertNotIn("/contents/", url)
+            if "path=2026/12" in url:
+                return 200, [dmca_commit], {}, False
+            return 200, [], {}, False
+
+        with patch.object(radar, "fetch_json", side_effect=fake_dmca) as fetch:
+            dmca_lines = radar.check_dmca_takedowns(since_jan, now_jan, {}, {}, gh_stats)
+        called_urls = [c.args[0] for c in fetch.call_args_list]
+        self.assertTrue(any("path=2027/01" in u and "per_page=100" in u for u in called_urls))
+        self.assertTrue(any("path=2026/12" in u and "per_page=100" in u for u in called_urls))
+        self.assertTrue(any("deadbee" in ln for ln in dmca_lines))
+        for term in ("vodka", "winmac", "baremetal", "strongmetal", "larp", "mandy", "anyps5", "florida-driving", "hybridmac"):
+            self.assertIsNotNone(radar.DMCA_RE.search(f"2026-12-31-{term}.md"), term)
+
+        # 2) Query operator/length bounds (<=4 boolean operators, <200 chars) + 7-day discover_since window
+        now = datetime(2026, 12, 27, 12, 0, tzinfo=timezone.utc)
+        since_6h = now - timedelta(hours=6)
+        queries = radar.build_discover_queries(now - timedelta(days=7))
+        self.assertGreaterEqual(len(queries), 7)
+        for label, q in queries:
+            ops = re.findall(r"\b(?:OR|AND|NOT)\b", q)
+            self.assertLessEqual(len(ops), 4, f"{label}: {q}")
+            self.assertLess(len(q), 200, f"{label}: {q}")
+
+        # discover_repos widens a 6h window to 7 days (2026-12-20)
+        seen_urls = []
+        with patch.object(radar, "fetch_json", side_effect=lambda u, *a, **k: (seen_urls.append(u) or (200, {"items": []}, {}, False))), \
+                patch.multiple(radar, CORE_MAC_FORK_PARENTS=(), UPSTREAM_FORK_HUNTER_PARENTS=()):
+            radar.discover_repos(since_6h, now, {}, {}, set())
+        repo_search_urls = [u for u in seen_urls if "/search/repositories" in u]
+        self.assertTrue(repo_search_urls)
+        self.assertTrue(all("2026-12-20" in urllib.parse.unquote(u) for u in repo_search_urls))
+
+        # check_mac_forks skips forks_count==0 parents and enforces since_dt on UPSTREAM_FORK_HUNTER_PARENTS
+        fork_cache = {
+            "https://api.github.com/repos/zero/parent": {"etag": '"z"', "data": {"forks_count": 0}, "ts": 1},
+        }
+        stale_fork = {
+            "full_name": "old/AnyPS5-macOS",
+            "created_at": "2026-11-01T00:00:00Z",
+            "pushed_at": "2026-11-10T00:00:00Z",
+            "stargazers_count": 5,
+            "description": "macOS ARM64 port",
+        }
+        fresh_fork = {
+            "full_name": "new/AnyPS5-macOS",
+            "created_at": "2026-12-20T00:00:00Z",
+            "pushed_at": "2026-12-25T00:00:00Z",
+            "stargazers_count": 3,
+            "description": "macOS ARM64 port",
+        }
+        with patch.multiple(radar, CORE_MAC_FORK_PARENTS=("zero/parent",), UPSTREAM_FORK_HUNTER_PARENTS=("boykopovar/AnyPS5",)), \
+                patch.object(radar, "fetch_json", return_value=(200, [stale_fork, fresh_fork], {}, False)) as fetch:
+            fork_out = radar.check_mac_forks(now - timedelta(days=7), now, {}, fork_cache, set())
+        self.assertEqual(fetch.call_count, 1)
+        self.assertIn("new/AnyPS5-macOS", "\n".join(fork_out))
+        self.assertNotIn("old/AnyPS5-macOS", "\n".join(fork_out))
+
+        # 3) RE_DISCOVER_RELEVANT parity for all modern terms + ambiguous noise guard
+        for term in (
+            "BareMetalVI", "ScarlettMac", "BetterXen", "KytyPS5", "PPSA38500",
+            "libmetalirconverter", "CrossArchitecture", "ARM64EC", "FEXCore",
+            "MTL4", "D3DM_MTL4", "Metal 4", "Florida Driving Sim", "florida-driving-sim",
+            "HybridMac", "Silica", "VIctory-SebMac", "Mangrove", "MastFramework",
+            "Mullion", "vodka-macos", "OceanDrive", "Kerosene", "vicehook",
+        ):
+            self.assertIsNotNone(radar.RE_DISCOVER_RELEVANT.search(term), term)
+
+        self.assertFalse(radar._passes_discover_relevance("botany/mangrove-mapper", "Satellite mangrove trees"))
+        self.assertFalse(radar._passes_discover_relevance("bar/vodka-recipes", "Cocktail database"))
+        self.assertFalse(radar._passes_discover_relevance("web/silica-db", "Rust key-value store"))
+        self.assertTrue(radar._passes_discover_relevance("RobinWithoutBatman/florida-driving-sim", "Native ARM64 Mac port"))
+        self.assertTrue(radar._passes_discover_relevance("TheHandsomeShr3k/HybridMac", "Hybrid Wine + Metal"))
+
+        # 4) Cross-forge (host, slug) dedup + doesleonidaboot .git normalization & GitLab 3-search window filter
+        seen_cf = {("codeberg.org", "dev/demo")}
+        dl_payload = [
+            {"url": "https://github.com/dev/demo.git", "notes": "Apple Silicon M4 Metal port"},
+            {"url": "https://codefloe.com/dev/vodka-macos.git", "notes": "macOS Metal port"},
+        ]
+        gl_payload = [
+            {"path_with_namespace": "macdev/winmac-metal", "last_activity_at": "2026-12-25T10:00:00Z", "star_count": 4, "description": "Apple Silicon WinMac port"},
+            {"path_with_namespace": "stale/winmac-old", "last_activity_at": "2026-11-01T10:00:00Z", "star_count": 9, "description": "Old Apple Silicon WinMac port"},
+            {"path_with_namespace": "random/leonida-blog", "last_activity_at": "2026-12-26T10:00:00Z", "star_count": 1, "description": "Personal travel notes"},
+        ]
+
+        def fake_idx_fetch(url, *args, **kwargs):
+            if "doesleonidaboot" in url:
+                return 200, dl_payload, {}, False
+            if "gitlab.com/api/v4/projects?" in url:
+                return 200, gl_payload, {}, False
+            return 200, [], {}, False
+
+        with patch.object(radar, "fetch_json", side_effect=fake_idx_fetch) as idx_fetch:
+            idx_out = radar.discover_gitlab_and_indexes(now - timedelta(days=7), now, {}, {}, seen_cf)
+        idx_txt = "\n".join(idx_out)
+        self.assertIn("`dev/demo`", idx_txt)
+        self.assertIn("`codefloe.com/dev/vodka-macos`", idx_txt)
+        self.assertNotIn(".git`", idx_txt)
+        self.assertIn("`gitlab:macdev/winmac-metal`", idx_txt)
+        self.assertNotIn("stale/winmac-old", idx_txt)
+        self.assertNotIn("random/leonida-blog", idx_txt)
+        gl_urls = [c.args[0] for c in idx_fetch.call_args_list if "gitlab.com/api/v4/projects?" in c.args[0]]
+        self.assertEqual(len(gl_urls), 3)
+        for term in ("leonida", "macbox-gdk", "winmac"):
+            self.assertTrue(any(f"search={term}" in u for u in gl_urls), term)
 
 
 class InboxTests(unittest.TestCase):
@@ -493,7 +1153,7 @@ class Wave4ContractTests(unittest.TestCase):
         for leader_id in ("winmac-sahib453", "florida-driving-sim", "baremetalvi"):
             score_str = f"**{mw_by_id[leader_id]['score']:.1f}**"
             self.assertIn(score_str, readme, leader_id)
-        for expected_score in ("91.1", "84.6", "71.9"):
+        for expected_score in ("91.1", "86.6", "71.9"):
             self.assertIn(expected_score, readme)
 
         top_section = readme.split("## Live Top Active Ports", 1)[1].split("## Apple Silicon Reality Check", 1)[0]
