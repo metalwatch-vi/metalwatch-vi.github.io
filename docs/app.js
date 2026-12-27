@@ -47,15 +47,6 @@
     return Object.prototype.hasOwnProperty.call(enPack, key) ? enPack[key] : key;
   }
 
-  function mwTrack(name, props) {
-    try {
-      if (window.umami && typeof window.umami.track === 'function') {
-        if (props) window.umami.track(name, props);
-        else window.umami.track(name);
-      }
-    } catch (_) {}
-  }
-
   function esc(val) {
     return String(val == null ? '' : val)
       .replace(/&/g, '&amp;')
@@ -249,14 +240,6 @@
       const md = `[![MetalWatch VI](${rootUrl}/badges/${pid}.svg)](${rootUrl}/#proj-${pid})`;
       copyTextClip(md, bBtn, t('btn_badge'));
     });
-    el.addEventListener('toggle', (e) => {
-      const det = e.target;
-      if (!det || !det.matches || !det.matches('details.rc-tech-details') || !det.open) return;
-      const card = det.closest('article.race-card');
-      const pid = card && card.id && card.id.startsWith('proj-') ? card.id.slice(5) : '';
-      const proj = PROJECTS_BY_ID.get(pid);
-      if (pid) mwTrack('card-toggle', { project: pid, track: (proj && proj.track) || '' });
-    }, true);
   });
 
   const showAllPortsBtn = document.getElementById('show-all-ports-btn');
@@ -281,11 +264,10 @@
       });
       hydrateAllTracks();
       syncShowAllBtn();
-      mwTrack('track-filter', { filter: activeVis });
     });
   }
 
-  function setVisFilter(nextVis, trackEvent) {
+  function setVisFilter(nextVis) {
     activeVis = nextVis;
     showAllPorts = true;
     document.querySelectorAll('[data-vis-filter]').forEach(b => {
@@ -293,10 +275,9 @@
     });
     hydrateAllTracks();
     syncShowAllBtn();
-    if (trackEvent) mwTrack('track-filter', { filter: activeVis });
   }
   document.querySelectorAll('[data-vis-filter]').forEach(btn => {
-    btn.addEventListener('click', () => setVisFilter(btn.dataset.visFilter, true));
+    btn.addEventListener('click', () => setVisFilter(btn.dataset.visFilter));
   });
 
   const sortSelectEl = document.getElementById('sort-select');
@@ -515,7 +496,6 @@
   if (mtMoreBtnEl) {
     mtMoreBtnEl.addEventListener('click', () => {
       mtExpanded = !mtExpanded;
-      if (mtExpanded) mwTrack('mt-show-all', { family: mtFamily, ram: mtRamTier });
       loadFullTests(renderMacTests);
     });
   }
@@ -608,26 +588,28 @@
         bits.push(t(gk).replace('{chip}', chip.toUpperCase()));
       }
       const pref = PAGE_LANG === 'en' ? '' : '../';
-      const link = (path, label, event) =>
-        `<a class="mc-rec-link" href="${localHref(pref + path)}" data-umami-event="${event}">${esc(t(label))}</a>`;
-      const links = [link('compare/', 'mc_hub_compare', 'mc-compare')];
-      if (!bestRun) links.push(link('bench/', 'nav_bench', 'mc-bench'));
-      if (ram === '16') links.push(link('16gb/', 'mc_hub_16gb', 'mc-guide-16gb'));
+      const link = (path, label) =>
+        `<a class="mc-rec-link" href="${localHref(pref + path)}">${esc(t(label))}</a>`;
+      const links = [link('compare/', 'mc_hub_compare')];
+      if (!bestRun) links.push(link('bench/', 'nav_bench'));
+      if (ram === '16') links.push(link('16gb/', 'mc_hub_16gb'));
       if (ram === '16' || ['m1', 'm2', 'm3', 'm4', 'm5'].includes(chip)) {
-        links.push(link('air-mod/', 'mc_hub_air_mod', 'mc-air-mod'));
+        links.push(link('air-mod/', 'mc_hub_air_mod'));
       }
       const result = bestRun
         ? `<strong>${esc(t('mc_top_bench'))}</strong> · ${esc(bestRun.project)} · ${esc(bestRun.fps_label)} (${esc(bestRun.mac)} ${Number(bestRun.ram_gb)} GB · ${esc(bestRun.date)})`
         : `<strong>${esc(t(status === 'regression_only' ? 'mc_regression_only' : 'mc_no_verified'))}</strong>`;
-      const recLinks = recs.map(p => `<a class="mc-rec-link" href="#proj-${esc(p.id)}" data-umami-event="mc-rec-proj">${esc(p.name)} · ${Number(p.mw_score != null ? p.mw_score : p.score).toFixed(1)} (${esc(p.mw_grade || '')})</a>`).join('');
+      const recLinks = recs.map(p => `<a class="mc-rec-link" href="#proj-${esc(p.id)}">${esc(p.name)} · ${Number(p.mw_score != null ? p.mw_score : p.score).toFixed(1)} (${esc(p.mw_grade || '')})</a>`).join('');
       const recBar = recs.length ? `<div class="mc-rec-row"><span class="mc-rec-lbl">${esc(t('mc_rec_label'))}</span>${recLinks}</div>` : '';
       const warning = ram === '16' ? `<strong class="mc-warning">${esc(t('mc_air_warning'))}</strong>` : '';
       mcVerdictEl.innerHTML = `<div>${result}</div>${warning}<div>${esc(bits.join(' '))}</div>${recBar}<div class="mc-rec-row">${links.join('')}</div>`;
 
-      if (pushUrl) {
-        if (status === 'ok') mwTrack('checker-result', { chip, ram });
-        else if (status === 'no_evidence' || status === 'm1_no_24') mwTrack('checker-no-evidence', { chip, ram });
-        if (status === 'regression_only' || ram === '16') mwTrack('checker-regression', { chip, ram });
+      if (pushUrl && (status === 'no_evidence' || status === 'm1_no_24')) {
+        const gChip = /^m[1-6]$/.test(chip) ? chip : '';
+        const gRam = /^(16|24|32|48|all)$/.test(ram) ? ram : 'all';
+        if (gChip && typeof window.mwTrack === 'function') {
+          window.mwTrack('gap:' + gChip + '-' + gRam, { always: true, dedupe: true });
+        }
       }
     }
 
@@ -669,7 +651,6 @@
       mtRamTier = btn.dataset.mcRam;
       updateMacChecker(true);
       loadFullTests(renderMacTests);
-      if (mtRamTier !== 'all') mwTrack('mac-checker-ram', { ram: mtRamTier });
     });
   });
 
@@ -678,7 +659,6 @@
       mtRamTier = mcRamEl.value;
       updateMacChecker(true);
       loadFullTests(renderMacTests);
-      if (mtRamTier !== 'all') mwTrack('mac-checker-ram', { ram: mtRamTier });
     });
   }
   if (mcCopyEl) {
@@ -828,7 +808,7 @@
       if (pid) {
         const proj = PROJECTS_BY_ID.get(pid);
         if (proj && proj.archived && activeVis !== 'all' && activeVis !== 'archived') {
-          setVisFilter('all', false);
+          setVisFilter('all');
         }
       }
       hidePopoverNow();

@@ -170,19 +170,22 @@ class Wave3VisualPolishI18nAndFunnelTests(unittest.TestCase):
             for phrase in leaks:
                 self.assertNotIn(phrase, body, f"English UI leak {phrase!r} found in docs/{lang}/index.html")
 
-    def test_umami_six_funnel_events_wired(self):
+    def test_umami_zero_property_allowlist_kpis_wired(self):
         app_js = read(DOCS / "app.js")
         idx_html = read(DOCS / "index.html")
         combined = app_js + "\n" + idx_html
-        for event in (
-            "checker-result",
-            "checker-no-evidence",
-            "checker-regression",
-            "mt-show-all",
-            "card-toggle",
-            "track-filter",
+        self.assertNotIn("data-umami-event", combined)
+        for token in (
+            "window.mwTrack('gap:'",
+            'data-mw-kpi="mc-hub-cta"',
+            'data-mw-kpi="submit-benchmark"',
+            'data-mw-kpi="out:winmac-sahib453"',
+            'data-mw-kpi="badge:winmac-sahib453"',
+            'data-mw-kpi="launcher-out:americas"',
+            'data-mw-kpi="launcher-out:winmac"',
+            'data-mw-kpi="pb-raw"',
         ):
-            self.assertIn(event, combined, f"Missing Umami funnel event {event!r}")
+            self.assertIn(token, combined, f"Missing allowlisted KPI token {token!r}")
 
     def test_wave35_gradient_text_and_visual_polish(self):
         css = read(DOCS / "style.css")

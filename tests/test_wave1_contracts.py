@@ -307,8 +307,8 @@ class SiteTests(unittest.TestCase):
     def test_sitemap_and_seo(self):
         sitemap = ET.parse(DOCS / "sitemap.xml")
         urls = {loc.text for loc in sitemap.findall(".//{*}loc")}
-        self.assertEqual(len(urls), 32)
-        for path in ("air-mod", "m6", "ports/winmac", "ports/macbox-gdk", "ports/baremetalvi"):
+        self.assertEqual(len(urls), 34)
+        for path in ("air-mod", "m6", "ports/winmac", "ports/florida-driving-sim", "ports/vodka-macos", "ports/macbox-gdk", "ports/baremetalvi"):
             self.assertIn(f"https://metalwatch-vi.github.io/{path}/", urls)
             page = read(DOCS / path / "index.html")
             if path == "m6":

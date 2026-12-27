@@ -2,47 +2,63 @@
 
 > Every serious attempt to run, translate or recompile the leaked Xbox Series and PS5 builds on Apple Silicon, separating Native Metal / ARM64 from Fast-Track Wine.
 
+## Core Metric Definitions
+- Native FPS: real rendered frames per second on Apple Silicon with Frame Generation / MetalFX Frame Interpolation excluded (median `med` and mean `avg` are always reported separately).
+- Pure ARM64: native macOS ARM64 execution directly onto Metal with zero Wine, zero Rosetta 2, and zero D3DMetal/GPTK.
+- MW-Score v2.0: 0-100 Apple Silicon rubric (Grades S to D; 0-30 pre-playable milestones, 30+70 playable pillars across Native Perf, Visuals/RT, Stability, Breadth/16 GB, Native Arch, and Accessibility minus active penalties; unverified self-reported builds cap at 52.0 C-).
+
 - Canonical URL: https://metalwatch-vi.github.io/
 - Localized editions: https://metalwatch-vi.github.io/ (EN), https://metalwatch-vi.github.io/es/ (ES), https://metalwatch-vi.github.io/fr/ (FR), https://metalwatch-vi.github.io/de/ (DE), https://metalwatch-vi.github.io/pt/ (PT)
 - Dedicated chip guides: https://metalwatch-vi.github.io/16gb/ (16 GB Guide), https://metalwatch-vi.github.io/m1/, https://metalwatch-vi.github.io/m2/, https://metalwatch-vi.github.io/m3/, https://metalwatch-vi.github.io/m4/, https://metalwatch-vi.github.io/m5/, https://metalwatch-vi.github.io/m6/
 - Side-by-Side Port Comparison: https://metalwatch-vi.github.io/compare/
 - Apple Silicon Log Analyzer (Anti-FG & Playbook Matcher): https://metalwatch-vi.github.io/bench/
-- Flagship Port Hubs: https://metalwatch-vi.github.io/ports/winmac/ (WinMac), https://metalwatch-vi.github.io/ports/macbox-gdk/ (MacBox GDK), https://metalwatch-vi.github.io/ports/baremetalvi/ (BareMetalVI)
+- Flagship Port Hubs (5): https://metalwatch-vi.github.io/ports/winmac/ (WinMac), https://metalwatch-vi.github.io/ports/florida-driving-sim/ (Florida Driving Sim), https://metalwatch-vi.github.io/ports/vodka-macos/ (vodka-macos), https://metalwatch-vi.github.io/ports/baremetalvi/ (BareMetalVI), https://metalwatch-vi.github.io/ports/macbox-gdk/ (MacBox GDK)
 - Troubleshooting, Crashes & Archived Repo Successors: https://metalwatch-vi.github.io/fixes/
 - MacBook Air M4 & M5 Thermal Pad Mod Guide (16 GB / 24 GB / 32 GB): https://metalwatch-vi.github.io/air-mod/
 - Last updated (UTC): 2026-12-27T09:00:00Z
-- Tracked Apple Silicon projects: 45 (35 active, 10 archived) | Audited M1–M6 Mac benchmarks: 224
+- Tracked Apple Silicon projects: 45 (35 active, 10 archived) | Audited M1-M6 Mac benchmarks: 224
 - Policy: Independent technical tracker. Zero game files, binaries, title shaders, screenshots, videos, or game download links. Public open-source metadata and user-reported hardware observations only.
 
+## Key Citation Anchors (Canonical URLs)
+- 16 GB Verified M6 & M1-M6 Runs: https://metalwatch-vi.github.io/16gb/#m6-16gb
+- WinMac vs BareMetalVI Head-to-Head: https://metalwatch-vi.github.io/compare/#winmac-vs-baremetalvi
+- Mac Launchers (Americas Launcher MacOS vs WinMac.app): https://metalwatch-vi.github.io/compare/#launchers
+- Americas Launcher MacOS Troubleshooting & Shared Saves: https://metalwatch-vi.github.io/fixes/#americas-launcher-macos
+- MacBook Air M2-M5 Pad Thickness & Temps Table: https://metalwatch-vi.github.io/air-mod/#m5-thickness-table
+- Playbook Symbol & Upstream Issue Quick Index: https://metalwatch-vi.github.io/playbook/#symbol-index
+- WinMac #538 / #546 16-24 GB Metal 4 Residency Fix: https://metalwatch-vi.github.io/ports/winmac/#issue-538
+- Florida Driving Sim Verified 16 GB Runs (Codeberg): https://metalwatch-vi.github.io/ports/florida-driving-sim/#16gb
+- vodka-macos (macos-vodka) Standalone vs Americas Launcher: https://metalwatch-vi.github.io/ports/vodka-macos/#vs-americas-launcher
+
 ## Key Hardware & RAM Thresholds (Apple Silicon)
-- 16 GB unified RAM: tight Series S floor (Wine+D3DMetal heap ~17-18 GB triggers swap unless tuned; Verified WinMac build 3dda229 with WINMAC_SET=16gb sustained 45 min at 20-24 real FPS on base M5 16 GB, BareMetalVI Pure ARM64 sustains 25 min at 9.4 GB wired, and VIvid fits ~12.3 GB).
+- 16 GB unified RAM: tight Series S floor (~11.84 GiB macOS Metal working set; untuned Wine+D3DMetal heaps reach ~17-18 GB). Verified 16 GB native peaks: 26.2 med FPS (Florida Driving Sim, Mac mini M6 (12c) 16 GB) and 24.0 avg FPS (WinMac (sahib453), Mac mini M6 16 GB). BareMetalVI Pure ARM64 holds ~9.4 GB wired.
 - Use WINMAC_SET=16gb for tuned Series S memory budgets on 16 GB Macs.
 - 24 GB unified RAM: practical testing floor for Series S.
-- 32–48+ GB unified RAM: comfortable headroom for Series S and Series X.
+- 32-48+ GB unified RAM: comfortable headroom for Series S and Series X.
 - M3/M4/M5/M6 cutoff: hardware Ray Tracing and hardware Mesh Shaders (absent on M1/M2); all Apple GPUs use Wave32 vs console RDNA2 Wave64.
 
-## Quick Port & Launcher Decision Matrix
-- Best 24 GB+ Fast Track port: WinMac (sahib453) (71.0% Verified, Verified on 20-28 GB tier (stability 0.35, score 71.0%, latest 2026-12-20)) | https://metalwatch-vi.github.io/compare/
-- Best 16-18 GB port: WinMac (sahib453) (71.0% Verified, WINMAC_SET=16gb) | https://metalwatch-vi.github.io/16gb/
-- Best zero-Wine Pure ARM64 port: BareMetalVI (62.9% Verified, ~9.4-9.6 GB wired) | https://metalwatch-vi.github.io/compare/
-- Fast Track options: WinMac (sahib453) or MacBox GDK · srt54558 Fork (@1kristijan) | https://metalwatch-vi.github.io/compare/
-- Americas Launcher MacOS runner pick: WinMac (sahib453) (24 GB+ Fast Track, 16-18 GB), vodka-macos (mathiash98) (CrossArch), BareMetalVI (Pure ARM64) | https://metalwatch-vi.github.io/compare/#americas-launcher
+## Quick Port & Launcher Decision Matrix (Live MW-Score v2.0)
+- Best 24 GB+ Fast Track port: WinMac (sahib453) - MW-Score v2.0 91.1/100 (S · Verified) (Verified on 20-28 GB tier (stability 0.35, score 71.0%, latest 2026-12-20)) | https://metalwatch-vi.github.io/compare/
+- Best 16-18 GB port: WinMac (sahib453) - MW-Score v2.0 91.1/100 (S · Verified); WINMAC_SET=16gb | https://metalwatch-vi.github.io/16gb/
+- Best zero-Wine Pure ARM64 port: BareMetalVI - MW-Score v2.0 71.9/100 (B+ · Verified); ~9.4-9.6 GB wired | https://metalwatch-vi.github.io/compare/#winmac-vs-baremetalvi
+- Fast Track options: WinMac (sahib453) or Florida Driving Sim | https://metalwatch-vi.github.io/compare/
+- Americas Launcher MacOS runner pick: WinMac (sahib453) (24 GB+ Fast Track, 16-18 GB), vodka-macos (mathiash98) (CrossArch), BareMetalVI (Pure ARM64) | https://metalwatch-vi.github.io/compare/#launchers
 
-## Top Fast Track & Hybrid Track (Rosetta 2 + Wine + D3DMetal / Direct Metal)
-- WinMac (sahib453) - 71.0% (Verified): Playable (#1 Global · 34.4->38.5 FPS M5 Pro 1080p FG off · M5 Ultra 4K 29.1 med ARM64 · M5 Max 1440p 30.0 med · Verified) | https://metalwatch-vi.github.io/#proj-winmac-sahib453
-- MacBox GDK · srt54558 Fork (@1kristijan) - 70.5% (Verified): Playable (25.34 avg opening mission & 19-24 downtown night M4 Pro 24G · Verified · Hybrid Direct Metal) | https://metalwatch-vi.github.io/#proj-srt54558-macbox-gdk
-- MacBox GDK (0xjohnny Direct Metal) - 69.4% (Verified): Playable (20–30 FPS M4 Max · ~22 FPS M5 24G · 50m Retina M5 Max Verified · Hybrid Direct Metal) | https://metalwatch-vi.github.io/#proj-0xjohnny-halfwave-metal
-- vodka-macos (mathiash98) - 68.1% (Verified): Playable (30.0 med SX 1080p M5 Max · 28.07 avg 78m M4 Max · 24.2 98m M5 Pro · 3-Mac Verified) | https://metalwatch-vi.github.io/#proj-vodka-macos
-- HybridMac (TheHandsomeShr3k) - 67.8% (Verified): Playable (34.5 med M5 Pro Rush Hour · 30.0 med M4/M5 Max SX · 22m M3 Max · Verified) | https://metalwatch-vi.github.io/#proj-hybridmac
-- Florida Driving Sim - 66.8% (Verified): Playable (v0.10.6 CrossArch · 35.2 med M5 Pro SX · 28.1 med 17m SX · 20m M4 Pro · M1-M6 Verified) | https://metalwatch-vi.github.io/#proj-florida-driving-sim
+## Top Fast Track & Hybrid Track (Live MW-Score v2.0 · Wine + Direct Metal / D3DMetal)
+- WinMac (sahib453) - MW-Score v2.0 91.1/100 (S · Verified): Playable (#1 Global · 34.4->38.5 FPS M5 Pro 1080p FG off · M5 Ultra 4K 29.1 med ARM64 · M5 Max 1440p 30.0 med · Verified) | https://metalwatch-vi.github.io/ports/winmac/
+- Florida Driving Sim - MW-Score v2.0 84.6/100 (A · Verified): Playable (v0.10.6 CrossArch · 35.2 med M5 Pro SX · 28.1 med 17m SX · 20m M4 Pro · M1-M6 Verified) | https://metalwatch-vi.github.io/ports/florida-driving-sim/
+- vodka-macos (mathiash98) - MW-Score v2.0 77.9/100 (A- · Verified): Playable (30.0 med SX 1080p M5 Max · 28.07 avg 78m M4 Max · 24.2 98m M5 Pro · 3-Mac Verified) | https://metalwatch-vi.github.io/ports/vodka-macos/
+- HybridMac (TheHandsomeShr3k) - MW-Score v2.0 76.7/100 (A- · Verified): Playable (34.5 med M5 Pro Rush Hour · 30.0 med M4/M5 Max SX · 22m M3 Max · Verified) | https://metalwatch-vi.github.io/#proj-hybridmac
+- MacBox GDK · srt54558 Fork (@1kristijan) - MW-Score v2.0 71.0/100 (B+ · Verified): Playable (25.34 avg opening mission & 19-24 downtown night M4 Pro 24G · Verified · Hybrid Direct Metal) | https://metalwatch-vi.github.io/ports/macbox-gdk/
+- MacBox GDK (0xjohnny Direct Metal) - MW-Score v2.0 68.8/100 (B · Verified): Playable (20–30 FPS M4 Max · ~22 FPS M5 24G · 50m Retina M5 Max Verified · Hybrid Direct Metal) | https://metalwatch-vi.github.io/ports/macbox-gdk/
 
-## Top Native Metal Track (Zero Wine · Direct to Metal / ARM64)
-- BareMetalVI - 62.9% (Verified): Playable (17.7 med M4 Pro 24G Verified · 24.0 med M5 Pro · Metal HW RT · Pure ARM64) | https://metalwatch-vi.github.io/#proj-baremetalvi
-- VIvid (Deya012 Native Metal · 16 GB) - 54.8% (Verified): Playable (2–3 FPS on 16 GB M4 · 30m no-OOM · Native Metal) | https://metalwatch-vi.github.io/#proj-deya012-macos-metal
-- shitisix Native-Victory (ARM64) - 54.4% (Self-reported): Playable (13.4 FPS cell / 10.5 corridor · M5 Max 128 GB · Pure ARM64 AOT + Direct Metal) | https://metalwatch-vi.github.io/#proj-shitisix-native-victory
-- Leonida Native (LakshanSivakumar) - 54.1% (Self-reported): Playable (~4 FPS prologue + saves · 1 Mac self-reported · Native Metal) | https://metalwatch-vi.github.io/#proj-leonida-native
-- Maré (arnaldocarpi) - 53.6% (Self-reported): Playable (~6.5 FPS · 1 Mac self-reported · Native Metal) | https://metalwatch-vi.github.io/#proj-arnaldocarpi-native-port
-- 3r1 Native Metal (ARM64 + UMA) - 45.0% (Self-reported): In the world (2.0–5.9 HUD FPS · V42 ARM64 AOT + Direct Metal · M1 Max 32 GB) | https://metalwatch-vi.github.io/#proj-3r1-native-metal
+## Top Native Metal Track (Live MW-Score v2.0 · Zero Wine · Direct to Metal / ARM64)
+- BareMetalVI - MW-Score v2.0 71.9/100 (B+ · Verified): Playable (17.7 med M4 Pro 24G Verified · 24.0 med M5 Pro · Metal HW RT · Pure ARM64) | https://metalwatch-vi.github.io/ports/baremetalvi/
+- VIvid (Deya012 Native Metal · 16 GB) - MW-Score v2.0 51.4/100 (C · Verified): Playable (2–3 FPS on 16 GB M4 · 30m no-OOM · Native Metal) | https://metalwatch-vi.github.io/#proj-deya012-macos-metal
+- shitisix Native-Victory (ARM64) - MW-Score v2.0 47.0/100 (C- · Self-reported): Playable (13.4 FPS cell / 10.5 corridor · M5 Max 128 GB · Pure ARM64 AOT + Direct Metal) | https://metalwatch-vi.github.io/#proj-shitisix-native-victory
+- Leonida Native (LakshanSivakumar) - MW-Score v2.0 43.0/100 (C- · Self-reported): Playable (~4 FPS prologue + saves · 1 Mac self-reported · Native Metal) | https://metalwatch-vi.github.io/#proj-leonida-native
+- Maré (arnaldocarpi) - MW-Score v2.0 41.0/100 (C- · Self-reported): Playable (~6.5 FPS · 1 Mac self-reported · Native Metal) | https://metalwatch-vi.github.io/#proj-arnaldocarpi-native-port
+- 3r1 Native Metal (ARM64 + UMA) - MW-Score v2.0 27.0/100 (D · Self-reported): In the world (2.0–5.9 HUD FPS · V42 ARM64 AOT + Direct Metal · M1 Max 32 GB) | https://metalwatch-vi.github.io/#proj-3r1-native-metal
 
 ## PC Ceiling Reference (PortWatch Lab Live Top 2)
 - larp-more-better - 94.4% (28.1 FPS Lab · 0.26 crashes/h · NVIDIA / AMD (Windows D3D12) · GitHub Live (★ 2.63k · v0.9.1) · #1 >=100 PortWatch Lab (94.4%))
@@ -57,7 +73,7 @@
 - AI Agent Playbook Dossier (Raw Markdown): https://metalwatch-vi.github.io/playbook.md
 - AI Agent Playbook Structured JSON: https://metalwatch-vi.github.io/playbook.json
 - Plain-Text Wire: https://metalwatch-vi.github.io/latest.txt
-- Live SVG Badges: https://metalwatch-vi.github.io/badges/<project-id>.svg
+- Live MW-Score v2.0 SVG Badges: https://metalwatch-vi.github.io/badges/mw-<project-id>.svg (plus mw-fast-leader.svg, mw-native-leader.svg; legacy PortWatch badges preserved at https://metalwatch-vi.github.io/badges/<project-id>.svg)
 - Atom Changelog Feed: https://metalwatch-vi.github.io/feed.xml
 - Audited Mac Benchmarks: https://metalwatch-vi.github.io/#mac-tests
 - Apple Silicon Log Analyzer (Client-Side Anti-FG & Playbook Matcher): https://metalwatch-vi.github.io/bench/
@@ -65,27 +81,26 @@
 - PortWatch Scoring Methodology: https://metalwatch-vi.github.io/#scoring
 - Technical FAQ: https://metalwatch-vi.github.io/#faq
 
-
 ## AI Coding Agent Drop-in (AGENTS.md / CLAUDE.md)
 - Fetch `https://metalwatch-vi.github.io/playbook/index.md` first (or `https://metalwatch-vi.github.io/playbook/delta.md` for recent changes), then `https://metalwatch-vi.github.io/playbook.md` for the core rules, hardware limits and catalog links.
-- Load `https://metalwatch-vi.github.io/playbook/guides/<slug>.md` on demand when working on a specific subsystem (UMA, AIR/AGX shaders, RT/BVH, HLE/CPU, TBDR, Darwin I/O, or AOT).
+- Load `https://metalwatch-vi.github.io/playbook/guides/<slug>.md` (or HTML `https://metalwatch-vi.github.io/playbook/guides/<slug>/`) on demand; never use non-existent `/guides/<slug>` paths.
 
-## Playbook catalogs
+## Playbook Catalogs
 - Patterns: https://metalwatch-vi.github.io/playbook/catalog/patterns.md
 - Traps, compiler errata and guest quirks: https://metalwatch-vi.github.io/playbook/catalog/traps-errata.md
 - Dead ends: https://metalwatch-vi.github.io/playbook/catalog/dead-ends.md
 - Hypotheses for validation: https://metalwatch-vi.github.io/playbook/catalog/hypotheses.md
 
-## Deep Architectural Blueprints (On-Demand Raw Markdown)
-- Zero-Copy Guest Physical Memory, Residency & UMA Budgets (v1.13): https://metalwatch-vi.github.io/playbook/guides/mach-vm-uma.md
-- Wave64->Wave32, MSC/AIR Codegen, RT/BVH & AGX Errata (v1.13): https://metalwatch-vi.github.io/playbook/guides/shaders-air-agx.md
-- Persistent Console BVH Mirroring, HW RT & MetalFX Reconstruction (v1.11): https://metalwatch-vi.github.io/playbook/guides/rt-bvh-metalfx-denoised.md
-- MetalFX 4, FSR 4 INT8 NAX, MTLTensor & HDR10 Reconstruction (v1.4): https://metalwatch-vi.github.io/playbook/guides/upscaling-nax-metalfx.md
-- Breaking the CPU Wall: Lock-Free Recording, GPU Descriptors & HLE (v1.11): https://metalwatch-vi.github.io/playbook/guides/cpu-wall-hle-offloads.md
-- TBDR Pass Fusion, Indirect Splits, Tile Limits & Compression (v1.13): https://metalwatch-vi.github.io/playbook/guides/tbdr-pass-fusion.md
-- Darwin DirectStorage, Fault Recovery, Audio & Shared-TDP (v1.13): https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime.md
-- Post-Rosetta (macOS 28) Static AOT, HW TSO, Patching & ABI (v1.11): https://metalwatch-vi.github.io/playbook/guides/aot-hw-tso-post-rosetta.md
-- Direct In-Process AIR, MTLB Containers, Pipeline Archives & Validation (v1.1): https://metalwatch-vi.github.io/playbook/guides/air-mtlb-archives.md
-- Darwin/XNU Scheduling, Rosetta Faults, Wine Exit & Split Present (v1.0): https://metalwatch-vi.github.io/playbook/guides/darwin-scheduler-present.md
-- MTLResidencySet, Adaptive UMA Fallback, Heap Partitioning & 16 GB Budgets (v1.0): https://metalwatch-vi.github.io/playbook/guides/residency-heaps-uma.md
-- Metal 4 Sync, Apple9 Coherent Compute, HSR/Early-Z & Depth Invariance (v1.0): https://metalwatch-vi.github.io/playbook/guides/metal4-sync-compute-tbdr.md
+## Deep Architectural Blueprints (12 Canonical HTML + Raw Markdown URLs)
+- Zero-Copy Guest Physical Memory, Residency & UMA Budgets (v1.13): HTML https://metalwatch-vi.github.io/playbook/guides/mach-vm-uma/ | Raw .md https://metalwatch-vi.github.io/playbook/guides/mach-vm-uma.md
+- Wave64->Wave32, MSC/AIR Codegen, RT/BVH & AGX Errata (v1.13): HTML https://metalwatch-vi.github.io/playbook/guides/shaders-air-agx/ | Raw .md https://metalwatch-vi.github.io/playbook/guides/shaders-air-agx.md
+- Persistent Console BVH Mirroring, HW RT & MetalFX Reconstruction (v1.11): HTML https://metalwatch-vi.github.io/playbook/guides/rt-bvh-metalfx-denoised/ | Raw .md https://metalwatch-vi.github.io/playbook/guides/rt-bvh-metalfx-denoised.md
+- MetalFX 4, FSR 4 INT8 NAX, MTLTensor & HDR10 Reconstruction (v1.4): HTML https://metalwatch-vi.github.io/playbook/guides/upscaling-nax-metalfx/ | Raw .md https://metalwatch-vi.github.io/playbook/guides/upscaling-nax-metalfx.md
+- Breaking the CPU Wall: Lock-Free Recording, GPU Descriptors & HLE (v1.11): HTML https://metalwatch-vi.github.io/playbook/guides/cpu-wall-hle-offloads/ | Raw .md https://metalwatch-vi.github.io/playbook/guides/cpu-wall-hle-offloads.md
+- TBDR Pass Fusion, Indirect Splits, Tile Limits & Compression (v1.13): HTML https://metalwatch-vi.github.io/playbook/guides/tbdr-pass-fusion/ | Raw .md https://metalwatch-vi.github.io/playbook/guides/tbdr-pass-fusion.md
+- Darwin DirectStorage, Fault Recovery, Audio & Shared-TDP (v1.13): HTML https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime/ | Raw .md https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime.md
+- Post-Rosetta (macOS 28) Static AOT, HW TSO, Patching & ABI (v1.11): HTML https://metalwatch-vi.github.io/playbook/guides/aot-hw-tso-post-rosetta/ | Raw .md https://metalwatch-vi.github.io/playbook/guides/aot-hw-tso-post-rosetta.md
+- Direct In-Process AIR, MTLB Containers, Pipeline Archives & Validation (v1.1): HTML https://metalwatch-vi.github.io/playbook/guides/air-mtlb-archives/ | Raw .md https://metalwatch-vi.github.io/playbook/guides/air-mtlb-archives.md
+- Darwin/XNU Scheduling, Rosetta Faults, Wine Exit & Split Present (v1.0): HTML https://metalwatch-vi.github.io/playbook/guides/darwin-scheduler-present/ | Raw .md https://metalwatch-vi.github.io/playbook/guides/darwin-scheduler-present.md
+- MTLResidencySet, Adaptive UMA Fallback, Heap Partitioning & 16 GB Budgets (v1.0): HTML https://metalwatch-vi.github.io/playbook/guides/residency-heaps-uma/ | Raw .md https://metalwatch-vi.github.io/playbook/guides/residency-heaps-uma.md
+- Metal 4 Sync, Apple9 Coherent Compute, HSR/Early-Z & Depth Invariance (v1.0): HTML https://metalwatch-vi.github.io/playbook/guides/metal4-sync-compute-tbdr/ | Raw .md https://metalwatch-vi.github.io/playbook/guides/metal4-sync-compute-tbdr.md

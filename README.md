@@ -68,9 +68,10 @@ Tracking **45** projects (**35** active, 10 archived) and **224** audited M1-M6 
 
 ## Badges, API & Clean-Room Policy
 
-Auto-updating SVG badges (`badges/native-leader.svg`, `badges/fast-leader.svg`, `badges/benchmarks.svg`, or `<project-id>.svg`):
+Auto-updating SVG badges: live MW-Score v2.0 (`badges/mw-<project-id>.svg`, `badges/mw-fast-leader.svg`, `badges/mw-native-leader.svg`) and legacy PortWatch parity (`badges/<project-id>.svg`, `badges/native-leader.svg`, `badges/fast-leader.svg`, `badges/benchmarks.svg`):
 
 ```markdown
+[![MetalWatch VI](https://metalwatch-vi.github.io/badges/mw-<project-id>.svg)](https://metalwatch-vi.github.io/#proj-<project-id>)
 [![MetalWatch VI](https://metalwatch-vi.github.io/badges/<project-id>.svg)](https://metalwatch-vi.github.io/#proj-<project-id>)
 ```
 

@@ -15,5 +15,6 @@
   "google_site_verification": "WUhy5b-BVBczWE-iNSAbbkVdZiKwKcDItRBaFAypNe4",
   "umami_website_id": "05c23573-a796-4b47-be96-4eab364d5477",
   "umami_script_url": "https://cloud.umami.is/script.js",
-  "umami_domains": "metalwatch-vi.github.io"
+  "umami_domains": "metalwatch-vi.github.io",
+  "umami_sample_rate": 0.6
 }
