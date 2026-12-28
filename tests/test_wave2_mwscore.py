@@ -414,18 +414,18 @@ class MWScoreV2Tests(unittest.TestCase):
                 r["duration_min"] = 122.4
                 r["notes"] = r["notes"] + " (462 frames >100 ms)."
         res_fds_hitch = build.compute_mw_score_v21(fds, mt241_logged, as_of_day="2026-12-28")
-        # 4.0 (hitch cap) + 1.3 pacing + 1.8 features = 7.1
-        self.assertEqual(res_fds_hitch["breakdown"]["stability"], 7.1)
+        # 4.0 (hitch cap) + 1.5 pacing + 1.8 features = 7.3
+        self.assertEqual(res_fds_hitch["breakdown"]["stability"], 7.3)
 
-        # Unlogged >=120m soak caps at 6.0 (+ 1.3 + 1.8 = 9.1)
+        # Unlogged >=120m soak caps at 6.0 (+ 1.5 + 1.8 = 9.3)
         res_fds_unlogged = build.compute_mw_score_v21(fds, mac_tests, as_of_day="2026-12-28")
-        self.assertEqual(res_fds_unlogged["breakdown"]["stability"], 9.1)
+        self.assertEqual(res_fds_unlogged["breakdown"]["stability"], 9.3)
 
-        # Clean soak <=0.5/min unlocks full 7.5 (+ 1.3 + 1.8 = 10.6)
+        # Clean soak <=0.5/min unlocks full 7.5 (+ 1.5 + 1.8 = 10.8)
         fds_clean = copy.deepcopy(fds)
         fds_clean["mw_v2"]["stability"]["soak_hitches_per_min"] = 0.4
         res_fds_clean = build.compute_mw_score_v21(fds_clean, mac_tests, as_of_day="2026-12-28")
-        self.assertEqual(res_fds_clean["breakdown"]["stability"], 10.6)
+        self.assertEqual(res_fds_clean["breakdown"]["stability"], 10.8)
 
     def test_v21_grade_s_excellence_gate_and_mode_switch(self):
         elite_proj = copy.deepcopy(self.base_proj)

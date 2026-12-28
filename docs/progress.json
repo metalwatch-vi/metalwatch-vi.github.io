@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "as_of_date": "2026-12-28",
-  "last_updated_utc": "2026-12-28T12:00:00Z",
+  "last_updated_utc": "2026-12-28T22:45:00Z",
   "window_days": 7,
   "current_window": {
     "start": "2026-12-22",
@@ -12,17 +12,17 @@
     "end": "2026-12-21"
   },
   "runs": {
-    "total_7d": 83,
+    "total_7d": 106,
     "total_prior_7d": 49,
-    "total_delta": 34,
-    "verified_7d": 74,
+    "total_delta": 57,
+    "verified_7d": 96,
     "verified_prior_7d": 32,
-    "verified_delta": 42,
-    "all_time_total": 247,
-    "all_time_verified": 169
+    "verified_delta": 64,
+    "all_time_total": 270,
+    "all_time_verified": 191
   },
   "active_ports_updated_7d": 15,
-  "new_hardware_configs_7d": 34,
+  "new_hardware_configs_7d": 42,
   "active_alerts_count": 1,
   "active_alerts": [
     {
@@ -30,7 +30,7 @@
       "project_name": "HybridMac (TheHandsomeShr3k)",
       "blocker_id": "hybridmac-m4-hang",
       "severity": "warning",
-      "summary": "Build 433cb1f (2026-12-28) hits <1-6 min Code 97 GPU hangs on M4 Pro/Max across 4 independent reports (#35/#36/#40/#44)."
+      "summary": "2026-12-28-5/6 single-address M1-M4 RT fix is in testing after dfe6a07 38m hang (#68); warning held pending 24h multi-Mac soak."
     }
   ],
   "leaders_mw_v2": {

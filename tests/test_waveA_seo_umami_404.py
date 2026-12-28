@@ -182,11 +182,11 @@ class WaveA16GbPeakTests(unittest.TestCase):
         self.assertIsNotNone(latest)
         self.assertIsNotNone(best_med)
         self.assertIsNotNone(best_avg)
-        self.assertAlmostEqual(float(best_med["fps_median"]), 26.2, places=1)
+        self.assertAlmostEqual(float(best_med["fps_median"]), 27.4, places=1)
         self.assertEqual(best_med["family"], "m6")
-        self.assertAlmostEqual(float(best_avg["fps_avg"]), 24.0, places=1)
+        self.assertAlmostEqual(float(best_avg["fps_avg"]), 26.9, places=1)
         self.assertEqual(best_avg["family"], "m6")
-        self.assertEqual(best_avg["project_id"], "winmac-sahib453")
+        self.assertEqual(best_avg["project_id"], "hybridmac")
         self.assertNotAlmostEqual(float(best_med["fps_median"]), 19.4, places=1)
 
         rng = random.Random(20261227)
@@ -213,12 +213,12 @@ class WaveA16GbPeakTests(unittest.TestCase):
 
         hub_html = html.unescape(read(DOCS / "16gb/index.html"))
         desc = re.search(r'<meta name="description" content="([^"]*)"', hub_html).group(1)
-        self.assertIn("26.2 median native FPS", desc)
-        self.assertIn("24.0 avg on WinMac", desc)
+        self.assertIn("27.4 median native FPS", desc)
+        self.assertIn("26.9 avg on HybridMac", desc)
         self.assertNotIn("19.4", desc)
         lead = re.search(r'<section class="hub-hero[^>]*>(.*?)</section>', hub_html, re.S).group(1)
-        self.assertIn("26.2 median native FPS", lead)
-        self.assertIn("24.0 avg native FPS", lead)
+        self.assertIn("27.4 median native FPS", lead)
+        self.assertIn("26.9 avg native FPS", lead)
 
 
 class WaveAUmamiAnd404Tests(unittest.TestCase):

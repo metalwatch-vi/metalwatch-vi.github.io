@@ -12,7 +12,7 @@
       "release_tag": "mac-3.8.0",
       "release_date": "2026-12-26",
       "license": "GPL-3.0",
-      "stars": 76,
+      "stars": 78,
       "platforms": "Apple Silicon (M1-M6) · macOS 15+",
       "ui_stack": "Native macOS .app (Avalonia)",
       "short_desc": "Multi-port Avalonia app ({version}): adds a sidebar Mods page (.dll/.asi toggle isolated per runner for WinMac & Vodka macOS) alongside live MetalWatch-VI MW-Score v2.0 runner sorting, SHA-256 update checks, Rosetta 2 vs Native ARM64 Wine 12 switching, shared saves, and Palmera save detection.",
@@ -50,20 +50,20 @@
       "repo": "sahib453/WinMac",
       "url": "https://github.com/sahib453/WinMac",
       "releases_url": "https://github.com/sahib453/WinMac/releases",
-      "version": "v0.1.20",
-      "release_tag": "v0.1.20",
-      "release_date": "2026-12-27",
+      "version": "v0.1.21",
+      "release_tag": "v0.1.21",
+      "release_date": "2026-12-28",
       "license": "GPL-3.0",
-      "stars": 773,
+      "stars": 787,
       "platforms": "Apple Silicon (M1-M6) · macOS 15+",
       "ui_stack": "Native SwiftUI .app",
-      "short_desc": "Official standalone SwiftUI app for WinMac ({version}): ready-built 4 GB engine (minutes, no Homebrew/Xcode), PS5 Pro console profile, M5/M6 full-pixel sun shadows, SDR FG polish, Bluetooth DualSense haptics/speaker, ~90 opt-in switches, signed A/B benchmarks, and optional Native ARM64 Wine.",
-      "tagline": "Official standalone native SwiftUI app shipped directly with WinMac: v0.1.20 (94148e6, 115-PR batch) adds a PS5 Pro console profile, full-pixel sun shadows default on M5/M6, SDR Frame Gen shadow/outline/text polish (#808), M3/M4 RT top-level refits (#805), Bluetooth DualSense haptics and speaker support, #623 WINMAC_SHORT_YIELD, Metal 4 compiler restored on macOS 26, and ~90 opt-in switches alongside the ready-built 49 MB engine (~4 GB disk in minutes, no Homebrew or Xcode needed).",
+      "short_desc": "Official standalone SwiftUI app for WinMac ({version}): ready-built 4 GB engine (minutes, no Homebrew/Xcode), file-backed lean shaders, smooth power lines, native Game Mode, 16 GB wait safeguards, M3/M4 lamp fixes, opt-in 3x FG, PS5 Pro profile, and signed A/B benchmarks.",
+      "tagline": "Official standalone native SwiftUI app shipped directly with WinMac: v0.1.21 (1cff14c, 99-PR batch) adds WINMAC_LEAN_SHADERS=1 file-backed shaders, smooth power lines default (#855), #350 16 GB 250 ms pipeline wait, #508 WINMAC_APP=1 Game Mode merged, #648 iogpu=14 fatal & teardown, #812 M3/M4 black lamp squares fix default, #837 opt-in 3x FG, #844 trigger latch, #816 kept-mips floor, #608 edge scaler, and WINMAC_WATER_XOR=1 river physics default alongside the ready-built 49 MB engine (~4 GB disk in minutes, no Homebrew or Xcode needed).",
       "steps": [
         {
           "num": "01",
           "title": "Download & Extract Folder",
-          "desc": "Grab WinMac-v0.1.20-macOS-arm64.zip (SHA-256 verified, with signed Radicle mirror fallback when GitHub fails), unzip to a writable folder, and open WinMac.app. Saves live in one shared ~/Library/Application Support/WinMac/Saves folder across Rosetta 2 and Native ARM64 Wine, with synced prebuilder ABI updates."
+          "desc": "Grab WinMac-v0.1.21-macOS-arm64.zip (SHA-256 verified, with signed Radicle mirror fallback when GitHub fails), unzip to a writable folder, and open WinMac.app. Saves live in one shared ~/Library/Application Support/WinMac/Saves folder across Rosetta 2 and Native ARM64 Wine, with synced prebuilder ABI updates."
         },
         {
           "num": "02",
@@ -81,7 +81,7 @@
           "desc": "Select your own Series S/X executable under Play, let first-run shader translation finish (or run Prepare all pipelines, restored in v0.1.17), then quit and relaunch for full cached speed with optional built-in benchmark recording."
         }
       ],
-      "latest_release_note": "v0.1.20 (94148e6, 2026-12-27, 115-PR batch) adds a PS5 Pro console profile, full-pixel sun shadows default on M5/M6, SDR FG shadow/outline/text polish (#808), M3/M4 RT refits (#805), Bluetooth DualSense haptics and speaker, #623 WINMAC_SHORT_YIELD, Metal 4 compiler restored on macOS 26, and ~90 opt-in switches.",
+      "latest_release_note": "v0.1.21 (1cff14c, 2026-12-28, 99-PR batch) adds WINMAC_LEAN_SHADERS=1 file-backed shaders, smooth power lines default (#855), #350 16 GB 250 ms pipeline wait, #508 Game Mode, #648 iogpu=14 teardown, #812 M3/M4 lamp fix, #837 opt-in 3x FG, #844/#816/#608, and WINMAC_WATER_XOR=1.",
       "disclaimer": "Official WinMac-only launcher (use Americas Launcher above for multi-port switching across MacBox GDK, WinMac, and BareMetalVI). Unnotarized preview; zero game files, title shaders, keys, or SDKs included."
     }
   ]
