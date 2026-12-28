@@ -277,6 +277,213 @@ class MWScoreV2Tests(unittest.TestCase):
         self.assertEqual(rs["activity_status"], "Dormant")
         self.assertEqual(rf["score"], rs["score"])
 
+    def test_v21_real_4k_vs_virtual_4k_and_no_free_console_floor(self):
+        virt_4k = dict(
+            self.high_run,
+            profile="Series X · 1440p MetalFX 4 Balanced + Virtual 4K UI",
+            resolution="2560x1440",
+            fps_median=35.0,
+            fps_avg=35.0,
+        )
+        real_4k = dict(
+            self.high_run,
+            profile="Series X · 4K Quality + RAYS=1",
+            resolution="3840x2160->4572x2572",
+            fps_median=29.0,
+            fps_avg=29.0,
+        )
+        plain_ss = dict(
+            self.high_run,
+            profile="Xbox Series S",
+            resolution="1280x720",
+            fps_median=28.0,
+            fps_avg=28.0,
+        )
+        self.assertFalse(build._is_real_4k_run(virt_4k))
+        self.assertTrue(build._is_real_4k_run(real_4k))
+        self.assertEqual(build.compute_mw_score_v21(self.base_proj, [virt_4k], as_of_day="2026-12-28")["breakdown"]["perf_console"], 2.5)
+        self.assertEqual(build.compute_mw_score_v21(self.base_proj, [real_4k], as_of_day="2026-12-28")["breakdown"]["perf_console"], 4.0)
+        self.assertEqual(build.compute_mw_score_v21(self.base_proj, [plain_ss], as_of_day="2026-12-28")["breakdown"]["perf_console"], 0.0)
+
+    def test_v21_pr_branch_exclusion_and_30fps_binary_cap(self):
+        pr_run = dict(
+            self.high_run,
+            id="t-pr",
+            run_class="pr_branch",
+            fps_median=58.0,
+            fps_avg=58.0,
+            low1_fps=45.0,
+        )
+        open_prs_run = dict(
+            self.high_run,
+            id="t-open-prs",
+            build_ref="v0.1.19 (60f9694 + open PRs)",
+            notes="non-stock open PRs run",
+            fps_median=55.0,
+            fps_avg=55.0,
+        )
+        res_pr_only = build.compute_mw_score_v21(self.base_proj, [pr_run, open_prs_run], as_of_day="2026-12-28")
+        self.assertEqual(res_pr_only["breakdown"]["perf"], 0.0)
+        self.assertEqual(res_pr_only["breakdown"]["breadth"], 0.0)
+
+        flyover = dict(
+            self.high_run,
+            id="t-fly",
+            profile="Xbox Series X 4K",
+            resolution="3840x2160",
+            scene="60s scripted day/night flyover",
+            fps_median=48.0,
+            fps_avg=48.0,
+        )
+        reduced = dict(
+            self.high_run,
+            id="t-red",
+            preset="Series X (70% draw, 50% peds/traffic)",
+            fps_median=46.0,
+            fps_avg=46.0,
+        )
+        short_clip = dict(
+            self.high_run,
+            id="t-short",
+            scene="2m 37s open-world free roam",
+            fps_median=42.0,
+            fps_avg=42.0,
+        )
+        std_rush = dict(
+            self.high_run,
+            id="t-rush",
+            scene="2x 140s Rush Hour (FG off)",
+            fps_median=42.0,
+            fps_avg=42.0,
+        )
+        draw_150 = dict(
+            self.high_run,
+            id="t-150",
+            profile="Xbox Series X · 4K 150% Draw Scale",
+            resolution="3840x2160",
+            preset="Series X (150% draw scale)",
+            fps_median=29.0,
+            fps_avg=29.0,
+        )
+        self.assertTrue(build._is_capped_30_run(flyover))
+        self.assertTrue(build._is_capped_30_run(reduced))
+        self.assertTrue(build._is_capped_30_run(short_clip))
+        self.assertFalse(build._is_capped_30_run(std_rush))
+        self.assertFalse(build._is_capped_30_run(draw_150))
+
+        # Capped 4K flyover cannot exceed 30 FPS (perf_high=6.0) and cannot unlock 4.0 4K credit
+        res_fly = build.compute_mw_score_v21(self.base_proj, [flyover], as_of_day="2026-12-28")
+        self.assertEqual(res_fly["breakdown"]["perf_high"], 6.0)
+        self.assertEqual(res_fly["breakdown"]["perf_console"], 2.5)
+
+        # Standard benchmark Rush Hour is NOT capped by <5m duration
+        res_rush = build.compute_mw_score_v21(self.base_proj, [std_rush], as_of_day="2026-12-28")
+        self.assertAlmostEqual(res_rush["breakdown"]["perf_high"], 8.4, places=2)
+
+    def test_v21_non_m6_16gb_anti_double_dip_and_hitch_capped_endurance(self):
+        # M6-only 16 GB at 26.2 FPS: cannot earn M1-M4 p1_base share and caps 16 GB breadth at 2.0
+        m6_only = dict(
+            self.base_run,
+            id="t-m6-16",
+            family="m6",
+            mac="Mac mini M6 (12c)",
+            gpu_cores=12,
+            ram_gb=16,
+            fps_median=26.2,
+            fps_avg=26.2,
+        )
+        res_m6 = build.compute_mw_score_v21(self.base_proj, [m6_only], as_of_day="2026-12-28")
+        self.assertAlmostEqual(res_m6["breakdown"]["perf_base"], round(2.0 * 26.2 / 30.0, 2), places=2)
+        # Breadth: 1 gen >=15 (1.0) + M6-only 16 GB (2.0) + 0 SX = 3.0
+        self.assertEqual(res_m6["breakdown"]["breadth"], 3.0)
+
+        # Adding non-M6 M4 16 GB >=15 FPS unlocks full 4.0 ram16_pts + M1-M4 base share
+        m4_16 = dict(self.base_run, id="t-m4-16", family="m4", ram_gb=16, fps_median=16.5, fps_avg=16.5)
+        res_both = build.compute_mw_score_v21(self.base_proj, [m6_only, m4_16], as_of_day="2026-12-28")
+        self.assertEqual(res_both["breakdown"]["breadth"], 6.0)  # 2 gens (2.0) + 16GB full (4.0)
+        self.assertGreater(res_both["breakdown"]["perf_base"], res_m6["breakdown"]["perf_base"])
+
+        # Hitch-capped endurance on FDS mt-241 (462 frames >100 ms in 122.4m = 3.77/min -> caps at 4.0)
+        projects = build.load_json("projects.json")
+        mac_tests = build.load_json("mac_tests.json")
+        fds = next(p for p in projects if p["id"] == "florida-driving-sim")
+        mt241_logged = copy.deepcopy(mac_tests)
+        for r in mt241_logged:
+            if r["id"] == "mt-241":
+                r["hitches_gt100ms"] = 462
+                r["duration_min"] = 122.4
+                r["notes"] = r["notes"] + " (462 frames >100 ms)."
+        res_fds_hitch = build.compute_mw_score_v21(fds, mt241_logged, as_of_day="2026-12-28")
+        # 4.0 (hitch cap) + 1.3 pacing + 1.8 features = 7.1
+        self.assertEqual(res_fds_hitch["breakdown"]["stability"], 7.1)
+
+        # Unlogged >=120m soak caps at 6.0 (+ 1.3 + 1.8 = 9.1)
+        res_fds_unlogged = build.compute_mw_score_v21(fds, mac_tests, as_of_day="2026-12-28")
+        self.assertEqual(res_fds_unlogged["breakdown"]["stability"], 9.1)
+
+        # Clean soak <=0.5/min unlocks full 7.5 (+ 1.3 + 1.8 = 10.6)
+        fds_clean = copy.deepcopy(fds)
+        fds_clean["mw_v2"]["stability"]["soak_hitches_per_min"] = 0.4
+        res_fds_clean = build.compute_mw_score_v21(fds_clean, mac_tests, as_of_day="2026-12-28")
+        self.assertEqual(res_fds_clean["breakdown"]["stability"], 10.6)
+
+    def test_v21_grade_s_excellence_gate_and_mode_switch(self):
+        elite_proj = copy.deepcopy(self.base_proj)
+        elite_proj["mw_v2"]["stability"] = {"endurance_min": 130, "pacing": 2.5, "features": 2.0, "soak_hitches_per_min": 0.2}
+        elite_proj["mw_v2"]["arch_tier"] = "pure_arm64_aot"
+        elite_proj["mw_v2"]["accessibility_tier"] = "native_app_1click"
+
+        base_m4 = dict(self.base_run, id="e-m4", family="m4", gpu_cores=10, ram_gb=16, fps_median=22.0, fps_avg=22.0, duration_min=15.0)
+        run_m3 = dict(self.high_run, id="e-m3", family="m3", ram_gb=36, profile="Xbox Series X (HW RT)", fps_median=28.0, fps_avg=28.0)
+        run_m2 = dict(self.high_run, id="e-m2", family="m2", ram_gb=32, fps_median=20.0, fps_avg=20.0)
+        run_m5_4k_38 = dict(
+            self.high_run,
+            id="e-m5",
+            family="m5",
+            ram_gb=64,
+            profile="Xbox Series X · 4K (HW RT)",
+            resolution="3840x2160",
+            fps_median=38.0,
+            fps_avg=38.0,
+            low1_fps=30.0,
+            duration_min=30.0,
+        )
+        # Raw >= 90 but best uncapped FPS is 38 (<40) -> Grade S gate caps at 89.9 A+
+        res_capped = build.compute_mw_score_v21(elite_proj, [base_m4, run_m3, run_m2, run_m5_4k_38], as_of_day="2026-12-28")
+        self.assertEqual(res_capped["score"], 89.9)
+        self.assertEqual(res_capped["grade"], "A+")
+        self.assertTrue(res_capped["s_gate_capped"])
+
+        # Raise stock uncapped run to 42 FPS with 1% low 28 -> all 3 conditions pass -> unlocks Grade S!
+        run_m5_4k_42 = dict(run_m5_4k_38, fps_median=42.0, fps_avg=42.0, low1_fps=28.0)
+        res_s = build.compute_mw_score_v21(elite_proj, [base_m4, run_m3, run_m2, run_m5_4k_42], as_of_day="2026-12-28")
+        self.assertGreaterEqual(res_s["score"], 90.0)
+        self.assertEqual(res_s["grade"], "S")
+        self.assertFalse(res_s["s_gate_capped"])
+
+        # Fails condition (b) when M1-M4 base drops below 18 FPS (16 FPS) -> caps at 89.9 A+
+        base_m4_slow = dict(base_m4, fps_median=16.0, fps_avg=16.0)
+        res_no_base = build.compute_mw_score_v21(elite_proj, [base_m4_slow, run_m3, run_m2, run_m5_4k_42], as_of_day="2026-12-28")
+        self.assertEqual(res_no_base["score"], 89.9)
+        self.assertTrue(res_no_base["s_gate_capped"])
+
+        # Fails condition (c) when an active regression blocker exists -> caps at 89.9 A+
+        pen_proj = copy.deepcopy(elite_proj)
+        pen_proj["blockers"] = [{"id": "b-warn", "impact_state": "active", "severity": "warning"}]
+        res_pen = build.compute_mw_score_v21(pen_proj, [base_m4, run_m3, run_m2, run_m5_4k_42], as_of_day="2026-12-28")
+        self.assertEqual(res_pen["score"], 89.9)
+        self.assertTrue(res_pen["s_gate_capped"])
+
+        # Mode switch helper: preview_v21 vs v21
+        p_prev, prev_res = build.resolve_active_mw_scores(elite_proj, [base_m4, run_m5_4k_38], {"mw_score_mode": "preview_v21"}, "2026-12-28")
+        self.assertIsNotNone(prev_res)
+        self.assertEqual(p_prev, build.compute_mw_score_v2(elite_proj, [base_m4, run_m5_4k_38], "2026-12-28"))
+        self.assertEqual(prev_res, build.compute_mw_score_v21(elite_proj, [base_m4, run_m5_4k_38], "2026-12-28"))
+
+        p_v21, no_prev = build.resolve_active_mw_scores(elite_proj, [base_m4, run_m5_4k_38], {"mw_score_mode": "v21"}, "2026-12-28")
+        self.assertIsNone(no_prev)
+        self.assertEqual(p_v21, prev_res)
+
 
 class Wave2ArtifactsAndSiteTests(unittest.TestCase):
     def test_progress_json_deterministic_counts(self):
@@ -329,6 +536,11 @@ class Wave2ArtifactsAndSiteTests(unittest.TestCase):
         self.assertIn("mw_score", wm)
         self.assertIn("mw_grade", wm)
         self.assertIn("mw_breakdown", wm)
+        self.assertIn("mw_score_v21", wm)
+        self.assertIn("mw_grade_v21", wm)
+        self.assertIn("mw_breakdown_v21", wm)
+        self.assertEqual(latest_api["mw_score_mode"], "preview_v21")
+        self.assertEqual(latest_api["mw_score_preview_until"], "2027-01-01")
         self.assertIn("activity_status", wm)
 
     def test_hero_spotlight_and_compact_cards_and_verified_first(self):
@@ -451,6 +663,24 @@ class Wave2ArtifactsAndSiteTests(unittest.TestCase):
         cmp_html = read(DOCS / "compare/index.html")
         self.assertIn(americas_ver, cmp_html)
         self.assertIn("Palmera", cmp_html)
+
+    def test_default_zoom_bar_mode_and_v21_preview_frontpage_ui(self):
+        app_js = read(DOCS / "app.js")
+        self.assertIn("let barMode = (barViewsWrap && barViewsWrap.getAttribute('data-active-view')) || 'zoom'", app_js)
+
+        for lang in build.SUPPORTED_LANGS:
+            page = read(DOCS / ("" if lang == "en" else lang) / "index.html")
+            self.assertIn('class="bar-mode-btn is-active" data-bar-mode="zoom"', page, lang)
+            self.assertIn('class="bar-mode-btn" data-bar-mode="full"', page, lang)
+            self.assertNotIn('class="bar-mode-btn is-active" data-bar-mode="full"', page, lang)
+            self.assertIn('<div class="bar-views-wrap" data-active-view="zoom">', page, lang)
+
+            # Calm v2.1 Preview transition banner above #fast-race + subtle card pills + #scoring-v21 rules
+            self.assertIn('id="v21-preview-banner"', page, lang)
+            self.assertLess(page.index('id="v21-preview-banner"'), page.index('id="fast-race"'), lang)
+            self.assertIn('class="rc-v21-prev"', page, lang)
+            self.assertIn('id="scoring-v21"', page, lang)
+            self.assertIn('href="#scoring"', page, lang)
 
 
 if __name__ == "__main__":

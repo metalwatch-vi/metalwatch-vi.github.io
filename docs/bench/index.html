@@ -34,7 +34,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../style.css?v=7ee33b09">
+  <link rel="stylesheet" href="../style.css?v=72d38baa">
   <link rel="stylesheet" href="../bench.css?v=a90b3227">
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://metalwatch-vi.github.io/bench/#webpage", "url": "https://metalwatch-vi.github.io/bench/", "name": "Mac FPS Log Analyzer for VI | Native FPS & Bottlenecks", "description": "Drop your WinMac, Florida Driving Sim, HybridMac or BareMetalVI log locally in-browser to verify real Native FPS (no Frame Gen) & Playbook fixes.", "inLanguage": "en", "isPartOf": {"@id": "https://metalwatch-vi.github.io/#website"}, "primaryImageOfPage": {"@type": "ImageObject", "@id": "https://metalwatch-vi.github.io/#primaryimage", "url": "https://metalwatch-vi.github.io/assets/miami-night.jpg", "contentUrl": "https://metalwatch-vi.github.io/assets/miami-night.jpg", "width": 2400, "height": 1491, "caption": "Mac FPS Log Analyzer for VI | Native FPS & Bottlenecks"}, "image": {"@type": "ImageObject", "@id": "https://metalwatch-vi.github.io/#primaryimage", "url": "https://metalwatch-vi.github.io/assets/miami-night.jpg", "contentUrl": "https://metalwatch-vi.github.io/assets/miami-night.jpg", "width": 2400, "height": 1491, "caption": "Mac FPS Log Analyzer for VI | Native FPS & Bottlenecks"}, "thumbnailUrl": "https://metalwatch-vi.github.io/assets/miami-night.jpg", "publisher": {"@type": "Organization", "@id": "https://metalwatch-vi.github.io/#organization", "name": "MetalWatch VI", "alternateName": "MetalWatch-VI", "url": "https://metalwatch-vi.github.io/", "logo": {"@type": "ImageObject", "url": "https://metalwatch-vi.github.io/assets/favicon-192.png", "width": 192, "height": 192}}, "datePublished": "2026-11-27T00:00:00Z", "dateModified": "2026-12-28T12:00:00Z"}, {"@type": "WebApplication", "@id": "https://metalwatch-vi.github.io/bench/#webapp", "name": "MetalWatch VI Apple Silicon FPS Log Analyzer", "url": "https://metalwatch-vi.github.io/bench/", "image": "https://metalwatch-vi.github.io/assets/miami-night.jpg", "description": "Drop your WinMac, Florida Driving Sim, HybridMac or BareMetalVI log locally in-browser to verify real Native FPS (no Frame Gen) & Playbook fixes.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "macOS, Any (Browser)", "browserRequirements": "Requires JavaScript", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "creator": {"@type": "Organization", "@id": "https://metalwatch-vi.github.io/#organization", "name": "MetalWatch VI", "alternateName": "MetalWatch-VI", "url": "https://metalwatch-vi.github.io/", "logo": {"@type": "ImageObject", "url": "https://metalwatch-vi.github.io/assets/favicon-192.png", "width": 192, "height": 192}}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does this tool upload my log or need game files?", "acceptedAnswer": {"@type": "Answer", "text": "No. Everything runs 100% locally in your browser using client-side JavaScript. Zero log bytes are uploaded to any server, zero game files are required, and /Users/ usernames and local binary paths are automatically scrubbed from shareable summaries."}}, {"@type": "Question", "name": "How does it catch Frame Generation inflation?", "acceptedAnswer": {"@type": "Answer", "text": "It checks for explicit Frame Generation or 2x HUD flags (such as FG_HUD=ON or MetalFX Frame Interpolation) and cross-checks any reported FPS against the physical 1000 / gpu_ms and 1000 / frame_ms ceiling so you always see real Native FPS."}}, {"@type": "Question", "name": "Which Mac ports and log formats are supported?", "acceptedAnswer": {"@type": "Answer", "text": "It parses WinMac (score-bench.sh / play-logged.sh), Florida Driving Sim (v0.10.x CrossArch summary), HybridMac (built-in 4m benchmark log), vodka-macos (D3DM_MTL4 / CrossArch), MacBox GDK (metal frame summary / profile-harness.sh), BareMetalVI and Rustory VI (bench.sh), ZverDVD, Silica, ScarlettMac (fps-report.py), and generic Apple Silicon FPS/ms logs."}}]}]}</script>
   <script>try{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(_){}</script>
@@ -206,17 +206,24 @@
               <option value="Xbox Series X">Xbox Series X</option>
               <option value="PS5 (PPSA38500)">PS5 (PPSA38500)</option>
               <option value="Synthetic fixture / Non-retail test">Synthetic fixture / Non-retail test</option>
+              <option value="Unknown / Not sure">Unknown / Not sure</option>
             </select>
           </div>
           <div class="bn-field bn-field-wide">
             <label for="bn-scene">Benchmark Scene / Workload</label>
             <select id="bn-scene" class="sort-select">
+              <option value="auto" selected>Auto-detect</option>
+              <option value="Rush Hour (Standard Benchmark ~150s)">Rush Hour (Standard Benchmark ~150s)</option>
+              <option value="VIrage Reference (6-Zone Standard Benchmark)">VIrage Reference (6-Zone Standard Benchmark)</option>
+              <option value="Built-in Port Benchmark (e.g., HybridMac 4m, WinMac 5m)">Built-in Port Benchmark (e.g., HybridMac 4m, WinMac 5m)</option>
+              <option value="Other Scripted Benchmark">Other Scripted Benchmark</option>
               <option value="Menus / Intro / Cutscene (non-gameplay)">Menus / Intro / Cutscene (non-gameplay)</option>
               <option value="Prologue - Cell / Corridor (light interior)">Prologue - Cell / Corridor (light interior)</option>
               <option value="Prologue - Interior / Rooftop / Street Chase (mixed)">Prologue - Interior / Rooftop / Street Chase (mixed)</option>
               <option value="Chapter 1 - Boat &amp; Water Sequence (GPU-heavy exterior)">Chapter 1 - Boat &amp; Water Sequence (GPU-heavy exterior)</option>
-              <option value="Open World - Free Roam / Driving / City / Highway (heaviest)" selected>Open World - Free Roam / Driving / City / Highway (heaviest)</option>
+              <option value="Open World - Free Roam / Driving / City / Highway (heaviest)">Open World - Free Roam / Driving / City / Highway (heaviest)</option>
               <option value="Automated Replay / Headless (e.g., fixed-camera / frame replay)">Automated Replay / Headless (e.g., fixed-camera / frame replay)</option>
+              <option value="Unknown / Not stated">Unknown / Not stated</option>
             </select>
           </div>
           <div class="bn-field">
@@ -237,15 +244,50 @@
         <article id="bn-card-bottleneck" class="bn-card"></article>
         <article id="bn-card-fixes" class="bn-card"></article>
         <article class="bn-card">
-          <div class="bn-card-kicker">4. SHARE CLEAN SUMMARY OR SUBMIT VERIFIED BENCHMARK</div>
+          <div class="bn-card-kicker">4. SHARE CLEAN SUMMARY OR SUBMIT BENCHMARK FOR REVIEW</div>
           <p class="bn-body">Privacy-scrubbed summary (auto-redacts <code>/Users/</code> paths, executable filenames, and IPv4 addresses):</p>
           <pre id="bn-summary-pre" class="bn-summary-pre"></pre>
           <div class="bn-share-btns">
             <button type="button" id="bn-copy-sum" class="hero-cta">Copy Clean Summary (Reddit / X / Discord)</button>
-            <a id="bn-issue-link" class="hero-cta glow" href="#" target="_blank" rel="noopener noreferrer" data-mw-kpi="bench-submit">Submit Verified Benchmark on GitHub ↗</a>
+            <a id="bn-issue-link" class="hero-cta glow" href="#" target="_blank" rel="noopener noreferrer" data-mw-kpi="bench-submit">Submit Benchmark for Review on GitHub ↗</a>
           </div>
         </article>
       </div>
+
+      <details class="sec-fold" id="dev-bench-spec" style="margin-top:18px">
+        <summary class="sec-fold-summary">
+          <div>
+            <div class="micro-kicker">PORT DEVELOPER SPEC · MW-SCORE v2.1 TELEMETRY &amp; 2-CLICK SUBMIT</div>
+            <h2 class="sec-fold-title">For Port Developers: Standard Benchmark (Rush Hour / VIrage) &amp; 2-Click Submit Spec</h2>
+            <div class="sec-fold-sub">Exact clean-room GitHub Issue prefill parameters and recommended telemetry fields for lossless /bench/ parsing.</div>
+          </div>
+          <span class="faq-chev" aria-hidden="true">+</span>
+        </summary>
+        <div class="sec-fold-body">
+          <div class="mw-pillars-grid" style="margin-bottom:14px">
+            <div class="mw-pillar-card"><strong>Standard Benchmark (Rush Hour / VIrage)</strong><span>Repeatable fixed-route or multi-zone suites (Rush Hour ~150s, VIrage 6-zone, built-in 4m/5m). Exempt from the v2.1 &lt;5m duration cap.</span></div>
+            <div class="mw-pillar-card"><strong>Real Gameplay (&gt;=5m Stock)</strong><span>Continuous open-world driving or combat at stock 100% draw distance, peds, and traffic (pure native FPS, FG OFF).</span></div>
+            <div class="mw-pillar-card"><strong>Endurance (30m / 60m / 120m+)</strong><span>Crash-free continuous soak logging <code>frames &gt;100 ms</code> hitch rate (&lt;=0.5/min unlocks full 7.5 pts), measured vs total duration, peak RAM, and swap.</span></div>
+          </div>
+          <p class="bn-body" style="margin-bottom:8px"><strong>Recommended 1-line summary telemetry:</strong> <code>avg</code>, <code>median</code>, <code>1% low / p10</code>, <code>frames &gt;100 ms</code>, <code>duration</code> (measured vs total), <code>peak RAM</code>, <code>swap</code>, <code>GPU errors</code>, plus <code>frame_ms</code>, <code>gpu_ms</code>, <code>FG=OFF</code>, and stock commit SHA.</p>
+          <p class="bn-body" style="margin-bottom:8px"><strong>Exact clean-room 2-click GitHub prefill URL params (<code>benchmark_report.yml</code>):</strong></p>
+          <pre class="bn-summary-pre">https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new?template=benchmark_report.yml
+  &amp;title=[Mac Test] &lt;Port&gt; on &lt;Chip&gt; / &lt;RAM&gt;: &lt;Native FPS&gt;
+  &amp;project=&lt;Port Name&gt;
+  &amp;source_url=&lt;Public GitHub/Codeberg URL + short SHA&gt;
+  &amp;build_type=Stock release / unmodified main
+  &amp;hardware=Model: ... | Chip: ... | GPU: ...c | RAM: ... GB | macOS: ...
+  &amp;track=&lt;Exact Execution Stack dropdown string&gt;
+  &amp;profile=Xbox Series S | Xbox Series X | PS5 (PPSA38500) | Unknown / Not sure
+  &amp;scene=Rush Hour (Standard Benchmark ~150s) | VIrage Reference (6-Zone Standard Benchmark) | ...
+  &amp;ray_tracing=Hardware Metal RT (M3+ ray queries - Full or Indoors) | ...
+  &amp;fg_mode=Frame Generation OFF (preferred - pure native FPS)
+  &amp;metrics=&lt;avg / median native FPS, frame ms, GPU ms, 1% low / p10, frames &gt;100 ms&gt;
+  &amp;stability=&lt;measured / total duration, peak RAM, swap delta, thermal, GPU errors&gt;
+  &amp;visuals=&lt;internal-&gt;output res, upscaler, stock 100% draw/peds/traffic&gt;
+  &amp;notes=&lt;clean-room flags and hardware notes only; zero game files/links&gt;</pre>
+        </div>
+      </details>
     </section>
 
     <section class="section-block" id="faq">
@@ -343,6 +385,28 @@
     on_rendered: "FG ON during run, reporting rendered-only native FPS (includes FG GPU cost)"
   };
 
+  const PROFILE_OPTIONS = {
+    series_s: "Xbox Series S",
+    series_x: "Xbox Series X",
+    ps5: "PS5 (PPSA38500)",
+    synthetic: "Synthetic fixture / Non-retail test",
+    unknown: "Unknown / Not sure"
+  };
+
+  const SCENE_OPTIONS = {
+    rush_hour: "Rush Hour (Standard Benchmark ~150s)",
+    virage: "VIrage Reference (6-Zone Standard Benchmark)",
+    builtin: "Built-in Port Benchmark (e.g., HybridMac 4m, WinMac 5m)",
+    other_scripted: "Other Scripted Benchmark",
+    menus: "Menus / Intro / Cutscene (non-gameplay)",
+    prologue_cell: "Prologue - Cell / Corridor (light interior)",
+    prologue_mixed: "Prologue - Interior / Rooftop / Street Chase (mixed)",
+    boat: "Chapter 1 - Boat & Water Sequence (GPU-heavy exterior)",
+    open_world: "Open World - Free Roam / Driving / City / Highway (heaviest)",
+    replay: "Automated Replay / Headless (e.g., fixed-camera / frame replay)",
+    unknown: "Unknown / Not stated"
+  };
+
   const elInput = document.getElementById("bn-input");
   const elFile = document.getElementById("bn-file");
   const elDrop = document.getElementById("bn-drop");
@@ -409,6 +473,7 @@
         elPort.value = "auto";
         elFg.value = "auto";
         elProfile.value = "auto";
+        if (elScene) elScene.value = "auto";
         elCommit.value = "";
         isDemoLog = true;
         runAnalysis();
@@ -574,11 +639,26 @@
 
   function detectProfile(raw) {
     if (elProfile.value !== "auto") return elProfile.value;
-    if (/PPSA38500|PS5/i.test(raw)) return "PS5 (PPSA38500)";
-    if (/Series\s*X/i.test(raw)) return "Xbox Series X";
-    if (/Series\s*S/i.test(raw)) return "Xbox Series S";
-    if (/synthetic|fixture/i.test(raw)) return "Synthetic fixture / Non-retail test";
-    return "Xbox Series S";
+    if (/PPSA38500|PS5/i.test(raw)) return PROFILE_OPTIONS.ps5;
+    if (/Series\s*X/i.test(raw)) return PROFILE_OPTIONS.series_x;
+    if (/Series\s*S/i.test(raw)) return PROFILE_OPTIONS.series_s;
+    if (/synthetic|fixture/i.test(raw)) return PROFILE_OPTIONS.synthetic;
+    return PROFILE_OPTIONS.unknown;
+  }
+
+  function detectScene(raw) {
+    if (elScene && elScene.value && elScene.value !== "auto") return elScene.value;
+    if (/rush\s+hour/i.test(raw)) return SCENE_OPTIONS.rush_hour;
+    if (/virage|6[- ]zone\s+reference/i.test(raw)) return SCENE_OPTIONS.virage;
+    if (/built[- ]in\b|score-bench\.sh|bench-native\.sh|bench\.sh|4m\s+(?:built[- ]in|benchmark)|5m\s+(?:built[- ]in|benchmark)/i.test(raw)) return SCENE_OPTIONS.builtin;
+    if (/scripted\s+(?:benchmark|camera|pan|flyover)|abba\s+\d+-zone/i.test(raw)) return SCENE_OPTIONS.other_scripted;
+    if (/headless|fixed[- ]camera|automated\s+replay|frame\s+replay/i.test(raw)) return SCENE_OPTIONS.replay;
+    if (/prologue[^\n]{0,40}(?:cell|corridor)|prison\s*(?:cell|corridor)/i.test(raw)) return SCENE_OPTIONS.prologue_cell;
+    if (/\bprologue\b|rooftop|street\s+chase/i.test(raw)) return SCENE_OPTIONS.prologue_mixed;
+    if (/\bboat\b|chapter\s*1\b|water\s+sequence/i.test(raw)) return SCENE_OPTIONS.boat;
+    if (/open[- ]world|free[- ]?roam|\bdriving\b|\bhighway\b|city\s+play/i.test(raw)) return SCENE_OPTIONS.open_world;
+    if (/\bmenus?\b|main\s+menu|\bintro\b|\bcutscene\b/i.test(raw)) return SCENE_OPTIONS.menus;
+    return SCENE_OPTIONS.unknown;
   }
 
   function runAnalysis() {
@@ -595,7 +675,7 @@
     const port = detectPort(raw);
     const trackOpt = mapTrackOption(port, raw);
     const profile = detectProfile(raw);
-    const scene = elScene.value;
+    const scene = detectScene(raw);
 
     const commitMatch = firstMatch(raw, /(?:commit|sha|rev)[=:\s]+([0-9a-f]{7,12})/i)
       || firstMatch(raw, /(AmericasLauncher\s+v[0-9.]+)/i)
@@ -695,8 +775,11 @@
 
     const p5FpsStr = firstMatch(raw, /\bp5\s*[=:]\s*([0-9]+(?:\.[0-9]+)?)/i);
     let minFpsStr = firstMatch(raw, /\bmin\s*[=:]\s*([0-9]+(?:\.[0-9]+)?)/i);
+    const low1FpsStr = firstMatch(raw, /1%\s*low\s*[:=]?\s*([0-9]+(?:\.[0-9]+)?)/i);
     const p10FpsStr = firstMatch(raw, /\bp10\s*[=:]\s*([0-9]+(?:\.[0-9]+)?)/i);
-    const slow5sStr = firstMatch(raw, /slowest\s*5s\s*[=:]?\s*([0-9]+(?:\.[0-9]+)?)/i);
+    const slow5sStr = firstMatch(raw, /slowest\s*5\s*s\s*[=:]?\s*([0-9]+(?:\.[0-9]+)?)/i);
+    const hitches100Str = firstMatch(raw, /\b(\d+)\s+(?:frames|hitches)\s*>\s*100\s*ms\b/i)
+      || firstMatch(raw, /hitches\s*>\s*100\s*ms\s*[:=]\s*(\d+)\b/i);
     let samplesStr = firstMatch(raw, /\bsamples\s*[=:]\s*(\d+)/i) || firstMatch(raw, /\bn\s*=\s*(\d+)/i);
     const durStr = firstMatch(raw, /duration\s*[=:]\s*([0-9]+(?:\.[0-9]+)?\s*[mhs](?:\s*[0-9]+s)?)/i)
       || firstMatch(raw, /\b([0-9]+m\s*[0-9]+s)\b/i)
@@ -744,11 +827,26 @@
       }
     }
 
+    let fgBlockedNoNative = false;
+    const hasExplicitNative = Boolean(
+      fgHudPairA || fgHudPairB || nativeEqVal !== null || nativeLabelVal !== null
+      || /\b(?:real|native|rendered(?:[- ]only)?)\s+(?:fps|frames?)\b/i.test(raw)
+    );
     if (elFg.value === "on") {
       fgDetected = true;
-      fgReason = "User selected FG was ON (2x Display). Dividing displayed FPS if needed.";
-      if (nativeEqVal === null && nativeLabelVal === null && fpsMedian === null && !fgHudPairA && !fgHudPairB && displayedFps) {
-        nativeFps = Math.round((displayedFps / 2) * 10) / 10;
+      if (hasExplicitNative && nativeFps !== null) {
+        fgReason = "User selected FG was ON; reporting explicit real/rendered Native FPS from log.";
+      } else if (msCeiling) {
+        nativeFps = Math.round(msCeiling * 10) / 10;
+        fpsMedian = null;
+        fpsAvg = null;
+        fgReason = "User selected FG was ON; derived physical Native FPS ceiling from frame_ms/gpu_ms (never dividing displayed FPS).";
+      } else {
+        nativeFps = null;
+        fpsMedian = null;
+        fpsAvg = null;
+        fgBlockedNoNative = true;
+        fgReason = "Frame Gen detected with no real native FPS or frame_ms in log - disable FG or include raw frame_ms to submit.";
       }
     } else if (elFg.value === "off") {
       fgDetected = false;
@@ -757,12 +855,22 @@
       const ratioMismatch = (displayedFps !== null && msCeiling && !sanityRejected && displayedFps > msCeiling * 1.35 && displayedFps <= msCeiling * 2.2);
       if (explicitFg || ratioMismatch) {
         fgDetected = true;
-        if (nativeEqVal === null && nativeLabelVal === null && fpsMedian === null && msCeiling) {
+        if (hasExplicitNative && nativeFps !== null) {
+          fgReason = "Explicit Frame Generation / 2x HUD flag detected in log. Reporting real physical Native FPS only.";
+        } else if (msCeiling) {
           nativeFps = Math.round(msCeiling * 10) / 10;
+          fpsMedian = null;
+          fpsAvg = null;
+          fgReason = explicitFg
+            ? "Explicit Frame Generation / 2x HUD flag detected in log. Derived real physical Native FPS from frame_ms/gpu_ms."
+            : "Reported FPS (" + displayedFps.toFixed(1) + ") exceeds physical 1000/ms ceiling (" + msCeiling.toFixed(1) + " FPS), indicating Frame Gen inflation.";
+        } else {
+          nativeFps = null;
+          fpsMedian = null;
+          fpsAvg = null;
+          fgBlockedNoNative = true;
+          fgReason = "Frame Gen detected with no real native FPS or frame_ms in log - disable FG or include raw frame_ms to submit.";
         }
-        fgReason = explicitFg
-          ? "Explicit Frame Generation / 2x HUD flag detected in log. Reporting real physical Native FPS only."
-          : "Reported FPS (" + displayedFps.toFixed(1) + ") exceeds physical 1000/ms ceiling (" + msCeiling.toFixed(1) + " FPS), indicating Frame Gen inflation.";
       }
     }
 
@@ -826,17 +934,21 @@
     if (fpsAvg !== null) subParts.push("avg " + fpsAvg.toFixed(1));
     if (fpsMedian !== null) subParts.push("med " + fpsMedian.toFixed(1));
     if (minFpsStr) subParts.push("min " + minFpsStr);
+    if (low1FpsStr) subParts.push("1% low " + low1FpsStr);
     if (p5FpsStr) subParts.push("p5 " + p5FpsStr);
     if (p10FpsStr) subParts.push("p10 " + p10FpsStr);
     if (slow5sStr) subParts.push("slowest 5s " + slow5sStr);
+    if (hitches100Str) subParts.push(hitches100Str + " frames >100 ms");
     if (samplesStr) subParts.push(samplesStr + " samples");
     if (durStr) subParts.push(durStr);
     const msTxt = [gpuMs !== null ? ("GPU " + gpuMs + " ms") : "", frameMs !== null ? ("Frame " + frameMs + " ms") : ""].filter(Boolean).join(" / ") || "Not logged";
 
-    const fpsBadgeCls = fgDetected ? "warn" : (sanityRejected ? "warn" : "ok");
-    const fpsBadgeLabel = fgDetected
-      ? "Frame Generation Detected / Suspected"
-      : (sanityRejected ? "Sanity Guard Applied (Derived from Frame Time)" : "Verified Native FPS");
+    const fpsBadgeCls = fgBlockedNoNative ? "crit" : (fgDetected ? "warn" : (sanityRejected ? "warn" : "ok"));
+    const fpsBadgeLabel = fgBlockedNoNative
+      ? "Frame Gen Detected - Real Native FPS Missing"
+      : (fgDetected
+        ? "Frame Generation Detected / Suspected"
+        : (sanityRejected ? "Sanity Guard Applied (Derived from Frame Time)" : "Verified Native FPS"));
 
     document.getElementById("bn-card-fps").innerHTML =
       '<div class="bn-card-kicker">1. REAL NATIVE FPS &amp; ANTI-FRAME GEN CHECK</div>' +
@@ -869,7 +981,7 @@
         '<div class="bn-kv-box"><div class="bn-kv-lbl">Memory / Working Set</div><div class="bn-kv-val">' + escHtml(memSummary) + '</div></div>' +
         '<div class="bn-kv-box"><div class="bn-kv-lbl">GPU Errors</div><div class="bn-kv-val">' + escHtml(errCount) + '</div></div>' +
       '</div>' +
-      '<div class="bn-card-kicker" style="margin-top:4px">AUDITED METALWATCH-VI RUNS (' + escHtml((fam || "all").toUpperCase()) + ')</div>' +
+      '<div class="bn-card-kicker" style="margin-top:4px">Reference runs for same chip/RAM (check scene, RT &amp; preset parity)</div>' +
       '<div class="bn-ref-list">' + refHtml + '</div>';
 
     // Card 3: Matched Playbook & Guide Fixes
@@ -939,8 +1051,10 @@
     }
     const extraPerf = [];
     if (msTxt !== "Not logged") extraPerf.push(msTxt);
+    if (low1FpsStr) extraPerf.push("1% low " + low1FpsStr);
     if (p10FpsStr) extraPerf.push("p10 " + p10FpsStr);
     if (slow5sStr) extraPerf.push("slowest 5s " + slow5sStr);
+    if (hitches100Str) extraPerf.push(hitches100Str + " frames >100 ms");
     const metricsLine = fpsPart +
       (extraPerf.length ? (" (" + extraPerf.join(", ") + ")") : "") +
       (fgDetected ? " [FG excluded]" : "");
@@ -1018,12 +1132,24 @@
         elStatus.textContent = "Demo logs cannot be submitted to MetalWatch-VI. Paste or drop your own Mac log first.";
         elInput.focus();
       };
+    } else if (fgBlockedNoNative) {
+      elIssueLink.href = "#bn-input";
+      elIssueLink.removeAttribute("target");
+      elIssueLink.setAttribute("aria-disabled", "true");
+      elIssueLink.style.opacity = "0.55";
+      elIssueLink.style.cursor = "not-allowed";
+      elIssueLink.textContent = "FG Only - Include Native FPS or frame_ms to Submit";
+      elIssueLink.onclick = (e) => {
+        e.preventDefault();
+        elStatus.textContent = "Frame Gen detected with no real native FPS or frame_ms in log - disable FG or include raw frame_ms to submit.";
+        elInput.focus();
+      };
     } else {
       elIssueLink.setAttribute("target", "_blank");
       elIssueLink.setAttribute("aria-disabled", "false");
       elIssueLink.style.opacity = "";
       elIssueLink.style.cursor = "";
-      elIssueLink.textContent = "Submit Verified Benchmark on GitHub ↗";
+      elIssueLink.textContent = "Submit Benchmark for Review on GitHub ↗";
       elIssueLink.onclick = null;
       elIssueLink.href = "https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new?" + params.toString();
     }

@@ -225,6 +225,8 @@ class WaveAUmamiAnd404Tests(unittest.TestCase):
     def test_meta_sample_rate_and_zero_legacy_umami_attributes(self):
         meta = build.load_json("meta.json")
         self.assertAlmostEqual(float(meta["umami_sample_rate"]), 0.6, places=2)
+        self.assertEqual(meta["mw_score_mode"], "preview_v21")
+        self.assertEqual(meta["mw_score_preview_until"], "2027-01-01")
         self.assertNotIn("data-umami-event", read(DOCS / "app.js"))
 
         for hp in sorted(DOCS.rglob("*.html")):

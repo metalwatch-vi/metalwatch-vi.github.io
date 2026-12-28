@@ -1138,8 +1138,10 @@ class Wave4ContractTests(unittest.TestCase):
 
     def test_readme_uses_live_mw_score_leaders_excludes_archived_and_stays_concise(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertLess(len(readme.encode("utf-8")), 14000)
+        self.assertLess(len(readme.encode("utf-8")), 11264)
         self.assertNotIn("\u2014", readme)
+        for token in ("v2.1 Preview", "Grade S Excellence Gate", "Rush Hour", "VIrage"):
+            self.assertIn(token, readme, token)
 
         meta = build.load_json("meta.json")
         projects = build.load_json("projects.json")
@@ -1191,11 +1193,29 @@ class Wave4ContractTests(unittest.TestCase):
             ("RT_OPTIONS", "ray_tracing"),
             ("BUILD_TYPE_OPTIONS", "build_type"),
             ("FG_MODE_OPTIONS", "fg_mode"),
+            ("PROFILE_OPTIONS", "profile"),
+            ("SCENE_OPTIONS", "scene"),
         ):
             emitted = js_const_values(const_name)
             self.assertEqual(set(emitted), set(fields[yml_id]), f"{const_name} vs {yml_id}")
             for opt in emitted:
                 self.assertIn(opt, fields[yml_id], f"{const_name}: {opt}")
+
+        # Verify /bench/ HTML <select> options match benchmark_report.yml verbatim too
+        import html as _html
+        for sel_id, yml_id in (("bn-profile", "profile"), ("bn-scene", "scene")):
+            m_sel = re.search(rf'<select id="{sel_id}"[^>]*>(.*?)</select>', bench_html, re.S)
+            self.assertIsNotNone(m_sel, sel_id)
+            opts = [_html.unescape(v) for v in re.findall(r'<option value="([^"]+)"', m_sel.group(1)) if v != "auto"]
+            self.assertEqual(opts, fields[yml_id], f"{sel_id} HTML options mismatch {yml_id}")
+
+        # Bug 3/4 UI contracts & collapsible developer spec card on /bench/
+        self.assertNotIn("displayedFps / 2", bench_js)
+        self.assertNotIn("Submit Verified Benchmark on GitHub", bench_html)
+        self.assertIn("Submit Benchmark for Review on GitHub", bench_html)
+        self.assertIn("Reference runs for same chip/RAM (check scene, RT &amp; preset parity)", bench_js)
+        self.assertIn('id="dev-bench-spec"', bench_html)
+        self.assertIn("For Port Developers: Standard Benchmark (Rush Hour / VIrage) &amp; 2-Click Submit Spec", bench_html)
 
     def test_bench_parser_fds_hybridmac_winmac_and_issue52_under_jsc(self):
         jsc = Path("/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc")
@@ -1304,6 +1324,81 @@ class Wave4ContractTests(unittest.TestCase):
         self.assertEqual(vk_q["project"], "vodka-macos (mathiash98)")
         self.assertEqual(vk_q["track"], fields["track"][3])
         self.assertIn("29.9 avg / 30.0 median", vk_q["metrics"])
+
+    def test_bench_v21_bugfixes_unknown_profile_scene_and_no_fg_division_under_jsc(self):
+        jsc = Path("/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc")
+        if not jsc.is_file():
+            self.skipTest("macOS jsc binary unavailable")
+
+        bench_yml = (ROOT / ".github/ISSUE_TEMPLATE/benchmark_report.yml").read_text(encoding="utf-8")
+        fields = self._parse_issue_form_fields(bench_yml)
+        bench_html = (ROOT / "docs/bench/index.html").read_text(encoding="utf-8")
+        bench_js = max(re.findall(r"<script[^>]*>(.*?)</script>", bench_html, re.S), key=len)
+
+        cases = [
+            ("unknown_prof_scene", "auto", "Apple M4 Pro 24 GB\n24.0 native FPS\nframe_ms=41.7\n"),
+            ("rush_hour", "auto", "Apple M5 Max 64 GB\nXbox Series X\nRush Hour benchmark 150s\n30.0 native FPS\n"),
+            ("virage", "auto", "Apple M4 Max 64 GB\nXbox Series X\n6-zone VIrage Reference\n39.05 med / 37.53 avg native FPS\n"),
+            ("fg_on_auto_no_ms", "auto", "Apple M4 Pro 24 GB\nFG_HUD=ON\n60 FPS\n"),
+            ("fg_on_manual_no_ms", "on", "Apple M4 Pro 24 GB\n60 FPS\n"),
+            ("fg_on_with_frame_ms", "on", "Apple M4 Pro 24 GB\n60 FPS\nframe_ms=40.0\n"),
+        ]
+        harness = (
+            "const els = {};\n"
+            "function mk(id){ if(!els[id]) els[id]={id,value:'',href:'',innerHTML:'',textContent:'',attrs:{},style:{},classList:{remove(){},add(){}},setAttribute(k,v){this.attrs[k]=String(v);},removeAttribute(k){delete this.attrs[k];},scrollIntoView(){},click(){},focus(){},addEventListener(e,fn){this['on_'+e]=fn;}}; return els[id]; }\n"
+            "['bn-input','bn-chip','bn-ram','bn-port','bn-profile','bn-scene','bn-fg','bn-commit','bn-status','bn-results','bn-card-fps','bn-card-bottleneck','bn-card-fixes','bn-summary-pre','bn-issue-link','bn-copy-sum','bn-copy-specs','bn-drop','bn-file','bn-run','bn-clear'].forEach(mk);\n"
+            "const document = { getElementById: mk, querySelectorAll: () => [] };\n"
+            "const window = { location: { origin: 'https://metalwatch-vi.github.io', pathname: '/bench/' } };\n"
+            "const navigator = { clipboard: { writeText: () => Promise.resolve() } };\n"
+            "function localHref(p) { return p; }\n"
+            "class URLSearchParams { constructor(o) { this.m = {}; if (o) Object.keys(o).forEach(k => this.m[k] = String(o[k])); } set(k, v) { this.m[k] = String(v); } toString() { return Object.keys(this.m).map(k => encodeURIComponent(k) + '=' + encodeURIComponent(this.m[k])).join('&'); } }\n"
+            + bench_js
+            + "\nconst CASES = " + json.dumps(cases) + ";\n"
+            "const out = {};\n"
+            "for (const [k, fgVal, log] of CASES) {\n"
+            "  ['bn-chip','bn-ram','bn-port','bn-profile','bn-scene'].forEach(id => els[id].value = 'auto');\n"
+            "  els['bn-fg'].value = fgVal;\n"
+            "  els['bn-commit'].value = '';\n"
+            "  els['bn-input'].value = log;\n"
+            "  els['bn-run'].on_click();\n"
+            "  out[k] = { card: els['bn-card-fps'].innerHTML, bn: els['bn-card-bottleneck'].innerHTML, href: els['bn-issue-link'].href, cta: els['bn-issue-link'].textContent, disabled: els['bn-issue-link'].attrs['aria-disabled'] || '' };\n"
+            "}\n"
+            "print(JSON.stringify(out));\n"
+        )
+        with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as tmp:
+            tmp.write(harness)
+            tmp_path = Path(tmp.name)
+        try:
+            proc = subprocess.run([str(jsc), str(tmp_path)], capture_output=True, text=True, check=True)
+        finally:
+            tmp_path.unlink(missing_ok=True)
+        parsed = json.loads(proc.stdout)
+
+        # Bug 1 & Bug 2: unknown profile & scene never silently default to Series S / Open World
+        unk_q = dict(urllib.parse.parse_qsl(parsed["unknown_prof_scene"]["href"].split("?", 1)[1]))
+        self.assertEqual(unk_q["profile"], "Unknown / Not sure")
+        self.assertEqual(unk_q["scene"], "Unknown / Not stated")
+        self.assertIn(unk_q["profile"], fields["profile"])
+        self.assertIn(unk_q["scene"], fields["scene"])
+        self.assertEqual(parsed["unknown_prof_scene"]["cta"], "Submit Benchmark for Review on GitHub ↗")
+        self.assertIn("Reference runs for same chip/RAM", parsed["unknown_prof_scene"]["bn"])
+
+        # Scene auto-detection for Standard Benchmarks
+        rh_q = dict(urllib.parse.parse_qsl(parsed["rush_hour"]["href"].split("?", 1)[1]))
+        self.assertEqual(rh_q["scene"], "Rush Hour (Standard Benchmark ~150s)")
+        vr_q = dict(urllib.parse.parse_qsl(parsed["virage"]["href"].split("?", 1)[1]))
+        self.assertEqual(vr_q["scene"], "VIrage Reference (6-Zone Standard Benchmark)")
+
+        # Bug 3: FG ON without real native FPS or frame_ms leaves nativeFps === null (N/A, NEVER 30.0!)
+        for k in ("fg_on_auto_no_ms", "fg_on_manual_no_ms"):
+            self.assertIn(">N/A<", parsed[k]["card"], k)
+            self.assertNotIn(">30.0<", parsed[k]["card"], k)
+            self.assertIn("Frame Gen detected with no real native FPS or frame_ms in log", parsed[k]["card"], k)
+            self.assertEqual(parsed[k]["disabled"], "true", k)
+
+        # When frame_ms IS present with FG ON, derive 25.0 from 1000/40.0 (not 60/2=30.0)
+        self.assertIn(">25.0<", parsed["fg_on_with_frame_ms"]["card"])
+        self.assertNotIn(">30.0<", parsed["fg_on_with_frame_ms"]["card"])
 
 
 if __name__ == "__main__":

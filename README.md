@@ -40,11 +40,12 @@ Tracking **46** projects (**36** active, 10 archived) and **247** audited M1-M6 
 | **32-48+ GB RAM** | Series X headroom | Comfortable margin for Series X profiles, higher resolutions, and long sessions |
 | **M3-M6 (Apple9-11)** | HW RT + Mesh cutoff | Native Hardware RT and Mesh Shaders; M1/M2 (Apple7-8) emulate them via compute at higher GPU cost |
 
-## How MW-Score v2.0 Works
+## How MW-Score Works (v2.0 Live · v2.1 Preview through Jan 1)
 
-- **30 + 70 rubric (Grades S to D):** Pre-playable ports score 0-30 on boot/render milestones; playable ports start at 30 and earn up to 70 across Native Perf (24), Visuals/RT (14), Stability (12), Breadth/16 GB (10), Native Arch (6), and Accessibility (4), minus active regression penalties.
-- **Zero Frame Gen inflation:** Only real rendered Native FPS counts; Frame Generation and MetalFX Frame Interpolation are excluded.
-- **Self-reported cap + PortWatch parity:** Unverified builds cap at **52.0 (C-)** until an independent second-Mac FG-off test is logged. Legacy PortWatch % parity stays visible on cards and in the JSON API.
+- **30 + 70 budget (Grades S to D):** Pre-playable ports score 0-30 on boot/render milestones; playable ports start at 30 and earn up to 70 across Native Perf (24), Visuals/RT (14), Stability (12), Breadth/16 GB (10), Native Arch (6), and Accessibility (4), minus active regression penalties. Zero Frame Generation inflation; Self-reported builds cap at **52.0 (C-)**; legacy PortWatch % parity stays visible on cards and in the JSON API.
+- **v2.1 Preview (switches Jan 2):** Tightens every port on the same binary anti-gaming rules: linear 0-60 FPS (0-12) + real `1% low`/`p10` floor (0-3), M1-M4 vs any-gen `<=12c` base split (skipping `<3m` pre-throttle clips), real 4K SX check (stripping `Virtual 4K UI`, no free floor), stock-only runs (PR branches/local tweaks are info-only), 30 FPS binary cap on light scenes/reduced sliders/`<5m` non-standard clips, hitch-capped endurance (`frames >100 ms`), HW RT full `3.0` at `>=20` FPS stock, and non-M6 (M1-M5) 16 GB survival.
+- **Grade S Excellence Gate (`>=90.0`):** Requires stock uncapped `>=40.0` native FPS with `1% low`/`p10 >=25.0`, verified `>=18.0` native FPS on an M1-M4 `<=12c` base/16 GB Mac, and `0.0` active regression penalty (else capped at **89.9 A+**).
+- **Benchmark categories:** **Standard Benchmark** (`Rush Hour` / `VIrage` / built-in 4m-5m, exempt from `<5m` cap), **Real Gameplay** (`>=5m` stock 100% draw/peds/traffic), and **Endurance** (`30m`/`60m`/`120m+` with hitch rate, peak RAM, and swap).
 
 ## Contribute a Benchmark or Track Your Port
 

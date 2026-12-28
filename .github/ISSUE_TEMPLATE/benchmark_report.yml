@@ -80,6 +80,7 @@ body:
         - "Xbox Series X"
         - "PS5 (PPSA38500)"
         - "Synthetic fixture / Non-retail test"
+        - "Unknown / Not sure"
     validations:
       required: true
 
@@ -87,14 +88,19 @@ body:
     id: scene
     attributes:
       label: Benchmark Scene / Workload
-      description: "Pick the main area where FPS was measured (ordered lightest to heaviest)."
+      description: "Pick the standard benchmark suite or gameplay area where FPS was measured."
       options:
+        - "Rush Hour (Standard Benchmark ~150s)"
+        - "VIrage Reference (6-Zone Standard Benchmark)"
+        - "Built-in Port Benchmark (e.g., HybridMac 4m, WinMac 5m)"
+        - "Other Scripted Benchmark"
         - "Menus / Intro / Cutscene (non-gameplay)"
         - "Prologue - Cell / Corridor (light interior)"
         - "Prologue - Interior / Rooftop / Street Chase (mixed)"
         - "Chapter 1 - Boat & Water Sequence (GPU-heavy exterior)"
         - "Open World - Free Roam / Driving / City / Highway (heaviest)"
         - "Automated Replay / Headless (e.g., fixed-camera / frame replay)"
+        - "Unknown / Not stated"
     validations:
       required: true
 
@@ -128,8 +134,8 @@ body:
     id: metrics
     attributes:
       label: Native FPS, Frame Time & Percentiles
-      description: "Warm-cache Native FPS (no peaks, no Frame Gen). Report BOTH avg and median native FPS separately when available, plus frame ms, GPU ms, and p10 / slowest 5s window."
-      placeholder: "e.g., 29.8 avg / 30.0 median native FPS (33.3 ms frame, 28.5 ms GPU, p10 29.0, slowest 5s 27.4)"
+      description: "Warm-cache Native FPS (no peaks, no Frame Gen). Report BOTH avg and median native FPS separately when available, plus frame ms, GPU ms, and optional 1% low / p10, slowest 5s window, and frames >100 ms."
+      placeholder: "e.g., 29.8 avg / 30.0 median native FPS (33.3 ms frame, 28.5 ms GPU, 1% low 21.0, p10 29.0, 12 frames >100 ms)"
     validations:
       required: true
 
@@ -137,8 +143,8 @@ body:
     id: stability
     attributes:
       label: Session Duration, Peak RAM, Thermal & GPU Errors (Optional)
-      description: "Directly informs Stability endurance (10/30/60/120 min tiers) and 16 GB survival scoring."
-      placeholder: "e.g., 20m crash-free, 15.3 GB peak RAM, 0 swap, thermal level 2, 0 GPU errors, AC power"
+      description: "Directly informs Stability endurance (10/30/60/120 min tiers) and 16 GB survival scoring. Include measured vs total duration, frames >100 ms, peak RAM, swap delta, thermal level, and GPU errors when available."
+      placeholder: "e.g., 30m measured / 32m total crash-free, 12 frames >100 ms, 15.3 GB peak RAM, +0.2 GB swap delta, thermal level 2, 0 GPU errors, AC power"
     validations:
       required: false
 
@@ -146,8 +152,8 @@ body:
     id: visuals
     attributes:
       label: Resolution, Upscaler & Visual Cuts (Optional)
-      description: "Leave blank if stock defaults. Mention output res/render scale, MetalFX/FSR upscaler, or quality cuts like MIP_DROP=2 / RETINA=0."
-      placeholder: "e.g., 1280x720 (scale 1.0), MetalFX Spatial, RETINA=0, default mips"
+      description: "Leave blank if stock defaults (100% draw, peds & traffic). Mention output res/render scale, MetalFX/FSR upscaler, draw distance / pedestrians / traffic density (e.g., stock 100% vs 70% draw / 50% peds & traffic), or quality cuts like MIP_DROP=2 / RETINA=0."
+      placeholder: "e.g., 1280x720->1920x1080 MetalFX Balanced, stock 100% draw/peds/traffic (or 70% draw / 50% peds & traffic), default mips"
     validations:
       required: false
 

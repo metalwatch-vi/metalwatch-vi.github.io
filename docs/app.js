@@ -824,10 +824,11 @@
   });
 
   const barViewsWrap = document.querySelector('.bar-views-wrap');
+  let barMode = (barViewsWrap && barViewsWrap.getAttribute('data-active-view')) || 'zoom';
   document.querySelectorAll('.bar-mode-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      const mode = btn.dataset.barMode || 'full';
-      if (barViewsWrap) barViewsWrap.setAttribute('data-active-view', mode);
+      barMode = btn.dataset.barMode || 'zoom';
+      if (barViewsWrap) barViewsWrap.setAttribute('data-active-view', barMode);
       document.querySelectorAll('.bar-mode-btn').forEach(b => b.classList.toggle('is-active', b === btn));
       hidePopoverNow();
     });

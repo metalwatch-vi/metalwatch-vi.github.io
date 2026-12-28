@@ -956,7 +956,7 @@ def compute_mw_climb_tips(project, mw_res, t_py):
             else:
                 tips.append((g, t_py("climb_lift_base_air").replace("{pts}", f"{g:.1f}").replace("{fps}", f"{mw_res['fps_base']:.1f}")))
 
-        p_high = float(bd.get("perf_high") or 0.0)
+        p_high = float(bd.get("perf_high") or 0.0) + float(bd.get("perf_low") or 0.0)
         if p_high < 15.0:
             g = round(15.0 - p_high, 1)
             tips.append((g, t_py("climb_push_60fps").replace("{pts}", f"{g:.1f}").replace("{fps}", f"{mw_res['fps_high']:.1f}")))
@@ -1327,6 +1327,526 @@ def compute_mw_score_v2(project, mac_tests, as_of_day=None):
     }
 
 
+RE_V21_NON_STOCK = re.compile(
+    r"(?:pr\s+stack|open\s+prs|non-stock|seriesx-all-prs|local\s+tweak|all-prs)",
+    re.I,
+)
+RE_V21_STD_BENCH = re.compile(
+    r"(?:rush\s+hour|virage|built-in|bench-native|score-bench|bench\.sh|bench-ab)",
+    re.I,
+)
+RE_V21_CAPPED_30 = re.compile(
+    r"(?:flyover|prologue|corridor|cell|standing\s+still|on-foot|(?<!\d)(?:70|50)\s*%|traffic\s+0\.1|draw\s+0\.5|draw_scale=0\.5)",
+    re.I,
+)
+RE_V21_REAL_4K = re.compile(
+    r"(?:3840x2160|4096x|4572x2572|4676x2572|5120x2560|\b(?:4k|2160p?)\b)",
+    re.I,
+)
+RE_V21_1440_UW = re.compile(r"(?:2560x1440|3440x1440|\b1440p\b)", re.I)
+RE_V21_HW_RT = re.compile(
+    r"(?:\bhw\s*(?:metal\s*)?rt\b|\bhw\s*dxr\b|hardware\s+(?:metal\s+)?rt|rays\s*=\s*1|"
+    r"--hardware-rays|fds_ray_walks\s*=\s*1|larp_rt\s*=\s*hardware|"
+    r"winmac_ray_queries\s*=\s*1|hardware\s+ray\s+queries)",
+    re.I,
+)
+
+
+def _is_non_stock_run(run):
+    """Return True for non-stock PR branches / local tweaks (excluded from MW-Score v2.1)."""
+    if str(run.get("run_class") or "").strip().lower() == "pr_branch":
+        return True
+    txt = f"{run.get('build_ref') or ''} {run.get('notes') or ''}"
+    return bool(RE_V21_NON_STOCK.search(txt))
+
+
+def _is_standard_bench_run(run):
+    """Return True for repeatable standard benchmark suites (Rush Hour, VIrage, built-in, bench scripts)."""
+    if str(run.get("run_class") or "").strip().lower() == "standard_bench":
+        return True
+    txt = " ".join(str(run.get(k) or "") for k in ("scene", "profile", "preset", "notes", "build_ref"))
+    return bool(RE_V21_STD_BENCH.search(txt))
+
+
+def _parse_run_minutes_v21(run):
+    """Parse session duration in minutes, preferring explicit duration_min then scene/profile/notes."""
+    if run.get("duration_min") is not None:
+        try:
+            val = float(run["duration_min"])
+            if val > 0.0:
+                return val
+        except (TypeError, ValueError):
+            pass
+    best = 0.0
+    for field in ("scene", "fps_label", "profile", "notes"):
+        txt = str(run.get(field) or "").lower()
+        for m in re.finditer(r"\b(\d+)\s*m\s*(\d+)\s*s\b", txt):
+            best = max(best, float(m.group(1)) + float(m.group(2)) / 60.0)
+        for m in re.finditer(r"\b(\d+(?:\.\d+)?)\s*(?:min|mins|minutes|m)\b", txt):
+            best = max(best, float(m.group(1)))
+        for m in re.finditer(r"\b(\d+(?:\.\d+)?)\s*(?:h|hr|hrs|hours)\b", txt):
+            best = max(best, float(m.group(1)) * 60.0)
+    if best > 0.0:
+        return best
+    for field in ("scene", "fps_label", "profile", "notes"):
+        txt = str(run.get(field) or "").lower()
+        cleaned = re.sub(r"slowest\s*5\s*s|5-s\s+windows|>\s*\d+\s*s\b", "", txt)
+        for m in re.finditer(r"\b(\d+(?:\.\d+)?)\s*(?:sec|secs|seconds|s)\b", cleaned):
+            val = float(m.group(1))
+            if val >= 20.0:
+                best = max(best, val / 60.0)
+        if best > 0.0:
+            break
+    return best
+
+
+def _is_capped_30_run(run):
+    """Binary v2.1 anti-gaming rule: light scenes, reduced sliders, or <5m non-standard clips cap at 30 FPS."""
+    if str(run.get("run_class") or "").strip().lower() in ("reduced", "light_scene"):
+        return True
+    txt = " ".join(str(run.get(k) or "") for k in ("scene", "preset", "notes"))
+    if RE_V21_CAPPED_30.search(txt):
+        return True
+    dur = _parse_run_minutes_v21(run)
+    if (not _is_standard_bench_run(run)) and (0.0 < dur < 5.0):
+        return True
+    return False
+
+
+def _is_real_4k_run(run):
+    """Return True only for real 4K render/output runs (strips Virtual 4K UI false positives)."""
+    raw_txt = f"{run.get('resolution') or ''} {run.get('profile') or ''} {run.get('fps_label') or ''}".lower()
+    cleaned = re.sub(r"virtual[\s-]+4k(?:\s+ui)?", "", raw_txt)
+    res_txt = str(run.get("resolution") or "").lower()
+    if (
+        "virtual" in raw_txt
+        and ("2560x1440" in res_txt or "1440p" in res_txt)
+        and not re.search(r"3840x2160|4096x|4572x2572|4676x2572|5120x2560", res_txt)
+    ):
+        return False
+    return bool(RE_V21_REAL_4K.search(cleaned))
+
+
+def _extract_low_fps(run):
+    """Extract real 1% low, p10, or slowest 5s native FPS floor (0.0 if absent)."""
+    if run.get("low1_fps") is not None:
+        try:
+            val = float(run["low1_fps"])
+            if val > 0.0:
+                return val
+        except (TypeError, ValueError):
+            pass
+    notes = str(run.get("notes") or "")
+    for pat in (
+        r"1%\s*low\s*[:=]?\s*(\d+(?:\.\d+)?)",
+        r"(\d+(?:\.\d+)?)\s*1%\s*low",
+        r"\bp10\s*[:=]?\s*(\d+(?:\.\d+)?)",
+        r"(?<![=:])\b(\d+(?:\.\d+)?)\s+p10\b",
+        r"slowest\s*5\s*s(?:ec)?\s*[:=]?\s*(\d+(?:\.\d+)?)",
+    ):
+        m = re.search(pat, notes, re.I)
+        if m:
+            try:
+                val = float(m.group(1))
+                if val > 0.0:
+                    return val
+            except ValueError:
+                pass
+    return 0.0
+
+
+def _extract_hitches_per_min(run):
+    """Extract >100 ms hitch rate per minute from explicit fields or notes (None if unlogged)."""
+    if run.get("hitches_per_min") is not None:
+        try:
+            val = float(run["hitches_per_min"])
+            if val >= 0.0:
+                return val
+        except (TypeError, ValueError):
+            pass
+    dur = _parse_run_minutes_v21(run)
+    if run.get("hitches_gt100ms") is not None and dur > 0.0:
+        try:
+            cnt = float(run["hitches_gt100ms"])
+            if cnt >= 0.0:
+                return round(cnt / dur, 3)
+        except (TypeError, ValueError):
+            pass
+    notes = str(run.get("notes") or "")
+    if re.search(r"(?:hitch|long\s+frame|>\s*100\s*ms)", notes, re.I):
+        m_rate = re.search(r"(\d+(?:\.\d+)?)\s*(?:hitches|long\s+frames)?\s*/\s*min\b", notes, re.I)
+        if m_rate:
+            return float(m_rate.group(1))
+        m_cnt = (
+            re.search(r"\b(\d+)\s+(?:frames|hitches|gaps)\s*>\s*100\s*ms\b", notes, re.I)
+            or re.search(r"hitches\s*>\s*100\s*ms\s*[:=]\s*(\d+)\b", notes, re.I)
+        )
+        if m_cnt and dur > 0.0:
+            return round(float(m_cnt.group(1)) / dur, 3)
+        if re.search(r"\b(?:0\s+(?:summary\s+)?hitches|hitches\s*=\s*0|0\s+errors/hitches|0\s+frames\s*>\s*100\s*ms)\b", notes, re.I):
+            return 0.0
+    return None
+
+
+def _is_hw_rt_run_v21(run):
+    """Return True when a benchmark run exercised Hardware Metal RT / DXR."""
+    head = " ".join(str(run.get(k) or "") for k in ("profile", "preset", "scene"))
+    if re.search(r"\b(?:rt\s+off|rays\s*=\s*0|rt\s*=\s*off)\b", head, re.I) and not RE_V21_HW_RT.search(head):
+        return False
+    return bool(RE_V21_HW_RT.search(head + " " + str(run.get("notes") or "")))
+
+
+def compute_mw_score_v21(project, mac_tests, as_of_day=None):
+    """
+    Deterministic MW-Score v2.1 (0-100 + Grade) hardware-normalized Apple Silicon engine.
+    Budget: 30 Playable base + 24 P1 + 14 P2 + 12 P3 + 10 P4 + 6 P5 + 4 P6 = 100.
+    Binary anti-gaming rules (stock-only, real 4K, 30 FPS cap on reduced/light/<5m non-standard,
+    hitch-capped endurance, non-M6 16 GB survival) + Grade S Excellence Gate.
+    """
+    act_key, act_label = compute_activity_status(project, as_of_day)
+    sc = project.get("scoring") or {}
+    playable = sc.get("playable") is True
+    pid = project.get("id")
+
+    if not playable:
+        pre_total = round(_clamp(float(project.get("score") or 0.0) * 0.6, 0.0, 30.0), 1)
+        grade = mw_grade_from_score(pre_total)
+        return {
+            "score": pre_total,
+            "grade": grade,
+            "grade_label": f"Grade {grade}",
+            "playable": False,
+            "capped_self_reported": False,
+            "s_gate_capped": False,
+            "activity_key": act_key,
+            "activity_status": act_label,
+            "fps_base": 0.0,
+            "fps_high": 0.0,
+            "low_fps": 0.0,
+            "breakdown": {
+                "base": pre_total,
+                "perf": 0.0,
+                "perf_base": 0.0,
+                "perf_high": 0.0,
+                "perf_low": 0.0,
+                "perf_console": 0.0,
+                "visuals": 0.0,
+                "stability": 0.0,
+                "breadth": 0.0,
+                "arch": 0.0,
+                "accessibility": 0.0,
+                "penalty": 0.0,
+            },
+        }
+
+    base = 30.0
+    ver = str(project.get("verification") or "")
+    is_sr = (ver != "Verified")
+    mw = project.get("mw_v2") or {}
+
+    all_proj_runs = [
+        r for r in (mac_tests or [])
+        if r.get("project_id") == pid and not is_regression(r)
+    ]
+    verified_runs = [
+        r for r in all_proj_runs
+        if (r.get("verification") or r.get("status")) == "Verified"
+    ]
+    stock_runs = [r for r in verified_runs if not _is_non_stock_run(r)]
+
+    def _eff_fps(run):
+        fps = _test_native_fps(run)
+        if fps <= 0.0:
+            return 0.0
+        return min(fps, 30.0) if _is_capped_30_run(run) else fps
+
+    # Pillar 1: Native Performance (0 - 24.0, verified stock runs only; 0.0 for Self-reported)
+    p1_high = 0.0
+    p1_low = 0.0
+    p1_base = 0.0
+    p1_console = 0.0
+    fps_high = 0.0
+    low_fps = 0.0
+    best_base_m1_m4 = 0.0
+    best_base_any = 0.0
+    if not is_sr:
+        best_combo = (-1.0, 0.0, 0.0, 0.0, 0.0)
+        for r in stock_runs:
+            ef = _eff_fps(r)
+            if ef <= 0.0:
+                continue
+            lf = _extract_low_fps(r)
+            ph = 12.0 * min(ef / 60.0, 1.0)
+            pl = 3.0 * min(lf / 30.0, 1.0)
+            if (ph + pl) > best_combo[0]:
+                best_combo = (ph + pl, ph, pl, ef, lf)
+        if best_combo[0] >= 0.0:
+            p1_high = round(best_combo[1], 2)
+            p1_low = round(best_combo[2], 2)
+            fps_high = best_combo[3]
+            low_fps = best_combo[4]
+
+        base_runs = [
+            r for r in stock_runs
+            if _is_base_air_run(r)
+            and (_is_standard_bench_run(r) or not (0.0 < _parse_run_minutes_v21(r) < 3.0))
+        ]
+        best_base_m1_m4 = max(
+            (_eff_fps(r) for r in base_runs if _chip_family_bucket(r) in ("m1", "m2", "m3", "m4")),
+            default=0.0,
+        )
+        best_base_any = max((_eff_fps(r) for r in base_runs), default=0.0)
+        p1_base = round(
+            3.0 * min(best_base_m1_m4 / 25.0, 1.0)
+            + 2.0 * min(best_base_any / 30.0, 1.0),
+            2,
+        )
+
+        for r in stock_runs:
+            ef = _eff_fps(r)
+            if ef <= 0.0:
+                continue
+            is_sx = _is_series_x_run(r)
+            capped = _is_capped_30_run(r)
+            if is_sx and _is_real_4k_run(r) and (not capped) and ef >= 25.0:
+                p1_console = max(p1_console, 4.0)
+            elif is_sx and ef >= 18.0:
+                p1_console = max(p1_console, 2.5)
+            else:
+                res_txt = f"{r.get('resolution') or ''} {r.get('profile') or ''} {r.get('fps_label') or ''}"
+                if (is_sx and ef >= 12.0) or (bool(RE_V21_1440_UW.search(res_txt)) and ef >= 15.0):
+                    p1_console = max(p1_console, 1.0)
+    p1_total = round(min(24.0, p1_high + p1_low + p1_base + p1_console), 2)
+
+    # Pillar 2: Visuals, RT & Display (0 - 14.0)
+    vis = mw.get("visuals")
+    if isinstance(vis, dict):
+        def _vscore(val, mx):
+            if isinstance(val, bool):
+                return mx if val else 0.0
+            return _clamp(val or 0.0, 0.0, mx)
+
+        rt_raw = vis.get("rt_tier", "none")
+        if isinstance(rt_raw, str):
+            rt_key = rt_raw.strip().lower()
+            if rt_key == "hw":
+                has_hw_20 = (not is_sr) and any(
+                    _is_hw_rt_run_v21(r) and _eff_fps(r) >= 20.0 for r in stock_runs
+                )
+                rt_pts = 3.0 if has_hw_20 else 2.0
+            else:
+                rt_pts = MW_RT_POINTS.get(rt_key, 0.0)
+        else:
+            rt_pts = _clamp(rt_raw or 0.0, 0.0, 3.0)
+        p2_total = round(
+            min(
+                14.0,
+                _vscore(vis.get("world_lit"), 2.5)
+                + _vscore(vis.get("characters_faces"), 2.5)
+                + _vscore(vis.get("water_fog_color"), 2.5)
+                + rt_pts
+                + _clamp(vis.get("upscaling", 0.0), 0.0, 2.0)
+                + _clamp(vis.get("display_polish", 0.0), 0.0, 1.5),
+            ),
+            2,
+        )
+    else:
+        p2_total = round(_clamp(float(sc.get("rendering") or 0.0) * 14.0, 0.0, 14.0), 2)
+
+    # Pillar 3: Stability, Endurance & Pacing (0 - 12.0, hitch-capped)
+    st = mw.get("stability")
+    if isinstance(st, dict):
+        mins = float(st.get("endurance_min") or 0.0)
+        if mins >= 120.0:
+            end_pts = 7.5
+        elif mins >= 60.0:
+            end_pts = 6.0
+        elif mins >= 30.0:
+            end_pts = 4.0
+        elif mins >= 10.0:
+            end_pts = 2.0
+        else:
+            end_pts = 0.0
+        hitch_rate = st.get("soak_hitches_per_min")
+        if hitch_rate is not None:
+            try:
+                hitch_rate = float(hitch_rate)
+            except (TypeError, ValueError):
+                hitch_rate = None
+        else:
+            soaks = [r for r in stock_runs if _parse_run_minutes_v21(r) >= 30.0]
+            if soaks:
+                longest_soak = max(
+                    soaks,
+                    key=lambda r: (
+                        _parse_run_minutes_v21(r),
+                        1 if _extract_hitches_per_min(r) is not None else 0,
+                        str(r.get("id") or ""),
+                    ),
+                )
+                hitch_rate = _extract_hitches_per_min(longest_soak)
+        if hitch_rate is not None:
+            if hitch_rate <= 0.5:
+                end_pts = min(end_pts, 7.5)
+            elif hitch_rate <= 1.5:
+                end_pts = min(end_pts, 6.0)
+            else:
+                end_pts = min(end_pts, 4.0)
+        elif mins >= 120.0:
+            end_pts = min(end_pts, 6.0)
+        pacing_pts = _clamp(st.get("pacing", 0.0), 0.0, 2.5)
+        feat_pts = _clamp(st.get("features", 0.0), 0.0, 2.0)
+        p3_total = round(min(12.0, end_pts + pacing_pts + feat_pts), 2)
+    else:
+        p3_total = round(_clamp(float(sc.get("stability") or 0.0) * 12.0, 0.0, 12.0), 2)
+
+    # Pillar 4: Breadth & 16 GB Survival (0 - 10.0)
+    if is_sr:
+        buckets = {b for b in (_chip_family_bucket(r) for r in all_proj_runs) if b}
+        p4_total = min(1.0, float(len(buckets)))
+    else:
+        best_by_gen = {}
+        for r in stock_runs:
+            g = _chip_family_bucket(r)
+            if g:
+                best_by_gen[g] = max(best_by_gen.get(g, 0.0), _eff_fps(r))
+        fam_pts = min(4.0, sum(1.0 if fps >= 15.0 else 0.5 for fps in best_by_gen.values()))
+
+        runs_16 = [r for r in stock_runs if matches_ram_bucket(r.get("ram_gb"), "16")]
+        runs_16_non_m6 = [r for r in runs_16 if _chip_family_bucket(r) in ("m1", "m2", "m3", "m4", "m5")]
+        best_16_fps = max((_eff_fps(r) for r in runs_16), default=0.0)
+        best_16_non_m6 = max((_eff_fps(r) for r in runs_16_non_m6), default=0.0)
+        best_16_min = max((_parse_run_minutes_v21(r) for r in runs_16), default=0.0)
+        if runs_16 and mw.get("survival_16gb_min"):
+            best_16_min = max(best_16_min, float(mw.get("survival_16gb_min") or 0.0))
+        has_18_for_15m = any(_eff_fps(r) >= 18.0 and _parse_run_minutes_v21(r) >= 15.0 for r in runs_16)
+        if best_16_non_m6 >= 15.0 and (best_16_fps >= 20.0 or has_18_for_15m):
+            ram16_pts = 4.0
+        elif best_16_non_m6 >= 15.0:
+            ram16_pts = 3.0
+        elif best_16_fps >= 15.0 or best_16_min >= 15.0:
+            ram16_pts = 2.0
+        else:
+            ram16_pts = 0.0
+
+        has_sx_mid = any(
+            _is_series_x_run(r)
+            and r.get("ram_gb") is not None
+            and 16 <= int(r.get("ram_gb") or 0) <= 36
+            and _eff_fps(r) >= 15.0
+            for r in stock_runs
+        )
+        has_sx_high = any(
+            _is_series_x_run(r)
+            and r.get("ram_gb") is not None
+            and int(r.get("ram_gb") or 0) >= 48
+            and _eff_fps(r) >= 15.0
+            for r in stock_runs
+        )
+        sx_pts = 2.0 if has_sx_mid else (1.0 if has_sx_high else 0.0)
+        p4_total = round(min(10.0, fam_pts + ram16_pts + sx_pts), 2)
+
+    # Pillar 5: Native Architecture & Post-Rosetta (0 - 6.0)
+    arch_tier = mw.get("arch_tier")
+    if isinstance(arch_tier, str) and arch_tier in MW_ARCH_POINTS:
+        p5_total = MW_ARCH_POINTS[arch_tier]
+    elif project.get("pill_override") == "pill_arm64":
+        p5_total = 6.0
+    elif project.get("pill_override") == "pill_hybrid" or project.get("track") == "native":
+        p5_total = 2.5
+    else:
+        p5_total = 1.5
+
+    # Pillar 6: User Accessibility (0 - 4.0)
+    acc_tier = mw.get("accessibility_tier")
+    if isinstance(acc_tier, str) and acc_tier in MW_ACCESS_POINTS:
+        p6_total = MW_ACCESS_POINTS[acc_tier]
+    elif get_supported_launchers(pid):
+        p6_total = 3.0
+    else:
+        p6_total = 1.5
+
+    # Live Regression Penalty (0.0 to -4.0)
+    pen = 0.0
+    for b in project.get("blockers") or []:
+        if b.get("impact_state") == "active":
+            sev = str(b.get("severity") or "").strip().lower()
+            pen += MW_PENALTY_BY_SEV.get(sev, 0.0)
+    penalty = round(max(-4.0, pen), 2)
+
+    raw_total = base + p1_total + p2_total + p3_total + p4_total + p5_total + p6_total + penalty
+    s_gate_capped = False
+    if is_sr:
+        total = round(_clamp(raw_total, 0.0, 52.0), 1)
+        grade = "C-" if total >= 40.0 else "D"
+        grade_label = f"Grade {grade} · Unverified"
+    else:
+        if raw_total >= 90.0:
+            cond_a = any(
+                (not _is_capped_30_run(r)) and _eff_fps(r) >= 40.0 and _extract_low_fps(r) >= 25.0
+                for r in stock_runs
+            )
+            cond_b = best_base_m1_m4 >= 18.0
+            cond_c = penalty == 0.0
+            if cond_a and cond_b and cond_c:
+                total = round(_clamp(raw_total, 0.0, 100.0), 1)
+                grade = mw_grade_from_score(total)
+            else:
+                total = 89.9
+                grade = "A+"
+                s_gate_capped = True
+        else:
+            total = round(_clamp(raw_total, 0.0, 100.0), 1)
+            grade = mw_grade_from_score(total)
+        grade_label = f"Grade {grade}"
+
+    return {
+        "score": total,
+        "grade": grade,
+        "grade_label": grade_label,
+        "playable": True,
+        "capped_self_reported": is_sr,
+        "s_gate_capped": s_gate_capped,
+        "activity_key": act_key,
+        "activity_status": act_label,
+        "fps_base": round(best_base_any, 1),
+        "fps_high": round(fps_high, 1),
+        "low_fps": round(low_fps, 1),
+        "breakdown": {
+            "base": base,
+            "perf": p1_total,
+            "perf_base": p1_base,
+            "perf_high": p1_high,
+            "perf_low": p1_low,
+            "perf_console": p1_console,
+            "visuals": p2_total,
+            "stability": p3_total,
+            "breadth": p4_total,
+            "arch": p5_total,
+            "accessibility": p6_total,
+            "penalty": penalty,
+        },
+    }
+
+
+def resolve_active_mw_scores(project, mac_tests, meta=None, as_of_day=None):
+    """
+    Return (primary, preview) MW-Score dicts controlled by meta['mw_score_mode'].
+    - 'preview_v21': primary=v2.0, preview=v2.1
+    - 'v21': primary=v2.1, preview=None
+    - otherwise: primary=v2.0, preview=None
+    """
+    mode = str((meta or {}).get("mw_score_mode") or "v20").strip().lower()
+    if mode == "v21":
+        return compute_mw_score_v21(project, mac_tests, as_of_day=as_of_day), None
+    if mode == "preview_v21":
+        return (
+            compute_mw_score_v2(project, mac_tests, as_of_day=as_of_day),
+            compute_mw_score_v21(project, mac_tests, as_of_day=as_of_day),
+        )
+    return compute_mw_score_v2(project, mac_tests, as_of_day=as_of_day), None
+
+
 def sort_mac_tests_default(mac_tests):
     """Sort benchmarks Verified-first, non-regression first, newest date first, then FPS desc."""
     return sorted(
@@ -1399,7 +1919,7 @@ def compute_progress_pulse(meta, projects, mac_tests):
     active_alerts = []
     mw_map = {}
     for p in projects or []:
-        mw_res = compute_mw_score_v2(p, mac_tests, as_of_day=as_of_str)
+        mw_res, _ = resolve_active_mw_scores(p, mac_tests, meta=meta, as_of_day=as_of_str)
         mw_map[p["id"]] = mw_res
         if not p.get("archived"):
             upd = str(p.get("updated_at") or "")[:10]
@@ -1683,19 +2203,19 @@ summary::-webkit-details-marker { display: none; }
 .tech-log-details[open] .faq-chev, .faq-item[open] .faq-chev, .sec-fold[open] > .sec-fold-summary .faq-chev, .rc-tech-details[open] .rc-tech-chev { transform: rotate(45deg); }
 .nav-links::-webkit-scrollbar, .mobile-nav::-webkit-scrollbar, .mc-hubs::-webkit-scrollbar { display: none; }
 .section-block, .launcher-box, .bt-box, .race-card, .mac-checker-spotlight, .alert-16gb, .wins-section, .cmp-lch-strip { scroll-margin-top: 84px; }
-.wins-section, .overall-card, .scoring-card, .hub-hero, .sec-fold, .hw-table-wrap, .faq-item, .pb-card, .mini-card, .race-card, .lch-col, .hw-th, .mw-pillar-card, .rc-mw-pill, .rc-parity-foot { background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
-.mc-spot-verdict, .mc-hub-pill, .win-card, .tech-log-details, .ticker-item, .stat-tile, .bar-mode-toggle, .act-badge, .fps60-track, .rc-tech-details, .sc-track-card, .sc-gw-pill, .sc-formula, .cmp-lch-strip { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; }
-.nav-links .nav-pb, .icon-btn, .hero-cta, .hero-fresh-pill, .hero-star-pill, .hero-tier-grade, .mc-pill-btn, .mc-rec-link, .mc-jump-btn, .mc-hub-pill, .alert-16gb-btn, .brief-delta, .bar-mode-toggle, .bar-mode-btn, .pin-cluster-badge, .master-track, .master-fill, .seg-pills, .seg-btn, .sort-select, .pill, .mw-grade-pill, .act-badge, .fps60-track, .fps60-fill, .rc-btn, .rc-mw-bar-track, .rc-mw-bar-fill, .ports-reveal-btn, .lch-pill, .inline-bar, .inline-bar-fill, .mt-cta, .mt-note-btn, .mt-more-btn, .sc-gw-pill { border-radius: 99px; }
-.icon-btn, .hero-cta, .hero-fresh-pill, .hero-star-pill, .mc-rec-link, .mc-jump-btn, .alert-16gb-btn, .pin-cluster-badge, .pin-av-wrap, .pin-avatar, .pop-cluster-name, .mw-score-badge, .act-badge, .rc-btn, .lch-cta-primary, .mt-cta, .sc-gw-pill { display: inline-flex; align-items: center; }
+.wins-section, .overall-card, .scoring-card, .hub-hero, .sec-fold, .hw-table-wrap, .faq-item, .pb-card, .mini-card, .race-card, .lch-col, .hw-th, .mw-pillar-card, .rc-mw-pill, .rc-parity-foot, .v21-banner { background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
+.mc-spot-verdict, .mc-hub-pill, .win-card, .tech-log-details, .ticker-item, .stat-tile, .bar-mode-toggle, .act-badge, .fps60-track, .rc-tech-details, .sc-track-card, .sc-gw-pill, .sc-formula, .cmp-lch-strip, .rc-v21-prev { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; }
+.nav-links .nav-pb, .icon-btn, .hero-cta, .hero-fresh-pill, .hero-star-pill, .hero-tier-grade, .mc-pill-btn, .mc-rec-link, .mc-jump-btn, .mc-hub-pill, .alert-16gb-btn, .brief-delta, .bar-mode-toggle, .bar-mode-btn, .pin-cluster-badge, .master-track, .master-fill, .seg-pills, .seg-btn, .sort-select, .pill, .mw-grade-pill, .act-badge, .fps60-track, .fps60-fill, .rc-btn, .rc-mw-bar-track, .rc-mw-bar-fill, .ports-reveal-btn, .lch-pill, .inline-bar, .inline-bar-fill, .mt-cta, .mt-note-btn, .mt-more-btn, .sc-gw-pill, .rc-v21-prev { border-radius: 99px; }
+.icon-btn, .hero-cta, .hero-fresh-pill, .hero-star-pill, .mc-rec-link, .mc-jump-btn, .alert-16gb-btn, .pin-cluster-badge, .pin-av-wrap, .pin-avatar, .pop-cluster-name, .mw-score-badge, .act-badge, .rc-btn, .lch-cta-primary, .mt-cta, .sc-gw-pill, .rc-v21-prev { display: inline-flex; align-items: center; }
 .wins-grid, .launcher-grid-2, .rc-status-grid, .mini-grid, .sc-track-grid, .pb-grid, .hero-tier-grid, .brief-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
-.mc-group, .rc-drawer-sec, .sc-list, .faq-list, .race-list, .hero-right, .mc-verdict-txt, .rc-climb-list, .wb-list, .rc-blocker-list, .pop-cluster-list, .tech-log-body, .rc-tech-body, .mc-spot-verdict, .sc-policy, .lch-reqs-bar { display: flex; flex-direction: column; gap: 8px; }
+.mc-group, .rc-drawer-sec, .sc-list, .faq-list, .race-list, .hero-right, .mc-verdict-txt, .rc-climb-list, .wb-list, .rc-blocker-list, .pop-cluster-list, .tech-log-body, .rc-tech-body, .mc-spot-verdict, .sc-policy, .lch-reqs-bar, .rc-score-col, .v21-banner { display: flex; flex-direction: column; gap: 8px; }
 .controls, .pill-row, .rc-v2-actions, .mc-btn-row, .mc-spot-actions, .lch-meta-row, .lch-col-foot, .pb-teaser-actions, .sc-gw-pills, .alert-16gb-actions, .mc-rec-row, .footer-links { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.brand, .nav-links a, .live-pill, .icon-btn, .hero-star-pill, .mc-lbl, .brief-prev-lbl, .bar-track-pct, .pin-tip, .hero-tier-grade, .act-badge, .fps60-lbl, .rc-blocker-link, .lch-pill, .hw-table th, .hw-chip-name, .num-cell, .mt-cta, .mini-pct { white-space: nowrap; }
+.brand, .nav-links a, .live-pill, .icon-btn, .hero-star-pill, .mc-lbl, .brief-prev-lbl, .bar-track-pct, .pin-tip, .hero-tier-grade, .act-badge, .fps60-lbl, .rc-blocker-link, .lch-pill, .hw-table th, .hw-chip-name, .num-cell, .mt-cta, .mini-pct, .rc-v21-prev, .v21-banner-b a { white-space: nowrap; }
 .topbar-right, .brand, .brand-ring, .hero-tier-grade, .bar-track-pct, .alert-16gb-actions, .brief-list li::before, .ticker-dot, .pop-cluster-dot, .pop-cluster-score, .ms-dot, .rc-rank, .rc-avatar, .rc-climb-list li::before, .wb-list li::before, .lch-col-logo, .mini-av, .faq-chev, .pb-teaser-actions { flex-shrink: 0; }
 .icon-btn, .lang-opt, .mc-pill-btn, .bar-mode-btn, .bar-pin.pin-cluster, .pin-cluster-badge, .pin-avatar, .seg-btn, .sort-select, .rc-btn, .ports-reveal-btn, .hw-table th, .mt-note-txt, .mt-note-btn, .mt-more-btn { cursor: pointer; }
 .icon-btn, .hero-cta, .hero-star-pill, .hero-tier-card, .mc-pill-btn, .pin-cluster-badge, .pin-avatar, .rc-btn, .lch-cta-primary, .mt-cta { transition: .15s; }
-.win-card strong, .brief-list strong, .lch-reqs-bar strong, .cmp-lch-strip strong, .rc-spec-item strong, .rc-mw-pill strong, .mc-rec-lbl { color: var(--text); }
-.hero-pulse-alert, .leader-line strong, .rc-blocker-link, .sc-policy a { text-decoration: underline; text-underline-offset: 3px; }
+.win-card strong, .brief-list strong, .lch-reqs-bar strong, .cmp-lch-strip strong, .rc-spec-item strong, .rc-mw-pill strong, .mc-rec-lbl, .rc-v21-prev strong { color: var(--text); }
+.hero-pulse-alert, .leader-line strong, .rc-blocker-link, .sc-policy a, .v21-banner-b a { text-decoration: underline; text-underline-offset: 3px; }
 .nav-links a:hover, .tech-log-summary:hover, .rc-tech-summary:hover, .mt-note-txt:hover, .hw-table th:hover, .rc-repo:hover, .hub-crumb a:hover, .footer-links a:hover { color: var(--text); }
 .rc-repo:hover, .mt-src:hover, .mt-hub-links a:hover, .hub-crumb a:hover, .footer-links a:hover { text-decoration: underline; }
 .icon-btn:hover, .mc-pill-btn:hover, .mc-hub-pill:hover, .mc-hub-pill.active, .rc-btn:hover, .ports-reveal-btn:hover { border-color: var(--pink); color: var(--text); }
@@ -1931,6 +2451,13 @@ summary::-webkit-details-marker { display: none; }
 .rc-v2-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .mw-score-badge { gap: 8px; padding: 6px 12px; border-radius: 10px; background: var(--card-2); border: 1px solid var(--border-strong); }
 .mw-score-num, .rc-mw-score { font-size: 1.55rem; font-weight: 800; line-height: 1; letter-spacing: -.02em; font-family: var(--font-mono); color: var(--text); }
+.rc-score-col { align-items: flex-end; gap: 4px; }
+.rc-v21-prev { gap: 5px; padding: 2px 8px; border-color: var(--border-strong); font: 600 .7rem var(--font-mono); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.rc-v21-lbl { color: var(--text-3); }
+.v21-banner { margin: 22px 0 -24px; padding: 14px 18px; border-color: var(--border-strong); border-left: 3px solid var(--purple); gap: 4px; }
+.v21-banner-t { font-size: .92rem; font-weight: 800; }
+.v21-banner-b { font-size: .82rem; color: var(--text-2); line-height: 1.48; }
+.v21-banner-b a { color: var(--purple); font-weight: 700; }
 .mw-grade-pill { --gc: var(--purple); font-size: .74rem; font-weight: 800; padding: 2px 7px; background: color-mix(in srgb,var(--gc) 14%,transparent); color: var(--gc); border: 1px solid color-mix(in srgb,var(--gc) 36%,transparent); }
 .mw-grade-pill.grade-a { --gc: var(--green); } .mw-grade-pill.grade-b { --gc: var(--blue); } .mw-grade-pill.grade-c { --gc: var(--gold); } .mw-grade-pill.grade-d { --gc: var(--red); }
 .act-badge { gap: 5px; padding: 4px 9px; font-size: .7rem; font-weight: 700; color: var(--text-2); }
@@ -3168,10 +3695,11 @@ APP_JS = "(function () {\n" + FILE_LINKS_JS + NOTE_TOGGLE_JS + r"""
   });
 
   const barViewsWrap = document.querySelector('.bar-views-wrap');
+  let barMode = (barViewsWrap && barViewsWrap.getAttribute('data-active-view')) || 'zoom';
   document.querySelectorAll('.bar-mode-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      const mode = btn.dataset.barMode || 'full';
-      if (barViewsWrap) barViewsWrap.setAttribute('data-active-view', mode);
+      barMode = btn.dataset.barMode || 'zoom';
+      if (barViewsWrap) barViewsWrap.setAttribute('data-active-view', barMode);
       document.querySelectorAll('.bar-mode-btn').forEach(b => b.classList.toggle('is-active', b === btn));
       hidePopoverNow();
     });
@@ -3683,8 +4211,8 @@ def _act_badge_cls(act_key):
     return ""
 
 
-def _enrich_project_for_ui(p, mac_tests, as_of_day, t_py, tr_py=None):
-    mw = compute_mw_score_v2(p, mac_tests, as_of_day=as_of_day)
+def _enrich_project_for_ui(p, mac_tests, as_of_day, t_py, tr_py=None, meta=None):
+    mw, mw_prev = resolve_active_mw_scores(p, mac_tests, meta=meta, as_of_day=as_of_day)
     is_ver = p.get("verification") == "Verified"
     base_fps = float(mw.get("fps_base") or 0.0)
     high_fps = float(mw.get("fps_high") or 0.0)
@@ -3694,6 +4222,7 @@ def _enrich_project_for_ui(p, mac_tests, as_of_day, t_py, tr_py=None):
     _tr = tr_py or (lambda s: s)
     return {
         "mw": mw,
+        "mw_preview": mw_prev,
         "base_fps_label": base_lbl,
         "high_fps_label": high_lbl,
         "peak_fps": round(peak_fps, 1),
@@ -3723,12 +4252,12 @@ def _localized_parity_text(p, score, is_arch, t_py, tr_py):
     return f"{pw_lbl}: {score:.1f}% ({tr_py(p['milestone'])})"
 
 
-def count_folded_active_7d(projects, mac_tests, as_of_day):
+def count_folded_active_7d(projects, mac_tests, as_of_day, meta=None):
     """Count non-archived ports inside the collapsed fold updated within 7 days."""
     total = 0
     for tr_key, cap in (("fast_track", 5), ("native", 3)):
         active_items = [p for p in (projects or []) if p.get("track") == tr_key and not p.get("archived")]
-        mw_map = {p["id"]: compute_mw_score_v2(p, mac_tests or [], as_of_day=as_of_day) for p in active_items}
+        mw_map = {p["id"]: resolve_active_mw_scores(p, mac_tests or [], meta=meta, as_of_day=as_of_day)[0] for p in active_items}
         active_items.sort(key=lambda x: (-mw_map[x["id"]]["score"], -float(x["score"]), x["id"]))
         for p in active_items[cap:]:
             act_k, _ = compute_activity_status(p, as_of_day)
@@ -3762,12 +4291,12 @@ def _assert_seo_bounds(title, desc, label, allow_engineering_pct=False):
             raise ValueError(f"SEO {field_name} contains legacy '%' on {label}: {val!r}")
 
 
-def _top_kpi_port_ids(projects, mac_tests, as_of_day=None, limit=12):
+def _top_kpi_port_ids(projects, mac_tests, as_of_day=None, limit=12, meta=None):
     active = [p for p in (projects or []) if p and not p.get("archived")]
     scored = sorted(
         active,
         key=lambda p: (
-            -compute_mw_score_v2(p, mac_tests or [], as_of_day=as_of_day)["score"],
+            -resolve_active_mw_scores(p, mac_tests or [], meta=meta, as_of_day=as_of_day)[0]["score"],
             -float(p.get("score") or 0.0),
             str(p.get("id") or ""),
         ),
@@ -3842,9 +4371,9 @@ def compute_16gb_peaks(mac_tests):
     return latest_16, best_16_med, best_16_avg
 
 
-def render_cards_html(projects, track, t_py, tr_py, ver_key_py, asset_prefix="", mac_tests=None, as_of_day=None, lang="en"):
-    enriched = {p["id"]: _enrich_project_for_ui(p, mac_tests or [], as_of_day, t_py, tr_py=tr_py) for p in projects}
-    top_kpi_ids = _top_kpi_port_ids(projects, mac_tests or [], as_of_day=as_of_day, limit=12)
+def render_cards_html(projects, track, t_py, tr_py, ver_key_py, asset_prefix="", mac_tests=None, as_of_day=None, lang="en", meta=None):
+    enriched = {p["id"]: _enrich_project_for_ui(p, mac_tests or [], as_of_day, t_py, tr_py=tr_py, meta=meta) for p in projects}
+    top_kpi_ids = _top_kpi_port_ids(projects, mac_tests or [], as_of_day=as_of_day, limit=12, meta=meta)
     active_items = sorted(
         (p for p in projects if p["track"] == track and not p.get("archived")),
         key=lambda x: (-enriched[x["id"]]["mw"]["score"], -float(x["score"]), x["id"]),
@@ -3868,8 +4397,15 @@ def render_cards_html(projects, track, t_py, tr_py, ver_key_py, asset_prefix="",
         score = float(p["score"])
         ui_info = enriched[p["id"]]
         mw = ui_info["mw"]
+        mw_prev = ui_info.get("mw_preview")
         bd = mw["breakdown"]
         is_arch = bool(p.get("archived"))
+        v21_prev_lbl = t_py("mw_v21_preview_lbl")
+        v21_pill_html = (
+            f'<div class="rc-v21-prev"><span class="rc-v21-lbl">{html.escape(v21_prev_lbl)}</span> '
+            f'<strong>{mw_prev["score"]:.1f} {html.escape(mw_prev["grade"])}</strong></div>'
+            if (mw_prev is not None and not is_arch and mw.get("playable")) else ""
+        )
         is_priv = bool(p.get("is_private"))
         is_secondary = is_arch or idx >= preview_cap
         is_unver = p.get("verification") != "Verified"
@@ -3955,8 +4491,10 @@ def render_cards_html(projects, track, t_py, tr_py, ver_key_py, asset_prefix="",
                 f'<div class="rc-v2-left"><span class="rc-rank">{idx + 1}</span>'
                 f'<h3 class="rc-name"><a href="{html.escape(p["url"])}" target="_blank" rel="noopener" data-mw-kpi="out:{kpi_slug}">{html.escape(p["name"])} ↗</a></h3></div>'
                 f'<div class="rc-v2-right">'
+                f'<div class="rc-score-col">'
                 f'<div class="mw-score-badge"><span class="mw-score-num rc-mw-score">{mw["score"]:.1f}</span>'
                 f'<span class="mw-grade-pill {grade_tone}">{html.escape(mw["grade"])}</span></div>'
+                f'{v21_pill_html}</div>'
                 f'{sec_act_html}</div></div>'
                 f'<div class="rc-v2-meta"><div class="pill-row"><span class="pill {ver_cls}">{html.escape(ver_label)}</span>{stack_pill}</div>'
                 f'<span class="rc-spec-strip"><span data-nosnippet>PW <strong>{score:.1f}%</strong></span> · {html.escape(ui_info["ram_floor"])}</span></div>'
@@ -3994,10 +4532,25 @@ def render_cards_html(projects, track, t_py, tr_py, ver_key_py, asset_prefix="",
                 f'<div class="rc-mw-bar-track"><div class="rc-mw-bar-fill is-pen" style="width:{pen_pct:.0f}%"></div></div>'
                 f'</div>'
             )
+        v21_drawer_html = ""
+        if mw_prev is not None and not is_arch and mw.get("playable"):
+            bd21 = mw_prev["breakdown"]
+            pen21 = float(bd21.get("penalty") or 0.0)
+            pen21_bit = f" {pen21:.1f}" if pen21 < 0.0 else ""
+            sgate_bit = f" · {t_py('mw_v21_sgate_cap')}" if mw_prev.get("s_gate_capped") else ""
+            v21_line = (
+                f"{v21_prev_lbl}: {mw_prev['score']:.1f} {mw_prev['grade']} "
+                f"({t_py('pw_base_lbl')} {bd21['base']:.0f} + "
+                f"P1 {bd21['perf']:.1f} [{bd21['perf_high']:.1f}+{bd21['perf_low']:.1f}L+{bd21['perf_base']:.1f}B+{bd21['perf_console']:.1f}C] + "
+                f"P2 {bd21['visuals']:.1f} + P3 {bd21['stability']:.1f} + P4 {bd21['breadth']:.1f} + "
+                f"P5 {bd21['arch']:.1f} + P6 {bd21['accessibility']:.1f}{pen21_bit}{sgate_bit})"
+            )
+            v21_drawer_html = f'<div class="rc-parity-foot" data-nosnippet>{html.escape(v21_line)}</div>'
         block_a_html = (
             f'<div class="rc-drawer-sec">'
             f'<div class="rc-drawer-head">{html.escape(t_py("drawer_breakdown_head"))}</div>'
             f'<div class="rc-mw-grid">{"".join(mw_bars)}</div>'
+            f'{v21_drawer_html}'
             f'<div class="rc-parity-foot" data-nosnippet>{html.escape(parity_txt)}</div>'
             f'</div>'
         )
@@ -4068,10 +4621,12 @@ def render_cards_html(projects, track, t_py, tr_py, ver_key_py, asset_prefix="",
             f'<a class="rc-repo" href="{html.escape(p["url"])}" target="_blank" rel="noopener noreferrer" data-mw-kpi="out:{kpi_slug}">{html.escape(p["repo"])}</a></div>'
             f'</div>'
             f'<div class="rc-v2-right">'
+            f'<div class="rc-score-col">'
             f'<div class="mw-score-badge">'
             f'<span class="mw-score-num rc-mw-score">{mw["score"]:.1f}</span>'
             f'<span class="mw-grade-pill {grade_tone}">{html.escape(t_py("mw_grade_prefix"))} {html.escape(mw["grade"])}</span>'
             f'</div>'
+            f'{v21_pill_html}</div>'
             f'<span class="act-badge {act_cls}"><i></i>{html.escape(t_py(act_key))}</span>'
             f'</div></div>'
             f'<div class="rc-v2-meta">'
@@ -4242,7 +4797,7 @@ def build_jsonld(meta, projects, mac_tests, lang, site_root, canonical_url, page
     as_of_day = str(meta.get("last_updated_utc") or "")[:10]
     ranked = sorted(
         (p for p in projects if not p.get("archived")),
-        key=lambda x: (-compute_mw_score_v2(x, mac_tests, as_of_day=as_of_day)["score"], -float(x["score"]), x["id"]),
+        key=lambda x: (-resolve_active_mw_scores(x, mac_tests, meta=meta, as_of_day=as_of_day)[0]["score"], -float(x["score"]), x["id"]),
     )[:10]
     item_list_elements = [
         {
@@ -4386,13 +4941,13 @@ def build_analytics_tag(meta):
     return f"\n  <script>{ctrl_js}</script>"
 
 
-def localize_payload_data(projects, pc_refs, ps5_tools, changelog, hardware, mac_tests, lang, tr_py, as_of_day=None, t_py=None):
+def localize_payload_data(projects, pc_refs, ps5_tools, changelog, hardware, mac_tests, lang, tr_py, as_of_day=None, t_py=None, meta=None):
     """Build slim initial home payload structures and full localized lazy benchmark chunk."""
     # Mark regressions before translating display fields, preserving exact mac_tests order.
     marked_tests = [dict(m, is_regression=True) if is_regression(m) else dict(m) for m in (mac_tests or [])]
     projects_slim = []
     for p in projects:
-        mw = compute_mw_score_v2(p, marked_tests, as_of_day=as_of_day)
+        mw, _ = resolve_active_mw_scores(p, marked_tests, meta=meta, as_of_day=as_of_day)
         projects_slim.append({
             "id": p["id"],
             "name": p["name"],
@@ -4516,7 +5071,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
 
     as_of_day = str(meta.get("last_updated_utc") or "")[:10]
     progress_pulse = compute_progress_pulse(meta, projects, mac_tests)
-    mw_by_pid = {p["id"]: compute_mw_score_v2(p, mac_tests, as_of_day=as_of_day) for p in projects}
+    mw_by_pid = {p["id"]: resolve_active_mw_scores(p, mac_tests, meta=meta, as_of_day=as_of_day)[0] for p in projects}
     fast_mw_best = max(fast_bar_projs or fast_projs, key=lambda x: (mw_by_pid[x["id"]]["score"], float(x["score"])))
     native_mw_best = max(native_bar_projs or native_projs, key=lambda x: (mw_by_pid[x["id"]]["score"], float(x["score"])))
     fast_mw_res = mw_by_pid[fast_mw_best["id"]]
@@ -4685,8 +5240,8 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
     else:
         wins_cards_html = f'<div class="win-card">{html.escape(latest_title_txt)}</div>'
 
-    native_cards_html = render_cards_html(projects, "native", t_py, tr_py, ver_key_py, asset_prefix, mac_tests=mac_tests, as_of_day=as_of_day, lang=lang)
-    fast_cards_html = render_cards_html(projects, "fast_track", t_py, tr_py, ver_key_py, asset_prefix, mac_tests=mac_tests, as_of_day=as_of_day, lang=lang)
+    native_cards_html = render_cards_html(projects, "native", t_py, tr_py, ver_key_py, asset_prefix, mac_tests=mac_tests, as_of_day=as_of_day, lang=lang, meta=meta)
+    fast_cards_html = render_cards_html(projects, "fast_track", t_py, tr_py, ver_key_py, asset_prefix, mac_tests=mac_tests, as_of_day=as_of_day, lang=lang, meta=meta)
     mt_rows_html, mt_needs_more, mt_more_txt = render_mac_tests_html(mac_tests, t_py, tr_py, preview_limit=8)
     hw_rows_html = render_hardware_html(hardware, tr_py, tr_hw_py)
     faq_html = render_faq_html(t_py)
@@ -4906,19 +5461,25 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
 
     slim_i18n = slice_i18n_for_lang(i18n_payload, lang, keys=HOME_JS_UI_KEYS)
     projects_slim, mac_tests_telemetry, full_tests_chunk = localize_payload_data(
-        projects, pc_refs, ps5_tools, changelog, hardware, mac_tests, lang, tr_py, as_of_day=as_of_day, t_py=t_py
+        projects, pc_refs, ps5_tools, changelog, hardware, mac_tests, lang, tr_py, as_of_day=as_of_day, t_py=t_py, meta=meta
     )
     tests_payload = json.dumps(full_tests_chunk, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     data_tests_js_text = f"window.METALWATCH_TESTS = {tests_payload};\n"
     tests_ver = text_hash(data_tests_js_text)[:8]
 
     active_16gb_alert_html = render_active_16gb_alert_html(projects, asset_prefix, t_py=t_py, tr_py=tr_py)
+    v21_preview_banner_html = (
+        f'\n    <aside class="v21-banner" id="v21-preview-banner" aria-label="{html.escape(t_py("mw_v21_banner_title"))}">\n'
+        f'      <div class="v21-banner-t">{html.escape(t_py("mw_v21_banner_title"))}</div>\n'
+        f'      <p class="v21-banner-b">{html.escape(t_py("mw_v21_banner_body"))} <a href="#scoring">{html.escape(t_py("mw_v21_banner_link"))}</a></p>\n'
+        f'    </aside>\n'
+    ) if str(meta.get("mw_score_mode") or "").strip().lower() == "preview_v21" else ""
     pc_ps5_fold_summary = (
         t_py("fold_pc_ps5_summary")
         .replace("{pc_name}", str(pc_top["name"]))
         .replace("{pc_score}", f"{float(pc_top['score']):.1f}")
     )
-    folded_active_7d = count_folded_active_7d(projects, mac_tests, as_of_day)
+    folded_active_7d = count_folded_active_7d(projects, mac_tests, as_of_day, meta=meta)
     if folded_active_7d > 0:
         show_all_ports_txt = (
             t_py("ports_show_all_active")
@@ -5192,12 +5753,12 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
 
       <div class="bar-mode-bar">
         <div class="bar-mode-toggle" role="group" aria-label="Progress bar scale">
-          <button type="button" class="bar-mode-btn is-active" data-bar-mode="full" data-i18n="bar_mode_full">{html.escape(t_py("bar_mode_full"))}</button>
-          <button type="button" class="bar-mode-btn" data-bar-mode="zoom" data-i18n="bar_mode_zoom">{html.escape(t_py("bar_mode_zoom"))}</button>
+          <button type="button" class="bar-mode-btn" data-bar-mode="full" data-i18n="bar_mode_full">{html.escape(t_py("bar_mode_full"))}</button>
+          <button type="button" class="bar-mode-btn is-active" data-bar-mode="zoom" data-i18n="bar_mode_zoom">{html.escape(t_py("bar_mode_zoom"))}</button>
         </div>
       </div>
 
-      <div class="bar-views-wrap" data-active-view="full">
+      <div class="bar-views-wrap" data-active-view="zoom">
         <div class="bar-view bar-view-full">
           <div class="bar-track-block">
             <div class="bar-track-head">
@@ -5316,7 +5877,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         </div>
       </div>
     </section>
-
+{v21_preview_banner_html}
     <section class="section-block" id="fast-race">
       <div class="sec-head">
         <div>
@@ -5520,6 +6081,22 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
             </div>
           </div>
 
+          <div class="mw-why-box" id="scoring-v21">
+            <h3 class="mw-why-title" data-i18n="mw_v21_sc_title">{html.escape(t_py("mw_v21_sc_title"))}</h3>
+            <p class="mw-why-desc" data-i18n="mw_v21_sc_desc">{html.escape(t_py("mw_v21_sc_desc"))}</p>
+            <div class="mw-pillars-grid">
+              <div class="mw-pillar-card"><strong>{html.escape(t_py("mw_v21_r1_t"))}</strong><span>{html.escape(t_py("mw_v21_r1_d"))}</span></div>
+              <div class="mw-pillar-card"><strong>{html.escape(t_py("mw_v21_r2_t"))}</strong><span>{html.escape(t_py("mw_v21_r2_d"))}</span></div>
+              <div class="mw-pillar-card"><strong>{html.escape(t_py("mw_v21_r3_t"))}</strong><span>{html.escape(t_py("mw_v21_r3_d"))}</span></div>
+            </div>
+            <div class="micro-kicker" style="margin:14px 0 8px">{html.escape(t_py("mw_v21_cat_head"))}</div>
+            <div class="mw-pillars-grid">
+              <div class="mw-pillar-card"><strong>{html.escape(t_py("mw_v21_c1_t"))}</strong><span>{html.escape(t_py("mw_v21_c1_d"))}</span></div>
+              <div class="mw-pillar-card"><strong>{html.escape(t_py("mw_v21_c2_t"))}</strong><span>{html.escape(t_py("mw_v21_c2_d"))}</span></div>
+              <div class="mw-pillar-card"><strong>{html.escape(t_py("mw_v21_c3_t"))}</strong><span>{html.escape(t_py("mw_v21_c3_d"))}</span></div>
+            </div>
+          </div>
+
           <div class="scoring-grid">
             <div class="scoring-card">
               <div class="micro-kicker" data-i18n="sc_pre_kicker">{html.escape(t_py("sc_pre_kicker"))}</div>
@@ -5706,7 +6283,7 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
     as_of_day = str(meta.get("last_updated_utc") or "")[:10]
 
     proj_by_id = {p["id"]: p for p in projects if p and p.get("id")}
-    mw_by_pid = {p["id"]: compute_mw_score_v2(p, mac_tests, as_of_day=as_of_day) for p in projects if p and p.get("id")}
+    mw_by_pid = {p["id"]: resolve_active_mw_scores(p, mac_tests, meta=meta, as_of_day=as_of_day)[0] for p in projects if p and p.get("id")}
     chip_tests = [r for r in mac_tests if str(r.get("family", "")).lower() == chip_key]
     chip_tests.sort(
         key=lambda r: (
@@ -6098,7 +6675,7 @@ def build_16gb_hub_html(meta, projects, hardware, mac_tests, ecosystem, playbook
         best_16_txt = "tuned Series S community builds"
 
     as_of_day = str(meta.get("last_updated_utc") or "")[:10]
-    mw_by_pid = {p["id"]: compute_mw_score_v2(p, mac_tests, as_of_day=as_of_day) for p in projects if p and p.get("id")}
+    mw_by_pid = {p["id"]: resolve_active_mw_scores(p, mac_tests, meta=meta, as_of_day=as_of_day)[0] for p in projects if p and p.get("id")}
     by_id = {p["id"]: p for p in projects if not p.get("archived")}
     rec_16, rec_16_reason = recommend_port(projects, mac_tests, ram_gb=16, as_of=as_of_day)
     rec_arm64_16, _ = recommend_port(projects, mac_tests, ram_gb=16, zero_wine=True, as_of=as_of_day)
@@ -6636,6 +7213,28 @@ BENCH_JS = """
     on_rendered: "FG ON during run, reporting rendered-only native FPS (includes FG GPU cost)"
   };
 
+  const PROFILE_OPTIONS = {
+    series_s: "Xbox Series S",
+    series_x: "Xbox Series X",
+    ps5: "PS5 (PPSA38500)",
+    synthetic: "Synthetic fixture / Non-retail test",
+    unknown: "Unknown / Not sure"
+  };
+
+  const SCENE_OPTIONS = {
+    rush_hour: "Rush Hour (Standard Benchmark ~150s)",
+    virage: "VIrage Reference (6-Zone Standard Benchmark)",
+    builtin: "Built-in Port Benchmark (e.g., HybridMac 4m, WinMac 5m)",
+    other_scripted: "Other Scripted Benchmark",
+    menus: "Menus / Intro / Cutscene (non-gameplay)",
+    prologue_cell: "Prologue - Cell / Corridor (light interior)",
+    prologue_mixed: "Prologue - Interior / Rooftop / Street Chase (mixed)",
+    boat: "Chapter 1 - Boat & Water Sequence (GPU-heavy exterior)",
+    open_world: "Open World - Free Roam / Driving / City / Highway (heaviest)",
+    replay: "Automated Replay / Headless (e.g., fixed-camera / frame replay)",
+    unknown: "Unknown / Not stated"
+  };
+
   const elInput = document.getElementById("bn-input");
   const elFile = document.getElementById("bn-file");
   const elDrop = document.getElementById("bn-drop");
@@ -6702,6 +7301,7 @@ BENCH_JS = """
         elPort.value = "auto";
         elFg.value = "auto";
         elProfile.value = "auto";
+        if (elScene) elScene.value = "auto";
         elCommit.value = "";
         isDemoLog = true;
         runAnalysis();
@@ -6867,11 +7467,26 @@ BENCH_JS = """
 
   function detectProfile(raw) {
     if (elProfile.value !== "auto") return elProfile.value;
-    if (/PPSA38500|PS5/i.test(raw)) return "PS5 (PPSA38500)";
-    if (/Series\\s*X/i.test(raw)) return "Xbox Series X";
-    if (/Series\\s*S/i.test(raw)) return "Xbox Series S";
-    if (/synthetic|fixture/i.test(raw)) return "Synthetic fixture / Non-retail test";
-    return "Xbox Series S";
+    if (/PPSA38500|PS5/i.test(raw)) return PROFILE_OPTIONS.ps5;
+    if (/Series\\s*X/i.test(raw)) return PROFILE_OPTIONS.series_x;
+    if (/Series\\s*S/i.test(raw)) return PROFILE_OPTIONS.series_s;
+    if (/synthetic|fixture/i.test(raw)) return PROFILE_OPTIONS.synthetic;
+    return PROFILE_OPTIONS.unknown;
+  }
+
+  function detectScene(raw) {
+    if (elScene && elScene.value && elScene.value !== "auto") return elScene.value;
+    if (/rush\\s+hour/i.test(raw)) return SCENE_OPTIONS.rush_hour;
+    if (/virage|6[- ]zone\\s+reference/i.test(raw)) return SCENE_OPTIONS.virage;
+    if (/built[- ]in\\b|score-bench\\.sh|bench-native\\.sh|bench\\.sh|4m\\s+(?:built[- ]in|benchmark)|5m\\s+(?:built[- ]in|benchmark)/i.test(raw)) return SCENE_OPTIONS.builtin;
+    if (/scripted\\s+(?:benchmark|camera|pan|flyover)|abba\\s+\\d+-zone/i.test(raw)) return SCENE_OPTIONS.other_scripted;
+    if (/headless|fixed[- ]camera|automated\\s+replay|frame\\s+replay/i.test(raw)) return SCENE_OPTIONS.replay;
+    if (/prologue[^\\n]{0,40}(?:cell|corridor)|prison\\s*(?:cell|corridor)/i.test(raw)) return SCENE_OPTIONS.prologue_cell;
+    if (/\\bprologue\\b|rooftop|street\\s+chase/i.test(raw)) return SCENE_OPTIONS.prologue_mixed;
+    if (/\\bboat\\b|chapter\\s*1\\b|water\\s+sequence/i.test(raw)) return SCENE_OPTIONS.boat;
+    if (/open[- ]world|free[- ]?roam|\\bdriving\\b|\\bhighway\\b|city\\s+play/i.test(raw)) return SCENE_OPTIONS.open_world;
+    if (/\\bmenus?\\b|main\\s+menu|\\bintro\\b|\\bcutscene\\b/i.test(raw)) return SCENE_OPTIONS.menus;
+    return SCENE_OPTIONS.unknown;
   }
 
   function runAnalysis() {
@@ -6888,7 +7503,7 @@ BENCH_JS = """
     const port = detectPort(raw);
     const trackOpt = mapTrackOption(port, raw);
     const profile = detectProfile(raw);
-    const scene = elScene.value;
+    const scene = detectScene(raw);
 
     const commitMatch = firstMatch(raw, /(?:commit|sha|rev)[=:\\s]+([0-9a-f]{7,12})/i)
       || firstMatch(raw, /(AmericasLauncher\\s+v[0-9.]+)/i)
@@ -6988,8 +7603,11 @@ BENCH_JS = """
 
     const p5FpsStr = firstMatch(raw, /\\bp5\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
     let minFpsStr = firstMatch(raw, /\\bmin\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
+    const low1FpsStr = firstMatch(raw, /1%\\s*low\\s*[:=]?\\s*([0-9]+(?:\\.[0-9]+)?)/i);
     const p10FpsStr = firstMatch(raw, /\\bp10\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
-    const slow5sStr = firstMatch(raw, /slowest\\s*5s\\s*[=:]?\\s*([0-9]+(?:\\.[0-9]+)?)/i);
+    const slow5sStr = firstMatch(raw, /slowest\\s*5\\s*s\\s*[=:]?\\s*([0-9]+(?:\\.[0-9]+)?)/i);
+    const hitches100Str = firstMatch(raw, /\\b(\\d+)\\s+(?:frames|hitches)\\s*>\\s*100\\s*ms\\b/i)
+      || firstMatch(raw, /hitches\\s*>\\s*100\\s*ms\\s*[:=]\\s*(\\d+)\\b/i);
     let samplesStr = firstMatch(raw, /\\bsamples\\s*[=:]\\s*(\\d+)/i) || firstMatch(raw, /\\bn\\s*=\\s*(\\d+)/i);
     const durStr = firstMatch(raw, /duration\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?\\s*[mhs](?:\\s*[0-9]+s)?)/i)
       || firstMatch(raw, /\\b([0-9]+m\\s*[0-9]+s)\\b/i)
@@ -7037,11 +7655,26 @@ BENCH_JS = """
       }
     }
 
+    let fgBlockedNoNative = false;
+    const hasExplicitNative = Boolean(
+      fgHudPairA || fgHudPairB || nativeEqVal !== null || nativeLabelVal !== null
+      || /\\b(?:real|native|rendered(?:[- ]only)?)\\s+(?:fps|frames?)\\b/i.test(raw)
+    );
     if (elFg.value === "on") {
       fgDetected = true;
-      fgReason = "User selected FG was ON (2x Display). Dividing displayed FPS if needed.";
-      if (nativeEqVal === null && nativeLabelVal === null && fpsMedian === null && !fgHudPairA && !fgHudPairB && displayedFps) {
-        nativeFps = Math.round((displayedFps / 2) * 10) / 10;
+      if (hasExplicitNative && nativeFps !== null) {
+        fgReason = "User selected FG was ON; reporting explicit real/rendered Native FPS from log.";
+      } else if (msCeiling) {
+        nativeFps = Math.round(msCeiling * 10) / 10;
+        fpsMedian = null;
+        fpsAvg = null;
+        fgReason = "User selected FG was ON; derived physical Native FPS ceiling from frame_ms/gpu_ms (never dividing displayed FPS).";
+      } else {
+        nativeFps = null;
+        fpsMedian = null;
+        fpsAvg = null;
+        fgBlockedNoNative = true;
+        fgReason = "Frame Gen detected with no real native FPS or frame_ms in log - disable FG or include raw frame_ms to submit.";
       }
     } else if (elFg.value === "off") {
       fgDetected = false;
@@ -7050,12 +7683,22 @@ BENCH_JS = """
       const ratioMismatch = (displayedFps !== null && msCeiling && !sanityRejected && displayedFps > msCeiling * 1.35 && displayedFps <= msCeiling * 2.2);
       if (explicitFg || ratioMismatch) {
         fgDetected = true;
-        if (nativeEqVal === null && nativeLabelVal === null && fpsMedian === null && msCeiling) {
+        if (hasExplicitNative && nativeFps !== null) {
+          fgReason = "Explicit Frame Generation / 2x HUD flag detected in log. Reporting real physical Native FPS only.";
+        } else if (msCeiling) {
           nativeFps = Math.round(msCeiling * 10) / 10;
+          fpsMedian = null;
+          fpsAvg = null;
+          fgReason = explicitFg
+            ? "Explicit Frame Generation / 2x HUD flag detected in log. Derived real physical Native FPS from frame_ms/gpu_ms."
+            : "Reported FPS (" + displayedFps.toFixed(1) + ") exceeds physical 1000/ms ceiling (" + msCeiling.toFixed(1) + " FPS), indicating Frame Gen inflation.";
+        } else {
+          nativeFps = null;
+          fpsMedian = null;
+          fpsAvg = null;
+          fgBlockedNoNative = true;
+          fgReason = "Frame Gen detected with no real native FPS or frame_ms in log - disable FG or include raw frame_ms to submit.";
         }
-        fgReason = explicitFg
-          ? "Explicit Frame Generation / 2x HUD flag detected in log. Reporting real physical Native FPS only."
-          : "Reported FPS (" + displayedFps.toFixed(1) + ") exceeds physical 1000/ms ceiling (" + msCeiling.toFixed(1) + " FPS), indicating Frame Gen inflation.";
       }
     }
 
@@ -7119,17 +7762,21 @@ BENCH_JS = """
     if (fpsAvg !== null) subParts.push("avg " + fpsAvg.toFixed(1));
     if (fpsMedian !== null) subParts.push("med " + fpsMedian.toFixed(1));
     if (minFpsStr) subParts.push("min " + minFpsStr);
+    if (low1FpsStr) subParts.push("1% low " + low1FpsStr);
     if (p5FpsStr) subParts.push("p5 " + p5FpsStr);
     if (p10FpsStr) subParts.push("p10 " + p10FpsStr);
     if (slow5sStr) subParts.push("slowest 5s " + slow5sStr);
+    if (hitches100Str) subParts.push(hitches100Str + " frames >100 ms");
     if (samplesStr) subParts.push(samplesStr + " samples");
     if (durStr) subParts.push(durStr);
     const msTxt = [gpuMs !== null ? ("GPU " + gpuMs + " ms") : "", frameMs !== null ? ("Frame " + frameMs + " ms") : ""].filter(Boolean).join(" / ") || "Not logged";
 
-    const fpsBadgeCls = fgDetected ? "warn" : (sanityRejected ? "warn" : "ok");
-    const fpsBadgeLabel = fgDetected
-      ? "Frame Generation Detected / Suspected"
-      : (sanityRejected ? "Sanity Guard Applied (Derived from Frame Time)" : "Verified Native FPS");
+    const fpsBadgeCls = fgBlockedNoNative ? "crit" : (fgDetected ? "warn" : (sanityRejected ? "warn" : "ok"));
+    const fpsBadgeLabel = fgBlockedNoNative
+      ? "Frame Gen Detected - Real Native FPS Missing"
+      : (fgDetected
+        ? "Frame Generation Detected / Suspected"
+        : (sanityRejected ? "Sanity Guard Applied (Derived from Frame Time)" : "Verified Native FPS"));
 
     document.getElementById("bn-card-fps").innerHTML =
       '<div class="bn-card-kicker">1. REAL NATIVE FPS &amp; ANTI-FRAME GEN CHECK</div>' +
@@ -7162,7 +7809,7 @@ BENCH_JS = """
         '<div class="bn-kv-box"><div class="bn-kv-lbl">Memory / Working Set</div><div class="bn-kv-val">' + escHtml(memSummary) + '</div></div>' +
         '<div class="bn-kv-box"><div class="bn-kv-lbl">GPU Errors</div><div class="bn-kv-val">' + escHtml(errCount) + '</div></div>' +
       '</div>' +
-      '<div class="bn-card-kicker" style="margin-top:4px">AUDITED METALWATCH-VI RUNS (' + escHtml((fam || "all").toUpperCase()) + ')</div>' +
+      '<div class="bn-card-kicker" style="margin-top:4px">Reference runs for same chip/RAM (check scene, RT &amp; preset parity)</div>' +
       '<div class="bn-ref-list">' + refHtml + '</div>';
 
     // Card 3: Matched Playbook & Guide Fixes
@@ -7232,8 +7879,10 @@ BENCH_JS = """
     }
     const extraPerf = [];
     if (msTxt !== "Not logged") extraPerf.push(msTxt);
+    if (low1FpsStr) extraPerf.push("1% low " + low1FpsStr);
     if (p10FpsStr) extraPerf.push("p10 " + p10FpsStr);
     if (slow5sStr) extraPerf.push("slowest 5s " + slow5sStr);
+    if (hitches100Str) extraPerf.push(hitches100Str + " frames >100 ms");
     const metricsLine = fpsPart +
       (extraPerf.length ? (" (" + extraPerf.join(", ") + ")") : "") +
       (fgDetected ? " [FG excluded]" : "");
@@ -7311,12 +7960,24 @@ BENCH_JS = """
         elStatus.textContent = "Demo logs cannot be submitted to MetalWatch-VI. Paste or drop your own Mac log first.";
         elInput.focus();
       };
+    } else if (fgBlockedNoNative) {
+      elIssueLink.href = "#bn-input";
+      elIssueLink.removeAttribute("target");
+      elIssueLink.setAttribute("aria-disabled", "true");
+      elIssueLink.style.opacity = "0.55";
+      elIssueLink.style.cursor = "not-allowed";
+      elIssueLink.textContent = "FG Only - Include Native FPS or frame_ms to Submit";
+      elIssueLink.onclick = (e) => {
+        e.preventDefault();
+        elStatus.textContent = "Frame Gen detected with no real native FPS or frame_ms in log - disable FG or include raw frame_ms to submit.";
+        elInput.focus();
+      };
     } else {
       elIssueLink.setAttribute("target", "_blank");
       elIssueLink.setAttribute("aria-disabled", "false");
       elIssueLink.style.opacity = "";
       elIssueLink.style.cursor = "";
-      elIssueLink.textContent = "Submit Verified Benchmark on GitHub ↗";
+      elIssueLink.textContent = "Submit Benchmark for Review on GitHub ↗";
       elIssueLink.onclick = null;
       elIssueLink.href = "https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new?" + params.toString();
     }
@@ -7634,17 +8295,24 @@ def build_bench_html(meta, projects, mac_tests, site_root, css_ver, img_size, be
               <option value="Xbox Series X">Xbox Series X</option>
               <option value="PS5 (PPSA38500)">PS5 (PPSA38500)</option>
               <option value="Synthetic fixture / Non-retail test">Synthetic fixture / Non-retail test</option>
+              <option value="Unknown / Not sure">Unknown / Not sure</option>
             </select>
           </div>
           <div class="bn-field bn-field-wide">
             <label for="bn-scene">Benchmark Scene / Workload</label>
             <select id="bn-scene" class="sort-select">
+              <option value="auto" selected>Auto-detect</option>
+              <option value="Rush Hour (Standard Benchmark ~150s)">Rush Hour (Standard Benchmark ~150s)</option>
+              <option value="VIrage Reference (6-Zone Standard Benchmark)">VIrage Reference (6-Zone Standard Benchmark)</option>
+              <option value="Built-in Port Benchmark (e.g., HybridMac 4m, WinMac 5m)">Built-in Port Benchmark (e.g., HybridMac 4m, WinMac 5m)</option>
+              <option value="Other Scripted Benchmark">Other Scripted Benchmark</option>
               <option value="Menus / Intro / Cutscene (non-gameplay)">Menus / Intro / Cutscene (non-gameplay)</option>
               <option value="Prologue - Cell / Corridor (light interior)">Prologue - Cell / Corridor (light interior)</option>
               <option value="Prologue - Interior / Rooftop / Street Chase (mixed)">Prologue - Interior / Rooftop / Street Chase (mixed)</option>
               <option value="Chapter 1 - Boat &amp; Water Sequence (GPU-heavy exterior)">Chapter 1 - Boat &amp; Water Sequence (GPU-heavy exterior)</option>
-              <option value="Open World - Free Roam / Driving / City / Highway (heaviest)" selected>Open World - Free Roam / Driving / City / Highway (heaviest)</option>
+              <option value="Open World - Free Roam / Driving / City / Highway (heaviest)">Open World - Free Roam / Driving / City / Highway (heaviest)</option>
               <option value="Automated Replay / Headless (e.g., fixed-camera / frame replay)">Automated Replay / Headless (e.g., fixed-camera / frame replay)</option>
+              <option value="Unknown / Not stated">Unknown / Not stated</option>
             </select>
           </div>
           <div class="bn-field">
@@ -7665,15 +8333,50 @@ def build_bench_html(meta, projects, mac_tests, site_root, css_ver, img_size, be
         <article id="bn-card-bottleneck" class="bn-card"></article>
         <article id="bn-card-fixes" class="bn-card"></article>
         <article class="bn-card">
-          <div class="bn-card-kicker">4. SHARE CLEAN SUMMARY OR SUBMIT VERIFIED BENCHMARK</div>
+          <div class="bn-card-kicker">4. SHARE CLEAN SUMMARY OR SUBMIT BENCHMARK FOR REVIEW</div>
           <p class="bn-body">Privacy-scrubbed summary (auto-redacts <code>/Users/</code> paths, executable filenames, and IPv4 addresses):</p>
           <pre id="bn-summary-pre" class="bn-summary-pre"></pre>
           <div class="bn-share-btns">
             <button type="button" id="bn-copy-sum" class="hero-cta">Copy Clean Summary (Reddit / X / Discord)</button>
-            <a id="bn-issue-link" class="hero-cta glow" href="#" target="_blank" rel="noopener noreferrer" data-mw-kpi="bench-submit">Submit Verified Benchmark on GitHub ↗</a>
+            <a id="bn-issue-link" class="hero-cta glow" href="#" target="_blank" rel="noopener noreferrer" data-mw-kpi="bench-submit">Submit Benchmark for Review on GitHub ↗</a>
           </div>
         </article>
       </div>
+
+      <details class="sec-fold" id="dev-bench-spec" style="margin-top:18px">
+        <summary class="sec-fold-summary">
+          <div>
+            <div class="micro-kicker">PORT DEVELOPER SPEC · MW-SCORE v2.1 TELEMETRY &amp; 2-CLICK SUBMIT</div>
+            <h2 class="sec-fold-title">For Port Developers: Standard Benchmark (Rush Hour / VIrage) &amp; 2-Click Submit Spec</h2>
+            <div class="sec-fold-sub">Exact clean-room GitHub Issue prefill parameters and recommended telemetry fields for lossless /bench/ parsing.</div>
+          </div>
+          <span class="faq-chev" aria-hidden="true">+</span>
+        </summary>
+        <div class="sec-fold-body">
+          <div class="mw-pillars-grid" style="margin-bottom:14px">
+            <div class="mw-pillar-card"><strong>Standard Benchmark (Rush Hour / VIrage)</strong><span>Repeatable fixed-route or multi-zone suites (Rush Hour ~150s, VIrage 6-zone, built-in 4m/5m). Exempt from the v2.1 &lt;5m duration cap.</span></div>
+            <div class="mw-pillar-card"><strong>Real Gameplay (&gt;=5m Stock)</strong><span>Continuous open-world driving or combat at stock 100% draw distance, peds, and traffic (pure native FPS, FG OFF).</span></div>
+            <div class="mw-pillar-card"><strong>Endurance (30m / 60m / 120m+)</strong><span>Crash-free continuous soak logging <code>frames &gt;100 ms</code> hitch rate (&lt;=0.5/min unlocks full 7.5 pts), measured vs total duration, peak RAM, and swap.</span></div>
+          </div>
+          <p class="bn-body" style="margin-bottom:8px"><strong>Recommended 1-line summary telemetry:</strong> <code>avg</code>, <code>median</code>, <code>1% low / p10</code>, <code>frames &gt;100 ms</code>, <code>duration</code> (measured vs total), <code>peak RAM</code>, <code>swap</code>, <code>GPU errors</code>, plus <code>frame_ms</code>, <code>gpu_ms</code>, <code>FG=OFF</code>, and stock commit SHA.</p>
+          <p class="bn-body" style="margin-bottom:8px"><strong>Exact clean-room 2-click GitHub prefill URL params (<code>benchmark_report.yml</code>):</strong></p>
+          <pre class="bn-summary-pre">https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new?template=benchmark_report.yml
+  &amp;title=[Mac Test] &lt;Port&gt; on &lt;Chip&gt; / &lt;RAM&gt;: &lt;Native FPS&gt;
+  &amp;project=&lt;Port Name&gt;
+  &amp;source_url=&lt;Public GitHub/Codeberg URL + short SHA&gt;
+  &amp;build_type=Stock release / unmodified main
+  &amp;hardware=Model: ... | Chip: ... | GPU: ...c | RAM: ... GB | macOS: ...
+  &amp;track=&lt;Exact Execution Stack dropdown string&gt;
+  &amp;profile=Xbox Series S | Xbox Series X | PS5 (PPSA38500) | Unknown / Not sure
+  &amp;scene=Rush Hour (Standard Benchmark ~150s) | VIrage Reference (6-Zone Standard Benchmark) | ...
+  &amp;ray_tracing=Hardware Metal RT (M3+ ray queries - Full or Indoors) | ...
+  &amp;fg_mode=Frame Generation OFF (preferred - pure native FPS)
+  &amp;metrics=&lt;avg / median native FPS, frame ms, GPU ms, 1% low / p10, frames &gt;100 ms&gt;
+  &amp;stability=&lt;measured / total duration, peak RAM, swap delta, thermal, GPU errors&gt;
+  &amp;visuals=&lt;internal-&gt;output res, upscaler, stock 100% draw/peds/traffic&gt;
+  &amp;notes=&lt;clean-room flags and hardware notes only; zero game files/links&gt;</pre>
+        </div>
+      </details>
     </section>
 
     <section class="section-block" id="faq">
@@ -7744,8 +8447,8 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
     active = [p for p in projects if not p.get("archived")]
     by_id = {p["id"]: p for p in active}
     as_of_day = str(meta.get("last_updated_utc") or "")[:10]
-    mw_by_pid = {p["id"]: compute_mw_score_v2(p, mac_tests, as_of_day=as_of_day) for p in active}
-    top_kpi_ids = _top_kpi_port_ids(projects, mac_tests, as_of_day=as_of_day, limit=12)
+    mw_by_pid = {p["id"]: resolve_active_mw_scores(p, mac_tests, meta=meta, as_of_day=as_of_day)[0] for p in active}
+    top_kpi_ids = _top_kpi_port_ids(projects, mac_tests, as_of_day=as_of_day, limit=12, meta=meta)
     playable_active = sorted(
         [p for p in active if (p.get("scoring") or {}).get("playable")],
         key=lambda x: (0 if x.get("verification") == "Verified" else 1, -mw_by_pid[x["id"]]["score"], -float(x["score"]), x["id"]),
@@ -7792,7 +8495,7 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
     def _pstat(p):
         if not p:
             return "Insufficient verified evidence for this exact configuration"
-        mw = mw_by_pid.get(p["id"]) or compute_mw_score_v2(p, mac_tests, as_of_day=as_of_day)
+        mw = mw_by_pid.get(p["id"]) or resolve_active_mw_scores(p, mac_tests, meta=meta, as_of_day=as_of_day)[0]
         return f"{p['name']} (MW {mw['score']:.1f} {mw['grade']} · {p['verification']})"
 
     def _best_observed(p):
@@ -8363,7 +9066,7 @@ def build_fixes_html(meta, projects, mac_tests, ecosystem, playbook, site_root, 
     lch_label = f"{lch_name} {lch_ver}".strip() if lch_ver else lch_name
 
     as_of_day = str(meta.get("last_updated_utc") or "")[:10]
-    mw_by_pid = {p["id"]: compute_mw_score_v2(p, mac_tests, as_of_day=as_of_day) for p in active}
+    mw_by_pid = {p["id"]: resolve_active_mw_scores(p, mac_tests, meta=meta, as_of_day=as_of_day)[0] for p in active}
     page_title = "VI Mac Fixes | 16 GB OOM, Crashes, Stutter & Saves"
     page_desc = (
         "Fix VI crashes on Apple Silicon M1-M6: 16 GB out-of-memory errors, Metal 3/4 hangs, "
@@ -8373,7 +9076,7 @@ def build_fixes_html(meta, projects, mac_tests, ecosystem, playbook, site_root, 
     org_entity = _org_entity(site_root)
 
     def _fix_mw(p):
-        m = mw_by_pid.get(p["id"]) or compute_mw_score_v2(p, mac_tests, as_of_day=as_of_day)
+        m = mw_by_pid.get(p["id"]) or resolve_active_mw_scores(p, mac_tests, meta=meta, as_of_day=as_of_day)[0]
         return f"MW {m['score']:.1f} {m['grade']}"
 
     archived_rows = []
@@ -9733,8 +10436,8 @@ def build_port_hub_html(hub, meta, projects, mac_tests, ecosystem, playbook, sit
     p_score = float(primary.get("score") or 0.0)
     p_ver = str(primary.get("verification") or "Unverified")
     as_of_day = str(meta.get("last_updated_utc") or "")[:10]
-    p_mw = compute_mw_score_v2(primary, mac_tests, as_of_day=as_of_day)
-    top_kpi_ids = _top_kpi_port_ids(projects, mac_tests, as_of_day=as_of_day, limit=12)
+    p_mw, _ = resolve_active_mw_scores(primary, mac_tests, meta=meta, as_of_day=as_of_day)
+    top_kpi_ids = _top_kpi_port_ids(projects, mac_tests, as_of_day=as_of_day, limit=12, meta=meta)
     primary_kpi_slug = _kpi_port_slug(primary["id"], top_kpi_ids)
     winmac_alert_html = render_active_16gb_alert_html(hub_projects, asset_prefix="../../")
     primary_short = str(primary.get("summary_short") or primary.get("milestone") or "")
@@ -9803,8 +10506,8 @@ def build_port_hub_html(hub, meta, projects, mac_tests, ecosystem, playbook, sit
     elif slug == "macbox-gdk":
         srt_p = proj_by_id.get("srt54558-macbox-gdk")
         ox_p = proj_by_id.get("0xjohnny-halfwave-metal")
-        srt_mw_d = compute_mw_score_v2(srt_p, mac_tests, as_of_day=as_of_day) if srt_p else p_mw
-        ox_mw_d = compute_mw_score_v2(ox_p, mac_tests, as_of_day=as_of_day) if ox_p else p_mw
+        srt_mw_d = resolve_active_mw_scores(srt_p, mac_tests, meta=meta, as_of_day=as_of_day)[0] if srt_p else p_mw
+        ox_mw_d = resolve_active_mw_scores(ox_p, mac_tests, meta=meta, as_of_day=as_of_day)[0] if ox_p else p_mw
         srt_mw = f"{srt_mw_d['score']:.1f} {srt_mw_d['grade']}"
         ox_mw = f"{ox_mw_d['score']:.1f} {ox_mw_d['grade']}"
         page_title = "MacBox GDK Benchmarks | srt54558 vs 0xjohnny on Mac"
@@ -9895,7 +10598,7 @@ def build_port_hub_html(hub, meta, projects, mac_tests, ecosystem, playbook, sit
             f'<ul style="margin:4px 0 0 18px;padding:0;font-size:0.86rem;color:var(--text-3);line-height:1.45">{block_items}</ul></div>'
             if block_items else ""
         )
-        mw_card = compute_mw_score_v2(p, mac_tests, as_of_day=as_of_day)
+        mw_card, _ = resolve_active_mw_scores(p, mac_tests, meta=meta, as_of_day=as_of_day)
         kpi_slug = _kpi_port_slug(p["id"], top_kpi_ids)
         overview_cards.append(
             f'<article class="pb-card">'
@@ -12486,19 +13189,21 @@ def render_badge_svg(label, value, color="#ec4899"):
     )
 
 
-def build_badges(projects, mac_tests, as_of_day=None):
-    """Build legacy PortWatch % badges plus live MW-Score v2.0 SVG badges keyed by filename."""
+def build_badges(projects, mac_tests, as_of_day=None, meta=None):
+    """Build legacy PortWatch % badges plus live MW-Score SVG badges keyed by filename."""
     badges = {}
     mw_by_pid = {}
+    is_v21 = str((meta or {}).get("mw_score_mode") or "").strip().lower() == "v21"
+    mw_lbl = "MW-Score v2.1" if is_v21 else "MW-Score v2.0"
     for p in projects:
         score = float(p["score"])
         tag, col = _project_badge_tag_color(p)
         badges[f"{p['id']}.svg"] = render_badge_svg("MetalWatch VI", f"{score:.1f}% · {tag}", col)
         if not p.get("archived"):
-            mw = compute_mw_score_v2(p, mac_tests, as_of_day=as_of_day)
+            mw, _ = resolve_active_mw_scores(p, mac_tests, meta=meta, as_of_day=as_of_day)
             mw_by_pid[p["id"]] = mw
             badges[f"mw-{p['id']}.svg"] = render_badge_svg(
-                "MW-Score v2.0", f"{mw['score']:.1f} {mw['grade']} · {tag}", col
+                mw_lbl, f"{mw['score']:.1f} {mw['grade']} · {tag}", col
             )
 
     native_best = max((p for p in projects if p["track"] == "native"), key=lambda x: x["score"])
@@ -12533,7 +13238,11 @@ def build_api_latest_json(meta, projects, pc_refs, ps5_tools, changelog, mac_tes
     as_of_day = str(meta.get("last_updated_utc") or "")[:10]
     proj_out = []
     for p in sorted(projects, key=lambda x: -float(x["score"])):
-        mw_res = compute_mw_score_v2(p, mac_tests, as_of_day=as_of_day)
+        mw_res, mw_prev = resolve_active_mw_scores(p, mac_tests, meta=meta, as_of_day=as_of_day)
+        mw_v21 = mw_prev if mw_prev is not None else (
+            mw_res if str((meta or {}).get("mw_score_mode") or "").strip().lower() == "v21"
+            else compute_mw_score_v21(p, mac_tests, as_of_day=as_of_day)
+        )
         proj_out.append({
             "id": p["id"],
             "name": p["name"],
@@ -12551,6 +13260,9 @@ def build_api_latest_json(meta, projects, pc_refs, ps5_tools, changelog, mac_tes
             "mw_score": mw_res["score"],
             "mw_grade": mw_res["grade"],
             "mw_breakdown": mw_res["breakdown"],
+            "mw_score_v21": mw_v21["score"],
+            "mw_grade_v21": mw_v21["grade"],
+            "mw_breakdown_v21": mw_v21["breakdown"],
             "activity_status": mw_res["activity_status"],
             "playable": bool((p.get("scoring") or {}).get("playable")),
             "milestone": p["milestone"],
@@ -12566,6 +13278,8 @@ def build_api_latest_json(meta, projects, pc_refs, ps5_tools, changelog, mac_tes
         "site_url": f"{site_root}/",
         "last_updated_utc": meta["last_updated_utc"],
         "portwatch_synced_utc": meta.get("portwatch_synced_utc", meta["last_updated_utc"]),
+        "mw_score_mode": str(meta.get("mw_score_mode") or "v20"),
+        "mw_score_preview_until": str(meta.get("mw_score_preview_until") or ""),
         "policy": meta["disclaimer"],
         "counts": {
             "projects_total": len(projects),
@@ -12672,11 +13386,12 @@ def build_llms_txt(meta, projects, pc_refs, ps5_tools, mac_tests, site_root, pla
     active_count = len(active_projects)
     archived_count = len(projects) - active_count
     as_of_day = str(meta.get("last_updated_utc") or "")[:10]
-    mw_by_pid = {p["id"]: compute_mw_score_v2(p, mac_tests, as_of_day=as_of_day) for p in active_projects}
+    mw_by_pid = {p["id"]: resolve_active_mw_scores(p, mac_tests, meta=meta, as_of_day=as_of_day)[0] for p in active_projects}
 
     def _mw_tag(p):
-        m = mw_by_pid.get(p["id"]) or compute_mw_score_v2(p, mac_tests, as_of_day=as_of_day)
-        return f"MW-Score v2.0 {m['score']:.1f}/100 ({m['grade']} · {p['verification']})"
+        m = mw_by_pid.get(p["id"]) or resolve_active_mw_scores(p, mac_tests, meta=meta, as_of_day=as_of_day)[0]
+        ver_lbl = "MW-Score v2.1" if str(meta.get("mw_score_mode") or "").strip().lower() == "v21" else "MW-Score v2.0"
+        return f"{ver_lbl} {m['score']:.1f}/100 ({m['grade']} · {p['verification']})"
 
     native_top = sorted(
         (p for p in active_projects if p["track"] == "native"),
@@ -12864,7 +13579,7 @@ def build_readme(meta, projects, pc_refs, ps5_tools, mac_tests=None, playbook=No
     active_projects = [p for p in projects if not p.get("archived")]
     archived_count = len(projects) - len(active_projects)
     mw_by_id = {
-        p["id"]: compute_mw_score_v2(p, tests_list, as_of_day=as_of_day)
+        p["id"]: resolve_active_mw_scores(p, tests_list, meta=meta, as_of_day=as_of_day)[0]
         for p in active_projects
     }
 
@@ -12992,11 +13707,12 @@ def build_readme(meta, projects, pc_refs, ps5_tools, mac_tests=None, playbook=No
         "| **32-48+ GB RAM** | Series X headroom | Comfortable margin for Series X profiles, higher resolutions, and long sessions |",
         "| **M3-M6 (Apple9-11)** | HW RT + Mesh cutoff | Native Hardware RT and Mesh Shaders; M1/M2 (Apple7-8) emulate them via compute at higher GPU cost |",
         "",
-        "## How MW-Score v2.0 Works",
+        "## How MW-Score Works (v2.0 Live · v2.1 Preview through Jan 1)",
         "",
-        "- **30 + 70 rubric (Grades S to D):** Pre-playable ports score 0-30 on boot/render milestones; playable ports start at 30 and earn up to 70 across Native Perf (24), Visuals/RT (14), Stability (12), Breadth/16 GB (10), Native Arch (6), and Accessibility (4), minus active regression penalties.",
-        "- **Zero Frame Gen inflation:** Only real rendered Native FPS counts; Frame Generation and MetalFX Frame Interpolation are excluded.",
-        "- **Self-reported cap + PortWatch parity:** Unverified builds cap at **52.0 (C-)** until an independent second-Mac FG-off test is logged. Legacy PortWatch % parity stays visible on cards and in the JSON API.",
+        "- **30 + 70 budget (Grades S to D):** Pre-playable ports score 0-30 on boot/render milestones; playable ports start at 30 and earn up to 70 across Native Perf (24), Visuals/RT (14), Stability (12), Breadth/16 GB (10), Native Arch (6), and Accessibility (4), minus active regression penalties. Zero Frame Generation inflation; Self-reported builds cap at **52.0 (C-)**; legacy PortWatch % parity stays visible on cards and in the JSON API.",
+        "- **v2.1 Preview (switches Jan 2):** Tightens every port on the same binary anti-gaming rules: linear 0-60 FPS (0-12) + real `1% low`/`p10` floor (0-3), M1-M4 vs any-gen `<=12c` base split (skipping `<3m` pre-throttle clips), real 4K SX check (stripping `Virtual 4K UI`, no free floor), stock-only runs (PR branches/local tweaks are info-only), 30 FPS binary cap on light scenes/reduced sliders/`<5m` non-standard clips, hitch-capped endurance (`frames >100 ms`), HW RT full `3.0` at `>=20` FPS stock, and non-M6 (M1-M5) 16 GB survival.",
+        "- **Grade S Excellence Gate (`>=90.0`):** Requires stock uncapped `>=40.0` native FPS with `1% low`/`p10 >=25.0`, verified `>=18.0` native FPS on an M1-M4 `<=12c` base/16 GB Mac, and `0.0` active regression penalty (else capped at **89.9 A+**).",
+        "- **Benchmark categories:** **Standard Benchmark** (`Rush Hour` / `VIrage` / built-in 4m-5m, exempt from `<5m` cap), **Real Gameplay** (`>=5m` stock 100% draw/peds/traffic), and **Endurance** (`30m`/`60m`/`120m+` with hitch rate, peak RAM, and swap).",
         "",
         "## Contribute a Benchmark or Track Your Port",
         "",
@@ -13161,7 +13877,7 @@ def main():
         f.write(build_progress_json(meta, projects, mac_tests))
     badges_dir = os.path.join(DOCS_DIR, "badges")
     os.makedirs(badges_dir, exist_ok=True)
-    badges = build_badges(projects, mac_tests, as_of_day=str(meta.get("last_updated_utc") or "")[:10])
+    badges = build_badges(projects, mac_tests, as_of_day=str(meta.get("last_updated_utc") or "")[:10], meta=meta)
     for fname, svg_txt in badges.items():
         with open(os.path.join(badges_dir, fname), "w", encoding="utf-8") as f:
             f.write(svg_txt)
