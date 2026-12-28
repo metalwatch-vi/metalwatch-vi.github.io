@@ -12,7 +12,7 @@
       "release_tag": "mac-3.8.0",
       "release_date": "2026-12-26",
       "license": "GPL-3.0",
-      "stars": 75,
+      "stars": 76,
       "platforms": "Apple Silicon (M1-M6) · macOS 15+",
       "ui_stack": "Native macOS .app (Avalonia)",
       "short_desc": "Multi-port Avalonia app ({version}): adds a sidebar Mods page (.dll/.asi toggle isolated per runner for WinMac & Vodka macOS) alongside live MetalWatch-VI MW-Score v2.0 runner sorting, SHA-256 update checks, Rosetta 2 vs Native ARM64 Wine 12 switching, shared saves, and Palmera save detection.",
@@ -50,20 +50,20 @@
       "repo": "sahib453/WinMac",
       "url": "https://github.com/sahib453/WinMac",
       "releases_url": "https://github.com/sahib453/WinMac/releases",
-      "version": "v0.1.19",
-      "release_tag": "v0.1.19",
-      "release_date": "2026-12-26",
+      "version": "v0.1.20",
+      "release_tag": "v0.1.20",
+      "release_date": "2026-12-27",
       "license": "GPL-3.0",
-      "stars": 743,
+      "stars": 773,
       "platforms": "Apple Silicon (M1-M6) · macOS 15+",
       "ui_stack": "Native SwiftUI .app",
-      "short_desc": "Official standalone SwiftUI app for WinMac ({version}): ready-built 4 GB engine (minutes, no Homebrew/Xcode), live F10 HDR page & override indicators, lower M5 FG and M3/M4 FSR 4 costs, 4 play goals, filterable Configs, signed A/B benchmarks, and optional Native ARM64 Wine.",
-      "tagline": "Official standalone native SwiftUI app shipped directly with WinMac: v0.1.19 (3247e0c/60f9694) brings an HDR brightness fix with a live F10 HDR page, F10 override indicators in WinMac.app, lower M5 Frame Gen and M3/M4 FSR 4 GPU costs, phone gallery photo copyback (#533), power-line dot fixes (#597), all-core lamp grid (-1.2 ms, #643), and wired DualSense speaker support on ARM64 alongside the redesigned UI and ready-built 49 MB engine (~4 GB disk in minutes, no Homebrew or Xcode needed).",
+      "short_desc": "Official standalone SwiftUI app for WinMac ({version}): ready-built 4 GB engine (minutes, no Homebrew/Xcode), PS5 Pro console profile, M5/M6 full-pixel sun shadows, SDR FG polish, Bluetooth DualSense haptics/speaker, ~90 opt-in switches, signed A/B benchmarks, and optional Native ARM64 Wine.",
+      "tagline": "Official standalone native SwiftUI app shipped directly with WinMac: v0.1.20 (94148e6, 115-PR batch) adds a PS5 Pro console profile, full-pixel sun shadows default on M5/M6, SDR Frame Gen shadow/outline/text polish (#808), M3/M4 RT top-level refits (#805), Bluetooth DualSense haptics and speaker support, #623 WINMAC_SHORT_YIELD, Metal 4 compiler restored on macOS 26, and ~90 opt-in switches alongside the ready-built 49 MB engine (~4 GB disk in minutes, no Homebrew or Xcode needed).",
       "steps": [
         {
           "num": "01",
           "title": "Download & Extract Folder",
-          "desc": "Grab WinMac-v0.1.19-macOS-arm64.zip (SHA-256 verified, with signed Radicle mirror fallback when GitHub fails), unzip to a writable folder, and open WinMac.app. Saves live in one shared ~/Library/Application Support/WinMac/Saves folder across Rosetta 2 and Native ARM64 Wine, with synced prebuilder ABI updates."
+          "desc": "Grab WinMac-v0.1.20-macOS-arm64.zip (SHA-256 verified, with signed Radicle mirror fallback when GitHub fails), unzip to a writable folder, and open WinMac.app. Saves live in one shared ~/Library/Application Support/WinMac/Saves folder across Rosetta 2 and Native ARM64 Wine, with synced prebuilder ABI updates."
         },
         {
           "num": "02",
@@ -73,7 +73,7 @@
         {
           "num": "03",
           "title": "Live F10 HDR, Override Indicators & Signed A/B Benchmarks",
-          "desc": "Redesigned light/dark app recommends one of 4 play goals for your Mac, explains every toggle inline, highlights active F10 overrides directly in WinMac.app, adds a live F10 HDR brightness page, cuts M5 FG and M3/M4 FSR 4 GPU cost, filters community Configs (winmac.sahib.win) by chip and RAM, and ships built-in signed A/B Benchmarks."
+          "desc": "Redesigned light/dark app recommends one of 4 play goals for your Mac, adds the new PS5 Pro console profile and ~90 documented opt-in switches, highlights active F10 overrides directly in WinMac.app, includes a live F10 HDR brightness page, filters community Configs (winmac.sahib.win) by chip and RAM, and ships built-in signed A/B Benchmarks."
         },
         {
           "num": "04",
@@ -81,7 +81,7 @@
           "desc": "Select your own Series S/X executable under Play, let first-run shader translation finish (or run Prepare all pipelines, restored in v0.1.17), then quit and relaunch for full cached speed with optional built-in benchmark recording."
         }
       ],
-      "latest_release_note": "v0.1.19 (3247e0c/60f9694, 2026-12-26) fixes dark HDR with a live F10 HDR brightness page, cuts M5 Frame Gen and M3/M4 FSR 4 GPU costs, highlights F10 overrides in WinMac.app, fixes phone gallery photos (#533) and power-line dots (#597), speeds up the all-core lamp grid by 1.2 ms (#643), and adds wired DualSense speaker support on Native ARM64 Wine.",
+      "latest_release_note": "v0.1.20 (94148e6, 2026-12-27, 115-PR batch) adds a PS5 Pro console profile, full-pixel sun shadows default on M5/M6, SDR FG shadow/outline/text polish (#808), M3/M4 RT refits (#805), Bluetooth DualSense haptics and speaker, #623 WINMAC_SHORT_YIELD, Metal 4 compiler restored on macOS 26, and ~90 opt-in switches.",
       "disclaimer": "Official WinMac-only launcher (use Americas Launcher above for multi-port switching across MacBox GDK, WinMac, and BareMetalVI). Unnotarized preview; zero game files, title shaders, keys, or SDKs included."
     }
   ]

@@ -11,25 +11,25 @@ Independent tracker for running, translating, or recompiling Xbox Series and PS5
 | Port | MW-Score | Best Verified Native FPS | Stack | Repo |
 | :--- | :---: | :--- | :--- | :--- |
 | **WinMac (sahib453)** | [**91.1** (S)](https://metalwatch-vi.github.io/#proj-winmac-sahib453) | 43.9 avg (M4 Max 64 GB) | Hybrid · ARM64 Wine | [sahib453/WinMac](https://github.com/sahib453/WinMac) |
-| **Florida Driving Sim** | [**86.6** (A+)](https://metalwatch-vi.github.io/#proj-florida-driving-sim) | 35.2 med (M5 Pro 64 GB) | Hybrid · ARM64 Wine | [RobinWithoutBatman/florida-driving-sim](https://codeberg.org/RobinWithoutBatman/florida-driving-sim) |
-| **HybridMac (TheHandsomeShr3k)** | [**80.0** (A)](https://metalwatch-vi.github.io/#proj-hybridmac) | 34.5 med (M5 Pro 48 GB) | Hybrid · ARM64 Wine | [TheHandsomeShr3k/HybridMac](https://github.com/TheHandsomeShr3k/HybridMac) |
+| **Florida Driving Sim** | [**90.1** (S)](https://metalwatch-vi.github.io/#proj-florida-driving-sim) | 35.2 med (M5 Pro 64 GB) | Hybrid · ARM64 Wine | [RobinWithoutBatman/florida-driving-sim](https://codeberg.org/RobinWithoutBatman/florida-driving-sim) |
+| **HybridMac (TheHandsomeShr3k)** | [**79.0** (A-)](https://metalwatch-vi.github.io/#proj-hybridmac) | 34.5 med (M5 Pro 48 GB) | Hybrid · ARM64 Wine | [TheHandsomeShr3k/HybridMac](https://github.com/TheHandsomeShr3k/HybridMac) |
 | **vodka-macos (mathiash98)** | [**77.9** (A-)](https://metalwatch-vi.github.io/#proj-vodka-macos) | 30.0 med (M5 Max 64 GB) | ARM64 Wine + D3DMetal | [mathiash98/vodka-macos](https://github.com/mathiash98/vodka-macos) |
 | **MacBox GDK · srt54558 Fork (@1kristijan)** | [**71.0** (B+)](https://metalwatch-vi.github.io/#proj-srt54558-macbox-gdk) | 27.0 avg (M4 Max 128 GB) | Hybrid · ARM64 Wine | [srt54558/macbox-gdk](https://github.com/srt54558/macbox-gdk) |
 | **MacBox GDK (0xjohnny Direct Metal)** | [**68.8** (B)](https://metalwatch-vi.github.io/#proj-0xjohnny-halfwave-metal) | 26.0 med (M5 Pro 48 GB) | Hybrid · Rosetta | [0xjohnnydev/macbox-gdk](https://github.com/0xjohnnydev/macbox-gdk) |
-| **ZverDVD M1 Max (Animacustoms)** | [**62.2** (B-)](https://metalwatch-vi.github.io/#proj-zverdvd-m1-max) | 22.2 avg (M2 Max 32 GB) | Hybrid · Rosetta | [Animacustoms/ZverDVD_M1_Max](https://github.com/Animacustoms/ZverDVD_M1_Max) |
+| **ZverDVD M1 Max (Animacustoms)** | [**63.6** (B-)](https://metalwatch-vi.github.io/#proj-zverdvd-m1-max) | 26.5 avg (M2 Max 32 GB) | Hybrid · Rosetta | [Animacustoms/ZverDVD_M1_Max](https://github.com/Animacustoms/ZverDVD_M1_Max) |
 | **larp-macos (baghdady92usa)** | [**52.0** (C-)](https://metalwatch-vi.github.io/#proj-larp-macos) | Self-reported | Wine + D3DMetal | [baghdady92usa/larp-macos](https://git.gtahub.st/baghdady92usa/larp-macos) |
 
 ### Native Metal (Zero Wine · Direct to Metal / ARM64)
 
 | Port | MW-Score | Best Verified Native FPS | Stack | Repo |
 | :--- | :---: | :--- | :--- | :--- |
-| **BareMetalVI** | [**71.9** (B+)](https://metalwatch-vi.github.io/#proj-baremetalvi) | 17.7 med (M4 Pro 24 GB) | Pure ARM64 · Direct Metal | [BareMetalVI/BareMetalVI](https://github.com/BareMetalVI/BareMetalVI) |
+| **BareMetalVI** | [**72.6** (B+)](https://metalwatch-vi.github.io/#proj-baremetalvi) | 20.0 med (M4 Pro 48 GB) | Pure ARM64 · Direct Metal | [BareMetalVI/BareMetalVI](https://github.com/BareMetalVI/BareMetalVI) |
+| **Hayt (dartersfloss)** | [**52.0** (C-)](https://metalwatch-vi.github.io/#proj-hayt) | Self-reported | Native Metal · Rosetta | [dartersfloss/hayt](https://github.com/dartersfloss/hayt) |
 | **VIvid (Deya012 Native Metal · 16 GB)** | [**51.4** (C)](https://metalwatch-vi.github.io/#proj-deya012-macos-metal) | 4.5 FPS (M4 16 GB) | Native Metal · Rosetta | [Deya012/VIvid](https://github.com/Deya012/VIvid) |
 | **shitisix Native-Victory (ARM64)** | [**47.0** (C-)](https://metalwatch-vi.github.io/#proj-shitisix-native-victory) | Self-reported | Pure ARM64 · Direct Metal | [shitisix/native-victory-macos](https://github.com/shitisix/native-victory-macos) |
 | **Leonida Native (LakshanSivakumar)** | [**43.0** (C-)](https://metalwatch-vi.github.io/#proj-leonida-native) | Self-reported | Native Metal · Rosetta | [Private (Issue #3)](https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/3) |
-| **Maré (arnaldocarpi)** | [**41.0** (C-)](https://metalwatch-vi.github.io/#proj-arnaldocarpi-native-port) | Self-reported | Native Metal · Rosetta | [Private (Issue #1)](https://www.reddit.com/r/macgaming/comments/1y7xwap/) |
 
-Tracking **45** projects (**35** active, 10 archived) and **229** audited M1-M6 Mac runs · Updated `2026-12-27T12:15:00Z` · Full table & chip hubs: [M1](https://metalwatch-vi.github.io/m1/) · [M2](https://metalwatch-vi.github.io/m2/) · [M3](https://metalwatch-vi.github.io/m3/) · [M4](https://metalwatch-vi.github.io/m4/) · [M5](https://metalwatch-vi.github.io/m5/) · [M6](https://metalwatch-vi.github.io/m6/).
+Tracking **46** projects (**36** active, 10 archived) and **247** audited M1-M6 Mac runs · Updated `2026-12-28T12:00:00Z` · Full table & chip hubs: [M1](https://metalwatch-vi.github.io/m1/) · [M2](https://metalwatch-vi.github.io/m2/) · [M3](https://metalwatch-vi.github.io/m3/) · [M4](https://metalwatch-vi.github.io/m4/) · [M5](https://metalwatch-vi.github.io/m5/) · [M6](https://metalwatch-vi.github.io/m6/).
 
 ## Apple Silicon Reality Check (RAM & GPU Floors)
 
@@ -61,8 +61,8 @@ Tracking **45** projects (**35** active, 10 archived) and **229** audited M1-M6 
 
 | PC Reference | PortWatch Lab | Windows D3D12 | Status |
 | :--- | :---: | :--- | :--- |
-| **larp-more-better** | **94.1%** | 28.1 FPS Lab · 0.27 crashes/h | GitHub Live (★ 2.65k · v0.9.1) · #1 >=100 PortWatch Lab (94.1%) |
-| **vodka** | **93.7%** | 29.2 FPS Lab · 0.15 crashes/h | Discontinued (v0.9.2 · GitHub 451 · No Mirror) · #2 >=100 PortWatch Lab (93.7%) |
+| **larp-more-better** | **94.9%** | 29.0 FPS Lab · 0.29 crashes/h | GitHub Live (★ 2.73k · v0.9.1) · #1 >=100 PortWatch Lab (94.9%) |
+| **vodka** | **94.2%** | 29.7 FPS Lab · 0.15 crashes/h | Discontinued (v0.9.2 · GitHub 451 · No Mirror) · #2 >=100 PortWatch Lab (94.2%) |
 
 - **PS5 Watch (PPSA38500):** 0 macOS / MoltenVK boots yet (PS5 Private PC Builds, KytyPS5, AnyPS5-ARM, Metaspero) - see [PS5 Watch](https://metalwatch-vi.github.io/#ps5).
 

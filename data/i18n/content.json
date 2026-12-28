@@ -12920,5 +12920,726 @@
     "fr": "16.25 moy. / 16.11 méd. (57.6 ms GPU)",
     "de": "16,25 Ø / 16,11 Med. (57,6 ms GPU)",
     "pt": "16.25 méd. / 16.11 med (57.6 ms GPU)"
+  },
+  "d665d08908a5": {
+    "en": "Playable (20.0 avg 34m M4 Pro 48G Verified · 24.0 med M5 Pro · Metal HW RT · Pure ARM64)",
+    "es": "Jugable (20.0 media 34m M4 Pro 48G verificado · 24.0 med M5 Pro · Metal HW RT · ARM64 Puro)",
+    "fr": "Jouable (20.0 moy. 34m M4 Pro 48 Go vérifié · 24.0 méd. M5 Pro · Metal HW RT · ARM64 Pur)",
+    "de": "Spielbar (20.0 Schnitt 34m M4 Pro 48G verifiziert · 24.0 Med. M5 Pro · Metal HW RT · Reines ARM64)",
+    "pt": "Jogável (20.0 média 34m M4 Pro 48G verificado · 24.0 med M5 Pro · Metal HW RT · ARM64 Puro)"
+  },
+  "7dca472a1e1b": {
+    "en": "Leading zero-Wine, zero-Rosetta Pure ARM64 AOT + direct Metal port with hardware Metal ray tracing, beta FSR 4, true 1440p/4K output, and a verified 34-minute M4 Pro 48 GB open-world run at 20.0 avg native FPS alongside 16 GB M1 survival.",
+    "es": "Puerto líder ARM64 Puro AOT + Metal directo sin Wine ni Rosetta, con trazado de rayos Metal por hardware, FSR 4 en beta, salida real 1440p/4K y una sesión verificada de 34 minutos en M4 Pro 48 GB a 20.0 FPS nativos medios junto a supervivencia en M1 16 GB.",
+    "fr": "Portage leader ARM64 Pur AOT + Metal direct sans Wine ni Rosetta, avec ray tracing matériel Metal, FSR 4 en bêta, sortie réelle 1440p/4K et une session vérifiée de 34 minutes sur M4 Pro 48 Go à 20.0 FPS natifs moyens en plus de la survie sur M1 16 Go.",
+    "de": "Führender reiner ARM64-AOT- und Direct-Metal-Port ohne Wine und Rosetta mit Hardware-Metal-Raytracing, Beta-FSR-4, echter 1440p/4K-Ausgabe und einem verifizierten 34-Minuten-Open-World-Lauf auf M4 Pro 48 GB bei 20.0 nativen FPS im Schnitt sowie 16-GB-M1-Stabilität.",
+    "pt": "Port líder ARM64 Puro AOT + Metal direto sem Wine nem Rosetta, com ray tracing Metal por hardware, FSR 4 em beta, saída real 1440p/4K e uma execução verificada de 34 minutos no M4 Pro 48 GB a 20.0 FPS nativos médios além da sobrevivência em M1 16 GB."
+  },
+  "10d5582f0361": {
+    "en": "Dec 28 (★ 216, beta 9aca6f7 v13-v15 -> MW 72.6 Grade B+, #5 overall): ships #1183 true 1440p/4K display output, #1188 COVER_HOLD on all Macs + SPLIT_TAPS on >=24 GB, #1189 2x/3x/4x FG, and #1184 Launcher 0.3.3 re-enabling M4 Max HW RT; independent 34m M4 Pro 20c 48 GB open-world & story mission run (mt-245, #1023 by cmyk3, v15 + #1192 map crash fix, FG off) hit 20.0 avg native FPS over 41,273 frames alongside 22m v14 (#1191, 16.9 avg, 0 audio gaps), while #1190 logs a map-open crash under --hardware-rays unless BAREMETAL_TITLE_ASYNC=1 or PR #1192 is applied.",
+    "es": "28 dic (★ 216, beta 9aca6f7 v13-v15 -> MW 72.6 Grado B+, #5 global): lanza #1183 salida real 1440p/4K, #1188 COVER_HOLD en todos los Mac + SPLIT_TAPS en >=24 GB, #1189 FG 2x/3x/4x y #1184 Launcher 0.3.3 reactivando HW RT en M4 Max; prueba independiente de 34m en M4 Pro 20c 48 GB en mundo abierto y misiones (mt-245, #1023 por cmyk3, v15 + fix #1192, sin FG) alcanzó 20.0 FPS nativos medios en 41,273 frames junto a 22m en v14 (#1191, 16.9 media, 0 cortes de audio), mientras #1190 registra un cierre al abrir el mapa con --hardware-rays salvo aplicar BAREMETAL_TITLE_ASYNC=1 o PR #1192.",
+    "fr": "28 déc. (★ 216, bêta 9aca6f7 v13-v15 -> MW 72.6 Grade B+, #5 global) : apporte #1183 vraie sortie 1440p/4K, #1188 COVER_HOLD sur tous les Mac + SPLIT_TAPS sur >=24 Go, #1189 FG 2x/3x/4x et #1184 Launcher 0.3.3 réactivant le HW RT sur M4 Max ; session indépendante de 34m sur M4 Pro 20c 48 Go en monde ouvert et missions (mt-245, #1023 par cmyk3, v15 + correctif #1192, sans FG) à 20.0 FPS natifs moyens sur 41 273 images en plus de 22m en v14 (#1191, 16.9 moy., 0 coupure audio), tandis que #1190 signale un crash à l'ouverture de la carte sous --hardware-rays sans BAREMETAL_TITLE_ASYNC=1 ni PR #1192.",
+    "de": "28. Dez. (★ 216, Beta 9aca6f7 v13-v15 -> MW 72.6 Note B+, Platz 5 gesamt): liefert #1183 echte 1440p/4K-Ausgabe, #1188 COVER_HOLD auf allen Macs + SPLIT_TAPS ab 24 GB, #1189 2x/3x/4x FG und #1184 Launcher 0.3.3 mit reaktiviertem M4-Max-HW-RT; unabhängiger 34m-Open-World- und Missionslauf auf M4 Pro 20c 48 GB (mt-245, #1023 von cmyk3, v15 + Fix #1192, ohne FG) erreichte 20.0 avg native FPS über 41.273 Frames neben 22m v14 (#1191, 16.9 avg, 0 Audioaussetzer), während #1190 einen Absturz beim Öffnen der Karte unter --hardware-rays ohne BAREMETAL_TITLE_ASYNC=1 oder PR #1192 meldet.",
+    "pt": "28 dez (★ 216, beta 9aca6f7 v13-v15 -> MW 72.6 Nota B+, #5 geral): entrega #1183 saída real 1440p/4K, #1188 COVER_HOLD em todos os Macs + SPLIT_TAPS em >=24 GB, #1189 FG 2x/3x/4x e #1184 Launcher 0.3.3 reativando HW RT no M4 Max; execução independente de 34m no M4 Pro 20c 48 GB em mundo aberto e missões (mt-245, #1023 por cmyk3, v15 + correção #1192, sem FG) atingiu 20.0 FPS nativos médios em 41.273 quadros junto a 22m na v14 (#1191, 16.9 média, 0 falhas de áudio), enquanto #1190 registra travamento ao abrir o mapa sob --hardware-rays sem BAREMETAL_TITLE_ASYNC=1 ou PR #1192."
+  },
+  "f5136ab320e2": {
+    "en": "Fastest Mac port at v0.1.20 with a ready-built 4 GB engine, PS5 Pro console profile, full-pixel sun shadows on M5/M6, Bluetooth DualSense haptics/speaker, Metal 4 restored on macOS 26, and verified M1 through M6 coverage from fanless M5 Air 16 GB to M5 Ultra 4K.",
+    "es": "Puerto Mac más rápido en v0.1.20 con motor listo de 4 GB, perfil de consola PS5 Pro, sombras solares de píxel completo en M5/M6, háptica y altavoz DualSense por Bluetooth, Metal 4 restaurado en macOS 26 y cobertura verificada de M1 a M6 desde M5 Air 16 GB hasta M5 Ultra 4K.",
+    "fr": "Portage Mac le plus rapide en v0.1.20 avec moteur prêt de 4 Go, profil console PS5 Pro, ombres solaires plein pixel sur M5/M6, haptique et haut-parleur DualSense Bluetooth, Metal 4 rétabli sur macOS 26 et couverture vérifiée M1 à M6 du M5 Air 16 Go au M5 Ultra 4K.",
+    "de": "Schnellster Mac-Port in v0.1.20 mit fertiger 4-GB-Engine, PS5-Pro-Konsolenprofil, Vollpixel-Sonnenschatten auf M5/M6, Bluetooth-DualSense-Haptik/Lautsprecher, wiederhergestelltem Metal 4 auf macOS 26 und verifizierter M1-bis-M6-Abdeckung vom lüfterlosen M5 Air 16 GB bis M5 Ultra 4K.",
+    "pt": "Port Mac mais rápido na v0.1.20 com motor pronto de 4 GB, perfil de console PS5 Pro, sombras solares em pixel completo no M5/M6, háptica e alto-falante DualSense Bluetooth, Metal 4 restaurado no macOS 26 e cobertura verificada de M1 a M6 do M5 Air 16 GB ao M5 Ultra 4K."
+  },
+  "0b2ac26a2be8": {
+    "en": "Dec 28 (v0.1.20, 94148e6, ★ 773): 115-PR release shipping #623 WINMAC_SHORT_YIELD, PS5 Pro console profile, full-pixel sun shadows default on M5/M6, SDR FG shadows/outlines/text (#808), M3/M4 RT top-level refits (#805), Bluetooth DualSense haptics and speaker, Metal 4 compiler restored on macOS 26, and ~90 opt-in switches; verified on Mac Studio M2 Ultra 60c 128 GB at 20.73 med rendered FPS (mt-246, #838), plus #845 M1 16 GB 9.3-9.8 FPS route and #847/#828 warning against opt-in WINMAC_METAL_VIEW_POOL=1 on 16-18 GB Macs.",
+    "es": "28 dic (v0.1.20, 94148e6, ★ 773): lanzamiento de 115 PR con #623 WINMAC_SHORT_YIELD, perfil PS5 Pro, sombras solares de píxel completo por defecto en M5/M6, sombras/contornos/texto FG en SDR (#808), refits RT en M3/M4 (#805), háptica y altavoz DualSense Bluetooth, compilador Metal 4 restaurado en macOS 26 y ~90 opciones opt-in; verificado en Mac Studio M2 Ultra 60c 128 GB a 20.73 FPS nativos medianos (mt-246, #838), más ruta M1 16 GB de 9.3-9.8 FPS (#845) y aviso #847/#828 contra WINMAC_METAL_VIEW_POOL=1 en Mac de 16-18 GB.",
+    "fr": "28 déc. (v0.1.20, 94148e6, ★ 773) : sortie de 115 PR incluant #623 WINMAC_SHORT_YIELD, profil PS5 Pro, ombres solaires plein pixel par défaut sur M5/M6, ombres/contours/texte FG en SDR (#808), refits RT sur M3/M4 (#805), haptique et haut-parleur DualSense Bluetooth, compilateur Metal 4 rétabli sur macOS 26 et ~90 options opt-in ; vérifié sur Mac Studio M2 Ultra 60c 128 Go à 20.73 FPS rendus médians (mt-246, #838), plus route M1 16 Go à 9.3-9.8 FPS (#845) et avertissement #847/#828 contre WINMAC_METAL_VIEW_POOL=1 sur Mac 16-18 Go.",
+    "de": "28. Dez. (v0.1.20, 94148e6, ★ 773): 115-PR-Release mit #623 WINMAC_SHORT_YIELD, PS5-Pro-Profil, Vollpixel-Sonnenschatten standardmäßig auf M5/M6, SDR-FG-Schatten/Konturen/Text (#808), M3/M4-RT-Refits (#805), Bluetooth-DualSense-Haptik und Lautsprecher, wiederhergestelltem Metal-4-Compiler auf macOS 26 und ~90 Opt-in-Schaltern; verifiziert auf Mac Studio M2 Ultra 60c 128 GB mit 20.73 Med. gerenderten FPS (mt-246, #838), plus #845 M1 16 GB 9.3-9.8 FPS Route und Warnung #847/#828 vor WINMAC_METAL_VIEW_POOL=1 auf 16-18-GB-Macs.",
+    "pt": "28 dez (v0.1.20, 94148e6, ★ 773): lançamento de 115 PRs trazendo #623 WINMAC_SHORT_YIELD, perfil PS5 Pro, sombras solares em pixel completo padrão no M5/M6, polimento SDR FG de sombras/contornos/texto (#808), refits RT no M3/M4 (#805), háptica e alto-falante DualSense Bluetooth, compilador Metal 4 restaurado no macOS 26 e ~90 opções opt-in; verificado no Mac Studio M2 Ultra 60c 128 GB a 20.73 FPS nativos medianos (mt-246, #838), além da rota M1 16 GB de 9.3-9.8 FPS (#845) e aviso #847/#828 contra WINMAC_METAL_VIEW_POOL=1 em Macs de 16-18 GB."
+  },
+  "817bc381c10c": {
+    "en": "Playable (v1.0.0 · 122m M4 Pro 24G soak · 35.2 med M5 Pro SX · M1-M6 Verified · 90.1 S)",
+    "es": "Jugable (v1.0.0 · 122m M4 Pro 24G · 35.2 med M5 Pro SX · M1-M6 verificado · 90.1 S)",
+    "fr": "Jouable (v1.0.0 · 122m M4 Pro 24 Go · 35.2 méd. M5 Pro SX · M1-M6 vérifié · 90.1 S)",
+    "de": "Spielbar (v1.0.0 · 122m M4 Pro 24G · 35.2 Med. M5 Pro SX · M1-M6 verifiziert · 90.1 S)",
+    "pt": "Jogável (v1.0.0 · 122m M4 Pro 24G · 35.2 med M5 Pro SX · M1-M6 verificado · 90.1 S)"
+  },
+  "850fb1751652": {
+    "en": "Clean-room Codeberg fork of the macbox-gdk / WinMac Rust workspace (GPL-3.0-or-later, v0.10.6, ★ 10 on Codeberg) with the full GPL-3.0 Rust source tree live in Codeberg crates/ plus the SwiftUI LauncherCore .dmg. Rapid releases from v0.4.0 through v0.7.9 added direct 1:1 mouse aim, an in-game keybind HUD, Play Online hub, M3/M4 native FP16, shared render-target pools, 18 GB OOM caps (-2-2.8 GB), 32-48 GB+ wired-memory trims, macOS 26 fixes, and steady wires. Dec 24 PM releases v0.7.10 and v0.8.0 add FPS limits (Auto/30/60/Uncapped), RT-off skip, 16-18 GB shader setup caps, native Metal hardware ray tracing on M3-M6, leaner GPU memory pools with FG unlocked on 16 GB, faster M1-M4 native f16 shaders, and a World detail setting, while Codeberg #1 and #2 closed on 2026-12-24. Dec 26 (v0.8.8..v0.9.2, ★ 7): unlocked full Verified status via 5 independent FG-off runs across M3 10c 24 GB (mt-192: 13.3 med, 10.3 GB peak), M3 Pro 18 GB (mt-193: 17.4 med Indoors RT; mt-194: 15.8 med Full RT, 12.2-12.3 GB peak), M4 Max 64 GB Series X (mt-195: 20.8 med, 19.1 GB peak), and M5 Pro 48 GB Rush Hour (mt-187: 28.0 med / 27.1 avg SS; mt-188: 21.6 med / 21.1 avg SX 1080p native with FDS_RAY_WALKS=1), plus author v0.9.1 M5 Pro FSR 4 Lite run at 33.3 med (mt-196). Dec 26 PM/Night (v0.9.3..v0.10.1): v0.10.0 introduced Native Apple Silicon CrossArchitecture mode on macOS 27+ with automatic Rosetta 2 fallback on macOS 26 (1.2s boot, ~3.5 ms faster GPU, -2.8 GB RAM), and hotfix v0.10.1 fixed the macOS 27 Native Apple Silicon launch crash with automatic migration from v0.10.0 and bundled FreeType, GnuTLS, and SDL2/SDL3 inside the native ARM64 runtime; v0.9.3 resolved the M5/M6 ~30s HW RT deadlock (#14) and fixed M6 16 GB wired-memory sizing; v0.9.4 added pause-menu mod compatibility. Five additional independent Verified FG-off runs (mt-202..mt-206) expand verified coverage across M1 through M6 including M1 Pro 32 GB (10.6 med), M4 Pro 24 GB (16.2 med 1440p Quality; 23.9 med 1080p), base M6 16 GB (26.2 med Full RT, 11.0 GB peak), and M6 32 GB Series X HDR10 (24.0 med, MetalFX BRNet4_1). Dec 27 (v0.10.2..v0.10.6, a0362ef, ★ 10): adds a Bluetooth/AirPods 20 ms audio cushion, Native ARM64 mod hooks and controller support, >8ch USB audio downmix, Full RT geometry validation/bounds hang fix, fanless Air 20 FPS cap and 16 GB M1/M2 512 px texture cap, and Play Online fastermp.app host fix. Fifteen new independent Verified FG-off logs (mt-209..mt-221, mt-225..mt-226) complete full M1-M6 coverage including M5 Max 40c 64 GB 37m 10s crash-free Series X 1440p HW RT Full endurance at 34.7 med (mt-225, #84), M5 Max 32c 36 GB Series X 1440p Quality HDR10 at 25.9 med (mt-226, #85), M5 Pro 64 GB Series X 35.2 med (mt-211), M5 Pro 16c 24 GB 17m 27s Series X 28.1 med (mt-212), M4 Pro 24 GB 20m 24s endurance with -87% hitches (mt-215), base M5 16 GB HW RT Full 19.4 med at 11.3 GB peak (mt-220), base M4 16 GB 16.3 med at 10.1 GB peak (mt-221), and first M2-family run on M2 Air 16 GB at 8.6 med (mt-218), crossing the >=30m endurance tier to lift MW-Score v2.0 deterministically to 86.6 Grade A+ (#2 overall). Dec 28 (v0.10.7..v1.0.0, efb2c14, ★ 10): v1.0.0 adds Anti-Lag (-28 ms FG latency + Cmd+Tab fix), native 16:10/21:9 + XDR HDR10 default, -60 to -85% RT foliage geometry GPU cost, full-pixel sun shadows, DirectStorage COM x86-64 trampolines for ARM64 mods, and fixes >30 FPS fast-forwarding. Thirteen new independent Verified FG-off runs (mt-230..mt-242) are led by mt-241 (#98: 122m 24s in-world crash-free soak on M4 Pro 16c 24 GB at 15.25 med / 15.7 avg, 0 GPU errors), crossing the >=120m max endurance tier to lift MW-Score v2.0 deterministically to 90.1 Grade S (#2 overall, 1.0 pt behind WinMac).",
+    "es": "Fork clean-room en Codeberg del espacio Rust macbox-gdk / WinMac (GPL-3.0-or-later, v1.0.0, ★ 10) con app SwiftUI LauncherCore y modo nativo Apple Silicon CrossArchitecture en macOS 27+ (con respaldo automático Rosetta 2 en macOS 26). Cobertura verificada completa de M1 a M6 con 39 ejecuciones independientes sin FG. El 28 dic (v0.10.7..v1.0.0, efb2c14) añade Anti-Lag (-28 ms latencia FG + fix Cmd+Tab), 16:10/21:9 nativo + XDR HDR10 por defecto, -60 a -85% de coste GPU en follaje RT, sombras solares de píxel completo, trampolines DirectStorage COM x86-64 para mods ARM64 y corrección de aceleración >30 FPS; 13 nuevas pruebas verificadas (mt-230..mt-242) encabezadas por mt-241 (#98: 122m 24s continuos sin fallos en M4 Pro 16c 24 GB a 15.25 med / 15.7 media, 0 errores GPU) superan el nivel >=120m y elevan MW-Score v2.0 a 90.1 Grado S (#2 global, a 1.0 pt de WinMac).",
+    "fr": "Fork clean-room sur Codeberg de l'espace Rust macbox-gdk / WinMac (GPL-3.0-or-later, v1.0.0, ★ 10) avec app SwiftUI LauncherCore et mode natif Apple Silicon CrossArchitecture sur macOS 27+ (repli Rosetta 2 sur macOS 26). Couverture vérifiée complète de M1 à M6 sur 39 tests indépendants sans FG. Le 28 déc. (v0.10.7..v1.0.0, efb2c14) ajoute Anti-Lag (-28 ms latence FG + fix Cmd+Tab), 16:10/21:9 natif + XDR HDR10 par défaut, -60 à -85% de coût GPU sur la géométrie feuillage RT, ombres solaires plein pixel, trampolines DirectStorage COM x86-64 pour mods ARM64 et correctif d'accélération >30 FPS ; 13 nouveaux tests vérifiés (mt-230..mt-242) menés par mt-241 (#98 : 122m 24s continus sans crash sur M4 Pro 16c 24 Go à 15.25 méd. / 15.7 moy., 0 erreur GPU) franchissent le palier >=120m et portent le MW-Score v2.0 à 90.1 Grade S (#2 global, à 1.0 pt de WinMac).",
+    "de": "Clean-Room-Codeberg-Fork des Rust-Workspaces macbox-gdk / WinMac (GPL-3.0-or-later, v1.0.0, ★ 10) mit SwiftUI-LauncherCore-App und nativem Apple-Silicon-CrossArchitecture-Modus ab macOS 27+ (automatisches Rosetta-2-Fallback auf macOS 26). Vollständige verifizierte M1-bis-M6-Abdeckung über 39 unabhängige Läufe ohne FG. Am 28. Dez. (v0.10.7..v1.0.0, efb2c14) kommen Anti-Lag (-28 ms FG-Latenz + Cmd+Tab-Fix), natives 16:10/21:9 + XDR HDR10 standardmäßig, -60 bis -85% RT-Laub-GPU-Kosten, Vollpixel-Sonnenschatten, DirectStorage-COM-x86-64-Trampoline für ARM64-Mods sowie ein Fix für >30-FPS-Zeitraffer hinzu; 13 neue verifizierte Läufe (mt-230..mt-242) angeführt von mt-241 (#98: 122m 24s absturzfrei auf M4 Pro 16c 24 GB bei 15.25 Med. / 15.7 avg, 0 GPU-Fehler) erreichen die >=120m-Stufe und heben den MW-Score v2.0 deterministisch auf 90.1 Note S (Platz 2 gesamt, 1.0 Pkt. hinter WinMac).",
+    "pt": "Fork clean-room no Codeberg do workspace Rust macbox-gdk / WinMac (GPL-3.0-or-later, v1.0.0, ★ 10) com app SwiftUI LauncherCore e modo nativo Apple Silicon CrossArchitecture no macOS 27+ (fallback automático Rosetta 2 no macOS 26). Cobertura verificada completa de M1 a M6 em 39 execuções independentes sem FG. Em 28 dez (v0.10.7..v1.0.0, efb2c14) adiciona Anti-Lag (-28 ms latência FG + correção Cmd+Tab), 16:10/21:9 nativo + XDR HDR10 padrão, -60 a -85% de custo GPU em folhagem RT, sombras solares em pixel completo, trampolins DirectStorage COM x86-64 para mods ARM64 e correção de aceleração >30 FPS; 13 novos testes verificados (mt-230..mt-242) liderados por mt-241 (#98: 122m 24s contínuos sem falhas no M4 Pro 16c 24 GB a 15.25 med / 15.7 média, 0 erros GPU) atingem o nível >=120m e elevam o MW-Score v2.0 para 90.1 Nota S (#2 geral, 1.0 pt atrás do WinMac)."
+  },
+  "8d8467bcea27": {
+    "en": "Open-source Codeberg hybrid port reaching v1.0.0 and Grade S with Native ARM64 CrossArch, Anti-Lag, native 16:10/21:9 XDR HDR10, full-pixel sun shadows, and 122m crash-free M4 Pro 24 GB endurance across M1-M6 Verified runs from 16 GB Airs to 35.2 med Series X.",
+    "es": "Puerto híbrido abierto en Codeberg que alcanza v1.0.0 y Grado S con CrossArch ARM64 nativo, Anti-Lag, 16:10/21:9 XDR HDR10 nativo, sombras solares de píxel completo y 122m continuos sin fallos en M4 Pro 24 GB con cobertura M1-M6 verificada desde Air de 16 GB hasta 35.2 med en Series X.",
+    "fr": "Portage hybride open-source sur Codeberg atteignant v1.0.0 et Grade S avec CrossArch ARM64 natif, Anti-Lag, 16:10/21:9 XDR HDR10 natif, ombres solaires plein pixel et 122m sans crash sur M4 Pro 24 Go avec tests vérifiés M1-M6 du Air 16 Go jusqu'à 35.2 méd. en Series X.",
+    "de": "Open-Source-Codeberg-Hybrid-Port mit v1.0.0 und Note S, nativem ARM64-CrossArch, Anti-Lag, nativem 16:10/21:9 XDR HDR10, Vollpixel-Sonnenschatten und 122m absturzfreier Ausdauer auf M4 Pro 24 GB über verifizierte M1-M6-Läufe vom 16-GB-Air bis 35.2 Med. Series X.",
+    "pt": "Port híbrido open-source no Codeberg chegando à v1.0.0 e Nota S com CrossArch ARM64 nativo, Anti-Lag, 16:10/21:9 XDR HDR10 nativo, sombras solares em pixel completo e 122m sem falhas no M4 Pro 24 GB com testes verificados M1-M6 de Air 16 GB até 35.2 med em Series X."
+  },
+  "2c613f951f1c": {
+    "en": "Dec 28 (v0.10.7..v0.10.11 & v1.0.0, efb2c14, ★ 10 -> MW 90.1 Grade S, #2 overall): ships Anti-Lag (-28 ms FG latency + Cmd+Tab fix), native 16:10/21:9 + XDR HDR10 default, -60 to -85% RT foliage geometry GPU cost, full-pixel sun shadows, DirectStorage COM x86-64 trampolines for ARM64 mods, and fixes >30 FPS fast-forwarding; backed by 13 new Verified FG-off runs (mt-230..mt-242) led by mt-241 (#98: 122m 24s in-world crash-free M4 Pro 16c 24 GB soak at 15.25 med / 15.7 avg, 17.5 GB peak, 0 GPU errors), M5 Max 128 GB 1440p SX 28.7 med (mt-231), M5 Pro 48 GB 26.3 med (mt-238), M4 Max 128 GB 1440p SX 25.6 med (mt-237), M4 Air 8c 16 GB 24m at 14.0 med / 10.4 GB peak (mt-230), and M4 24 GB 31m at 14.0 med (mt-242).",
+    "es": "28 dic (v0.10.7..v0.10.11 y v1.0.0, efb2c14, ★ 10 -> MW 90.1 Grado S, #2 global): añade Anti-Lag (-28 ms latencia FG + fix Cmd+Tab), 16:10/21:9 nativo + XDR HDR10 por defecto, -60 a -85% de coste GPU en follaje RT, sombras solares de píxel completo, trampolines DirectStorage COM x86-64 para mods ARM64 y corrección >30 FPS; respaldado por 13 nuevas pruebas verificadas sin FG (mt-230..mt-242) lideradas por mt-241 (#98: 122m 24s sin fallos en M4 Pro 16c 24 GB a 15.25 med / 15.7 media, 17.5 GB pico, 0 errores GPU), M5 Max 128 GB 1440p SX 28.7 med (mt-231), M5 Pro 48 GB 26.3 med (mt-238), M4 Max 128 GB 1440p SX 25.6 med (mt-237), M4 Air 8c 16 GB 24m a 14.0 med / 10.4 GB pico (mt-230) y M4 24 GB 31m a 14.0 med (mt-242).",
+    "fr": "28 déc. (v0.10.7..v0.10.11 et v1.0.0, efb2c14, ★ 10 -> MW 90.1 Grade S, #2 global) : ajoute Anti-Lag (-28 ms latence FG + fix Cmd+Tab), 16:10/21:9 natif + XDR HDR10 par défaut, -60 à -85% de coût GPU sur la géométrie feuillage RT, ombres solaires plein pixel, trampolines DirectStorage COM x86-64 pour mods ARM64 et correctif >30 FPS ; appuyé par 13 nouveaux tests vérifiés sans FG (mt-230..mt-242) menés par mt-241 (#98 : 122m 24s sans crash sur M4 Pro 16c 24 Go à 15.25 méd. / 15.7 moy., pic 17.5 Go, 0 erreur GPU), M5 Max 128 Go 1440p SX 28.7 méd. (mt-231), M5 Pro 48 Go 26.3 méd. (mt-238), M4 Max 128 Go 1440p SX 25.6 méd. (mt-237), M4 Air 8c 16 Go 24m à 14.0 méd. / pic 10.4 Go (mt-230) et M4 24 Go 31m à 14.0 méd. (mt-242).",
+    "de": "28. Dez. (v0.10.7..v0.10.11 & v1.0.0, efb2c14, ★ 10 -> MW 90.1 Note S, Platz 2 gesamt): liefert Anti-Lag (-28 ms FG-Latenz + Cmd+Tab-Fix), natives 16:10/21:9 + XDR HDR10 standardmäßig, -60 bis -85% RT-Laub-GPU-Kosten, Vollpixel-Sonnenschatten, DirectStorage-COM-x86-64-Trampoline für ARM64-Mods und Fix für >30-FPS-Zeitraffer; gestützt durch 13 neue verifizierte Läufe ohne FG (mt-230..mt-242), angeführt von mt-241 (#98: 122m 24s absturzfrei auf M4 Pro 16c 24 GB bei 15.25 Med. / 15.7 avg, 17.5 GB Spitze, 0 GPU-Fehler), M5 Max 128 GB 1440p SX 28.7 Med. (mt-231), M5 Pro 48 GB 26.3 Med. (mt-238), M4 Max 128 GB 1440p SX 25.6 Med. (mt-237), M4 Air 8c 16 GB 24m bei 14.0 Med. / 10.4 GB Spitze (mt-230) und M4 24 GB 31m bei 14.0 Med. (mt-242).",
+    "pt": "28 dez (v0.10.7..v0.10.11 e v1.0.0, efb2c14, ★ 10 -> MW 90.1 Nota S, #2 geral): entrega Anti-Lag (-28 ms latência FG + correção Cmd+Tab), 16:10/21:9 nativo + XDR HDR10 padrão, -60 a -85% de custo GPU em folhagem RT, sombras solares em pixel completo, trampolins DirectStorage COM x86-64 para mods ARM64 e correção >30 FPS; sustentado por 13 novos testes verificados sem FG (mt-230..mt-242) liderados por mt-241 (#98: 122m 24s sem falhas no M4 Pro 16c 24 GB a 15.25 med / 15.7 média, pico 17.5 GB, 0 erros GPU), M5 Max 128 GB 1440p SX 28.7 med (mt-231), M5 Pro 48 GB 26.3 med (mt-238), M4 Max 128 GB 1440p SX 25.6 med (mt-237), M4 Air 8c 16 GB 24m a 14.0 med / pico 10.4 GB (mt-230) e M4 24 GB 31m a 14.0 med (mt-242)."
+  },
+  "f6f2d4983d71": {
+    "en": "39-run M1-M6 Verified · 122m M4 Pro & 37m M5 Max SX",
+    "es": "39 pruebas M1-M6 verificadas · 122m M4 Pro y 37m M5 Max SX",
+    "fr": "39 tests M1-M6 vérifiés · 122m M4 Pro & 37m M5 Max SX",
+    "de": "39 verifizierte M1-M6-Läufe · 122m M4 Pro & 37m M5 Max SX",
+    "pt": "39 testes M1-M6 verificados · 122m M4 Pro e 37m M5 Max SX"
+  },
+  "ded50b24e57b": {
+    "en": "HW Metal RT · Full-pixel sun shadows · XDR HDR10 · FSR 4 Lite",
+    "es": "HW Metal RT · Sombras solares píxel completo · XDR HDR10 · FSR 4 Lite",
+    "fr": "HW Metal RT · Ombres solaires plein pixel · XDR HDR10 · FSR 4 Lite",
+    "de": "HW Metal RT · Vollpixel-Sonnenschatten · XDR HDR10 · FSR 4 Lite",
+    "pt": "HW Metal RT · Sombras solares pixel completo · XDR HDR10 · FSR 4 Lite"
+  },
+  "a6a913e769ac": {
+    "en": "122m 24s 0-err M4 Pro soak · 37m M5 Max · 24m M4 Air 16G",
+    "es": "122m 24s 0-err M4 Pro · 37m M5 Max · 24m M4 Air 16G",
+    "fr": "122m 24s 0-err M4 Pro · 37m M5 Max · 24m M4 Air 16 Go",
+    "de": "122m 24s 0-Err M4 Pro · 37m M5 Max · 24m M4 Air 16G",
+    "pt": "122m 24s 0-err M4 Pro · 37m M5 Max · 24m M4 Air 16G"
+  },
+  "32242f7662a9": {
+    "en": "Dec 28 (★ 105): #53 tracks a community 32-bit atomic patch for the M4 R8_UINT OOB fault, while #62 logs an M4 Max Metal 3 settle-2x hang and PageFault crash.",
+    "es": "28 dic (★ 105): #53 sigue un parche comunitario de atómicos de 32 bits para el fallo OOB R8_UINT en M4, mientras #62 registra un cuelgue settle-2x en Metal 3 y PageFault en M4 Max.",
+    "fr": "28 déc. (★ 105) : #53 suit un correctif communautaire atomique 32 bits pour la faute OOB R8_UINT sur M4, tandis que #62 signale un gel settle-2x Metal 3 et un crash PageFault sur M4 Max.",
+    "de": "28. Dez. (★ 105): #53 verfolgt einen Community-32-Bit-Atomic-Patch für den M4-R8_UINT-OOB-Fehler, während #62 einen M4-Max-Metal-3-settle-2x-Hänger und PageFault-Absturz protokolliert.",
+    "pt": "28 dez (★ 105): #53 acompanha um patch comunitário de atômicos de 32 bits para a falha OOB R8_UINT no M4, enquanto #62 registra travamento settle-2x Metal 3 e queda PageFault no M4 Max."
+  },
+  "836f40f5a954": {
+    "en": "Hybrid ARM64 Wine and direct Metal port with hardware ray tracing, FSR 4, HDR10, Redstone neural FG, Anti-Lag, and 4K output on >=24 GB Macs. Verified across M3-M5 up to 34.5 med on M5 Pro, but Dec 28 build carries an active M4 Pro/Max Code 97 GPU hang warning.",
+    "es": "Puerto híbrido Wine ARM64 y Metal directo con trazado de rayos por hardware, FSR 4, HDR10, FG neuronal Redstone, Anti-Lag y salida 4K en Mac >=24 GB. Verificado en M3-M5 hasta 34.5 med en M5 Pro, pero la build del 28 dic tiene un aviso activo de cuelgues GPU Code 97 en M4 Pro/Max.",
+    "fr": "Portage hybride Wine ARM64 et Metal direct avec ray tracing matériel, FSR 4, HDR10, FG neuronal Redstone, Anti-Lag et sortie 4K sur Mac >=24 Go. Vérifié sur M3-M5 jusqu'à 34.5 méd. sur M5 Pro, mais le build du 28 déc. porte un avertissement actif de gels GPU Code 97 sur M4 Pro/Max.",
+    "de": "Hybrider ARM64-Wine- und Direct-Metal-Port mit Hardware-Raytracing, FSR 4, HDR10, neuronalem Redstone-FG, Anti-Lag und 4K-Ausgabe ab 24 GB. Über M3-M5 bis 34.5 Med. auf M5 Pro verifiziert, doch der Build vom 28. Dez. trägt eine aktive Code-97-GPU-Hänger-Warnung für M4 Pro/Max.",
+    "pt": "Port híbrido Wine ARM64 e Metal direto com ray tracing por hardware, FSR 4, HDR10, FG neural Redstone, Anti-Lag e saída 4K em Macs >=24 GB. Verificado em M3-M5 até 34.5 med no M5 Pro, mas o build de 28 dez traz alerta ativo de travamentos GPU Code 97 em M4 Pro/Max."
+  },
+  "73a57c6d6d66": {
+    "en": "Dec 28 (main 433cb1f, ★ 46 -> MW 79.0 Grade A-, -1.0 active M4 hang penalty): adds AMD Redstone neural FG (1080p/1440p/4K), Anti-Lag default on, AirPods audio fix, 4K output on >=24 GB, F7 first-person toggle, and PS/KBM prompts; independent M3 Pro 14c 36 GB built-in 4m benchmark (mt-244, #102) logged 17.0 avg / 16.8 med FG off with 2 GPU errors, while 4 independent M4 Pro/Max reports (#35/#36/#40/#44) triggered an active warning blocker for <1-6 min Code 97 GPU hangs.",
+    "es": "28 dic (main 433cb1f, ★ 46 -> MW 79.0 Grado A-, penalización -1.0 por cuelgues M4): añade FG neuronal AMD Redstone (1080p/1440p/4K), Anti-Lag activo por defecto, fix de audio AirPods, salida 4K en >=24 GB, primera persona con F7 e iconos PS/teclado; el benchmark integrado de 4m en M3 Pro 14c 36 GB (mt-244, #102) dio 17.0 media / 16.8 med sin FG con 2 errores GPU, mientras 4 informes independientes en M4 Pro/Max (#35/#36/#40/#44) activaron un aviso por cuelgues GPU Code 97 en <1-6 min.",
+    "fr": "28 déc. (main 433cb1f, ★ 46 -> MW 79.0 Grade A-, pénalité -1.0 gels M4) : ajoute FG neuronal AMD Redstone (1080p/1440p/4K), Anti-Lag actif par défaut, correctif audio AirPods, sortie 4K dès 24 Go, vue FPS avec F7 et icônes PS/clavier ; le benchmark intégré de 4m sur M3 Pro 14c 36 Go (mt-244, #102) atteint 17.0 moy. / 16.8 méd. sans FG avec 2 erreurs GPU, tandis que 4 rapports indépendants M4 Pro/Max (#35/#36/#40/#44) ont déclenché un avertissement actif pour gels GPU Code 97 en <1-6 min.",
+    "de": "28. Dez. (main 433cb1f, ★ 46 -> MW 79.0 Note A-, -1.0 aktiver M4-Hänger-Abzug): ergänzt neuronales AMD-Redstone-FG (1080p/1440p/4K), Anti-Lag standardmäßig an, AirPods-Audio-Fix, 4K-Ausgabe ab 24 GB, F7-Ego-Perspektive und PS/KBM-Hinweise; ein unabhängiger 4m-Benchmark auf M3 Pro 14c 36 GB (mt-244, #102) ergab 17.0 avg / 16.8 Med. ohne FG mit 2 GPU-Fehlern, während 4 unabhängige M4-Pro/Max-Berichte (#35/#36/#40/#44) eine aktive Warnung wegen Code-97-GPU-Hängern nach <1-6 Min. auslösten.",
+    "pt": "28 dez (main 433cb1f, ★ 46 -> MW 79.0 Nota A-, penalidade -1.0 de travamentos M4): adiciona FG neural AMD Redstone (1080p/1440p/4K), Anti-Lag ativo por padrão, correção de áudio AirPods, saída 4K em >=24 GB, primeira pessoa no F7 e ícones PS/teclado; o benchmark integrado de 4m no M3 Pro 14c 36 GB (mt-244, #102) registrou 17.0 média / 16.8 med sem FG com 2 erros GPU, enquanto 4 relatos independentes no M4 Pro/Max (#35/#36/#40/#44) ativaram alerta para travamentos GPU Code 97 em <1-6 min."
+  },
+  "4956322c95e6": {
+    "en": "Dec 28 build (433cb1f) hits <1-6 min Code 97 GPU hangs on M4 Pro/Max across 4 independent reports (#35/#36/#40/#44).",
+    "es": "La build del 28 dic (433cb1f) sufre cuelgues GPU Code 97 en <1-6 min en M4 Pro/Max en 4 informes independientes (#35/#36/#40/#44).",
+    "fr": "Le build du 28 déc. (433cb1f) subit des gels GPU Code 97 en <1-6 min sur M4 Pro/Max dans 4 rapports indépendants (#35/#36/#40/#44).",
+    "de": "Der Build vom 28. Dez. (433cb1f) führt auf M4 Pro/Max in 4 unabhängigen Berichten nach <1-6 Min. zu Code-97-GPU-Hängern (#35/#36/#40/#44).",
+    "pt": "O build de 28 dez (433cb1f) sofre travamentos GPU Code 97 em <1-6 min no M4 Pro/Max em 4 relatos independentes (#35/#36/#40/#44)."
+  },
+  "e7b1287ab163": {
+    "en": "Dec 28 (v0.2.1-src / v0.2.0, ce0e3ef, ★ 71): Dec 27 Prologue walk averaged 37.71 native FPS over 95s on M3 Max, adding a live frame-time graph and P95/P99 HUD in the 0.2.1 source tree (remains indoor Prologue-only Self-reported on 1 Mac).",
+    "es": "28 dic (v0.2.1-src / v0.2.0, ce0e3ef, ★ 71): recorrido del Prólogo del 27 dic con 37.71 FPS nativos medios en 95s en M3 Max, sumando gráfico de frame-time en vivo y HUD P95/P99 en el código 0.2.1 (sigue solo en interiores del Prólogo, auto-reportado en 1 Mac).",
+    "fr": "28 déc. (v0.2.1-src / v0.2.0, ce0e3ef, ★ 71) : marche Prologue du 27 déc. à 37.71 FPS natifs moyens sur 95s sur M3 Max, ajoutant un graphe frame-time en direct et un HUD P95/P99 dans les sources 0.2.1 (reste limité au Prologue intérieur, auto-déclaré sur 1 Mac).",
+    "de": "28. Dez. (v0.2.1-src / v0.2.0, ce0e3ef, ★ 71): Prolog-Durchlauf vom 27. Dez. mit 37.71 nativen FPS im Schnitt über 95s auf M3 Max samt Live-Frametime-Graph und P95/P99-HUD im 0.2.1-Quellcode (bleibt Innenraum-Prolog, selbstgemeldet auf 1 Mac).",
+    "pt": "28 dez (v0.2.1-src / v0.2.0, ce0e3ef, ★ 71): caminhada do Prólogo de 27 dez atingiu 37.71 FPS nativos médios em 95s no M3 Max, adicionando gráfico de frame-time ao vivo e HUD P95/P99 no código 0.2.1 (segue restrito ao Prólogo interno, autorreportado em 1 Mac)."
+  },
+  "e90f405ca85f": {
+    "en": "Playable (v0.6.0 · 26.5-30.0 M2 Max 32G Verified · 18.4 med M1 Max 64G Verified · M1+M2 Verified)",
+    "es": "Jugable (v0.6.0 · 26.5-30.0 M2 Max 32G verificado · 18.4 med M1 Max 64G verificado · M1+M2 verificado)",
+    "fr": "Jouable (v0.6.0 · 26.5-30.0 M2 Max 32 Go vérifié · 18.4 méd. M1 Max 64 Go vérifié · M1+M2 vérifié)",
+    "de": "Spielbar (v0.6.0 · 26.5-30.0 M2 Max 32G verifiziert · 18.4 Med. M1 Max 64G verifiziert · M1+M2 verifiziert)",
+    "pt": "Jogável (v0.6.0 · 26.5-30.0 M2 Max 32G verificado · 18.4 med M1 Max 64G verificado · M1+M2 verificado)"
+  },
+  "4f8cf57f2661": {
+    "en": "Fastest verified port for Apple M1 and M2 Max GPUs at v0.6.0 with a no-Terminal engine, ARM64 Wine on macOS 27+, and verified M2 Max 32 GB open-world driving at 26.5 to 30.0 native FPS alongside M1 Max 64 GB (18.4 med). Caveat: 16-24 GB and M3-M6 untested.",
+    "es": "Puerto verificado más rápido para GPU Apple M1 y M2 Max en v0.6.0 con motor sin Terminal, Wine ARM64 en macOS 27+ y conducción en mundo abierto verificada en M2 Max 32 GB a 26.5-30.0 FPS nativos junto a M1 Max 64 GB (18.4 med). Aviso: 16-24 GB y M3-M6 sin probar.",
+    "fr": "Portage vérifié le plus rapide pour GPU Apple M1 et M2 Max en v0.6.0 avec moteur sans Terminal, Wine ARM64 sur macOS 27+ et conduite en monde ouvert vérifiée sur M2 Max 32 Go à 26.5-30.0 FPS natifs en plus du M1 Max 64 Go (18.4 méd.). Limite : 16-24 Go et M3-M6 non testés.",
+    "de": "Schnellster verifizierter Port für Apple M1 und M2 Max GPUs in v0.6.0 mit Engine ohne Terminal, ARM64 Wine ab macOS 27+ und verifiziertem Open-World-Fahren auf M2 Max 32 GB bei 26.5 bis 30.0 nativen FPS neben M1 Max 64 GB (18.4 Med.). Einschränkung: 16-24 GB und M3-M6 ungetestet.",
+    "pt": "Port verificado mais rápido para GPUs Apple M1 e M2 Max na v0.6.0 com motor sem Terminal, Wine ARM64 no macOS 27+ e direção em mundo aberto verificada no M2 Max 32 GB a 26.5-30.0 FPS nativos junto ao M1 Max 64 GB (18.4 med). Ressalva: 16-24 GB e M3-M6 não testados."
+  },
+  "5093b5e5fdf5": {
+    "en": "Dec 28 (v0.6.0, f21f72a, ★ 20 -> MW 63.6 Grade B-): ships no-Terminal engine and ARM64 Wine support on macOS 27+ (author M1 Max logs 23.0 avg Recommended / 21.4 avg Quality); independent M2 Max 38c 32 GB warm-cache open-world driving run (mt-247, #17 on v0.5.0 003cc4b, FG off) verified 26.5 FPS country road and 30.0 FPS highway (22-30 FPS overall driving range).",
+    "es": "28 dic (v0.6.0, f21f72a, ★ 20 -> MW 63.6 Grado B-): lanza motor sin Terminal y soporte Wine ARM64 en macOS 27+ (el autor en M1 Max registra 23.0 media Recomendado / 21.4 media Calidad); prueba independiente en M2 Max 38c 32 GB conduciendo en mundo abierto con caché caliente (mt-247, #17 en v0.5.0 003cc4b, sin FG) verificó 26.5 FPS en carretera secundaria y 30.0 FPS en autopista (rango 22-30 FPS).",
+    "fr": "28 déc. (v0.6.0, f21f72a, ★ 20 -> MW 63.6 Grade B-) : apporte un moteur sans Terminal et Wine ARM64 sur macOS 27+ (M1 Max de l'auteur à 23.0 moy. Recommandé / 21.4 moy. Qualité) ; un test indépendant M2 Max 38c 32 Go en conduite monde ouvert cache chaud (mt-247, #17 sur v0.5.0 003cc4b, sans FG) a vérifié 26.5 FPS sur route secondaire et 30.0 FPS sur autoroute (plage 22-30 FPS).",
+    "de": "28. Dez. (v0.6.0, f21f72a, ★ 20 -> MW 63.6 Note B-): liefert eine Engine ohne Terminal und ARM64-Wine-Unterstützung ab macOS 27+ (Autor auf M1 Max: 23.0 avg Empfohlen / 21.4 avg Qualität); ein unabhängiger Warm-Cache-Fahrlauf auf M2 Max 38c 32 GB (mt-247, #17 auf v0.5.0 003cc4b, ohne FG) verifizierte 26.5 FPS Landstraße und 30.0 FPS Autobahn (22-30 FPS Gesamtbereich).",
+    "pt": "28 dez (v0.6.0, f21f72a, ★ 20 -> MW 63.6 Nota B-): entrega motor sem Terminal e suporte a Wine ARM64 no macOS 27+ (M1 Max do autor registra 23.0 média Recomendado / 21.4 média Qualidade); teste independente no M2 Max 38c 32 GB em direção de mundo aberto com cache quente (mt-247, #17 na v0.5.0 003cc4b, sem FG) verificou 26.5 FPS em estrada rural e 30.0 FPS na rodovia (faixa 22-30 FPS)."
+  },
+  "370510def690": {
+    "en": "Playable (39.05 med / 37.53 avg M4 Max 1440p SX HW RT · Mast 1.0.3 Zero Wine/Rosetta + Direct-AIR 2.7 · Self-reported)",
+    "es": "Jugable (39.05 med / 37.53 media M4 Max 1440p SX HW RT · Mast 1.0.3 cero Wine/Rosetta + Direct-AIR 2.7 · Auto-reportado)",
+    "fr": "Jouable (39.05 méd. / 37.53 moy. M4 Max 1440p SX HW RT · Mast 1.0.3 zéro Wine/Rosetta + Direct-AIR 2.7 · Auto-déclaré)",
+    "de": "Spielbar (39.05 Med. / 37.53 avg M4 Max 1440p SX HW RT · Mast 1.0.3 ohne Wine/Rosetta + Direct-AIR 2.7 · Selbstgemeldet)",
+    "pt": "Jogável (39.05 med / 37.53 média M4 Max 1440p SX HW RT · Mast 1.0.3 zero Wine/Rosetta + Direct-AIR 2.7 · Autorreportado)"
+  },
+  "1ca6df3269c8": {
+    "en": "Clean-room GPL-3.0 Apple Silicon runtime (dartersfloss/hayt, main b3fbd74) running Zero Wine, Zero Rosetta, and Zero GPTK/MSC by combining Mast Framework 1.0.3 MBI with a built-in Direct-AIR 2.7 Metal 4 shader compiler (plus optional ARM64 Wine CrossArch/FEX). Author M4 Max 40c 64 GB warm 6-zone VIrage Reference log (mt-243, MetalWatch #100, unmodified main 92439c7, Series X 1440p Balanced HW RT Full, MetalFX, FG off) hit 39.05 median / 37.53 avg pooled across 83 windows (449.2s measured / 23m 51s total, 25.6 ms frame, 25.4 ms GPU, 0.1 ms med cpu_gap, 31.14 med fast-drive, 0 hitches, 0 frames >100 ms, 0 GPU errors, 10.0 GiB wrapped / 3.0 GiB physical GPU). Held at 58.9% Self-reported and MW-Score v2.0 52.0 C- cap until 1 independent 2nd-Mac FG-off test, full process RSS, and 16 GB data arrive.",
+    "es": "Entorno clean-room GPL-3.0 para Apple Silicon (dartersfloss/hayt, main b3fbd74) sin Wine, sin Rosetta y sin GPTK/MSC combinando Mast Framework 1.0.3 MBI con un compilador de shaders integrado Direct-AIR 2.7 Metal 4 (y opción Wine ARM64 CrossArch/FEX). El registro del autor en M4 Max 40c 64 GB sobre 6 zonas VIrage Reference (mt-243, #100, main 92439c7, Series X 1440p Equilibrado HW RT Full, MetalFX, sin FG) marcó 39.05 med / 37.53 media en 83 ventanas (449.2s medidos / 23m 51s totales, 25.6 ms frame, 25.4 ms GPU, 0.1 ms cpu_gap med, 31.14 med conducción rápida, 0 tirones, 0 frames >100 ms, 0 errores GPU, 10.0 GiB wrapped / 3.0 GiB GPU física). Mantenido en 58.9% auto-reportado y tope MW-Score v2.0 52.0 C- hasta 1 prueba independiente en un segundo Mac sin FG, RSS total y datos en 16 GB.",
+    "fr": "Moteur clean-room GPL-3.0 Apple Silicon (dartersfloss/hayt, main b3fbd74) sans Wine, sans Rosetta ni GPTK/MSC combinant Mast Framework 1.0.3 MBI et un compilateur de shaders intégré Direct-AIR 2.7 Metal 4 (plus Wine ARM64 CrossArch/FEX optionnel). Le journal de l'auteur sur M4 Max 40c 64 Go sur 6 zones VIrage Reference (mt-243, #100, main 92439c7, Series X 1440p Équilibré HW RT complet, MetalFX, sans FG) atteint 39.05 méd. / 37.53 moy. sur 83 fenêtres (449.2s mesurés / 23m 51s au total, 25.6 ms trame, 25.4 ms GPU, 0.1 ms cpu_gap méd., 31.14 méd. conduite rapide, 0 saccade, 0 image >100 ms, 0 erreur GPU, 10.0 Gio wrapped / 3.0 Gio GPU physique). Plafonné à 58.9% auto-déclaré et MW-Score v2.0 52.0 C- en attendant 1 test indépendant sans FG sur un second Mac, le RSS complet et des données 16 Go.",
+    "de": "Clean-Room-GPL-3.0-Runtime für Apple Silicon (dartersfloss/hayt, main b3fbd74) ohne Wine, Rosetta und GPTK/MSC durch Kombination von Mast Framework 1.0.3 MBI mit einem integrierten Direct-AIR-2.7-Metal-4-Shader-Compiler (plus optionalem ARM64 Wine CrossArch/FEX). Das Autoren-Log auf M4 Max 40c 64 GB über 6 VIrage-Reference-Zonen (mt-243, #100, main 92439c7, Series X 1440p Balanced HW RT Full, MetalFX, ohne FG) erreichte 39.05 Med. / 37.53 avg über 83 Fenster (449.2s gemessen / 23m 51s gesamt, 25.6 ms Frame, 25.4 ms GPU, 0.1 ms cpu_gap Med., 31.14 Med. Schnellfahrt, 0 Hänger, 0 Frames >100 ms, 0 GPU-Fehler, 10.0 GiB wrapped / 3.0 GiB physische GPU). Gedeckelt auf 58.9% selbstgemeldet und MW-Score v2.0 52.0 C- bis 1 unabhängiger Zweit-Mac-Test ohne FG, kompletter Prozess-RSS und 16-GB-Daten vorliegen.",
+    "pt": "Runtime clean-room GPL-3.0 para Apple Silicon (dartersfloss/hayt, main b3fbd74) sem Wine, sem Rosetta e sem GPTK/MSC unindo Mast Framework 1.0.3 MBI a um compilador integrado Direct-AIR 2.7 Metal 4 (além de Wine ARM64 CrossArch/FEX opcional). O log do autor no M4 Max 40c 64 GB em 6 zonas VIrage Reference (mt-243, #100, main 92439c7, Series X 1440p Equilibrado HW RT Full, MetalFX, sem FG) atingiu 39.05 med / 37.53 média em 83 janelas (449.2s medidos / 23m 51s totais, 25.6 ms quadro, 25.4 ms GPU, 0.1 ms cpu_gap med, 31.14 med direção rápida, 0 engasgos, 0 quadros >100 ms, 0 erros GPU, 10.0 GiB wrapped / 3.0 GiB GPU física). Mantido no teto de 58.9% autorreportado e MW-Score v2.0 52.0 C- até 1 teste independente em um segundo Mac sem FG, RSS total e dados de 16 GB."
+  },
+  "daa5f5f42dfd": {
+    "en": "Open-source Apple Silicon runtime running Zero Wine, Zero Rosetta, and Zero GPTK/MSC via Mast Framework 1.0.3 MBI and a built-in Direct-AIR 2.7 Metal 4 compiler. Author M4 Max 64 GB log hits 39.05 median native FPS at 1440p Series X HW RT; awaiting 2nd-Mac verification.",
+    "es": "Runtime abierto para Apple Silicon sin Wine, sin Rosetta y sin GPTK/MSC mediante Mast Framework 1.0.3 MBI y compilador integrado Direct-AIR 2.7 Metal 4. El log del autor en M4 Max 64 GB alcanza 39.05 FPS nativos medianos en 1440p Series X HW RT; pendiente de verificación en un 2.º Mac.",
+    "fr": "Runtime open-source Apple Silicon sans Wine, sans Rosetta et sans GPTK/MSC via Mast Framework 1.0.3 MBI et un compilateur Direct-AIR 2.7 Metal 4 intégré. Le log de l'auteur sur M4 Max 64 Go atteint 39.05 FPS natifs médians en 1440p Series X HW RT ; vérification sur un 2e Mac en attente.",
+    "de": "Open-Source-Runtime für Apple Silicon ohne Wine, Rosetta und GPTK/MSC über Mast Framework 1.0.3 MBI und integrierten Direct-AIR-2.7-Metal-4-Compiler. Das Autoren-Log auf M4 Max 64 GB erreicht 39.05 mediane native FPS in 1440p Series X HW RT; Zweit-Mac-Prüfung steht aus.",
+    "pt": "Runtime open-source para Apple Silicon sem Wine, sem Rosetta e sem GPTK/MSC via Mast Framework 1.0.3 MBI e compilador integrado Direct-AIR 2.7 Metal 4. O log do autor no M4 Max 64 GB atinge 39.05 FPS nativos medianos em 1440p Series X HW RT; aguardando verificação em um 2º Mac."
+  },
+  "d695bd9a8f87": {
+    "en": "Dec 28 debut (main b3fbd74, ★ 1, mt-243 #100): Zero Wine, Zero Rosetta, Zero GPTK/MSC Apple Silicon runtime pairing Mast Framework 1.0.3 MBI with a built-in Direct-AIR 2.7 Metal 4 shader compiler (plus optional ARM64 Wine CrossArch/FEX). Author M4 Max 40c 64 GB warm 6-zone VIrage Reference log (92439c7, Series X 1440p Balanced HW RT Full, FG off) hit 39.05 med / 37.53 avg pooled (25.6 ms frame, 25.4 ms GPU, 0.1 ms med cpu_gap, 31.14 med 180 km/h fast-drive, 0 hitches, 0 frames >100 ms, 0 GPU errors, 10.0 GiB wrapped / 3.0 GiB physical GPU); capped at 52.0 C- pending 2nd-Mac verification.",
+    "es": "Debut del 28 dic (main b3fbd74, ★ 1, mt-243 #100): runtime Apple Silicon sin Wine, sin Rosetta y sin GPTK/MSC que combina Mast Framework 1.0.3 MBI con un compilador integrado Direct-AIR 2.7 Metal 4 (y Wine ARM64 CrossArch/FEX opcional). El log del autor en M4 Max 40c 64 GB sobre 6 zonas VIrage Reference (92439c7, Series X 1440p Equilibrado HW RT Full, sin FG) marcó 39.05 med / 37.53 media (25.6 ms frame, 25.4 ms GPU, 0.1 ms cpu_gap med, 31.14 med a 180 km/h, 0 tirones, 0 frames >100 ms, 0 errores GPU, 10.0 GiB wrapped / 3.0 GiB GPU física); limitado a 52.0 C- hasta verificación en 2.º Mac.",
+    "fr": "Début le 28 déc. (main b3fbd74, ★ 1, mt-243 #100) : runtime Apple Silicon sans Wine, Rosetta ni GPTK/MSC associant Mast Framework 1.0.3 MBI à un compilateur Direct-AIR 2.7 Metal 4 intégré (plus Wine ARM64 CrossArch/FEX optionnel). Le log de l'auteur sur M4 Max 40c 64 Go sur 6 zones VIrage Reference (92439c7, Series X 1440p Équilibré HW RT complet, sans FG) atteint 39.05 méd. / 37.53 moy. (25.6 ms trame, 25.4 ms GPU, 0.1 ms cpu_gap méd., 31.14 méd. à 180 km/h, 0 saccade, 0 image >100 ms, 0 erreur GPU, 10.0 Gio wrapped / 3.0 Gio GPU physique) ; plafonné à 52.0 C- en attente d'un 2e Mac.",
+    "de": "Debüt am 28. Dez. (main b3fbd74, ★ 1, mt-243 #100): Apple-Silicon-Runtime ohne Wine, Rosetta und GPTK/MSC, die Mast Framework 1.0.3 MBI mit einem integrierten Direct-AIR-2.7-Metal-4-Compiler kombiniert (plus optionalem ARM64 Wine CrossArch/FEX). Autoren-Log auf M4 Max 40c 64 GB über 6 VIrage-Reference-Zonen (92439c7, Series X 1440p Balanced HW RT Full, ohne FG): 39.05 Med. / 37.53 avg (25.6 ms Frame, 25.4 ms GPU, 0.1 ms cpu_gap Med., 31.14 Med. bei 180 km/h, 0 Hänger, 0 Frames >100 ms, 0 GPU-Fehler, 10.0 GiB wrapped / 3.0 GiB physische GPU); gedeckelt bei 52.0 C- bis Zweit-Mac-Prüfung.",
+    "pt": "Estreia em 28 dez (main b3fbd74, ★ 1, mt-243 #100): runtime Apple Silicon sem Wine, Rosetta nem GPTK/MSC combinando Mast Framework 1.0.3 MBI com compilador integrado Direct-AIR 2.7 Metal 4 (e Wine ARM64 CrossArch/FEX opcional). Log do autor no M4 Max 40c 64 GB em 6 zonas VIrage Reference (92439c7, Series X 1440p Equilibrado HW RT Full, sem FG) atingiu 39.05 med / 37.53 média (25.6 ms quadro, 25.4 ms GPU, 0.1 ms cpu_gap med, 31.14 med a 180 km/h, 0 engasgos, 0 quadros >100 ms, 0 erros GPU, 10.0 GiB wrapped / 3.0 GiB GPU física); limitado a 52.0 C- aguardando verificação em 2º Mac."
+  },
+  "32aab26a02b3": {
+    "en": "Author-only M4 Max 64 GB log (MetalWatch #100); needs 1 independent 2nd-Mac FG-off test, full process RSS, and 16 GB data to lift the 52.0 C- Self-reported cap.",
+    "es": "Solo log del autor en M4 Max 64 GB (MetalWatch #100); necesita 1 prueba independiente en un 2.º Mac sin FG, RSS completo del proceso y datos en 16 GB para levantar el tope de 52.0 C-.",
+    "fr": "Log de l'auteur uniquement sur M4 Max 64 Go (MetalWatch #100) ; requiert 1 test indépendant sans FG sur un 2e Mac, le RSS complet du processus et des données 16 Go pour lever le plafond 52.0 C-.",
+    "de": "Nur Autoren-Log auf M4 Max 64 GB (MetalWatch #100); benötigt 1 unabhängigen Zweit-Mac-Test ohne FG, vollen Prozess-RSS und 16-GB-Daten, um die 52.0-C--Grenze aufzuheben.",
+    "pt": "Apenas log do autor no M4 Max 64 GB (MetalWatch #100); precisa de 1 teste independente em um 2º Mac sem FG, RSS completo do processo e dados em 16 GB para remover o teto 52.0 C-."
+  },
+  "d8d54d91cd67": {
+    "en": "Mast 1.0.3 SetEnvironmentVariableW quirk forced 6 sequential zone runs instead of one continuous multi-zone pass.",
+    "es": "Una peculiaridad de SetEnvironmentVariableW en Mast 1.0.3 obligó a 6 ejecuciones secuenciales por zona en lugar de una sola pasada continua multizona.",
+    "fr": "Une particularité de SetEnvironmentVariableW dans Mast 1.0.3 a imposé 6 exécutions séquentielles par zone au lieu d'une passe continue multizone.",
+    "de": "Eine Eigenheit von SetEnvironmentVariableW in Mast 1.0.3 erzwang 6 sequenzielle Zonenläufe statt eines durchgehenden Mehrzonen-Laufs.",
+    "pt": "Uma peculiaridade do SetEnvironmentVariableW no Mast 1.0.3 forçou 6 execuções sequenciais por zona em vez de uma única passagem contínua multizona."
+  },
+  "9a79da323294": {
+    "en": "6-zone VIrage Reference (1 Mac, 23m 51s)",
+    "es": "Referencia VIrage 6 zonas (1 Mac, 23m 51s)",
+    "fr": "Référence VIrage 6 zones (1 Mac, 23m 51s)",
+    "de": "6-Zonen-VIrage-Referenz (1 Mac, 23m 51s)",
+    "pt": "Referência VIrage 6 zonas (1 Mac, 23m 51s)"
+  },
+  "715d0ef881a5": {
+    "en": "Direct-AIR 2.7 Metal 4 + HW RT Full + MetalFX",
+    "es": "Direct-AIR 2.7 Metal 4 + HW RT Full + MetalFX",
+    "fr": "Direct-AIR 2.7 Metal 4 + HW RT complet + MetalFX",
+    "de": "Direct-AIR 2.7 Metal 4 + HW RT Full + MetalFX",
+    "pt": "Direct-AIR 2.7 Metal 4 + HW RT Full + MetalFX"
+  },
+  "b295865d46ec": {
+    "en": "39.05 med / 37.53 avg M4 Max 1440p SX (Self-rep)",
+    "es": "39.05 med / 37.53 media M4 Max 1440p SX (Auto-rep.)",
+    "fr": "39.05 méd. / 37.53 moy. M4 Max 1440p SX (Auto-déc.)",
+    "de": "39.05 Med. / 37.53 avg M4 Max 1440p SX (Selbstgem.)",
+    "pt": "39.05 med / 37.53 média M4 Max 1440p SX (Autorrep.)"
+  },
+  "043a9a2b36ef": {
+    "en": "0 hitches · 0 GPU err · 6 sequential runs",
+    "es": "0 tirones · 0 err GPU · 6 pasadas secuenciales",
+    "fr": "0 saccade · 0 err GPU · 6 passes séquentielles",
+    "de": "0 Hänger · 0 GPU-Err · 6 sequenzielle Läufe",
+    "pt": "0 engasgos · 0 err GPU · 6 execuções sequenciais"
+  },
+  "2db2bf7f3653": {
+    "en": "Active open-source Windows D3D12 compatibility layer (larp-more-better/larp-more-better, ★ 2.73k, v0.9.1) holding #1 >=100 GitHub testers on PortWatch Lab at 94.9% (2026-12-28T11:22:12Z, 2,971 reports across 2,447 testers) with 249 testers, 29.0 native FPS, and 0.29 crashes/h (off-GitHub builds excluded from GitHub-only PC Ceiling: Radicle-only PengVIn 96.6% across 265 testers, and vodka-continued on codefloe.com crossing 152 testers at 95.7%, 30.0 FPS, 0.05 c/h).",
+    "es": "Capa abierta activa de compatibilidad Windows D3D12 (larp-more-better/larp-more-better, ★ 2.73k, v0.9.1) líder #1 >=100 testers GitHub en PortWatch Lab con 94.9% (2026-12-28T11:22:12Z, 2,971 informes entre 2,447 testers) con 249 testers, 29.0 FPS nativos y 0.29 cierres/h (excluidos del Techo PC solo GitHub: PengVIn solo Radicle 96.6% en 265 testers y vodka-continued en codefloe.com superando 152 testers con 95.7%, 30.0 FPS, 0.05 c/h).",
+    "fr": "Couche open-source active Windows D3D12 (larp-more-better/larp-more-better, ★ 2.73k, v0.9.1) #1 >=100 testeurs GitHub sur PortWatch Lab à 94.9% (2026-12-28T11:22:12Z, 2 971 rapports sur 2 447 testeurs) avec 249 testeurs, 29.0 FPS natifs et 0.29 crash/h (hors GitHub exclus du plafond PC : PengVIn sur Radicle à 96.6% sur 265 testeurs et vodka-continued sur codefloe.com franchissant 152 testeurs à 95.7%, 30.0 FPS, 0.05 c/h).",
+    "de": "Aktive Open-Source-Windows-D3D12-Kompatibilitätsschicht (larp-more-better/larp-more-better, ★ 2.73k, v0.9.1) auf Platz 1 >=100 GitHub-Tester im PortWatch Lab mit 94.9% (2026-12-28T11:22:12Z, 2.971 Berichte von 2.447 Testern) bei 249 Testern, 29.0 nativen FPS und 0.29 Abstürzen/h (Off-GitHub ausgeschlossen: Radicle-only PengVIn 96.6% bei 265 Testern und vodka-continued auf codefloe.com mit 152 Testern bei 95.7%, 30.0 FPS, 0.05 c/h).",
+    "pt": "Camada open-source ativa Windows D3D12 (larp-more-better/larp-more-better, ★ 2.73k, v0.9.1) líder #1 >=100 testadores GitHub no PortWatch Lab com 94.9% (2026-12-28T11:22:12Z, 2.971 relatos de 2.447 testadores) com 249 testadores, 29.0 FPS nativos e 0.29 travamentos/h (fora do GitHub excluídos do Teto PC: PengVIn apenas Radicle 96.6% em 265 testadores e vodka-continued em codefloe.com cruzando 152 testadores com 95.7%, 30.0 FPS, 0.05 c/h)."
+  },
+  "75633fe2ec05": {
+    "en": "GitHub Live (★ 2.73k · v0.9.1) · #1 >=100 PortWatch Lab (94.9%)",
+    "es": "GitHub activo (★ 2.73k · v0.9.1) · #1 >=100 PortWatch Lab (94.9%)",
+    "fr": "GitHub actif (★ 2.73k · v0.9.1) · #1 >=100 PortWatch Lab (94.9%)",
+    "de": "GitHub aktiv (★ 2.73k · v0.9.1) · #1 >=100 PortWatch Lab (94.9%)",
+    "pt": "GitHub ativo (★ 2.73k · v0.9.1) · #1 >=100 PortWatch Lab (94.9%)"
+  },
+  "42b26b6d7b68": {
+    "en": "Leading discontinued open-source Windows D3D12 compatibility layer: SKUZA ended VODKA on Dec 24 after v0.9.2 shipped 0 shader rebuilds, flat pacing, and DualSense support. v0.9.2 holds #2 >=100 GitHub-lineage testers on PortWatch Lab at 94.2% (2026-12-28T11:22:12Z, 2,971 reports across 2,447 testers) with 599 testers, 29.7 native FPS, and 0.15 crashes/h, while community continuation vodka-continued on codefloe.com crossed 152 testers at 95.7% (30.0 FPS, 0.05 c/h) alongside Radicle-only PengVIn (96.6%, 265 testers) and 3-Mac Verified mathiash98/vodka-macos.",
+    "es": "Capa abierta discontinuada líder en Windows D3D12: SKUZA cerró VODKA el 24 dic tras v0.9.2 con 0 recompilaciones de shaders, pacing plano y DualSense. v0.9.2 mantiene el #2 >=100 testers de linaje GitHub en PortWatch Lab con 94.2% (2026-12-28T11:22:12Z, 2,971 informes entre 2,447 testers) con 599 testers, 29.7 FPS nativos y 0.15 cierres/h, mientras vodka-continued en codefloe.com superó los 152 testers con 95.7% (30.0 FPS, 0.05 c/h) junto a PengVIn solo Radicle (96.6%, 265 testers) y mathiash98/vodka-macos verificado en 3 Mac.",
+    "fr": "Couche open-source Windows D3D12 discontinuée de référence : SKUZA a arrêté VODKA le 24 déc. après v0.9.2 (0 reconstruction shader, pacing plat, DualSense). v0.9.2 reste #2 >=100 testeurs d'origine GitHub sur PortWatch Lab à 94.2% (2026-12-28T11:22:12Z, 2 971 rapports sur 2 447 testeurs) avec 599 testeurs, 29.7 FPS natifs et 0.15 crash/h, tandis que vodka-continued sur codefloe.com franchit 152 testeurs à 95.7% (30.0 FPS, 0.05 c/h) aux côtés de PengVIn sur Radicle (96.6%, 265 testeurs) et mathiash98/vodka-macos vérifié sur 3 Mac.",
+    "de": "Führende eingestellte Open-Source-Windows-D3D12-Schicht: SKUZA beendete VODKA am 24. Dez. nach v0.9.2 mit 0 Shader-Rebuilds, flachem Pacing und DualSense. v0.9.2 hält Platz 2 >=100 GitHub-Tester im PortWatch Lab mit 94.2% (2026-12-28T11:22:12Z, 2.971 Berichte von 2.447 Testern) bei 599 Testern, 29.7 nativen FPS und 0.15 Abstürzen/h, während vodka-continued auf codefloe.com 152 Tester bei 95.7% (30.0 FPS, 0.05 c/h) neben Radicle-only PengVIn (96.6%, 265 Tester) und 3-Mac-verifiziertem mathiash98/vodka-macos überschritt.",
+    "pt": "Principal camada open-source Windows D3D12 descontinuada: SKUZA encerrou o VODKA em 24 dez após a v0.9.2 com 0 reconstruções de shader, pacing plano e DualSense. A v0.9.2 mantém o #2 >=100 testadores de linhagem GitHub no PortWatch Lab com 94.2% (2026-12-28T11:22:12Z, 2.971 relatos de 2.447 testadores) com 599 testadores, 29.7 FPS nativos e 0.15 travamentos/h, enquanto vodka-continued em codefloe.com cruzou 152 testadores com 95.7% (30.0 FPS, 0.05 c/h) ao lado do PengVIn apenas Radicle (96.6%, 265 testadores) e mathiash98/vodka-macos verificado em 3 Macs."
+  },
+  "2680d650491d": {
+    "en": "Discontinued (v0.9.2 · GitHub 451 · No Mirror) · #2 >=100 PortWatch Lab (94.2%)",
+    "es": "Discontinuado (v0.9.2 · GitHub 451 · Sin espejo) · #2 >=100 PortWatch Lab (94.2%)",
+    "fr": "Arrêté (v0.9.2 · GitHub 451 · Sans miroir) · #2 >=100 PortWatch Lab (94.2%)",
+    "de": "Eingestellt (v0.9.2 · GitHub 451 · Kein Mirror) · #2 >=100 PortWatch Lab (94.2%)",
+    "pt": "Descontinuado (v0.9.2 · GitHub 451 · Sem espelho) · #2 >=100 PortWatch Lab (94.2%)"
+  },
+  "35885d42ac1e": {
+    "en": "Florida Driving Sim v1.0.0 reaches Grade S (90.1, #2), Hayt debuts Zero-Wine Mast + Direct-AIR, WinMac ships v0.1.20, BareMetalVI climbs to 72.6 B+, and 247 audited tests refresh the front page",
+    "es": "Florida Driving Sim v1.0.0 alcanza Grado S (90.1, #2), Hayt debuta sin Wine con Mast + Direct-AIR, WinMac lanza v0.1.20, BareMetalVI sube a 72.6 B+ y 247 pruebas auditadas renuevan la portada",
+    "fr": "Florida Driving Sim v1.0.0 atteint le Grade S (90.1, #2), Hayt débute sans Wine avec Mast + Direct-AIR, WinMac sort v0.1.20, BareMetalVI monte à 72.6 B+ et 247 tests audités actualisent la page d'accueil",
+    "de": "Florida Driving Sim v1.0.0 erreicht Note S (90.1, #2), Hayt debütiert ohne Wine mit Mast + Direct-AIR, WinMac liefert v0.1.20, BareMetalVI steigt auf 72.6 B+ und 247 geprüfte Tests erneuern die Startseite",
+    "pt": "Florida Driving Sim v1.0.0 atinge Nota S (90.1, #2), Hayt estreia sem Wine com Mast + Direct-AIR, WinMac lança v0.1.20, BareMetalVI sobe para 72.6 B+ e 247 testes auditados atualizam a página inicial"
+  },
+  "b6f697066e0b": {
+    "en": "Ingested 18 new audited runs (mt-230..mt-247, bringing the tracker to 247 total Mac benchmarks across 46 tracked projects: 36 active, 10 archived). Florida Driving Sim shipped v1.0.0 (efb2c14, ★ 10 on Codeberg) adding Anti-Lag (-28 ms FG latency + Cmd+Tab fix), native 16:10/21:9 + XDR HDR10 default, -60 to -85% RT foliage geometry GPU cost, full-pixel sun shadows, DirectStorage COM x86-64 trampolines for ARM64 mods, and a fix for >30 FPS fast-forwarding; 13 new independent Verified FG-off runs (mt-230..mt-242) are led by mt-241 (#98: 122m 24s in-world crash-free M4 Pro 16c 24 GB soak at 15.25 med / 15.7 avg, 0 GPU errors), crossing the >=120m max endurance tier to lift MW-Score v2.0 deterministically to 90.1 Grade S (#2 overall, 1.0 pt behind WinMac). Added project #46 Hayt (dartersfloss/hayt, main b3fbd74, ★ 1, GPL-3.0), a Zero Wine, Zero Rosetta, Zero GPTK/MSC Native Metal runtime pairing Mast Framework 1.0.3 MBI with a built-in Direct-AIR 2.7 Metal 4 shader compiler; author M4 Max 40c 64 GB 6-zone VIrage Reference log (mt-243, #100, 1440p SX HW RT Full, FG off) hit 39.05 med / 37.53 avg pooled (0 hitches, 0 GPU errors) and sits at the 52.0 C- Self-reported cap pending 1 independent 2nd-Mac FG-off test. WinMac shipped v0.1.20 (94148e6, ★ 773, 91.1 S #1 overall, WinMac.app v0.1.20) in a 115-PR batch adding #623 WINMAC_SHORT_YIELD, PS5 Pro console profile, M5/M6 full-pixel sun shadows, SDR FG polish (#808), M3/M4 RT refits (#805), Bluetooth DualSense haptics/speaker, Metal 4 compiler restored on macOS 26, and ~90 opt-in switches, backed by mt-246 (#838 M2 Ultra 60c 20.73 med), #845 M1 16 GB 9.3-9.8 FPS route, and #847/#828 warning against opt-in WINMAC_METAL_VIEW_POOL=1 on 16-18 GB Macs. BareMetalVI (★ 216) climbed to MW-Score 72.6 Grade B+ (#5 overall) via mt-245 (#1023 cmyk3 34m M4 Pro 48 GB open-world & story run at 20.0 avg FG off) alongside beta 9aca6f7 v13-v15 (#1183 true 1440p/4K, #1188 COVER_HOLD + SPLIT_TAPS >=24 GB, #1189 2x/3x/4x FG, #1184 Launcher 0.3.3, #1190 map crash info). HybridMac (★ 46, 433cb1f) shipped AMD Redstone neural FG, Anti-Lag, AirPods fix, and 4K >=24 GB plus mt-244 (#102 M3 Pro 36 GB 17.0 avg / 16.8 med FG off), but dropped -1.0 pt to 79.0 A- on an active warning blocker for <1-6 min M4 Pro/Max Code 97 GPU hangs (#35/#36/#40/#44). ZverDVD shipped v0.6.0 (f21f72a, ★ 20 -> 63.6 B-) with a no-Terminal engine and ARM64 Wine on macOS 27+ plus mt-247 (#17 M2 Max 38c 32 GB 26.5-30.0 driving FG off); ScarlettMac (★ 71, ce0e3ef) and vodka-macos (★ 105) updated; the M1-M6 Hardware Matrix and Frontpage FAQ/Pinned copy were refreshed across EN/ES/FR/DE/PT; and PortWatch Lab PC Ceiling synced (2026-12-28T11:22:12Z, 2,447 testers / 2,971 reports): larp-more-better 94.9% vs vodka 94.2% (with codefloe.com vodka-continued at 95.7% / 152 testers and Radicle PengVIn at 96.6%).",
+    "es": "Se incorporaron 18 nuevas ejecuciones auditadas (mt-230..mt-247, alcanzando 247 pruebas Mac y 46 proyectos: 36 activos, 10 archivados). Florida Driving Sim v1.0.0 (efb2c14) añade Anti-Lag, 16:10/21:9 XDR HDR10 nativo, -60 a -85% coste de follaje RT, sombras solares completas y trampolines DirectStorage COM para mods ARM64; 13 pruebas verificadas sin FG (mt-230..mt-242) lideradas por mt-241 (122m 24s en M4 Pro 24 GB a 15.25 med / 15.7 media, 0 errores) elevan su MW-Score a 90.1 Grado S (#2 global). Debuta el proyecto #46 Hayt (Mast 1.0.3 + Direct-AIR 2.7 sin Wine/Rosetta/GPTK; mt-243 M4 Max 64 GB 39.05 med 1440p SX HW RT, tope 52.0 C-). WinMac v0.1.20 (94148e6, ★ 773, 91.1 S) integra 115 PR con perfil PS5 Pro, sombras M5/M6, DualSense Bluetooth, mt-246 M2 Ultra 20.73 med y aviso contra WINMAC_METAL_VIEW_POOL=1 en 16-18 GB. BareMetalVI sube a 72.6 B+ (#5) con mt-245 (34m M4 Pro 48 GB 20.0 media). HybridMac añade Redstone FG y mt-244 (M3 Pro 17.0 media) pero baja a 79.0 A- por aviso activo de cuelgues Code 97 en M4 Pro/Max. ZverDVD v0.6.0 (63.6 B-) suma motor sin Terminal y mt-247 (M2 Max 26.5-30.0). Se actualizaron la Matriz M1-M6, las FAQ en 5 idiomas y el Techo PC (larp-more-better 94.9% vs vodka 94.2%).",
+    "fr": "18 nouveaux tests audités ajoutés (mt-230..mt-247, portant le suivi à 247 benchmarks Mac sur 46 projets : 36 actifs, 10 archivés). Florida Driving Sim v1.0.0 (efb2c14) apporte Anti-Lag, 16:10/21:9 XDR HDR10 natif, -60 à -85% de coût feuillage RT, ombres solaires plein pixel et trampolines DirectStorage COM ; 13 tests vérifiés sans FG (mt-230..mt-242) menés par mt-241 (122m 24s sur M4 Pro 24 Go à 15.25 méd. / 15.7 moy., 0 erreur) portent son MW-Score à 90.1 Grade S (#2 global). Arrivée du projet #46 Hayt (Mast 1.0.3 + Direct-AIR 2.7 sans Wine/Rosetta/GPTK ; mt-243 M4 Max 64 Go 39.05 méd. 1440p SX HW RT, plafond 52.0 C-). WinMac v0.1.20 (94148e6, ★ 773, 91.1 S) livre 115 PR avec profil PS5 Pro, ombres M5/M6, DualSense Bluetooth, mt-246 M2 Ultra 20.73 méd. et alerte WINMAC_METAL_VIEW_POOL=1 sur 16-18 Go. BareMetalVI grimpe à 72.6 B+ (#5) via mt-245 (34m M4 Pro 48 Go 20.0 moy.). HybridMac ajoute Redstone FG et mt-244 (M3 Pro 17.0 moy.) mais passe à 79.0 A- suite à l'alerte gels Code 97 sur M4 Pro/Max. ZverDVD v0.6.0 (63.6 B-) ajoute un moteur sans Terminal et mt-247 (M2 Max 26.5-30.0). Matrice M1-M6, FAQ 5 langues et Plafond PC (larp-more-better 94.9% vs vodka 94.2%) actualisés.",
+    "de": "18 neue geprüfte Läufe aufgenommen (mt-230..mt-247, nun 247 Mac-Benchmarks über 46 Projekte: 36 aktiv, 10 archiviert). Florida Driving Sim v1.0.0 (efb2c14) liefert Anti-Lag, natives 16:10/21:9 XDR HDR10, -60 bis -85% RT-Laub-Kosten, Vollpixel-Sonnenschatten und DirectStorage-COM-Trampoline; 13 neue verifizierte Läufe ohne FG (mt-230..mt-242) mit mt-241 (122m 24s auf M4 Pro 24 GB bei 15.25 Med. / 15.7 avg, 0 Fehler) heben den MW-Score auf 90.1 Note S (#2 gesamt). Projekt #46 Hayt debütiert mit Mast 1.0.3 + Direct-AIR 2.7 ohne Wine/Rosetta/GPTK (mt-243 M4 Max 64 GB 39.05 Med. 1440p SX HW RT, 52.0 C--Deckel). WinMac v0.1.20 (94148e6, ★ 773, 91.1 S) bündelt 115 PRs samt PS5-Pro-Profil, M5/M6-Sonnenschatten, Bluetooth-DualSense, mt-246 M2 Ultra 20.73 Med. und Warnung vor WINMAC_METAL_VIEW_POOL=1 auf 16-18 GB. BareMetalVI steigt auf 72.6 B+ (#5) per mt-245 (34m M4 Pro 48 GB 20.0 avg). HybridMac bringt Redstone-FG und mt-244 (M3 Pro 17.0 avg), sinkt aber wegen aktiver M4-Code-97-Warnung auf 79.0 A-. ZverDVD v0.6.0 (63.6 B-) bringt Engine ohne Terminal und mt-247 (M2 Max 26.5-30.0). M1-M6-Matrix, 5-Sprachen-FAQ und PC-Limit (larp-more-better 94.9% vs. vodka 94.2%) wurden aktualisiert.",
+    "pt": "18 novos testes auditados ingeridos (mt-230..mt-247, totalizando 247 benchmarks Mac em 46 projetos: 36 ativos, 10 arquivados). Florida Driving Sim v1.0.0 (efb2c14) traz Anti-Lag, 16:10/21:9 XDR HDR10 nativo, -60 a -85% custo de folhagem RT, sombras solares em pixel completo e trampolins DirectStorage COM; 13 novos testes verificados sem FG (mt-230..mt-242) liderados por mt-241 (122m 24s no M4 Pro 24 GB a 15.25 med / 15.7 média, 0 erros) elevam o MW-Score para 90.1 Nota S (#2 geral). Estreia do projeto #46 Hayt (Mast 1.0.3 + Direct-AIR 2.7 sem Wine/Rosetta/GPTK; mt-243 M4 Max 64 GB 39.05 med 1440p SX HW RT, teto 52.0 C-). WinMac v0.1.20 (94148e6, ★ 773, 91.1 S) traz 115 PRs com perfil PS5 Pro, sombras M5/M6, DualSense Bluetooth, mt-246 M2 Ultra 20.73 med e aviso contra WINMAC_METAL_VIEW_POOL=1 em 16-18 GB. BareMetalVI sobe para 72.6 B+ (#5) com mt-245 (34m M4 Pro 48 GB 20.0 média). HybridMac adiciona Redstone FG e mt-244 (M3 Pro 17.0 média), mas cai para 79.0 A- por alerta ativo de travamentos Code 97 em M4 Pro/Max. ZverDVD v0.6.0 (63.6 B-) traz motor sem Terminal e mt-247 (M2 Max 26.5-30.0). Matriz M1-M6, FAQ em 5 idiomas e Teto PC (larp-more-better 94.9% vs vodka 94.2%) atualizados."
+  },
+  "78acffcd7c44": {
+    "en": "FDS v1.0.0 Hits 90.1 S (#2), Hayt Debuts (Mast 1.0.3 + Direct-AIR 2.7), WinMac v0.1.20 (115 PRs), BareMetalVI 72.6 B+, HybridMac M4 Warning & 247 Audited Tests",
+    "es": "FDS v1.0.0 llega a 90.1 S (#2), debuta Hayt (Mast 1.0.3 + Direct-AIR 2.7), WinMac v0.1.20 (115 PR), BareMetalVI 72.6 B+, aviso M4 en HybridMac y 247 pruebas",
+    "fr": "FDS v1.0.0 atteint 90.1 S (#2), début de Hayt (Mast 1.0.3 + Direct-AIR 2.7), WinMac v0.1.20 (115 PR), BareMetalVI 72.6 B+, alerte M4 HybridMac & 247 tests",
+    "de": "FDS v1.0.0 erreicht 90.1 S (#2), Hayt-Debüt (Mast 1.0.3 + Direct-AIR 2.7), WinMac v0.1.20 (115 PRs), BareMetalVI 72.6 B+, HybridMac M4-Warnung & 247 Tests",
+    "pt": "FDS v1.0.0 chega a 90.1 S (#2), estreia do Hayt (Mast 1.0.3 + Direct-AIR 2.7), WinMac v0.1.20 (115 PRs), BareMetalVI 72.6 B+, alerta M4 no HybridMac e 247 testes"
+  },
+  "2f82a40a9d6b": {
+    "en": "**`Florida Driving Sim v1.0.0` Hits `90.1` Grade S (`#2` Overall, `mt-230..mt-242`):** Crosses the `>=120m` max endurance tier via a `122m 24s` crash-free M4 Pro 24 GB FG-off soak (`mt-241`, `0` GPU errors) alongside Anti-Lag, native `16:10`/`21:9` XDR HDR10, full-pixel sun shadows, and `-60-85%` RT foliage cost.",
+    "es": "**`Florida Driving Sim v1.0.0` llega a `90.1` Grado S (`#2` global, `mt-230..mt-242`):** Supera el nivel máximo `>=120m` tras `122m 24s` continuos sin fallos en M4 Pro 24 GB sin FG (`mt-241`, `0` errores GPU) junto a Anti-Lag, `16:10`/`21:9` XDR HDR10 nativo, sombras solares completas y `-60-85%` en follaje RT.",
+    "fr": "**`Florida Driving Sim v1.0.0` atteint `90.1` Grade S (`#2` global, `mt-230..mt-242`) :** Franchit le palier maximal `>=120m` avec `122m 24s` sans crash sur M4 Pro 24 Go sans FG (`mt-241`, `0` erreur GPU) avec Anti-Lag, `16:10`/`21:9` XDR HDR10 natif, ombres solaires plein pixel et `-60-85%` sur le feuillage RT.",
+    "de": "**`Florida Driving Sim v1.0.0` erreicht `90.1` Note S (`#2` gesamt, `mt-230..mt-242`):** Überschreitet die Maximalstufe `>=120m` durch `122m 24s` absturzfrei auf M4 Pro 24 GB ohne FG (`mt-241`, `0` GPU-Fehler) samt Anti-Lag, nativem `16:10`/`21:9` XDR HDR10, Vollpixel-Sonnenschatten und `-60-85%` RT-Laub-Kosten.",
+    "pt": "**`Florida Driving Sim v1.0.0` chega a `90.1` Nota S (`#2` geral, `mt-230..mt-242`):** Cruza o nível máximo `>=120m` com `122m 24s` sem falhas no M4 Pro 24 GB sem FG (`mt-241`, `0` erros GPU) junto a Anti-Lag, `16:10`/`21:9` XDR HDR10 nativo, sombras solares completas e `-60-85%` em folhagem RT."
+  },
+  "ed683fe818f6": {
+    "en": "**NEW `#46` `Hayt` Zero-Wine Mast Debut (`mt-243`, `52.0` C- Cap) & `WinMac v0.1.20` (`91.1` S):** `Hayt` pairs Mast Framework `1.0.3` with built-in `Direct-AIR 2.7` (author M4 Max 64 GB `39.05 med` 1440p SX HW RT, awaiting 2nd-Mac verification); `WinMac v0.1.20` ships `115` PRs (PS5 Pro profile, M5/M6 sun shadows, BT DualSense, M2 Ultra `20.73 med` `mt-246`, `VIEW_POOL=1` 16-18 GB warning).",
+    "es": "**NUEVO `#46` `Hayt` debuta sin Wine con Mast (`mt-243`, tope `52.0` C-) y `WinMac v0.1.20` (`91.1` S):** `Hayt` combina Mast Framework `1.0.3` con `Direct-AIR 2.7` integrado (M4 Max 64 GB del autor `39.05 med` 1440p SX HW RT, esperando 2.º Mac); `WinMac v0.1.20` lanza `115` PR (perfil PS5 Pro, sombras M5/M6, DualSense BT, M2 Ultra `20.73 med` `mt-246`, aviso `VIEW_POOL=1` 16-18 GB).",
+    "fr": "**NOUVEAU `#46` `Hayt` débute sans Wine sous Mast (`mt-243`, plafond `52.0` C-) & `WinMac v0.1.20` (`91.1` S) :** `Hayt` associe Mast Framework `1.0.3` à `Direct-AIR 2.7` intégré (M4 Max 64 Go de l'auteur `39.05 méd.` 1440p SX HW RT, 2e Mac attendu) ; `WinMac v0.1.20` livre `115` PR (profil PS5 Pro, ombres M5/M6, DualSense BT, M2 Ultra `20.73 méd.` `mt-246`, alerte `VIEW_POOL=1` 16-18 Go).",
+    "de": "**NEU `#46` `Hayt` Wine-freies Mast-Debüt (`mt-243`, `52.0` C--Deckel) & `WinMac v0.1.20` (`91.1` S):** `Hayt` verbindet Mast Framework `1.0.3` mit integriertem `Direct-AIR 2.7` (Autoren-M4 Max 64 GB `39.05 Med.` 1440p SX HW RT, Zweit-Mac offen); `WinMac v0.1.20` bringt `115` PRs (PS5-Pro-Profil, M5/M6-Sonnenschatten, BT DualSense, M2 Ultra `20.73 Med.` `mt-246`, `VIEW_POOL=1`-Warnung 16-18 GB).",
+    "pt": "**NOVO `#46` `Hayt` estreia sem Wine com Mast (`mt-243`, teto `52.0` C-) e `WinMac v0.1.20` (`91.1` S):** `Hayt` une Mast Framework `1.0.3` ao `Direct-AIR 2.7` integrado (M4 Max 64 GB do autor `39.05 med` 1440p SX HW RT, aguardando 2º Mac); `WinMac v0.1.20` traz `115` PRs (perfil PS5 Pro, sombras M5/M6, DualSense BT, M2 Ultra `20.73 med` `mt-246`, aviso `VIEW_POOL=1` 16-18 GB)."
+  },
+  "5a1ca234043f": {
+    "en": "**`BareMetalVI` Climbs to `72.6` B+ (`mt-245`), `HybridMac` M4 Warning (`79.0` A-), `ZverDVD v0.6.0` (`63.6` B-) & Frontpage Refresh (`247` Tests):** Pure ARM64 logs `34m` M4 Pro `20.0 avg` FG off (`mt-245`); `HybridMac` adds Redstone FG (`mt-244`) with an active M4 Code 97 hang warning; `ZverDVD v0.6.0` adds M2 Max `26.5-30.0` driving (`mt-247`); M1-M6 Hardware verdicts & 5-language FAQ refreshed.",
+    "es": "**`BareMetalVI` sube a `72.6` B+ (`mt-245`), aviso M4 en `HybridMac` (`79.0` A-), `ZverDVD v0.6.0` (`63.6` B-) y portada renovada (`247` pruebas):** ARM64 Puro logra `34m` en M4 Pro a `20.0 media` sin FG (`mt-245`); `HybridMac` añade Redstone FG (`mt-244`) con aviso activo de cuelgues M4 Code 97; `ZverDVD v0.6.0` suma `26.5-30.0` en M2 Max (`mt-247`); Matriz M1-M6 y FAQ en 5 idiomas actualizadas.",
+    "fr": "**`BareMetalVI` monte à `72.6` B+ (`mt-245`), alerte M4 `HybridMac` (`79.0` A-), `ZverDVD v0.6.0` (`63.6` B-) & page d'accueil actualisée (`247` tests) :** ARM64 Pur enregistre `34m` sur M4 Pro à `20.0 moy.` sans FG (`mt-245`) ; `HybridMac` ajoute Redstone FG (`mt-244`) avec alerte gels M4 Code 97 ; `ZverDVD v0.6.0` ajoute `26.5-30.0` sur M2 Max (`mt-247`) ; verdicts M1-M6 et FAQ 5 langues mis à jour.",
+    "de": "**`BareMetalVI` steigt auf `72.6` B+ (`mt-245`), `HybridMac` M4-Warnung (`79.0` A-), `ZverDVD v0.6.0` (`63.6` B-) & Startseiten-Update (`247` Tests):** Reines ARM64 loggt `34m` M4 Pro `20.0 avg` ohne FG (`mt-245`); `HybridMac` ergänzt Redstone-FG (`mt-244`) samt aktiver M4-Code-97-Warnung; `ZverDVD v0.6.0` ergänzt M2 Max `26.5-30.0` (`mt-247`); M1-M6-Urteile & 5-Sprachen-FAQ erneuert.",
+    "pt": "**`BareMetalVI` sobe para `72.6` B+ (`mt-245`), alerta M4 no `HybridMac` (`79.0` A-), `ZverDVD v0.6.0` (`63.6` B-) e página inicial renovada (`247` testes):** ARM64 Puro registra `34m` no M4 Pro a `20.0 média` sem FG (`mt-245`); `HybridMac` soma Redstone FG (`mt-244`) com alerta ativo de travamentos M4 Code 97; `ZverDVD v0.6.0` adiciona `26.5-30.0` no M2 Max (`mt-247`); vereditos M1-M6 e FAQ em 5 idiomas atualizados."
+  },
+  "b9884ea591a2": {
+    "en": "Florida Driving Sim v1.0.0 Reaches Grade S (90.1, Second Overall): A 122-minute crash-free M4 Pro 24 GB native Frame Gen off soak lifts Florida Driving Sim to 90.1 Grade S alongside Anti-Lag, native 16:10/21:9 XDR HDR10, full-pixel sun shadows, and lower ray-traced foliage GPU cost.",
+    "es": "Florida Driving Sim v1.0.0 alcanza Grado S (90.1, segundo global): una sesión continua sin fallos de 122 minutos en M4 Pro 24 GB sin Frame Gen eleva a Florida Driving Sim a 90.1 Grado S junto a Anti-Lag, 16:10/21:9 XDR HDR10 nativo, sombras solares completas y menor coste GPU en follaje con ray tracing.",
+    "fr": "Florida Driving Sim v1.0.0 atteint le Grade S (90.1, deuxième mondial) : une session continue sans crash de 122 minutes sur M4 Pro 24 Go sans Frame Gen hisse Florida Driving Sim à 90.1 Grade S avec Anti-Lag, 16:10/21:9 XDR HDR10 natif, ombres solaires plein pixel et un coût GPU réduit du feuillage RT.",
+    "de": "Florida Driving Sim v1.0.0 erreicht Note S (90.1, Platz zwei gesamt): Ein absturzfreier 122-Minuten-Dauerlauf auf M4 Pro 24 GB ohne Frame Gen hebt Florida Driving Sim auf 90.1 Note S samt Anti-Lag, nativem 16:10/21:9 XDR HDR10, Vollpixel-Sonnenschatten und geringerer RT-Laub-GPU-Last.",
+    "pt": "Florida Driving Sim v1.0.0 chega à Nota S (90.1, segundo geral): uma sessão contínua sem falhas de 122 minutos no M4 Pro 24 GB sem Frame Gen leva o Florida Driving Sim a 90.1 Nota S junto a Anti-Lag, 16:10/21:9 XDR HDR10 nativo, sombras solares completas e menor custo GPU em folhagem com ray tracing."
+  },
+  "27ebd0b093cd": {
+    "en": "Hayt Debuts Zero-Wine Mast & Direct-AIR Native Metal Stack: Project number 46 runs without Wine, Rosetta, or Apple's shader converter using Mast Framework 1.0.3 and Direct-AIR 2.7, logging 39.05 median native FPS at 1440p Series X hardware ray tracing on an author M4 Max 64 GB while awaiting independent second-Mac verification.",
+    "es": "Hayt estrena pila Native Metal sin Wine con Mast y Direct-AIR: el proyecto número 46 funciona sin Wine, Rosetta ni el conversor de shaders de Apple mediante Mast Framework 1.0.3 y Direct-AIR 2.7, logrando 39.05 FPS nativos medianos en 1440p Series X con trazado de rayos en el M4 Max 64 GB del autor a la espera de verificación independiente en un segundo Mac.",
+    "fr": "Hayt lance une pile Native Metal sans Wine avec Mast et Direct-AIR : le projet numéro 46 tourne sans Wine, Rosetta ni le convertisseur de shaders Apple via Mast Framework 1.0.3 et Direct-AIR 2.7, enregistrant 39.05 FPS natifs médians en 1440p Series X ray tracing matériel sur le M4 Max 64 Go de l'auteur en attendant la vérification sur un second Mac.",
+    "de": "Hayt debütiert mit Wine-freiem Mast- und Direct-AIR-Native-Metal-Stack: Projekt Nummer 46 läuft ohne Wine, Rosetta oder Apples Shader-Konverter über Mast Framework 1.0.3 und Direct-AIR 2.7 und erreicht 39.05 mediane native FPS in 1440p Series X Hardware-Raytracing auf dem Autoren-M4-Max 64 GB, während die unabhängige Zweit-Mac-Prüfung aussteht.",
+    "pt": "Hayt estreia pilha Native Metal sem Wine com Mast e Direct-AIR: o projeto número 46 roda sem Wine, Rosetta ou o conversor de shaders da Apple usando Mast Framework 1.0.3 e Direct-AIR 2.7, registrando 39.05 FPS nativos medianos em 1440p Series X com ray tracing no M4 Max 64 GB do autor enquanto aguarda verificação independente em um segundo Mac."
+  },
+  "4cc23fe5c01b": {
+    "en": "WinMac v0.1.20, BareMetalVI 34-Minute M4 Pro Run & HybridMac M4 Warning: WinMac adds a PS5 Pro profile, M5/M6 full-pixel sun shadows, Bluetooth DualSense haptics and speaker, and an M2 Ultra verification; BareMetalVI climbs to 72.6 Grade B+ on a 34-minute M4 Pro 20.0 avg run; HybridMac adds Redstone Frame Gen but carries an active M4 Pro/Max GPU hang warning (79.0 Grade A-).",
+    "es": "WinMac v0.1.20, sesión de 34 minutos en M4 Pro de BareMetalVI y aviso M4 en HybridMac: WinMac añade perfil PS5 Pro, sombras solares completas en M5/M6, háptica y altavoz DualSense Bluetooth y verificación en M2 Ultra; BareMetalVI sube a 72.6 Grado B+ tras 34 minutos en M4 Pro a 20.0 FPS medios; HybridMac suma Redstone Frame Gen pero mantiene aviso activo de cuelgues GPU en M4 Pro/Max (79.0 Grado A-).",
+    "fr": "WinMac v0.1.20, session de 34 minutes sur M4 Pro pour BareMetalVI et alerte M4 HybridMac : WinMac ajoute un profil PS5 Pro, les ombres solaires plein pixel sur M5/M6, l'haptique et le haut-parleur DualSense Bluetooth et une vérification M2 Ultra ; BareMetalVI monte à 72.6 Grade B+ avec 34 minutes sur M4 Pro à 20.0 FPS moyens ; HybridMac ajoute Redstone Frame Gen mais porte une alerte active de gels GPU M4 Pro/Max (79.0 Grade A-).",
+    "de": "WinMac v0.1.20, 34-Minuten-M4-Pro-Lauf von BareMetalVI & HybridMac M4-Warnung: WinMac ergänzt ein PS5-Pro-Profil, M5/M6-Vollpixel-Sonnenschatten, Bluetooth-DualSense-Haptik und Lautsprecher sowie eine M2-Ultra-Prüfung; BareMetalVI steigt mit 34 Minuten auf M4 Pro (20.0 avg) auf 72.6 Note B+; HybridMac liefert Redstone Frame Gen, trägt aber eine aktive M4-Pro/Max-GPU-Hänger-Warnung (79.0 Note A-).",
+    "pt": "WinMac v0.1.20, execução de 34 minutos no M4 Pro no BareMetalVI e alerta M4 no HybridMac: WinMac adiciona perfil PS5 Pro, sombras solares completas no M5/M6, háptica e alto-falante DualSense Bluetooth e verificação no M2 Ultra; BareMetalVI sobe para 72.6 Nota B+ com 34 minutos no M4 Pro a 20.0 FPS médios; HybridMac traz Redstone Frame Gen mas carrega alerta ativo de travamentos GPU em M4 Pro/Max (79.0 Nota A-)."
+  },
+  "6d27b4655ee8": {
+    "en": "247 Audited Mac Benchmarks, ZverDVD v0.6.0 & Refreshed Frontpage Guide: ZverDVD ships a no-Terminal engine with ARM64 Wine and verified M2 Max driving at 26.5 to 30.0 native FPS, while the M1 through M6 Hardware Matrix and five-language FAQs now reflect live December 28 benchmarks and MW-Score v2.0.",
+    "es": "247 benchmarks Mac auditados, ZverDVD v0.6.0 y guía de portada renovada: ZverDVD lanza un motor sin Terminal con Wine ARM64 y conducción verificada en M2 Max entre 26.5 y 30.0 FPS nativos, mientras la Matriz de Hardware M1 a M6 y las FAQ en cinco idiomas ya reflejan las pruebas del 28 de diciembre y MW-Score v2.0.",
+    "fr": "247 benchmarks Mac audités, ZverDVD v0.6.0 et guide d'accueil actualisé : ZverDVD propose un moteur sans Terminal avec Wine ARM64 et une conduite vérifiée sur M2 Max de 26.5 à 30.0 FPS natifs, tandis que la matrice matérielle M1 à M6 et les FAQ en cinq langues reflètent les tests du 28 décembre et le MW-Score v2.0.",
+    "de": "247 geprüfte Mac-Benchmarks, ZverDVD v0.6.0 & erneuerter Startseiten-Guide: ZverDVD liefert eine Engine ohne Terminal mit ARM64 Wine und verifiziertem M2-Max-Fahren bei 26.5 bis 30.0 nativen FPS, während die M1-bis-M6-Hardware-Matrix und die fünf-sprachigen FAQs nun die Live-Benchmarks vom 28. Dezember und MW-Score v2.0 widerspiegeln.",
+    "pt": "247 benchmarks Mac auditados, ZverDVD v0.6.0 e guia inicial renovado: ZverDVD lança motor sem Terminal com Wine ARM64 e direção verificada no M2 Max de 26.5 a 30.0 FPS nativos, enquanto a Matriz de Hardware M1 a M6 e as FAQs em cinco idiomas passam a refletir os testes de 28 de dezembro e o MW-Score v2.0."
+  },
+  "1de19a46dabf": {
+    "en": "No HW RT/Mesh; WinMac v0.1.20 runs ~9-10 real FPS (Series S, RAYS=0) and Pure ARM64 BareMetalVI runs 25m crash-free at 9.4 GB wired.",
+    "es": "Sin HW RT/Mesh; WinMac v0.1.20 corre a ~9-10 FPS reales (Series S, RAYS=0) y BareMetalVI ARM64 Puro aguanta 25m sin fallos con 9.4 GB wired.",
+    "fr": "Sans HW RT/Mesh ; WinMac v0.1.20 tourne à ~9-10 vrais FPS (Series S, RAYS=0) et BareMetalVI ARM64 Pur tient 25m sans crash à 9.4 Go wired.",
+    "de": "Kein HW RT/Mesh; WinMac v0.1.20 erreicht ~9-10 echte FPS (Series S, RAYS=0) und reines ARM64 BareMetalVI läuft 25m absturzfrei bei 9.4 GB wired.",
+    "pt": "Sem HW RT/Mesh; WinMac v0.1.20 roda a ~9-10 FPS reais (Series S, RAYS=0) e BareMetalVI ARM64 Puro aguenta 25m sem falhas com 9.4 GB wired."
+  },
+  "eb6997b59af6": {
+    "en": "No HW RT/Mesh; 16 GB runs tuned Series S (~10 FPS); 32 GB runs FDS v1.0 cleanly (9.5-10.8 med, 10m+, 0 GPU err).",
+    "es": "Sin HW RT/Mesh; 16 GB ejecuta Series S ajustado (~10 FPS); 32 GB ejecuta FDS v1.0 limpiamente (9.5-10.8 med, 10m+, 0 err GPU).",
+    "fr": "Sans HW RT/Mesh ; 16 Go fait tourner Series S réglé (~10 FPS) ; 32 Go fait tourner FDS v1.0 proprement (9.5-10.8 méd., 10m+, 0 err GPU).",
+    "de": "Kein HW RT/Mesh; 16 GB schafft getuntes Series S (~10 FPS); 32 GB läuft sauber mit FDS v1.0 (9.5-10.8 Med., 10m+, 0 GPU-Err).",
+    "pt": "Sem HW RT/Mesh; 16 GB roda Series S ajustado (~10 FPS); 32 GB roda FDS v1.0 com folga (9.5-10.8 med, 10m+, 0 err GPU)."
+  },
+  "0f939f54b179": {
+    "en": "ZverDVD v0.6.0 leads M1 Max (18.4 med Verified on 64 GB, 21-23 avg on 32 GB); WinMac 13.5 med, BareMetalVI 6.2-8.1 ARM64.",
+    "es": "ZverDVD v0.6.0 lidera en M1 Max (18.4 med verificado en 64 GB, 21-23 media en 32 GB); WinMac 13.5 med, BareMetalVI 6.2-8.1 ARM64.",
+    "fr": "ZverDVD v0.6.0 mène sur M1 Max (18.4 méd. vérifié sur 64 Go, 21-23 moy. sur 32 Go) ; WinMac 13.5 méd., BareMetalVI 6.2-8.1 ARM64.",
+    "de": "ZverDVD v0.6.0 führt auf M1 Max (18.4 Med. verifiziert auf 64 GB, 21-23 avg auf 32 GB); WinMac 13.5 Med., BareMetalVI 6.2-8.1 ARM64.",
+    "pt": "ZverDVD v0.6.0 lidera no M1 Max (18.4 med verificado em 64 GB, 21-23 média em 32 GB); WinMac 13.5 med, BareMetalVI 6.2-8.1 ARM64."
+  },
+  "da83a1dc29f0": {
+    "en": "800 GB/s BW, no HW RT/Mesh; Apple7 0x100 clear restores 3D world on 128 GB.",
+    "es": "800 GB/s de ancho de banda, sin HW RT/Mesh; limpiar flag 0x100 de Apple7 restaura el mundo 3D en 128 GB.",
+    "fr": "800 Go/s de bande passante, sans HW RT/Mesh ; l'effacement Apple7 0x100 restaure le monde 3D sur 128 Go.",
+    "de": "800 GB/s Bandbreite, kein HW RT/Mesh; Apple7-0x100-Clear stellt die 3D-Welt auf 128 GB wieder her.",
+    "pt": "800 GB/s de largura de banda, sem HW RT/Mesh; limpeza Apple7 0x100 restaura o mundo 3D em 128 GB."
+  },
+  "c43b7b20042f": {
+    "en": "No HW RT/Mesh; WinMac 9.8 med (16 GB), ForjaVI 9.9 avg (32 GB), FDS 8.6 med on M2 Air 16 GB (9.4 GB peak).",
+    "es": "Sin HW RT/Mesh; WinMac 9.8 med (16 GB), ForjaVI 9.9 media (32 GB), FDS 8.6 med en M2 Air 16 GB (9.4 GB pico).",
+    "fr": "Sans HW RT/Mesh ; WinMac 9.8 méd. (16 Go), ForjaVI 9.9 moy. (32 Go), FDS 8.6 méd. sur M2 Air 16 Go (pic 9.4 Go).",
+    "de": "Kein HW RT/Mesh; WinMac 9.8 Med. (16 GB), ForjaVI 9.9 avg (32 GB), FDS 8.6 Med. auf M2 Air 16 GB (9.4 GB Spitze).",
+    "pt": "Sem HW RT/Mesh; WinMac 9.8 med (16 GB), ForjaVI 9.9 média (32 GB), FDS 8.6 med no M2 Air 16 GB (pico 9.4 GB)."
+  },
+  "9e83a9c4f609": {
+    "en": "No HW RT/Mesh; ZverDVD leads Verified M2 Max at 22.2-30.0 real FPS driving (32 GB, FG off); WinMac M2 Ultra hits 20.7 med.",
+    "es": "Sin HW RT/Mesh; ZverDVD lidera M2 Max verificado con 22.2-30.0 FPS reales conduciendo (32 GB, sin FG); WinMac M2 Ultra logra 20.7 med.",
+    "fr": "Sans HW RT/Mesh ; ZverDVD mène sur M2 Max vérifié à 22.2-30.0 vrais FPS en conduite (32 Go, sans FG) ; WinMac M2 Ultra atteint 20.7 méd.",
+    "de": "Kein HW RT/Mesh; ZverDVD führt verifiziertes M2 Max mit 22.2-30.0 echten FPS beim Fahren an (32 GB, ohne FG); WinMac M2 Ultra erreicht 20.7 Med.",
+    "pt": "Sem HW RT/Mesh; ZverDVD lidera M2 Max verificado com 22.2-30.0 FPS reais dirigindo (32 GB, sem FG); WinMac M2 Ultra atinge 20.7 med."
+  },
+  "3d1fe29316fe": {
+    "en": "First HW RT + Mesh GPU; 16 GB Air hits 11.1 med on FDS (10.9 GB peak), 24 GB base M3 hits 13.3 med (0 GPU err).",
+    "es": "Primera GPU con HW RT + Mesh; Air de 16 GB logra 11.1 med en FDS (10.9 GB pico), M3 base de 24 GB llega a 13.3 med (0 err GPU).",
+    "fr": "Premier GPU HW RT + Mesh ; Air 16 Go atteint 11.1 méd. sur FDS (pic 10.9 Go), M3 base 24 Go atteint 13.3 méd. (0 err GPU).",
+    "de": "Erste HW-RT- + Mesh-GPU; 16-GB-Air erreicht 11.1 Med. auf FDS (10.9 GB Spitze), Basis-M3 24 GB erreicht 13.3 Med. (0 GPU-Err).",
+    "pt": "Primeira GPU com HW RT + Mesh; Air 16 GB atinge 11.1 med no FDS (pico 10.9 GB), M3 base 24 GB atinge 13.3 med (0 err GPU)."
+  },
+  "816cfeb12aff": {
+    "en": "WinMac hits 25.7 med (18 GB), HybridMac 17.0-18.4 avg (18-36 GB), FDS 15.8-17.4 med HW RT (18 GB, 12.2 GB peak).",
+    "es": "WinMac llega a 25.7 med (18 GB), HybridMac 17.0-18.4 media (18-36 GB), FDS 15.8-17.4 med HW RT (18 GB, 12.2 GB pico).",
+    "fr": "WinMac atteint 25.7 méd. (18 Go), HybridMac 17.0-18.4 moy. (18-36 Go), FDS 15.8-17.4 méd. HW RT (18 Go, pic 12.2 Go).",
+    "de": "WinMac erreicht 25.7 Med. (18 GB), HybridMac 17.0-18.4 avg (18-36 GB), FDS 15.8-17.4 Med. HW RT (18 GB, 12.2 GB Spitze).",
+    "pt": "WinMac atinge 25.7 med (18 GB), HybridMac 17.0-18.4 média (18-36 GB), FDS 15.8-17.4 med HW RT (18 GB, pico 12.2 GB)."
+  },
+  "ec7b427ee74d": {
+    "en": "HybridMac 30.0 med SX (M3 Ultra 96 GB), WinMac 28.9 med (128 GB), FDS 18.5 med 1440p HW RT (36 GB), BareMetalVI 15.8 med SX HW RT (48 GB).",
+    "es": "HybridMac 30.0 med SX (M3 Ultra 96 GB), WinMac 28.9 med (128 GB), FDS 18.5 med 1440p HW RT (36 GB), BareMetalVI 15.8 med SX HW RT (48 GB).",
+    "fr": "HybridMac 30.0 méd. SX (M3 Ultra 96 Go), WinMac 28.9 méd. (128 Go), FDS 18.5 méd. 1440p HW RT (36 Go), BareMetalVI 15.8 méd. SX HW RT (48 Go).",
+    "de": "HybridMac 30.0 Med. SX (M3 Ultra 96 GB), WinMac 28.9 Med. (128 GB), FDS 18.5 Med. 1440p HW RT (36 GB), BareMetalVI 15.8 Med. SX HW RT (48 GB).",
+    "pt": "HybridMac 30.0 med SX (M3 Ultra 96 GB), WinMac 28.9 med (128 GB), FDS 18.5 med 1440p HW RT (36 GB), BareMetalVI 15.8 med SX HW RT (48 GB)."
+  },
+  "c97b33c44790": {
+    "en": "16 GB runs WinMac 16.2-19.8 avg, HybridMac 16.7-23.1 avg, FDS 16.3 med (10.1 GB peak, M4 Air 24m at 14.0 med) & zero-Wine VIvid 30m.",
+    "es": "16 GB corre WinMac 16.2-19.8 media, HybridMac 16.7-23.1 media, FDS 16.3 med (10.1 GB pico, M4 Air 24m a 14.0 med) y VIvid sin Wine 30m.",
+    "fr": "16 Go fait tourner WinMac 16.2-19.8 moy., HybridMac 16.7-23.1 moy., FDS 16.3 méd. (pic 10.1 Go, M4 Air 24m à 14.0 méd.) et VIvid sans Wine 30m.",
+    "de": "16 GB schafft WinMac 16.2-19.8 avg, HybridMac 16.7-23.1 avg, FDS 16.3 Med. (10.1 GB Spitze, M4 Air 24m bei 14.0 Med.) & Wine-freies VIvid 30m.",
+    "pt": "16 GB roda WinMac 16.2-19.8 média, HybridMac 16.7-23.1 média, FDS 16.3 med (pico 10.1 GB, M4 Air 24m a 14.0 med) e VIvid sem Wine 30m."
+  },
+  "093638a6a875": {
+    "en": "WinMac 28.8-30.0 med (48 GB), FDS 23.9 med & 122m 2h soak (24 GB, 0 err), BareMetalVI 17.7-20.0 Pure ARM64 HW RT (34m).",
+    "es": "WinMac 28.8-30.0 med (48 GB), FDS 23.9 med y 122m de prueba de 2h (24 GB, 0 err), BareMetalVI 17.7-20.0 ARM64 Puro HW RT (34m).",
+    "fr": "WinMac 28.8-30.0 méd. (48 Go), FDS 23.9 méd. et session 2h de 122m (24 Go, 0 err), BareMetalVI 17.7-20.0 ARM64 Pur HW RT (34m).",
+    "de": "WinMac 28.8-30.0 Med. (48 GB), FDS 23.9 Med. & 122m 2h-Dauerlauf (24 GB, 0 Err), BareMetalVI 17.7-20.0 Reines ARM64 HW RT (34m).",
+    "pt": "WinMac 28.8-30.0 med (48 GB), FDS 23.9 med e sessão de 2h com 122m (24 GB, 0 err), BareMetalVI 17.7-20.0 ARM64 Puro HW RT (34m)."
+  },
+  "6ee2785762c4": {
+    "en": "WinMac 30.0 med (43.9 avg flyover), HybridMac 30.0 med SX (M4 hang watch), vodka-macos 28.1 avg 78m, FDS 25.6 med 1440p SX, Hayt 39.05 med Mast (Self-rep).",
+    "es": "WinMac 30.0 med (43.9 media flyover), HybridMac 30.0 med SX (aviso cuelgues M4), vodka-macos 28.1 media 78m, FDS 25.6 med 1440p SX, Hayt 39.05 med Mast (Auto-rep.).",
+    "fr": "WinMac 30.0 méd. (43.9 moy. survol), HybridMac 30.0 méd. SX (alerte gels M4), vodka-macos 28.1 moy. 78m, FDS 25.6 méd. 1440p SX, Hayt 39.05 méd. Mast (Auto-déc.).",
+    "de": "WinMac 30.0 Med. (43.9 avg Flyover), HybridMac 30.0 Med. SX (M4-Hänger-Warnung), vodka-macos 28.1 avg 78m, FDS 25.6 Med. 1440p SX, Hayt 39.05 Med. Mast (Selbstgem.).",
+    "pt": "WinMac 30.0 med (43.9 média flyover), HybridMac 30.0 med SX (alerta travamentos M4), vodka-macos 28.1 média 78m, FDS 25.6 med 1440p SX, Hayt 39.05 med Mast (Autorrep.)."
+  },
+  "3a5935f8055f": {
+    "en": "WinMac fanless M5 Air hits 19.2 avg over 100m HW RT (16 GB) & 20.9 med (24 GB); FDS hits 19.4 med HW RT Full at 11.3 GB peak (16 GB) & 22.3 med (24 GB).",
+    "es": "WinMac en M5 Air sin ventilador alcanza 19.2 media durante 100m HW RT (16 GB) y 20.9 med (24 GB); FDS logra 19.4 med HW RT Full con 11.3 GB pico (16 GB) y 22.3 med (24 GB).",
+    "fr": "WinMac sur M5 Air sans ventilateur atteint 19.2 moy. sur 100m HW RT (16 Go) et 20.9 méd. (24 Go) ; FDS atteint 19.4 méd. HW RT complet à 11.3 Go pic (16 Go) et 22.3 méd. (24 Go).",
+    "de": "WinMac auf lüfterlosem M5 Air erreicht 19.2 avg über 100m HW RT (16 GB) & 20.9 Med. (24 GB); FDS schafft 19.4 Med. HW RT Full bei 11.3 GB Spitze (16 GB) & 22.3 Med. (24 GB).",
+    "pt": "WinMac no M5 Air sem ventoinha atinge 19.2 média em 100m HW RT (16 GB) e 20.9 med (24 GB); FDS alcança 19.4 med HW RT Full com pico de 11.3 GB (16 GB) e 22.3 med (24 GB)."
+  },
+  "e4dd39571786": {
+    "en": "FDS 35.2 med SX (64 GB), HybridMac 34.5 med, WinMac 33.9-38.5 (10h20m soak), vodka-macos 24.2 avg 98m, BareMetalVI 24.0 med Pure ARM64 HW RT.",
+    "es": "FDS 35.2 med SX (64 GB), HybridMac 34.5 med, WinMac 33.9-38.5 (10h20m continuas), vodka-macos 24.2 media 98m, BareMetalVI 24.0 med ARM64 Puro HW RT.",
+    "fr": "FDS 35.2 méd. SX (64 Go), HybridMac 34.5 méd., WinMac 33.9-38.5 (session 10h20m), vodka-macos 24.2 moy. 98m, BareMetalVI 24.0 méd. ARM64 Pur HW RT.",
+    "de": "FDS 35.2 Med. SX (64 GB), HybridMac 34.5 Med., WinMac 33.9-38.5 (10h20m Dauerlauf), vodka-macos 24.2 avg 98m, BareMetalVI 24.0 Med. Reines ARM64 HW RT.",
+    "pt": "FDS 35.2 med SX (64 GB), HybridMac 34.5 med, WinMac 33.9-38.5 (sessão de 10h20m), vodka-macos 24.2 média 98m, BareMetalVI 24.0 med ARM64 Puro HW RT."
+  },
+  "872a212ece69": {
+    "en": "FDS 34.7 med 37m 1440p SX HW RT, vodka-macos 30.0 med SX, HybridMac 30.0 med SX, WinMac 30.0 med 1440p, MacBox GDK 50m 3K Retina.",
+    "es": "FDS 34.7 med 37m 1440p SX HW RT, vodka-macos 30.0 med SX, HybridMac 30.0 med SX, WinMac 30.0 med 1440p, MacBox GDK 50m 3K Retina.",
+    "fr": "FDS 34.7 méd. 37m 1440p SX HW RT, vodka-macos 30.0 méd. SX, HybridMac 30.0 méd. SX, WinMac 30.0 méd. 1440p, MacBox GDK 50m 3K Retina.",
+    "de": "FDS 34.7 Med. 37m 1440p SX HW RT, vodka-macos 30.0 Med. SX, HybridMac 30.0 Med. SX, WinMac 30.0 Med. 1440p, MacBox GDK 50m 3K Retina.",
+    "pt": "FDS 34.7 med 37m 1440p SX HW RT, vodka-macos 30.0 med SX, HybridMac 30.0 med SX, WinMac 30.0 med 1440p, MacBox GDK 50m 3K Retina."
+  },
+  "b15c4cca6b59": {
+    "en": "WinMac 30.0 med / 29.3 mean 4K Series X + RAYS=1 (up to 40.7 avg on PR stack, 0 GPU err).",
+    "es": "WinMac 30.0 med / 29.3 media 4K Series X + RAYS=1 (hasta 40.7 media en pila de PR, 0 err GPU).",
+    "fr": "WinMac 30.0 méd. / 29.3 moy. 4K Series X + RAYS=1 (jusqu'à 40.7 moy. sur pile PR, 0 err GPU).",
+    "de": "WinMac 30.0 Med. / 29.3 Schnitt 4K Series X + RAYS=1 (bis 40.7 avg auf PR-Stack, 0 GPU-Err).",
+    "pt": "WinMac 30.0 med / 29.3 média 4K Series X + RAYS=1 (até 40.7 média em pilha de PR, 0 err GPU)."
+  },
+  "b9ed2bbdfc74": {
+    "en": "FDS 26.2 med HW RT Full (16 GB, 11.0 GB peak) & 24.0 med SX HDR10 (32 GB); WinMac 23.9 med (16 GB) & 1h57m CrossArch (32 GB).",
+    "es": "FDS 26.2 med HW RT Full (16 GB, 11.0 GB pico) y 24.0 med SX HDR10 (32 GB); WinMac 23.9 med (16 GB) y 1h57m CrossArch (32 GB).",
+    "fr": "FDS 26.2 méd. HW RT complet (16 Go, pic 11.0 Go) et 24.0 méd. SX HDR10 (32 Go) ; WinMac 23.9 méd. (16 Go) et 1h57m CrossArch (32 Go).",
+    "de": "FDS 26.2 Med. HW RT Full (16 GB, 11.0 GB Spitze) & 24.0 Med. SX HDR10 (32 GB); WinMac 23.9 Med. (16 GB) & 1h57m CrossArch (32 GB).",
+    "pt": "FDS 26.2 med HW RT Full (16 GB, pico 11.0 GB) e 24.0 med SX HDR10 (32 GB); WinMac 23.9 med (16 GB) e 1h57m CrossArch (32 GB)."
+  },
+  "fec534dd9ffc": {
+    "en": "Independent 24m 41s open-world run on MacBook Air M4 8c 16 GB (Mac16,12, macOS 27.3.1, FDS v0.10.6, Series S, RT Off, Native ARM64 CrossArch, FG off, Mods: 1): 14.0 median native FPS, 10.4 GB peak RAM, 0 GPU errors.",
+    "es": "Prueba independiente de 24m 41s en mundo abierto en MacBook Air M4 8c 16 GB (Mac16,12, macOS 27.3.1, FDS v0.10.6, Series S, RT Off, ARM64 nativo CrossArch, sin FG, Mods: 1): 14.0 FPS nativos medianos, 10.4 GB RAM pico, 0 errores GPU.",
+    "fr": "Test indépendant de 24m 41s en monde ouvert sur MacBook Air M4 8c 16 Go (Mac16,12, macOS 27.3.1, FDS v0.10.6, Series S, RT Off, ARM64 natif CrossArch, sans FG, Mods : 1) : 14.0 FPS natifs médians, pic 10.4 Go RAM, 0 erreur GPU.",
+    "de": "Unabhängiger 24m-41s-Open-World-Lauf auf MacBook Air M4 8c 16 GB (Mac16,12, macOS 27.3.1, FDS v0.10.6, Series S, RT Off, natives ARM64 CrossArch, ohne FG, Mods: 1): 14.0 mediane native FPS, 10.4 GB RAM-Spitze, 0 GPU-Fehler.",
+    "pt": "Teste independente de 24m 41s em mundo aberto no MacBook Air M4 8c 16 GB (Mac16,12, macOS 27.3.1, FDS v0.10.6, Series S, RT Off, ARM64 nativo CrossArch, sem FG, Mods: 1): 14.0 FPS nativos medianos, pico de 10.4 GB RAM, 0 erros GPU."
+  },
+  "c2d1c572ed51": {
+    "en": "14.0 med (24m · 10.4 GB)",
+    "es": "14.0 med (24m · 10.4 GB)",
+    "fr": "14.0 méd. (24m · 10.4 Go)",
+    "de": "14.0 Med. (24m · 10.4 GB)",
+    "pt": "14.0 med (24m · 10.4 GB)"
+  },
+  "83a678989cb1": {
+    "en": "Independent 3m 53s Series X 1440p Quality run on MacBook Pro M5 Max 40c 128 GB (Mac17,7, macOS 27.0.1, FDS v0.10.6, FSR 4 Lite, HW RT Indoors, HDR10, FG off): 28.7 median native FPS, 20.4 GB peak RAM, 0 GPU errors.",
+    "es": "Prueba independiente de 3m 53s Series X 1440p Calidad en MacBook Pro M5 Max 40c 128 GB (Mac17,7, macOS 27.0.1, FDS v0.10.6, FSR 4 Lite, HW RT interiores, HDR10, sin FG): 28.7 FPS nativos medianos, 20.4 GB RAM pico, 0 errores GPU.",
+    "fr": "Test indépendant de 3m 53s Series X 1440p Qualité sur MacBook Pro M5 Max 40c 128 Go (Mac17,7, macOS 27.0.1, FDS v0.10.6, FSR 4 Lite, HW RT intérieurs, HDR10, sans FG) : 28.7 FPS natifs médians, pic 20.4 Go RAM, 0 erreur GPU.",
+    "de": "Unabhängiger 3m-53s-Series-X-1440p-Quality-Lauf auf MacBook Pro M5 Max 40c 128 GB (Mac17,7, macOS 27.0.1, FDS v0.10.6, FSR 4 Lite, HW RT Innenräume, HDR10, ohne FG): 28.7 mediane native FPS, 20.4 GB RAM-Spitze, 0 GPU-Fehler.",
+    "pt": "Teste independente de 3m 53s Series X 1440p Qualidade no MacBook Pro M5 Max 40c 128 GB (Mac17,7, macOS 27.0.1, FDS v0.10.6, FSR 4 Lite, HW RT internos, HDR10, sem FG): 28.7 FPS nativos medianos, pico de 20.4 GB RAM, 0 erros GPU."
+  },
+  "dbd487cda5e8": {
+    "en": "28.7 med (1440p SX)",
+    "es": "28.7 med (1440p SX)",
+    "fr": "28.7 méd. (1440p SX)",
+    "de": "28.7 Med. (1440p SX)",
+    "pt": "28.7 med (1440p SX)"
+  },
+  "6e9bc4a0b735": {
+    "en": "Independent 5m 16s Series X 1080p Balanced run on MacBook Pro M5 Pro 20c 48 GB (Mac17,8, macOS 27.3.1, FDS v0.10.6, MetalFX BBRNet1, HW RT Full, HDR10, FG off): 25.4 median native FPS, 21.6 GB peak RAM, 0 GPU errors.",
+    "es": "Prueba independiente de 5m 16s Series X 1080p Equilibrado en MacBook Pro M5 Pro 20c 48 GB (Mac17,8, macOS 27.3.1, FDS v0.10.6, MetalFX BBRNet1, HW RT Full, HDR10, sin FG): 25.4 FPS nativos medianos, 21.6 GB RAM pico, 0 errores GPU.",
+    "fr": "Test indépendant de 5m 16s Series X 1080p Équilibré sur MacBook Pro M5 Pro 20c 48 Go (Mac17,8, macOS 27.3.1, FDS v0.10.6, MetalFX BBRNet1, HW RT complet, HDR10, sans FG) : 25.4 FPS natifs médians, pic 21.6 Go RAM, 0 erreur GPU.",
+    "de": "Unabhängiger 5m-16s-Series-X-1080p-Balanced-Lauf auf MacBook Pro M5 Pro 20c 48 GB (Mac17,8, macOS 27.3.1, FDS v0.10.6, MetalFX BBRNet1, HW RT Full, HDR10, ohne FG): 25.4 mediane native FPS, 21.6 GB RAM-Spitze, 0 GPU-Fehler.",
+    "pt": "Teste independente de 5m 16s Series X 1080p Equilibrado no MacBook Pro M5 Pro 20c 48 GB (Mac17,8, macOS 27.3.1, FDS v0.10.6, MetalFX BBRNet1, HW RT Full, HDR10, sem FG): 25.4 FPS nativos medianos, pico de 21.6 GB RAM, 0 erros GPU."
+  },
+  "87604d11cf73": {
+    "en": "25.4 med (SX HW RT)",
+    "es": "25.4 med (SX HW RT)",
+    "fr": "25.4 méd. (SX HW RT)",
+    "de": "25.4 Med. (SX HW RT)",
+    "pt": "25.4 med (SX HW RT)"
+  },
+  "78819e20d8f3": {
+    "en": "Independent 2m 12s Chapter 1 boat run on Mac mini M6 12c 16 GB (Mac18,5, macOS 27.3.1, FDS v0.10.6, Series S, Rosetta 2, HW RT Full, 1080p Performance, FSR 4 Lite, FG off): 23.6 median native FPS, 11.4 GB peak RAM, 0 GPU errors.",
+    "es": "Prueba independiente de 2m 12s en el bote del Capítulo 1 en Mac mini M6 12c 16 GB (Mac18,5, macOS 27.3.1, FDS v0.10.6, Series S, Rosetta 2, HW RT Full, 1080p Rendimiento, FSR 4 Lite, sin FG): 23.6 FPS nativos medianos, 11.4 GB RAM pico, 0 errores GPU.",
+    "fr": "Test indépendant de 2m 12s bateau Chapitre 1 sur Mac mini M6 12c 16 Go (Mac18,5, macOS 27.3.1, FDS v0.10.6, Series S, Rosetta 2, HW RT complet, 1080p Performance, FSR 4 Lite, sans FG) : 23.6 FPS natifs médians, pic 11.4 Go RAM, 0 erreur GPU.",
+    "de": "Unabhängiger 2m-12s-Kapitel-1-Boot-Lauf auf Mac mini M6 12c 16 GB (Mac18,5, macOS 27.3.1, FDS v0.10.6, Series S, Rosetta 2, HW RT Full, 1080p Performance, FSR 4 Lite, ohne FG): 23.6 mediane native FPS, 11.4 GB RAM-Spitze, 0 GPU-Fehler.",
+    "pt": "Teste independente de 2m 12s no barco do Capítulo 1 no Mac mini M6 12c 16 GB (Mac18,5, macOS 27.3.1, FDS v0.10.6, Series S, Rosetta 2, HW RT Full, 1080p Desempenho, FSR 4 Lite, sem FG): 23.6 FPS nativos medianos, pico de 11.4 GB RAM, 0 erros GPU."
+  },
+  "99b2db640d18": {
+    "en": "23.6 med (11.4 GB)",
+    "es": "23.6 med (11.4 GB)",
+    "fr": "23.6 méd. (11.4 Go)",
+    "de": "23.6 Med. (11.4 GB)",
+    "pt": "23.6 med (11.4 GB)"
+  },
+  "bb6b8a314895": {
+    "en": "Independent 3m 54s open-world run on MacBook Pro M5 10c 24 GB (Mac17,2, macOS 27.2.1, FDS v0.10.6, Series S, Native ARM64 CrossArch, HW RT Full, 1080p Performance, FSR 4 Lite, HDR10, FG off): 22.3 median native FPS, 12.7 GB peak RAM, 0 GPU errors.",
+    "es": "Prueba independiente de 3m 54s en mundo abierto en MacBook Pro M5 10c 24 GB (Mac17,2, macOS 27.2.1, FDS v0.10.6, Series S, ARM64 nativo CrossArch, HW RT Full, 1080p Rendimiento, FSR 4 Lite, HDR10, sin FG): 22.3 FPS nativos medianos, 12.7 GB RAM pico, 0 errores GPU.",
+    "fr": "Test indépendant de 3m 54s en monde ouvert sur MacBook Pro M5 10c 24 Go (Mac17,2, macOS 27.2.1, FDS v0.10.6, Series S, ARM64 natif CrossArch, HW RT complet, 1080p Performance, FSR 4 Lite, HDR10, sans FG) : 22.3 FPS natifs médians, pic 12.7 Go RAM, 0 erreur GPU.",
+    "de": "Unabhängiger 3m-54s-Open-World-Lauf auf MacBook Pro M5 10c 24 GB (Mac17,2, macOS 27.2.1, FDS v0.10.6, Series S, natives ARM64 CrossArch, HW RT Full, 1080p Performance, FSR 4 Lite, HDR10, ohne FG): 22.3 mediane native FPS, 12.7 GB RAM-Spitze, 0 GPU-Fehler.",
+    "pt": "Teste independente de 3m 54s em mundo aberto no MacBook Pro M5 10c 24 GB (Mac17,2, macOS 27.2.1, FDS v0.10.6, Series S, ARM64 nativo CrossArch, HW RT Full, 1080p Desempenho, FSR 4 Lite, HDR10, sem FG): 22.3 FPS nativos medianos, pico de 12.7 GB RAM, 0 erros GPU."
+  },
+  "39b495e4b425": {
+    "en": "22.3 med (12.7 GB)",
+    "es": "22.3 med (12.7 GB)",
+    "fr": "22.3 méd. (12.7 Go)",
+    "de": "22.3 Med. (12.7 GB)",
+    "pt": "22.3 med (12.7 GB)"
+  },
+  "2a8021bcb3e5": {
+    "en": "Independent 1m 19s Prologue mixed run on MacBook Pro M1 Pro 14c 32 GB (MacBookPro18,3, macOS 27.4.0, FDS v0.10.6, Series S, Rosetta 2, RT Off, HDR10, FG off): 10.8 median native FPS, 11.2 GB peak RAM, 0 GPU errors.",
+    "es": "Prueba independiente de 1m 19s en Prólogo mixto en MacBook Pro M1 Pro 14c 32 GB (MacBookPro18,3, macOS 27.4.0, FDS v0.10.6, Series S, Rosetta 2, RT Off, HDR10, sin FG): 10.8 FPS nativos medianos, 11.2 GB RAM pico, 0 errores GPU.",
+    "fr": "Test indépendant de 1m 19s Prologue mixte sur MacBook Pro M1 Pro 14c 32 Go (MacBookPro18,3, macOS 27.4.0, FDS v0.10.6, Series S, Rosetta 2, RT Off, HDR10, sans FG) : 10.8 FPS natifs médians, pic 11.2 Go RAM, 0 erreur GPU.",
+    "de": "Unabhängiger 1m-19s-Prolog-Mischlauf auf MacBook Pro M1 Pro 14c 32 GB (MacBookPro18,3, macOS 27.4.0, FDS v0.10.6, Series S, Rosetta 2, RT Off, HDR10, ohne FG): 10.8 mediane native FPS, 11.2 GB RAM-Spitze, 0 GPU-Fehler.",
+    "pt": "Teste independente de 1m 19s no Prólogo misto no MacBook Pro M1 Pro 14c 32 GB (MacBookPro18,3, macOS 27.4.0, FDS v0.10.6, Series S, Rosetta 2, RT Off, HDR10, sem FG): 10.8 FPS nativos medianos, pico de 11.2 GB RAM, 0 erros GPU."
+  },
+  "dc2333685509": {
+    "en": "10.8 med (11.2 GB)",
+    "es": "10.8 med (11.2 GB)",
+    "fr": "10.8 méd. (11.2 Go)",
+    "de": "10.8 Med. (11.2 GB)",
+    "pt": "10.8 med (11.2 GB)"
+  },
+  "dc61e4596626": {
+    "en": "Independent 24m 07s Series X 1080p endurance run on MacBook Pro M5 Pro 20c 24 GB (Mac17,9, macOS 27.3.1, FDS v0.10.7, Native ARM64 CrossArch, FSR 4 Lite, HW RT Full, HDR10, FG off): 20.7 median native FPS, 15.1 GB peak RAM, 0 GPU errors.",
+    "es": "Prueba independiente de resistencia de 24m 07s Series X 1080p en MacBook Pro M5 Pro 20c 24 GB (Mac17,9, macOS 27.3.1, FDS v0.10.7, ARM64 nativo CrossArch, FSR 4 Lite, HW RT Full, HDR10, sin FG): 20.7 FPS nativos medianos, 15.1 GB RAM pico, 0 errores GPU.",
+    "fr": "Test indépendant d'endurance de 24m 07s Series X 1080p sur MacBook Pro M5 Pro 20c 24 Go (Mac17,9, macOS 27.3.1, FDS v0.10.7, ARM64 natif CrossArch, FSR 4 Lite, HW RT complet, HDR10, sans FG) : 20.7 FPS natifs médians, pic 15.1 Go RAM, 0 erreur GPU.",
+    "de": "Unabhängiger 24m-07s-Series-X-1080p-Ausdauerlauf auf MacBook Pro M5 Pro 20c 24 GB (Mac17,9, macOS 27.3.1, FDS v0.10.7, natives ARM64 CrossArch, FSR 4 Lite, HW RT Full, HDR10, ohne FG): 20.7 mediane native FPS, 15.1 GB RAM-Spitze, 0 GPU-Fehler.",
+    "pt": "Teste independente de resistência de 24m 07s Series X 1080p no MacBook Pro M5 Pro 20c 24 GB (Mac17,9, macOS 27.3.1, FDS v0.10.7, ARM64 nativo CrossArch, FSR 4 Lite, HW RT Full, HDR10, sem FG): 20.7 FPS nativos medianos, pico de 15.1 GB RAM, 0 erros GPU."
+  },
+  "c6af5b7dc802": {
+    "en": "20.7 med (24m · SX)",
+    "es": "20.7 med (24m · SX)",
+    "fr": "20.7 méd. (24m · SX)",
+    "de": "20.7 Med. (24m · SX)",
+    "pt": "20.7 med (24m · SX)"
+  },
+  "d0b997a15d37": {
+    "en": "Independent 5m 27s Chapter 1 boat run on MacBook Pro M4 Max 40c 128 GB (Mac16,5, macOS 27.0.1, FDS v0.10.6, Series X 1440p Balanced, MetalFX, HW RT Full, HDR10, FG off): 25.6 median native FPS, 18.5 GB peak RAM, 0 GPU errors.",
+    "es": "Prueba independiente de 5m 27s en el bote del Capítulo 1 en MacBook Pro M4 Max 40c 128 GB (Mac16,5, macOS 27.0.1, FDS v0.10.6, Series X 1440p Equilibrado, MetalFX, HW RT Full, HDR10, sin FG): 25.6 FPS nativos medianos, 18.5 GB RAM pico, 0 errores GPU.",
+    "fr": "Test indépendant de 5m 27s bateau Chapitre 1 sur MacBook Pro M4 Max 40c 128 Go (Mac16,5, macOS 27.0.1, FDS v0.10.6, Series X 1440p Équilibré, MetalFX, HW RT complet, HDR10, sans FG) : 25.6 FPS natifs médians, pic 18.5 Go RAM, 0 erreur GPU.",
+    "de": "Unabhängiger 5m-27s-Kapitel-1-Boot-Lauf auf MacBook Pro M4 Max 40c 128 GB (Mac16,5, macOS 27.0.1, FDS v0.10.6, Series X 1440p Balanced, MetalFX, HW RT Full, HDR10, ohne FG): 25.6 mediane native FPS, 18.5 GB RAM-Spitze, 0 GPU-Fehler.",
+    "pt": "Teste independente de 5m 27s no barco do Capítulo 1 no MacBook Pro M4 Max 40c 128 GB (Mac16,5, macOS 27.0.1, FDS v0.10.6, Series X 1440p Equilibrado, MetalFX, HW RT Full, HDR10, sem FG): 25.6 FPS nativos medianos, pico de 18.5 GB RAM, 0 erros GPU."
+  },
+  "375f243726cc": {
+    "en": "25.6 med (1440p SX)",
+    "es": "25.6 med (1440p SX)",
+    "fr": "25.6 méd. (1440p SX)",
+    "de": "25.6 Med. (1440p SX)",
+    "pt": "25.6 med (1440p SX)"
+  },
+  "c95af1148f2c": {
+    "en": "Independent 17m 30s Series S 1080p Balanced run on MacBook Pro M5 Pro 20c 48 GB (Mac17,9, macOS 27.0.1, FDS v0.10.7, MetalFX BBRNet1, HW RT Full, FG off): 26.3 median native FPS, 19.4 GB peak RAM, 0 GPU errors.",
+    "es": "Prueba independiente de 17m 30s Series S 1080p Equilibrado en MacBook Pro M5 Pro 20c 48 GB (Mac17,9, macOS 27.0.1, FDS v0.10.7, MetalFX BBRNet1, HW RT Full, sin FG): 26.3 FPS nativos medianos, 19.4 GB RAM pico, 0 errores GPU.",
+    "fr": "Test indépendant de 17m 30s Series S 1080p Équilibré sur MacBook Pro M5 Pro 20c 48 Go (Mac17,9, macOS 27.0.1, FDS v0.10.7, MetalFX BBRNet1, HW RT complet, sans FG) : 26.3 FPS natifs médians, pic 19.4 Go RAM, 0 erreur GPU.",
+    "de": "Unabhängiger 17m-30s-Series-S-1080p-Balanced-Lauf auf MacBook Pro M5 Pro 20c 48 GB (Mac17,9, macOS 27.0.1, FDS v0.10.7, MetalFX BBRNet1, HW RT Full, ohne FG): 26.3 mediane native FPS, 19.4 GB RAM-Spitze, 0 GPU-Fehler.",
+    "pt": "Teste independente de 17m 30s Series S 1080p Equilibrado no MacBook Pro M5 Pro 20c 48 GB (Mac17,9, macOS 27.0.1, FDS v0.10.7, MetalFX BBRNet1, HW RT Full, sem FG): 26.3 FPS nativos medianos, pico de 19.4 GB RAM, 0 erros GPU."
+  },
+  "82ee7d6a30c3": {
+    "en": "26.3 med (17m · HW RT)",
+    "es": "26.3 med (17m · HW RT)",
+    "fr": "26.3 méd. (17m · HW RT)",
+    "de": "26.3 Med. (17m · HW RT)",
+    "pt": "26.3 med (17m · HW RT)"
+  },
+  "103c6e755aeb": {
+    "en": "Independent 5m 36s Series S 1440p Quality run on MacBook Pro M3 Max 30c 36 GB (Mac15,10, macOS 27.2.0, FDS v0.10.11, MetalFX, HW RT Full, HDR10, FG off, Mods: 1): 18.5 median native FPS, 17.9 GB peak RAM, 0 GPU errors.",
+    "es": "Prueba independiente de 5m 36s Series S 1440p Calidad en MacBook Pro M3 Max 30c 36 GB (Mac15,10, macOS 27.2.0, FDS v0.10.11, MetalFX, HW RT Full, HDR10, sin FG, Mods: 1): 18.5 FPS nativos medianos, 17.9 GB RAM pico, 0 errores GPU.",
+    "fr": "Test indépendant de 5m 36s Series S 1440p Qualité sur MacBook Pro M3 Max 30c 36 Go (Mac15,10, macOS 27.2.0, FDS v0.10.11, MetalFX, HW RT complet, HDR10, sans FG, Mods : 1) : 18.5 FPS natifs médians, pic 17.9 Go RAM, 0 erreur GPU.",
+    "de": "Unabhängiger 5m-36s-Series-S-1440p-Quality-Lauf auf MacBook Pro M3 Max 30c 36 GB (Mac15,10, macOS 27.2.0, FDS v0.10.11, MetalFX, HW RT Full, HDR10, ohne FG, Mods: 1): 18.5 mediane native FPS, 17.9 GB RAM-Spitze, 0 GPU-Fehler.",
+    "pt": "Teste independente de 5m 36s Series S 1440p Qualidade no MacBook Pro M3 Max 30c 36 GB (Mac15,10, macOS 27.2.0, FDS v0.10.11, MetalFX, HW RT Full, HDR10, sem FG, Mods: 1): 18.5 FPS nativos medianos, pico de 17.9 GB RAM, 0 erros GPU."
+  },
+  "24a2fd0c1fff": {
+    "en": "18.5 med (1440p HW RT)",
+    "es": "18.5 med (1440p HW RT)",
+    "fr": "18.5 méd. (1440p HW RT)",
+    "de": "18.5 Med. (1440p HW RT)",
+    "pt": "18.5 med (1440p HW RT)"
+  },
+  "910c10b49ae7": {
+    "en": "Independent 3m 18s Prologue run on MacBook Pro M5 10c 32 GB (Mac17,2, macOS 27.2.1, FDS v0.10.11, Series S 1080p Balanced, FSR 4 Lite, HW RT Full, FG off): 19.3 median native FPS, 14.6 GB peak RAM, 0 GPU errors.",
+    "es": "Prueba independiente de 3m 18s en el Prólogo en MacBook Pro M5 10c 32 GB (Mac17,2, macOS 27.2.1, FDS v0.10.11, Series S 1080p Equilibrado, FSR 4 Lite, HW RT Full, sin FG): 19.3 FPS nativos medianos, 14.6 GB RAM pico, 0 errores GPU.",
+    "fr": "Test indépendant de 3m 18s du Prologue sur MacBook Pro M5 10c 32 Go (Mac17,2, macOS 27.2.1, FDS v0.10.11, Series S 1080p Équilibré, FSR 4 Lite, HW RT complet, sans FG) : 19.3 FPS natifs médians, pic 14.6 Go RAM, 0 erreur GPU.",
+    "de": "Unabhängiger 3m-18s-Prolog-Lauf auf MacBook Pro M5 10c 32 GB (Mac17,2, macOS 27.2.1, FDS v0.10.11, Series S 1080p Balanced, FSR 4 Lite, HW RT Full, ohne FG): 19.3 mediane native FPS, 14.6 GB RAM-Spitze, 0 GPU-Fehler.",
+    "pt": "Teste independente de 3m 18s no Prólogo no MacBook Pro M5 10c 32 GB (Mac17,2, macOS 27.2.1, FDS v0.10.11, Series S 1080p Equilibrado, FSR 4 Lite, HW RT Full, sem FG): 19.3 FPS nativos medianos, pico de 14.6 GB RAM, 0 erros GPU."
+  },
+  "9de9f06a3ae5": {
+    "en": "19.3 med (14.6 GB)",
+    "es": "19.3 med (14.6 GB)",
+    "fr": "19.3 méd. (14.6 Go)",
+    "de": "19.3 Med. (14.6 GB)",
+    "pt": "19.3 med (14.6 GB)"
+  },
+  "6b2ae3d1b8f3": {
+    "en": "Independent 122m 24s in-world crash-free endurance soak (1,368 windows, pure FG off) on MacBook Pro M4 Pro 16c 24 GB (Mac16,8, macOS 27.3.1, FDS v0.10.11 43cb036, Series S 1440p Balanced, MetalFX, HW RT Full): 15.25 median / 15.7 avg native FPS, 17.5 GB peak RAM, 3.3 GB swap, 0 GPU errors.",
+    "es": "Prueba independiente de resistencia de 122m 24s en el mundo sin fallos (1,368 ventanas, puro sin FG) en MacBook Pro M4 Pro 16c 24 GB (Mac16,8, macOS 27.3.1, FDS v0.10.11 43cb036, Series S 1440p Equilibrado, MetalFX, HW RT Full): 15.25 med / 15.7 media FPS nativos, 17.5 GB RAM pico, 3.3 GB swap, 0 errores GPU.",
+    "fr": "Test indépendant d'endurance de 122m 24s en jeu sans crash (1 368 fenêtres, pur sans FG) sur MacBook Pro M4 Pro 16c 24 Go (Mac16,8, macOS 27.3.1, FDS v0.10.11 43cb036, Series S 1440p Équilibré, MetalFX, HW RT complet) : 15.25 méd. / 15.7 moy. FPS natifs, pic 17.5 Go RAM, 3.3 Go swap, 0 erreur GPU.",
+    "de": "Unabhängiger absturzfreier 122m-24s-Dauerlauf in der Welt (1.368 Fenster, rein ohne FG) auf MacBook Pro M4 Pro 16c 24 GB (Mac16,8, macOS 27.3.1, FDS v0.10.11 43cb036, Series S 1440p Balanced, MetalFX, HW RT Full): 15.25 Med. / 15.7 avg native FPS, 17.5 GB RAM-Spitze, 3.3 GB Swap, 0 GPU-Fehler.",
+    "pt": "Teste independente de resistência de 122m 24s no mundo sem falhas (1.368 janelas, puro sem FG) no MacBook Pro M4 Pro 16c 24 GB (Mac16,8, macOS 27.3.1, FDS v0.10.11 43cb036, Series S 1440p Equilibrado, MetalFX, HW RT Full): 15.25 med / 15.7 média FPS nativos, pico de 17.5 GB RAM, 3.3 GB swap, 0 erros GPU."
+  },
+  "4c5d7af296e1": {
+    "en": "15.3 med / 15.7 avg (122m)",
+    "es": "15.3 med / 15.7 media (122m)",
+    "fr": "15.3 méd. / 15.7 moy. (122m)",
+    "de": "15.3 Med. / 15.7 avg (122m)",
+    "pt": "15.3 med / 15.7 média (122m)"
+  },
+  "85fca20bca59": {
+    "en": "Independent 31m 43s open-world endurance run on Mac mini M4 10c 24 GB (Mac16,10, macOS 27.4.0, FDS v0.10.6, Series S, Rosetta 2, HW RT Indoors, 1080p Performance, MetalFX, FG off): 14.0 median native FPS, 15.1 GB peak RAM, 0 GPU errors.",
+    "es": "Prueba independiente de resistencia de 31m 43s en mundo abierto en Mac mini M4 10c 24 GB (Mac16,10, macOS 27.4.0, FDS v0.10.6, Series S, Rosetta 2, HW RT interiores, 1080p Rendimiento, MetalFX, sin FG): 14.0 FPS nativos medianos, 15.1 GB RAM pico, 0 errores GPU.",
+    "fr": "Test indépendant d'endurance de 31m 43s en monde ouvert sur Mac mini M4 10c 24 Go (Mac16,10, macOS 27.4.0, FDS v0.10.6, Series S, Rosetta 2, HW RT intérieurs, 1080p Performance, MetalFX, sans FG) : 14.0 FPS natifs médians, pic 15.1 Go RAM, 0 erreur GPU.",
+    "de": "Unabhängiger 31m-43s-Open-World-Ausdauerlauf auf Mac mini M4 10c 24 GB (Mac16,10, macOS 27.4.0, FDS v0.10.6, Series S, Rosetta 2, HW RT Innenräume, 1080p Performance, MetalFX, ohne FG): 14.0 mediane native FPS, 15.1 GB RAM-Spitze, 0 GPU-Fehler.",
+    "pt": "Teste independente de resistência de 31m 43s em mundo aberto no Mac mini M4 10c 24 GB (Mac16,10, macOS 27.4.0, FDS v0.10.6, Series S, Rosetta 2, HW RT internos, 1080p Desempenho, MetalFX, sem FG): 14.0 FPS nativos medianos, pico de 15.1 GB RAM, 0 erros GPU."
+  },
+  "a1d2bee6d49e": {
+    "en": "14.0 med (31m · 15.1 GB)",
+    "es": "14.0 med (31m · 15.1 GB)",
+    "fr": "14.0 méd. (31m · 15.1 Go)",
+    "de": "14.0 Med. (31m · 15.1 GB)",
+    "pt": "14.0 med (31m · 15.1 GB)"
+  },
+  "d4621f3419a3": {
+    "en": "Author-reported warm 6-zone VIrage Reference run on unmodified main 92439c7 using Mast 1.0.3 MBI (zero Wine/Rosetta) + built-in Direct-AIR 2.7 shader compiler (zero MSC/GPTK): 39.05 med / 37.53 avg pooled (83 windows, 25.6 ms frame, 25.4 ms GPU, 0.1 ms med cpu_gap, 31.14 med fast-drive, 0 hitches, 0 frames >100 ms, 0 GPU errors, 10.0 GiB wrapped / 3.0 GiB physical GPU; 6 sequential zone runs due to Mast SetEnvironmentVariableW quirk; total RSS & 2nd-Mac verification pending).",
+    "es": "Ejecución de referencia VIrage de 6 zonas en caliente reportada por el autor en main 92439c7 sin modificar usando Mast 1.0.3 MBI (cero Wine/Rosetta) + compilador integrado Direct-AIR 2.7 (cero MSC/GPTK): 39.05 med / 37.53 media combinada (83 ventanas, 25.6 ms frame, 25.4 ms GPU, 0.1 ms cpu_gap med, 31.14 med conducción rápida, 0 tirones, 0 frames >100 ms, 0 errores GPU, 10.0 GiB wrapped / 3.0 GiB GPU física; 6 pasadas secuenciales por peculiaridad SetEnvironmentVariableW de Mast; RSS total y verificación en 2.º Mac pendientes).",
+    "fr": "Exécution de référence VIrage sur 6 zones à chaud rapportée par l'auteur sur main 92439c7 non modifié avec Mast 1.0.3 MBI (zéro Wine/Rosetta) + compilateur Direct-AIR 2.7 intégré (zéro MSC/GPTK) : 39.05 méd. / 37.53 moy. combinées (83 fenêtres, 25.6 ms trame, 25.4 ms GPU, 0.1 ms cpu_gap méd., 31.14 méd. conduite rapide, 0 saccade, 0 image >100 ms, 0 erreur GPU, 10.0 Gio wrapped / 3.0 Gio GPU physique ; 6 passes séquentielles liées à SetEnvironmentVariableW dans Mast ; RSS total et vérification sur 2e Mac en attente).",
+    "de": "Vom Autor gemeldeter warmer 6-Zonen-VIrage-Reference-Lauf auf unverändertem main 92439c7 mit Mast 1.0.3 MBI (ohne Wine/Rosetta) + integriertem Direct-AIR-2.7-Shader-Compiler (ohne MSC/GPTK): 39.05 Med. / 37.53 avg kombiniert (83 Fenster, 25.6 ms Frame, 25.4 ms GPU, 0.1 ms cpu_gap Med., 31.14 Med. Schnellfahrt, 0 Hänger, 0 Frames >100 ms, 0 GPU-Fehler, 10.0 GiB wrapped / 3.0 GiB physische GPU; 6 sequenzielle Zonenläufe wegen Mast-SetEnvironmentVariableW-Eigenheit; Gesamt-RSS & Zweit-Mac-Prüfung ausstehend).",
+    "pt": "Execução de referência VIrage em 6 zonas a quente relatada pelo autor em main 92439c7 sem modificações usando Mast 1.0.3 MBI (zero Wine/Rosetta) + compilador integrado Direct-AIR 2.7 (zero MSC/GPTK): 39.05 med / 37.53 média combinada (83 janelas, 25.6 ms quadro, 25.4 ms GPU, 0.1 ms cpu_gap med, 31.14 med direção rápida, 0 engasgos, 0 quadros >100 ms, 0 erros GPU, 10.0 GiB wrapped / 3.0 GiB GPU física; 6 passagens sequenciais devido à peculiaridade SetEnvironmentVariableW no Mast; RSS total e verificação em 2º Mac pendentes)."
+  },
+  "6b0eb4c22f49": {
+    "en": "39.05 med / 37.53 avg (25.6 ms)",
+    "es": "39.05 med / 37.53 media (25.6 ms)",
+    "fr": "39.05 méd. / 37.53 moy. (25.6 ms)",
+    "de": "39.05 Med. / 37.53 avg (25.6 ms)",
+    "pt": "39.05 med / 37.53 média (25.6 ms)"
+  },
+  "8b1d3dcbfcd2": {
+    "en": "Independent M3 Pro 14c 36 GB built-in 4m benchmark by PerezChilli on commit 433cb1f (59.6 ms frame, 58.5 ms GPU, slowest 5s 12.7, 1% low 7.76, longest 1,177.4 ms, 14.66 GiB peak RAM, 0 swap, 2 GPU errors, FG off).",
+    "es": "Benchmark integrado independiente de 4m en M3 Pro 14c 36 GB por PerezChilli en el commit 433cb1f (59.6 ms frame, 58.5 ms GPU, peores 5s 12.7, 1% low 7.76, pico 1,177.4 ms, 14.66 GiB RAM pico, 0 swap, 2 errores GPU, sin FG).",
+    "fr": "Benchmark intégré indépendant de 4m sur M3 Pro 14c 36 Go par PerezChilli sur le commit 433cb1f (59.6 ms trame, 58.5 ms GPU, pires 5s 12.7, 1% low 7.76, max 1 177.4 ms, pic 14.66 Gio RAM, 0 swap, 2 erreurs GPU, sans FG).",
+    "de": "Unabhängiger integrierter 4m-Benchmark auf M3 Pro 14c 36 GB von PerezChilli auf Commit 433cb1f (59.6 ms Frame, 58.5 ms GPU, langsamste 5s 12.7, 1% Low 7.76, längstes 1.177.4 ms, 14.66 GiB RAM-Spitze, 0 Swap, 2 GPU-Fehler, ohne FG).",
+    "pt": "Benchmark integrado independente de 4m no M3 Pro 14c 36 GB por PerezChilli no commit 433cb1f (59.6 ms quadro, 58.5 ms GPU, piores 5s 12.7, 1% low 7.76, mais longo 1.177.4 ms, pico 14.66 GiB RAM, 0 swap, 2 erros GPU, sem FG)."
+  },
+  "1ba078ea46f3": {
+    "en": "17.0 avg / 16.8 med (59.6 ms)",
+    "es": "17.0 media / 16.8 med (59.6 ms)",
+    "fr": "17.0 moy. / 16.8 méd. (59.6 ms)",
+    "de": "17.0 avg / 16.8 Med. (59.6 ms)",
+    "pt": "17.0 média / 16.8 med (59.6 ms)"
+  },
+  "98339e253dda": {
+    "en": "Independent 34-minute open-world & story mission run by cmyk3 on Mac16,7 M4 Pro 20c 48 GB (beta 9aca6f7 v15 + #1192 map crash fix, --hardware-rays, FG off): 20.0 avg native FPS over 41,273 frames (1% low 9.6, 47.9 ms med wall, 46.9 ms GPU, 26.1 ms submit_cpu); also logged 22m v14 (#1191) at 16.9 avg with 0 audio device gaps.",
+    "es": "Prueba independiente de 34 minutos en mundo abierto y misiones de historia por cmyk3 en Mac16,7 M4 Pro 20c 48 GB (beta 9aca6f7 v15 + fix #1192 del cierre del mapa, --hardware-rays, sin FG): 20.0 FPS nativos medios en 41,273 frames (1% low 9.6, 47.9 ms wall med, 46.9 ms GPU, 26.1 ms submit_cpu); también registró 22m en v14 (#1191) a 16.9 media con 0 cortes de audio.",
+    "fr": "Session indépendante de 34 minutes en monde ouvert et missions d'histoire par cmyk3 sur Mac16,7 M4 Pro 20c 48 Go (bêta 9aca6f7 v15 + correctif #1192 du crash carte, --hardware-rays, sans FG) : 20.0 FPS natifs moyens sur 41 273 images (1% low 9.6, 47.9 ms wall méd., 46.9 ms GPU, 26.1 ms submit_cpu) ; a aussi enregistré 22m en v14 (#1191) à 16.9 moy. avec 0 coupure audio.",
+    "de": "Unabhängiger 34-Minuten-Open-World- und Story-Missionslauf von cmyk3 auf Mac16,7 M4 Pro 20c 48 GB (Beta 9aca6f7 v15 + Fix #1192 für Karten-Absturz, --hardware-rays, ohne FG): 20.0 avg native FPS über 41.273 Frames (1% Low 9.6, 47.9 ms Wall Med., 46.9 ms GPU, 26.1 ms submit_cpu); außerdem 22m v14 (#1191) mit 16.9 avg und 0 Audioaussetzern protokolliert.",
+    "pt": "Execução independente de 34 minutos em mundo aberto e missões de história por cmyk3 no Mac16,7 M4 Pro 20c 48 GB (beta 9aca6f7 v15 + correção #1192 do travamento no mapa, --hardware-rays, sem FG): 20.0 FPS nativos médios em 41.273 quadros (1% low 9.6, 47.9 ms wall med, 46.9 ms GPU, 26.1 ms submit_cpu); também registrou 22m na v14 (#1191) a 16.9 média com 0 falhas de áudio."
+  },
+  "df1c7d29710c": {
+    "en": "20.0 avg (47.9 ms med · 34m)",
+    "es": "20.0 media (47.9 ms med · 34m)",
+    "fr": "20.0 moy. (47.9 ms méd. · 34m)",
+    "de": "20.0 avg (47.9 ms Med. · 34m)",
+    "pt": "20.0 média (47.9 ms med · 34m)"
+  },
+  "1cef13595dc9": {
+    "en": "Independent Mac Studio M2 Ultra 60c 128 GB run by JCKGH on stock WinMac v0.1.20 (Rosetta, Series S 720p, FG on -> rendered frames only): 20.73 med native FPS (48.2 ms frame, 48.3 ms GPU, GPU-bound; CPU speed bundle 20.30 med within noise).",
+    "es": "Prueba independiente en Mac Studio M2 Ultra 60c 128 GB por JCKGH en WinMac v0.1.20 estándar (Rosetta, Series S 720p, FG activo -> solo frames renderizados): 20.73 FPS nativos medianos (48.2 ms frame, 48.3 ms GPU, limitado por GPU; paquete CPU 20.30 med dentro del ruido).",
+    "fr": "Test indépendant sur Mac Studio M2 Ultra 60c 128 Go par JCKGH sur WinMac v0.1.20 standard (Rosetta, Series S 720p, FG actif -> images rendues uniquement) : 20.73 FPS natifs médians (48.2 ms trame, 48.3 ms GPU, limité par le GPU ; lot CPU 20.30 méd. dans la marge).",
+    "de": "Unabhängiger Lauf auf Mac Studio M2 Ultra 60c 128 GB von JCKGH auf Stock-WinMac v0.1.20 (Rosetta, Series S 720p, FG an -> nur gerenderte Frames): 20.73 Med. native FPS (48.2 ms Frame, 48.3 ms GPU, GPU-limitiert; CPU-Speed-Bundle 20.30 Med. im Rauschen).",
+    "pt": "Teste independente no Mac Studio M2 Ultra 60c 128 GB por JCKGH no WinMac v0.1.20 padrão (Rosetta, Series S 720p, FG ligado -> apenas quadros renderizados): 20.73 FPS nativos medianos (48.2 ms quadro, 48.3 ms GPU, limitado pela GPU; pacote CPU 20.30 med dentro do ruído)."
+  },
+  "b2eb98d38da3": {
+    "en": "20.7 med (48.2 ms · M2 Ultra)",
+    "es": "20.7 med (48.2 ms · M2 Ultra)",
+    "fr": "20.7 méd. (48.2 ms · M2 Ultra)",
+    "de": "20.7 Med. (48.2 ms · M2 Ultra)",
+    "pt": "20.7 med (48.2 ms · M2 Ultra)"
+  },
+  "d3c85795230a": {
+    "en": "Independent M2 Max 38c 32 GB warm-cache driving run by Odysseus101010 on ZverDVD 0.5.0 (003cc4b7, FG off, HDR off): 26.5 FPS (37.7 ms) country road, 30.0 FPS (33.3 ms) highway, 22-30 FPS overall driving range; occasional audio stutter and dashed power lines noted.",
+    "es": "Prueba independiente de conducción con caché caliente en M2 Max 38c 32 GB por Odysseus101010 en ZverDVD 0.5.0 (003cc4b7, sin FG, sin HDR): 26.5 FPS (37.7 ms) en carretera rural, 30.0 FPS (33.3 ms) en autopista, rango general 22-30 FPS; ligero tartamudeo de audio ocasional y cables eléctricos punteados.",
+    "fr": "Test indépendant de conduite à cache chaud sur M2 Max 38c 32 Go par Odysseus101010 sur ZverDVD 0.5.0 (003cc4b7, sans FG, sans HDR) : 26.5 FPS (37.7 ms) sur route de campagne, 30.0 FPS (33.3 ms) sur autoroute, plage globale 22-30 FPS ; légères coupures audio occasionnelles et câbles électriques en pointillés notés.",
+    "de": "Unabhängiger Warm-Cache-Fahrlauf auf M2 Max 38c 32 GB von Odysseus101010 auf ZverDVD 0.5.0 (003cc4b7, ohne FG, ohne HDR): 26.5 FPS (37.7 ms) Landstraße, 30.0 FPS (33.3 ms) Autobahn, Gesamtbereich 22-30 FPS; gelegentliches Audio-Stottern und gestrichelte Stromleitungen vermerkt.",
+    "pt": "Teste independente de direção com cache quente no M2 Max 38c 32 GB por Odysseus101010 no ZverDVD 0.5.0 (003cc4b7, sem FG, sem HDR): 26.5 FPS (37.7 ms) em estrada rural, 30.0 FPS (33.3 ms) na rodovia, faixa geral de 22-30 FPS; engasgos ocasionais de áudio e cabos de energia tracejados relatados."
+  },
+  "d9d676012b31": {
+    "en": "26.5-30.0 driving (22-30 range)",
+    "es": "26.5-30.0 conduciendo (rango 22-30)",
+    "fr": "26.5-30.0 conduite (plage 22-30)",
+    "de": "26.5-30.0 Fahren (Bereich 22-30)",
+    "pt": "26.5-30.0 dirigindo (faixa 22-30)"
+  },
+  "72009553c825": {
+    "en": "Official standalone SwiftUI app for WinMac ({version}): ready-built 4 GB engine (minutes, no Homebrew/Xcode), PS5 Pro console profile, M5/M6 full-pixel sun shadows, SDR FG polish, Bluetooth DualSense haptics/speaker, ~90 opt-in switches, signed A/B benchmarks, and optional Native ARM64 Wine.",
+    "es": "App SwiftUI oficial independiente para WinMac ({version}): motor listo de 4 GB (minutos, sin Homebrew/Xcode), perfil PS5 Pro, sombras solares de píxel completo en M5/M6, pulido SDR FG, háptica y altavoz DualSense Bluetooth, ~90 opciones opt-in, benchmarks A/B firmados y Wine ARM64 nativo opcional.",
+    "fr": "App SwiftUI officielle autonome pour WinMac ({version}) : moteur prêt de 4 Go (quelques minutes, sans Homebrew/Xcode), profil console PS5 Pro, ombres solaires plein pixel sur M5/M6, polissage SDR FG, haptique et haut-parleur DualSense Bluetooth, ~90 options opt-in, benchmarks A/B signés et Wine ARM64 natif optionnel.",
+    "de": "Offizielle eigenständige SwiftUI-App für WinMac ({version}): fertige 4-GB-Engine (Minuten, ohne Homebrew/Xcode), PS5-Pro-Konsolenprofil, M5/M6-Vollpixel-Sonnenschatten, SDR-FG-Feinschliff, Bluetooth-DualSense-Haptik/Lautsprecher, ~90 Opt-in-Schalter, signierte A/B-Benchmarks und optionales natives ARM64 Wine.",
+    "pt": "App SwiftUI oficial independente para WinMac ({version}): motor pronto de 4 GB (minutos, sem Homebrew/Xcode), perfil de console PS5 Pro, sombras solares em pixel completo no M5/M6, polimento SDR FG, háptica e alto-falante DualSense Bluetooth, ~90 opções opt-in, benchmarks A/B assinados e Wine ARM64 nativo opcional."
+  },
+  "bb73674f0dab": {
+    "en": "Official standalone native SwiftUI app shipped directly with WinMac: v0.1.20 (94148e6, 115-PR batch) adds a PS5 Pro console profile, full-pixel sun shadows default on M5/M6, SDR Frame Gen shadow/outline/text polish (#808), M3/M4 RT top-level refits (#805), Bluetooth DualSense haptics and speaker support, #623 WINMAC_SHORT_YIELD, Metal 4 compiler restored on macOS 26, and ~90 opt-in switches alongside the ready-built 49 MB engine (~4 GB disk in minutes, no Homebrew or Xcode needed).",
+    "es": "App SwiftUI nativa oficial integrada en WinMac: v0.1.20 (94148e6, lote de 115 PR) añade perfil PS5 Pro, sombras solares de píxel completo por defecto en M5/M6, pulido de sombras/contornos/texto en SDR FG (#808), refits RT en M3/M4 (#805), háptica y altavoz DualSense Bluetooth, #623 WINMAC_SHORT_YIELD, compilador Metal 4 restaurado en macOS 26 y ~90 opciones opt-in junto al motor precompilado de 49 MB (~4 GB en disco en minutos, sin Homebrew ni Xcode).",
+    "fr": "App SwiftUI native officielle livrée avec WinMac : v0.1.20 (94148e6, lot de 115 PR) ajoute un profil PS5 Pro, les ombres solaires plein pixel par défaut sur M5/M6, le polissage ombres/contours/texte SDR FG (#808), les refits RT M3/M4 (#805), l'haptique et le haut-parleur DualSense Bluetooth, #623 WINMAC_SHORT_YIELD, le compilateur Metal 4 rétabli sur macOS 26 et ~90 options opt-in avec le moteur précompilé de 49 Mo (~4 Go sur disque en quelques minutes, sans Homebrew ni Xcode).",
+    "de": "Offizielle eigenständige SwiftUI-App direkt von WinMac: v0.1.20 (94148e6, 115-PR-Paket) bringt ein PS5-Pro-Profil, Vollpixel-Sonnenschatten standardmäßig auf M5/M6, SDR-Frame-Gen-Schatten/Konturen/Text-Politur (#808), M3/M4-RT-Refits (#805), Bluetooth-DualSense-Haptik und Lautsprecher, #623 WINMAC_SHORT_YIELD, den wiederhergestellten Metal-4-Compiler auf macOS 26 und ~90 Opt-in-Schalter samt vorgebauter 49-MB-Engine (~4 GB auf Platte in Minuten, ohne Homebrew oder Xcode).",
+    "pt": "App SwiftUI nativo oficial distribuído diretamente com o WinMac: v0.1.20 (94148e6, lote de 115 PRs) adiciona perfil PS5 Pro, sombras solares em pixel completo padrão no M5/M6, polimento de sombras/contornos/texto SDR FG (#808), refits RT M3/M4 (#805), suporte Bluetooth DualSense para háptica e alto-falante, #623 WINMAC_SHORT_YIELD, compilador Metal 4 restaurado no macOS 26 e ~90 opções opt-in junto ao motor pronto de 49 MB (~4 GB em disco em minutos, sem Homebrew nem Xcode)."
+  },
+  "62d8cddd0cab": {
+    "en": "v0.1.20 (94148e6, 2026-12-27, 115-PR batch) adds a PS5 Pro console profile, full-pixel sun shadows default on M5/M6, SDR FG shadow/outline/text polish (#808), M3/M4 RT refits (#805), Bluetooth DualSense haptics and speaker, #623 WINMAC_SHORT_YIELD, Metal 4 compiler restored on macOS 26, and ~90 opt-in switches.",
+    "es": "v0.1.20 (94148e6, 2026-12-27, lote de 115 PR) añade perfil PS5 Pro, sombras solares de píxel completo por defecto en M5/M6, pulido SDR FG (#808), refits RT M3/M4 (#805), háptica y altavoz DualSense Bluetooth, #623 WINMAC_SHORT_YIELD, compilador Metal 4 restaurado en macOS 26 y ~90 opciones opt-in.",
+    "fr": "v0.1.20 (94148e6, 2026-12-27, lot de 115 PR) ajoute un profil PS5 Pro, les ombres solaires plein pixel par défaut sur M5/M6, le polissage SDR FG (#808), les refits RT M3/M4 (#805), l'haptique et le haut-parleur DualSense Bluetooth, #623 WINMAC_SHORT_YIELD, le compilateur Metal 4 rétabli sur macOS 26 et ~90 options opt-in.",
+    "de": "v0.1.20 (94148e6, 2026-12-27, 115-PR-Paket) bringt PS5-Pro-Profil, Vollpixel-Sonnenschatten auf M5/M6, SDR-FG-Feinschliff (#808), M3/M4-RT-Refits (#805), Bluetooth-DualSense-Haptik/Lautsprecher, #623 WINMAC_SHORT_YIELD, wiederhergestellten Metal-4-Compiler auf macOS 26 und ~90 Opt-in-Schalter.",
+    "pt": "v0.1.20 (94148e6, 2026-12-27, lote de 115 PRs) adiciona perfil PS5 Pro, sombras solares em pixel completo padrão no M5/M6, polimento SDR FG (#808), refits RT M3/M4 (#805), háptica e alto-falante DualSense Bluetooth, #623 WINMAC_SHORT_YIELD, compilador Metal 4 restaurado no macOS 26 e ~90 opções opt-in."
+  },
+  "e87fc7c6b047": {
+    "en": "Grab WinMac-v0.1.20-macOS-arm64.zip (SHA-256 verified, with signed Radicle mirror fallback when GitHub fails), unzip to a writable folder, and open WinMac.app. Saves live in one shared ~/Library/Application Support/WinMac/Saves folder across Rosetta 2 and Native ARM64 Wine, with synced prebuilder ABI updates.",
+    "es": "Descarga WinMac-v0.1.20-macOS-arm64.zip (verificado por SHA-256, con espejo Radicle firmado si falla GitHub), descomprime en una carpeta con permisos de escritura y abre WinMac.app. Las partidas se comparten en ~/Library/Application Support/WinMac/Saves entre Rosetta 2 y Wine ARM64 nativo, con actualizaciones de ABI del precompilador sincronizadas.",
+    "fr": "Téléchargez WinMac-v0.1.20-macOS-arm64.zip (vérifié SHA-256, avec miroir Radicle signé si GitHub échoue), décompressez dans un dossier accessible en écriture et ouvrez WinMac.app. Les sauvegardes sont partagées dans ~/Library/Application Support/WinMac/Saves entre Rosetta 2 et Wine ARM64 natif, avec mises à jour ABI synchronisées.",
+    "de": "Lade WinMac-v0.1.20-macOS-arm64.zip herunter (SHA-256-geprüft, mit signiertem Radicle-Mirror-Fallback bei GitHub-Ausfall), entpacke es in einen beschreibbaren Ordner und öffne WinMac.app. Spielstände liegen gemeinsam in ~/Library/Application Support/WinMac/Saves für Rosetta 2 und natives ARM64 Wine mit synchronisierten Prebuilder-ABI-Updates.",
+    "pt": "Baixe WinMac-v0.1.20-macOS-arm64.zip (verificado por SHA-256, com espelho Radicle assinado se o GitHub falhar), extraia em uma pasta gravável e abra o WinMac.app. Os saves ficam unificados em ~/Library/Application Support/WinMac/Saves entre Rosetta 2 e Wine ARM64 nativo, com atualizações de ABI sincronizadas."
+  },
+  "27bf8bbff06d": {
+    "en": "Redesigned light/dark app recommends one of 4 play goals for your Mac, adds the new PS5 Pro console profile and ~90 documented opt-in switches, highlights active F10 overrides directly in WinMac.app, includes a live F10 HDR brightness page, filters community Configs (winmac.sahib.win) by chip and RAM, and ships built-in signed A/B Benchmarks.",
+    "es": "La app rediseñada en modo claro/oscuro recomienda uno de 4 objetivos para tu Mac, añade el nuevo perfil PS5 Pro y ~90 opciones opt-in documentadas, resalta anulaciones F10 activas en WinMac.app, incluye una página de brillo HDR F10 en vivo, filtra Configs de la comunidad (winmac.sahib.win) por chip y RAM e integra Benchmarks A/B firmados.",
+    "fr": "L'application repensée clair/sombre recommande l'un des 4 objectifs pour votre Mac, ajoute le nouveau profil PS5 Pro et ~90 options opt-in documentées, met en évidence les surcharges F10 actives dans WinMac.app, inclut une page de luminosité HDR F10 en direct, filtre les Configs communautaires (winmac.sahib.win) par puce et RAM et intègre des Benchmarks A/B signés.",
+    "de": "Die neu gestaltete Hell/Dunkel-App empfiehlt eines von 4 Spielzielen für deinen Mac, ergänzt das neue PS5-Pro-Profil und ~90 dokumentierte Opt-in-Schalter, hebt aktive F10-Overrides direkt in WinMac.app hervor, bietet eine Live-F10-HDR-Helligkeitsseite, filtert Community-Configs (winmac.sahib.win) nach Chip und RAM und enthält signierte A/B-Benchmarks.",
+    "pt": "O app redesenhado claro/escuro recomenda um de 4 objetivos de jogo para o seu Mac, adiciona o novo perfil PS5 Pro e ~90 opções opt-in documentadas, destaca substituições F10 ativas no WinMac.app, traz página de brilho HDR F10 ao vivo, filtra Configs da comunidade (winmac.sahib.win) por chip e RAM e inclui Benchmarks A/B assinados."
+  },
+  "ff1d08084e47": {
+    "en": "Build 433cb1f (2026-12-28) hits <1-6 min Code 97 GPU hangs on M4 Pro/Max across 4 independent reports (#35/#36/#40/#44).",
+    "es": "La build 433cb1f (2026-12-28) sufre cuelgues GPU Code 97 en <1-6 min en M4 Pro/Max en 4 informes independientes (#35/#36/#40/#44).",
+    "fr": "Le build 433cb1f (2026-12-28) subit des gels GPU Code 97 en <1-6 min sur M4 Pro/Max dans 4 rapports indépendants (#35/#36/#40/#44).",
+    "de": "Build 433cb1f (2026-12-28) führt auf M4 Pro/Max in 4 unabhängigen Berichten nach <1-6 Min. zu Code-97-GPU-Hängern (#35/#36/#40/#44).",
+    "pt": "O build 433cb1f (2026-12-28) sofre travamentos GPU Code 97 em <1-6 min no M4 Pro/Max em 4 relatos independentes (#35/#36/#40/#44)."
   }
 }
