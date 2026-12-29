@@ -1,8 +1,8 @@
-# Patterns | MetalWatch VI v3.14
+# Patterns | MetalWatch VI v3.15
 
 [Router](../index.md) · [Core](../../playbook.md) · [Source data](../../playbook.json)
 
-## Patterns (78)
+## Patterns (86)
 
 ### pat-residency-cliff
 
@@ -3394,3 +3394,361 @@
   - `pat-crossarch-arm64-16gb-lift`
 - **guide** [rt-bvh-metalfx-denoised](../guides/rt-bvh-metalfx-denoised.md)
 - **last_verified_utc** 2026-12-26T20:00:00Z
+
+### pat-mtl4-idle-union-and-texture-at-rest
+
+- **title** MTL4CommitFeedback GPU-Idle Union + BAREMETAL_TEXTURE_AT_REST & SYNC_BESIDE
+- **tier** 0
+- **domain** Streaming & CPU Sync
+- **evidence** mac_verified
+- **effort** Med
+- **lifecycle** Active
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symbols_or_flags**
+  - `MTL4CommitFeedback`
+  - `BAREMETAL_TEXTURE_AT_REST`
+  - `BAREMETAL_SYNC_BESIDE`
+- **donors**
+  - **label** sahib453/WinMac #843/#661 · **url** <https://github.com/sahib453/WinMac/issues/843>
+  - **label** BareMetalVI #1205 (341438ed) & #1214 · **url** <https://github.com/BareMetalVI/BareMetalVI/pull/1205>
+- **impact_measured** Exposes 35.5-40% Metal 4 GPU idle (24.08 ms/f M3 Pro 18 GB, 1,775 ms/5s M5 Air); BAREMETAL_TEXTURE_AT_REST cuts scans 131k->7k (-94.7%) & M4 Max wall 57.0->50.9 ms (~-6.1 ms/f, 0 late wakes/30m); BAREMETAL_SYNC_BESIDE cuts sync_prepare 4.7->1.0 ms (-78.7%) & wall -2.0 to -3.3 ms/f (0 mutations / 1.18M ops).
+- **mechanism** Compute T_idle = T_window - |Union([s_i, e_i])| from MTL4CommitFeedback gpuStartTime/gpuEndTime instead of Metal-3-only commit_timed(). Sweep 1/8 of the CPU-dirty placed-texture list per sync to park 99% unreferenced textures at rest, and move GPU-only dirty detile/upload onto a parallel worker beside submit assembly.
+- **caveats**
+  - Track texture_woken_late == 0 and verify immutability before offloading GPU-only dirty textures to a beside worker.
+- **requires** []
+- **do_not_combine_with** []
+- **related_ids**
+  - `trap-mtl4-commit-timed-idle-blindspot`
+  - `pat-coalesced-blits-lockfree-staging-streamwatch`
+  - `dead-baremetal-pool-direct-cache-1120`
+- **guide** [streaming-upload-cpu-sync](../guides/streaming-upload-cpu-sync.md)
+- **last_verified_utc** 2026-12-29T00:30:00Z
+
+### pat-coalesced-blits-lockfree-staging-streamwatch
+
+- **title** Coalesced Atlas Blits (19.7x-43.9x), Lock-Free Staging Ring, Granular Pins & Stream Watch Off
+- **tier** 0
+- **domain** Streaming & CPU Sync
+- **evidence** mac_verified
+- **effort** Med
+- **lifecycle** Active
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+  - Wine + D3DMetal / Mullion
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symbols_or_flags**
+  - `LARP_STREAM_WATCH=0`
+  - `ChunkedStagingRing`
+  - `zc_pins_valid`
+- **donors**
+  - **label** dttdrv/mullion #777 (0ff61e9a) & #763 (29d8c5dc) · **url** <https://github.com/dttdrv/mullion/pull/777>
+  - **label** FDS #32 + srt54558 #390 + vodka-macos #57 + BareMetalVI #1198 · **url** <https://codeberg.org/RobinWithoutBatman/florida-driving-sim/issues/32>
+- **impact_measured** Mullion #777 D3D12 262k copies 679.35->34.53 ms (19.7x), GPU 25.6x, RSS -58.5% (398->165 MiB); #763 D3D11 4k atlas tiles 9.102->0.408 ms (22.3x), GPU 43.9x; FDS #32 eliminates ~700 ms interior stalls; srt54558 #390 cuts >100 ms hitches 40-56->16-26 & p99 84-92->69-79 ms; vodka-macos #57 147m / 0 freezes; BareMetalVI #1198 cuts mixer1_us -28.2% (~738->~530 ms/s).
+- **mechanism** Coalesce adjacent row-wise texture uploads into single strip blits and fan out repeated tiles via disjoint tex-to-tex copies (bypass sparse/shared/deferred); poll staging fences non-blockingly with bounded <=64-128 MiB overflow chunks outside mutex; revalidate zero-copy span pins per resource; disable MEM_WRITE_WATCH inside owned streaming arenas; shard Opus/XMA decode across 2 workers.
+- **caveats**
+  - Cap coalescer strip reserve growth and staging overflow (<=64-128 MiB) on 16 GB Macs; bypass sparse and shared/deferred contexts.
+- **requires** []
+- **do_not_combine_with** []
+- **related_ids**
+  - `trap-staging-mutex-gpu-wait-and-zc-pins`
+  - `pat-mtl4-idle-union-and-texture-at-rest`
+  - `hyp-apple-128b-spsc-16k-staging-and-pc-ceiling`
+- **guide** [streaming-upload-cpu-sync](../guides/streaming-upload-cpu-sync.md)
+- **last_verified_utc** 2026-12-29T00:30:00Z
+
+### pat-apple7-8-rog-and-wave32-proofs
+
+- **title** Apple7/8 TBDR Raster Order Groups (4.3-4.8x), Wave64->SIMD32 LDS Proofs & Vector Load Fusion
+- **tier** 0
+- **domain** Shaders & AGX Codegen
+- **evidence** mac_verified
+- **effort** Med
+- **lifecycle** Active
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+  - Wine + D3DMetal / Mullion
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symbols_or_flags**
+  - `raster_order_group(0)`
+  - `structure/proof.rs`
+  - `typed_fuse`
+- **donors**
+  - **label** HybridMac 2026-12-28-5 (#66) + VIvid #11/#15/#16/#17 · **url** <https://github.com/Deya012/VIvid/issues/11>
+  - **label** vodka-macos #65 + FDS #23 (524e73e) + Hayt #44 · **url** <https://codeberg.org/RobinWithoutBatman/florida-driving-sim/issues/23>
+- **impact_measured** HybridMac ROG cuts 64-bit max GPU 100->21 ms (4.76x M1) & 138->32 ms (4.31x A15/M2, 0 corrupt px, 16m/0 hangs M2 Max); VIvid proof-gated lockstep fixes Split-Wave64 LDS race + 5 fuzzed miscompiles; FDS #23 vector loads + RO/UAV decoupling + nested typed_fuse gains +2.1-3.1% FPS (-0.51 to -0.84 ms M4 Max) with 0-cost selective bounds; Hayt #44 M5 Pro FG=0 ablation proves barrier/RT coalesce is worth 37.2 vs 26.5 FPS (-28.8%).
+- **mechanism** Replace Apple7/8 per-pixel 64-bit atomic spinlocks with [[raster_order_group(0)]] (keying ROG vs ATOMIC64 archives separately). Insert threadgroup barriers between Split-Wave64 halves on LDS hazards and gate SIMD32 lowering via static IR proof (or explicit allowlists like vodka-macos #65 27 shaders). Decouple read_only_buffers from texture-only UAV writes and vectorize wide dynamic loads.
+- **caveats**
+  - Hayt #44 Mast vs Wine isolated host delta remains unmeasured; never reuse ROG shader cache entries on ATOMIC64 paths.
+- **requires** []
+- **do_not_combine_with** []
+- **related_ids**
+  - `err-frag-64bit-spinlock`
+  - `err-geom-fmad-and-0xf8-invariance`
+  - `pat-r32-small-atomics-bounds-apple7-clean`
+- **guide** [agx-wave32-rog-invariance](../guides/agx-wave32-rog-invariance.md)
+- **last_verified_utc** 2026-12-29T00:30:00Z
+
+### pat-tbdr-occlusion-defer-msaa-elide-rtcompress
+
+- **title** Defer Occlusion ResolveQueryData (2x FPS), MSAA Elision, RO DSV, Binning & Apple7-9 RT Compression
+- **tier** 1
+- **domain** TBDR & Render Passes
+- **evidence** mac_verified
+- **effort** Med
+- **lifecycle** Active
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+  - Wine + D3DMetal / Mullion
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symbols_or_flags**
+  - `ResolveQueryData`
+  - `CONSERVATIVE=binning`
+  - `twin_plane`
+  - `rt_compress=1`
+- **donors**
+  - **label** dttdrv/mullion #806/#809/#635 · **url** <https://github.com/dttdrv/mullion/pull/806>
+  - **label** srt54558 #387 + BareMetalVI #1180 + FDS #23 (fd7f9bc) · **url** <https://github.com/BareMetalVI/BareMetalVI/pull/1180>
+- **impact_measured** Mullion #806 M1 Pro 54->110 FPS (+103.7%), passes 426->30 (-93%), GPU 3.2->1.4 ms (-56.3%); #809 M2 Pro MSAA resolves 2->1/f (8,821 elided, GPU 1.16->0.59 ms -49.1%); srt54558 #387 avoids ~12 ms overdraw; FDS #23 fd7f9bc rt_compress=1 delivers 2.45x RGBA16F & 1.34x RGBA8 with 0 remakes; BareMetalVI #1180 restores 16-bit depth-array shadows (+0.3-0.4 ms submit).
+- **mechanism** Defer occlusion query resolves to render-pass end (flushing only on dstBuffer hazards); elide unchanged MSAA resolves via source-version tracking; keep pass open on per-draw RO DSV mask but break on depth-write restore + single-slice non-layered stencil clear; restrict conservative raster to memory-writing pixel shaders; sync writable twin_plane slices pre-draw; omit upfront PixelFormatView on Apple7-9 pure color RTs.
+- **caveats**
+  - Never keep a TBDR pass open across a barrier restoring depth writability (Mullion #635).
+- **requires** []
+- **do_not_combine_with** []
+- **related_ids**
+  - `pat-minimal-tex-usage`
+  - `pat-mtl4-samequeue-tilemaps-tbdr-keepopen`
+  - `hyp-mtl4-intrapass-colmap-parallel-and-overlap`
+- **guide** [tbdr-pass-fusion](../guides/tbdr-pass-fusion.md)
+- **last_verified_utc** 2026-12-29T00:30:00Z
+
+### pat-mtl4-queue-residency-and-fastsync-recovery
+
+- **title** Queue-Level Metal 4 Residency (-86.5% CB Allocs), Fast-Sync Fault Recovery & M3-over-M4 Baseline
+- **tier** 1
+- **domain** Metal 4 & Sync
+- **evidence** mac_verified
+- **effort** Med
+- **lifecycle** Active
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Hybrid Wine + Direct Metal
+  - Wine + D3DMetal / Mullion
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **applies_to_os**
+  - macOS 26
+  - macOS 27
+- **symbols_or_flags**
+  - `MTLResidencySet`
+  - `AUTO_PROBE_WAIT`
+  - `MTLSharedEvent`
+- **donors**
+  - **label** dttdrv/mullion #794/#798/#783 · **url** <https://github.com/dttdrv/mullion/pull/794>
+  - **label** WinMac #648/#388 + FDS v1.1.0/#35 + vodka-macos #55 · **url** <https://github.com/sahib453/WinMac/issues/648>
+- **impact_measured** Mullion #794/#798 cuts Metal 4 CB allocs 9,604->1,292 (-86.5%, 8,312 reused) & stops 8,198 retries; WinMac #648 cuts stuck exit memory ~12.5 GiB->~1,129 MiB & cures 20 s hangs; #388 clean GPU-event drain cuts 0.29->0.05 ms/drain (-82.8%); FDS v1.1.0 fast-sync recovery reclaims 4.5-6.5 ms/f GPU (32+ GB); vodka-macos #55 D3DMetal Metal 3 beats Metal 4 (30.2 vs 29.4 FPS, >50 ms frames 36 vs 143 -74.8%).
+- **mechanism** Attach long-lived device MTLResidencySet once to MTL4CommandQueue (never per-CB temporary heaps), reserve monotonic fences pre-encode, replace faulted iogpu==14 queues and tear down residency sets on halt/exit, use a transient loading-fault recovery state machine + 60-frame post-menu DVFS settle guard (AUTO_PROBE_WAIT), and keep Metal 3 as baseline on D3DMetal where Metal 4 occlusion hangs 7/7.
+- **caveats**
+  - Mullion #794/#798 noted D9-D11 Metal 4 still ran +3.11% wall / +9.93% CPU vs Metal 3; benchmark per title.
+- **requires** []
+- **do_not_combine_with** []
+- **related_ids**
+  - `trap-crossqueue-mtlfence-and-mtl4-occlusion`
+  - `pat-split-present-adaptive-residency`
+  - `dead-vodka-inline-bind-uncapped-59`
+- **guide** [metal4-sync-compute-tbdr](../guides/metal4-sync-compute-tbdr.md)
+- **last_verified_utc** 2026-12-29T00:30:00Z
+
+### pat-16gb-1080p-pool-cliff-and-queue-heap-order
+
+- **title** 16 GB 16:9 1080p/720p Pool-Cliff Guard (-1.3 GiB), Queue-Init Heap Ordering & Shared Shapes
+- **tier** 1
+- **domain** UMA & Residency
+- **evidence** mac_verified
+- **effort** Low
+- **lifecycle** Active
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symbols_or_flags**
+  - `RT_POSITIONS_MB=512`
+  - `SHAPES_SHARED`
+  - `SHADOW_TYPED_EVICT`
+- **donors**
+  - **label** sahib453/WinMac #674/#871 · **url** <https://github.com/sahib453/WinMac/issues/674>
+  - **label** BareMetalVI #1138/#1139/#1152 + ZverDVD · **url** <https://github.com/BareMetalVI/BareMetalVI/pull/1138>
+- **impact_measured** WinMac #674 keeping 16 GB Macs at 16:9 1080p/720p avoids +1.3 GiB Series X pool jump (M5 16 GB 11.2-11.3->9.8-9.9 GiB, ~7,500->0 dropped textures; M4 16 GB null views 110.2->76.6, 7.66 GiB max); BareMetalVI #1138/#1139 drops stale depth 162/3,072->0; ZverDVD SHAPES_SHARED cuts 460->16 MiB (-96.5%); WinMac #871 RT_POSITIONS_MB=512 clears 47 copy refusals.
+- **mechanism** Default 16 GB MacBooks (including 16:10 panels) to 1920x1080 or 1280x720 rather than 1280x800/1440p to stay inside Series S memory pools; enable heap ordering at queue creation before pool attachment; pair SHAPES_SHARED + SHADOW_TYPED_EVICT + RT reclamation (757 MB 24G / 1,520 MB 48G flat).
+- **caveats**
+  - Non-RT small growth in BareMetalVI #1152 and macOS 27 ~0.7 s/CB eviction in #1085 remain active watches.
+- **requires** []
+- **do_not_combine_with** []
+- **related_ids**
+  - `trap-winmac-viewpool-arc-leak-and-16gb-800p`
+  - `dead-kept-mips-128-flush-storm`
+  - `hyp-16gb-antifrag-and-worksteal-pretrans`
+- **guide** [residency-heaps-uma](../guides/residency-heaps-uma.md)
+- **last_verified_utc** 2026-12-29T00:30:00Z
+
+### pat-fds-blas-scratch-contention-relief-rt
+
+- **title** Persistent BLAS Scratch Pool (16.7x), Apple9 contentionRelief=Auto (-8 ms p99) & Scoped RT Events
+- **tier** 1
+- **domain** Ray Tracing & BVH
+- **evidence** mac_verified
+- **effort** Med
+- **lifecycle** Active
+- **applies_to_chips**
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Hybrid Wine + Direct Metal
+  - Pure ARM64 + Metal
+  - Wine + D3DMetal / Mullion
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symbols_or_flags**
+  - `contentionRelief=Auto`
+  - `PreferFastBuild`
+  - `RT_SKIP_STATIC_TLAS`
+  - `NumDescs`
+- **donors**
+  - **label** FDS #23 (bdded00/a80a41f/a9617a1) & #31 (c4c94f1) · **url** <https://codeberg.org/RobinWithoutBatman/florida-driving-sim/issues/23>
+  - **label** Mullion #793/#795 + Hayt #5 (2ccd6830) + WinMac #871 · **url** <https://github.com/dttdrv/mullion/pull/795>
+- **impact_measured** FDS #23 BLAS scratch pool 16.7x (7.88->0.47 ms, 37-62% lower live BLAS GPU); Apple9 contentionRelief=Auto -8.00 ms GPU p99 (41.60->33.60 ms, kills sig:579 hangs, 4.1 s stalls & 120x BVH cliffs); PreferFastBuild ~0.30 ms/f; FDS #31 clears ~142k-157k false vertex wipes; Mullion #795 fixes 222/222 0xdeadbeef ray losses; WinMac #871 RT_SKIP_STATIC_TLAS+COALESCE -2.01 ms/f GPU stationary (+3.9%, FG harness caveat).
+- **mechanism** Reuse persistent BLAS scratch pools; enable Apple9 RayQuery contentionRelief=Auto and PreferFastBuild; insert scoped MTLSharedEvent before inline RT builds on untracked skinned heaps; skip stale compaction after BLAS refit (Hayt #5); emit UAV barriers between consecutive indirect ray dispatches (#795); pass exact CPU NumDescs rather than reused buffer capacity (#793).
+- **caveats**
+  - WinMac #871 harness had FG active and stationary camera; re-verify FG=0 traversal ABBA. Never refit TLAS on M1/M2 (BareMetalVI #1217).
+- **requires** []
+- **do_not_combine_with** []
+- **related_ids**
+  - `trap-nonhwrt-tlas-refit-crash-and-async-null`
+  - `pat-metalfx-sync-init-rt-reuse-uma16`
+  - `pat-rt-tlas-top-refit`
+- **guide** [rt-bvh-metalfx-denoised](../guides/rt-bvh-metalfx-denoised.md)
+- **last_verified_utc** 2026-12-29T00:30:00Z
+
+### pat-archive-strip-ildb-mmap-shaders-hdr10-wsi
+
+- **title** Strip ILDB Archive Keys, Indexed Writes (69.6x), mmap Lean Shaders, HDR10 100/203 & JIT WSI
+- **tier** 1
+- **domain** Archives, HDR10 & Present
+- **evidence** mac_verified
+- **effort** Low
+- **lifecycle** Active
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+  - Wine + D3DMetal / Mullion
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symbols_or_flags**
+  - `WINMAC_LEAN_SHADERS=1`
+  - `SPILL_SHADERS=1`
+  - `maximumDrawableCount=2`
+  - `SOUND_THREADS=2`
+  - `kCGColorSpaceExtendedLinearITUR_2020`
+- **donors**
+  - **label** Mullion #640/#765 + WinMac 99e8ce35/#718 + srt54558 c74b437c + VIvid 1a1903ca · **url** <https://github.com/dttdrv/mullion/pull/765>
+  - **label** FDS #39 + HybridMac fbd1b379 + HedgehogWSI v0.6.x + BareMetalVI #1173 · **url** <https://codeberg.org/RobinWithoutBatman/florida-driving-sim/issues/39>
+- **impact_measured** Mullion #765 indexed archive lookup 69.6x (483->6.94 ms), drain 6.6x (1,088->164 ms); WinMac LEAN_SHADERS drops 4k libs 210->8 MiB (-96.2%, ~350 MiB saved live on M5 Pro); VIvid 1a1903ca ~1,600/1,700 hits & 0 >20 ms compiles; HedgehogWSI d=2 -16.65 ms (48.86->32.21 ms) & JIT pacer -14.53 ms (0 ms copy); BareMetalVI #1173 NEON NaN-on-result 14->6.1 ns & 15->3.7 ns.
+- **mechanism** Strip DXIL ILDB debug sections from Metal archive keys (keep original for CachedPSO); index queued archive writes from batch 3+; mmap converted shader libraries; sync-wait one-shot LUT/decal draws; dedup PSOs via depth-independent render_key + ir_stage_flags(); fix HDR10 PQ 2.03x overbright via 100/203 scale or RGBA16Float / 203.0 querying target window NSScreen; use maximumDrawableCount=2 + pre-input JIT pacer; tier SOUND_THREADS=2 below submit.
+- **caveats**
+  - Metal Shader Validation forces 2 compiles; never enable async offscreen ring under GPU-bound loads (dead-async-offscreen-ring-gpu-bound).
+- **requires** []
+- **do_not_combine_with** []
+- **related_ids**
+  - `trap-hdr10-pq-203x-and-thread-order`
+  - `dead-async-offscreen-ring-gpu-bound`
+  - `pat-air-archive-bound-and-lazy`
+- **guide** [air-mtlb-archives](../guides/air-mtlb-archives.md)
+- **last_verified_utc** 2026-12-29T00:30:00Z

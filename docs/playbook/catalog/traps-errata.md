@@ -1,8 +1,8 @@
-# Traps, compiler errata and guest quirks | MetalWatch VI v3.14
+# Traps, compiler errata and guest quirks | MetalWatch VI v3.15
 
 [Router](../index.md) · [Core](../../playbook.md) · [Source data](../../playbook.json)
 
-## Traps (61)
+## Traps (68)
 
 ### trap-residency-queue
 
@@ -1513,7 +1513,203 @@
   - `dead-m3pro-18gb-priority-arena-combo`
 - **mechanism** Separating Metal RT execution from BVH builder activation leaves CPU/SW BVH construction active; an overly tight static mip cap evicts live working-set textures continuously and triggers GRAVE release spikes.
 
-## Compiler errata (33)
+### trap-mtl4-commit-timed-idle-blindspot
+
+- **category** profiling_metal4
+- **severity** Critical
+- **title** Metal-3-Only commit_timed() Prints 0 ms While Hiding 35.5-40% Metal 4 GPU Idle (WinMac #843/#661)
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 26
+  - macOS 27
+- **symptom** FPS collapses (30.54->16.59 on M3 Pro 18 GB FG=0) with flat 34.3-35.7 ms GPU time while Metal-3-only commit_timed() reports 0 ms idle.
+- **fix** Attach MTL4CommitFeedback handlers and compute exact T_idle = T_window - |Union([s_i, e_i])| to separate CPU-late gaps (22.63 ms/f) and present-to-submit gaps (16.30 ms/f).
+- **refs**
+  - sahib453/WinMac #843
+  - sahib453/WinMac #661
+- **related_ids**
+  - `pat-mtl4-idle-union-and-texture-at-rest`
+  - `trap-metal-profiling-distortion`
+- **mechanism** MTL4CommandQueue bypasses Metal 3 MTLCommandBuffer.GPUStartTime/GPUEndTime hooks, blinding naive profilers to 35.5-40% GPU starvation (1,775 ms idle / 5 s on M5 Air).
+- **guide** [streaming-upload-cpu-sync](../guides/streaming-upload-cpu-sync.md)
+
+### trap-staging-mutex-gpu-wait-and-zc-pins
+
+- **category** sync_streaming
+- **severity** Critical
+- **title** GPU Fence Wait Inside Staging-Ring Mutex (~700 ms Stall) & Whole-Batch zc_pins_valid Fallback
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symptom** ~700 ms interior-switch freezes with ~570 ms GPU idle (FDS #32), or 149/200 stalled pan frames (35 ms med / 138 ms max, srt54558 #390) re-uploading ~1,400 textures single-threaded.
+- **fix** Poll staging fences non-blockingly under lock and allocate bounded <=64-128 MiB overflow chunks outside mutex; replace coarse zc_pins_valid flags with granular per-resource span pin revalidation.
+- **refs**
+  - Codeberg FDS #32 (closes #20)
+  - srt54558/macbox-gdk #390 (1138797)
+- **related_ids**
+  - `pat-coalesced-blits-lockfree-staging-streamwatch`
+  - `pat-mtl4-idle-union-and-texture-at-rest`
+- **mechanism** Calling waitUntilSignaledValue: timeoutMS:500 while holding ChunkedStagingRing::alloc blocks submit threads from advancing the GPU; false sub-span removal in publish_owned_span invalidates the entire texture batch.
+- **guide** [streaming-upload-cpu-sync](../guides/streaming-upload-cpu-sync.md)
+
+### trap-winmac-viewpool-arc-leak-and-16gb-800p
+
+- **category** uma_residency
+- **severity** Critical
+- **title** VIEW_POOL+RELEASE_BATCH ARC Leak (59k Views / 5.9 GiB), 16 GB 1280x800 +1.3 GiB Cliff & macOS 27 Eviction
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symptom** 59,439/59,440 leaked views in 4.5m on M5 Air and 1,968->5,920 MiB heaps / 15.31 GiB / 73 GPU errors / 9 queue revokes on M3 Pro 18 GB (#828/#847/#871); 1280x800/1440p adds +1.3 GiB on 16 GB (#674); macOS 27 ~0.7 s/CB stalls (#1085).
+- **fix** Disable unsafe ARC tagged-pointer view-pool batching; keep 16 GB Macs at 16:9 1080p/720p (not 1280x800); do not rely on =heap on macOS 27 (12/13 stalls).
+- **refs**
+  - sahib453/WinMac #828/#847/#871
+  - sahib453/WinMac #674
+  - BareMetalVI #1085
+- **related_ids**
+  - `pat-16gb-1080p-pool-cliff-and-queue-heap-order`
+  - `dead-kept-mips-128-flush-storm`
+- **mechanism** Deferred raw-pointer view release defeats ARC deallocation; 1280x800 on 16:10 MacBooks crosses the title's Series X high-tier pool threshold.
+- **guide** [residency-heaps-uma](../guides/residency-heaps-uma.md)
+
+### trap-wine-gcd-com-deadlock-crt-unwind
+
+- **category** wine_runtime
+- **severity** Critical
+- **title** Wine Foreign GCD GS:[0x30] COM Deadlock (#52), CRT Locale 0xc0000005, ARM64 Unwind Freeze & rbx Clobber
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symptom** COM teardown deadlock in com.Metal4.CompletionQueue (vodka-macos #52), concurrent CRT locale 0xc0000005 (HybridMac 9bc3a55e), 13 s native ARM64 profiler freeze (WinMac a28cc298), Mast env mismatch (Hayt #30), or Rosetta cmpxchg16b crash (#1250).
+- **fix** Retire Wine COM objects via a lock-free native-atomic queue drained on Wine threads; avoid concurrent CRT locale mutation; symbolize ARM64 stack traces off-thread; shim SetEnvironmentVariableW/A(NULL) -> ERROR_ENVVAR_NOT_FOUND; use compiler 16 B atomics instead of raw cmpxchg16b asm.
+- **refs**
+  - mathiash98/vodka-macos #52
+  - HybridMac 9bc3a55e
+  - WinMac a28cc298
+  - Hayt #30
+  - larp-more-better #1250
+- **related_ids**
+  - `pat-wine-detach-drain-484ms`
+  - `pat-rosetta-avx-split-and-arm64-unwind`
+- **mechanism** Metal completion callbacks run on foreign Darwin GCD pthreads lacking a Wine TEB (GS:[0x30]), breaking mi_free/COM Release; inline Wine unwinding deadlocks ARM64 sampling; raw cmpxchg16b clobbers PIC rbx.
+- **guide** [darwin-scheduler-present](../guides/darwin-scheduler-present.md)
+
+### trap-crossqueue-mtlfence-and-mtl4-occlusion
+
+- **category** metal4_sync
+- **severity** High
+- **title** Cross-Queue MTLFence 10 s Freezes, Split-CB >200 ms Stall, Metal 4 Occlusion Hangs & 12-20 ms Fake FPS
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symptom** ~10 s freezes every ~3 s on Apple10/macOS 26 (#578), >200 ms/f Apple9 split-CB stalls (#388), 7/7 D3DMetal Metal 4 occlusion hangs (#55), Apple9 0xffff00ff unzeroed compressed RT (#805), or fake FPS from 12-20 ms PSO skip budgets (#350).
+- **fix** Use per-producer monotonic MTLSharedEvent across queues; replace Metal 3 mixed fence+event split drains; keep Metal 3 baseline on D3DMetal; zero-init Apple9 compressed private textures without CREATE_NOT_ZEROED; report skipped_draws==0 and use 250 ms budget on cold A/B.
+- **refs**
+  - WinMac #578/#388/#350
+  - vodka-macos #55 (35be3c45)
+  - dttdrv/mullion #805
+- **related_ids**
+  - `pat-mtl4-queue-residency-and-fastsync-recovery`
+  - `trap-apple9-mtl4-alias-agx-hangs`
+- **mechanism** MTLFence is strictly intra-queue; short 12-20 ms compile skip budgets drop millions of draws (7.91M->2.99M under 250 ms, p95 141->377.4 ms), manufacturing artificial FPS.
+- **guide** [metal4-sync-compute-tbdr](../guides/metal4-sync-compute-tbdr.md)
+
+### trap-nonhwrt-tlas-refit-crash-and-async-null
+
+- **category** ray_tracing
+- **severity** High
+- **title** M1/M2 SW-RT TLAS Refit Crash (#1217), Quiescent Async-Compute 0x10 Write (#1190) & Temporal InReset Bug (#664)
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symptom** M1/M2 software-RT loses instances on TLAS refit and crashes Metal on 3rd refit in one encoder (#1217/#1218); 0x10 null write on map flush after disabling async compute (#1190/#1192); double temporal reset on frame 2 (#664).
+- **fix** Always full-build TLAS when !device.supportsRaytracing; clear pending-work flag on quiescent async-compute 1->0 transitions; put std::exchange(cache->fresh, false) on LHS of ||.
+- **refs**
+  - BareMetalVI #1217/#1218
+  - BareMetalVI #1190/#1192
+  - dttdrv/mullion #664
+- **related_ids**
+  - `pat-fds-blas-scratch-contention-relief-rt`
+  - `trap-metalfx-first-frame`
+- **mechanism** Apple7/8 software acceleration structures corrupt refitted TLAS state; un-cleared async flags flush empty contexts; C++ || short-circuit skips clearing cache->fresh when frame 1 sets InReset=true.
+- **guide** [rt-bvh-metalfx-denoised](../guides/rt-bvh-metalfx-denoised.md)
+
+### trap-hdr10-pq-203x-and-thread-order
+
+- **category** display_runtime
+- **severity** High
+- **title** HDR10 PQ 2.03x Overbright (#39), THREAD_ORDER=1 Starvation (#583) & M5 Max WINMAC_MESH_EXACT SIGSEGV (#870)
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symptom** HDR10 PQ blows out 2.03x (FDS #39); THREAD_ORDER=1 inflates submit wait 1.1->25.7 ms & hangs M1 Pro with 7,057 errors (WinMac #583); M5 Max v0.1.21 WINMAC_MESH_EXACT=1 crashes 5/5 with SIGSEGV at 0x10 in LazyLinker::CollectReferencedSymbols (#870).
+- **fix** Scale linear nits by 100/203 or use RGBA16Float + ExtendedLinearITUR_2020 / 203.0 querying window's NSScreen; keep THREAD_ORDER=0 and WINMAC_MESH_EXACT=0 on M5 Max.
+- **refs**
+  - Codeberg FDS #39
+  - HybridMac fbd1b379
+  - WinMac #583
+  - WinMac #870
+- **related_ids**
+  - `pat-archive-strip-ildb-mmap-shaders-hdr10-wsi`
+  - `trap-hdr-pq-compositor`
+- **mechanism** CAMetalLayer PQ assumes 100 nits SDR white vs BT.2408 203 nits; THREAD_ORDER=1 starves upstream producers; libmetalirconverter LazyLinker dereferences null 0x10 under MESH_EXACT on M5 Max.
+- **guide** [upscaling-nax-metalfx](../guides/upscaling-nax-metalfx.md)
+
+## Compiler errata (38)
 
 ### err-kk-wa3-ballot
 
@@ -2127,6 +2323,105 @@
   - `pat-r32-small-atomics-bounds-apple7-clean`
   - `err-r8uint-32bit-image-atomic-oob`
 - **guide** [shaders-air-agx](../guides/shaders-air-agx.md)
+
+### err-geom-fmad-and-0xf8-invariance
+
+- **code** Geometry-Stage v_mac->fmad & LLVM 0xf8 Fast-Math Invariance Break (Hayt #41)
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **bug** Folding two-rounding RDNA2 v_mac/v_mad into single-rounding fmad OR emitting LLVM 0xf8 fast-math (nsz|arcp|contract|afn|reassoc) in Vertex/Mesh/fused geometry stages independently breaks depth-prepass vs color-pass position invariance, causing moving black skinned-mesh blotches on Apple7-10.
+- **workaround** Forbid both fmad folding and LLVM 0xf8 fast-math in all geometry stages (pair with [[position, invariant]] + preserveInvariance=YES), restricting both strictly to Fragment and Compute stages.
+- **related_ids**
+  - `pat-apple7-8-rog-and-wave32-proofs`
+  - `pat-tbdr-hsr-visibility-fma-invariance`
+- **guide** [agx-wave32-rog-invariance](../guides/agx-wave32-rog-invariance.md)
+
+### err-apple7-8-per-lane-bounds-cfg-bailout
+
+- **code** Apple7/8 Per-Scalar-Lane Bounds Diamonds Hit frag_blocks_gt_700 Bailout (Hayt #43/#47)
+- **applies_to_chips**
+  - M1
+  - M2
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **bug** With METAL_BOUNDS=1 on Apple7/8, emitting per-scalar-lane branch diamonds on heap rawBufferLoad exploded fragment basic-block counts past legacy frag_blocks_gt_700 bailout, refusing 275 render pipelines on M1 Max (2,550 offline rejects).
+- **workaround** Coalesce bounds checks per aligned vector load and remove the obsolete frag_blocks_gt_700 bailout (2,550 -> 0 offline rejects, 275 -> 0 live M1 Max refusals).
+- **related_ids**
+  - `pat-apple7-8-rog-and-wave32-proofs`
+  - `err-scalar-robust-buffer`
+- **guide** [agx-wave32-rog-invariance](../guides/agx-wave32-rog-invariance.md)
+
+### err-agx-fp32-denorm-signedzero-pagecross-soffset
+
+- **code** AGX FP32 Denormals, Signed-Zero FMin/FMax, Apple9 Page-Cross 4-Dword Tail & SOFFSET (srt54558 #371/#372)
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **bug** Device-verified suite (7 tests, 74 programs, ~1.7M inputs) proved 2 AGX FP32 denormal flush premises fail & fast-math FMin/FMax flips max(+0,-0)+(-0) sign; Apple9 (M4 Pro) 4-dword load 8 B before page end duplicates dwords 0..1 into OOB tail; omitting SOFFSET misses raw constant-table OOB.
+- **workaround** Preserve signed-zero fixup on FMin/FMax unless proven >=+0; split potentially page-crossing 4-dword loads into scalar dwords (1ccdf8a8); check offset + soffset + 4 > NUM_RECORDS (808ef1b0).
+- **related_ids**
+  - `err-apple7-10-ftz-subnormal`
+  - `err-metal-raw-srv-dword-bounds`
+- **guide** [agx-wave32-rog-invariance](../guides/agx-wave32-rog-invariance.md)
+
+### err-posw-compute-pagetable-apple10-samplegrad
+
+- **code** POS_W_FLOAT Linear W, 64 KiB Compute Page-Table Views & Apple10 SampleGrad Bias Drop (BareMetalVI #1176/#1187/#1142)
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **bug** SPI_PS_INPUT_ADDR bit 11 (POS_W_FLOAT) expects linear W (4,538/4,541 pixel shaders), not Metal 1/W; linear compute root views corrupt 92 compute shaders across non-contiguous 64 KiB pages; Apple10 M5 Pro SampleGrad drops fractional -0.75 sampler LOD bias (mip 2.0 vs 1.25).
+- **workaround** Supply 1.0/position.w for POS_W_FLOAT (#1176); resolve compute root views via the 64 KiB guest page table (budgeting extra conservative barriers, #1187); fold sampler lodBias into SampleGrad gradients via exp2(lodBias) on Apple10 (#1142).
+- **related_ids**
+  - `pat-sampler-lodbias-sec-and-m1-clean`
+  - `pat-apple7-8-rog-and-wave32-proofs`
+- **guide** [agx-wave32-rog-invariance](../guides/agx-wave32-rog-invariance.md)
+
+### err-air-opaque-rayquery-memoryphi-m1-tess
+
+- **code** AIR Opaque-Pointer RayQuery Drop, MemoryPhi SIMD Barrier & M1 Pro Tessellation Array Spill (Mullion #792/#657/#788/#807)
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **bug** LLVM opaque pointers strip AIR ray-query/AS pointee types causing 9/9 metal-opt rejects & 134 scene binding errors (masked by 85,770/457,600 hits, #792); omitting MemoryPhi traversal drops implicit SIMD barriers in 36/969 shaders (#657/#689); dynamic local-array indexing in M1 Pro tessellation regresses GPU 10.9-12.9% (#788).
+- **workaround** Preserve typed AIR ray-query/AS pointees (#792); traverse MemoryPhi nodes & bump AIRCONV_VERSION=185 (6/6 LLVM 15 & 23, #689); unify border/interior tessellation & remove dynamic local-array indexing (#788); keep 1 indirect slot per indexed draw & shader-fetch cross-view indices (#807).
+- **related_ids**
+  - `pat-apple7-8-rog-and-wave32-proofs`
+  - `pat-fds-blas-scratch-contention-relief-rt`
+- **guide** [agx-wave32-rog-invariance](../guides/agx-wave32-rog-invariance.md)
 
 ## Guest quirks (9)
 

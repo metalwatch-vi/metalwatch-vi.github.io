@@ -344,7 +344,7 @@ RE_INBOX_MAC_PS5_KEEP = re.compile(
     r"sudomota|whosbasch|fruvss|ok_bite_67|rtfm_pls|zachshallbetter|salttoe6928|"
     r"0xjohnny|0xjohnnydev|johnnyfranks|0xrif0|sentaxic|annunziatabor|yomariano|pumpinator|aronsz26|"
     r"kingansham|eleshvaishnav|devkingsos|froziiik|strongmetal|metalbridge|mullion|radicle|vine-m5-metal|cnocnalog|ritr1t|tathatvama|anastasiskon|teamusec-krause|neitsab_fr|niviniyahi|wine\s*11\.23|sharpemu|larp-?macos|srt54558|baghdady92usa|1kristijan|americaslauncher|"
-    r"winmac|sahib453|neonframes|stefan2142|sizzle_png|metalx|saltignefer|jolymmiels|zverdvd|animacustoms|dartersfloss|ahmet-dedeler|noobtechynerd|poenixman|amantechwiz|babyjiang7|larpcity-macos|kosmickrisp|arm64ec|fex\b|vodka-?macos|mathiash98|zzoko|maaalrey|goodshepard|winmac\.app|d3dm_mtl4|mtl4|crossarchitecture|metal\s*4|fitgirlremac|mixvi|florida[\s-]driving[\s-]sim|silica)\b",
+    r"winmac|sahib453|neonframes|stefan2142|sizzle_png|metalx|saltignefer|jolymmiels|zverdvd|animacustoms|dartersfloss|ahmet-dedeler|noobtechynerd|poenixman|amantechwiz|babyjiang7|larpcity-macos|kosmickrisp|arm64ec|fex\b|vodka-?macos|mathiash98|zzoko|maaalrey|goodshepard|winmac\.app|d3dm_mtl4|mtl4|crossarchitecture|metal\s*4|fitgirlremac|mixvi|florida[\s-]driving[\s-]sim|silica|hayt|direct-?air|mast\s*framework|mastframework|nethergamerhd|hybridmac|thehandsomeshr3k|victory-?sebmac|amd\s+redstone|tavern|oak\.radicle\.garden|seed\.radicle\.garden|winemsync)\b",
     re.I,
 )
 RE_INBOX_OFFTOPIC = re.compile(
@@ -354,7 +354,7 @@ RE_INBOX_OFFTOPIC = re.compile(
     r"don't\s+give\s+a\s+fuck|without\s+a\s+license|god\s+of\s+war|overlord\s+in\s+hd|"
     r"ddr3|13\s+months\s+left|potato\s+build|john\s+ram|rickroll|shitpost|"
     r"metal\s+channel|rain\s+animation|how\s+i\s+refunded|replace\s+lucia|baseball\s+bat|"
-    r"uncapped\s+v0\.\d|introducing\s+gtimea|morbianai|gemini\s+neon\s*4)",
+    r"uncapped\s+v0\.\d|introducing\s+gtimea|morbianai|gemini\s+neon\s*4|pump\.fun|5\s+new\s+free\s+(?:github\s+)?repos|bagwork|rutracker)",
     re.I,
 )
 RE_INBOX_PC_SIGNAL = re.compile(

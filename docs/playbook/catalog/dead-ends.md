@@ -1,8 +1,8 @@
-# Dead ends | MetalWatch VI v3.14
+# Dead ends | MetalWatch VI v3.15
 
 [Router](../index.md) · [Core](../../playbook.md) · [Source data](../../playbook.json)
 
-## Dead ends (52)
+## Dead ends (58)
 
 ### dead-clean-block-twin-fast
 
@@ -621,3 +621,75 @@
 - **instead_see**
   - `pat-darwin-short-yield-rosetta-pri63`
   - `pat-split-present-adaptive-residency`
+
+### dead-short-yield-m3pro-live-regression
+
+- **title** Default-Enabling WINMAC_SHORT_YIELD=1 on Constrained P-Cores (WinMac #871 Live Drive)
+- **domain** Darwin Scheduling
+- **evidence** mac_verified
+- **source** sahib453/WinMac #871 (M3 Pro 18 GB live driving vs #623 synthetic Sharka ABBA)
+- **outcome** Regressed live M3 Pro 18 GB driving -22.0% (16.05 -> 12.52 FPS), inflated p99 91.7 -> 128.2 ms, and increased hitches 2.9x despite 420x-1,633x synthetic sched_yield wake wins in #623.
+- **lesson** Never default-enable WINMAC_SHORT_YIELD=1 / PTHREAD_YIELD_TO_ZERO=0 globally without live-driving ABBA on constrained P-core counts; removing yield back-off lets spin-pollers starve sibling submit/render threads.
+- **instead_see**
+  - `pat-darwin-short-yield-rosetta-pri63`
+  - `hyp-xnu-unfairlock-clutch-qos-workgroup`
+
+### dead-kept-mips-128-flush-storm
+
+- **title** Aggressive WINMAC_KEPT_MIPS_MB=128 Static Mip Ceiling (WinMac #871)
+- **domain** 16-18 GB UMA
+- **evidence** mac_verified
+- **source** sahib453/WinMac #871 (M3 Pro 18 GB)
+- **outcome** Triggered ~9.7 GiB of continuous mip flushes, regressed FPS -16.9%, and spiked p99 +32 ms without reducing swap pressure.
+- **lesson** Ultra-tight static mip ceilings thrash the live working set without lowering swap; stay inside 16:9 1080p/720p pools (#674) and tie mip eviction to live UMA budget.
+- **instead_see**
+  - `pat-16gb-1080p-pool-cliff-and-queue-heap-order`
+  - `trap-baremetal-rt-off-swbvh-and-mip768`
+
+### dead-async-offscreen-ring-gpu-bound
+
+- **title** Async Offscreen Present Ring Under Heavy GPU-Bound Loads (HedgehogWSI v0.6.x)
+- **domain** Presentation & WSI
+- **evidence** mac_verified_adjacent
+- **source** masterhej/HedgehogWSI v0.6.0-v0.6.2 (M4 GPU-bound latency audit)
+- **outcome** Worsened end-to-end latency by +5.0 to +6.4 ms while burning 1.49-1.56 ms extra GPU copy time and 14 MB VRAM under heavy GPU-bound workloads.
+- **lesson** Use direct maximumDrawableCount=2 (-16.65 ms) + pre-input JIT pacing (-14.53 ms, 0 ms copy) when GPU-bound; reserve async offscreen rings strictly for CPU-stalled SyncInterval=0 nextDrawable() blocks.
+- **instead_see**
+  - `pat-archive-strip-ildb-mmap-shaders-hdr10-wsi`
+  - `pat-split-present-adaptive-residency`
+
+### dead-baremetal-pool-direct-cache-1120
+
+- **title** 64-Slot last_pool Direct Cache Alone for Placed Texture Sync (BareMetalVI #1120)
+- **domain** Streaming & CPU Sync
+- **evidence** mac_verified
+- **source** BareMetalVI #1120 superseded by #1205 (341438ed) in v15 main
+- **outcome** Cut M1 lookup search -64% in isolated microbench but left the underlying 99% idle placed-texture scan storm unsolved across 50,000 textures.
+- **lesson** Attack the O(N) idle-texture scan directly via BAREMETAL_TEXTURE_AT_REST (-94.7% comparisons, ~-6.1 ms/f M4 Max) and BAREMETAL_SYNC_BESIDE rather than micro-caching lookups.
+- **instead_see**
+  - `pat-mtl4-idle-union-and-texture-at-rest`
+  - `pat-coalesced-blits-lockfree-staging-streamwatch`
+
+### dead-vodka-inline-bind-uncapped-59
+
+- **title** LARP_INLINE_COMPUTE_V2 + INLINE_GRAPHICS_BIND Under Uncapped GPU-Bound FG=0 (vodka-macos #59)
+- **domain** Metal 4 & Bindless
+- **evidence** mac_verified
+- **source** mathiash98/vodka-macos #59 (M5 Max uncapped FG=0 A/B)
+- **outcome** Uncapped M5 Max ran 35.83 FPS inline vs 35.22/35.88 stock while regressing 1% low 25.0 -> 20.5 FPS at 99.9% GPU saturation.
+- **lesson** CPU-side inline binding tweaks cannot lift a 99.9%-saturated GPU wall and can hurt 1% lows; measure GPU idle union first (#843) and target GPU pass/RT bottlenecks when saturated.
+- **instead_see**
+  - `pat-mtl4-queue-residency-and-fastsync-recovery`
+  - `pat-mtl4-idle-union-and-texture-at-rest`
+
+### dead-lazy-cleared-rt-blank-menus
+
+- **title** Lazy Allocation of Cleared Render Targets Until First Draw (8528ef87)
+- **domain** UMA & Render Targets
+- **evidence** pc_verified
+- **source** 8528ef87 (PC/porting RT lazy-alloc experiment)
+- **outcome** Produced blank menus whenever UI or compositing passes sampled or resolved a freshly cleared RT before any geometry drew into it.
+- **lesson** Never defer physical backing allocation of cleared render targets past clear/composite boundaries; use Memoryless + lazy Private materialization only on non-sampled attachments (Mullion #583).
+- **instead_see**
+  - `pat-tbdr-occlusion-defer-msaa-elide-rtcompress`
+  - `hyp-16gb-antifrag-and-worksteal-pretrans`

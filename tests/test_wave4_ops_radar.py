@@ -544,6 +544,58 @@ class RadarTests(unittest.TestCase):
         self.assertIn("Florida Driving Sim on Codeberg", filtered)
         self.assertNotIn("Qwen Code released today", filtered)
 
+    def test_v350_inbox_filter_keeps_modern_mac_signals_and_drops_spam(self):
+        inbox_sample = (
+            "# MetalWatch-VI Manual Radar Capture\n"
+            "- **Capturado (UTC):** 2026-12-29 · **Items:** 14\n\n"
+            "## x:search:core#123456 (14)\n"
+            "- **@dev1** (2026-12-29T00:00:00Z) - https://x.com/dev1/status/1\n"
+            "  > Hayt progress update on shader pipeline\n"
+            "- **@dev2** (2026-12-29T00:01:00Z) - https://x.com/dev2/status/2\n"
+            "  > Mast Framework 1.0 milestone writeup\n"
+            "- **@dev3** (2026-12-29T00:02:00Z) - https://x.com/dev3/status/3\n"
+            "  > HybridMac new commit by TheHandsomeShr3k\n"
+            "- **@dev4** (2026-12-29T00:03:00Z) - https://x.com/dev4/status/4\n"
+            "  > Direct-AIR shader lowering test\n"
+            "- **@nethergamerhd** (2026-12-29T00:04:00Z) - https://x.com/nethergamerhd/status/5\n"
+            "  > Quick stability check after update\n"
+            "- **@dev6** (2026-12-29T00:05:00Z) - https://x.com/dev6/status/6\n"
+            "  > VIctory-SebMac testing branch update\n"
+            "- **@dev7** (2026-12-29T00:06:00Z) - https://x.com/dev7/status/7\n"
+            "  > AMD Redstone feature notes\n"
+            "- **@dev8** (2026-12-29T00:07:00Z) - https://x.com/dev8/status/8\n"
+            "  > Tavern UI wrapper update\n"
+            "- **@dev9** (2026-12-29T00:08:00Z) - https://x.com/dev9/status/9\n"
+            "  > Mirror seeded at oak.radicle.garden and seed.radicle.garden\n"
+            "- **@dev10** (2026-12-29T00:09:00Z) - https://x.com/dev10/status/10\n"
+            "  > Testing winemsync synchronization patch\n"
+            "- **@spam1** (2026-12-29T00:10:00Z) - https://x.com/spam1/status/11\n"
+            "  > New coin launching on pump.fun right now\n"
+            "- **@spam2** (2026-12-29T00:11:00Z) - https://x.com/spam2/status/12\n"
+            "  > 5 New Free GitHub Repos you need to bookmark\n"
+            "- **@spam3** (2026-12-29T00:12:00Z) - https://x.com/spam3/status/13\n"
+            "  > Pure bagwork memecoin alpha\n"
+            "- **@spam4** (2026-12-29T00:13:00Z) - https://x.com/spam4/status/14\n"
+            "  > Found a link on rutracker today\n"
+        )
+        filtered = radar.filter_inbox_for_briefing(inbox_sample)
+        for keep_token in (
+            "Hayt progress update",
+            "Mast Framework 1.0",
+            "HybridMac new commit",
+            "Direct-AIR shader lowering",
+            "@nethergamerhd",
+            "VIctory-SebMac testing",
+            "AMD Redstone feature",
+            "Tavern UI wrapper",
+            "oak.radicle.garden",
+            "winemsync synchronization",
+        ):
+            self.assertIn(keep_token, filtered, keep_token)
+        for drop_token in ("pump.fun", "5 New Free GitHub Repos", "bagwork", "rutracker"):
+            self.assertNotIn(drop_token, filtered, drop_token)
+        self.assertIn("10/14 items retenidos (4 off-topic/memes", filtered)
+
     def test_v210_forgejo_idle_skip_errors_gtahub_mirror_order_and_soft_fail(self):
         since = radar.parse_iso("2026-12-27T06:00:00Z")
         now = radar.parse_iso("2026-12-27T12:00:00Z")
@@ -1399,6 +1451,172 @@ class Wave4ContractTests(unittest.TestCase):
         # When frame_ms IS present with FG ON, derive 25.0 from 1000/40.0 (not 60/2=30.0)
         self.assertIn(">25.0<", parsed["fg_on_with_frame_ms"]["card"])
         self.assertNotIn(">30.0<", parsed["fg_on_with_frame_ms"]["card"])
+
+    def test_clipper_v350_urls_filters_and_extractors_under_jsc(self):
+        clipper_path = ROOT / "tools/metalwatch-clipper.user.js"
+        if not clipper_path.is_file():
+            self.skipTest("local-only tools/metalwatch-clipper.user.js is gitignored and absent in CI")
+        src = clipper_path.read_text(encoding="utf-8")
+        self.assertNotIn("\u2014", src)
+        self.assertIn("@version      3.5.0", src)
+        self.assertIn("8 Core + 13 Caza opcional", src)
+        self.assertIn("devComments.length >= 4", src)
+        self.assertIn("sanitizeText(rawBody, 340)", src)
+        self.assertIn("650 : 1150", src)
+
+        workflow_path = ROOT / "ops/WORKFLOW.md"
+        if workflow_path.is_file():
+            workflow_text = workflow_path.read_text(encoding="utf-8")
+            self.assertIn("Clipper v3.5.0", workflow_text)
+            self.assertLessEqual(len(workflow_text.encode("utf-8")), 8192)
+            self.assertNotIn("\u2014", workflow_text)
+
+        jsc = Path("/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc")
+        if not jsc.is_file():
+            return
+
+        stub_env = (
+            "var location = { href: 'https://x.com/malexc_ai', hostname: 'x.com', pathname: '/malexc_ai', search: '', origin: 'https://x.com' };\n"
+            "var window = { scrollY: 0, innerHeight: 900, scrollBy() {}, scrollTo() {} };\n"
+            "function mkEl(tag) { return { tagName: (tag || 'DIV').toUpperCase(), id: '', textContent: '', innerHTML: '', innerText: '', style: {}, dataset: {}, classList: { toggle() {}, add() {}, remove() {} }, appendChild() {}, querySelector() { return mkEl('div'); }, querySelectorAll() { return []; }, addEventListener() {}, getAttribute() { return ''; }, closest() { return null; } }; }\n"
+            "var document = { documentElement: { dataset: {}, scrollHeight: 900 }, head: mkEl('head'), body: mkEl('body'), getElementById() { return null; }, createElement: mkEl, querySelector() { return null; }, querySelectorAll() { return []; } };\n"
+            "function setInterval() { return 1; }\n"
+            "function setTimeout(fn) { return 1; }\n"
+            "function clearTimeout() {}\n"
+            "function GM_getValue(k, d) { return d; }\n"
+            "function GM_setValue() {}\n"
+            "function GM_setClipboard() { return true; }\n"
+            "function GM_openInTab() {}\n"
+            "class URLSearchParams {\n"
+            "  constructor(s) {\n"
+            "    this.m = {};\n"
+            "    String(s || '').replace(/^\\?/, '').split('&').filter(Boolean).forEach(p => {\n"
+            "      const i = p.indexOf('=');\n"
+            "      const k = decodeURIComponent((i >= 0 ? p.slice(0, i) : p).replace(/\\+/g, ' '));\n"
+            "      const v = decodeURIComponent((i >= 0 ? p.slice(i + 1) : '').replace(/\\+/g, ' '));\n"
+            "      this.m[k] = v;\n"
+            "    });\n"
+            "  }\n"
+            "  get(k) { return Object.prototype.hasOwnProperty.call(this.m, k) ? this.m[k] : null; }\n"
+            "}\n"
+        )
+        # 1. Exact userscript syntax + boot check
+        with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as tmp:
+            tmp.write(stub_env + "\n" + src + "\nprint('BOOT_OK');\n")
+            boot_path = Path(tmp.name)
+        try:
+            boot_proc = subprocess.run([str(jsc), str(boot_path)], capture_output=True, text=True, check=True)
+        finally:
+            boot_path.unlink(missing_ok=True)
+        self.assertEqual(boot_proc.stdout.strip(), "BOOT_OK")
+
+        # 2. Behavioral verification of v3.5.0 URLs, tags, regex filters, and X link extractor
+        tail = "  mountUI();\n})();"
+        self.assertTrue(src.rstrip().endswith(tail))
+        exposed = src.rstrip()[:-len(tail)] + (
+            "  globalThis.__mw = {\n"
+            "    VERSION, CORE_RADAR_URLS, DEEP_HUNT_URLS, IGNORE_X_AUTHORS, CURATED_X_HANDLES,\n"
+            "    RE_X_SEARCH_NOISE, RE_REPACK_INSTALL_NOISE, RE_TECH_URL,\n"
+            "    getSourceKey, passesTopicFilter, extractXTweetContent\n"
+            "  };\n})();\n"
+        )
+        check_js = (
+            stub_env + "\n" + exposed + "\n"
+            "const mw = globalThis.__mw;\n"
+            "const allUrls = [...mw.CORE_RADAR_URLS, ...mw.DEEP_HUNT_URLS];\n"
+            "const decodedAll = allUrls.map(u => decodeURIComponent(u));\n"
+            "const xTags = [];\n"
+            "for (const u of [...allUrls, 'https://x.com/search?q=' + encodeURIComponent('from:malexc_ai Metal') + '&f=live']) {\n"
+            "  const m = u.match(/^https:\\/\\/x\\.com(\\/search)(\\?.*)$/);\n"
+            "  if (!m) continue;\n"
+            "  location.hostname = 'x.com'; location.pathname = m[1]; location.search = m[2];\n"
+            "  xTags.push(mw.getSourceKey().split('#')[0]);\n"
+            "}\n"
+            "function mkTweetNode(body, anchors) {\n"
+            "  const textNode = { cloneNode() { return { querySelectorAll() { return []; }, innerText: body, textContent: body }; }, closest(sel) { return sel === 'article' ? node : null; } };\n"
+            "  const node = {\n"
+            "    tagName: 'ARTICLE',\n"
+            "    querySelector(sel) { return null; },\n"
+            "    querySelectorAll(sel) {\n"
+            "      if (sel === '[data-testid=\"tweetText\"]') return [textNode];\n"
+            "      if (sel === 'a[href]') return anchors.map(a => ({ innerText: a.visible || '', getAttribute(k) { return a[k] || ''; } }));\n"
+            "      return [];\n"
+            "    }\n"
+            "  };\n"
+            "  return node;\n"
+            "}\n"
+            "const tFull = mw.extractXTweetContent(mkTweetNode('Check github.com/owner/repo/is\\u2026', [{ href: 'https://t.co/1', title: 'https://github.com/owner/repo/issues/42', visible: 'github.com/owner/repo/is\\u2026' }]));\n"
+            "const tAria = mw.extractXTweetContent(mkTweetNode('Mirror oak.radicle.garden/nod\\u2026', [{ href: 'https://t.co/2', 'aria-label': 'https://oak.radicle.garden/nodes/rad:z123', visible: 'oak.radicle.garden/nod\\u2026' }]));\n"
+            "const tDup = mw.extractXTweetContent(mkTweetNode('Check github.com/owner/repo/is\\u2026', [{ href: 'https://t.co/3', visible: 'github.com/owner/repo/is\\u2026' }]));\n"
+            "print(JSON.stringify({\n"
+            "  version: mw.VERSION,\n"
+            "  coreLen: mw.CORE_RADAR_URLS.length,\n"
+            "  deepLen: mw.DEEP_HUNT_URLS.length,\n"
+            "  decodedAll,\n"
+            "  xTags,\n"
+            "  ignoreHas: ['@shoumya23', '@roundtablespace', '@zidhuxdofficial', '@zidhuxdev'].every(h => mw.IGNORE_X_AUTHORS.has(h)),\n"
+            "  curatedHas: ['@nethergamerhd', '@symlink420', '@myrhex', '@sizzle_png', '@iamsoulresin', '@robinsansbatman'].every(h => mw.CURATED_X_HANDLES.has(h)),\n"
+            "  radicleUrlsOk: ['https://seed.radicle.garden/a', 'https://oak.radicle.garden/b', 'https://rosa.radicle.network/c'].every(u => mw.RE_TECH_URL.test(u)),\n"
+            "  keepDirectAir: mw.passesTopicFilter('Direct-AIR shader lowering on M4', 'x:search:devs#1'),\n"
+            "  keepHaytCtx: mw.passesTopicFilter('Hayt running via MetalFX at 28 FPS', 'x:search:core#1'),\n"
+            "  dropSilicaGel: mw.passesTopicFilter('Silica gel packets keep shoes dry', 'x:search:ports#1'),\n"
+            "  dropTavern: mw.passesTopicFilter('Meet me at the local tavern tonight', 'x:search:ports#1'),\n"
+            "  dropMangroveTrees: mw.passesTopicFilter('Restoring mangrove forests in swamps', 'x:search:ps5#1'),\n"
+            "  keepMangroveMac: mw.passesTopicFilter('Mangrove Metal port hits 25 FPS on M4', 'x:search:ps5#1'),\n"
+            "  dropSpamNoise: ['pump.fun token', '5 new free github repos', 'bookmark this thread', 'bagwork', 'rutracker'].every(s => mw.RE_X_SEARCH_NOISE.test(s)),\n"
+            "  dropRepackStuck: !mw.passesTopicFilter('Setup.exe stuck at 0.0% extracting 76 rars', 'reddit:r/fitgirlremac'),\n"
+            "  dropRepackFifa: !mw.passesTopicFilter('FIFA 26 repack how do i extract', 'reddit:r/fitgirlrepack'),\n"
+            "  keepRemacBench: mw.passesTopicFilter('Florida Driving Sim M4 Pro 24.5 FPS native benchmark', 'reddit:r/fitgirlremac'),\n"
+            "  tFull, tAria, tDup\n"
+            "}));\n"
+        )
+        with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as tmp:
+            tmp.write(check_js)
+            eval_path = Path(tmp.name)
+        try:
+            eval_proc = subprocess.run([str(jsc), str(eval_path)], capture_output=True, text=True, check=True)
+        finally:
+            eval_path.unlink(missing_ok=True)
+
+        res = json.loads(eval_proc.stdout)
+        self.assertEqual(res["version"], "3.5.0")
+        self.assertEqual(res["coreLen"], 8)
+        self.assertEqual(res["deepLen"], 13)
+        joined_urls = "\n".join(res["decodedAll"])
+        for dead in ("silvex", "vodka.build", "oceanport.site", "coroq"):
+            self.assertNotIn(dead, joined_urls.lower(), dead)
+        for required in ("codefloe.com", "Florida Driving Sim", "dartersfloss", "robinsansbatman", "nethergamerhd"):
+            self.assertIn(required, joined_urls, required)
+        self.assertEqual(
+            res["xTags"],
+            [
+                "x:search:core",
+                "x:search:ports",
+                "x:search:devs",
+                "x:search:ps5",
+                "x:search:open",
+                "x:search:migration",
+                "x:search:malexc",
+            ],
+        )
+        for flag in (
+            "ignoreHas",
+            "curatedHas",
+            "radicleUrlsOk",
+            "keepDirectAir",
+            "keepHaytCtx",
+            "dropSpamNoise",
+            "dropRepackStuck",
+            "dropRepackFifa",
+            "keepRemacBench",
+            "keepMangroveMac",
+        ):
+            self.assertTrue(res[flag], flag)
+        for false_flag in ("dropSilicaGel", "dropTavern", "dropMangroveTrees"):
+            self.assertFalse(res[false_flag], false_flag)
+        self.assertIn("[Links] https://github.com/owner/repo/issues/42", res["tFull"])
+        self.assertIn("[Links] https://oak.radicle.garden/nodes/rad:z123", res["tAria"])
+        self.assertNotIn("[Links]", res["tDup"])
 
 
 if __name__ == "__main__":

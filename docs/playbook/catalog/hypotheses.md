@@ -1,10 +1,10 @@
-# Hypotheses for validation | MetalWatch VI v3.14
+# Hypotheses for validation | MetalWatch VI v3.15
 
 [Router](../index.md) · [Core](../../playbook.md) · [Source data](../../playbook.json)
 
 These hypotheses require validation on Apple Silicon before use.
 
-## Hypotheses (21)
+## Hypotheses (25)
 
 ### hyp-readers-opt-ir
 
@@ -821,3 +821,154 @@ These hypotheses require validation on Apple Silicon before use.
 - **related_ids** []
 - **guide** [tbdr-pass-fusion](../guides/tbdr-pass-fusion.md)
 - **last_verified_utc** 2026-12-21T00:45:00Z
+
+### hyp-apple-128b-spsc-16k-staging-and-pc-ceiling
+
+- **title** Apple Silicon 128 B SPSC Rings, Persistent 16 KiB bytesNoCopy Staging & larp-more-better v0.9.0 Pack
+- **tier** 2
+- **domain** Streaming & CPU Sync
+- **evidence** pc_verified_mac_untested
+- **effort** High
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **symbols_or_flags**
+  - `hw.cachelinesize==128`
+  - `vm_page_size==16384`
+  - `makeBuffer(bytesNoCopy:)`
+  - `MTLIndirectCommandBuffer`
+- **donors**
+  - **label** Apple Silicon hw.cachelinesize + larp-more-better v0.9.0 · **url** <https://developer.apple.com/documentation/metal>
+- **pc_or_engine_anchor** Apple Silicon uses 128-byte coherence lines (not x86 64 B) and 16 KiB pages; PC larp-more-better v0.9.0 cut view evictions 265->0 via bindless slot generations and fused 184->2 compute dispatches (534->139 us record).
+- **expected_mac_impact** Eliminate false-sharing submit stalls, kernel staging traps, and micro-dispatch record overhead on M3-M6.
+- **metal_mechanism** Per-recorder alignas(128) SPSC rings with batched release + Dekker-safe os_sync_wake doorbell; persistent 16 KiB-aligned bytesNoCopy staging arenas with fence-retired suballocation; 3 ms budgeted mip-residency completion + bindless slot generations + Apple9+ ordered indirect mesh multi-draw + proof-driven compute fusion.
+- **mac_caveats**
+  - Apple7/8 lack Mesh ICB; bytesNoCopy must stay <4 GiB per buffer (trap-bytesnocopy-4gb-trunc); Apple9 compute fusion must honor 512 threads/core GroupsStateAcrossBarrier cap.
+- **validation_test_1h** 60-min interleaved FG=0 ABBA on M3 Pro 18 GB + M4 Max: Instruments L2 false-sharing, IOAccelerator alloc rate, T_idle, dispatch count, 0 lost wakeups & PSNR >=50 dB.
+- **related_ids**
+  - `pat-mtl4-idle-union-and-texture-at-rest`
+  - `pat-coalesced-blits-lockfree-staging-streamwatch`
+  - `trap-cacheline-128`
+- **guide** [streaming-upload-cpu-sync](../guides/streaming-upload-cpu-sync.md)
+- **last_verified_utc** 2026-12-29T00:30:00Z
+
+### hyp-mtl4-intrapass-colmap-parallel-and-overlap
+
+- **title** Metal 4 Stage-Narrow Intrapass Fusion, setColorAttachmentMap:, .suspending/.resuming & FG=0 2-Frame Overlap
+- **tier** 2
+- **domain** Metal 4 & TBDR
+- **evidence** hypothesis
+- **effort** High
+- **applies_to_chips**
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **symbols_or_flags**
+  - `MTLLogicalToPhysicalColorAttachmentMap`
+  - `colorAttachmentMappingState=.inherited`
+  - `MTL4ArgumentTable`
+  - `MTLStageDispatch`
+- **donors**
+  - **label** Apple Metal 4 Spec + WinMac #810 (FG caveat) · **url** <https://github.com/sahib453/WinMac/issues/810>
+- **pc_or_engine_anchor** WinMac #810 showed 40->36.2 ms with 2-frame overlap on >=32 GB M3/M4, BUT upstream #810 harness had FG enabled (native FG=0 uplift unproven); Metal 4 adds .inherited color maps and .suspending/.resuming parallel encoding.
+- **expected_mac_impact** Cut render-pass splits on OMSetRenderTargets permutations, barrier over-sync, and single-thread draw encoding on Apple9+.
+- **metal_mechanism** Narrow Metal 4 barriers to Dispatch->Fragment + intrapass compute/blit fusion (respecting non-transitivity & no Fragment/Tile intrapass barriers); use setColorAttachmentMap: within tile B/px cap; parallel .suspending/.resuming render encoders + pre-encoded MTL4ArgumentTables; dependency-proven 2-frame overlap never packing waiting work with early-runnable work.
+- **mac_caveats**
+  - WinMac #810 had Frame Generation enabled; Metal 4 barriers are non-transitive; intrapass barriers cannot target Fragment/Tile; respect 32/64 B/px tile limits.
+- **validation_test_1h** 60-min native FG=0 ABBA on >=32 GB M4 Max & M5 Pro: render-pass count, TVB spills, submit_busy, T_idle, GPU validation 0 errors & PSNR >=50 dB.
+- **related_ids**
+  - `pat-mtl4-queue-residency-and-fastsync-recovery`
+  - `pat-tbdr-occlusion-defer-msaa-elide-rtcompress`
+- **guide** [metal4-sync-compute-tbdr](../guides/metal4-sync-compute-tbdr.md)
+- **last_verified_utc** 2026-12-29T00:30:00Z
+
+### hyp-16gb-antifrag-and-worksteal-pretrans
+
+- **title** PC-to-16 GB Anti-Fragmentation Pack (vodka-continued #788/#787/#802) & Work-Stealing Pre-Translation (#792)
+- **tier** 2
+- **domain** 16 GB UMA & Archives
+- **evidence** pc_verified_mac_untested
+- **effort** Med
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **symbols_or_flags**
+  - `MTLHeapTypePlacement`
+  - `MTL4Compiler`
+- **donors**
+  - **label** vodka-continued #788/#787/#802/#792 + larp-more-better #146 · **url** <https://github.com/ClemEsBot1/vodka-continued/issues/788>
+- **pc_or_engine_anchor** PC constrained-VRAM tests recovered 70-177 MiB stranded (35k no_room, #788), 88-102 MiB geometry (#787), prevented 1.5-1.9 GiB settings-change spikes (#802/#146), and cut pre-translation 9m24s->4m20s (-54%, #792).
+- **expected_mac_impact** Prevent 16 GB OOM spikes on settings changes, reclaim ~160-280 MiB fragmented UMA, and halve cold shader pre-translation across asymmetric P+E cores.
+- **metal_mechanism** Fullest-first placement-heap compaction with draining-victim protection; single-chunk 2 MiB geometry heaps under <12 GiB working sets; fence-retired alias-pool heap reuse across settings changes; barrier-free work-stealing shader pre-translation queue honoring singleton MTL4Compiler (FB22683138).
+- **mac_caveats**
+  - PC-verified only; never combine with lazy cleared-RT allocation (dead-lazy-cleared-rt-blank-menus); respect macOS 26 FB22683138 singleton MTL4Compiler.
+- **validation_test_1h** 60-min 16 GB M4/M5 FG=0 traversal + settings-toggle ABBA measuring peak phys_footprint, no_room count, cold pre-translation wall time & 0 OOM.
+- **related_ids**
+  - `pat-16gb-1080p-pool-cliff-and-queue-heap-order`
+  - `dead-lazy-cleared-rt-blank-menus`
+  - `err-mtl4compiler-concurrent-fb22683138`
+- **guide** [residency-heaps-uma](../guides/residency-heaps-uma.md)
+- **last_verified_utc** 2026-12-29T00:30:00Z
+
+### hyp-xnu-unfairlock-clutch-qos-workgroup
+
+- **title** XNU Turnstile os_unfair_lock + os_sync_wait_on_address, Clutch 4-Tier QoS & CoreAudio Workgroup Order
+- **tier** 2
+- **domain** Darwin XNU Scheduling
+- **evidence** hypothesis
+- **effort** Med
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **symbols_or_flags**
+  - `os_unfair_lock`
+  - `os_sync_wait_on_address`
+  - `PRIO_DARWIN_BG`
+  - `THREAD_TIME_CONSTRAINT_POLICY`
+- **donors**
+  - **label** Apple XNU osfmk/kern/turnstile.c & <os/os_sync_wait_on_address.h> · **url** <https://developer.apple.com/documentation/os>
+- **pc_or_engine_anchor** XNU pthread_rwlock has zero turnstile priority inheritance and THREAD_AFFINITY_POLICY returns KERN_NOT_SUPPORTED on Apple Silicon; os_workgroup_join returns EINVAL unless THREAD_TIME_CONSTRAINT_POLICY is set first.
+- **expected_mac_impact** Eliminate E-core-to-P-core lock priority inversions on submit/resource tables and cut p99 scheduling jitter without WINMAC_SHORT_YIELD starvation.
+- **metal_mechanism** Replace hot pthread_rwlock and Mach semaphores with turnstile-PI os_unfair_lock + os_sync_wait_on_address; partition workers across XNU Clutch 4-tier QoS (using PRIO_DARWIN_BG strictly for background archive writes); apply THREAD_TIME_CONSTRAINT_POLICY prior to os_workgroup_join() on independent audio threads.
+- **mac_caveats**
+  - macOS 14.4+ required for os_sync_wait_on_address; never call pthread_set_qos_class_self_np after THREAD_TIME_CONSTRAINT_POLICY (EPERM).
+- **validation_test_1h** 60-min live-drive FG=0 ABBA on M3 Pro 18 GB + M5 Pro measuring p99 frame time, submit_busy, Instruments System Trace lock waits & 0 audio EINVAL/drops.
+- **related_ids**
+  - `pat-darwin-short-yield-rosetta-pri63`
+  - `dead-short-yield-m3pro-live-regression`
+  - `trap-wine-qos-eperm-priority-inversion`
+- **guide** [darwin-scheduler-present](../guides/darwin-scheduler-present.md)
+- **last_verified_utc** 2026-12-29T00:30:00Z

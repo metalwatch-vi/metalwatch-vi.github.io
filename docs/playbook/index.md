@@ -1,6 +1,6 @@
-# MetalWatch-VI Playbook Router (v3.14)
+# MetalWatch-VI Playbook Router (v3.15)
 
-Updated 2026-12-26T20:00:00Z · Schema v2.1 · Clean-room metadata only.
+Updated 2026-12-29T00:30:00Z · Schema v2.1 · Clean-room metadata only.
 
 [Changes](delta.md) · [Core](../playbook.md) · [JSON](../playbook.json) · [Online](https://metalwatch-vi.github.io/playbook/)
 
@@ -32,32 +32,36 @@ Start with https://metalwatch-vi.github.io/playbook.md for full routing and conf
 |Wine 484 ms SIGKILL, sched_yield 10 ms, Rosetta pri 31, split present|[darwin-scheduler-present](guides/darwin-scheduler-present.md)|pat-wine-detach-drain-484ms, trap-wine-484ms-sigkill-exit, pat-darwin-short-yield-rosetta-pri63, trap-mtl4-status5-error-publish, pat-async-present-ring-mtl4-present-done|
 |FB22683138 MTL4Compiler, direct AIR/MTLB, archives, ABI skew, mesh|[air-mtlb-archives](guides/air-mtlb-archives.md)|trap-autoreleasepool, trap-vertex-archive, trap-usb-archive, pat-air-archive-bound-and-lazy, err-mtl4compiler-concurrent-fb22683138|
 |Post-Rosetta ARM64 AOT, CrossArch +12%, HW TSO, x18 TEB, AVX split|[aot-hw-tso-post-rosetta](guides/aot-hw-tso-post-rosetta.md)|pat-arm64-neon-helpers, trap-x18-tso-sptm-darwin, pat-crossarch-arm64-16gb-lift, dead-tso-arm-dualview-macos, pat-rosetta-avx-split-and-arm64-unwind|
+|Metal 4 GPU idle 35-40%, dead texture sync, blit storms, staging mutex|[streaming-upload-cpu-sync](guides/streaming-upload-cpu-sync.md)|pat-mtl4-idle-union-and-texture-at-rest, pat-coalesced-blits-lockfree-staging-streamwatch, trap-mtl4-commit-timed-idle-blindspot, trap-staging-mutex-gpu-wait-and-zc-pins, hyp-apple-128b-spsc-16k-staging-and-pc-ceiling|
+|Apple7/8 ROG 64-bit max, Wave64 LDS race, float invariance, AGX errata|[agx-wave32-rog-invariance](guides/agx-wave32-rog-invariance.md)|pat-apple7-8-rog-and-wave32-proofs, err-geom-fmad-and-0xf8-invariance, err-agx-fp32-denorm-signedzero-pagecross-soffset, err-posw-compute-pagetable-apple10-samplegrad, err-air-opaque-rayquery-memoryphi-m1-tess|
 
-## Deep blueprints (12)
+## Deep blueprints (14)
 
-|Blueprint|Priority|Markdown|
-|:--|:--|:--|
-|[Zero-Copy Guest Physical Memory, Residency & UMA Budgets (v1.13)](guides/mach-vm-uma.md)|Critical · #1|https://metalwatch-vi.github.io/playbook/guides/mach-vm-uma.md|
-|[Wave64->Wave32, MSC/AIR Codegen, RT/BVH & AGX Errata (v1.13)](guides/shaders-air-agx.md)|Critical · #2|https://metalwatch-vi.github.io/playbook/guides/shaders-air-agx.md|
-|[Persistent Console BVH Mirroring, HW RT & MetalFX Reconstruction (v1.11)](guides/rt-bvh-metalfx-denoised.md)|Critical · #3|https://metalwatch-vi.github.io/playbook/guides/rt-bvh-metalfx-denoised.md|
-|[MetalFX 4, FSR 4 INT8 NAX, MTLTensor & HDR10 Reconstruction (v1.4)](guides/upscaling-nax-metalfx.md)|Critical · #4|https://metalwatch-vi.github.io/playbook/guides/upscaling-nax-metalfx.md|
-|[Breaking the CPU Wall: Lock-Free Recording, GPU Descriptors & HLE (v1.11)](guides/cpu-wall-hle-offloads.md)|Critical · #5|https://metalwatch-vi.github.io/playbook/guides/cpu-wall-hle-offloads.md|
-|[TBDR Pass Fusion, Indirect Splits, Tile Limits & Compression (v1.13)](guides/tbdr-pass-fusion.md)|High · #6|https://metalwatch-vi.github.io/playbook/guides/tbdr-pass-fusion.md|
-|[Darwin DirectStorage, Fault Recovery, Audio & Shared-TDP (v1.13)](guides/darwin-io-tdp-runtime.md)|High · #7|https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime.md|
-|[Post-Rosetta (macOS 28) Static AOT, HW TSO, Patching & ABI (v1.11)](guides/aot-hw-tso-post-rosetta.md)|Strategic · #8|https://metalwatch-vi.github.io/playbook/guides/aot-hw-tso-post-rosetta.md|
-|[Direct In-Process AIR, MTLB Containers, Pipeline Archives & Validation (v1.1)](guides/air-mtlb-archives.md)|High · #9|https://metalwatch-vi.github.io/playbook/guides/air-mtlb-archives.md|
-|[Darwin/XNU Scheduling, Rosetta Faults, Wine Exit & Split Present (v1.0)](guides/darwin-scheduler-present.md)|Critical · #10|https://metalwatch-vi.github.io/playbook/guides/darwin-scheduler-present.md|
-|[MTLResidencySet, Adaptive UMA Fallback, Heap Partitioning & 16 GB Budgets (v1.0)](guides/residency-heaps-uma.md)|Critical · #11|https://metalwatch-vi.github.io/playbook/guides/residency-heaps-uma.md|
-|[Metal 4 Sync, Apple9 Coherent Compute, HSR/Early-Z & Depth Invariance (v1.0)](guides/metal4-sync-compute-tbdr.md)|Critical · #12|https://metalwatch-vi.github.io/playbook/guides/metal4-sync-compute-tbdr.md|
+|Blueprint|Priority|
+|:--|:--|
+|[Zero-Copy Guest Physical Memory, Residency & UMA Budgets (v1.13)](guides/mach-vm-uma.md)|Critical · #1|
+|[Wave64->Wave32, MSC/AIR Codegen, RT/BVH & AGX Errata (v1.13)](guides/shaders-air-agx.md)|Critical · #2|
+|[Persistent Console BVH Mirroring, HW RT & MetalFX Reconstruction (v1.12)](guides/rt-bvh-metalfx-denoised.md)|Critical · #3|
+|[MetalFX 4, FSR 4 INT8 NAX, MTLTensor & HDR10 Reconstruction (v1.5)](guides/upscaling-nax-metalfx.md)|Critical · #4|
+|[Breaking the CPU Wall: Lock-Free Recording, GPU Descriptors & HLE (v1.11)](guides/cpu-wall-hle-offloads.md)|Critical · #5|
+|[TBDR Pass Fusion, Indirect Splits, Tile Limits & Compression (v1.14)](guides/tbdr-pass-fusion.md)|High · #6|
+|[Darwin DirectStorage, Fault Recovery, Audio & Shared-TDP (v1.13)](guides/darwin-io-tdp-runtime.md)|High · #7|
+|[Post-Rosetta (macOS 28) Static AOT, HW TSO, Patching & ABI (v1.12)](guides/aot-hw-tso-post-rosetta.md)|Strategic · #8|
+|[Direct In-Process AIR, MTLB Containers, Pipeline Archives & Validation (v1.2)](guides/air-mtlb-archives.md)|High · #9|
+|[Darwin/XNU Scheduling, Rosetta Faults, Wine Exit & Split Present (v1.1)](guides/darwin-scheduler-present.md)|Critical · #10|
+|[MTLResidencySet, Adaptive UMA Fallback, Heap Partitioning & 16 GB Budgets (v1.1)](guides/residency-heaps-uma.md)|Critical · #11|
+|[Metal 4 Sync, Apple9 Coherent Compute, HSR/Early-Z & Depth Invariance (v1.1)](guides/metal4-sync-compute-tbdr.md)|Critical · #12|
+|[Zero-Stall Texture Sync, Coalesced Blits, Staging Rings & Lock-Free Producer Handoffs (v1.0)](guides/streaming-upload-cpu-sync.md)|Critical · #13|
+|[AGX Wave64->SIMD32 Proofs, Raster Order Groups, Float Invariance & Apple7-10 Errata (v1.0)](guides/agx-wave32-rog-invariance.md)|Critical · #14|
 
 ## Catalogs (4)
 
-|Catalog|Entries|Markdown|
-|:--|--:|:--|
-|[Patterns](catalog/patterns.md)|78|https://metalwatch-vi.github.io/playbook/catalog/patterns.md|
-|[Traps, compiler errata and guest quirks](catalog/traps-errata.md)|103|https://metalwatch-vi.github.io/playbook/catalog/traps-errata.md|
-|[Dead ends](catalog/dead-ends.md)|52|https://metalwatch-vi.github.io/playbook/catalog/dead-ends.md|
-|[Hypotheses for validation](catalog/hypotheses.md)|21|https://metalwatch-vi.github.io/playbook/catalog/hypotheses.md|
+|Catalog|Entries|
+|:--|--:|
+|[Patterns](catalog/patterns.md)|86|
+|[Traps, compiler errata and guest quirks](catalog/traps-errata.md)|115|
+|[Dead ends](catalog/dead-ends.md)|58|
+|[Hypotheses for validation](catalog/hypotheses.md)|25|
 
 ## Agent Quick-Start
 

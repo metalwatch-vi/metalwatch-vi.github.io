@@ -1,8 +1,8 @@
-# MetalWatch-VI - Apple Silicon Porting Playbook & Bottlenecks (v3.14)
+# MetalWatch-VI - Apple Silicon Porting Playbook & Bottlenecks (v3.15)
 
 > Cross-project Metal 3 / Metal 4, Apple7-Apple11 (M1-M6), Darwin Mach VM & UMA engineering dossier for Xbox Series X|S (1.0.2.1) and PS5 (PPSA38500) compatibility runtimes on macOS.
 
-Updated 2026-12-26T20:00:00Z · Schema v2.1 · [Router](playbook/index.md) · [Changes](playbook/delta.md) · [Complete JSON](playbook.json)
+Updated 2026-12-29T00:30:00Z · Schema v2.1 · [Router](playbook/index.md) · [Changes](playbook/delta.md) · [Complete JSON](playbook.json)
 
 [Browse online](https://metalwatch-vi.github.io/playbook/) · [Submit a correction](https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new?template=playbook_tip.yml)
 
@@ -44,32 +44,36 @@ Independent technical tracker. Zero game files, binaries, title shaders, screens
 |Wine 484 ms SIGKILL, sched_yield 10 ms, Rosetta pri 31, split present|[darwin-scheduler-present](playbook/guides/darwin-scheduler-present.md)|pat-wine-detach-drain-484ms, trap-wine-484ms-sigkill-exit, pat-darwin-short-yield-rosetta-pri63, trap-mtl4-status5-error-publish, pat-async-present-ring-mtl4-present-done, trap-darwin-sched-yield-depress-rosetta-pri31, trap-wine-qos-eperm-priority-inversion, bn-ft-mullion-nextdrawable-sync-stall|
 |FB22683138 MTL4Compiler, direct AIR/MTLB, archives, ABI skew, mesh|[air-mtlb-archives](playbook/guides/air-mtlb-archives.md)|trap-autoreleasepool, trap-vertex-archive, trap-usb-archive, pat-air-archive-bound-and-lazy, err-mtl4compiler-concurrent-fb22683138, trap-updater-arm64-dylib-abi-skew, err-mtl4-mesh-specialization-drop, bn-native-leaks-cold-pso|
 |Post-Rosetta ARM64 AOT, CrossArch +12%, HW TSO, x18 TEB, AVX split|[aot-hw-tso-post-rosetta](playbook/guides/aot-hw-tso-post-rosetta.md)|pat-arm64-neon-helpers, trap-x18-tso-sptm-darwin, pat-crossarch-arm64-16gb-lift, dead-tso-arm-dualview-macos, pat-rosetta-avx-split-and-arm64-unwind, pat-arm64ec-crossarch-wine12-metal4, hyp-post-rosetta-hwtso-twotrack|
+|Metal 4 GPU idle 35-40%, dead texture sync, blit storms, staging mutex|[streaming-upload-cpu-sync](playbook/guides/streaming-upload-cpu-sync.md)|pat-mtl4-idle-union-and-texture-at-rest, pat-coalesced-blits-lockfree-staging-streamwatch, trap-mtl4-commit-timed-idle-blindspot, trap-staging-mutex-gpu-wait-and-zc-pins, hyp-apple-128b-spsc-16k-staging-and-pc-ceiling|
+|Apple7/8 ROG 64-bit max, Wave64 LDS race, float invariance, AGX errata|[agx-wave32-rog-invariance](playbook/guides/agx-wave32-rog-invariance.md)|pat-apple7-8-rog-and-wave32-proofs, err-geom-fmad-and-0xf8-invariance, err-agx-fp32-denorm-signedzero-pagecross-soffset, err-posw-compute-pagetable-apple10-samplegrad, err-air-opaque-rayquery-memoryphi-m1-tess|
 
-## Deep blueprints (12)
+## Deep blueprints (14)
 
 |Blueprint|Priority|Markdown|
 |:--|:--|:--|
 |[Zero-Copy Guest Physical Memory, Residency & UMA Budgets (v1.13)](playbook/guides/mach-vm-uma.md)|Critical · #1|https://metalwatch-vi.github.io/playbook/guides/mach-vm-uma.md|
 |[Wave64->Wave32, MSC/AIR Codegen, RT/BVH & AGX Errata (v1.13)](playbook/guides/shaders-air-agx.md)|Critical · #2|https://metalwatch-vi.github.io/playbook/guides/shaders-air-agx.md|
-|[Persistent Console BVH Mirroring, HW RT & MetalFX Reconstruction (v1.11)](playbook/guides/rt-bvh-metalfx-denoised.md)|Critical · #3|https://metalwatch-vi.github.io/playbook/guides/rt-bvh-metalfx-denoised.md|
-|[MetalFX 4, FSR 4 INT8 NAX, MTLTensor & HDR10 Reconstruction (v1.4)](playbook/guides/upscaling-nax-metalfx.md)|Critical · #4|https://metalwatch-vi.github.io/playbook/guides/upscaling-nax-metalfx.md|
+|[Persistent Console BVH Mirroring, HW RT & MetalFX Reconstruction (v1.12)](playbook/guides/rt-bvh-metalfx-denoised.md)|Critical · #3|https://metalwatch-vi.github.io/playbook/guides/rt-bvh-metalfx-denoised.md|
+|[MetalFX 4, FSR 4 INT8 NAX, MTLTensor & HDR10 Reconstruction (v1.5)](playbook/guides/upscaling-nax-metalfx.md)|Critical · #4|https://metalwatch-vi.github.io/playbook/guides/upscaling-nax-metalfx.md|
 |[Breaking the CPU Wall: Lock-Free Recording, GPU Descriptors & HLE (v1.11)](playbook/guides/cpu-wall-hle-offloads.md)|Critical · #5|https://metalwatch-vi.github.io/playbook/guides/cpu-wall-hle-offloads.md|
-|[TBDR Pass Fusion, Indirect Splits, Tile Limits & Compression (v1.13)](playbook/guides/tbdr-pass-fusion.md)|High · #6|https://metalwatch-vi.github.io/playbook/guides/tbdr-pass-fusion.md|
+|[TBDR Pass Fusion, Indirect Splits, Tile Limits & Compression (v1.14)](playbook/guides/tbdr-pass-fusion.md)|High · #6|https://metalwatch-vi.github.io/playbook/guides/tbdr-pass-fusion.md|
 |[Darwin DirectStorage, Fault Recovery, Audio & Shared-TDP (v1.13)](playbook/guides/darwin-io-tdp-runtime.md)|High · #7|https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime.md|
-|[Post-Rosetta (macOS 28) Static AOT, HW TSO, Patching & ABI (v1.11)](playbook/guides/aot-hw-tso-post-rosetta.md)|Strategic · #8|https://metalwatch-vi.github.io/playbook/guides/aot-hw-tso-post-rosetta.md|
-|[Direct In-Process AIR, MTLB Containers, Pipeline Archives & Validation (v1.1)](playbook/guides/air-mtlb-archives.md)|High · #9|https://metalwatch-vi.github.io/playbook/guides/air-mtlb-archives.md|
-|[Darwin/XNU Scheduling, Rosetta Faults, Wine Exit & Split Present (v1.0)](playbook/guides/darwin-scheduler-present.md)|Critical · #10|https://metalwatch-vi.github.io/playbook/guides/darwin-scheduler-present.md|
-|[MTLResidencySet, Adaptive UMA Fallback, Heap Partitioning & 16 GB Budgets (v1.0)](playbook/guides/residency-heaps-uma.md)|Critical · #11|https://metalwatch-vi.github.io/playbook/guides/residency-heaps-uma.md|
-|[Metal 4 Sync, Apple9 Coherent Compute, HSR/Early-Z & Depth Invariance (v1.0)](playbook/guides/metal4-sync-compute-tbdr.md)|Critical · #12|https://metalwatch-vi.github.io/playbook/guides/metal4-sync-compute-tbdr.md|
+|[Post-Rosetta (macOS 28) Static AOT, HW TSO, Patching & ABI (v1.12)](playbook/guides/aot-hw-tso-post-rosetta.md)|Strategic · #8|https://metalwatch-vi.github.io/playbook/guides/aot-hw-tso-post-rosetta.md|
+|[Direct In-Process AIR, MTLB Containers, Pipeline Archives & Validation (v1.2)](playbook/guides/air-mtlb-archives.md)|High · #9|https://metalwatch-vi.github.io/playbook/guides/air-mtlb-archives.md|
+|[Darwin/XNU Scheduling, Rosetta Faults, Wine Exit & Split Present (v1.1)](playbook/guides/darwin-scheduler-present.md)|Critical · #10|https://metalwatch-vi.github.io/playbook/guides/darwin-scheduler-present.md|
+|[MTLResidencySet, Adaptive UMA Fallback, Heap Partitioning & 16 GB Budgets (v1.1)](playbook/guides/residency-heaps-uma.md)|Critical · #11|https://metalwatch-vi.github.io/playbook/guides/residency-heaps-uma.md|
+|[Metal 4 Sync, Apple9 Coherent Compute, HSR/Early-Z & Depth Invariance (v1.1)](playbook/guides/metal4-sync-compute-tbdr.md)|Critical · #12|https://metalwatch-vi.github.io/playbook/guides/metal4-sync-compute-tbdr.md|
+|[Zero-Stall Texture Sync, Coalesced Blits, Staging Rings & Lock-Free Producer Handoffs (v1.0)](playbook/guides/streaming-upload-cpu-sync.md)|Critical · #13|https://metalwatch-vi.github.io/playbook/guides/streaming-upload-cpu-sync.md|
+|[AGX Wave64->SIMD32 Proofs, Raster Order Groups, Float Invariance & Apple7-10 Errata (v1.0)](playbook/guides/agx-wave32-rog-invariance.md)|Critical · #14|https://metalwatch-vi.github.io/playbook/guides/agx-wave32-rog-invariance.md|
 
 ## Catalogs (4)
 
 |Catalog|Entries|Markdown|
 |:--|--:|:--|
-|[Patterns](playbook/catalog/patterns.md)|78|https://metalwatch-vi.github.io/playbook/catalog/patterns.md|
-|[Traps, compiler errata and guest quirks](playbook/catalog/traps-errata.md)|103|https://metalwatch-vi.github.io/playbook/catalog/traps-errata.md|
-|[Dead ends](playbook/catalog/dead-ends.md)|52|https://metalwatch-vi.github.io/playbook/catalog/dead-ends.md|
-|[Hypotheses for validation](playbook/catalog/hypotheses.md)|21|https://metalwatch-vi.github.io/playbook/catalog/hypotheses.md|
+|[Patterns](playbook/catalog/patterns.md)|86|https://metalwatch-vi.github.io/playbook/catalog/patterns.md|
+|[Traps, compiler errata and guest quirks](playbook/catalog/traps-errata.md)|115|https://metalwatch-vi.github.io/playbook/catalog/traps-errata.md|
+|[Dead ends](playbook/catalog/dead-ends.md)|58|https://metalwatch-vi.github.io/playbook/catalog/dead-ends.md|
+|[Hypotheses for validation](playbook/catalog/hypotheses.md)|25|https://metalwatch-vi.github.io/playbook/catalog/hypotheses.md|
 
 ## 1. Tier 0 critical patterns
 
@@ -98,6 +102,9 @@ Check the [full patterns catalog](playbook/catalog/patterns.md) for scope, prere
 |[pat-wine-detach-drain-484ms](playbook/catalog/patterns.md#pat-wine-detach-drain-484ms) · Bounded DLL_PROCESS_DETACH shader-store drain before Wine 484.375 ms SIGKILL|mac_verified_adjacent|Prevents silent loss of queued shader-store and archive writes killed at 484.375 ms by wineserver; bounded 10s drain completes cleanly before fd_socket close.|
 |[pat-split-present-adaptive-residency](playbook/catalog/patterns.md#pat-split-present-adaptive-residency) · Split offscreen frame CB from nextDrawable() + two-mode adaptive MTLResidencySet|mac_verified_adjacent|Eliminates GPU idle bubbles during nextDrawable() waits (AsyncPresentRing -63.2% producer burst 260.2 -> 95.8 ms) and cuts MoltenVK #2890 wired thrash 521,385 -> 303 wire events, P90 234.6 -> 21.0 ms, P50 36.8 -> 1.6 ms, 2.27 -> 8.80 FPS (3.4x) on M4 Pro 24 GB.|
 |[pat-apple9-512-coherent-compute](playbook/catalog/patterns.md#pat-apple9-512-coherent-compute) · Empirical Apple9 GroupsStateAcrossBarrier 512 threads/core coherent compute cap|mac_verified_adjacent|Cut M4 Pro coherent barrier-state compute dispatch time 89-92 -> 5.7 ms (15.6-16.1x speedup / -93.7%) and eliminated 1,009-1,263 ms GPU watchdog timeouts.|
+|[pat-mtl4-idle-union-and-texture-at-rest](playbook/catalog/patterns.md#pat-mtl4-idle-union-and-texture-at-rest) · MTL4CommitFeedback GPU-Idle Union + BAREMETAL_TEXTURE_AT_REST & SYNC_BESIDE|mac_verified|Exposes 35.5-40% Metal 4 GPU idle (24.08 ms/f M3 Pro 18 GB, 1,775 ms/5s M5 Air); BAREMETAL_TEXTURE_AT_REST cuts scans 131k->7k (-94.7%) & M4 Max wall 57.0->50.9 ms (~-6.1 ms/f, 0 late wakes/30m); BAREMETAL_SYNC_BESIDE cuts sync_prepare 4.7->1.0 ms (-78.7%) & wall -2.0 to -3.3 ms/f (0 mutations / 1.18M ops).|
+|[pat-coalesced-blits-lockfree-staging-streamwatch](playbook/catalog/patterns.md#pat-coalesced-blits-lockfree-staging-streamwatch) · Coalesced Atlas Blits (19.7x-43.9x), Lock-Free Staging Ring, Granular Pins & Stream Watch Off|mac_verified|Mullion #777 D3D12 262k copies 679.35->34.53 ms (19.7x), GPU 25.6x, RSS -58.5% (398->165 MiB); #763 D3D11 4k atlas tiles 9.102->0.408 ms (22.3x), GPU 43.9x; FDS #32 eliminates ~700 ms interior stalls; srt54558 #390 cuts >100 ms hitches 40-56->16-26 & p99 84-92->69-79 ms; vodka-macos #57 147m / 0 freezes; BareMetalVI #1198 cuts mixer1_us -28.2% (~738->~530 ms/s).|
+|[pat-apple7-8-rog-and-wave32-proofs](playbook/catalog/patterns.md#pat-apple7-8-rog-and-wave32-proofs) · Apple7/8 TBDR Raster Order Groups (4.3-4.8x), Wave64->SIMD32 LDS Proofs & Vector Load Fusion|mac_verified|HybridMac ROG cuts 64-bit max GPU 100->21 ms (4.76x M1) & 138->32 ms (4.31x A15/M2, 0 corrupt px, 16m/0 hangs M2 Max); VIvid proof-gated lockstep fixes Split-Wave64 LDS race + 5 fuzzed miscompiles; FDS #23 vector loads + RO/UAV decoupling + nested typed_fuse gains +2.1-3.1% FPS (-0.51 to -0.84 ms M4 Max) with 0-cost selective bounds; Hayt #44 M5 Pro FG=0 ablation proves barrier/RT coalesce is worth 37.2 vs 26.5 FPS (-28.8%).|
 
 ### DO NOT COMBINE
 

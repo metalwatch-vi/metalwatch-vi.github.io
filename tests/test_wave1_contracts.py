@@ -199,7 +199,7 @@ class PlaybookTests(unittest.TestCase):
 
     def test_guide_version_parity(self):
         guides = self.book["guides"]
-        self.assertEqual(len(guides), 12)
+        self.assertEqual(len(guides), 14)
         for guide in guides:
             name = guide["slug"] + ".md"
             source = read(ROOT / "data/guides" / name)
@@ -307,7 +307,7 @@ class SiteTests(unittest.TestCase):
     def test_sitemap_and_seo(self):
         sitemap = ET.parse(DOCS / "sitemap.xml")
         urls = {loc.text for loc in sitemap.findall(".//{*}loc")}
-        self.assertEqual(len(urls), 34)
+        self.assertEqual(len(urls), 36)
         for path in ("air-mod", "m6", "ports/winmac", "ports/florida-driving-sim", "ports/vodka-macos", "ports/macbox-gdk", "ports/baremetalvi"):
             self.assertIn(f"https://metalwatch-vi.github.io/{path}/", urls)
             page = read(DOCS / path / "index.html")

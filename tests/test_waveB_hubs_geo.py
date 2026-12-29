@@ -30,8 +30,8 @@ class WaveBFlagshipPortHubTests(unittest.TestCase):
     def test_five_flagship_hubs_sitemap_seo_jsonld_and_badges(self):
         sitemap = ET.parse(DOCS / "sitemap.xml")
         urls = {loc.text for loc in sitemap.findall(".//{*}loc")}
-        self.assertEqual(len(urls), 34)
-        self.assertEqual(len(list(DOCS.rglob("*.html"))), 35)
+        self.assertEqual(len(urls), 36)
+        self.assertEqual(len(list(DOCS.rglob("*.html"))), 37)
         self.assertFalse((DOCS / "ports/hybridmac/index.html").exists())
         self.assertNotIn("https://metalwatch-vi.github.io/ports/hybridmac/", urls)
 
@@ -229,7 +229,7 @@ class WaveBAirCompareFixesAndGeoTests(unittest.TestCase):
         ):
             self.assertIn(anchor, llms)
         pb = build.load_json("playbook.json")
-        self.assertEqual(len(pb["guides"]), 12)
+        self.assertEqual(len(pb["guides"]), 14)
         for g in pb["guides"]:
             self.assertIn(f"https://metalwatch-vi.github.io/playbook/guides/{g['slug']}/", llms)
             self.assertIn(f"https://metalwatch-vi.github.io/playbook/guides/{g['slug']}.md", llms)

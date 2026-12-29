@@ -11894,16 +11894,28 @@ def playbook_routes(playbook, site_root, compact=False):
         lines.append(md_row(row["symptom"], guide, ", ".join(ids)))
 
     guides = playbook["guides"]
-    lines += ["", f"## Deep blueprints ({len(guides)})", "", "|Blueprint|Priority|Markdown|", "|:--|:--|:--|"]
-    for g in guides:
-        path = f"guides/{g['slug']}.md"
-        lines.append(md_row(f"[{g['title']}]({prefix}{path})", g["priority"], f"{site_root}/playbook/{path}"))
+    if compact:
+        lines += ["", f"## Deep blueprints ({len(guides)})", "", "|Blueprint|Priority|", "|:--|:--|"]
+        for g in guides:
+            path = f"guides/{g['slug']}.md"
+            lines.append(md_row(f"[{g['title']}]({prefix}{path})", g["priority"]))
 
-    lines += ["", f"## Catalogs ({len(PLAYBOOK_CATALOGS)})", "", "|Catalog|Entries|Markdown|", "|:--|--:|:--|"]
-    for filename, (title, sections) in PLAYBOOK_CATALOGS.items():
-        count = sum(len(playbook[s]) for s in sections)
-        path = f"catalog/{filename}"
-        lines.append(md_row(f"[{title}]({prefix}{path})", count, f"{site_root}/playbook/{path}"))
+        lines += ["", f"## Catalogs ({len(PLAYBOOK_CATALOGS)})", "", "|Catalog|Entries|", "|:--|--:|"]
+        for filename, (title, sections) in PLAYBOOK_CATALOGS.items():
+            count = sum(len(playbook[s]) for s in sections)
+            path = f"catalog/{filename}"
+            lines.append(md_row(f"[{title}]({prefix}{path})", count))
+    else:
+        lines += ["", f"## Deep blueprints ({len(guides)})", "", "|Blueprint|Priority|Markdown|", "|:--|:--|:--|"]
+        for g in guides:
+            path = f"guides/{g['slug']}.md"
+            lines.append(md_row(f"[{g['title']}]({prefix}{path})", g["priority"], f"{site_root}/playbook/{path}"))
+
+        lines += ["", f"## Catalogs ({len(PLAYBOOK_CATALOGS)})", "", "|Catalog|Entries|Markdown|", "|:--|--:|:--|"]
+        for filename, (title, sections) in PLAYBOOK_CATALOGS.items():
+            count = sum(len(playbook[s]) for s in sections)
+            path = f"catalog/{filename}"
+            lines.append(md_row(f"[{title}]({prefix}{path})", count, f"{site_root}/playbook/{path}"))
     return lines
 
 
@@ -12437,6 +12449,8 @@ def build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, i
             ("MTLAccelerationStructure", "rt-bvh-metalfx-denoised", "Metal hardware ray-tracing BLAS/TLAS primitive compacted into MTLHeapTypePlacement on Apple9-11 GPUs."),
             ("MTLFXTemporalScaler", "upscaling-nax-metalfx", "MetalFX temporal reconstruction contract paired with HDR10 and FSR 4 INT8 NAX pipelines on Apple Silicon."),
             ("MTL4CommandAllocator", "cpu-wall-hle-offloads", "Metal 4 per-thread command memory allocator enabling lock-free parallel encoding to break the single-thread CPU wall."),
+            ("BAREMETAL_TEXTURE_AT_REST", "streaming-upload-cpu-sync", "Amortized 1/8 idle-texture dirty-list pruning (-94.7% comparisons, ~-6.1 ms/f M4 Max; BareMetalVI #1205)."),
+            ("raster_order_group", "agx-wave32-rog-invariance", "TBDR per-pixel serialization replacing 64-bit atomic spinlocks on Apple7/Apple8 (4.3-4.8x GPU speedup; HybridMac)."),
         )
         sym_rows = "".join(
             f'<tr>'
