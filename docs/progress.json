@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "as_of_date": "2026-12-29",
-  "last_updated_utc": "2026-12-29T10:35:00Z",
+  "last_updated_utc": "2026-12-29T16:15:00Z",
   "window_days": 7,
   "current_window": {
     "start": "2026-12-23",
@@ -12,14 +12,14 @@
     "end": "2026-12-22"
   },
   "runs": {
-    "total_7d": 115,
+    "total_7d": 124,
     "total_prior_7d": 47,
-    "total_delta": 68,
-    "verified_7d": 105,
+    "total_delta": 77,
+    "verified_7d": 114,
     "verified_prior_7d": 32,
-    "verified_delta": 73,
-    "all_time_total": 285,
-    "all_time_verified": 206
+    "verified_delta": 82,
+    "all_time_total": 294,
+    "all_time_verified": 215
   },
   "active_ports_updated_7d": 16,
   "new_hardware_configs_7d": 41,
@@ -30,7 +30,7 @@
       "project_name": "HybridMac (TheHandsomeShr3k)",
       "blocker_id": "hybridmac-m4-hang",
       "severity": "warning",
-      "summary": "Active -1.0 hang/dropout warning held pending multi-Mac 2026-12-29 (f8344f6) verification (#70/#72/#74/#90/#92/#96)."
+      "summary": "Active -1.0 stability warning held for ongoing #101/#102/#103 M4 Max dropouts & long-session memory growth (#53 ~4h M3 Pro clean)."
     }
   ],
   "leaders_mw_v2": {

@@ -1458,8 +1458,10 @@ class Wave4ContractTests(unittest.TestCase):
             self.skipTest("local-only tools/metalwatch-clipper.user.js is gitignored and absent in CI")
         src = clipper_path.read_text(encoding="utf-8")
         self.assertNotIn("\u2014", src)
-        self.assertIn("@version      3.5.0", src)
+        self.assertIn("@version      3.6.0", src)
         self.assertIn("8 Core + 13 Caza opcional", src)
+        self.assertIn('data-win="48"', src)
+        self.assertIn('data-win="72"', src)
         self.assertIn("devComments.length >= 4", src)
         self.assertIn("sanitizeText(rawBody, 340)", src)
         self.assertIn("650 : 1150", src)
@@ -1467,7 +1469,7 @@ class Wave4ContractTests(unittest.TestCase):
         workflow_path = ROOT / "ops/WORKFLOW.md"
         if workflow_path.is_file():
             workflow_text = workflow_path.read_text(encoding="utf-8")
-            self.assertIn("Clipper v3.5.0", workflow_text)
+            self.assertIn("Clipper v3.6.0", workflow_text)
             self.assertLessEqual(len(workflow_text.encode("utf-8")), 8192)
             self.assertNotIn("\u2014", workflow_text)
 
@@ -1510,14 +1512,15 @@ class Wave4ContractTests(unittest.TestCase):
             boot_path.unlink(missing_ok=True)
         self.assertEqual(boot_proc.stdout.strip(), "BOOT_OK")
 
-        # 2. Behavioral verification of v3.5.0 URLs, tags, regex filters, and X link extractor
+        # 2. Behavioral verification of v3.6.0 URLs, clocks, filters, and extractors
         tail = "  mountUI();\n})();"
         self.assertTrue(src.rstrip().endswith(tail))
         exposed = src.rstrip()[:-len(tail)] + (
             "  globalThis.__mw = {\n"
             "    VERSION, CORE_RADAR_URLS, DEEP_HUNT_URLS, IGNORE_X_AUTHORS, CURATED_X_HANDLES,\n"
-            "    RE_X_SEARCH_NOISE, RE_REPACK_INSTALL_NOISE, RE_TECH_URL,\n"
-            "    getSourceKey, passesTopicFilter, extractXTweetContent\n"
+            "    RE_X_SEARCH_NOISE, RE_REPACK_INSTALL_NOISE, RE_TECH_URL, RE_COMMENT_DEV_SIGNAL,\n"
+            "    getSourceKey, getEffectiveSourceState, computeCutoff, passesTopicFilter,\n"
+            "    shouldKeepXTweet, extractXTweetContent, readRedditPostsFromDOM, formatBasketMarkdown\n"
             "  };\n})();\n"
         )
         check_js = (
@@ -1526,12 +1529,72 @@ class Wave4ContractTests(unittest.TestCase):
             "const allUrls = [...mw.CORE_RADAR_URLS, ...mw.DEEP_HUNT_URLS];\n"
             "const decodedAll = allUrls.map(u => decodeURIComponent(u));\n"
             "const xTags = [];\n"
+            "const xOrCounts = [];\n"
             "for (const u of [...allUrls, 'https://x.com/search?q=' + encodeURIComponent('from:malexc_ai Metal') + '&f=live']) {\n"
             "  const m = u.match(/^https:\\/\\/x\\.com(\\/search)(\\?.*)$/);\n"
             "  if (!m) continue;\n"
             "  location.hostname = 'x.com'; location.pathname = m[1]; location.search = m[2];\n"
             "  xTags.push(mw.getSourceKey().split('#')[0]);\n"
+            "  const qVal = new URLSearchParams(m[2]).get('q') || '';\n"
+            "  const firstGroup = qVal.match(/^\\(([^()]+)\\)/);\n"
+            "  if (firstGroup) xOrCounts.push(firstGroup[1].split(/\\s+OR\\s+/).length);\n"
             "}\n"
+            "function redditKey(pathname, search) {\n"
+            "  location.hostname = 'www.reddit.com'; location.pathname = pathname; location.search = search || '';\n"
+            "  return mw.getSourceKey();\n"
+            "}\n"
+            "const rKeyNew = redditKey('/r/fitgirlremac/new/', '');\n"
+            "const rKeyTop = redditKey('/r/fitgirlremac/top/', '?t=day');\n"
+            "const rKeyThread = redditKey('/r/fitgirlremac/comments/abc123/some_post/', '');\n"
+            "const rKeySearchA = redditKey('/r/GTA6PCRecomp/search/', '?q=WinMac&restrict_sr=1&sort=new');\n"
+            "const rKeySearchB = redditKey('/r/GTA6PCRecomp/search/', '?q=Metal+Mac&restrict_sr=1&sort=new');\n"
+            "const legacyAll = { 'reddit:r/fitgirlremac': { lastCapturedIso: '2026-12-28T10:00:00Z', seenIds: ['t3_old'] } };\n"
+            "const fallbackNew = mw.getEffectiveSourceState(legacyAll, 'reddit:r/fitgirlremac:new');\n"
+            "const fallbackTop = mw.getEffectiveSourceState(legacyAll, 'reddit:r/fitgirlremac:top');\n"
+            "const fallbackThread = mw.getEffectiveSourceState(legacyAll, 'reddit:r/fitgirlremac:thread');\n"
+            "const legacyIntact = Boolean(legacyAll['reddit:r/fitgirlremac']);\n"
+            "const nowMs = Date.now();\n"
+            "const cutoff48Delta = Math.abs((nowMs - mw.computeCutoff('48', {})) - 48 * 3600 * 1000);\n"
+            "const cutoff72Delta = Math.abs((nowMs - mw.computeCutoff('72', {})) - 72 * 3600 * 1000);\n"
+            "const cutoffSince = mw.computeCutoff('since_last', { lastCapturedIso: '2026-12-28T12:00:00Z' });\n"
+            "const cutoffSinceExpected = Date.parse('2026-12-28T12:00:00Z') - 5 * 60 * 1000;\n"
+            "const symlinkOpts = { strictFilter: true, isCuratedProfile: true, isMixedSceneProfile: false, isStatusThread: false, isSearchPage: false, sourceKey: 'x:@symlink420' };\n"
+            "const dropSymlinkSources = !mw.shouldKeepXTweet('Sources: v0.8.1 changes (@V1ztay): https://github.com/example/repo', symlinkOpts);\n"
+            "const keepSymlinkRelease = mw.shouldKeepXTweet('WinMac v0.8.1 release cuts 4 GB VRAM on M4 Pro 24 GB with MetalFX', symlinkOpts);\n"
+            "const origQsa = document.querySelectorAll;\n"
+            "function mkShredditPost(attrs, childMap) {\n"
+            "  return {\n"
+            "    getAttribute(k) { return Object.prototype.hasOwnProperty.call(attrs, k) ? attrs[k] : ''; },\n"
+            "    querySelector(sel) { return Object.prototype.hasOwnProperty.call(childMap, sel) ? childMap[sel] : null; }\n"
+            "  };\n"
+            "}\n"
+            "const pTimeEl = mkShredditPost(\n"
+            "  { permalink: '/r/fitgirlremac/comments/t1/post_time/', id: 't3_t1', 'post-title': 'Time fallback post', 'created-timestamp': '', author: 'dev1', score: '10', 'comment-count': '2' },\n"
+            "  { 'time[datetime]': { getAttribute(k) { return k === 'datetime' ? '2026-12-28T08:30:00Z' : ''; } } }\n"
+            ");\n"
+            "const pFaceplateEl = mkShredditPost(\n"
+            "  { permalink: '/r/fitgirlremac/comments/t2/post_ts/', id: 't3_t2', 'post-title': 'Faceplate fallback post', 'created-timestamp': '', author: 'dev2', score: '5', 'comment-count': '1' },\n"
+            "  { 'faceplate-timeago': { getAttribute(k) { return k === 'ts' ? '2026-12-28T09:45:00Z' : ''; } } }\n"
+            ");\n"
+            "document.querySelectorAll = (sel) => sel === 'shreddit-post' ? [pTimeEl, pFaceplateEl] : [];\n"
+            "const domPosts = mw.readRedditPostsFromDOM(false);\n"
+            "const distantCommentBox = { contains() { return false; } };\n"
+            "const distantTime = { getAttribute(k) { return k === 'datetime' ? '2025-01-01T00:00:00Z' : ''; }, closest(sel) { return sel.includes('search-comment-unit') ? distantCommentBox : null; } };\n"
+            "const searchPostUnit = {\n"
+            "  innerText: 'Search fallback title',\n"
+            "  getAttribute() { return ''; },\n"
+            "  querySelector(sel) { return sel.includes('credit-bar') ? null : distantTime; },\n"
+            "  querySelectorAll() { return [distantTime]; }\n"
+            "};\n"
+            "const searchAnchor = {\n"
+            "  innerText: 'Search fallback title',\n"
+            "  getAttribute(k) { return k === 'href' ? '/r/GTA6PCRecomp/comments/s1/search_fallback/' : ''; },\n"
+            "  closest(sel) { return sel.includes('search-post-with-content-preview') ? searchPostUnit : null; }\n"
+            "};\n"
+            "document.querySelectorAll = (sel) => sel === 'a[href*=\"/comments/\"]' ? [searchAnchor] : [];\n"
+            "const domSearchPosts = mw.readRedditPostsFromDOM(true);\n"
+            "document.querySelectorAll = origQsa;\n"
+            "const mdUndated = mw.formatBasketMarkdown([{ id: 'reddit:t3_x', source: 'reddit:r/fitgirlremac:thread', author: 'u/tester', datetime: '', url: 'https://www.reddit.com/r/fitgirlremac/comments/x/t', title: 'Undated post', text: 'Body', meta: '3↑ · 1 com.', extra: [], devComments: [] }]);\n"
             "function mkTweetNode(body, anchors) {\n"
             "  const textNode = { cloneNode() { return { querySelectorAll() { return []; }, innerText: body, textContent: body }; }, closest(sel) { return sel === 'article' ? node : null; } };\n"
             "  const node = {\n"
@@ -1554,6 +1617,19 @@ class Wave4ContractTests(unittest.TestCase):
             "  deepLen: mw.DEEP_HUNT_URLS.length,\n"
             "  decodedAll,\n"
             "  xTags,\n"
+            "  xOrCounts,\n"
+            "  rKeyNew, rKeyTop, rKeyThread, rKeySearchA, rKeySearchB,\n"
+            "  fallbackNewIso: fallbackNew && fallbackNew.lastCapturedIso,\n"
+            "  fallbackTopIso: fallbackTop && fallbackTop.lastCapturedIso,\n"
+            "  fallbackThreadIsNull: fallbackThread === null,\n"
+            "  legacyIntact,\n"
+            "  cutoff48Delta, cutoff72Delta,\n"
+            "  cutoffSinceExact: cutoffSince === cutoffSinceExpected,\n"
+            "  dropSymlinkSources, keepSymlinkRelease,\n"
+            "  domPostIsos: domPosts.map(p => p.dtIso),\n"
+            "  domSearchNoSteal: domSearchPosts.length === 1 && domSearchPosts[0].dtIso === '',\n"
+            "  mdUndated,\n"
+            "  devSignalIntact: ['hayt', 'hybridmac', 'mast framework', 'direct-air', 'silica', 'victory-sebmac'].every(s => mw.RE_COMMENT_DEV_SIGNAL.test(s)),\n"
             "  ignoreHas: ['@shoumya23', '@roundtablespace', '@zidhuxdofficial', '@zidhuxdev'].every(h => mw.IGNORE_X_AUTHORS.has(h)),\n"
             "  curatedHas: ['@nethergamerhd', '@symlink420', '@myrhex', '@sizzle_png', '@iamsoulresin', '@robinsansbatman'].every(h => mw.CURATED_X_HANDLES.has(h)),\n"
             "  radicleUrlsOk: ['https://seed.radicle.garden/a', 'https://oak.radicle.garden/b', 'https://rosa.radicle.network/c'].every(u => mw.RE_TECH_URL.test(u)),\n"
@@ -1564,9 +1640,17 @@ class Wave4ContractTests(unittest.TestCase):
             "  dropMangroveTrees: mw.passesTopicFilter('Restoring mangrove forests in swamps', 'x:search:ps5#1'),\n"
             "  keepMangroveMac: mw.passesTopicFilter('Mangrove Metal port hits 25 FPS on M4', 'x:search:ps5#1'),\n"
             "  dropSpamNoise: ['pump.fun token', '5 new free github repos', 'bookmark this thread', 'bagwork', 'rutracker'].every(s => mw.RE_X_SEARCH_NOISE.test(s)),\n"
-            "  dropRepackStuck: !mw.passesTopicFilter('Setup.exe stuck at 0.0% extracting 76 rars', 'reddit:r/fitgirlremac'),\n"
-            "  dropRepackFifa: !mw.passesTopicFilter('FIFA 26 repack how do i extract', 'reddit:r/fitgirlrepack'),\n"
-            "  keepRemacBench: mw.passesTopicFilter('Florida Driving Sim M4 Pro 24.5 FPS native benchmark', 'reddit:r/fitgirlremac'),\n"
+            "  dropRepackStuck: !mw.passesTopicFilter('Setup.exe stuck at 0.0% extracting 76 rars', 'reddit:r/fitgirlremac:new'),\n"
+            "  dropRepackFifa: !mw.passesTopicFilter('FIFA 26 repack how do i extract', 'reddit:r/fitgirlrepack:top'),\n"
+            "  dropRecompSellPs5: !mw.passesTopicFilter('Selling my PS5 tomorrow, switched to Tequila', 'reddit:r/gta6pcrecomp:new'),\n"
+            "  dropRecompM2Nvme: !mw.passesTopicFilter('Installed on my M2 NVMe drive with RTX 4060', 'reddit:r/gta6pcrecomp:new'),\n"
+            "  keepRecompWinMac: mw.passesTopicFilter('Running WinMac on M4 Pro 24 GB', 'reddit:r/gta6pcrecomp:new'),\n"
+            "  keepRecompAnyPs5: mw.passesTopicFilter('AnyPS5 PPSA38500 macOS update', 'reddit:r/gta6pcrecomp:new'),\n"
+            "  dropFitGirlConsolePs5: !mw.passesTopicFilter('Selling my PS5 after seeing the PS5 Pro preset benchmark', 'reddit:r/fitgirlrepack:top'),\n"
+            "  keepFitGirlVodkaRel: mw.passesTopicFilter('Vodka v0.9.1 release changelog', 'reddit:r/fitgirlrepack:top'),\n"
+            "  dropMacGamingGta5: !mw.passesTopicFilter('GTA 5 running on Mac mini', 'reddit:r/macgaming:new'),\n"
+            "  keepMacGamingVi: mw.passesTopicFilter('GTA 6 WinMac running on M4 Pro', 'reddit:r/macgaming:new'),\n"
+            "  keepRemacBench: mw.passesTopicFilter('Florida Driving Sim M4 Pro 24.5 FPS native benchmark', 'reddit:r/fitgirlremac:new'),\n"
             "  tFull, tAria, tDup\n"
             "}));\n"
         )
@@ -1579,13 +1663,21 @@ class Wave4ContractTests(unittest.TestCase):
             eval_path.unlink(missing_ok=True)
 
         res = json.loads(eval_proc.stdout)
-        self.assertEqual(res["version"], "3.5.0")
+        self.assertEqual(res["version"], "3.6.0")
         self.assertEqual(res["coreLen"], 8)
         self.assertEqual(res["deepLen"], 13)
         joined_urls = "\n".join(res["decodedAll"])
         for dead in ("silvex", "vodka.build", "oceanport.site", "coroq"):
             self.assertNotIn(dead, joined_urls.lower(), dead)
-        for required in ("codefloe.com", "Florida Driving Sim", "dartersfloss", "robinsansbatman", "nethergamerhd"):
+        for required in (
+            "codefloe.com",
+            "Florida Driving Sim",
+            "dartersfloss",
+            "robinsansbatman",
+            "nethergamerhd",
+            "TheHandsomeShr3k",
+            "Silica01",
+        ):
             self.assertIn(required, joined_urls, required)
         self.assertEqual(
             res["xTags"],
@@ -1599,7 +1691,28 @@ class Wave4ContractTests(unittest.TestCase):
                 "x:search:malexc",
             ],
         )
+        self.assertTrue(all(c <= 9 for c in res["xOrCounts"]), res["xOrCounts"])
+        self.assertEqual(res["rKeyNew"], "reddit:r/fitgirlremac:new")
+        self.assertEqual(res["rKeyTop"], "reddit:r/fitgirlremac:top")
+        self.assertEqual(res["rKeyThread"], "reddit:r/fitgirlremac:thread")
+        self.assertTrue(res["rKeySearchA"].startswith("reddit:r/gta6pcrecomp:search#"))
+        self.assertTrue(res["rKeySearchB"].startswith("reddit:r/gta6pcrecomp:search#"))
+        self.assertNotEqual(res["rKeySearchA"], res["rKeySearchB"])
+        self.assertEqual(res["fallbackNewIso"], "2026-12-28T10:00:00Z")
+        self.assertEqual(res["fallbackTopIso"], "2026-12-28T10:00:00Z")
+        self.assertLess(res["cutoff48Delta"], 5000)
+        self.assertLess(res["cutoff72Delta"], 5000)
+        self.assertEqual(res["domPostIsos"], ["2026-12-28T08:30:00Z", "2026-12-28T09:45:00Z"])
+        self.assertIn("(sin-fecha", res["mdUndated"])
+        self.assertNotIn("\u2014", res["mdUndated"])
         for flag in (
+            "fallbackThreadIsNull",
+            "legacyIntact",
+            "cutoffSinceExact",
+            "dropSymlinkSources",
+            "keepSymlinkRelease",
+            "domSearchNoSteal",
+            "devSignalIntact",
             "ignoreHas",
             "curatedHas",
             "radicleUrlsOk",
@@ -1608,6 +1721,14 @@ class Wave4ContractTests(unittest.TestCase):
             "dropSpamNoise",
             "dropRepackStuck",
             "dropRepackFifa",
+            "dropRecompSellPs5",
+            "dropRecompM2Nvme",
+            "keepRecompWinMac",
+            "keepRecompAnyPs5",
+            "dropFitGirlConsolePs5",
+            "keepFitGirlVodkaRel",
+            "dropMacGamingGta5",
+            "keepMacGamingVi",
             "keepRemacBench",
             "keepMangroveMac",
         ):
