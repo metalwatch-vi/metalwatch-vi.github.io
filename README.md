@@ -29,7 +29,7 @@ Independent tracker for running, translating, or recompiling Xbox Series and PS5
 | **shitisix Native-Victory (ARM64)** | [**47.0** (C-)](https://metalwatch-vi.github.io/#proj-shitisix-native-victory) | Self-reported | Pure ARM64 · Direct Metal | [shitisix/native-victory-macos](https://github.com/shitisix/native-victory-macos) |
 | **Leonida Native (LakshanSivakumar)** | [**43.0** (C-)](https://metalwatch-vi.github.io/#proj-leonida-native) | Self-reported | Native Metal · Rosetta | [Private (Issue #3)](https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/3) |
 
-Tracking **46** projects (**36** active, 10 archived) and **270** audited M1-M6 Mac runs · Updated `2026-12-28T22:45:00Z` · Full table & chip hubs: [M1](https://metalwatch-vi.github.io/m1/) · [M2](https://metalwatch-vi.github.io/m2/) · [M3](https://metalwatch-vi.github.io/m3/) · [M4](https://metalwatch-vi.github.io/m4/) · [M5](https://metalwatch-vi.github.io/m5/) · [M6](https://metalwatch-vi.github.io/m6/).
+Tracking **46** projects (**36** active, 10 archived) and **285** audited M1-M6 Mac runs · Updated `2026-12-29T10:35:00Z` · Full table & chip hubs: [M1](https://metalwatch-vi.github.io/m1/) · [M2](https://metalwatch-vi.github.io/m2/) · [M3](https://metalwatch-vi.github.io/m3/) · [M4](https://metalwatch-vi.github.io/m4/) · [M5](https://metalwatch-vi.github.io/m5/) · [M6](https://metalwatch-vi.github.io/m6/).
 
 ## Apple Silicon Reality Check (RAM & GPU Floors)
 
@@ -62,8 +62,8 @@ Tracking **46** projects (**36** active, 10 archived) and **270** audited M1-M6 
 
 | PC Reference | PortWatch Lab | Windows D3D12 | Status |
 | :--- | :---: | :--- | :--- |
-| **larp-more-better** | **95.0%** | 29.2 FPS Lab · 0.33 crashes/h | GitHub Live (★ 2.77k · v0.9.1) · #1 >=100 PortWatch Lab (95.0%) |
-| **vodka** | **94.2%** | 29.7 FPS Lab · 0.15 crashes/h | Discontinued (v0.9.2 · GitHub 451 · No Mirror) · #2 >=100 PortWatch Lab (94.2%) |
+| **larp-more-better** | **97.6%** | 31.0 FPS Lab · 0.22 crashes/h | GitHub Live (★ 2.79k · v0.9.1) · #1 >=100 PortWatch Lab (97.6%) |
+| **vodka** | **94.2%** | 29.7 FPS Lab · 0.15 crashes/h | Discontinued (v0.9.2 · GitHub 451 · No Mirror) · Legacy Baseline (94.2%) |
 
 - **PS5 Watch (PPSA38500):** 0 macOS / MoltenVK boots yet (PS5 Private PC Builds, KytyPS5, AnyPS5-ARM, Metaspero) - see [PS5 Watch](https://metalwatch-vi.github.io/#ps5).
 
