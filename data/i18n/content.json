@@ -15769,5 +15769,110 @@
     "fr": "**`Florida Driving Sim v1.4.2` Égale `91.1` Grade S (`84.9` A v2.1, `★ 14`) sur `20` Nouveaux Tests M1-M5 (`mt-295..mt-317`, `317` Total) :** Ajoute la préparation shaders hors ligne en `2.5m`, `-42%` RT combat (`-5.4 ms`), `-6-7 ms` CPU sans RT, `-31%` GPU FG Retina et FSR 4 Lite optionnel sur M4 ; vérifié à `39.2 med` M5 Max (`mt-305`), `35.8 med` 4K M5 Ultra (`mt-308`), `+11.6%` M5 Max 21:9 (`mt-300`) et `15.2 -> 16.3 -> 17.5 med` sur M4 Pro (`mt-303`).",
     "de": "**`Florida Driving Sim v1.4.2` Zieht Gleich bei `91.1` Note S (`84.9` A v2.1, `★ 14`) über `20` Neue M1-M5-Läufe (`mt-295..mt-317`, `317` Gesamt):** Ergänzt `2.5m` Offline-Shader-Prep, `-42%` Kampf-RT (`-5.4 ms`), `-6-7 ms` RT-Aus-CPU, `-31%` Retina-FG-GPU und optionales M4 FSR 4 Lite; verifiziert mit `39.2 Med` M5 Max (`mt-305`), `35.8 Med` 4K M5 Ultra (`mt-308`), `+11.6%` M5 Max 21:9 (`mt-300`) und `15.2 -> 16.3 -> 17.5 Med` auf M4 Pro (`mt-303`).",
     "pt": "**`Florida Driving Sim v1.4.2` Empata `91.1` Nota S (`84.9` A v2.1, `★ 14`) em `20` Novos Testes M1-M5 (`mt-295..mt-317`, `317` Total):** Adiciona preparação de shaders offline em `2.5m`, `-42%` RT combate (`-5.4 ms`), `-6-7 ms` CPU sem RT, `-31%` GPU FG Retina e FSR 4 Lite opcional no M4; verificado em `39.2 med` M5 Max (`mt-305`), `35.8 med` 4K M5 Ultra (`mt-308`), `+11.6%` M5 Max 21:9 (`mt-300`) e `15.2 -> 16.3 -> 17.5 med` no M4 Pro (`mt-303`)."
+  },
+  "1bfa81462b0a": {
+    "en": "Playable (v0.3.13 · Zero-Wine Native ARM64 Host + CrossArch Guest + Direct Metal · Self-reported cap awaiting FG=0 logs)",
+    "es": "Jugable (v0.3.13 · Host ARM64 nativo sin Wine + Guest CrossArch + Direct Metal · Tope autodeclarado a la espera de logs FG=0)",
+    "fr": "Jouable (v0.3.13 · Hôte ARM64 natif sans Wine + Invité CrossArch + Direct Metal · Plafonné auto-déclaré en attente de logs FG=0)",
+    "de": "Spielbar (v0.3.13 · Wine-freier nativer ARM64-Host + CrossArch-Gast + Direct Metal · Eigenangabe-Cap bis FG=0-Logs vorliegen)",
+    "pt": "Jogável (v0.3.13 · Host ARM64 nativo sem Wine + Guest CrossArch + Direct Metal · Teto autodeclarado aguardando logs FG=0)"
+  },
+  "c799e5db2fb7": {
+    "en": "Active Zero-Wine Apple Silicon runtime (Silica01/Silica, v0.3.13, 2b41509, ★ 22) built as a Zero-Wine Native ARM64 Host pairing Apple CrossArchitecture x86-64 guest execution with Direct Metal (macOS 27 default; Wine fallback on macOS 15-26; NOT Pure ARM64 AOT). Ships HDR output, Bluetooth audio (340bfb80), 2x/3x Frame Generation, Xbox BLE controller support (#1), qsort guest fix (fe5ab342), Wave64->SIMD32 half-tile roof depth reduction fix (51d33202), and Metal 4 RT index-decode compute batching (#3: 2-64 arrays per dispatch cutting dispatches 6,357 -> 530 [-91.7%], M5 Pro GPU 1.042 -> 0.309 us [-70.4%], CPU 1.417 -> 0.482 us [-66.0%], M5 base 64.64 -> 40.87 us; open-world FG=0 FPS unmeasured). Strictly capped at Self-reported (<= 52.0 MW-Score, 0 performance points) until community testers submit independent multi-Mac FG=0 native FPS logs via /bench/ (M1-M6, 16 GB UMA, 30m+ sessions) to unlock its Verified score.",
+    "es": "Runtime activo sin Wine para Apple Silicon (Silica01/Silica, v0.3.13, 2b41509, ★ 22) construido como host ARM64 nativo sin Wine que combina ejecución invitada x86-64 mediante Apple CrossArchitecture con Direct Metal (predeterminado en macOS 27; respaldo con Wine en macOS 15-26; NO es ARM64 Puro AOT). Incluye salida HDR, audio Bluetooth (340bfb80), Frame Generation 2x/3x, soporte para mando Xbox BLE (#1), corrección de qsort invitado (fe5ab342), arreglo de reducción de profundidad de medio tile en techos Wave64->SIMD32 (51d33202) y agrupación de cómputo para decodificación de índices RT en Metal 4 (#3: 2-64 arreglos por dispatch reduciendo dispatches 6,357 -> 530 [-91.7%], GPU M5 Pro 1.042 -> 0.309 us [-70.4%], CPU 1.417 -> 0.482 us [-66.0%], M5 base 64.64 -> 40.87 us; FPS FG=0 en mundo abierto sin medir). Queda limitado estrictamente a Autodeclarado (<= 52.0 MW-Score, 0 puntos de rendimiento) hasta que la comunidad envíe logs independientes de FPS nativos FG=0 multi-Mac vía /bench/ (M1-M6, 16 GB UMA, sesiones de 30m+) para desbloquear su nota Verificada.",
+    "fr": "Runtime actif sans Wine pour Apple Silicon (Silica01/Silica, v0.3.13, 2b41509, ★ 22) conçu comme un hôte ARM64 natif sans Wine associant l'exécution invitée x86-64 Apple CrossArchitecture à Direct Metal (par défaut sur macOS 27 ; repli Wine sur macOS 15-26 ; PAS ARM64 Pur AOT). Intègre sortie HDR, audio Bluetooth (340bfb80), Frame Generation 2x/3x, prise en charge manette Xbox BLE (#1), correctif qsort invité (fe5ab342), correctif de réduction de profondeur demi-tuile Wave64->SIMD32 sur les toits (51d33202) et regroupement compute de décodage d'index RT Metal 4 (#3 : 2-64 tableaux par dispatch réduisant les dispatches 6,357 -> 530 [-91.7%], GPU M5 Pro 1.042 -> 0.309 us [-70.4%], CPU 1.417 -> 0.482 us [-66.0%], M5 base 64.64 -> 40.87 us ; FPS FG=0 en monde ouvert non mesurés). Strictement plafonné en Auto-déclaré (<= 52.0 MW-Score, 0 point de performance) jusqu'à ce que des testeurs soumettent des logs FPS natifs FG=0 multi-Mac indépendants via /bench/ (M1-M6, 16 Go UMA, sessions 30m+) pour débloquer sa note Vérifiée.",
+    "de": "Aktive Wine-freie Apple-Silicon-Laufzeit (Silica01/Silica, v0.3.13, 2b41509, ★ 22) als nativer ARM64-Host ohne Wine, der Apple-CrossArchitecture-x86-64-Gastausführung mit Direct Metal kombiniert (Standard ab macOS 27; Wine-Fallback unter macOS 15-26; KEIN reines ARM64 AOT). Bietet HDR-Ausgabe, Bluetooth-Audio (340bfb80), 2x/3x Frame Generation, Xbox-BLE-Controller-Support (#1), Gast-qsort-Fix (fe5ab342), Wave64->SIMD32-Halbtile-Tiefenreduktions-Fix für Dächer (51d33202) und Metal-4-RT-Index-Decode-Compute-Batching (#3: 2-64 Arrays pro Dispatch senken Dispatches 6,357 -> 530 [-91.7%], M5 Pro GPU 1.042 -> 0.309 us [-70.4%], CPU 1.417 -> 0.482 us [-66.0%], M5 Basis 64.64 -> 40.87 us; Open-World-FG=0-FPS ungemessen). Strikt auf Eigenangabe gedeckelt (<= 52.0 MW-Score, 0 Leistungspunkte), bis Tester unabhängige Multi-Mac-FG=0-Nativ-FPS-Logs über /bench/ (M1-M6, 16 GB UMA, 30m+) einreichen, um den Verifiziert-Status freizuschalten.",
+    "pt": "Runtime ativo sem Wine para Apple Silicon (Silica01/Silica, v0.3.13, 2b41509, ★ 22) estruturado como host ARM64 nativo sem Wine combinando execução guest x86-64 Apple CrossArchitecture com Direct Metal (padrão no macOS 27; fallback Wine no macOS 15-26; NÃO é ARM64 Puro AOT). Inclui saída HDR, áudio Bluetooth (340bfb80), Frame Generation 2x/3x, suporte a controle Xbox BLE (#1), correção de qsort guest (fe5ab342), correção de redução de profundidade de meio tile em telhados Wave64->SIMD32 (51d33202) e agrupamento compute de decodificação de índices RT Metal 4 (#3: 2-64 arrays por dispatch cortando dispatches 6,357 -> 530 [-91.7%], GPU M5 Pro 1.042 -> 0.309 us [-70.4%], CPU 1.417 -> 0.482 us [-66.0%], M5 base 64.64 -> 40.87 us; FPS FG=0 em mundo aberto não medidos). Estritamente limitado a Autodeclarado (<= 52.0 MW-Score, 0 pontos de desempenho) até que testadores enviem logs independentes de FPS nativo FG=0 multi-Mac via /bench/ (M1-M6, 16 GB UMA, sessões 30m+) para desbloquear a nota Verificada."
+  },
+  "49a0466cd74b": {
+    "en": "Active Zero-Wine macOS 27 runtime (v0.3.13) pairing a native ARM64 host, Apple CrossArchitecture guest, and Direct Metal with HDR, Bluetooth audio, and 2x/3x FG. Capped at Self-reported until testers submit independent FG=0 native FPS logs via /bench/ to unlock Verified.",
+    "es": "Runtime activo sin Wine para macOS 27 (v0.3.13) que combina host ARM64 nativo, guest Apple CrossArchitecture y Direct Metal con HDR, audio Bluetooth y FG 2x/3x. Limitado a Autodeclarado hasta recibir logs independientes de FPS nativos FG=0 vía /bench/ para desbloquear Verificado.",
+    "fr": "Runtime actif sans Wine pour macOS 27 (v0.3.13) combinant hôte ARM64 natif, invité Apple CrossArchitecture et Direct Metal avec HDR, audio Bluetooth et FG 2x/3x. Plafonné en Auto-déclaré jusqu'à l'envoi de logs FPS natifs FG=0 indépendants via /bench/ pour passer Vérifié.",
+    "de": "Aktive Wine-freie macOS-27-Laufzeit (v0.3.13) mit nativem ARM64-Host, Apple-CrossArchitecture-Gast und Direct Metal samt HDR, Bluetooth-Audio und 2x/3x FG. Auf Eigenangabe gedeckelt, bis unabhängige FG=0-Nativ-FPS-Logs über /bench/ den Verifiziert-Status freischalten.",
+    "pt": "Runtime ativo sem Wine no macOS 27 (v0.3.13) combinando host ARM64 nativo, guest Apple CrossArchitecture e Direct Metal com HDR, áudio Bluetooth e FG 2x/3x. Limitado a Autodeclarado até que testadores enviem logs independentes de FPS nativo FG=0 via /bench/ para desbloquear Verificado."
+  },
+  "f83efd6c9967": {
+    "en": "Architecture: Zero-Wine Native ARM64 Host + Apple CrossArchitecture x86-64 Guest + Direct Metal (macOS 27 default; Wine fallback on macOS 15-26), with HDR, Bluetooth audio (340bfb80), and optional 2x/3x Frame Generation",
+    "es": "Arquitectura: Host ARM64 nativo sin Wine + Guest x86-64 Apple CrossArchitecture + Direct Metal (predeterminado en macOS 27; respaldo Wine en macOS 15-26), con HDR, audio Bluetooth (340bfb80) y Frame Generation opcional 2x/3x",
+    "fr": "Architecture : Hôte ARM64 natif sans Wine + Invité x86-64 Apple CrossArchitecture + Direct Metal (par défaut macOS 27 ; repli Wine macOS 15-26), avec HDR, audio Bluetooth (340bfb80) et Frame Generation 2x/3x optionnelle",
+    "de": "Architektur: Wine-freier nativer ARM64-Host + Apple-CrossArchitecture-x86-64-Gast + Direct Metal (macOS 27 Standard; Wine-Fallback macOS 15-26), mit HDR, Bluetooth-Audio (340bfb80) und optionaler 2x/3x Frame Generation",
+    "pt": "Arquitetura: Host ARM64 nativo sem Wine + Guest x86-64 Apple CrossArchitecture + Direct Metal (padrão macOS 27; fallback Wine macOS 15-26), com HDR, áudio Bluetooth (340bfb80) e Frame Generation opcional 2x/3x"
+  },
+  "91428f8f448d": {
+    "en": "v0.3.13 (2b41509) velocity: fixed Xbox BLE controller input (#1), qsort guest compatibility (fe5ab342), Wave64->SIMD32 half-tile roof depth reduction (51d33202), and Bluetooth audio (340bfb80)",
+    "es": "Ritmo de v0.3.13 (2b41509): corrige entrada de mando Xbox BLE (#1), compatibilidad de qsort invitado (fe5ab342), reducción de profundidad de medio tile en techos Wave64->SIMD32 (51d33202) y audio Bluetooth (340bfb80)",
+    "fr": "Rythme v0.3.13 (2b41509) : corrige les manettes Xbox BLE (#1), la compatibilité qsort invité (fe5ab342), la réduction de profondeur demi-tuile Wave64->SIMD32 sur les toits (51d33202) et l'audio Bluetooth (340bfb80)",
+    "de": "v0.3.13-Tempo (2b41509): behebt Xbox-BLE-Controller-Eingabe (#1), Gast-qsort-Kompatibilität (fe5ab342), Wave64->SIMD32-Halbtile-Tiefenreduktion bei Dächern (51d33202) und Bluetooth-Audio (340bfb80)",
+    "pt": "Ritmo v0.3.13 (2b41509): corrige entrada de controle Xbox BLE (#1), compatibilidade qsort guest (fe5ab342), redução de profundidade de meio tile em telhados Wave64->SIMD32 (51d33202) e áudio Bluetooth (340bfb80)"
+  },
+  "99cc747653a8": {
+    "en": "Metal 4 RT index-decode compute batching (#3, 2-64 arrays): cuts dispatches 6,357 -> 530 (-91.7%), M5 Pro GPU 1.042 -> 0.309 us (-70.4%), CPU 1.417 -> 0.482 us (-66.0%), M5 base 64.64 -> 40.87 us (micro-dispatch verified; gameplay FG=0 FPS unmeasured)",
+    "es": "Agrupación compute de decodificación de índices RT Metal 4 (#3, 2-64 arreglos): reduce dispatches 6,357 -> 530 (-91.7%), GPU M5 Pro 1.042 -> 0.309 us (-70.4%), CPU 1.417 -> 0.482 us (-66.0%), M5 base 64.64 -> 40.87 us (micro-dispatch verificado; FPS FG=0 en juego sin medir)",
+    "fr": "Regroupement compute de décodage d'index RT Metal 4 (#3, 2-64 tableaux) : réduit les dispatches 6,357 -> 530 (-91.7%), GPU M5 Pro 1.042 -> 0.309 us (-70.4%), CPU 1.417 -> 0.482 us (-66.0%), M5 base 64.64 -> 40.87 us (micro-dispatch vérifié ; FPS FG=0 en jeu non mesurés)",
+    "de": "Metal-4-RT-Index-Decode-Compute-Batching (#3, 2-64 Arrays): senkt Dispatches 6,357 -> 530 (-91.7%), M5 Pro GPU 1.042 -> 0.309 us (-70.4%), CPU 1.417 -> 0.482 us (-66.0%), M5 Basis 64.64 -> 40.87 us (Mikro-Dispatch verifiziert; Gameplay-FG=0-FPS ungemessen)",
+    "pt": "Agrupamento compute de decodificação de índices RT Metal 4 (#3, 2-64 arrays): corta dispatches 6,357 -> 530 (-91.7%), GPU M5 Pro 1.042 -> 0.309 us (-70.4%), CPU 1.417 -> 0.482 us (-66.0%), M5 base 64.64 -> 40.87 us (micro-dispatch verificado; FPS FG=0 em gameplay não medidos)"
+  },
+  "cdaf6d458533": {
+    "en": "Capped at Self-reported (<= 52.0 MW-Score, 0 performance points): needs independent multi-Mac FG=0 (Frame Generation OFF) native FPS logs submitted via /bench/ (M1-M6, 16 GB, 30m+) to unlock Verified status",
+    "es": "Limitado a Autodeclarado (<= 52.0 MW-Score, 0 puntos de rendimiento): necesita logs independientes de FPS nativos FG=0 (Frame Generation desactivado) multi-Mac enviados vía /bench/ (M1-M6, 16 GB, 30m+) para desbloquear estado Verificado",
+    "fr": "Plafonné en Auto-déclaré (<= 52.0 MW-Score, 0 point de performance) : nécessite des logs FPS natifs FG=0 (Frame Generation désactivée) multi-Mac indépendants soumis via /bench/ (M1-M6, 16 Go, 30m+) pour débloquer le statut Vérifié",
+    "de": "Auf Eigenangabe gedeckelt (<= 52.0 MW-Score, 0 Leistungspunkte): benötigt unabhängige Multi-Mac-FG=0-Nativ-FPS-Logs (Frame Generation AUS) über /bench/ (M1-M6, 16 GB, 30m+), um den Verifiziert-Status freizuschalten",
+    "pt": "Limitado a Autodeclarado (<= 52.0 MW-Score, 0 pontos de desempenho): precisa de logs independentes de FPS nativo FG=0 (Frame Generation desligado) multi-Mac enviados via /bench/ (M1-M6, 16 GB, 30m+) para desbloquear status Verificado"
+  },
+  "e1b094c559c5": {
+    "en": "Micro-dispatch win in #3 (-91.7% RT index dispatches) lacks open-world native FG=0 gameplay ABBA FPS verification; #4 follow-up remains open",
+    "es": "La ganancia de micro-dispatch en #3 (-91.7% dispatches de índice RT) carece de verificación ABBA de FPS nativos FG=0 en mundo abierto; el seguimiento #4 sigue abierto",
+    "fr": "Le gain micro-dispatch de #3 (-91.7% dispatches d'index RT) manque de vérification ABBA FPS natifs FG=0 en monde ouvert ; le suivi #4 reste ouvert",
+    "de": "Der Mikro-Dispatch-Gewinn aus #3 (-91.7% RT-Index-Dispatches) hat noch keine Open-World-FG=0-ABBA-FPS-Prüfung; Folge-Ticket #4 bleibt offen",
+    "pt": "O ganho de micro-dispatch em #3 (-91.7% dispatches de índice RT) ainda não tem verificação ABBA de FPS nativo FG=0 em mundo aberto; o acompanhamento #4 segue aberto"
+  },
+  "d3a13463006b": {
+    "en": "Playable 3D world (Self-reported)",
+    "es": "Mundo 3D jugable (Autodeclarado)",
+    "fr": "Monde 3D jouable (Auto-déclaré)",
+    "de": "Spielbare 3D-Welt (Eigenangabe)",
+    "pt": "Mundo 3D jogável (Autodeclarado)"
+  },
+  "b0a280ec880e": {
+    "en": "Direct Metal + HDR + #3 RT batch (-91.7%)",
+    "es": "Direct Metal + HDR + lote RT #3 (-91.7%)",
+    "fr": "Direct Metal + HDR + lot RT #3 (-91.7%)",
+    "de": "Direct Metal + HDR + #3 RT-Batch (-91.7%)",
+    "pt": "Direct Metal + HDR + lote RT #3 (-91.7%)"
+  },
+  "f51ebe914b47": {
+    "en": "Awaiting verified FG=0 logs (0 pts)",
+    "es": "Esperando logs FG=0 verificados (0 pts)",
+    "fr": "En attente de logs FG=0 vérifiés (0 pt)",
+    "de": "Wartet auf verifizierte FG=0-Logs (0 Pkt.)",
+    "pt": "Aguardando logs FG=0 verificados (0 pts)"
+  },
+  "9a6f6b11c0f3": {
+    "en": "v0.3.13 BLE/BT/qsort fixes (Self-reported)",
+    "es": "Correcciones BLE/BT/qsort v0.3.13 (Autodeclarado)",
+    "fr": "Correctifs BLE/BT/qsort v0.3.13 (Auto-déclaré)",
+    "de": "v0.3.13 BLE/BT/qsort-Fixes (Eigenangabe)",
+    "pt": "Correções BLE/BT/qsort v0.3.13 (Autodeclarado)"
+  },
+  "6e0d2e92554c": {
+    "en": "No HW RT/Mesh; WinMac runs ~9-10 real FPS (Series S, RAYS=0) and Pure ARM64 BareMetalVI runs 25m crash-free at 9.4 GB wired.",
+    "es": "Sin HW RT/Mesh; WinMac logra ~9-10 FPS reales (Series S, RAYS=0) y BareMetalVI ARM64 Puro corre 25m sin cierres a 9,4 GB cableados.",
+    "fr": "Sans HW RT/Mesh ; WinMac atteint ~9-10 FPS réels (Series S, RAYS=0) et BareMetalVI ARM64 Pur tient 25m sans crash à 9,4 Go câblés.",
+    "de": "Kein HW RT/Mesh; WinMac erreicht ~9-10 echte FPS (Series S, RAYS=0) und reines ARM64 BareMetalVI läuft 25m stabil bei 9,4 GB Wired.",
+    "pt": "Sem HW RT/Mesh; WinMac roda a ~9-10 FPS reais (Series S, RAYS=0) e BareMetalVI ARM64 Puro roda 25m sem crashes em 9,4 GB wired."
+  },
+  "a39cea2a8355": {
+    "en": "No HW RT/Mesh; 16 GB runs tuned Series S (~10 FPS); 32 GB runs FDS cleanly (9.5-10.8 med, 10m+, 0 GPU err).",
+    "es": "Sin HW RT/Mesh; 16 GB ejecuta Series S ajustado (~10 FPS); 32 GB ejecuta FDS limpio (9,5-10,8 med, 10m+, 0 err GPU).",
+    "fr": "Sans HW RT/Mesh ; 16 Go fait tourner Series S ajusté (~10 FPS) ; 32 Go fait tourner FDS proprement (9,5-10,8 med, 10m+, 0 err GPU).",
+    "de": "Kein HW RT/Mesh; 16 GB schafft angepasstes Series S (~10 FPS); 32 GB läuft sauber mit FDS (9,5-10,8 med, 10m+, 0 GPU-Fehler).",
+    "pt": "Sem HW RT/Mesh; 16 GB roda Series S ajustado (~10 FPS); 32 GB roda FDS limpo (9,5-10,8 med, 10m+, 0 err GPU)."
+  },
+  "bb26631c31ce": {
+    "en": "ZverDVD leads M1 Max (18.4 med Verified on 64 GB, 21-23 avg on 32 GB); WinMac 13.5 med, BareMetalVI 6.2-8.1 ARM64.",
+    "es": "ZverDVD lidera M1 Max (18,4 med Verificado en 64 GB, 21-23 avg en 32 GB); WinMac 13,5 med, BareMetalVI 6,2-8,1 ARM64.",
+    "fr": "ZverDVD mène sur M1 Max (18,4 med Vérifié sur 64 Go, 21-23 avg sur 32 Go) ; WinMac 13,5 med, BareMetalVI 6,2-8,1 ARM64.",
+    "de": "ZverDVD führt auf M1 Max (18,4 med Verifiziert auf 64 GB, 21-23 avg auf 32 GB); WinMac 13,5 med, BareMetalVI 6,2-8,1 ARM64.",
+    "pt": "ZverDVD lidera no M1 Max (18,4 med Verificado em 64 GB, 21-23 avg em 32 GB); WinMac 13,5 med, BareMetalVI 6,2-8,1 ARM64."
   }
 }

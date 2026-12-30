@@ -1,10 +1,10 @@
-# Hypotheses for validation | MetalWatch VI v3.15
+# Hypotheses for validation | MetalWatch VI v3.16
 
 [Router](../index.md) · [Core](../../playbook.md) · [Source data](../../playbook.json)
 
 These hypotheses require validation on Apple Silicon before use.
 
-## Hypotheses (25)
+## Hypotheses (30)
 
 ### hyp-readers-opt-ir
 
@@ -972,3 +972,187 @@ These hypotheses require validation on Apple Silicon before use.
   - `trap-wine-qos-eperm-priority-inversion`
 - **guide** [darwin-scheduler-present](../guides/darwin-scheduler-present.md)
 - **last_verified_utc** 2026-12-29T00:30:00Z
+
+### hyp-ane-async-fg0-gi-vs-mtl4ml-nax
+
+- **title** B-316-01: Async Native FG=0 RT GI Denoising on Separate ANE (M3/M4) vs GPU-Timeline MTL4ML / M5 NAX
+- **tier** 2
+- **domain** ANE & GPU ML Architecture
+- **evidence** hypothesis
+- **effort** High
+- **applies_to_chips**
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **symbols_or_flags**
+  - `MLComputeUnits.cpuAndNeuralEngine`
+  - `IOSurface`
+  - `MTL4MachineLearningCommandEncoder`
+  - `MTLTensor`
+- **donors**
+  - **label** HybridMac #73 + Apple Metal 4 / Core ML Docs · **url** <https://github.com/TheHandsomeShr3k/HybridMac/pull/73>
+- **pc_or_engine_anchor** Core ML .cpuAndNeuralEngine + IOSurface executes on physically separate ANE silicon, whereas MTL4MachineLearningCommandEncoder + MTLTensor runs on the Metal GPU timeline and M5 NAX lives inside GPU shader cores.
+- **expected_mac_impact** Overlap lightweight RT GI / shadow denoising on the idle ANE during M3/M4 native FG=0 frames without stealing GPU shader occupancy.
+- **metal_mechanism** Double-buffer compact half-res irradiance/guide buffers via zero-copy IOSurface CVPixelBuffers dispatched to Core ML .cpuAndNeuralEngine asynchronously alongside next-frame G-buffer rasterization.
+- **mac_caveats**
+  - Monitor +RAM footprint on 16-24 GB Macs (+410 MB observed in HybridMac #73) and IOSurface handoff latency (13-19 ms readiness); keep strictly FG=0 verified.
+- **validation_test_1h** 60-min M3 Pro / M4 Max FG=0 ABBA comparing GPU denoiser vs async ANE Core ML denoiser: measure native FPS, GPU ms, phys_footprint, HOST_VM_INFO64 compressor, and temporal PSNR >= 48 dB.
+- **related_ids**
+  - `pat-ane-coreml-iosurface-fg-offload`
+  - `pat-metalfx-prewarm-16gb-budget-atomics`
+- **guide** [upscaling-nax-metalfx](../guides/upscaling-nax-metalfx.md)
+- **last_verified_utc** 2026-12-30T11:30:00Z
+
+### hyp-gpu-stream-compacted-dense-icb
+
+- **title** B-316-02: GPU Stream-Compacted Dense ICB With GPU-Counted Execution Range (Apple9+)
+- **tier** 2
+- **domain** TBDR & Indirect Draws
+- **evidence** hypothesis
+- **effort** Med
+- **applies_to_chips**
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **symbols_or_flags**
+  - `MTLIndirectCommandBufferExecutionRange`
+  - `MTLIndirectCommandBuffer`
+- **donors**
+  - **label** Mullion #818 + Apple Metal Feature Tables (Oct 23, 2026) · **url** <https://github.com/dttdrv/mullion/pull/818>
+- **pc_or_engine_anchor** Sparse indirect draw tables waste ~950/1,300 zero-size slots per frame; Mullion #818 proved 149.5x dispatch reduction using GPU-counted indirect execution ranges.
+- **expected_mac_impact** Eliminate zero-size indirect draw overhead and CPU count readbacks on Apple9+ without stalling the GPU timeline.
+- **metal_mechanism** Run a compute prefix-sum stream-compaction kernel writing surviving draw descriptors into a dense ICB and populating MTLIndirectCommandBufferExecutionRange directly on GPU.
+- **mac_caveats**
+  - Gate mesh ICBs strictly on Apple9+ (M3-M6); validate shaders on Metal 3 due to Metal 4 shader validation range-read bug (#818).
+- **validation_test_1h** 60-min FG=0 ABBA on M4 Max & M5 Pro measuring GPU indirect draw ms, zero-size slot count, and 0 Metal 3 shader validation errors.
+- **related_ids**
+  - `pat-gpu-counted-icb-mesh-fusion-rt-batch`
+  - `pat-icb-indirect`
+- **guide** [tbdr-pass-fusion](../guides/tbdr-pass-fusion.md)
+- **last_verified_utc** 2026-12-30T11:30:00Z
+
+### hyp-single-va-alias-planner-and-radix-viewpool
+
+- **title** B-316-03 & B-03: Single-Canonical-VA Alias Dependency Planner + 2-Level Lock-Free GPU-VA Radix ViewPool
+- **tier** 2
+- **domain** Metal 4 Sync & Bindless
+- **evidence** hypothesis
+- **effort** High
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **symbols_or_flags**
+  - `MTLTextureViewPool`
+  - `WINMAC_MTL4_ALIAS_BEFORE=1`
+- **donors**
+  - **label** BareMetalVI #1237 + WinMac #893/#628 · **url** <https://github.com/sahib453/WinMac/pull/893>
+- **pc_or_engine_anchor** Dual bytesNoCopy VAs trigger 65,536/65,536 AGX stale reads (#1237), blanket alias barriers waste 0.5-1.2 ms (#893), and linear slot lookup / ARC view pools leak or stall (#628/#828).
+- **expected_mac_impact** Guarantee 0 dual-VA stale reads without MTLSharedEvent flushes, automate minimal #893-style alias barriers, and cut view lookup CPU without ARC retention leaks.
+- **metal_mechanism** Key all resource bindings off (allocation_id, physical_byte_range) under one canonical MTLBuffer VA to drive exact interval-overlap alias barriers (B-316-03), paired with a 2-level lock-free GPU-VA radix directory into generation-tagged MTLTextureViewPool slots (B-03, superseding WinMac #628 FAST_SLOTS).
+- **mac_caveats**
+  - Audit ObjC ARC retain/release balance on pooled views (avoid WinMac #828/#847 59k-view leak); test M3 Pro 18 GB for 0 iogpu=3 hangs (#860).
+- **validation_test_1h** Dual-view coherence probe (0/40 stale without MTLSharedEvent) + 60-min FG=0 ABBA on M3 Pro 18 GB & M5 Max measuring barrier count, view lookup CPU us, and 0 leaked views.
+- **related_ids**
+  - `pat-mtl4-surgical-2prog-alias-barriers`
+  - `trap-agx-dual-va-stale-and-encoder-freeze`
+  - `trap-winmac-viewpool-arc-leak-and-16gb-800p`
+- **guide** [metal4-sync-compute-tbdr](../guides/metal4-sync-compute-tbdr.md)
+- **last_verified_utc** 2026-12-30T11:30:00Z
+
+### hyp-zero-wineserver-and-ulock-events
+
+- **title** B-01 & B-02: Capability-Gated Zero-wineserver Checklist & Linearizable FEAT_LSE + __ulock_wait2 Events
+- **tier** 2
+- **domain** Zero-Wine & Darwin Sync
+- **evidence** hypothesis
+- **effort** Med
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **symbols_or_flags**
+  - `FEAT_LSE`
+  - `__ulock_wait2`
+  - `os_sync_wait_on_address`
+- **donors**
+  - **label** Silica #1 + Mast #152 + WinMac #789 · **url** <https://github.com/Silica01/Silica/issues/1>
+- **pc_or_engine_anchor** Zero-wineserver hosts expose peripheral/protection gaps (Silica #1 BLE controllers, Mast #152 PAGE_READONLY race), while polling watchdog workarounds (WinMac #789) waste CPU and jitter p99.
+- **expected_mac_impact** Safe zero-wineserver migration without controller/crash regressions (B-01) and lower p99 thread wake latency with zero watchdog spin threads (B-02).
+- **metal_mechanism** Enforce a 6-point capability gate before defaulting off wineserver (HID/BLE, audio, Mast #152, saves, 16 GB soak, FG=0 ABBA); implement guest events with FEAT_LSE atomic transitions + __ulock_wait2 / os_sync_wait_on_address nanosecond waits.
+- **mac_caveats**
+  - Keep Mast ARM64EC opt-in until #152 fix; verify linearizability under high thread contention (0 lost wakeups).
+- **validation_test_1h** Multi-threaded lost-wakeup stress (10M ops, 0 stalls) + 60-min FG=0 ABBA on M3 Pro & M5 Pro verifying BLE controller, audio, and p99 frame time.
+- **related_ids**
+  - `pat-mast-1040-wine18-arm64ec-and-air-720p`
+  - `trap-mast-152-arm64ec-prot-change-race`
+  - `hyp-xnu-unfairlock-clutch-qos-workgroup`
+- **guide** [aot-hw-tso-post-rosetta](../guides/aot-hw-tso-post-rosetta.md)
+- **last_verified_utc** 2026-12-30T11:30:00Z
+
+### hyp-pc-to-16gb-antifrag-v316-pack
+
+- **title** PC-to-16 GB UMA & Compiler Backpressure Pack (larp-more-better #1345/#1346/#1348/#1349/#1390/#1391)
+- **tier** 2
+- **domain** 16 GB UMA & Archives
+- **evidence** pc_verified_mac_untested
+- **effort** Med
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **symbols_or_flags**
+  - `device.supportsPlacementSparse`
+  - `HOST_VM_INFO64`
+  - `MTLResourcePurgeableStateEmpty`
+- **donors**
+  - **label** larp-more-better #1345/#1346/#1348/#1349/#1390/#1391 · **url** <https://github.com/larp-more-better/larp-more-better/pull/1345>
+- **pc_or_engine_anchor** PC measurements: #1345 empty-heap cap 544->160 MiB; #1346 UAV counter swap_remove 1,000,000->0 (17.28->0.0006 ms); #1348 monotonic lower-bound dirty watch 524k->1k (4,479->4.55 us); #1349 bounded ordered shader writer 127->15 MiB; #1390 demand-committed placement-sparse buffers; #1391 pressure-gated background heap refill.
+- **expected_mac_impact** Trim ~380 MiB idle heap bloat, ~100 MiB+ prewarm RAM, and multi-ms watch/counter CPU spikes on 16 GB Apple Silicon Macs.
+- **metal_mechanism** Port empty-heap retention cap (EXCLUDING #1345's 128 MiB mip-cap dead end), O(1) swap_remove UAV counters, monotonic lower-bound watch dedup, bounded ordered compiler payload drop, runtime-gated device.supportsPlacementSparse (covering M1 Apple7 Fn9 through M6), and HOST_VM_INFO64 pressure-gated heap refill reclaiming physical backing.
+- **mac_caveats**
+  - STRICTLY EXCLUDE #1345's 128 MiB mip-cap (dead-kept-mips-128-flush-storm); on Apple Silicon UMA destroy/reclaim backing rather than 'migrating' evicted buffers to CPU shared memory.
+- **validation_test_1h** 60-min 16 GB M4/M5 FG=0 traversal + cold prewarm ABBA logging HOST_VM_INFO64 compressor peak, phys_footprint, prewarm RSS, and 0 OOM/flush storms.
+- **related_ids**
+  - `pat-hayt-4mib-lazy-residency-and-vm-telemetry`
+  - `dead-kept-mips-128-flush-storm`
+  - `hyp-16gb-antifrag-and-worksteal-pretrans`
+  - `err-mtl4compiler-concurrent-fb22683138`
+- **guide** [residency-heaps-uma](../guides/residency-heaps-uma.md)
+- **last_verified_utc** 2026-12-30T11:30:00Z

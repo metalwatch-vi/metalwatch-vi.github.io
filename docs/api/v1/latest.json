@@ -8,10 +8,10 @@
   "mw_score_preview_until": "2027-01-01",
   "policy": "Independent technical tracker. Zero game files, binaries, title shaders, screenshots, videos, or game download links. Public open-source metadata and user-reported hardware observations only.",
   "counts": {
-    "projects_total": 46,
-    "projects_public": 41,
+    "projects_total": 47,
+    "projects_public": 42,
     "projects_private": 5,
-    "native_track": 17,
+    "native_track": 18,
     "fast_track": 29,
     "mac_tests": 317
   },
@@ -66,8 +66,8 @@
     }
   },
   "playbook": {
-    "version": "v3.15",
-    "updated_utc": "2026-12-29T00:30:00Z",
+    "version": "v3.16",
+    "updated_utc": "2026-12-30T11:30:00Z",
     "blueprints": [
       {
         "slug": "mach-vm-uma",
@@ -83,13 +83,13 @@
       },
       {
         "slug": "rt-bvh-metalfx-denoised",
-        "title": "Persistent Console BVH Mirroring, HW RT & MetalFX Reconstruction (v1.12)",
+        "title": "Persistent Console BVH Mirroring, HW RT & MetalFX Reconstruction (v1.13)",
         "priority": "Critical · #3",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/rt-bvh-metalfx-denoised.md"
       },
       {
         "slug": "upscaling-nax-metalfx",
-        "title": "MetalFX 4, FSR 4 INT8 NAX, MTLTensor & HDR10 Reconstruction (v1.5)",
+        "title": "MetalFX 4, FSR 4 INT8 NAX, MTLTensor & HDR10 Reconstruction (v1.6)",
         "priority": "Critical · #4",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/upscaling-nax-metalfx.md"
       },
@@ -101,7 +101,7 @@
       },
       {
         "slug": "tbdr-pass-fusion",
-        "title": "TBDR Pass Fusion, Indirect Splits, Tile Limits & Compression (v1.14)",
+        "title": "TBDR Pass Fusion, Indirect Splits, Tile Limits & Compression (v1.15)",
         "priority": "High · #6",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/tbdr-pass-fusion.md"
       },
@@ -113,43 +113,43 @@
       },
       {
         "slug": "aot-hw-tso-post-rosetta",
-        "title": "Post-Rosetta (macOS 28) Static AOT, HW TSO, Patching & ABI (v1.12)",
+        "title": "Post-Rosetta (macOS 28) Static AOT, HW TSO, Patching & ABI (v1.13)",
         "priority": "Strategic · #8",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/aot-hw-tso-post-rosetta.md"
       },
       {
         "slug": "air-mtlb-archives",
-        "title": "Direct In-Process AIR, MTLB Containers, Pipeline Archives & Validation (v1.2)",
+        "title": "Direct In-Process AIR, MTLB Containers, Pipeline Archives & Validation (v1.3)",
         "priority": "High · #9",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/air-mtlb-archives.md"
       },
       {
         "slug": "darwin-scheduler-present",
-        "title": "Darwin/XNU Scheduling, Rosetta Faults, Wine Exit & Split Present (v1.1)",
+        "title": "Darwin/XNU Scheduling, Rosetta Faults, Wine Exit & Split Present (v1.2)",
         "priority": "Critical · #10",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/darwin-scheduler-present.md"
       },
       {
         "slug": "residency-heaps-uma",
-        "title": "MTLResidencySet, Adaptive UMA Fallback, Heap Partitioning & 16 GB Budgets (v1.1)",
+        "title": "MTLResidencySet, Adaptive UMA Fallback, Heap Partitioning & 16 GB Budgets (v1.2)",
         "priority": "Critical · #11",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/residency-heaps-uma.md"
       },
       {
         "slug": "metal4-sync-compute-tbdr",
-        "title": "Metal 4 Sync, Apple9 Coherent Compute, HSR/Early-Z & Depth Invariance (v1.1)",
+        "title": "Metal 4 Sync, Apple9 Coherent Compute, HSR/Early-Z & Depth Invariance (v1.2)",
         "priority": "Critical · #12",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/metal4-sync-compute-tbdr.md"
       },
       {
         "slug": "streaming-upload-cpu-sync",
-        "title": "Zero-Stall Texture Sync, Coalesced Blits, Staging Rings & Lock-Free Producer Handoffs (v1.0)",
+        "title": "Zero-Stall Texture Sync, Coalesced Blits, Staging Rings & Lock-Free Producer Handoffs (v1.1)",
         "priority": "Critical · #13",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/streaming-upload-cpu-sync.md"
       },
       {
         "slug": "agx-wave32-rog-invariance",
-        "title": "AGX Wave64->SIMD32 Proofs, Raster Order Groups, Float Invariance & Apple7-10 Errata (v1.0)",
+        "title": "AGX Wave64->SIMD32 Proofs, Raster Order Groups, Float Invariance & Apple7-10 Errata (v1.1)",
         "priority": "Critical · #14",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/agx-wave32-rog-invariance.md"
       }
@@ -1483,6 +1483,59 @@
       "builds_on_this": [],
       "permalink": "https://metalwatch-vi.github.io/#proj-vine-macos",
       "badge_url": "https://metalwatch-vi.github.io/badges/vine-macos.svg"
+    },
+    {
+      "id": "silica",
+      "name": "Silica",
+      "repo": "Silica01/Silica",
+      "url": "https://github.com/Silica01/Silica",
+      "mirror_url": "",
+      "track": "native",
+      "arch_pill": "",
+      "archived": false,
+      "dump": "Xbox Series",
+      "upstream": "Zero-Wine Native ARM64 Host + Apple CrossArchitecture x86-64 Guest + Direct Metal (macOS 27 default; Wine fallback on macOS 15-26)",
+      "is_private": false,
+      "verification": "Self-reported",
+      "score": 56.9,
+      "mw_score": 52.0,
+      "mw_grade": "C-",
+      "mw_breakdown": {
+        "base": 30.0,
+        "perf": 0.0,
+        "perf_base": 0.0,
+        "perf_high": 0.0,
+        "perf_console": 0.0,
+        "visuals": 11.5,
+        "stability": 5.0,
+        "breadth": 0.0,
+        "arch": 4.5,
+        "accessibility": 1.5,
+        "penalty": 0.0
+      },
+      "mw_score_v21": 51.5,
+      "mw_grade_v21": "C-",
+      "mw_breakdown_v21": {
+        "base": 30.0,
+        "perf": 0.0,
+        "perf_base": 0.0,
+        "perf_high": 0.0,
+        "perf_low": 0.0,
+        "perf_console": 0.0,
+        "visuals": 10.5,
+        "stability": 5.0,
+        "breadth": 0.0,
+        "arch": 4.5,
+        "accessibility": 1.5,
+        "penalty": 0.0
+      },
+      "activity_status": "Very Active",
+      "playable": true,
+      "milestone": "Playable (v0.3.13 · Zero-Wine Native ARM64 Host + CrossArch Guest + Direct Metal · Self-reported cap awaiting FG=0 logs)",
+      "reviewed_date": "2026-12-30",
+      "builds_on_this": [],
+      "permalink": "https://metalwatch-vi.github.io/#proj-silica",
+      "badge_url": "https://metalwatch-vi.github.io/badges/silica.svg"
     },
     {
       "id": "metalx-saltignefer",

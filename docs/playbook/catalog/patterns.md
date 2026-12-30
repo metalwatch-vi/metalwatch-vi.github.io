@@ -1,8 +1,8 @@
-# Patterns | MetalWatch VI v3.15
+# Patterns | MetalWatch VI v3.16
 
 [Router](../index.md) · [Core](../../playbook.md) · [Source data](../../playbook.json)
 
-## Patterns (86)
+## Patterns (94)
 
 ### pat-residency-cliff
 
@@ -3752,3 +3752,350 @@
   - `pat-air-archive-bound-and-lazy`
 - **guide** [air-mtlb-archives](../guides/air-mtlb-archives.md)
 - **last_verified_utc** 2026-12-29T00:30:00Z
+
+### pat-gpu-counted-icb-mesh-fusion-rt-batch
+
+- **title** GPU-Counted Indirect Range (149.5x), Apple7/8 Mesh-Draw Fusion (-17-18%) & Bilateral/Gather Passes
+- **tier** 0
+- **domain** TBDR & Indirect Draws
+- **evidence** mac_verified
+- **effort** Med
+- **lifecycle** Active
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+  - Wine + D3DMetal / Mullion
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symbols_or_flags**
+  - `MTLIndirectCommandBufferExecutionRange`
+  - `BAREMETAL_MERGE_DRAWS=1`
+  - `gather()`
+- **donors**
+  - **label** Mullion #818 (M5 Pro macOS 27.3) · **url** <https://github.com/dttdrv/mullion/pull/818>
+  - **label** BareMetalVI #1233/#1234 + WinMac #829/#858/#859 · **url** <https://github.com/BareMetalVI/BareMetalVI/issues/1233>
+- **impact_measured** Mullion #818 GPU-counted indirect range 10.91->0.073 ms (149.5x, GravityMark 12.9->79.8 FPS M5 Pro); BareMetalVI #1233/#1234 merging up to 128 mesh draws 8,300->1,400 (-17-18% GPU M1 Max); WinMac #829 threadgroup bilateral 2,896 B 1.46x M3 Pro / 1.11x M5 bit-exact; #858 Barnes-Hut 2.2-2.7x (0.10% mean / 0.72% max err); #859 half-res 2x2 gather() wire resolve 10.97x (0.283->0.026 ms).
+- **mechanism** Drive executeCommandsInBuffer with a GPU-populated MTLIndirectCommandBufferExecutionRange on Metal 4; on Apple7/8 (where empty mesh draws cost ~4 us vs <0.1 us vertex and native mesh ICBs gate at Apple9+), fuse up to 128 adjacent mesh draws; stage bilateral neighborhoods in 2,896 B threadgroup memory and use 2x2 gather() for packed HDR steady wire resolve.
+- **caveats**
+  - Metal 4 shader validation can drop GPU-written range reads -> validate shaders on Metal 3 (#818); Barnes-Hut (#858) is approximate (opt-in); finite 4/16/64/256 sample grids are not conservative raster (#1240).
+- **requires** []
+- **do_not_combine_with** []
+- **related_ids**
+  - `pat-icb-indirect`
+  - `trap-finite-sample-grid-not-conservative-raster`
+  - `hyp-gpu-stream-compacted-dense-icb`
+- **guide** [tbdr-pass-fusion](../guides/tbdr-pass-fusion.md)
+- **last_verified_utc** 2026-12-30T11:30:00Z
+
+### pat-mtl4-surgical-2prog-alias-barriers
+
+- **title** Surgical 2-Program Metal 4 Alias Barriers (-99.4%, 0.5-1.2 ms GPU) & Canonical-VA Coherence
+- **tier** 0
+- **domain** Metal 4 Sync
+- **evidence** mac_verified
+- **effort** Low
+- **lifecycle** Active
+- **applies_to_chips**
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Hybrid Wine + Direct Metal
+  - Pure ARM64 + Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **applies_to_os**
+  - macOS 26
+  - macOS 27
+- **symbols_or_flags**
+  - `WINMAC_MTL4_ALIAS_BEFORE=1`
+  - `MTLSharedEvent`
+- **donors**
+  - **label** WinMac #893 (06fe588, merged v0.1.22) · **url** <https://github.com/sahib453/WinMac/pull/893>
+  - **label** BareMetalVI #1237/#1241 (M4 dual-VA law) · **url** <https://github.com/BareMetalVI/BareMetalVI/issues/1237>
+- **impact_measured** WinMac #893 cuts ~84 alias barriers/submit down to 2 (-99.4%), reclaiming 0.5-1.2 ms GPU on M5 Max without Apple9 hangs; canonical single-VA mapping eliminates BareMetalVI #1237 65,536/65,536 dual-VA stale reads.
+- **mechanism** Emit Metal 4 alias barriers strictly before the 2 verified aliasing compute consumers (meshlet cull + CS_PackInstances) instead of blanket per-pass barriers, and guarantee every physical guest page maps through one canonical MTLBuffer VA (or serialize dual-VA handoffs behind MTLSharedEvent).
+- **caveats**
+  - WinMac #860 encoder alias mode is NOT independently hang-free on M3 Pro (2 iogpu=3 errors, froze one M3 Pro 9628ba7); never relocate resources cross-queue while source queue writes (vodka-continued #849).
+- **requires** []
+- **do_not_combine_with** []
+- **related_ids**
+  - `trap-agx-dual-va-stale-and-encoder-freeze`
+  - `trap-apple9-mtl4-alias-agx-hangs`
+  - `hyp-single-va-alias-planner-and-radix-viewpool`
+- **guide** [metal4-sync-compute-tbdr](../guides/metal4-sync-compute-tbdr.md)
+- **last_verified_utc** 2026-12-30T11:30:00Z
+
+### pat-hayt-metal-rt-zero-dead-blas-and-rt-batch
+
+- **title** Skip Dead BLAS Builds When RAYS=0 (-1.8 GiB, +6.3% M5 Air) & Metal 4 RT Index-Decode Batching (-91.7%)
+- **tier** 1
+- **domain** Ray Tracing & BVH
+- **evidence** mac_verified
+- **effort** Low
+- **lifecycle** Active
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symbols_or_flags**
+  - `METAL_RT=0`
+  - `RAYS=0`
+- **donors**
+  - **label** Hayt #68 (merged v0.2.0) · **url** <https://github.com/dartersfloss/hayt/pull/68>
+  - **label** Silica #3 + WinMac #878 · **url** <https://github.com/Silica01/Silica/pull/3>
+- **impact_measured** Hayt #68 stops 3,497 unused BLASes (6.95M tris): M4 Max gpu 23.6->22.6 ms, max 71.5->39.6 ms, alloc 15.7->13.9-14.0 GiB (-1.8 GiB); M5 Air 16 GB 15.32/15.48->16.28/16.43 FPS (+6.3%), gpu 56.4->53.0 ms. Silica #3 / WinMac #878 RT index batching (2-64 arrays): 6,357->530 dispatches (-91.7%), M5 Pro GPU 1.042->0.309 us (-70.4%), CPU 1.417->0.482 us (-66.0%), M5 base 64.64->40.87 us.
+- **mechanism** Set METAL_RT=0 automatically when RAYS=0 so no dead acceleration structures consume UMA or GPU build time; when HW RT is active on Metal 4, batch 2-64 geometry index-decode arrays per compute dispatch.
+- **caveats**
+  - Silica #3 / WinMac #878 verified micro-dispatch times; full gameplay FG=0 FPS delta remains unmeasured. FDS v1.3.3/v1.4.2 (-42%/-5.4 ms combat RT, -6-7 ms CPU RT=Off) remain release-reported (commit diffs unverified).
+- **requires** []
+- **do_not_combine_with** []
+- **related_ids**
+  - `pat-fds-blas-scratch-contention-relief-rt`
+  - `trap-apple7-8-mtl4-swrt-silent-noop`
+- **guide** [rt-bvh-metalfx-denoised](../guides/rt-bvh-metalfx-denoised.md)
+- **last_verified_utc** 2026-12-30T11:30:00Z
+
+### pat-ane-coreml-iosurface-fg-offload
+
+- **title** Core ML Separate-ANE Zero-Copy IOSurface FG Offload (-74.6% FG GPU Tax; FG-Only, 0 ms at FG=0)
+- **tier** 1
+- **domain** Upscaling, ANE & FG
+- **evidence** mac_verified
+- **effort** Med
+- **lifecycle** Active
+- **applies_to_chips**
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Hybrid Wine + Direct Metal
+  - Pure ARM64 + Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **applies_to_os**
+  - macOS 26
+  - macOS 27
+- **symbols_or_flags**
+  - `MLComputeUnits.cpuAndNeuralEngine`
+  - `IOSurface`
+- **donors**
+  - **label** HybridMac #73 (06d74fc / c2d9c18) · **url** <https://github.com/TheHandsomeShr3k/HybridMac/pull/73>
+  - **label** FDS v1.4.2 (release-reported Retina FG) · **url** <https://codeberg.org/RobinWithoutBatman/florida-driving-sim>
+- **impact_measured** FG-ONLY GPU-TAX RELIEF (0 ms at FG=0): HybridMac #73 cuts Redstone FG GPU 7.1->1.8 ms/gen frame (-74.6%) on M4 Pro 1440p, 2.6->1.4 ms (1080p) / 3.9->1.9 ms (1440p) on M5 Pro, costing +410 MB RAM & 13-19 ms readiness latency; FDS v1.4.2 reports -31% Retina FG GPU (0.84->0.58 ms, FG-only).
+- **mechanism** Run frame-generation optical-flow/synthesis inference on the physically separate Apple Neural Engine via Core ML .cpuAndNeuralEngine backed by zero-copy IOSurface CVPixelBuffers, guarded by a 5-frame pacing window, pacing floor at GPU-busy time, and 8-frame post-load grace window.
+- **caveats**
+  - STRICTLY FG GPU-tax relief (0 ms speedup at FG=0); adds +410 MB RAM (watch 16 GB ceiling); do NOT confuse separate ANE with MTL4MachineLearningCommandEncoder or M5 NAX (both execute on GPU timeline).
+- **requires** []
+- **do_not_combine_with** []
+- **related_ids**
+  - `hyp-ane-async-fg0-gi-vs-mtl4ml-nax`
+  - `pat-metalfx-prewarm-16gb-budget-atomics`
+  - `trap-hdr10-pq-203x-and-thread-order`
+- **guide** [upscaling-nax-metalfx](../guides/upscaling-nax-metalfx.md)
+- **last_verified_utc** 2026-12-30T11:30:00Z
+
+### pat-hayt-apple9-lodbias-f32-and-directair-rog
+
+- **title** Apple9 Native lodBias (+4.7% FG=0), CreateSamplerX f32 Bias, Direct-AIR ROG L1 Fence & Wave64 Device Barrier
+- **tier** 1
+- **domain** AGX Shaders & Samplers
+- **evidence** mac_verified
+- **effort** Low
+- **lifecycle** Active
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symbols_or_flags**
+  - `MTLSamplerDescriptor.lodBias`
+  - `air.fence_texture_2d`
+  - `mem_device|mem_threadgroup`
+- **donors**
+  - **label** Hayt #66/#80/#81 (merged v0.2.0) · **url** <https://github.com/dartersfloss/hayt/pull/66>
+  - **label** BareMetalVI #1239 + Silica 51d33202 · **url** <https://github.com/BareMetalVI/BareMetalVI/issues/1239>
+- **impact_measured** Hayt #66 Apple9 native lodBias (S4.6, macOS 26+): M4 Max FG=0 ABBA 36.99->38.46 med (+4.0%), 36.81->38.53 avg (+4.7%), cpu_gap 1.45->0.15 ms, max 46.6->42.1 ms; BareMetalVI #1239 convergent device+TG barrier fixes 989-3,612/10,240 -> 0/10,240 Wave64 device-buffer corruption.
+- **mechanism** Enable native MTLSamplerDescriptor.lodBias on Apple9+ (macOS 26+); decode CreateSamplerX words[11]/[12] as f32 primary+secondary LOD bias (not 6-bit fixed-point); emit air.fence_texture_2d before reads and after writes in Direct-AIR TBDR ROG passes (upstream-observed AGX L1 behavior); emit convergent device+threadgroup barriers across Wave64->2xSIMD32 halves.
+- **caveats**
+  - Keep shader lodBias fallback on Apple7/8; air.fence_texture_2d requirement is upstream-observed AGX behavior (#81), not public Apple spec.
+- **requires** []
+- **do_not_combine_with** []
+- **related_ids**
+  - `pat-apple7-8-rog-and-wave32-proofs`
+  - `err-wave64-2xsimd32-device-buffer-coherence`
+  - `err-hayt-directair-rog-l1-and-createsamplerx-f32`
+  - `err-mtlcompilerservice-domtree-erase-crash`
+- **guide** [agx-wave32-rog-invariance](../guides/agx-wave32-rog-invariance.md)
+- **last_verified_utc** 2026-12-30T11:30:00Z
+
+### pat-hayt-4mib-lazy-residency-and-vm-telemetry
+
+- **title** Universal 4 MiB Lazy Residency (+5.9% FG=0 / -50.9% Resident), HOST_VM_INFO64 Telemetry & Apple7 Placement Sparse
+- **tier** 0
+- **domain** 16 GB UMA & Residency
+- **evidence** mac_verified
+- **effort** Low
+- **lifecycle** Active
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symbols_or_flags**
+  - `HAYT_METAL_LAZY_STEP_MB=4`
+  - `host_statistics64(HOST_VM_INFO64)`
+  - `device.supportsPlacementSparse`
+- **donors**
+  - **label** Hayt #73 (merged v0.2.0) · **url** <https://github.com/dartersfloss/hayt/pull/73>
+  - **label** BareMetalVI #1238/#1242 + Apple Metal Tables (Oct 23, 2026 Fn9) · **url** <https://github.com/BareMetalVI/BareMetalVI/issues/1238>
+- **impact_measured** Hayt #73 (4 MiB vs 32 MiB): M4 Max FG=0 warm ABBA 37.45->39.67 med (+5.9%), cpu_gap 1.2-1.4->0.0 ms, lazy resident 1,408->756-760 MiB (-46.2%), Fast-Drive 29.10->30.70 (+5.5%); M5 Air 16 GB lazy resident -684 MiB (-50.9%). BareMetalVI #1238 exposed 1.42M compressed pages & 5,779 MB peak compressor at 0 disk swap on M4 16 GB.
+- **mechanism** Use 4 MiB lazy residency commit steps; monitor Darwin VM compressor_page_count/compressions/decompressions/pageins via host_statistics64(HOST_VM_INFO64) on 16-24 GB runs; gate placement sparse strictly via runtime device.supportsPlacementSparse (Apple Oct 23, 2026 Feature Table Footnote 9 confirms all Apple7 macOS devices + Apple8+ support placement sparse).
+- **caveats**
+  - Zero disk swap does NOT mean zero memory pressure; isolate 3-hour ~33 MB/min leaks from pre-launch system saturation (HybridMac #101/#105).
+- **requires** []
+- **do_not_combine_with** []
+- **related_ids**
+  - `pat-16gb-1080p-pool-cliff-and-queue-heap-order`
+  - `trap-zero-swap-compressor-wall-and-soak-confounder`
+  - `hyp-pc-to-16gb-antifrag-v316-pack`
+- **guide** [residency-heaps-uma](../guides/residency-heaps-uma.md)
+- **last_verified_utc** 2026-12-30T11:30:00Z
+
+### pat-hayt-struct-refresh-cache-and-upload-once
+
+- **title** StructureRefreshCache + 128 B TextureShard (-6.69 ms/f CPU) & WINMAC_UPLOAD_ONCE (-31-46% ms/MB)
+- **tier** 0
+- **domain** CPU Submit & Uploads
+- **evidence** mac_verified
+- **effort** Med
+- **lifecycle** Active
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symbols_or_flags**
+  - `StructureRefreshCache`
+  - `WINMAC_UPLOAD_ONCE`
+  - `AtomicU64`
+- **donors**
+  - **label** Hayt #64 (merged v0.2.0) · **url** <https://github.com/dartersfloss/hayt/pull/64>
+  - **label** WinMac #874/#501 + BareMetalVI #1227 · **url** <https://github.com/sahib453/WinMac/pull/874>
+- **impact_measured** Hayt #64 cuts refresh_heap_structures 5.44->0.00 ms/f (-6.69 ms/f total CPU), lifting M4 Max FG=0 fast-drive min 24.0->27.65 FPS, p99 40.4->38.85 ms, avg 31.74->32.22; WinMac #874 single-read/single-hash upload cuts -31-46% ms/MB (2.43->1.67, 2.17->1.17, 0.43->0.29) & up_full_ms 10.0->7.0 ms standing / 8.8->7.0 ms running.
+- **mechanism** Replace per-frame heap-structure rescans with shared StructureRefreshCache, VA-indexed StructureSlots, and 128 B cache-line-aligned TextureShards; hash and read staging uploads once (WINMAC_UPLOAD_ONCE); keep slot_mip in lock-free AtomicU64 (#501) and reload reactivated TEXTURE_AT_REST surfaces before each encoded piece (#1227).
+- **caveats**
+  - WinMac #874 single-run FPS unproven; #501 FG state unverified (hygiene only); never build close-time descriptor bitmaps (dead-baremetal-close-time-desc-bitmaps-1229).
+- **requires** []
+- **do_not_combine_with** []
+- **related_ids**
+  - `pat-mtl4-idle-union-and-texture-at-rest`
+  - `trap-texture-at-rest-late-reactivation`
+  - `dead-baremetal-close-time-desc-bitmaps-1229`
+  - `hyp-single-va-alias-planner-and-radix-viewpool`
+- **guide** [streaming-upload-cpu-sync](../guides/streaming-upload-cpu-sync.md)
+- **last_verified_utc** 2026-12-30T11:30:00Z
+
+### pat-mast-1040-wine18-arm64ec-and-air-720p
+
+- **title** Mast 1.0.40 Native ARM64EC Leaf Calls (31x), MetalSharp-Wine v18 (16.8x/20x), MastLayer Notched & Air 720p
+- **tier** 0
+- **domain** Runtime, Wine & Present
+- **evidence** mac_verified_adjacent
+- **effort** Med
+- **lifecycle** Active
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+  - Wine + D3DMetal / Mullion
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symbols_or_flags**
+  - `Mast 1.0.40`
+  - `getattrlistbulk`
+  - `invalidate_code_then`
+  - `MastLayer`
+- **donors**
+  - **label** metalsharp/mast #129/#130/#70/#91/#96 · **url** <https://github.com/metalsharp/mast/pull/129>
+  - **label** MetalSharp-Wine v18 (#402/#403/#407/#412/#414) + Hayt #101/#69 · **url** <https://github.com/metalsharp/MetalSharp-Wine/pull/402>
+- **impact_measured** Mast #129: SRW 113.5->3.7 ns (30.7x), 256B alloc 123.9->4.2 ns (29.5x), event 120.1->5.6 ns, GetEnvironmentVariableA 1.1->111 M/s, VirtualQuery 6.9->186 M/s; MetalSharp-Wine v18: deferred msync 738->44 ns (16.8x x64 / 858->114 ns 32b), winebus 13->0.5 ms/s, getattrlistbulk server CPU 4.9->1.7% & cold launch 240->180 ms, FEXCore SMC 34->1.7 us (20x, 12 ns JIT calls intact) & suspend 5-30s->0.2 ms; Hayt #101 MastLayer notched 0.77->0.42 ms (-45.5%); Hayt #69 fanless M5 Air 720p +19.9% (13.58->16.28 FPS).
+- **mechanism** Route 61 hot Win32 leaf calls natively on ARM64EC with mandatory JIT invalidation (#130) and ARM64_NT_CONTEXT.Pc CRT fixes; defer msync signal checks, switch directory scans to getattrlistbulk, and use atomic invalidate_code_then + selective volatile-block SMC in FEXCore; align notched fullscreen layers to 2.0x integer scale and default fanless 16 GB Airs to 720p.
+- **caveats**
+  - KEEP MAST ARM64EC OPT-IN UNTIL #152 IS FIXED (mixed-ISA PAGE_READONLY protection-change race crashes regardless of RAM).
+- **requires** []
+- **do_not_combine_with** []
+- **related_ids**
+  - `trap-mast-152-arm64ec-prot-change-race`
+  - `pat-arm64ec-crossarch-wine12-metal4`
+  - `hyp-zero-wineserver-and-ulock-events`
+- **guide** [aot-hw-tso-post-rosetta](../guides/aot-hw-tso-post-rosetta.md)
+- **last_verified_utc** 2026-12-30T11:30:00Z

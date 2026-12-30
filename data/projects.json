@@ -4919,5 +4919,101 @@
       "arch_tier": "arm64_default",
       "accessibility_tier": "native_app_1click"
     }
+  },
+  {
+    "id": "silica",
+    "name": "Silica",
+    "initials": "SL",
+    "accent": "#38bdf8",
+    "repo": "Silica01/Silica",
+    "url": "https://github.com/Silica01/Silica",
+    "mirror_url": "",
+    "track": "native",
+    "pill_override": null,
+    "visibility": "public",
+    "archived": false,
+    "is_private": false,
+    "license": "Open Source",
+    "dump": "Xbox Series",
+    "source_profile": "Xbox Series S & X (1.0.2.1)",
+    "upstream": "Zero-Wine Native ARM64 Host + Apple CrossArchitecture x86-64 Guest + Direct Metal (macOS 27 default; Wine fallback on macOS 15-26)",
+    "verification": "Self-reported",
+    "repo_status": "GitHub Live",
+    "reviewed_date": "2026-12-30",
+    "updated_at": "2026-12-30",
+    "last_verified_utc": "2026-12-30T11:30:00Z",
+    "stars": 22,
+    "version": "v0.3.13",
+    "sha": "2b41509",
+    "latest_build": "v0.3.13 (2b41509)",
+    "reference_test_id": null,
+    "stats_line": "★ 22 · v0.3.13 (2b41509: Zero-Wine macOS 27 default / Wine 15-26 fallback, #1 Xbox BLE controller, fe5ab342 qsort, 51d33202 half-tile roof fix, 340bfb80 BT audio, #3 Metal 4 RT index-decode batching -91.7% dispatches) · Self-reported 56.9% · MW 52.0 C- (51.5 C- v2.1)",
+    "scoring": {
+      "playable": true,
+      "story": 0.05,
+      "rendering": 0.4,
+      "fps_avg": 0.0,
+      "stability": 0.1
+    },
+    "score": 56.9,
+    "milestone": "Playable (v0.3.13 · Zero-Wine Native ARM64 Host + CrossArch Guest + Direct Metal · Self-reported cap awaiting FG=0 logs)",
+    "summary": "Active Zero-Wine Apple Silicon runtime (Silica01/Silica, v0.3.13, 2b41509, ★ 22) built as a Zero-Wine Native ARM64 Host pairing Apple CrossArchitecture x86-64 guest execution with Direct Metal (macOS 27 default; Wine fallback on macOS 15-26; NOT Pure ARM64 AOT). Ships HDR output, Bluetooth audio (340bfb80), 2x/3x Frame Generation, Xbox BLE controller support (#1), qsort guest fix (fe5ab342), Wave64->SIMD32 half-tile roof depth reduction fix (51d33202), and Metal 4 RT index-decode compute batching (#3: 2-64 arrays per dispatch cutting dispatches 6,357 -> 530 [-91.7%], M5 Pro GPU 1.042 -> 0.309 us [-70.4%], CPU 1.417 -> 0.482 us [-66.0%], M5 base 64.64 -> 40.87 us; open-world FG=0 FPS unmeasured). Strictly capped at Self-reported (<= 52.0 MW-Score, 0 performance points) until community testers submit independent multi-Mac FG=0 native FPS logs via /bench/ (M1-M6, 16 GB UMA, 30m+ sessions) to unlock its Verified score.",
+    "summary_short": "Active Zero-Wine macOS 27 runtime (v0.3.13) pairing a native ARM64 host, Apple CrossArchitecture guest, and Direct Metal with HDR, Bluetooth audio, and 2x/3x FG. Capped at Self-reported until testers submit independent FG=0 native FPS logs via /bench/ to unlock Verified.",
+    "notes": "Info-only verification call: Silica (Silica01/Silica) runs Zero-Wine Native ARM64 Host + Apple CrossArchitecture x86-64 Guest + Direct Metal on macOS 27 (Wine fallback on macOS 15-26). Submit independent multi-Mac FG=0 runs (M1-M6, 16 GB, 30m+) via /bench/ to unlock Verified.",
+    "submetrics": {
+      "story": {
+        "label": "Playable 3D world (Self-reported)",
+        "pct": 5
+      },
+      "rendering": {
+        "label": "Direct Metal + HDR + #3 RT batch (-91.7%)",
+        "pct": 40
+      },
+      "performance": {
+        "label": "Awaiting verified FG=0 logs (0 pts)",
+        "pct": 0
+      },
+      "stability": {
+        "label": "v0.3.13 BLE/BT/qsort fixes (Self-reported)",
+        "pct": 10
+      }
+    },
+    "works": [
+      "Architecture: Zero-Wine Native ARM64 Host + Apple CrossArchitecture x86-64 Guest + Direct Metal (macOS 27 default; Wine fallback on macOS 15-26), with HDR, Bluetooth audio (340bfb80), and optional 2x/3x Frame Generation",
+      "v0.3.13 (2b41509) velocity: fixed Xbox BLE controller input (#1), qsort guest compatibility (fe5ab342), Wave64->SIMD32 half-tile roof depth reduction (51d33202), and Bluetooth audio (340bfb80)",
+      "Metal 4 RT index-decode compute batching (#3, 2-64 arrays): cuts dispatches 6,357 -> 530 (-91.7%), M5 Pro GPU 1.042 -> 0.309 us (-70.4%), CPU 1.417 -> 0.482 us (-66.0%), M5 base 64.64 -> 40.87 us (micro-dispatch verified; gameplay FG=0 FPS unmeasured)"
+    ],
+    "blocking": [
+      "Capped at Self-reported (<= 52.0 MW-Score, 0 performance points): needs independent multi-Mac FG=0 (Frame Generation OFF) native FPS logs submitted via /bench/ (M1-M6, 16 GB, 30m+) to unlock Verified status",
+      "Micro-dispatch win in #3 (-91.7% RT index dispatches) lacks open-world native FG=0 gameplay ABBA FPS verification; #4 follow-up remains open"
+    ],
+    "blockers": [
+      {
+        "id": "silica-verify-fg0",
+        "source": "Silica01/Silica#3",
+        "date": "2026-12-30",
+        "ticket_state": "open",
+        "impact_state": "active",
+        "severity": "info",
+        "summary": "Info-only verification call: submit independent multi-Mac FG=0 runs (M1-M6, 16 GB, 30m+) via /bench/ to unlock Verified."
+      }
+    ],
+    "mw_v2": {
+      "visuals": {
+        "world_lit": 2.2,
+        "characters_faces": 1.8,
+        "water_fog_color": 1.8,
+        "rt_tier": "hw",
+        "upscaling": 1.5,
+        "display_polish": 1.2
+      },
+      "stability": {
+        "endurance_min": 10,
+        "pacing": 1.2,
+        "features": 1.8
+      },
+      "arch_tier": "arm64_default",
+      "accessibility_tier": "manual_script"
+    }
   }
 ]

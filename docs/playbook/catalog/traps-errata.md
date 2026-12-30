@@ -1,8 +1,8 @@
-# Traps, compiler errata and guest quirks | MetalWatch VI v3.15
+# Traps, compiler errata and guest quirks | MetalWatch VI v3.16
 
 [Router](../index.md) · [Core](../../playbook.md) · [Source data](../../playbook.json)
 
-## Traps (68)
+## Traps (74)
 
 ### trap-residency-queue
 
@@ -1709,7 +1709,171 @@
 - **mechanism** CAMetalLayer PQ assumes 100 nits SDR white vs BT.2408 203 nits; THREAD_ORDER=1 starves upstream producers; libmetalirconverter LazyLinker dereferences null 0x10 under MESH_EXACT on M5 Max.
 - **guide** [upscaling-nax-metalfx](../guides/upscaling-nax-metalfx.md)
 
-## Compiler errata (38)
+### trap-agx-dual-va-stale-and-encoder-freeze
+
+- **category** metal4_sync
+- **severity** Critical
+- **title** AGX Dual-VA Same-Page Stale Reads (65,536/65,536, #1237), M3 Pro encoder Freeze (#860) & Cross-Queue Reloc Race (#849)
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symptom** Two bytesNoCopy MTLBuffers over identical physical pages read 65,536/65,536 stale words on M4 (40/40 fails behind barrier/encoder/CB/plain MTLEvent vs 0/40 MTLSharedEvent, BareMetalVI #1237); WinMac #860 encoder alias mode logs 2 iogpu=3 errors and froze M3 Pro on 9628ba7; cross-queue resource relocation loses data if source queue still writes (vodka-continued #849).
+- **fix** Map each physical slab through one canonical MTLBuffer VA with byte offsets (or serialize cross-VA handoffs behind MTLSharedEvent); use surgical WINMAC_MTL4_ALIAS_BEFORE=1 (#893) rather than assuming encoder mode is hang-free; fence source queue before cross-queue relocation.
+- **refs**
+  - BareMetalVI #1237/#1241
+  - WinMac #860/#893
+  - vodka-continued #849
+- **related_ids**
+  - `pat-mtl4-surgical-2prog-alias-barriers`
+  - `trap-apple9-mtl4-alias-agx-hangs`
+  - `hyp-single-va-alias-planner-and-radix-viewpool`
+- **mechanism** AGX GPU caches tag lines by GPU virtual address rather than physical page frame; plain MTLEvent does not invalidate cross-VA cache aliases.
+- **guide** [metal4-sync-compute-tbdr](../guides/metal4-sync-compute-tbdr.md)
+
+### trap-apple7-8-mtl4-swrt-silent-noop
+
+- **category** metal4_rt
+- **severity** Critical
+- **title** Apple7/8 Metal 4 Silent Software-RT No-Op (45,048 Wrong Rays, #513) & Metal 4 Validation Range Drop (#818)
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 26
+  - macOS 27
+- **symptom** On Apple7/8 (M1/M2), Metal 4 software RT fails silently with zero error, returning 45,048 wrong rays and 0 compacted size (Mullion #513); Metal 4 shader validation can silently drop GPU-counted MTLIndirectCommandBufferExecutionRange reads (Mullion #818).
+- **fix** Gate Metal 4 RT strictly on MTLGPUFamilyApple9 and fall back to Metal 3 (preserving FL 12_2) on Apple7/8; run shader validation passes on Metal 3 before Metal 4 GPU-counted indirect runs.
+- **refs**
+  - Mullion #513
+  - Mullion #818
+- **related_ids**
+  - `pat-gpu-counted-icb-mesh-fusion-rt-batch`
+  - `pat-hayt-metal-rt-zero-dead-blas-and-rt-batch`
+- **mechanism** Metal 4 D3D12 RT lowering lacks working Apple7/8 software-RT execution and shader-validation instrumentation interferes with GPU-written indirect range buffers.
+- **guide** [metal4-sync-compute-tbdr](../guides/metal4-sync-compute-tbdr.md)
+
+### trap-mast-152-arm64ec-prot-change-race
+
+- **category** runtime_memory
+- **severity** Critical
+- **title** Mast #152 Mixed-ISA PAGE_READONLY Protection-Change Race & aarch64 decRef() Release-Only UAF (#826)
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symptom** Mast ARM64EC crashes on mixed-ISA PAGE_READONLY protection changes regardless of 256 MiB or 16 GB RAM (#152); intrusive refcount decRef() using memory_order_release alone suffers intermittent weak-memory UAF on ARM64 (Mullion #826).
+- **fix** Keep Mast ARM64EC strictly opt-in until upstream #152 lands and passes 60m soak; emit std::atomic_thread_fence(std::memory_order_acquire) inside the old_count == 1 branch strictly before delete this.
+- **refs**
+  - metalsharp/mast #152
+  - Hayt #65
+  - Mullion #826
+- **related_ids**
+  - `pat-mast-1040-wine18-arm64ec-and-air-720p`
+  - `hyp-zero-wineserver-and-ulock-events`
+- **mechanism** Concurrent protection transitions race across mixed ARM64EC/x64 execution contexts; ARM64 weak memory reorders object teardown ahead of prior non-atomic accesses without acquire synchronization.
+- **guide** [aot-hw-tso-post-rosetta](../guides/aot-hw-tso-post-rosetta.md)
+
+### trap-zero-swap-compressor-wall-and-soak-confounder
+
+- **category** uma_telemetry
+- **severity** High
+- **title** Zero Swap != Zero Pressure (5.78 GB Compressor Wall, #1238) & 16 GB 3h Soak Leak / Pre-Launch Confounder (#105)
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symptom** M4 16 GB reports 0 disk swap while Darwin VM compressor churns 1,419,920 compressed pages, 1,005,105 decompressed, 878,341 page-ins, and 3,909 MB mean / 5,779 MB peak compressor occupancy (BareMetalVI #1238/#1242); ~33 MB/min leaks kill 16 GB sessions at ~2-3h and pre-launch host memory pressure confounds short runs (HybridMac #101/#105/#117).
+- **fix** Instrument host_statistics64(HOST_VM_INFO64) (compressor pages, compressions, decompressions, page-ins) on every 16-24 GB run; run 3-hour soak localization from clean host compressor baseline.
+- **refs**
+  - BareMetalVI #1238/#1242
+  - HybridMac #101/#103/#105/#117
+- **related_ids**
+  - `pat-hayt-4mib-lazy-residency-and-vm-telemetry`
+  - `trap-winmac-viewpool-arc-leak-and-16gb-800p`
+- **mechanism** macOS compresses gigabytes of anonymous/UMA pages in RAM burning CPU and stalling paging long before writing swapfiles to SSD.
+- **guide** [residency-heaps-uma](../guides/residency-heaps-uma.md)
+
+### trap-texture-at-rest-late-reactivation
+
+- **category** texture_sync
+- **severity** High
+- **title** BAREMETAL_TEXTURE_AT_REST Late-Reactivation Reload Trap (BareMetalVI #1227)
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symptom** Resting placed textures pruned from active sync lists sample stale or missing texels when reactivated mid-stream without a reload before each encoded piece.
+- **fix** Validate reactivation state and reload dirty resting textures ahead of every dependent encoded command piece.
+- **refs**
+  - BareMetalVI #1227
+  - BareMetalVI #1205
+- **related_ids**
+  - `pat-mtl4-idle-union-and-texture-at-rest`
+  - `pat-hayt-struct-refresh-cache-and-upload-once`
+- **mechanism** Deferring reload to frame boundaries misses mid-stream writes that wake a pruned texture between consecutive encoded pieces.
+- **guide** [streaming-upload-cpu-sync](../guides/streaming-upload-cpu-sync.md)
+
+### trap-finite-sample-grid-not-conservative-raster
+
+- **category** tbdr_raster
+- **severity** Medium
+- **title** Finite 4/16/64/256 Sample Grids Are NOT True Conservative Rasterization (BareMetalVI #1240)
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symptom** Sub-pixel and thin primitives still drop out even at 4x/16x/64x/256x discrete sample grids when emulating hardware conservative rasterization.
+- **fix** Do not treat supersampled finite grids as conservative raster; use explicit triangle dilation / selective binning only where required (srt54558 #387).
+- **refs**
+  - BareMetalVI #1240
+  - srt54558 #387
+- **related_ids**
+  - `pat-gpu-counted-icb-mesh-fusion-rt-batch`
+  - `pat-tbdr-occlusion-defer-msaa-elide-rtcompress`
+- **mechanism** Any finite set of point sample locations inside a pixel can miss narrow primitives that intersect the pixel boundary without covering a sample center.
+- **guide** [tbdr-pass-fusion](../guides/tbdr-pass-fusion.md)
+
+## Compiler errata (42)
 
 ### err-kk-wa3-ballot
 
@@ -2422,6 +2586,87 @@
   - `pat-apple7-8-rog-and-wave32-proofs`
   - `pat-fds-blas-scratch-contention-relief-rt`
 - **guide** [agx-wave32-rog-invariance](../guides/agx-wave32-rog-invariance.md)
+
+### err-wave64-2xsimd32-device-buffer-coherence
+
+- **code** Wave64->2xSIMD32 Ordinary Device-Buffer Coherence Race & Half-Tile Depth Reduction (BareMetalVI #1239 / Silica 51d33202)
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **bug** Lowering Wave64 compute to 2x SIMD32 without a device-scope barrier corrupts 989-3,612/10,240 ordinary device-buffer elements under GPU load (BareMetalVI #1239); uncoupled half-tile depth reduction across SIMD32 halves breaks roof/depth passes (Silica 51d33202).
+- **workaround** Emit a convergent device+threadgroup barrier (mem_device | mem_threadgroup) between cross-half accesses (0/10,240 failures) and couple both SIMD32 halves during tile depth reduction.
+- **related_ids**
+  - `pat-hayt-apple9-lodbias-f32-and-directair-rog`
+  - `pat-apple7-8-rog-and-wave32-proofs`
+- **guide** [agx-wave32-rog-invariance](../guides/agx-wave32-rog-invariance.md)
+
+### err-hayt-directair-rog-l1-and-createsamplerx-f32
+
+- **code** Direct-AIR 2.7 ROG Texture-L1 Fence (air.fence_texture_2d) & CreateSamplerX f32 LOD Bias (Hayt #80/#81)
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **bug** Upstream testing in Hayt #81 observed that air.atomic.fence does not flush AGX texture L1 in Direct-AIR 2.7 TBDR ROG passes (upstream-observed behavior, not public Apple spec); in CreateSamplerX, words[11]/[12] are f32 primary+secondary LOD bias rather than the 4-word HW sampler's 6-bit fixed-point field (Hayt #80).
+- **workaround** Emit air.fence_texture_2d both before texture reads and after writes in Direct-AIR ROG paths (#81); decode CreateSamplerX words[11]/[12] as IEEE-754 f32 (#80).
+- **related_ids**
+  - `pat-hayt-apple9-lodbias-f32-and-directair-rog`
+  - `pat-apple7-8-rog-and-wave32-proofs`
+- **guide** [agx-wave32-rog-invariance](../guides/agx-wave32-rog-invariance.md)
+
+### err-mtlcompilerservice-domtree-erase-crash
+
+- **code** MTLCompilerService DominatorTreeBase::eraseNode Crash Under BOUNDS=1 + clean::JOIN + clean::NEED (Hayt #71)
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **bug** Valid LLVM/AIR bitcode emitted with BOUNDS=1 + clean::JOIN + clean::NEED crashes MTLCompilerService inside DominatorTreeBase::eraseNode.
+- **workaround** Clear clean::JOIN prior to AIR emission whenever BOUNDS=1 and clean::NEED are active.
+- **related_ids**
+  - `pat-hayt-apple9-lodbias-f32-and-directair-rog`
+  - `err-apple7-8-per-lane-bounds-cfg-bailout`
+- **guide** [agx-wave32-rog-invariance](../guides/agx-wave32-rog-invariance.md)
+
+### err-winmac-880-mesh-export-order-and-msc-refusal
+
+- **code** Mesh Output Channel Export-Order LazyLinker SIGSEGV & Crashing MSC Worker Isolation (WinMac #880/#873)
+- **applies_to_chips**
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 26
+  - macOS 27
+- **bug** Emitting mesh shader output channels out of grouped export order triggers 5/5 LazyLinker::CollectReferencedSymbols SIGSEGV (#870 on M3/M5 Max); unhandled MSC worker crashes abort the host process.
+- **workaround** Write mesh output channels together regardless of source export order (#880) and treat SIGSEGV/SIGBUS/SIGABRT in MSC workers as single-shader refusals (#873).
+- **related_ids**
+  - `trap-hdr10-pq-203x-and-thread-order`
+  - `pat-archive-strip-ildb-mmap-shaders-hdr10-wsi`
+- **guide** [air-mtlb-archives](../guides/air-mtlb-archives.md)
 
 ## Guest quirks (9)
 

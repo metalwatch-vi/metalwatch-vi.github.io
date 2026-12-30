@@ -5492,7 +5492,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
     hero_alert_link = (
         f'<span class="hero-pulse-sep" aria-hidden="true">·</span>'
         f'<a class="hero-pulse-alert" href="#active-alert">{html.escape(pulse_alert_txt)}</a>'
-        if progress_pulse["active_alerts_count"] > 0 else ""
+        if active_16gb_alert_html and progress_pulse["active_alerts_count"] > 0 else ""
     )
     slim_meta = {
         k: meta[k]
@@ -11871,7 +11871,7 @@ GPU_FAMILY_TABLE = [
     "## MTLGPUFamily mapping (Metal Feature Set Tables, Oct 23, 2026)", "",
     "|Family|Apple Silicon|Hardware and compiler gates|",
     "|:--|:--|:--|",
-    "|`Apple7`|M1|No HW RT, no mesh ICB, 1,024 mesh TGs, no 64-bit atomics, no compute forward progress|",
+    "|`Apple7`|M1|No HW RT, no mesh ICB, Placement Sparse (macOS Fn9), 1,024 mesh TGs, no 64-bit atomics|",
     "|`Apple8`|M2|macOS 64-bit ulong min/max (buffers+RG32Uint), Placement Sparse, 1,024 mesh TGs|",
     "|`Apple9`|M3 / M4|HW RT + RTU reorder, Mesh ICB, Dynamic Caching 1.0, full `atomic_ulong` + RG32Uint|",
     "|`Apple10`|M5|Universal Texture Compression (`ShaderWrite`), 3rd-gen RT, NAX `tensor_ops`, cube atomics|",
@@ -12170,52 +12170,37 @@ def build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, i
     def render_tier0_pattern_card(p):
         c_attr = _chip_attr(p.get("applies_to_chips"))
         stacks_attr = _stack_tokens(p.get("applies_to_stacks"), p.get("title", ""))
-        q_attr = _search_attr([p["domain"], " ".join(p.get("symbols_or_flags", []))])
         flags_list = p.get("symbols_or_flags", [])
+        q_attr = _search_attr([p["domain"], " ".join(flags_list[:4])])
         flags_html = (
             '<div class="pb-card-meta">Flags: '
-            + " · ".join(f'<code class="inline-code">{html.escape(sf)}</code>' for sf in flags_list)
+            + " · ".join(f'<code class="inline-code">{html.escape(sf)}</code>' for sf in flags_list[:4])
             + '</div>'
             if flags_list else ""
-        )
-        donors_html = " · ".join(
-            f'<a href="{html.escape(dn["url"])}" target="_blank" rel="noopener noreferrer">{html.escape(dn["label"])} ↗</a>'
-            for dn in p.get("donors", [])
-        )
-        caveats_html = "".join(
-            f'<div class="pb-card-caveat"><strong>Caveat:</strong> {html.escape(c)}</div>'
-            for c in p.get("caveats", [])
         )
         dnc_html = ""
         if p.get("do_not_combine_with"):
             dnc_items = "".join(
-                f'<div><a class="pb-cat-link" href="#{html.escape(d["id"])}">#{html.escape(d["id"])}</a> {html.escape(d["reason"])}</div>'
+                f'<div><a class="pb-cat-link" href="#{html.escape(d["id"])}">#{html.escape(d["id"])}</a> {html.escape(_trunc(d["reason"], 90))}</div>'
                 for d in p["do_not_combine_with"]
             )
             dnc_html = f'<div class="pb-warn-box"><strong>DO NOT COMBINE WITH:</strong>{dnc_items}</div>'
-        rel_links = inline_id_links(p.get("related_ids", []))
-        req_links = inline_id_links(p.get("requires", []))
         guide_link = (
-            f' · <a class="pb-cat-link" href="guides/{html.escape(p["guide"])}/">Blueprint: {html.escape(p["guide"])} →</a>'
+            f' · <a class="pb-cat-link" href="guides/{html.escape(p["guide"])}/">Blueprint→</a>'
             if p.get("guide") else ""
         )
+        cat_link = f'<a class="pb-cat-link" href="catalog/patterns.md#{html.escape(p["id"])}">Full spec (.md)↗</a>'
         return (
-            f'<article id="{html.escape(p["id"])}" class="pb-card pb-f"{c_attr} '
-            f'data-s="{html.escape(stacks_attr)}" data-e="{html.escape(p["evidence"])}"{q_attr}>'
+            f'<article id="{html.escape(p["id"])}" class="pb-card pb-f"{c_attr}'
+            f'{_stk_attr(stacks_attr)}{_ev_attr(p["evidence"])}{q_attr}>'
             f'<div class="pb-t0-top">{anchor_btn(p["id"])}{evidence_pill(p["evidence"])}'
-            f'<span class="pb-card-meta">Tier {p["tier"]} · {html.escape(p["effort"])}</span></div>'
+            f'<span class="pb-card-meta">T0 · {html.escape(p["effort"])} · {html.escape(_fmt_chips(p["applies_to_chips"]))}</span></div>'
             f'<h3 class="pb-card-title">{html.escape(p["title"])}</h3>'
-            f'<div class="pb-card-meta">Chips: {html.escape(_fmt_chips(p["applies_to_chips"]))} · Stacks: {html.escape(", ".join(p["applies_to_stacks"]))}</div>'
             + flags_html
-            + f'<div class="pb-card-impact">{html.escape(p["impact_measured"])}</div>'
-            f'<details class="pb-details"><summary><span>Mechanism, Caveats &amp; Links</span><span>+</span></summary>'
-            f'<div class="pb-details-body">'
-            f'<p class="pb-card-body">{html.escape(p["mechanism"])}</p>'
-            f'{caveats_html}{dnc_html}'
-            + (f'<div class="pb-card-meta">Donors: {donors_html}</div>' if donors_html else '')
-            + (f'<div class="pb-card-meta">Requires: {req_links}</div>' if req_links else '')
-            + (f'<div class="pb-card-meta">Related: {rel_links}{guide_link}</div>' if (rel_links or guide_link) else '')
-            + f'</div></details></article>'
+            + f'<div class="pb-card-impact">{html.escape(_trunc(p["impact_measured"], 190))}</div>'
+            + dnc_html
+            + f'<div class="pb-card-meta" style="margin-top:6px">{cat_link}{guide_link}</div>'
+            + f'</article>'
         )
 
     def render_compact_pattern_card(p):

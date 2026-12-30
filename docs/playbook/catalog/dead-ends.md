@@ -1,8 +1,8 @@
-# Dead ends | MetalWatch VI v3.15
+# Dead ends | MetalWatch VI v3.16
 
 [Router](../index.md) · [Core](../../playbook.md) · [Source data](../../playbook.json)
 
-## Dead ends (58)
+## Dead ends (59)
 
 ### dead-clean-block-twin-fast
 
@@ -693,3 +693,15 @@
 - **instead_see**
   - `pat-tbdr-occlusion-defer-msaa-elide-rtcompress`
   - `hyp-16gb-antifrag-and-worksteal-pretrans`
+
+### dead-baremetal-close-time-desc-bitmaps-1229
+
+- **title** Close-Time Descriptor Dirty Bitmaps (BareMetalVI #1229: Net +2.74M CPU Cycles Regression)
+- **domain** CPU Submit & Descriptors
+- **evidence** mac_verified
+- **source** BareMetalVI #1229 (CPU cycle profiling A/B)
+- **outcome** Saved 1.91M submit cycles but added +4.65M command-list recording cycles for a net +2.74M CPU cycle regression.
+- **lesson** Do not move descriptor-scanning cost into per-draw recording bitmaps at command-list close; use persistent VA-indexed slots (Hayt #64) or resting-texture pruning (#1205).
+- **instead_see**
+  - `pat-hayt-struct-refresh-cache-and-upload-once`
+  - `pat-mtl4-idle-union-and-texture-at-rest`

@@ -25,11 +25,11 @@ Independent tracker for running, translating, or recompiling Xbox Series and PS5
 | :--- | :---: | :--- | :--- | :--- |
 | **BareMetalVI** | [**72.6** (B+)](https://metalwatch-vi.github.io/#proj-baremetalvi) | 20.0 med (M4 Pro 48 GB) | Pure ARM64 · Direct Metal | [BareMetalVI/BareMetalVI](https://github.com/BareMetalVI/BareMetalVI) |
 | **Hayt (dartersfloss)** | [**69.0** (B)](https://metalwatch-vi.github.io/#proj-hayt) | 36.6 avg (M5 Pro 24 GB) | Native Metal · Rosetta | [dartersfloss/hayt](https://github.com/dartersfloss/hayt) |
+| **Silica** | [**52.0** (C-)](https://metalwatch-vi.github.io/#proj-silica) | Self-reported | Native Metal · Rosetta | [Silica01/Silica](https://github.com/Silica01/Silica) |
 | **VIvid (Deya012 Native Metal · 16 GB)** | [**51.4** (C)](https://metalwatch-vi.github.io/#proj-deya012-macos-metal) | 4.5 FPS (M4 16 GB) | Native Metal · Rosetta | [Deya012/VIvid](https://github.com/Deya012/VIvid) |
 | **shitisix Native-Victory (ARM64)** | [**47.0** (C-)](https://metalwatch-vi.github.io/#proj-shitisix-native-victory) | Self-reported | Pure ARM64 · Direct Metal | [shitisix/native-victory-macos](https://github.com/shitisix/native-victory-macos) |
-| **Leonida Native (LakshanSivakumar)** | [**43.0** (C-)](https://metalwatch-vi.github.io/#proj-leonida-native) | Self-reported | Native Metal · Rosetta | [Private (Issue #3)](https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/3) |
 
-Tracking **46** projects (**36** active, 10 archived) and **317** audited M1-M6 Mac runs · Updated `2026-12-30T09:30:00Z` · Full table & chip hubs: [M1](https://metalwatch-vi.github.io/m1/) · [M2](https://metalwatch-vi.github.io/m2/) · [M3](https://metalwatch-vi.github.io/m3/) · [M4](https://metalwatch-vi.github.io/m4/) · [M5](https://metalwatch-vi.github.io/m5/) · [M6](https://metalwatch-vi.github.io/m6/).
+Tracking **47** projects (**37** active, 10 archived) and **317** audited M1-M6 Mac runs · Updated `2026-12-30T09:30:00Z` · Full table & chip hubs: [M1](https://metalwatch-vi.github.io/m1/) · [M2](https://metalwatch-vi.github.io/m2/) · [M3](https://metalwatch-vi.github.io/m3/) · [M4](https://metalwatch-vi.github.io/m4/) · [M5](https://metalwatch-vi.github.io/m5/) · [M6](https://metalwatch-vi.github.io/m6/).
 
 ## Apple Silicon Reality Check (RAM & GPU Floors)
 
@@ -52,9 +52,9 @@ Tracking **46** projects (**36** active, 10 archived) and **317** audited M1-M6 
 - **Players:** Drop logs into the 100% local [Log Analyzer (`/bench/`)](https://metalwatch-vi.github.io/bench/) (zero uploads, strips `/Users/` paths, 1-click prefill) or open the [Benchmark form](https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new?template=benchmark_report.yml).
 - **Maintainers:** List an unlisted build via [Register Private Fork](https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new?template=private_fork.yml) or flag factual fixes via [Developer Correction](https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new?template=dev_correction.yml).
 
-## For Port Developers & Coding Agents (Playbook v3.15)
+## For Port Developers & Coding Agents (Playbook v3.16)
 
-**86** verified patterns · **68** Darwin/Metal traps · **38** compiler errata · **58** dead ends · **14** deep blueprints.
+**94** verified patterns · **74** Darwin/Metal traps · **42** compiler errata · **59** dead ends · **14** deep blueprints.
 - **Read:** [HTML](https://metalwatch-vi.github.io/playbook/) · [Router](https://metalwatch-vi.github.io/playbook/index.md) · [Delta](https://metalwatch-vi.github.io/playbook/delta.md) · [Raw `.md`](https://metalwatch-vi.github.io/playbook.md) · [JSON](https://metalwatch-vi.github.io/playbook.json)
 - **Agent pull:** `curl -sL https://metalwatch-vi.github.io/playbook/index.md`
 

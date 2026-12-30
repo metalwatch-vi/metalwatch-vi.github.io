@@ -67,7 +67,7 @@
     "hw_rt": "No",
     "mesh": "No",
     "simd": "Wave32",
-    "verdict": "No HW RT/Mesh; WinMac v0.1.20 runs ~9-10 real FPS (Series S, RAYS=0) and Pure ARM64 BareMetalVI runs 25m crash-free at 9.4 GB wired."
+    "verdict": "No HW RT/Mesh; WinMac runs ~9-10 real FPS (Series S, RAYS=0) and Pure ARM64 BareMetalVI runs 25m crash-free at 9.4 GB wired."
   },
   {
     "name": "Apple M1 Pro (16c)",
@@ -81,7 +81,7 @@
     "hw_rt": "No",
     "mesh": "No",
     "simd": "Wave32",
-    "verdict": "No HW RT/Mesh; 16 GB runs tuned Series S (~10 FPS); 32 GB runs FDS v1.0 cleanly (9.5-10.8 med, 10m+, 0 GPU err)."
+    "verdict": "No HW RT/Mesh; 16 GB runs tuned Series S (~10 FPS); 32 GB runs FDS cleanly (9.5-10.8 med, 10m+, 0 GPU err)."
   },
   {
     "name": "Apple M1 Max (32c)",
@@ -95,7 +95,7 @@
     "hw_rt": "No",
     "mesh": "No",
     "simd": "Wave32",
-    "verdict": "ZverDVD v0.6.0 leads M1 Max (18.4 med Verified on 64 GB, 21-23 avg on 32 GB); WinMac 13.5 med, BareMetalVI 6.2-8.1 ARM64."
+    "verdict": "ZverDVD leads M1 Max (18.4 med Verified on 64 GB, 21-23 avg on 32 GB); WinMac 13.5 med, BareMetalVI 6.2-8.1 ARM64."
   },
   {
     "name": "Apple M1 Ultra (64c)",
