@@ -1,38 +1,38 @@
 [
   {
+    "name": "Suspect",
+    "initials": "SP",
+    "repo": "DKSus17/Suspect",
+    "url": "https://github.com/DKSus17/Suspect",
+    "score": 97.6,
+    "milestone": "Playable · #1 Active GitHub >=100 PortWatch Lab PC",
+    "gpu": "NVIDIA / AMD (Windows D3D12)",
+    "fps": "30.0 FPS Lab · 0.09 crashes/h",
+    "status": "GitHub Live (★ 652 · v3.2.0) · #1 >=100 PortWatch Lab (97.6%)",
+    "summary": "Active open-source Windows D3D12 compatibility layer (DKSus17/Suspect, ★ 652, v3.2.0) promoted to #1 live GitHub >=100 PC Ceiling at 97.6% on PortWatch Lab (2026-12-30T09:07:18Z, 2,812 reports across 2,291 testers) with 122 testers, 30.0 native FPS, and 0.09 crashes/h (note: Radicle-only PengVIn leads at 98.3% with 283 testers, Radicle-only Darner holds 96.9% with 71 testers, Codefloe vodka-continued holds 96.5% with 185 testers, tequila was permanently removed from PortWatch, and discontinued vodka remains at its 94.2% legacy reference mark).",
+    "submetrics": {
+      "story": "70%+",
+      "rendering": "90% Lab (RT on)",
+      "perf": "30.0 FPS Lab",
+      "stability": "0.09 crashes/h"
+    }
+  },
+  {
     "name": "larp-more-better",
     "initials": "LB",
     "repo": "larp-more-better/larp-more-better",
     "url": "https://github.com/larp-more-better/larp-more-better",
-    "score": 97.2,
-    "milestone": "Playable · #1 Active GitHub >=100 PortWatch Lab PC",
+    "score": 96.5,
+    "milestone": "Playable · #2 Active GitHub >=100 PortWatch Lab PC",
     "gpu": "NVIDIA / AMD (Windows D3D12)",
-    "fps": "30.9 FPS Lab · 0.19 crashes/h",
-    "status": "GitHub Live (★ 2.83k · v0.9.1) · #1 >=100 PortWatch Lab (97.2%)",
-    "summary": "Active open-source Windows D3D12 compatibility layer (larp-more-better/larp-more-better, ★ 2.83k, v0.9.1) tracked at 97.2% on PortWatch Lab (2026-12-29T16:07:22Z, 2,877 reports across 2,340 testers) with 241 testers, 30.9 native FPS, and 0.19 crashes/h (note: Radicle-only PengVIn leads at 98.3% with 282 testers, Radicle-only Darner holds 96.9% with 67 testers, Codefloe vodka-continued holds 96.9% with 185 testers, and tequila was permanently removed from PortWatch after a $10K crypto creator-fee admission).",
+    "fps": "30.7 FPS Lab · 0.20 crashes/h",
+    "status": "GitHub Live (★ 2.88k · v0.9.1) · #2 >=100 PortWatch Lab (96.5%)",
+    "summary": "Active open-source Windows D3D12 compatibility layer (larp-more-better/larp-more-better, ★ 2.88k, v0.9.1) holding #2 live GitHub >=100 PC Ceiling at 96.5% on PortWatch Lab (2026-12-30T09:07:18Z, 2,812 reports across 2,291 testers) with 242 testers, 30.7 native FPS, and 0.20 crashes/h (note: Radicle-only PengVIn leads at 98.3% with 283 testers, Radicle-only Darner holds 96.9% with 71 testers, Codefloe vodka-continued holds 96.5% with 185 testers, tequila was permanently removed from PortWatch, and discontinued vodka holds its 94.2% legacy baseline).",
     "submetrics": {
       "story": "70%+",
       "rendering": "90% Lab (RT on)",
-      "perf": "30.9 FPS Lab",
-      "stability": "0.19 crashes/h"
-    }
-  },
-  {
-    "name": "vodka",
-    "initials": "VK",
-    "repo": "skuza-oss/vodka",
-    "url": "https://git.gtahub.st/LITH/vodka-reflection-fixes",
-    "score": 94.2,
-    "milestone": "Playable · Discontinued Legacy Baseline (Removed from Top 5 Lab · Community Forks)",
-    "gpu": "NVIDIA / AMD (Windows D3D12)",
-    "fps": "29.7 FPS Lab · 0.15 crashes/h",
-    "status": "Discontinued (v0.9.2 · GitHub 451 · No Mirror) · Legacy Baseline (94.2%)",
-    "summary": "Discontinued legacy open-source Windows D3D12 baseline (removed from PortWatch Top 5 Lab): SKUZA ended VODKA on Dec 24 after v0.9.2 shipped 0 shader rebuilds, flat pacing, and DualSense support. Retained at its 94.2% reference mark (599 testers, 29.7 native FPS, 0.15 crashes/h) while PortWatch Lab (2026-12-29T16:07:22Z, 2,877 reports across 2,340 testers) tracks Radicle PengVIn (98.3% / 282 testers), GitHub larp-more-better (97.2% / 241 testers), Radicle Darner (96.9% / 67 testers), and Codefloe vodka-continued (96.9% / 185 testers; tequila permanently removed after $10K crypto creator-fee admission) alongside 3-Mac Verified mathiash98/vodka-macos.",
-    "submetrics": {
-      "story": "70%+",
-      "rendering": "87% Lab (RT on)",
-      "perf": "29.7 FPS Lab",
-      "stability": "0.15 crashes/h"
+      "perf": "30.7 FPS Lab",
+      "stability": "0.20 crashes/h"
     }
   }
 ]

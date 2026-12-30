@@ -1,28 +1,28 @@
 {
   "schema_version": "1.0",
-  "as_of_date": "2026-12-29",
-  "last_updated_utc": "2026-12-29T16:15:00Z",
+  "as_of_date": "2026-12-30",
+  "last_updated_utc": "2026-12-30T09:30:00Z",
   "window_days": 7,
   "current_window": {
-    "start": "2026-12-23",
-    "end": "2026-12-29"
+    "start": "2026-12-24",
+    "end": "2026-12-30"
   },
   "prior_window": {
-    "start": "2026-12-16",
-    "end": "2026-12-22"
+    "start": "2026-12-17",
+    "end": "2026-12-23"
   },
   "runs": {
-    "total_7d": 124,
+    "total_7d": 142,
     "total_prior_7d": 47,
-    "total_delta": 77,
-    "verified_7d": 114,
-    "verified_prior_7d": 32,
-    "verified_delta": 82,
-    "all_time_total": 294,
-    "all_time_verified": 215
+    "total_delta": 95,
+    "verified_7d": 135,
+    "verified_prior_7d": 30,
+    "verified_delta": 105,
+    "all_time_total": 317,
+    "all_time_verified": 238
   },
-  "active_ports_updated_7d": 16,
-  "new_hardware_configs_7d": 41,
+  "active_ports_updated_7d": 15,
+  "new_hardware_configs_7d": 43,
   "active_alerts_count": 1,
   "active_alerts": [
     {
@@ -30,7 +30,7 @@
       "project_name": "HybridMac (TheHandsomeShr3k)",
       "blocker_id": "hybridmac-m4-hang",
       "severity": "warning",
-      "summary": "Active -1.0 stability warning held for ongoing #101/#102/#103 M4 Max dropouts & long-session memory growth (#53 ~4h M3 Pro clean)."
+      "summary": "Active -1.0 warning held: #113 (70 dropouts M4 Max), #119 (20 dropouts M4 Pro) & #105 (~2h long-session memory growth)."
     }
   ],
   "leaders_mw_v2": {

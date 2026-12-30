@@ -153,7 +153,7 @@ class MWScoreV2Tests(unittest.TestCase):
         self.assertEqual(by_id["florida-driving-sim"]["grade"], "S")
         self.assertEqual(active_native[0]["id"], "baremetalvi")
         self.assertGreaterEqual(by_id["baremetalvi"]["score"], 72.0)
-        self.assertGreater(by_id["winmac-sahib453"]["score"], by_id["florida-driving-sim"]["score"])
+        self.assertGreaterEqual(by_id["winmac-sahib453"]["score"], by_id["florida-driving-sim"]["score"])
         self.assertGreater(by_id["florida-driving-sim"]["score"], by_id["hybridmac"]["score"])
         self.assertGreater(by_id["hybridmac"]["score"], by_id["vodka-macos"]["score"])
         self.assertGreater(by_id["vodka-macos"]["score"], by_id["baremetalvi"]["score"])
