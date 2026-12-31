@@ -383,8 +383,77 @@ class MWScoreV2Tests(unittest.TestCase):
         res_rush = build.compute_mw_score_v21(self.base_proj, [std_rush], as_of_day="2026-12-28")
         self.assertAlmostEqual(res_rush["breakdown"]["perf_high"], 8.4, places=2)
 
+    def test_v21_sample_count_and_minimum_are_not_duration(self):
+        run = next(r for r in build.load_json("mac_tests.json") if r["id"] == "mt-140")
+        self.assertEqual(build._parse_run_minutes_v21(run), 41.0)
+        for label in ("n=493 min=1.0", "n = 493 minutes", "n=493m", "493 mins : 3", "493 m=0"):
+            self.assertEqual(build._parse_run_minutes_v21({"notes": label}), 0.0, label)
+        self.assertEqual(build._parse_run_minutes_v21({"scene": "4m 30s", "notes": "n=493 min=1"}), 4.5)
+        self.assertEqual(build._parse_run_minutes_v21(dict(run, duration_min=35)), 35)
+
+    def test_v21_light_scenes_and_internal_resolution_before_upscaling(self):
+        run = next(r for r in build.load_json("mac_tests.json") if r["id"] == "mt-301")
+        self.assertTrue(build._is_capped_30_run(run))
+        for scene in ("Menu", "Menus", "Intro", "Cutscene"):
+            self.assertTrue(build._is_capped_30_run(dict(self.high_run, scene=scene)), scene)
+        for res in ("960x544 -> 3840x2160", "992x560", "1024x576", "1120x624", "1296x544",
+                    "1066x600->1280x720->1920x1080", "960 × 544 → 3840x2160", "540p"):
+            r = dict(self.high_run, resolution=res, profile="Series X 4K", scene="Rush Hour", fps_median=55)
+            self.assertTrue(build._is_sub_720p_run(r), res)
+            self.assertTrue(build._is_capped_30_run(r), res)
+            self.assertFalse(build._is_real_4k_run(r), res)
+            s = build.compute_mw_score_v21(self.base_proj, [r])
+            self.assertEqual((s["fps_high"], s["breakdown"]["perf_console"]), (30.0, 2.5))
+        for res in (None, "1280x720->1920x1080", "720p", "1920x1080->960x544"):
+            self.assertFalse(build._is_sub_720p_run({"resolution": res}), res)
+
+    def test_v21_non_stock_main_pr_stack_and_rt_cuts(self):
+        runs = {r["id"]: r for r in build.load_json("mac_tests.json")}
+        self.assertTrue(build._is_non_stock_run(runs["mt-153"]))
+        self.assertTrue(build._is_non_stock_run({"build_ref": "main + #440-#463"}))
+        self.assertFalse(build._is_non_stock_run({"build_ref": "main", "notes": "stock HW RT"}))
+        # #926 switches, including equivalent cuts from other ports.
+        for cut in ("WINMAC_RT_MAX_DIST=50", "WINMAC_RT_GI_CADENCE=2", "WINMAC_RT_SKIP_ALPHA=1",
+                    "RT distance reduced", "RT_CADENCE=2", "RT skip alpha"):
+            r = dict(self.high_run, preset=cut, fps_median=60, low1_fps=30)
+            self.assertTrue(build._is_non_stock_run(r), cut)
+            self.assertEqual(build.compute_mw_score_v21(self.base_proj, [r])["breakdown"]["perf"], 0)
+
+    def test_v21_independent_speed_and_measured_low_only(self):
+        fast = dict(self.high_run, fps_median=40.8, notes="p10 31.7, slowest 5s 28.0")
+        slow = dict(self.high_run, fps_median=48, scene="Intro", low1_fps=29.0)
+        for runs in ([fast, slow], [slow, fast]):
+            s = build.compute_mw_score_v21(self.base_proj, runs)
+            self.assertEqual((s["fps_high"], s["low_fps"]), (40.8, 29.0))
+            self.assertEqual((s["breakdown"]["perf_high"], s["breakdown"]["perf_low"]), (8.16, 2.9))
+        self.assertEqual(build.compute_mw_score_v21(self.base_proj, [fast])["breakdown"]["perf_low"], 0.0)
+        self.assertEqual(build._extract_low_fps(dict(fast, low1_fps=17, notes="1% low 25")), 17)
+        self.assertEqual(build._extract_low_fps({"notes": "30 avg (p10 29, 1% low 21.01)"}), 21.01)
+        self.assertEqual(build._extract_low_fps({"notes": "14.8 FPS 1% low vs 20 FPS 1% low"}), 14.8)
+        for notes in ("30 avg (vs 1% low 26)", "p10=27 earlier 1% low=22", "0.1% low 17",
+                      "30 avg vs 25 1% low", "30 avg (other run: 1% low 29)"):
+            self.assertEqual(build._extract_low_fps({"notes": notes}), 0.0, notes)
+        run = next(r for r in build.load_json("mac_tests.json") if r["id"] == "mt-336")
+        self.assertEqual(build._extract_low_fps(run), 0.0)
+
+    def test_v21_m5_air_and_strict_16gb_are_independent(self):
+        air = dict(self.base_run, mac="M5 Air", family="m5", gpu_cores=12, duration_min=3, fps_median=25)
+        s = build.compute_mw_score_v21(self.base_proj, [air])
+        self.assertEqual(s["breakdown"]["perf_base"], 4.67)
+        self.assertEqual(s["breakdown"]["breadth"], 5.0)
+        short = dict(air, duration_min=2.5)
+        self.assertEqual(build.compute_mw_score_v21(self.base_proj, [short])["breakdown"]["perf_base"], 0)
+        self.assertEqual(build.compute_mw_score_v21(self.base_proj, [dict(short, scene="Rush Hour")])["breakdown"]["perf_base"], 4.67)
+        self.assertTrue(build.matches_ram_bucket(18, "16"))
+        for size in (None, 0, 18):
+            res = build.compute_mw_score_v21(self.base_proj, [dict(air, ram_gb=size)])
+            self.assertEqual(res["breakdown"]["breadth"], 1.0)
+        mt174 = next(r for r in build.load_json("mac_tests.json") if r["id"] == "mt-174")
+        s = build.compute_mw_score_v21(self.base_proj, [dict(mt174, project_id=self.base_proj["id"])])
+        self.assertEqual(s["breakdown"]["breadth"], 1.0)
+
     def test_v21_non_m6_16gb_anti_double_dip_and_hitch_capped_endurance(self):
-        # M6-only 16 GB at 26.2 FPS: cannot earn M1-M4 p1_base share and caps 16 GB breadth at 2.0
+        # M6-only 16 GB at 26.2 FPS: cannot earn M1-M5 p1_base share and caps 16 GB breadth at 2.0
         m6_only = dict(
             self.base_run,
             id="t-m6-16",
@@ -400,7 +469,7 @@ class MWScoreV2Tests(unittest.TestCase):
         # Breadth: 1 gen >=15 (1.0) + M6-only 16 GB (2.0) + 0 SX = 3.0
         self.assertEqual(res_m6["breakdown"]["breadth"], 3.0)
 
-        # Adding non-M6 M4 16 GB >=15 FPS unlocks full 4.0 ram16_pts + M1-M4 base share
+        # Adding non-M6 M4 16 GB >=15 FPS unlocks full 4.0 ram16_pts + M1-M5 base share
         m4_16 = dict(self.base_run, id="t-m4-16", family="m4", ram_gb=16, fps_median=16.5, fps_avg=16.5)
         res_both = build.compute_mw_score_v21(self.base_proj, [m6_only, m4_16], as_of_day="2026-12-28")
         self.assertEqual(res_both["breakdown"]["breadth"], 6.0)  # 2 gens (2.0) + 16GB full (4.0)
@@ -429,6 +498,63 @@ class MWScoreV2Tests(unittest.TestCase):
         fds_clean["mw_v2"]["stability"]["soak_hitches_per_min"] = 0.4
         res_fds_clean = build.compute_mw_score_v21(fds_clean, mac_tests, as_of_day="2026-12-28")
         self.assertEqual(res_fds_clean["breakdown"]["stability"], 10.8)
+
+    def test_v21_rounded_s_requires_same_uncapped_fg_off_run(self):
+        project = copy.deepcopy(self.base_proj)
+        project["mw_v2"].update(
+            arch_tier="rosetta_direct_metal",
+            stability={"endurance_min": 120, "pacing": 2.5, "features": 2, "soak_hitches_per_min": 0},
+        )
+        runs = [
+            dict(self.base_run, family="m5", fps_median=30),
+            dict(self.high_run, family="m3", ram_gb=36, profile="Series X HW RT"),
+            dict(self.high_run, family="m2"),
+        ]
+        fast = dict(self.high_run, family="m4", profile="Series X 4K", resolution="3840x2160", fps_median=42.3)
+        result = build.compute_mw_score_v21(project, runs + [fast])
+        bd = result["breakdown"]
+        raw = sum(bd[key] for key in ("base", "perf", "visuals", "stability", "breadth", "arch", "accessibility", "penalty"))
+        self.assertAlmostEqual(raw, 89.96)
+        self.assertEqual(round(raw, 1), 90.0)
+        self.assertEqual((result["score"], result["grade"], result["s_gate_capped"]), (89.9, "A+", True))
+        for fg in ("on_excluded", "unknown", None):
+            bad = dict(fast, low1_fps=25, frame_generation=fg)
+            self.assertTrue(build.compute_mw_score_v21(project, runs + [bad])["s_gate_capped"])
+        separate_low = dict(fast, scene="Menus", low1_fps=28)
+        self.assertTrue(build.compute_mw_score_v21(project, runs + [fast, separate_low])["s_gate_capped"])
+        good = dict(fast, low1_fps=25, frame_generation="OFF")
+        self.assertEqual(build.compute_mw_score_v21(project, runs + [good])["grade"], "S")
+
+    def test_v21_climb_tips_and_preview_localization(self):
+        ui = build.load_json("i18n/ui.json")
+        fast = dict(self.high_run, fps_median=40.8)
+        v21 = build.compute_mw_score_v21(self.base_proj, [fast])
+        v20 = build.compute_mw_score_v2(self.base_proj, [fast])
+        for lang in build.SUPPORTED_LANGS:
+            t = build.make_translators({"ui": ui}, lang)[0]
+            for key, value in ui["en"].items():
+                if key.startswith("climb_"):
+                    self.assertTrue(ui[lang].get(key), (lang, key))
+                    self.assertEqual(set(re.findall(r"{\w+}", value)), set(re.findall(r"{\w+}", ui[lang][key])))
+            caps = dict(v21, s_gate_capped=True)
+            tips = build.compute_mw_climb_tips(self.base_proj, caps, t)
+            self.assertEqual(tips[0], t("climb_s_gate"))
+            self.assertIn(t("climb_add_low"), tips)
+            self.assertTrue(all(tok in tips[0] for tok in ("40+", "25+", "FG=off", "18+", "M1-M5")))
+            self.assertNotIn(t("climb_add_low"), build.compute_mw_climb_tips(self.base_proj, v20, t))
+        t = build.make_translators({"ui": ui}, "en")[0]
+        for port in ("florida-driving-sim", "vodka-macos"):
+            p = next(p for p in build.load_json("projects.json") if p["id"] == port)
+            info = build._enrich_project_for_ui(p, build.load_json("mac_tests.json"), "2026-12-31", t, meta={"mw_score_mode": "preview_v21"})
+            self.assertNotIn("perf_low", info["mw"]["breakdown"])
+            self.assertIn(t("climb_add_low"), info["climb_tips"])
+            if port == "florida-driving-sim":
+                self.assertIn(t("climb_push_60fps").format(fps="47.4", pts="2.5"), info["climb_tips"])
+        full = dict(v21, breakdown=dict(v21["breakdown"], perf_high=12, perf_low=0, perf_base=5,
+                                        perf_console=4, visuals=14, stability=12, breadth=10, arch=6, accessibility=4))
+        self.assertEqual(build.compute_mw_climb_tips(self.base_proj, full, t), [t("climb_add_low")])
+        full["breakdown"]["perf_low"] = 3
+        self.assertEqual(build.compute_mw_climb_tips(self.base_proj, full, t), [])
 
     def test_v21_grade_s_excellence_gate_and_mode_switch(self):
         elite_proj = copy.deepcopy(self.base_proj)
@@ -464,7 +590,7 @@ class MWScoreV2Tests(unittest.TestCase):
         self.assertEqual(res_s["grade"], "S")
         self.assertFalse(res_s["s_gate_capped"])
 
-        # Fails condition (b) when M1-M4 base drops below 18 FPS (16 FPS) -> caps at 89.9 A+
+        # Fails condition (b) when M1-M5 base drops below 18 FPS (16 FPS) -> caps at 89.9 A+
         base_m4_slow = dict(base_m4, fps_median=16.0, fps_avg=16.0)
         res_no_base = build.compute_mw_score_v21(elite_proj, [base_m4_slow, run_m3, run_m2, run_m5_4k_42], as_of_day="2026-12-28")
         self.assertEqual(res_no_base["score"], 89.9)

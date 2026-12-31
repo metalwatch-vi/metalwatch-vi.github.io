@@ -1207,7 +1207,7 @@ class Wave4ContractTests(unittest.TestCase):
         for leader_id in ("florida-driving-sim", "winmac-sahib453", "hybridmac", "hayt", "baremetalvi"):
             score_str = f"**{mw_by_id[leader_id]['score']:.1f}**"
             self.assertIn(score_str, readme, leader_id)
-        for expected_score in ("91.4", "91.1", "89.5", "89.0", "72.6"):
+        for expected_score in ("92.5", "91.1", "89.5", "90.0", "72.6"):
             self.assertIn(expected_score, readme)
 
         top_section = readme.split("## Live Top Active Ports", 1)[1].split("## Apple Silicon Reality Check", 1)[0]
@@ -1268,6 +1268,12 @@ class Wave4ContractTests(unittest.TestCase):
         self.assertIn("Reference runs for same chip/RAM (check scene, RT &amp; preset parity)", bench_js)
         self.assertIn('id="dev-bench-spec"', bench_html)
         self.assertIn("For Port Developers: Standard Benchmark (Rush Hour / VIrage) &amp; 2-Click Submit Spec", bench_html)
+        spec = bench_html.split('id="dev-bench-spec"', 1)[1].split("</details>", 1)[0]
+        self.assertIn("Gold Standard Preset (Rush Hour ~150s, FG=0, 720p->1080p Series S)", _html.unescape(spec))
+        self.assertEqual(spec.count("<li>"), 5)
+        for port in ("Hayt", "Silica"):
+            self.assertNotIn(port, fields["track"][0])
+            self.assertTrue(any("Zero-Wine / Native Metal" in item and port in item for item in fields["track"]))
 
     def test_bench_parser_fds_hybridmac_winmac_and_issue52_under_jsc(self):
         jsc = Path("/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc")
@@ -1394,6 +1400,23 @@ class Wave4ContractTests(unittest.TestCase):
             ("fg_on_auto_no_ms", "auto", "Apple M4 Pro 24 GB\nFG_HUD=ON\n60 FPS\n"),
             ("fg_on_manual_no_ms", "on", "Apple M4 Pro 24 GB\n60 FPS\n"),
             ("fg_on_with_frame_ms", "on", "Apple M4 Pro 24 GB\n60 FPS\nframe_ms=40.0\n"),
+            ("structured", "auto", "Apple M1 16 GB\nfps_avg=85 p10=80\nMetalFX FG ON\nMW_BENCH_V22 " + json.dumps({
+                "project": "Hayt", "hardware": {"chip": "M5 Pro", "gpu_cores": 20, "ram_gb": 48},
+                "fps_avg": 29.8, "fps_median": 30, "low1": 21.3, "p10": 28.5, "fg": 0,
+                "res_in": "1280x720", "res_out": "1920x1080", "rt": "Indoors", "duration_s": 150,
+                "extended": {"peak_ram_gb": 15.1, "swap_mb": 0, "gpu_err": 0, "audio_drop": 2,
+                             "prewarm_s": 45, "frames_gt100ms": 0},
+                "unknown": "private text",
+            })),
+            ("structured_fg", "auto", "MW_BENCH_V22 " + json.dumps({
+                "chip": "M4 Max", "ram_gb": 64, "project": "Silica", "fg": True, "fps_avg": 28,
+                "rt": "Reduced switches", "p10": 23, "gpu_err": 1, "audio_drop": 0,
+            })),
+            ("broken", "auto", "MW_BENCH_V22 {bad\nViceMac\nApple M4 Max 64 GB\n25 native FPS\np10=22"),
+            ("hayt_amd", "auto", "Hayt AMD Redstone FG ON\n30 rendered FPS\np10 28, 1% low 21"),
+            ("hayt_mfx", "auto", "Hayt MetalFX FG ON\n29.2 native FPS\n"),
+            ("hayt_display", "auto", "Hayt AMD Redstone FG ON\n60 FPS\n"),
+            ("structured_display", "auto", 'MW_BENCH_V22 {"fg":1,"fps":60}\n'),
         ]
         harness = (
             "const els = {};\n"
@@ -1451,6 +1474,34 @@ class Wave4ContractTests(unittest.TestCase):
         # When frame_ms IS present with FG ON, derive 25.0 from 1000/40.0 (not 60/2=30.0)
         self.assertIn(">25.0<", parsed["fg_on_with_frame_ms"]["card"])
         self.assertNotIn(">30.0<", parsed["fg_on_with_frame_ms"]["card"])
+
+        def prefill(key):
+            return dict(urllib.parse.parse_qsl(parsed[key]["href"].split("?", 1)[1]))
+
+        q = prefill("structured")
+        self.assertEqual(q["hardware"], "Chip: Apple M5 Pro | GPU: 20c | RAM: 48 GB")
+        self.assertIn("29.8 avg / 30.0 median", q["metrics"])
+        self.assertIn("1% low 21.3, p10 28.5, 0 frames >100 ms", q["metrics"])
+        self.assertEqual(q["visuals"], "1280x720->1920x1080, RT Indoors")
+        self.assertEqual(q["ray_tracing"], fields["ray_tracing"][1])
+        self.assertEqual(q["fg_mode"], fields["fg_mode"][0])
+        self.assertEqual(q["stability"], "150s, 15.1 GB peak RAM, 0 MB swap, 0 GPU errors, 2 audio dropouts, 45s prewarm")
+        self.assertNotIn("private", parsed["structured"]["href"])
+        for key in ("hayt_amd", "hayt_mfx", "structured_fg"):
+            q = prefill(key)
+            self.assertIn("Zero-Wine / Native Metal", q["track"])
+            self.assertEqual(q["fg_mode"], fields["fg_mode"][1])
+        self.assertIn("1% low 21, p10 28", prefill("hayt_amd")["metrics"])
+        self.assertEqual(parsed["hayt_display"]["disabled"], "true")
+        self.assertEqual(parsed["structured_display"]["disabled"], "true")
+        self.assertIn("Reduced switches", prefill("structured_fg")["ray_tracing"])
+        self.assertIn("28.0 avg", prefill("structured_fg")["metrics"])
+        self.assertIn("0 audio dropouts", prefill("structured_fg")["stability"])
+        self.assertEqual(prefill("broken")["project"], "ViceMac")
+        self.assertIn("25.0 native FPS", prefill("broken")["metrics"])
+        for key in ("broken", "structured_fg"):
+            self.assertIn("p10", prefill(key)["metrics"])
+            self.assertNotIn("1% low", prefill(key)["metrics"])
 
     def test_clipper_v350_urls_filters_and_extractors_under_jsc(self):
         clipper_path = ROOT / "tools/metalwatch-clipper.user.js"

@@ -10,7 +10,7 @@ Independent tracker for running, translating, or recompiling Xbox Series and PS5
 
 | Port | MW-Score | Best Verified Native FPS | Stack | Repo |
 | :--- | :---: | :--- | :--- | :--- |
-| **Florida Driving Sim** | [**91.4** (S)](https://metalwatch-vi.github.io/#proj-florida-driving-sim) | 40.8 med (M5 Max 48 GB) | Hybrid · ARM64 Wine | [RobinWithoutBatman/florida-driving-sim](https://codeberg.org/RobinWithoutBatman/florida-driving-sim) |
+| **Florida Driving Sim** | [**92.5** (S)](https://metalwatch-vi.github.io/#proj-florida-driving-sim) | 47.4 med (M5 Max 48 GB) | Hybrid · ARM64 Wine | [RobinWithoutBatman/florida-driving-sim](https://codeberg.org/RobinWithoutBatman/florida-driving-sim) |
 | **WinMac (sahib453)** | [**91.1** (S)](https://metalwatch-vi.github.io/#proj-winmac-sahib453) | 43.9 avg (M4 Max 64 GB) | Hybrid · ARM64 Wine | [sahib453/WinMac](https://github.com/sahib453/WinMac) |
 | **HybridMac (TheHandsomeShr3k)** | [**89.5** (A+)](https://metalwatch-vi.github.io/#proj-hybridmac) | 36.7 med (M5 Max 48 GB) | Hybrid · ARM64 Wine | [TheHandsomeShr3k/HybridMac](https://github.com/TheHandsomeShr3k/HybridMac) |
 | **vodka-macos (mathiash98)** | [**77.9** (A-)](https://metalwatch-vi.github.io/#proj-vodka-macos) | 30.0 med (M5 Max 64 GB) | ARM64 Wine + D3DMetal | [mathiash98/vodka-macos](https://github.com/mathiash98/vodka-macos) |
@@ -23,13 +23,13 @@ Independent tracker for running, translating, or recompiling Xbox Series and PS5
 
 | Port | MW-Score | Best Verified Native FPS | Stack | Repo |
 | :--- | :---: | :--- | :--- | :--- |
-| **Hayt (dartersfloss)** | [**89.0** (A+)](https://metalwatch-vi.github.io/#proj-hayt) | 36.6 avg (M5 Pro 24 GB) | Native Metal · Rosetta | [dartersfloss/hayt](https://github.com/dartersfloss/hayt) |
+| **Hayt (dartersfloss)** | [**90.0** (S)](https://metalwatch-vi.github.io/#proj-hayt) | 36.6 avg (M5 Pro 24 GB) | Native Metal · Rosetta | [dartersfloss/hayt](https://github.com/dartersfloss/hayt) |
 | **BareMetalVI** | [**72.6** (B+)](https://metalwatch-vi.github.io/#proj-baremetalvi) | 20.0 med (M4 Pro 48 GB) | Pure ARM64 · Direct Metal | [BareMetalVI/BareMetalVI](https://github.com/BareMetalVI/BareMetalVI) |
 | **Silica** | [**52.0** (C-)](https://metalwatch-vi.github.io/#proj-silica) | Self-reported | Native Metal · Rosetta | [Silica01/Silica](https://github.com/Silica01/Silica) |
 | **VIvid (Deya012 Native Metal · 16 GB)** | [**51.4** (C)](https://metalwatch-vi.github.io/#proj-deya012-macos-metal) | 4.5 FPS (M4 16 GB) | Native Metal · Rosetta | [Deya012/VIvid](https://github.com/Deya012/VIvid) |
 | **shitisix Native-Victory (ARM64)** | [**47.0** (C-)](https://metalwatch-vi.github.io/#proj-shitisix-native-victory) | Self-reported | Pure ARM64 · Direct Metal | [shitisix/native-victory-macos](https://github.com/shitisix/native-victory-macos) |
 
-Tracking **48** projects (**38** active, 10 archived) and **359** audited M1-M6 Mac runs · Updated `2026-12-31T08:00:00Z` · Full table & chip hubs: [M1](https://metalwatch-vi.github.io/m1/) · [M2](https://metalwatch-vi.github.io/m2/) · [M3](https://metalwatch-vi.github.io/m3/) · [M4](https://metalwatch-vi.github.io/m4/) · [M5](https://metalwatch-vi.github.io/m5/) · [M6](https://metalwatch-vi.github.io/m6/).
+Tracking **49** projects (**39** active, 10 archived) and **378** audited M1-M6 Mac runs · Updated `2026-12-31T18:00:00Z` · Full table & chip hubs: [M1](https://metalwatch-vi.github.io/m1/) · [M2](https://metalwatch-vi.github.io/m2/) · [M3](https://metalwatch-vi.github.io/m3/) · [M4](https://metalwatch-vi.github.io/m4/) · [M5](https://metalwatch-vi.github.io/m5/) · [M6](https://metalwatch-vi.github.io/m6/).
 
 ## Apple Silicon Reality Check (RAM & GPU Floors)
 
@@ -43,8 +43,8 @@ Tracking **48** projects (**38** active, 10 archived) and **359** audited M1-M6 
 ## How MW-Score Works (v2.0 Live · v2.1 Preview through Jan 1)
 
 - **30 + 70 budget (Grades S to D):** Pre-playable ports score 0-30 on boot/render milestones; playable ports start at 30 and earn up to 70 across Native Perf (24), Visuals/RT (14), Stability (12), Breadth/16 GB (10), Native Arch (6), and Accessibility (4), minus active regression penalties. Zero Frame Generation inflation; Self-reported builds cap at **52.0 (C-)**; legacy PortWatch % parity stays visible on cards and in the JSON API.
-- **v2.1 Preview (switches Jan 2):** Tightens every port on the same binary anti-gaming rules: linear 0-60 FPS (0-12) + real `1% low`/`p10` floor (0-3), M1-M4 vs any-gen `<=12c` base split (skipping `<3m` pre-throttle clips), real 4K SX check (stripping `Virtual 4K UI`, no free floor), stock-only runs (PR branches/local tweaks are info-only), 30 FPS binary cap on light scenes/reduced sliders/`<5m` non-standard clips, hitch-capped endurance (`frames >100 ms`), HW RT full `3.0` at `>=20` FPS stock, and non-M6 (M1-M5) 16 GB survival.
-- **Grade S Excellence Gate (`>=90.0`):** Requires stock uncapped `>=40.0` native FPS with `1% low`/`p10 >=25.0`, verified `>=18.0` native FPS on an M1-M4 `<=12c` base/16 GB Mac, and `0.0` active regression penalty (else capped at **89.9 A+**).
+- **v2.1 Preview (switches Jan 2)** scores the best verified stock native FPS (0-12 at 60 FPS) and measured `1% low` (0-3 at 30 FPS) independently. Base/Air GPUs with `<=12` cores earn up to 3 points on M1-M5 and 2 on any generation. Standard benchmarks qualify below 3 minutes. PR builds, local tweaks and RT cuts are excluded. Light scenes, reduced settings, sub-720p input and short non-standard runs (<5 min) cap at 30 FPS without 4K credit. Virtual 4K UI is excluded. Endurance uses frames >100 ms. Full HW RT needs >=20 stock FPS. The 16 GB tier excludes higher capacities.
+- **Grade S Excellence Gate** applies at 90.0 including rounding. One uncapped stock run must reach >=40 native FPS and >=25 FPS `1% low` with FG off. A verified M1-M5 Base/Air (<=12 GPU cores) must reach >=18 FPS and active penalties must be zero. Otherwise the maximum is **89.9 A+**.
 - **Benchmark categories:** **Standard Benchmark** (`Rush Hour` / `VIrage` / built-in 4m-5m, exempt from `<5m` cap), **Real Gameplay** (`>=5m` stock 100% draw/peds/traffic), and **Endurance** (`30m`/`60m`/`120m+` with hitch rate, peak RAM, and swap).
 
 ## Contribute a Benchmark or Track Your Port
@@ -62,8 +62,8 @@ Tracking **48** projects (**38** active, 10 archived) and **359** audited M1-M6 
 
 | PC Reference | PortWatch Lab | Windows D3D12 | Status |
 | :--- | :---: | :--- | :--- |
-| **Suspect** | **97.2%** | 30.0 FPS Lab · 0.10 crashes/h | GitHub Live (★ 785 · v3.2.2) · #1 >=100 PortWatch Lab (97.2%) |
-| **larp-more-better** | **96.5%** | 30.7 FPS Lab · 0.20 crashes/h | GitHub Live (★ 2.92k · v0.9.1) · #2 >=100 PortWatch Lab (96.5%) |
+| **Suspect** | **96.9%** | 30.0 FPS Lab · 0.09 crashes/h | GitHub Live (★ 814 · v3.2.2) · #1 >=100 PortWatch Lab (96.9%) |
+| **larp-more-better** | **96.5%** | 30.0 FPS Lab · 0.19 crashes/h | GitHub Live (★ 2.93k · v0.9.1) · #2 >=100 PortWatch Lab (96.5%) |
 
 - **PS5 Watch (PPSA38500):** 0 macOS / MoltenVK boots yet (PS5 Private PC Builds, KytyPS5, AnyPS5-ARM, Metaspero) - see [PS5 Watch](https://metalwatch-vi.github.io/#ps5).
 

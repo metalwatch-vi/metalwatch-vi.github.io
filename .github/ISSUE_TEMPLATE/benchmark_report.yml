@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        **Have a raw WinMac, Florida Driving Sim, HybridMac, vodka-macos, MacBox GDK, or BareMetalVI log?** Drop it into our 100% local [Apple Silicon Log Analyzer](https://metalwatch-vi.github.io/bench/) to separate real Native FPS from Frame Gen and pre-fill this form in 1 click.
+        **Have a raw benchmark log?** Drop it into our local [Apple Silicon Log Analyzer](https://metalwatch-vi.github.io/bench/) to separate native FPS from Frame Gen and pre-fill this form in one click.
 
         **Step 1 - Copy your Mac specs in 1 click (Terminal, leaks zero personal info):**
         ```bash
@@ -24,7 +24,7 @@ body:
     id: project
     attributes:
       label: Project / Fork Name
-      placeholder: "e.g., WinMac, Florida Driving Sim, HybridMac, BareMetalVI, vodka-macos, MacBox GDK, ZverDVD, VIctory-SebMac, Silica, VIvid"
+      placeholder: "e.g., WinMac, Florida Driving Sim, HybridMac, Hayt, ViceMac, BareMetalVI, vodka-macos, MacBox GDK, ZverDVD, VIctory-SebMac, Silica, VIvid"
     validations:
       required: true
 
@@ -61,12 +61,13 @@ body:
     id: track
     attributes:
       label: Execution Stack
-      description: "IMPORTANT: Native ARM64 Wine (CrossArchitecture) used by WinMac, Florida Driving Sim, or HybridMac is Hybrid, NOT Pure ARM64. Pick Pure ARM64 only for zero-Wine ports like BareMetalVI."
+      description: "Choose Hybrid for ARM64 Wine with CrossArchitecture, Zero-Wine / Native Metal for Hayt or Silica, and Pure ARM64 for ports such as BareMetalVI."
       options:
-        - "Hybrid - Wine (Native ARM64 CrossArch or Rosetta 2) + Direct Metal (WinMac, Florida Driving Sim, HybridMac, MacBox GDK, ZverDVD, Silica)"
+        - "Hybrid - Wine (Native ARM64 CrossArch or Rosetta 2) + Direct Metal (WinMac, Florida Driving Sim, HybridMac, ViceMac, MacBox GDK, ZverDVD)"
         - "Pure ARM64 + Direct Metal - Zero Wine, Zero Rosetta (BareMetalVI, shitisix, Rustory VI)"
         - "Native Metal + Rosetta 2 - Zero Wine, Zero D3DMetal (VIvid, Native-Victory, VIa/Mandy)"
         - "Fast Track - Wine (CrossArch or Rosetta 2) + D3DMetal or Mullion (vodka-macos, larp-macos, 3r1-MetalBridge, BetterXen, ScarlettMac)"
+        - "Zero-Wine / Native Metal (Hayt, Silica)"
         - "PS5 / Vulkan / Experimental (AnyPS5-ARM, MoltenVK, FEXCore, other)"
     validations:
       required: true
@@ -114,6 +115,7 @@ body:
         - "Stock defaults / Not sure"
         - "Hardware Metal RT (M3+ ray queries - Full or Indoors)"
         - "Software / Compute BVH RT (default translated compute RT)"
+        - "Reduced switches (RT distance, cadence or alpha)"
         - "RT / BVH Disabled (RT Off / BVH_BUILDER=0)"
     validations:
       required: true
@@ -134,7 +136,7 @@ body:
     id: metrics
     attributes:
       label: Native FPS, Frame Time & Percentiles
-      description: "Warm-cache Native FPS (no peaks, no Frame Gen). Report BOTH avg and median native FPS separately when available, plus frame ms, GPU ms, and optional 1% low / p10, slowest 5s window, and frames >100 ms."
+      description: "Report warm-cache native fps_avg and fps_median, frame ms and GPU ms. Give the measured 1% low separately from p10 and the slowest 5s window. Omit missing values and generated frames."
       placeholder: "e.g., 29.8 avg / 30.0 median native FPS (33.3 ms frame, 28.5 ms GPU, 1% low 21.0, p10 29.0, 12 frames >100 ms)"
     validations:
       required: true
@@ -143,8 +145,8 @@ body:
     id: stability
     attributes:
       label: Session Duration, Peak RAM, Thermal & GPU Errors (Optional)
-      description: "Directly informs Stability endurance (10/30/60/120 min tiers) and 16 GB survival scoring. Include measured vs total duration, frames >100 ms, peak RAM, swap delta, thermal level, and GPU errors when available."
-      placeholder: "e.g., 30m measured / 32m total crash-free, 12 frames >100 ms, 15.3 GB peak RAM, +0.2 GB swap delta, thermal level 2, 0 GPU errors, AC power"
+      description: "Include measured and total duration, frames >100 ms, peak RAM, swap delta, thermal level and GPU errors. Optionally add audio dropouts and prewarm time if logged."
+      placeholder: "e.g., 30m measured / 32m total crash-free, 12 frames >100 ms, 15.3 GB peak RAM, +0.2 GB swap, thermal 2, 0 GPU errors, 0 audio dropouts, 45s prewarm"
     validations:
       required: false
 
@@ -152,8 +154,8 @@ body:
     id: visuals
     attributes:
       label: Resolution, Upscaler & Visual Cuts (Optional)
-      description: "Leave blank if stock defaults (100% draw, peds & traffic). Mention output res/render scale, MetalFX/FSR upscaler, draw distance / pedestrians / traffic density (e.g., stock 100% vs 70% draw / 50% peds & traffic), or quality cuts like MIP_DROP=2 / RETINA=0."
-      placeholder: "e.g., 1280x720->1920x1080 MetalFX Balanced, stock 100% draw/peds/traffic (or 70% draw / 50% peds & traffic), default mips"
+      description: "Give internal resolution -> output (res_in->res_out), upscaler and RT state (Full / Indoors / Reduced switches / Off). Specify any cuts to RT distance, cadence, alpha, draw distance or density."
+      placeholder: "e.g., 1280x720->1920x1080, MetalFX Balanced, RT Full, stock 100% draw/peds/traffic"
     validations:
       required: false
 

@@ -919,80 +919,63 @@ def compact_works_highlights(works, tr_py, limit=3, max_chars=170, newest_first=
 
 
 def compute_mw_climb_tips(project, mw_res, t_py):
-    """Deterministically generate top 3 highest-ROI developer milestones to climb MW-Score v2.0."""
+    """Show up to three actionable tips using the budget of the supplied score."""
     bd = mw_res["breakdown"]
+    v21 = "perf_low" in bd
+    if not mw_res.get("playable"):
+        return [t_py("climb_playable")]
+
+    priority = []
+    if mw_res.get("s_gate_capped"):
+        priority.append(t_py("climb_s_gate"))
+    if mw_res.get("capped_self_reported"):
+        priority.append(t_py("climb_verify_2nd_mac"))
+
+    if float(bd.get("penalty") or 0.0) < 0:
+        refs = [
+            str(b.get("source") or b.get("id") or "?") for b in project.get("blockers") or []
+            if b.get("impact_state") == "active"
+            and MW_PENALTY_BY_SEV.get(str(b.get("severity") or "").strip().lower(), 0.0) < 0
+        ]
+        priority.append(t_py("climb_fix_regression").format(ref=", ".join(refs)))
+    if mw_res.get("capped_self_reported"):
+        return priority
+
     tips = []
 
-    if not mw_res.get("playable"):
-        gain = round(max(0.0, 30.0 - float(mw_res["score"])), 1)
-        tips.append((gain, t_py("climb_playable").replace("{pts}", f"{gain:.1f}")))
-        return [msg for _, msg in tips[:3]]
+    def suggest(field, limit, key, **values):
+        gain = round(limit - float(bd.get(field) or 0.0), 2)
+        if gain > 0.0:
+            pts = f"{gain:.1f}" if gain >= 0.1 else f"{gain:.2f}"
+            tips.append((gain, t_py(key).format(pts=pts, **values)))
 
-    if mw_res.get("capped_self_reported"):
-        tips.append((25.0, t_py("climb_verify_2nd_mac")))
+    base = float(mw_res.get("fps_base_m1_m5" if v21 else "fps_base") or 0.0)
+    if v21 and base >= 25.0:
+        suggest("perf_base", 5.0, "climb_base_any")
+    else:
+        key = "climb_lift_base_air" if base else "climb_add_base_air"
+        suggest("perf_base", 5.0, key if v21 else key + "_v20", fps=f"{base:.1f}")
 
-    pen = float(bd.get("penalty") or 0.0)
-    if pen < 0.0:
-        reg_b = next(
-            (
-                b for b in (project.get("blockers") or [])
-                if b.get("impact_state") == "active"
-                and MW_PENALTY_BY_SEV.get(str(b.get("severity") or "").strip().lower(), 0.0) < 0.0
-            ),
-            None,
-        )
-        reg_id = str(reg_b.get("source") or reg_b.get("id") or "active regression") if reg_b else "active regression"
-        tips.append((
-            abs(pen) + 5.0,
-            t_py("climb_fix_regression").replace("{pts}", f"{abs(pen):.1f}").replace("{ref}", reg_id),
-        ))
+    high = float(mw_res.get("fps_high") or 0.0)
+    suggest("perf_high", 12.0 if v21 else 15.0, "climb_push_60fps", fps=f"{high:.1f}")
+    if v21:
+        if bd["perf_low"] == 0.0:
+            priority.append(t_py("climb_add_low"))
+        else:
+            suggest("perf_low", 3.0, "climb_lift_low")
 
-    if not mw_res.get("capped_self_reported"):
-        p_base = float(bd.get("perf_base") or 0.0)
-        if p_base < 5.0:
-            g = round(5.0 - p_base, 1)
-            if float(mw_res.get("fps_base") or 0.0) <= 0.0:
-                tips.append((g, t_py("climb_add_base_air").replace("{pts}", f"{g:.1f}")))
-            else:
-                tips.append((g, t_py("climb_lift_base_air").replace("{pts}", f"{g:.1f}").replace("{fps}", f"{mw_res['fps_base']:.1f}")))
-
-        p_high = float(bd.get("perf_high") or 0.0) + float(bd.get("perf_low") or 0.0)
-        if p_high < 15.0:
-            g = round(15.0 - p_high, 1)
-            tips.append((g, t_py("climb_push_60fps").replace("{pts}", f"{g:.1f}").replace("{fps}", f"{mw_res['fps_high']:.1f}")))
-
-        p_con = float(bd.get("perf_console") or 0.0)
-        if p_con < 4.0:
-            g = round(4.0 - p_con, 1)
-            tips.append((g, t_py("climb_console_4k").replace("{pts}", f"{g:.1f}")))
-
-        p_br = float(bd.get("breadth") or 0.0)
-        if p_br < 10.0:
-            g = round(10.0 - p_br, 1)
-            tips.append((g, t_py("climb_breadth_16g").replace("{pts}", f"{g:.1f}")))
-
-    p_stab = float(bd.get("stability") or 0.0)
-    if p_stab < 12.0:
-        g = round(12.0 - p_stab, 1)
-        tips.append((g, t_py("climb_stability").replace("{pts}", f"{g:.1f}")))
-
-    p_vis = float(bd.get("visuals") or 0.0)
-    if p_vis < 14.0:
-        g = round(14.0 - p_vis, 1)
-        tips.append((g, t_py("climb_visuals").replace("{pts}", f"{g:.1f}")))
-
-    p_arch = float(bd.get("arch") or 0.0)
-    if p_arch < 6.0:
-        g = round(6.0 - p_arch, 1)
-        tips.append((g, t_py("climb_arm64").replace("{pts}", f"{g:.1f}")))
-
-    p_acc = float(bd.get("accessibility") or 0.0)
-    if p_acc < 4.0:
-        g = round(4.0 - p_acc, 1)
-        tips.append((g, t_py("climb_accessibility").replace("{pts}", f"{g:.1f}")))
+    console_key = "climb_console_4k" if v21 else "climb_console_4k_v20"
+    if v21 and bd.get("perf_console") == 2.5:
+        console_key = "climb_real_4k"
+    suggest("perf_console", 4.0, console_key)
+    suggest("breadth", 10.0, "climb_breadth_16g")
+    suggest("stability", 12.0, "climb_stability" if v21 else "climb_stability_v20")
+    suggest("visuals", 14.0, "climb_visuals")
+    suggest("arch", 6.0, "climb_arm64")
+    suggest("accessibility", 4.0, "climb_accessibility")
 
     tips.sort(key=lambda item: -item[0])
-    return [msg for _, msg in tips[:3]]
+    return (priority + [msg for _, msg in tips])[:3]
 
 
 def project_ram_floor(project, t_py=None):
@@ -1328,7 +1311,12 @@ def compute_mw_score_v2(project, mac_tests, as_of_day=None):
 
 
 RE_V21_NON_STOCK = re.compile(
-    r"(?:pr\s+stack|open\s+prs|non-stock|seriesx-all-prs|local\s+tweak|all-prs)",
+    r"pr\s+stack|open\s+prs|non-stock|seriesx-all-prs|local\s+tweak|all-prs|"
+    r"\bmain(?:\s+\(?[0-9a-f]{7,40}\)?)?\s*\+\s*#\d+|"
+    r"(?:\b|_)rt[_ -]+(?:max[_ -]+dist(?:ance)?|gi[_ -]+cadence|skip[_ -]+alpha)\b|"
+    r"(?:\b|_)rt[_ -]+(?:dist(?:ance)?|cadence|alpha)[_ -]*(?:[=:]|cut|reduc|skip|off|disabled)|"
+    r"\brt\s+(?:workload\s+)?(?:cuts?|reduced switches)\b|"
+    r"\b(?:cut|reduced|shortened|lowered|skip(?:ped)?)\s+rt\s+(?:dist(?:ance)?|cadence|alpha)\b",
     re.I,
 )
 RE_V21_STD_BENCH = re.compile(
@@ -1336,6 +1324,7 @@ RE_V21_STD_BENCH = re.compile(
     re.I,
 )
 RE_V21_CAPPED_30 = re.compile(
+    r"\bmenus?\b|\bintro\b|\bcutscene\b|"
     r"(?:flyover|prologue|corridor|cell|standing\s+still|on-foot|(?<!\d)(?:70|50)\s*%|traffic\s+0\.1|draw\s+0\.5|draw_scale=0\.5)",
     re.I,
 )
@@ -1356,7 +1345,7 @@ def _is_non_stock_run(run):
     """Return True for non-stock PR branches / local tweaks (excluded from MW-Score v2.1)."""
     if str(run.get("run_class") or "").strip().lower() == "pr_branch":
         return True
-    txt = f"{run.get('build_ref') or ''} {run.get('notes') or ''}"
+    txt = " ".join(str(run.get(k) or "") for k in ("build_ref", "profile", "preset", "scene", "flags", "notes"))
     return bool(RE_V21_NON_STOCK.search(txt))
 
 
@@ -1380,9 +1369,11 @@ def _parse_run_minutes_v21(run):
     best = 0.0
     for field in ("scene", "fps_label", "profile", "notes"):
         txt = str(run.get(field) or "").lower()
+        # A sample count can sit immediately before a minimum-FPS field.
+        txt = re.sub(r"\bn\s*=\s*\d+(?:\.\d+)?", "", txt)
         for m in re.finditer(r"\b(\d+)\s*m\s*(\d+)\s*s\b", txt):
             best = max(best, float(m.group(1)) + float(m.group(2)) / 60.0)
-        for m in re.finditer(r"\b(\d+(?:\.\d+)?)\s*(?:min|mins|minutes|m)\b", txt):
+        for m in re.finditer(r"\b(\d+(?:\.\d+)?)\s*(?:min|mins|minutes|m)\b(?!\s*[=:])", txt):
             best = max(best, float(m.group(1)))
         for m in re.finditer(r"\b(\d+(?:\.\d+)?)\s*(?:h|hr|hrs|hours)\b", txt):
             best = max(best, float(m.group(1)) * 60.0)
@@ -1400,11 +1391,18 @@ def _parse_run_minutes_v21(run):
     return best
 
 
+def _is_sub_720p_run(run):
+    """Only the declared input height counts, before any upscale or display size."""
+    internal = re.split(r"->|→", str(run.get("res_in") or run.get("resolution") or ""), maxsplit=1)[0]
+    match = re.search(r"\b(?:\d+\s*[x×]\s*(\d+)|(\d+)p)\b", internal, re.I)
+    return bool(match and int(match.group(1) or match.group(2)) < 720)
+
+
 def _is_capped_30_run(run):
-    """Binary v2.1 anti-gaming rule: light scenes, reduced sliders, or <5m non-standard clips cap at 30 FPS."""
-    if str(run.get("run_class") or "").strip().lower() in ("reduced", "light_scene"):
+    """Cap light, reduced, sub-720p or short non-standard runs at 30 FPS."""
+    if _is_sub_720p_run(run) or str(run.get("run_class") or "").strip().lower() in ("reduced", "light_scene"):
         return True
-    txt = " ".join(str(run.get(k) or "") for k in ("scene", "preset", "notes"))
+    txt = " ".join(str(run.get(k) or "") for k in ("scene", "profile", "preset", "notes"))
     if RE_V21_CAPPED_30.search(txt):
         return True
     dur = _parse_run_minutes_v21(run)
@@ -1415,6 +1413,8 @@ def _is_capped_30_run(run):
 
 def _is_real_4k_run(run):
     """Return True only for real 4K render/output runs (strips Virtual 4K UI false positives)."""
+    if _is_sub_720p_run(run):
+        return False
     raw_txt = f"{run.get('resolution') or ''} {run.get('profile') or ''} {run.get('fps_label') or ''}".lower()
     cleaned = re.sub(r"virtual[\s-]+4k(?:\s+ui)?", "", raw_txt)
     res_txt = str(run.get("resolution") or "").lower()
@@ -1428,30 +1428,26 @@ def _is_real_4k_run(run):
 
 
 def _extract_low_fps(run):
-    """Extract real 1% low, p10, or slowest 5s native FPS floor (0.0 if absent)."""
+    """Read this run's measured 1% low. Other percentiles and windows are distinct."""
     if run.get("low1_fps") is not None:
         try:
             val = float(run["low1_fps"])
-            if val > 0.0:
+            if math.isfinite(val) and val >= 0.0:
                 return val
         except (TypeError, ValueError):
             pass
     notes = str(run.get("notes") or "")
+    # Keep parenthesized stats for this run, discard comparisons and cross-checks.
+    comparison = r"\b(?:vs\.?|versus|earlier|previous|prior|other run|cross[- ]?check|compared (?:to|with))[\s:]+"
+    notes = re.sub(r"\(\s*" + comparison + r"[^()]*\)", "", notes, flags=re.I)
+    notes = re.split(comparison, notes, maxsplit=1, flags=re.I)[0]
     for pat in (
-        r"1%\s*low\s*[:=]?\s*(\d+(?:\.\d+)?)",
-        r"(\d+(?:\.\d+)?)\s*1%\s*low",
-        r"\bp10\s*[:=]?\s*(\d+(?:\.\d+)?)",
-        r"(?<![=:])\b(\d+(?:\.\d+)?)\s+p10\b",
-        r"slowest\s*5\s*s(?:ec)?\s*[:=]?\s*(\d+(?:\.\d+)?)",
+        r"(?<![\d.])1\s*%\s*low\b\s*[:=]?\s*(\d+(?:\.\d+)?)",
+        r"\b(\d+(?:\.\d+)?)\s+(?:fps\s+)?1\s*%\s*low\b",
     ):
         m = re.search(pat, notes, re.I)
         if m:
-            try:
-                val = float(m.group(1))
-                if val > 0.0:
-                    return val
-            except ValueError:
-                pass
+            return float(m.group(1))
     return 0.0
 
 
@@ -1567,37 +1563,30 @@ def compute_mw_score_v21(project, mac_tests, as_of_day=None):
     p1_console = 0.0
     fps_high = 0.0
     low_fps = 0.0
-    best_base_m1_m4 = 0.0
+    best_base_m1_m5 = 0.0
     best_base_any = 0.0
     if not is_sr:
-        best_combo = (-1.0, 0.0, 0.0, 0.0, 0.0)
         for r in stock_runs:
             ef = _eff_fps(r)
             if ef <= 0.0:
                 continue
-            lf = _extract_low_fps(r)
-            ph = 12.0 * min(ef / 60.0, 1.0)
-            pl = 3.0 * min(lf / 30.0, 1.0)
-            if (ph + pl) > best_combo[0]:
-                best_combo = (ph + pl, ph, pl, ef, lf)
-        if best_combo[0] >= 0.0:
-            p1_high = round(best_combo[1], 2)
-            p1_low = round(best_combo[2], 2)
-            fps_high = best_combo[3]
-            low_fps = best_combo[4]
+            fps_high = max(fps_high, ef)
+            low_fps = max(low_fps, _extract_low_fps(r))
+        p1_high = round(12.0 * min(fps_high / 60.0, 1.0), 2)
+        p1_low = round(3.0 * min(low_fps / 30.0, 1.0), 2)
 
         base_runs = [
             r for r in stock_runs
             if _is_base_air_run(r)
             and (_is_standard_bench_run(r) or not (0.0 < _parse_run_minutes_v21(r) < 3.0))
         ]
-        best_base_m1_m4 = max(
-            (_eff_fps(r) for r in base_runs if _chip_family_bucket(r) in ("m1", "m2", "m3", "m4")),
+        best_base_m1_m5 = max(
+            (_eff_fps(r) for r in base_runs if _chip_family_bucket(r) in ("m1", "m2", "m3", "m4", "m5")),
             default=0.0,
         )
         best_base_any = max((_eff_fps(r) for r in base_runs), default=0.0)
         p1_base = round(
-            3.0 * min(best_base_m1_m4 / 25.0, 1.0)
+            3.0 * min(best_base_m1_m5 / 25.0, 1.0)
             + 2.0 * min(best_base_any / 30.0, 1.0),
             2,
         )
@@ -1712,7 +1701,7 @@ def compute_mw_score_v21(project, mac_tests, as_of_day=None):
                 best_by_gen[g] = max(best_by_gen.get(g, 0.0), _eff_fps(r))
         fam_pts = min(4.0, sum(1.0 if fps >= 15.0 else 0.5 for fps in best_by_gen.values()))
 
-        runs_16 = [r for r in stock_runs if matches_ram_bucket(r.get("ram_gb"), "16")]
+        runs_16 = [r for r in stock_runs if 1 <= int(r.get("ram_gb") or 0) <= 16]
         runs_16_non_m6 = [r for r in runs_16 if _chip_family_bucket(r) in ("m1", "m2", "m3", "m4", "m5")]
         best_16_fps = max((_eff_fps(r) for r in runs_16), default=0.0)
         best_16_non_m6 = max((_eff_fps(r) for r in runs_16_non_m6), default=0.0)
@@ -1781,23 +1770,19 @@ def compute_mw_score_v21(project, mac_tests, as_of_day=None):
         grade = "C-" if total >= 40.0 else "D"
         grade_label = f"Grade {grade} · Unverified"
     else:
-        if raw_total >= 90.0:
+        total = round(_clamp(raw_total, 0.0, 100.0), 1)
+        if raw_total >= 90.0 or total >= 90.0:
             cond_a = any(
-                (not _is_capped_30_run(r)) and _eff_fps(r) >= 40.0 and _extract_low_fps(r) >= 25.0
+                str(r.get("frame_generation") or "").lower() == "off"
+                and not _is_capped_30_run(r) and _eff_fps(r) >= 40.0 and _extract_low_fps(r) >= 25.0
                 for r in stock_runs
             )
-            cond_b = best_base_m1_m4 >= 18.0
+            cond_b = best_base_m1_m5 >= 18.0
             cond_c = penalty == 0.0
-            if cond_a and cond_b and cond_c:
-                total = round(_clamp(raw_total, 0.0, 100.0), 1)
-                grade = mw_grade_from_score(total)
-            else:
+            if not (cond_a and cond_b and cond_c):
                 total = 89.9
-                grade = "A+"
                 s_gate_capped = True
-        else:
-            total = round(_clamp(raw_total, 0.0, 100.0), 1)
-            grade = mw_grade_from_score(total)
+        grade = mw_grade_from_score(total)
         grade_label = f"Grade {grade}"
 
     return {
@@ -1810,6 +1795,7 @@ def compute_mw_score_v21(project, mac_tests, as_of_day=None):
         "activity_key": act_key,
         "activity_status": act_label,
         "fps_base": round(best_base_any, 1),
+        "fps_base_m1_m5": round(best_base_m1_m5, 1),
         "fps_high": round(fps_high, 1),
         "low_fps": round(low_fps, 1),
         "breakdown": {
@@ -4227,7 +4213,7 @@ def _enrich_project_for_ui(p, mac_tests, as_of_day, t_py, tr_py=None, meta=None)
         "high_fps_label": high_lbl,
         "peak_fps": round(peak_fps, 1),
         "ram_floor": project_ram_floor(p, t_py=t_py),
-        "climb_tips": compute_mw_climb_tips(p, mw, t_py),
+        "climb_tips": compute_mw_climb_tips(p, mw_prev or mw, t_py),
         "works_compact": compact_works_highlights(p.get("works") or [], _tr, limit=3, max_chars=125, newest_first=True),
         "active_blockers": top_active_blockers(p, limit=2),
     }
@@ -4481,7 +4467,7 @@ def render_cards_html(projects, track, t_py, tr_py, ver_key_py, asset_prefix="",
                 if ui_info["climb_tips"]:
                     top_tip = ui_info["climb_tips"][0]
                     sec_climb_html = (
-                        f'<div class="rc-compact-climb"><strong>{html.escape(t_py("next_to_climb"))}:</strong> '
+                        f'<div class="rc-compact-climb"><strong>{html.escape(t_py("next_to_climb"))}{" · v2.1" if mw_prev else ""}:</strong> '
                         f'{html.escape(top_tip)}</div>'
                     )
             kpi_slug = _kpi_port_slug(p["id"], top_kpi_ids)
@@ -4555,11 +4541,13 @@ def render_cards_html(projects, track, t_py, tr_py, ver_key_py, asset_prefix="",
             f'</div>'
         )
 
-        headroom = round(max(0.0, 100.0 - float(mw["score"])), 1)
+        headroom = round(max(0.0, 100.0 - float((mw_prev or mw)["score"])), 1)
         climb_tips = ui_info["climb_tips"]
         if climb_tips:
             climb_li = "".join(f'<li>{html.escape(tip)}</li>' for tip in climb_tips)
             climb_head = t_py("drawer_climb_head").replace("{pts}", f"{headroom:.1f}")
+            if mw_prev:
+                climb_head = f"{v21_prev_lbl} · {climb_head}"
             block_b_html = (
                 f'<div class="rc-climb-box">'
                 f'<div class="rc-climb-head">{html.escape(climb_head)}</div>'
@@ -7188,10 +7176,11 @@ BENCH_JS = """
   };
 
   const TRACK_OPTIONS = {
-    hybrid: "Hybrid - Wine (Native ARM64 CrossArch or Rosetta 2) + Direct Metal (WinMac, Florida Driving Sim, HybridMac, MacBox GDK, ZverDVD, Silica)",
+    hybrid: "Hybrid - Wine (Native ARM64 CrossArch or Rosetta 2) + Direct Metal (WinMac, Florida Driving Sim, HybridMac, ViceMac, MacBox GDK, ZverDVD)",
     pure_arm64: "Pure ARM64 + Direct Metal - Zero Wine, Zero Rosetta (BareMetalVI, shitisix, Rustory VI)",
     native_rosetta: "Native Metal + Rosetta 2 - Zero Wine, Zero D3DMetal (VIvid, Native-Victory, VIa/Mandy)",
     fast_track: "Fast Track - Wine (CrossArch or Rosetta 2) + D3DMetal or Mullion (vodka-macos, larp-macos, 3r1-MetalBridge, BetterXen, ScarlettMac)",
+    native: "Zero-Wine / Native Metal (Hayt, Silica)",
     experimental: "PS5 / Vulkan / Experimental (AnyPS5-ARM, MoltenVK, FEXCore, other)"
   };
 
@@ -7199,6 +7188,7 @@ BENCH_JS = """
     stock: "Stock defaults / Not sure",
     hw: "Hardware Metal RT (M3+ ray queries - Full or Indoors)",
     sw: "Software / Compute BVH RT (default translated compute RT)",
+    reduced: "Reduced switches (RT distance, cadence or alpha)",
     off: "RT / BVH Disabled (RT Off / BVH_BUILDER=0)"
   };
 
@@ -7379,7 +7369,7 @@ BENCH_JS = """
 
   function detectChip(raw) {
     if (elChip.value !== "auto") return elChip.value;
-    const m = raw.match(/Apple\\s+(M[1-6](?:\\s+(?:Pro|Max|Ultra))?)/i) || raw.match(/\\b(M[1-6]\\s+(?:Pro|Max|Ultra))\\b/i) || raw.match(/\\b(M[1-6])\\b/);
+    const m = raw.match(/Apple\\s+(M[1-6](?:\\s+(?:Pro|Max|Ultra))?)/i) || raw.match(/\\b(M[1-6]\\s+(?:Pro|Max|Ultra))\\b/i) || raw.match(/\\b(M[1-6])\\b/i);
     if (!m) return "Apple Silicon (Unspecified)";
     const norm = m[1].replace(/\\s+/g, " ").trim();
     const titled = norm.charAt(0).toUpperCase() + norm.slice(1).replace(/\\b(pro|max|ultra)\\b/i, (x) => x.charAt(0).toUpperCase() + x.slice(1).toLowerCase());
@@ -7402,6 +7392,8 @@ BENCH_JS = """
 
   function detectPort(raw) {
     if (elPort.value !== "auto") return elPort.value;
+    if (/\\bhayt\\b/i.test(raw)) return "Hayt (dartersfloss)";
+    if (/\\bvicemac\\b/i.test(raw)) return "ViceMac";
     if (/winmac|score-bench\\.sh|WINMAC_SET/i.test(raw)) return "WinMac (sahib453)";
     if (/florida[\\s-]*driving[\\s-]*sim|RobinWithoutBatman|Runtime:\\s*Native\\s+ARM64\\s*\\(CrossArchitecture\\)/i.test(raw)) return "Florida Driving Sim";
     if (/hybridmac|TheHandsomeShr3k/i.test(raw)) return "HybridMac (TheHandsomeShr3k)";
@@ -7433,16 +7425,20 @@ BENCH_JS = """
   }
 
   function mapTrackOption(port, raw) {
+    if (/Hayt|Silica/i.test(port)) return TRACK_OPTIONS.native;
     if (/BareMetalVI|Rustory|shitisix/i.test(port)) return TRACK_OPTIONS.pure_arm64;
     if (/VIvid|Mandy|Leonida Native|Mar[eé]|Native-Victory/i.test(port)) return TRACK_OPTIONS.native_rosetta;
     if (/vodka-macos|larp-macos|3r1|BetterXen|ScarlettMac/i.test(port)) return TRACK_OPTIONS.fast_track;
-    if (/WinMac|Florida Driving Sim|HybridMac|MacBox|ForjaVI|MetalX|mixVI|VIne|Troy|ZverDVD|Silica|VIctory-SebMac/i.test(port)) return TRACK_OPTIONS.hybrid;
+    if (/WinMac|Florida Driving Sim|HybridMac|ViceMac|MacBox|ForjaVI|MetalX|mixVI|VIne|Troy|ZverDVD|VIctory-SebMac/i.test(port)) return TRACK_OPTIONS.hybrid;
     if (/PS5|PPSA38500|MoltenVK|FEXCore|AnyPS5/i.test(raw || "")) return TRACK_OPTIONS.experimental;
     if (/D3DM_MTL4|D3DMetal|Mullion/i.test(raw || "")) return TRACK_OPTIONS.fast_track;
     return TRACK_OPTIONS.hybrid;
   }
 
   function detectRayTracing(raw) {
+    if (/RT[_ -](?:MAX_DIST|GI_CADENCE|SKIP_ALPHA|reduced)|Reduced switches/i.test(raw)) return RT_OPTIONS.reduced;
+    if (/\\bRT[ :=]+(?:Full|Indoors|Hardware)\\b/i.test(raw)) return RT_OPTIONS.hw;
+    if (/\\bRT[ :=]+Software\\b/i.test(raw)) return RT_OPTIONS.sw;
     if (/RT\\s*[:=]\\s*(?:HW\\s*RT\\s*)?(?:Off|Disabled|None|0)\\b|\\bRT\\s+Off\\b|\\bno[- ]?RT\\b|BVH_BUILDER\\s*=\\s*0|METAL_RT\\s*=\\s*0|RT\\s*skip/i.test(raw)) {
       return RT_OPTIONS.off;
     }
@@ -7456,7 +7452,7 @@ BENCH_JS = """
   }
 
   function detectBuildType(raw) {
-    if (/custom\\s+build|local\\s+(?:patch|tweak|mod)|open\\s+PR|PR\\s*#\\d+|custom\\s+branch|non[- ]?stock|dirty\\b/i.test(raw)) {
+    if (/custom\\s+build|local\\s+(?:patch|tweak|mod)|open\\s+PR|PR\\s*#\\d+|main(?:\\s+\\(?[0-9a-f]{7,40}\\)?)?\\s*\\+\\s*#\\d+|custom\\s+branch|non[- ]?stock|dirty\\b/i.test(raw)) {
       return BUILD_TYPE_OPTIONS.custom;
     }
     if (/unmodified\\s+main|stock\\s+(?:release|main|defaults?)|\\bv\\d+\\.\\d+\\.\\d+\\b|\\bcommit[=:\\s]+[0-9a-f]{7,12}\\b/i.test(raw)) {
@@ -7489,23 +7485,68 @@ BENCH_JS = """
     return SCENE_OPTIONS.unknown;
   }
 
+  function readBenchRecord(input) {
+    let data = {};
+    const raw = input.replace(/^[ \\t]*MW_BENCH_V22[ \\t]+([^\\r\\n]*)/gm, (_, line) => {
+      try {
+        const row = JSON.parse(line);
+        if (row && typeof row === "object" && !Array.isArray(row)) data = row;
+      } catch (_) { /* A truncated summary must not break plain-text parsing. */ }
+      return "";
+    });
+    const hw = data.hardware || data.hw || {};
+    const field = (...keys) => {
+      for (const source of [data, hw, data.extended]) {
+        if (!source || typeof source !== "object") continue;
+        for (const key of keys) {
+          const v = source[key];
+          if (typeof v === "number" || typeof v === "string" || typeof v === "boolean") return String(v).trim();
+        }
+      }
+      return "";
+    };
+    const num = (...keys) => {
+      const v = field(...keys);
+      return /^\\d+(?:\\.\\d+)?$/.test(v) && Number.isFinite(Number(v)) ? v : "";
+    };
+    const res = (key) => {
+      const v = field(key);
+      return /^\\d{3,5}\\s*[x×]\\s*\\d{3,5}$/i.test(v) ? v.replace(/\\s*[x×]\\s*/i, "x") : "";
+    };
+    const fg = field("fg", "frame_generation");
+    const rt = field("rt", "rt_mode").toLowerCase().replace(/[_-]/g, " ").replace(/^hw /, "");
+    const rtModes = {full: "Full", hw: "Hardware", indoors: "Indoors", reduced: "Reduced switches",
+      "reduced switches": "Reduced switches", off: "Off", "0": "Off", sw: "Software"};
+    return {
+      raw, field, num, hardware: typeof hw === "string" ? hw : "",
+      fg: /^(?:1|on|true|on_excluded)$/i.test(fg) ? true : (/^(?:0|off|false)$/i.test(fg) ? false : null),
+      rt: Object.prototype.hasOwnProperty.call(rtModes, rt) ? rtModes[rt] : "",
+      resolution: res("res_in") ? [res("res_in"), res("res_out")].filter(Boolean).join("->") : ""
+    };
+  }
+
   function runAnalysis() {
-    const raw = (elInput.value || "").trim();
-    if (!raw) {
+    const input = (elInput.value || "").trim();
+    if (!input) {
       elStatus.textContent = "Paste a log or click one of the 3 demos above first.";
       return;
     }
     elStatus.textContent = "Analyzed locally in browser (0 bytes uploaded).";
 
-    const chip = detectChip(raw);
+    const record = readBenchRecord(input);
+    const {raw, field, num} = record;
+    const hardware = [field("chip", "soc"), record.hardware].join(" ");
+    const chip = chipFamily(hardware) ? detectChip(hardware) : detectChip(raw);
     const fam = chipFamily(chip);
-    const ram = detectRam(raw);
-    const port = detectPort(raw);
+    const ramGb = num("ram_gb", "ram");
+    const ram = elRam.value === "auto" && ramGb ? Number(ramGb) : detectRam(hardware) || detectRam(raw);
+    const port = detectPort(field("project", "port") || raw);
     const trackOpt = mapTrackOption(port, raw);
-    const profile = detectProfile(raw);
-    const scene = detectScene(raw);
+    const profile = detectProfile(field("profile") || raw);
+    const scene = detectScene(field("scene", "bench").replace(/_/g, " ") || raw);
 
-    const commitMatch = firstMatch(raw, /(?:commit|sha|rev)[=:\\s]+([0-9a-f]{7,12})/i)
+    const commitMatch = firstMatch(field("commit", "sha"), /^([0-9a-f]{7,12})$/i)
+      || firstMatch(raw, /(?:commit|sha|rev)[=:\\s]+([0-9a-f]{7,12})/i)
       || firstMatch(raw, /(AmericasLauncher\\s+v[0-9.]+)/i)
       || firstMatch(raw, /\\b(v\\d+\\.\\d+(?:\\.\\d+)?)\\b/i);
     const commitVal = (elCommit.value || "").trim() || commitMatch || "";
@@ -7533,7 +7574,7 @@ BENCH_JS = """
       || firstMatch(raw, /\\b(?:Median\\s+frame\\s+time|Frame\\s+time|Frame|wall)[\\s|:=]+([0-9]+(?:\\.[0-9]+)?)\\s*ms\\b/i)
       || firstMatch(raw, /\\b([0-9]+(?:\\.[0-9]+)?)\\s*ms\\s+frame\\b/i)
       || firstMatch(raw, /\\bcpu_union\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
-    const frameMsCandidate = pickPairs.length ? (Math.round(medNum(pickPairs.map((p) => p.f)) * 10) / 10) : (frameMsFallback ? parseFloat(frameMsFallback) : null);
+    const frameMsCandidate = Number(num("frame_ms")) || (pickPairs.length ? (Math.round(medNum(pickPairs.map((p) => p.f)) * 10) / 10) : (frameMsFallback ? parseFloat(frameMsFallback) : null));
     const frameMs = (frameMsCandidate !== null && !isNaN(frameMsCandidate) && frameMsCandidate > 0 && frameMsCandidate < 5000) ? frameMsCandidate : null;
 
     const winGpuMs = firstMatch(raw, /\\bGPU\\s+([0-9]+(?:\\.[0-9]+)?)\\s*ms(?:\\/frame)?\\b/i)
@@ -7542,7 +7583,7 @@ BENCH_JS = """
     const gpuMsUnitless = firstMatch(raw, /\\bgpu_ms\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)(?![0-9.])(?!\\s*%)/i);
     const gpuBusyUnitless = firstMatch(raw, /\\bgpu_busy\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)(?![0-9.])(?!\\s*%)/i);
     const gpuBusyCandidate = (gpuBusyUnitless && parseFloat(gpuBusyUnitless) > 1.0 && (!frameMs || parseFloat(gpuBusyUnitless) <= frameMs * 1.35)) ? gpuBusyUnitless : null;
-    const gpuMsRaw = (pickPairs.length ? String(Math.round(medNum(pickPairs.map((p) => p.g)) * 100) / 100) : null) || gpuMsExplicit || gpuMsUnitless || gpuBusyCandidate;
+    const gpuMsRaw = num("gpu_ms") || (pickPairs.length ? String(Math.round(medNum(pickPairs.map((p) => p.g)) * 100) / 100) : null) || gpuMsExplicit || gpuMsUnitless || gpuBusyCandidate;
     const gpuMsStr = (gpuMsRaw && parseFloat(gpuMsRaw) >= 2.0 && parseFloat(gpuMsRaw) < 5000) ? gpuMsRaw : null;
     const gpuMs = gpuMsStr ? parseFloat(gpuMsStr) : null;
 
@@ -7551,8 +7592,9 @@ BENCH_JS = """
 
     const fgHudPairA = raw.match(/(\\d+(?:\\.\\d+)?)\\s*FPS\\s*FG\\s*\\(\\s*(\\d+(?:\\.\\d+)?)\\s*real\\s*\\)/i);
     const fgHudPairB = raw.match(/(\\d+(?:\\.\\d+)?)\\s*real\\s*FPS\\s*\\/\\s*(\\d+(?:\\.\\d+)?)\\s*(?:displayed|FG)/i);
-    const explicitFg = /FG_HUD\\s*=\\s*ON|Frame\\s+Generation\\s*(?:ON|enabled|2x|3x)|Frame\\s+Interpolation|METALFX_FI\\s*=\\s*1|2x\\s+Display|\\bfg\\s*[:=]\\s*ON\\b|rendered[- ]only\\s+native\\s+FPS/i.test(raw);
-    const fgFlagged = (elFg.value === "on") || (elFg.value !== "off" && Boolean(fgHudPairA || fgHudPairB || explicitFg));
+    const explicitFg = /FG_HUD\\s*=\\s*ON|Frame\\s+Generation\\s*(?:ON|enabled|2x|3x)|Frame\\s+Interpolation|METALFX_FI\\s*=\\s*1|2x\\s+Display|\\bfg\\s*[:=]\\s*ON\\b|(?:AMD\\s+Redstone|MetalFX)\\s+FG\\s+ON\\b|rendered[- ]only\\s+native\\s+FPS/i.test(raw);
+    const fgMode = elFg.value !== "auto" || record.fg === null ? elFg.value : (record.fg ? "on" : "off");
+    const fgFlagged = (fgMode === "on") || (fgMode !== "off" && Boolean(fgHudPairA || fgHudPairB || explicitFg));
 
     let sanityRejected = false;
     const validFpsVal = (s) => {
@@ -7587,14 +7629,18 @@ BENCH_JS = """
       || firstMatch(raw, /\\b([0-9]+(?:\\.[0-9]+)?)\\s*(?:native\\s+)?FPS\\s+(?:avg|mean)\\b/i)
       || firstMatch(raw, /\\b([0-9]+(?:\\.[0-9]+)?)\\s*(?:avg|mean)\\s+(?:native\\s+)?FPS\\b/i)
       || firstMatch(raw, /\\b([0-9]+(?:\\.[0-9]+)?)\\s*avg\\b(?!\\s*ms)/i);
-    const nativeLabelRaw = firstMatch(raw, /\\b([0-9]+(?:\\.[0-9]+)?)\\s*native\\s+FPS\\b(?!\\s*(?:med|median|avg|mean)\\b)/i);
+    const nativeLabelRaw = firstMatch(raw, /\\b([0-9]+(?:\\.[0-9]+)?)\\s*(?:native|rendered(?:[- ]only)?|real)\\s+FPS\\b(?!\\s*(?:med|median|avg|mean)\\b)/i)
+      || firstMatch(raw, /\\b(?:native|rendered(?:[- ]only)?|real)\\s+FPS\\s*[:=]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
     const genericFpsRaw = firstMatch(raw, /\\b(?:avg_fps|median_fps|fps_avg|fps_median|fps)\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i)
       || firstMatch(raw, /\\b([0-9]+(?:\\.[0-9]+)?)\\s*FPS\\b/i);
     const dispFpsRaw = firstMatch(raw, /\\b(?:displayed_fps|fg_fps)\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
 
-    let fpsMedian = validFpsVal(medFpsRaw);
-    let fpsAvg = validFpsVal(avgFpsRaw);
-    const nativeEqVal = validFpsVal(nativeEqRaw);
+    const recordMedian = validFpsVal(num("fps_median", "median_fps", "fps_med", "median"));
+    const recordAvg = validFpsVal(num("fps_avg", "avg_fps", "avg", "native_fps") || (!fgFlagged && num("fps")));
+    const recordFps = recordMedian !== null || recordAvg !== null;
+    let fpsMedian = recordFps ? recordMedian : validFpsVal(medFpsRaw);
+    let fpsAvg = recordFps ? recordAvg : validFpsVal(avgFpsRaw);
+    const nativeEqVal = recordFps ? null : validFpsVal(nativeEqRaw);
     const nativeLabelVal = validFpsVal(nativeLabelRaw);
     const genericFpsVal = validFpsVal(genericFpsRaw);
     if (fpsAvg === null && nativeEqVal !== null && fpsMedian !== null) {
@@ -7603,13 +7649,18 @@ BENCH_JS = """
 
     const p5FpsStr = firstMatch(raw, /\\bp5\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
     let minFpsStr = firstMatch(raw, /\\bmin\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
-    const low1FpsStr = firstMatch(raw, /1%\\s*low\\s*[:=]?\\s*([0-9]+(?:\\.[0-9]+)?)/i);
-    const p10FpsStr = firstMatch(raw, /\\bp10\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
+    const low1FpsStr = num("low1", "low1_fps", "fps_low1") || firstMatch(raw, /(?:^|[^\\d.])(?:1%\\s*low|low1(?:_fps)?)\\s*[:=]?\\s*([0-9]+(?:\\.[0-9]+)?)/i)
+      || firstMatch(raw, /\\b(\\d+(?:\\.\\d+)?)\\s+(?:FPS\\s+)?1%\\s*low\\b/i);
+    const p10FpsStr = num("p10", "p10_fps") || firstMatch(raw, /\\bp10\\s*[=:]?\\s*([0-9]+(?:\\.[0-9]+)?)/i);
     const slow5sStr = firstMatch(raw, /slowest\\s*5\\s*s\\s*[=:]?\\s*([0-9]+(?:\\.[0-9]+)?)/i);
-    const hitches100Str = firstMatch(raw, /\\b(\\d+)\\s+(?:frames|hitches)\\s*>\\s*100\\s*ms\\b/i)
+    const hitches100Str = num("frames_gt100ms", "hitches_gt100ms", "hitches_100ms") || firstMatch(raw, /\\b(\\d+)\\s+(?:frames|hitches)\\s*>\\s*100\\s*ms\\b/i)
       || firstMatch(raw, /hitches\\s*>\\s*100\\s*ms\\s*[:=]\\s*(\\d+)\\b/i);
     let samplesStr = firstMatch(raw, /\\bsamples\\s*[=:]\\s*(\\d+)/i) || firstMatch(raw, /\\bn\\s*=\\s*(\\d+)/i);
-    const durStr = firstMatch(raw, /duration\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?\\s*[mhs](?:\\s*[0-9]+s)?)/i)
+    const seconds = num("duration_s", "dur_s", "measured_s", "duration_sec", "duration");
+    const minutes = num("duration_min", "dur_min");
+    const durStr = (seconds && seconds + "s") || (minutes && minutes + "m")
+      || firstMatch(field("duration"), /^(\\d+(?:\\.\\d+)?[mhs])$/i)
+      || firstMatch(raw, /duration\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?\\s*[mhs](?:\\s*[0-9]+s)?)/i)
       || firstMatch(raw, /\\b([0-9]+m\\s*[0-9]+s)\\b/i)
       || firstMatch(raw, /\\b([0-9]+\\s*(?:min|m|h))\\s+crash[- ]?free\\b/i);
 
@@ -7620,7 +7671,10 @@ BENCH_JS = """
 
     let fgDetected = false;
     let fgReason = "No Frame Generation flags or timing mismatch found.";
-    if (fgHudPairA) {
+    if (recordFps) {
+      nativeFps = recordMedian ?? recordAvg;
+      displayedFps = null;
+    } else if (fgHudPairA) {
       displayedFps = validDispVal(fgHudPairA[1]);
       nativeFps = validFpsVal(fgHudPairA[2]);
       fgDetected = true;
@@ -7657,18 +7711,18 @@ BENCH_JS = """
 
     let fgBlockedNoNative = false;
     const hasExplicitNative = Boolean(
-      fgHudPairA || fgHudPairB || nativeEqVal !== null || nativeLabelVal !== null
+      recordFps || fgHudPairA || fgHudPairB || nativeEqVal !== null || nativeLabelVal !== null
       || /\\b(?:real|native|rendered(?:[- ]only)?)\\s+(?:fps|frames?)\\b/i.test(raw)
     );
-    if (elFg.value === "on") {
+    if (fgMode === "on") {
       fgDetected = true;
       if (hasExplicitNative && nativeFps !== null) {
-        fgReason = "User selected FG was ON; reporting explicit real/rendered Native FPS from log.";
+        fgReason = "FG was ON. Reporting only rendered native FPS from the log.";
       } else if (msCeiling) {
         nativeFps = Math.round(msCeiling * 10) / 10;
         fpsMedian = null;
         fpsAvg = null;
-        fgReason = "User selected FG was ON; derived physical Native FPS ceiling from frame_ms/gpu_ms (never dividing displayed FPS).";
+        fgReason = "FG was ON. The native FPS ceiling is derived from frame_ms/gpu_ms.";
       } else {
         nativeFps = null;
         fpsMedian = null;
@@ -7676,9 +7730,9 @@ BENCH_JS = """
         fgBlockedNoNative = true;
         fgReason = "Frame Gen detected with no real native FPS or frame_ms in log - disable FG or include raw frame_ms to submit.";
       }
-    } else if (elFg.value === "off") {
+    } else if (fgMode === "off") {
       fgDetected = false;
-      fgReason = "User confirmed Frame Generation was OFF (Native).";
+      fgReason = "Frame Generation was OFF (Native).";
     } else if (!fgDetected) {
       const ratioMismatch = (displayedFps !== null && msCeiling && !sanityRejected && displayedFps > msCeiling * 1.35 && displayedFps <= msCeiling * 2.2);
       if (explicitFg || ratioMismatch) {
@@ -7720,13 +7774,18 @@ BENCH_JS = """
     const workSetStr = firstMatch(raw, /working_set_gib\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i)
       || firstMatch(raw, /device\\s*[=:\\s]+([0-9]+(?:\\.[0-9]+)?)\\s*GiB/i)
       || firstMatch(raw, /of\\s+([0-9]+(?:\\.[0-9]+)?)\\s*GiB\\s+working\\s+set/i);
-    const peakRamStr = firstMatch(raw, /(?:peak_ram_gib|peak_ram_gb|wired_gib)\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i)
+    const peakRamStr = num("peak_ram_gb", "ram_peak_gb", "peak_ram_gib", "peak_gb", "peak_ram") || firstMatch(raw, /(?:peak_ram_gib|peak_ram_gb|wired_gib)\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i)
       || firstMatch(raw, /Peak\\s+RAM\\s*[:=]\\s*([0-9]+(?:\\.[0-9]+)?)\\s*(?:Gi?B)?/i)
       || firstMatch(raw, /([0-9]+(?:\\.[0-9]+)?)\\s*Gi?B\\s+peak(?:\\s+RAM)?/i);
-    const swapStr = firstMatch(raw, /swap_mb\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i)
-      || firstMatch(raw, /\\b(\\d+(?:\\.\\d+)?)\\s*(?:MB|GB)?\\s*swap\\b/i);
+    const swapMb = num("swap_mb", "swap_delta_mb");
+    const swapGb = num("swap_gb", "swap_delta_gb");
+    const swapStr = (swapMb && swapMb + " MB") || (swapGb && swapGb + " GB")
+      || firstMatch(raw, /swap_mb\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i)?.concat(" MB")
+      || firstMatch(raw, /\\b(\\d+(?:\\.\\d+)?\\s*(?:MB|GB)?)\\s*swap\\b/i);
     const thermalStr = firstMatch(raw, /thermal(?:\\s+level)?\\s*[:= ]\\s*([A-Za-z0-9]+)/i);
-    const gpuErrStr = firstMatch(raw, /(?:gpu_errors|GPU\\s+errors?)\\s*[=:]\\s*(\\d+)/i);
+    const gpuErrStr = num("gpu_err", "gpu_errors") || firstMatch(raw, /(?:gpu_errors|GPU\\s+errors?)\\s*[=:]\\s*(\\d+)/i);
+    const audioDrop = num("audio_drop", "audio_dropouts") || firstMatch(raw, /audio_drop(?:outs)?\\s*[=:]\\s*(\\d+)/i);
+    const prewarm = num("prewarm_s") || firstMatch(raw, /prewarm_s\\s*[=:]\\s*(\\d+(?:\\.\\d+)?)/i);
     const cpuUnion = firstMatch(raw, /cpu_union\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
     const gpuBusy = firstMatch(raw, /gpu_busy\\s*[=:]\\s*([0-9]+(?:\\.[0-9]+)?)/i);
 
@@ -7742,6 +7801,9 @@ BENCH_JS = """
     if (hasPageFault) {
       verdictBadge = { cls: "crit", label: "GPU Page Fault / Command Abort" };
       verdictText = "Metal command buffer hit a GPU page fault (code 3/4 or BIF0). Usually caused by invalid BVH/descriptor addresses or heap eviction mid-frame.";
+    } else if (Number(gpuErrStr) > 0) {
+      verdictBadge = { cls: "warn", label: "GPU errors logged" };
+      verdictText = "Check GPU errors and recovery before comparing sustained frame rates.";
     } else if (hasOom || (workSetStr && parseFloat(workSetStr) > 11.84)) {
       verdictBadge = { cls: "crit", label: "16 GB Working-Set Cliff Exceeded" };
       verdictText = "Resident working set crossed macOS's ~11.84 GiB Metal cliff, triggering swap thrashing or GPU OOM. Lower texture/stream pools or switch to Series S 16 GB tuning.";
@@ -7798,8 +7860,9 @@ BENCH_JS = """
       '<div class="bn-ref-row"><span>' + escHtml(r.mac) + ' (' + r.ram_gb + ' GB) · ' + escHtml(r.project) + '</span><strong>' + escHtml(r.fps_label) + '</strong></div>'
     ).join("");
 
-    const memSummary = (workSetStr ? (workSetStr + " / 11.84 GiB") : (peakRamStr ? (peakRamStr + " GiB peak") : "Not logged"));
-    const errCount = gpuErrStr ? gpuErrStr : (hasPageFault ? "Page Fault" : "0");
+    const peakUnit = num("peak_ram_gib") ? " GiB" : " GB";
+    const memSummary = (workSetStr ? (workSetStr + " / 11.84 GiB") : (peakRamStr ? (peakRamStr + peakUnit + " peak") : "Not logged"));
+    const errCount = gpuErrStr || (hasPageFault ? "Page Fault" : "Not logged");
 
     document.getElementById("bn-card-bottleneck").innerHTML =
       '<div class="bn-card-kicker">2. BOTTLENECK VERDICT &amp; AUDITED MAC COMPARISON</div>' +
@@ -7817,6 +7880,9 @@ BENCH_JS = """
     const addFix = (title, desc, href) => {
       if (!fixes.some((f) => f.href === href && f.title === title)) fixes.push({ title, desc, href });
     };
+    if (Number(gpuErrStr) > 0) {
+      addFix("GPU errors", "Review the errors and repeat the same workload to verify recovery.", "../playbook/");
+    }
     if (hasUmaCliff) {
       addFix("16 GB Unified Memory Survival Guide", "Best proven Series S stacks and working-set ceilings on 16-18 GB Macs.", "../16gb/");
       addFix("Mach VM & Unified Memory Blueprint", "Tune Metal heap budgets below the ~11.84 GiB working-set cliff.", "../playbook/guides/mach-vm-uma/");
@@ -7889,17 +7955,21 @@ BENCH_JS = """
 
     const stabParts = [];
     if (durStr) stabParts.push(durStr);
-    if (peakRamStr) stabParts.push(peakRamStr + " GB peak RAM");
+    if (peakRamStr) stabParts.push(peakRamStr + peakUnit + " peak RAM");
     else if (workSetStr) stabParts.push(workSetStr + " GiB working set");
-    if (swapStr) stabParts.push(swapStr + " MB swap");
+    if (swapStr) stabParts.push(swapStr.trim() + " swap");
     if (thermalStr) stabParts.push("thermal " + thermalStr);
     if (gpuErrStr) stabParts.push(gpuErrStr + " GPU errors");
     else if (hasPageFault) stabParts.push("GPU page fault");
+    if (audioDrop) stabParts.push(audioDrop + " audio dropouts");
+    if (prewarm) stabParts.push(prewarm + "s prewarm");
     const stabilityLine = stabParts.join(", ");
 
-    const modelStr = firstMatch(raw, /Model\\s*[:=]\\s*(Mac[0-9]+,[0-9]+)/i);
-    const gpuCoresStr = firstMatch(raw, /GPU\\s*[:=]\\s*(\\d+c)\\b/i) || firstMatch(raw, /\\((\\d+c)\\)/i);
-    const macosStr = firstMatch(raw, /macOS\\s*[:=]?\\s*([0-9]+(?:\\.[0-9]+){1,2}(?:\\s*\\([0-9A-Za-z]+\\))?)/i);
+    const specs = record.hardware + "\\n" + raw;
+    const modelStr = firstMatch(field("model"), /^(Mac\\d+,\\d+)$/i) || firstMatch(specs, /Model\\s*[:=]\\s*(Mac[0-9]+,[0-9]+)/i);
+    const cores = firstMatch(field("gpu_cores", "gpu_c", "gpu"), /^(\\d{1,3})c?$/i);
+    const gpuCoresStr = cores ? cores + "c" : firstMatch(specs, /GPU\\s*[:=]\\s*(\\d+c)\\b/i) || firstMatch(specs, /\\((\\d+c)\\)/i);
+    const macosStr = firstMatch(field("macos", "os"), /^(\\d+(?:\\.\\d+){1,2})$/) || firstMatch(specs, /macOS\\s*[:=]?\\s*([0-9]+(?:\\.[0-9]+){1,2}(?:\\s*\\([0-9A-Za-z]+\\))?)/i);
     const hwParts = [];
     if (modelStr) hwParts.push("Model: " + modelStr);
     hwParts.push("Chip: " + chip);
@@ -7908,23 +7978,25 @@ BENCH_JS = """
     if (macosStr) hwParts.push("macOS: " + macosStr);
     const hwLine = hwParts.join(" | ");
 
+    const rtGuess = record.rt ? detectRayTracing("RT " + record.rt) : detectRayTracing(raw);
+    const resolution = record.resolution || firstMatch(raw, /res(?:olution)?\\s*[:=]\\s*([^\\n|]+)/i)
+      || firstMatch(raw, /\\b(\\d{3,4}x\\d{3,4}(?:\\s*->\\s*\\d{3,4}x\\d{3,4})?)\\b/i);
+    const visualsLine = scrubPrivacy([resolution, record.rt && "RT " + record.rt].filter(Boolean).join(", "));
     const rawSummary = [
       "Mac: " + chip + " (" + ramTxt + ") | Port: " + port + (commitVal ? (" [" + commitVal + "]") : ""),
       "Profile: " + profile + " | Scene: " + scene,
       "Performance: " + metricsLine + " | Memory: " + memSummary,
+      visualsLine && "Visuals: " + visualsLine,
+      stabilityLine && "Stability: " + stabilityLine,
       "Verdict: " + verdictBadge.label + " (GPU errors: " + errCount + ")"
-    ].join("\\n");
+    ].filter(Boolean).join("\\n");
     const cleanSummary = scrubPrivacy(rawSummary);
 
     document.getElementById("bn-summary-pre").textContent = cleanSummary;
     elCopySum.onclick = () => copyText(cleanSummary, elCopySum, "Copy Clean Summary (Reddit / X / Discord)");
 
-    const rtGuess = detectRayTracing(raw);
     const buildTypeGuess = detectBuildType(raw);
     const fgModeOpt = fgDetected ? FG_MODE_OPTIONS.on_rendered : FG_MODE_OPTIONS.off;
-    const visualsLine = firstMatch(raw, /res(?:olution)?\\s*[:=]\\s*([^\\n|]+)/i)
-      || firstMatch(raw, /\\b(\\d{3,4}x\\d{3,4}(?:\\s*->\\s*\\d{3,4}x\\d{3,4})?)\\b/i)
-      || "";
     const notesLine = scrubPrivacy(
       "Analyzed via MetalWatch /bench/: " + verdictBadge.label +
       " | Memory: " + memSummary +
@@ -8284,7 +8356,7 @@ def build_bench_html(meta, projects, mac_tests, site_root, css_ver, img_size, be
             <select id="bn-fg" class="sort-select">
               <option value="auto">Auto-detect</option>
               <option value="off">FG was OFF (Native)</option>
-              <option value="on">FG was ON (2x Display)</option>
+              <option value="on">FG was ON (rendered-only FPS)</option>
             </select>
           </div>
           <div class="bn-field">
@@ -8353,12 +8425,22 @@ def build_bench_html(meta, projects, mac_tests, site_root, css_ver, img_size, be
           <span class="faq-chev" aria-hidden="true">+</span>
         </summary>
         <div class="sec-fold-body">
+          <div class="mw-pillar-card" style="margin-bottom:14px">
+            <strong>Gold Standard Preset (Rush Hour ~150s, FG=0, 720p-&gt;1080p Series S)</strong>
+            <ol class="bn-body">
+              <li>Run the same warm-cache route with frame generation off (FG=0).</li>
+              <li>Render at 1280x720 minimum. Log internal and output resolution, ideally 1280x720-&gt;1920x1080.</li>
+              <li>Keep stock RT distance, update cadence and alpha testing. Record the RT mode.</li>
+              <li>Report native <code>fps_avg</code>, <code>fps_median</code> and the measured <code>1% low</code>. Label <code>p10</code> separately.</li>
+              <li>Count <code>gpu_errors</code> and <code>frames &gt;100 ms</code> over the measured interval. Log zeroes explicitly.</li>
+            </ol>
+          </div>
           <div class="mw-pillars-grid" style="margin-bottom:14px">
             <div class="mw-pillar-card"><strong>Standard Benchmark (Rush Hour / VIrage)</strong><span>Repeatable fixed-route or multi-zone suites (Rush Hour ~150s, VIrage 6-zone, built-in 4m/5m). Exempt from the v2.1 &lt;5m duration cap.</span></div>
             <div class="mw-pillar-card"><strong>Real Gameplay (&gt;=5m Stock)</strong><span>Continuous open-world driving or combat at stock 100% draw distance, peds, and traffic (pure native FPS, FG OFF).</span></div>
             <div class="mw-pillar-card"><strong>Endurance (30m / 60m / 120m+)</strong><span>Crash-free continuous soak logging <code>frames &gt;100 ms</code> hitch rate (&lt;=0.5/min unlocks full 7.5 pts), measured vs total duration, peak RAM, and swap.</span></div>
           </div>
-          <p class="bn-body" style="margin-bottom:8px"><strong>Recommended 1-line summary telemetry:</strong> <code>avg</code>, <code>median</code>, <code>1% low / p10</code>, <code>frames &gt;100 ms</code>, <code>duration</code> (measured vs total), <code>peak RAM</code>, <code>swap</code>, <code>GPU errors</code>, plus <code>frame_ms</code>, <code>gpu_ms</code>, <code>FG=OFF</code>, and stock commit SHA.</p>
+          <p class="bn-body" style="margin-bottom:8px">Also include the stock commit SHA, measured and total duration, peak RAM, swap, <code>frame_ms</code> and <code>gpu_ms</code>. Add audio dropouts and prewarm time if logged.</p>
           <p class="bn-body" style="margin-bottom:8px"><strong>Exact clean-room 2-click GitHub prefill URL params (<code>benchmark_report.yml</code>):</strong></p>
           <pre class="bn-summary-pre">https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new?template=benchmark_report.yml
   &amp;title=[Mac Test] &lt;Port&gt; on &lt;Chip&gt; / &lt;RAM&gt;: &lt;Native FPS&gt;
@@ -8371,9 +8453,9 @@ def build_bench_html(meta, projects, mac_tests, site_root, css_ver, img_size, be
   &amp;scene=Rush Hour (Standard Benchmark ~150s) | VIrage Reference (6-Zone Standard Benchmark) | ...
   &amp;ray_tracing=Hardware Metal RT (M3+ ray queries - Full or Indoors) | ...
   &amp;fg_mode=Frame Generation OFF (preferred - pure native FPS)
-  &amp;metrics=&lt;avg / median native FPS, frame ms, GPU ms, 1% low / p10, frames &gt;100 ms&gt;
+  &amp;metrics=&lt;avg / median native FPS, frame ms, GPU ms, 1% low, p10, frames &gt;100 ms&gt;
   &amp;stability=&lt;measured / total duration, peak RAM, swap delta, thermal, GPU errors&gt;
-  &amp;visuals=&lt;internal-&gt;output res, upscaler, stock 100% draw/peds/traffic&gt;
+  &amp;visuals=&lt;res_in-&gt;res_out, upscaler, RT Full / Indoors / Reduced switches / Off, draw/peds/traffic&gt;
   &amp;notes=&lt;clean-room flags and hardware notes only; zero game files/links&gt;</pre>
         </div>
       </details>
@@ -13709,8 +13791,8 @@ def build_readme(meta, projects, pc_refs, ps5_tools, mac_tests=None, playbook=No
         "## How MW-Score Works (v2.0 Live · v2.1 Preview through Jan 1)",
         "",
         "- **30 + 70 budget (Grades S to D):** Pre-playable ports score 0-30 on boot/render milestones; playable ports start at 30 and earn up to 70 across Native Perf (24), Visuals/RT (14), Stability (12), Breadth/16 GB (10), Native Arch (6), and Accessibility (4), minus active regression penalties. Zero Frame Generation inflation; Self-reported builds cap at **52.0 (C-)**; legacy PortWatch % parity stays visible on cards and in the JSON API.",
-        "- **v2.1 Preview (switches Jan 2):** Tightens every port on the same binary anti-gaming rules: linear 0-60 FPS (0-12) + real `1% low`/`p10` floor (0-3), M1-M4 vs any-gen `<=12c` base split (skipping `<3m` pre-throttle clips), real 4K SX check (stripping `Virtual 4K UI`, no free floor), stock-only runs (PR branches/local tweaks are info-only), 30 FPS binary cap on light scenes/reduced sliders/`<5m` non-standard clips, hitch-capped endurance (`frames >100 ms`), HW RT full `3.0` at `>=20` FPS stock, and non-M6 (M1-M5) 16 GB survival.",
-        "- **Grade S Excellence Gate (`>=90.0`):** Requires stock uncapped `>=40.0` native FPS with `1% low`/`p10 >=25.0`, verified `>=18.0` native FPS on an M1-M4 `<=12c` base/16 GB Mac, and `0.0` active regression penalty (else capped at **89.9 A+**).",
+        "- **v2.1 Preview (switches Jan 2)** scores the best verified stock native FPS (0-12 at 60 FPS) and measured `1% low` (0-3 at 30 FPS) independently. Base/Air GPUs with `<=12` cores earn up to 3 points on M1-M5 and 2 on any generation. Standard benchmarks qualify below 3 minutes. PR builds, local tweaks and RT cuts are excluded. Light scenes, reduced settings, sub-720p input and short non-standard runs (<5 min) cap at 30 FPS without 4K credit. Virtual 4K UI is excluded. Endurance uses frames >100 ms. Full HW RT needs >=20 stock FPS. The 16 GB tier excludes higher capacities.",
+        "- **Grade S Excellence Gate** applies at 90.0 including rounding. One uncapped stock run must reach >=40 native FPS and >=25 FPS `1% low` with FG off. A verified M1-M5 Base/Air (<=12 GPU cores) must reach >=18 FPS and active penalties must be zero. Otherwise the maximum is **89.9 A+**.",
         "- **Benchmark categories:** **Standard Benchmark** (`Rush Hour` / `VIrage` / built-in 4m-5m, exempt from `<5m` cap), **Real Gameplay** (`>=5m` stock 100% draw/peds/traffic), and **Endurance** (`30m`/`60m`/`120m+` with hitch rate, peak RAM, and swap).",
         "",
         "## Contribute a Benchmark or Track Your Port",

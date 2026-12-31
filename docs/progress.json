@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "as_of_date": "2026-12-31",
-  "last_updated_utc": "2026-12-31T08:00:00Z",
+  "last_updated_utc": "2026-12-31T18:00:00Z",
   "window_days": 7,
   "current_window": {
     "start": "2026-12-25",
@@ -12,39 +12,39 @@
     "end": "2026-12-24"
   },
   "runs": {
-    "total_7d": 183,
+    "total_7d": 202,
     "total_prior_7d": 45,
-    "total_delta": 138,
-    "verified_7d": 177,
+    "total_delta": 157,
+    "verified_7d": 196,
     "verified_prior_7d": 29,
-    "verified_delta": 148,
-    "all_time_total": 359,
-    "all_time_verified": 280
+    "verified_delta": 167,
+    "all_time_total": 378,
+    "all_time_verified": 299
   },
-  "active_ports_updated_7d": 15,
-  "new_hardware_configs_7d": 46,
+  "active_ports_updated_7d": 16,
+  "new_hardware_configs_7d": 50,
   "active_alerts_count": 0,
   "active_alerts": [],
   "leaders_mw_v2": {
     "overall": {
       "id": "florida-driving-sim",
       "name": "Florida Driving Sim",
-      "mw_score": 91.4,
+      "mw_score": 92.5,
       "mw_grade": "S",
-      "legacy_score": 66.8
+      "legacy_score": 67.8
     },
     "fast_track": {
       "id": "florida-driving-sim",
       "name": "Florida Driving Sim",
-      "mw_score": 91.4,
+      "mw_score": 92.5,
       "mw_grade": "S",
-      "legacy_score": 66.8
+      "legacy_score": 67.8
     },
     "native": {
       "id": "hayt",
       "name": "Hayt (dartersfloss)",
-      "mw_score": 89.0,
-      "mw_grade": "A+",
+      "mw_score": 90.0,
+      "mw_grade": "S",
       "legacy_score": 66.9
     }
   }
