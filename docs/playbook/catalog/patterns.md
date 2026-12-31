@@ -1,8 +1,8 @@
-# Patterns | MetalWatch VI v3.16
+# Patterns | MetalWatch VI v3.17
 
 [Router](../index.md) · [Core](../../playbook.md) · [Source data](../../playbook.json)
 
-## Patterns (94)
+## Patterns (101)
 
 ### pat-residency-cliff
 
@@ -4099,3 +4099,304 @@
   - `hyp-zero-wineserver-and-ulock-events`
 - **guide** [aot-hw-tso-post-rosetta](../guides/aot-hw-tso-post-rosetta.md)
 - **last_verified_utc** 2026-12-30T11:30:00Z
+
+### pat-hayt-150-rt-decode-64job-and-lpt-blas
+
+- **title** 64-Job Disjoint K_RT_DECODE Metal 4 Batching (+1.6% Live) & LPT Inline BLAS Waves
+- **tier** 0
+- **domain** Ray Tracing & BVH
+- **evidence** mac_verified
+- **effort** Med
+- **lifecycle** Active
+- **applies_to_chips**
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **applies_to_os**
+  - macOS 26
+  - macOS 27
+- **symbols_or_flags**
+  - `K_RT_DECODE`
+  - `RTIndexTile`
+  - `refitAccelerationStructure`
+  - `LPT BLAS`
+- **donors**
+  - **label** Hayt #150 (5c74cad, adapting Silica #3) · **url** <https://github.com/dartersfloss/hayt/pull/150>
+  - **label** FDS 287cc18 / a21d02c + Apple RT Docs · **url** <https://developer.apple.com/documentation/metal>
+- **impact_measured** Hayt #150 M4 Max offscreen -81.6% to -85.2% GPU (-85.3% to -91.6% CPU encode); live warm FG=0 ABBA 37.45->38.05 med FPS (+1.6%), P5 34.86->36.17 (+3.8%), -0.45 ms/f. FDS LPT inline BLAS + refit cap 16->8 reports -45%/-3.5 ms (author-reported, pending independent ABBA).
+- **mechanism** Collapse up to 64 disjoint decode jobs (16b, 32b, packed format 53 <=2,048 tris in 24B RTIndexTile, 64-bit offsets >4 GiB) into 1 MTL4ComputeCommandEncoder dispatch; cap refit streaks (16->8) with staggered fresh builds and LPT cost-sorted inline BLAS waves to bound SAH traversal debt.
+- **caveats**
+  - Tag FDS -45%/-3.5 ms strictly as author-reported until verified by independent warm FG=0 ABBA.
+- **requires** []
+- **do_not_combine_with** []
+- **related_ids**
+  - `pat-hayt-metal-rt-zero-dead-blas-and-rt-batch`
+  - `pat-fds-blas-scratch-contention-relief-rt`
+- **guide** [rt-bvh-metalfx-denoised](../guides/rt-bvh-metalfx-denoised.md)
+- **last_verified_utc** 2026-12-31T19:30:00Z
+
+### pat-hayt-120-155-async-mtl4-fg-and-q4-gate
+
+- **title** Async Metal 4 FG Sync (2,004->0 Waits, -66.8% Present) & Cross-Queue q4 Stall Watchdog
+- **tier** 0
+- **domain** Metal 4 Sync & Present
+- **evidence** mac_verified
+- **effort** Med
+- **lifecycle** Active
+- **applies_to_chips**
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **applies_to_os**
+  - macOS 26
+  - macOS 27
+- **symbols_or_flags**
+  - `mtl4_fg_ev`
+  - `HG_RS`
+  - `MTL4_SILENT_STALL_NS`
+  - `physical_retirement`
+- **donors**
+  - **label** Hayt #120 / #155 (c7c9fae) · **url** <https://github.com/dartersfloss/hayt/pull/155>
+- **impact_measured** Hayt #120 M4 Max 60 s warm A/B (FG-only): main-queue waits 2,004->0, display wait 5.1->2.6 ms, present_ms 2.17->0.72 ms (-66.8%), worst 45->41 ms. Hayt #155 recovers silent q4 stalls at 8 s before the 30 s crash watchdog.
+- **mechanism** Move Redstone display handoff onto rcb + dedicated mtl4_fg_ev; gate cross-queue handoff via HG_RS + 8 s monotonic watchdog (MTL4_SILENT_STALL_NS) with trylock wait slicing and separate logical_completion from physical_retirement.
+- **caveats**
+  - Hayt #120 is FG-only (0 ms at FG=0). Never reset MTL4CommandAllocator on synthetic logical wake.
+- **requires** []
+- **do_not_combine_with** []
+- **related_ids**
+  - `trap-mtl4-event-timeout-asymmetry-silent-q4`
+  - `trap-dual-retirement-allocator-reset-uaf`
+  - `dead-winmac-914-alias-before-silent-stall`
+- **guide** [metal4-sync-compute-tbdr](../guides/metal4-sync-compute-tbdr.md)
+- **last_verified_utc** 2026-12-31T19:30:00Z
+
+### pat-mullion-832-833-late-samplers-pso-arena
+
+- **title** Submit-Time Late D3D12 Samplers (31->116 FPS M1), Flat PSO Arena (-133 MB) & Early Warmup
+- **tier** 0
+- **domain** Shaders, Samplers & Archives
+- **evidence** mac_verified_adjacent
+- **effort** Med
+- **lifecycle** Active
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+  - Wine + D3DMetal / Mullion
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symbols_or_flags**
+  - `required_emulation`
+  - `flat string arena`
+  - `ram_gb >= 24`
+- **donors**
+  - **label** dttdrv/mullion #832 (9e983c8) + #833 (fd851b3) · **url** <https://github.com/dttdrv/mullion/pull/832>
+  - **label** WinMac #905 (early fullscreen warmup) · **url** <https://github.com/sahib453/WinMac/pull/905>
+- **impact_measured** Mullion #832 M1 Pro: 43-denoise 31->116 FPS (+274%), 53-sky2 27->64, 31-rsm 70->104; #833 flat arena saves -133 MB across 35,000 PSOs; WinMac #905 M5 Pro 48 GB cuts >=60 ms hitches 296/244->none/105 ms & load 5.4/5.1->2.3/2.6 s.
+- **mechanism** Defer volatile/RS1.0/SM6.6 sampler checks to submit (required_emulation = reachable - native_gpu_caps, subtracting Apple10 native min/max & LOD bias); replace 4 KiB libc++ std::deque<std::string> per PSO with contiguous string arena; bound early pass warmup on <=18 GB Macs.
+- **caveats**
+  - WinMac #905 creates ~1,890 PSOs for ~58 used (3.1%): bound hot-pass list or gate behind ram_gb >= 24.
+- **requires** []
+- **do_not_combine_with** []
+- **related_ids**
+  - `pat-hayt-apple9-lodbias-f32-and-directair-rog`
+  - `pat-air-archive-bound-and-lazy`
+- **guide** [air-mtlb-archives](../guides/air-mtlb-archives.md)
+- **last_verified_utc** 2026-12-31T19:30:00Z
+
+### pat-mullion-830-809-replace-blend-resolve-dedup
+
+- **title** Optional (ONE, ZERO) Replace-Blend Fast Math (+13.4%) & Submit-Time MSAA Resolve Dedup
+- **tier** 1
+- **domain** TBDR & Shader Math
+- **evidence** mac_verified_adjacent
+- **effort** Low
+- **lifecycle** Active
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+  - Wine + D3DMetal / Mullion
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symbols_or_flags**
+  - `MTLMathMode.fast`
+  - `D3D11.3 17.5`
+  - `MSAA resolve dedup`
+- **donors**
+  - **label** dttdrv/mullion #830 (6c123a8) + #809 (e81be6b) · **url** <https://github.com/dttdrv/mullion/pull/830>
+- **impact_measured** Mullion #830 M2 Pro: 47.9->54.3 Avg FPS (+13.4%), isolated 6-layer GPU 2.81->0.50 ms (-82.2%); #809 M2 Pro: 2->1 MSAA resolves/f, 1.16->0.59 ms (-49.1%), 8,821/9,096 frames skipped.
+- **mechanism** Keep MTLMathMode.fast via opt-out on pure-replace (ONE, ZERO) FP blends (IEEE exact default + PSO cache key); deduplicate unchanged MSAA resolves at submit and invalidate on explicit writers, UAV/aliasing barriers, or predication.
+- **caveats**
+  - Always include fast-math opt-out bit in PSO cache key; never elide MSAA resolve across UAV/aliasing barriers or predication.
+- **requires** []
+- **do_not_combine_with** []
+- **related_ids**
+  - `pat-tbdr-occlusion-defer-msaa-elide-rtcompress`
+  - `pat-native-f16-mvk`
+- **guide** [tbdr-pass-fusion](../guides/tbdr-pass-fusion.md)
+- **last_verified_utc** 2026-12-31T19:30:00Z
+
+### pat-mast-161-remap-writewatch-winmac-881-afp
+
+- **title** Lock-Free mach_vm_remap ARM64EC Write-Watch (0 SIGBUS) & FEX disableafp (-7% CPU)
+- **tier** 0
+- **domain** Post-Rosetta ARM64EC & FEX
+- **evidence** mac_verified
+- **effort** Med
+- **lifecycle** Active
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symbols_or_flags**
+  - `mach_vm_remap`
+  - `disableafp`
+  - `sysctlbyname(hw.optional.*)`
+  - `FEAT_AFP`
+- **donors**
+  - **label** metalsharp/mast #161 (f5cef5d, fixes #152) · **url** <https://github.com/metalsharp/mast/pull/161>
+  - **label** WinMac #881 (FEX disableafp) · **url** <https://github.com/sahib453/WinMac/pull/881>
+- **impact_measured** Mast #161 fixes 3/3 ARM64EC SIGBUS (ESR 0x9200004f) -> 0 faults, EXIT=0, p50=33.3/p99=34.1-34.2 ms, 181,574 VEH faults (+19% vs #160); WinMac #881 cuts fanless M4 Air 32 GB CPU cycles/f -7% (warm FG=off ABBA).
+- **mechanism** Map a non-executable W^X RW shared alias via mach_vm_remap for lock-free PIPT-coherent VEH write-back with generation checks and VirtualFree cleanup; disable unneeded FEAT_AFP toggles, dirty-gate FPCR, and emit <=32-bit immediates with enableafp override.
+- **caveats**
+  - Mast ~2 us write-back figure is author-reported micro-estimate; verify end-to-end 60m multi-Mac soak.
+- **requires** []
+- **do_not_combine_with** []
+- **related_ids**
+  - `trap-mast-152-arm64ec-prot-change-race`
+  - `pat-mast-1040-wine18-arm64ec-and-air-720p`
+- **guide** [aot-hw-tso-post-rosetta](../guides/aot-hw-tso-post-rosetta.md)
+- **last_verified_utc** 2026-12-31T19:30:00Z
+
+### pat-hayt-134-xpc-ane-worker-fp16-contract
+
+- **title** Out-of-Process arm64 Core ML ANE XPC Worker & Zero-Copy FP16 Tensor Contract
+- **tier** 1
+- **domain** ANE, Upscaling & XPC
+- **evidence** mac_verified
+- **effort** Med
+- **lifecycle** Active
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symbols_or_flags**
+  - `MLMultiArray(pixelBuffer:shape:)`
+  - `IOSurfaceCreateXPCObject`
+  - `outputBackings`
+  - `makeSharedEventHandle`
+- **donors**
+  - **label** Hayt #134 (v0.3.0) + Apple Core ML / XPC Docs · **url** <https://github.com/dartersfloss/hayt/pull/134>
+- **impact_measured** Terminating thin arm64 XPC worker reclaims 100% of Core ML / ANE memory on FG disable and lets Rosetta x86_64 hosts invoke native arm64 ANE with 0 CPU tensor copies and bounded MAX_INFLIGHT=2 latency.
+- **mechanism** Wrap OneComponent16Half CVPixelBuffers via MLMultiArray(pixelBuffer:shape:) (width=d_n, height=prod(d_0..d_{n-1})), pass via IOSurfaceCreateXPCObject(), pre-bind MLPredictionOptions.outputBackings, and sync across processes via MTLSharedEvent.makeSharedEventHandle().
+- **caveats**
+  - Always inspect MLComputePlan to confirm ANE placement; zero malloc/free inside real-time inference loops.
+- **requires** []
+- **do_not_combine_with** []
+- **related_ids**
+  - `pat-ane-coreml-iosurface-fg-offload`
+  - `dead-ane-cpuandne-and-bnns-guaranteed-offload`
+  - `hyp-ane-async-fg0-gi-vs-mtl4ml-nax`
+- **guide** [upscaling-nax-metalfx](../guides/upscaling-nax-metalfx.md)
+- **last_verified_utc** 2026-12-31T19:30:00Z
+
+### pat-baremetal-1253-lds-atomics-hayt-152-air
+
+- **title** Paired LDS-Atomic Loop Escape (-86% GPU), 16 GB Air Memcache Trim & base_mip Remap
+- **tier** 1
+- **domain** AGX Compute & 16 GB Thermal
+- **evidence** mac_verified
+- **effort** Med
+- **lifecycle** Active
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symbols_or_flags**
+  - `LDS atomic loop`
+  - `ram_gb <= 18 MB=0`
+  - `logical_mip - base_mip`
+- **donors**
+  - **label** BareMetalVI #1252/#1253 · **url** <https://github.com/BareMetalVI/BareMetalVI/pull/1253>
+  - **label** Hayt #152 (277fb96) + FDS c83355b · **url** <https://github.com/dartersfloss/hayt/pull/152>
+- **impact_measured** BareMetalVI #1253 cuts barriers 132->5 (-96.2%), DXIL 5,826->2,979 (-48.9%), synthetic 7.0x-11.8x, M4 Pro kernel 1.36->0.19 ms (-86.0%); Hayt #152 disables BCPack/zlib memcache on <=18 GB fanless Airs; FDS c83355b prevents OOB mips on MAX_TEX_DIM caps.
+- **mechanism** Admit self-terminating counted/CAS-retry LDS-atomic loops without global_store (guard intra-SIMD32 spin & ABA on Apple7-10); set DirectStorage BCPack/zlib memcache MB=0 for ram_gb<=18 optimizing P_sustained<=P_thermal; centralize logical_mip-base_mip remapping.
+- **caveats**
+  - Validate fanless Air changes on both cold and 30-minute sustained warm ABBA; never emit intra-SIMD32 spinlocks on Apple7-10.
+- **requires** []
+- **do_not_combine_with** []
+- **related_ids**
+  - `hyp-apple11-forward-progress-simdgroup-parallel`
+  - `dead-hayt-152-gpu-icb-compaction-air16`
+  - `pat-shared-tdp-passive-sync`
+- **guide** [agx-wave32-rog-invariance](../guides/agx-wave32-rog-invariance.md)
+- **last_verified_utc** 2026-12-31T19:30:00Z

@@ -1,6 +1,6 @@
-# MetalWatch-VI Playbook Router (v3.16)
+# MetalWatch-VI Playbook Router (v3.17)
 
-Updated 2026-12-30T11:30:00Z · Schema v2.1 · Clean-room metadata only.
+Updated 2026-12-31T19:30:00Z · Schema v2.1 · Clean-room metadata only.
 
 [Changes](delta.md) · [Core](../playbook.md) · [JSON](../playbook.json) · [Online](https://metalwatch-vi.github.io/playbook/)
 
@@ -41,27 +41,27 @@ Start with https://metalwatch-vi.github.io/playbook.md for full routing and conf
 |:--|:--|
 |[Zero-Copy Guest Physical Memory, Residency & UMA Budgets (v1.13)](guides/mach-vm-uma.md)|Critical · #1|
 |[Wave64->Wave32, MSC/AIR Codegen, RT/BVH & AGX Errata (v1.13)](guides/shaders-air-agx.md)|Critical · #2|
-|[Persistent Console BVH Mirroring, HW RT & MetalFX Reconstruction (v1.13)](guides/rt-bvh-metalfx-denoised.md)|Critical · #3|
-|[MetalFX 4, FSR 4 INT8 NAX, MTLTensor & HDR10 Reconstruction (v1.6)](guides/upscaling-nax-metalfx.md)|Critical · #4|
-|[Breaking the CPU Wall: Lock-Free Recording, GPU Descriptors & HLE (v1.11)](guides/cpu-wall-hle-offloads.md)|Critical · #5|
-|[TBDR Pass Fusion, Indirect Splits, Tile Limits & Compression (v1.15)](guides/tbdr-pass-fusion.md)|High · #6|
-|[Darwin DirectStorage, Fault Recovery, Audio & Shared-TDP (v1.13)](guides/darwin-io-tdp-runtime.md)|High · #7|
-|[Post-Rosetta (macOS 28) Static AOT, HW TSO, Patching & ABI (v1.13)](guides/aot-hw-tso-post-rosetta.md)|Strategic · #8|
-|[Direct In-Process AIR, MTLB Containers, Pipeline Archives & Validation (v1.3)](guides/air-mtlb-archives.md)|High · #9|
-|[Darwin/XNU Scheduling, Rosetta Faults, Wine Exit & Split Present (v1.2)](guides/darwin-scheduler-present.md)|Critical · #10|
-|[MTLResidencySet, Adaptive UMA Fallback, Heap Partitioning & 16 GB Budgets (v1.2)](guides/residency-heaps-uma.md)|Critical · #11|
-|[Metal 4 Sync, Apple9 Coherent Compute, HSR/Early-Z & Depth Invariance (v1.2)](guides/metal4-sync-compute-tbdr.md)|Critical · #12|
+|[Persistent Console BVH Mirroring, HW RT & MetalFX Reconstruction (v1.14)](guides/rt-bvh-metalfx-denoised.md)|Critical · #3|
+|[MetalFX 4, FSR 4 INT8 NAX, MTLTensor & HDR10 Reconstruction (v1.7)](guides/upscaling-nax-metalfx.md)|Critical · #4|
+|[Breaking the CPU Wall: Lock-Free Recording, GPU Descriptors & HLE (v1.12)](guides/cpu-wall-hle-offloads.md)|Critical · #5|
+|[TBDR Pass Fusion, Indirect Splits, Tile Limits & Compression (v1.16)](guides/tbdr-pass-fusion.md)|High · #6|
+|[Darwin DirectStorage, Fault Recovery, Audio & Shared-TDP (v1.14)](guides/darwin-io-tdp-runtime.md)|High · #7|
+|[Post-Rosetta (macOS 28) Static AOT, HW TSO, Patching & ABI (v1.14)](guides/aot-hw-tso-post-rosetta.md)|Strategic · #8|
+|[Direct In-Process AIR, MTLB Containers, Pipeline Archives & Validation (v1.4)](guides/air-mtlb-archives.md)|High · #9|
+|[Darwin/XNU Scheduling, Rosetta Faults, Wine Exit & Split Present (v1.3)](guides/darwin-scheduler-present.md)|Critical · #10|
+|[MTLResidencySet, Adaptive UMA Fallback, Heap Partitioning & 16 GB Budgets (v1.3)](guides/residency-heaps-uma.md)|Critical · #11|
+|[Metal 4 Sync, Apple9 Coherent Compute, HSR/Early-Z & Depth Invariance (v1.3)](guides/metal4-sync-compute-tbdr.md)|Critical · #12|
 |[Zero-Stall Texture Sync, Coalesced Blits, Staging Rings & Lock-Free Producer Handoffs (v1.1)](guides/streaming-upload-cpu-sync.md)|Critical · #13|
-|[AGX Wave64->SIMD32 Proofs, Raster Order Groups, Float Invariance & Apple7-10 Errata (v1.1)](guides/agx-wave32-rog-invariance.md)|Critical · #14|
+|[AGX Wave64->SIMD32 Proofs, Raster Order Groups, Float Invariance & Apple7-10 Errata (v1.2)](guides/agx-wave32-rog-invariance.md)|Critical · #14|
 
 ## Catalogs (4)
 
 |Catalog|Entries|
 |:--|--:|
-|[Patterns](catalog/patterns.md)|94|
-|[Traps, compiler errata and guest quirks](catalog/traps-errata.md)|125|
-|[Dead ends](catalog/dead-ends.md)|59|
-|[Hypotheses for validation](catalog/hypotheses.md)|30|
+|[Patterns](catalog/patterns.md)|101|
+|[Traps, compiler errata and guest quirks](catalog/traps-errata.md)|134|
+|[Dead ends](catalog/dead-ends.md)|63|
+|[Hypotheses for validation](catalog/hypotheses.md)|32|
 
 ## Agent Quick-Start
 

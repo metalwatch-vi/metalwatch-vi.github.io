@@ -1,10 +1,10 @@
-# Hypotheses for validation | MetalWatch VI v3.16
+# Hypotheses for validation | MetalWatch VI v3.17
 
 [Router](../index.md) · [Core](../../playbook.md) · [Source data](../../playbook.json)
 
 These hypotheses require validation on Apple Silicon before use.
 
-## Hypotheses (30)
+## Hypotheses (32)
 
 ### hyp-readers-opt-ir
 
@@ -1156,3 +1156,74 @@ These hypotheses require validation on Apple Silicon before use.
   - `err-mtl4compiler-concurrent-fb22683138`
 - **guide** [residency-heaps-uma](../guides/residency-heaps-uma.md)
 - **last_verified_utc** 2026-12-30T11:30:00Z
+
+### hyp-apple11-forward-progress-simdgroup-parallel
+
+- **title** Apple11 MTL4ComputePipelineDescriptor.forwardProgressUsage = .simdGroupParallel for Cross-SIMD Atomics
+- **tier** 3
+- **domain** Apple11 Compute Frontier
+- **evidence** hypothesis
+- **effort** High
+- **applies_to_chips**
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+  - PS5 (PPSA38500)
+- **symbols_or_flags**
+  - `forwardProgressUsage`
+  - `.simdGroupParallel`
+  - `MTLGPUFamilyApple11`
+- **donors**
+  - **label** Apple Metal 4 Feature Set Tables (Oct 2026) + BareMetalVI #1253 · **url** <https://developer.apple.com/metal/Metal-Feature-Set-Tables.pdf>
+- **pc_or_engine_anchor** Apple11 (M6) adds Compute Forward Progress (.simdGroupParallel) and native FP32 denormals; Apple7-10 require BareMetalVI #1253 paired LDS-atomic loop restrictions.
+- **expected_mac_impact** Eliminates spin-deadlock restrictions on cross-SIMD atomic loops and persistent wavefront algorithms strictly on M6+ (Apple11).
+- **metal_mechanism** Gate MTL4ComputePipelineDescriptor.forwardProgressUsage = .simdGroupParallel behind [device supportsFamily:MTLGPUFamilyApple11], keeping Apple7-10 on counted/CAS-retry no-global_store escapes.
+- **mac_caveats**
+  - Strictly Apple11-only R&D frontier; enabling cross-SIMD spins on Apple7-10 deadlocks AGX.
+- **validation_test_1h** 60-min Apple11 (M6) FG=0 ABBA + cross-SIMD atomic stress probe verifying 0 GPU hangs, occupancy impact vs #1253, and clean fallback on Apple7-10.
+- **related_ids**
+  - `pat-baremetal-1253-lds-atomics-hayt-152-air`
+  - `lim-forward-progress`
+- **guide** [agx-wave32-rog-invariance](../guides/agx-wave32-rog-invariance.md)
+- **last_verified_utc** 2026-12-31T19:30:00Z
+
+### hyp-deferred-occlusion-and-m1m2-mesh-pull
+
+- **title** Console-Port Transfer: Deferred Occlusion Query Resolve (Mullion #806) & M1/M2 Mesh-Pull / RECT_VERTEX Rescue (Hayt #153/#158)
+- **tier** 2
+- **domain** TBDR & Apple7/8 Rescue
+- **evidence** hypothesis
+- **effort** Med
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+  - Hybrid Wine + Direct Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **symbols_or_flags**
+  - `SetPredication`
+  - `RECT_VERTEX`
+  - `compute mesh-pull`
+  - `ResolveQueryData`
+- **donors**
+  - **label** dttdrv/mullion #806 + Hayt #153/#158 · **url** <https://github.com/dttdrv/mullion/pull/806>
+- **pc_or_engine_anchor** Mullion #806 lifted M1 Pro 55->110 FPS (2x, 426->30 passes -93%, 3.2->1.3 ms -59.4%); Hayt #153/#158 explore compute mesh-pull and RECT_VERTEX paths to bypass slow Apple7/8 emulated mesh draws.
+- **expected_mac_impact** Substantial TBDR pass-count and Apple7/8 draw-overhead reduction in full open-world console ports once verified end-to-end.
+- **metal_mechanism** Defer occlusion visibility resolves to pass/frame end (flushing early on SetPredication, GPU reads, or overwrites) and lower eligible Apple7/8 emulated mesh/rect passes to compute vertex-pull / RECT_VERTEX draws.
+- **mac_caveats**
+  - Requires exact early-flush tracking for SetPredication and GPU query reads; validate visual parity on M1/M2.
+- **validation_test_1h** 60-min M1 Pro / M2 Max FG=0 warm ABBA logging render-pass count, GPU ms, occlusion correctness (0 culling flicker), and 0 GPU faults.
+- **related_ids**
+  - `pat-tbdr-occlusion-defer-msaa-elide-rtcompress`
+  - `pat-gpu-counted-icb-mesh-fusion-rt-batch`
+- **guide** [tbdr-pass-fusion](../guides/tbdr-pass-fusion.md)
+- **last_verified_utc** 2026-12-31T19:30:00Z

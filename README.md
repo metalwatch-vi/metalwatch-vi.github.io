@@ -52,9 +52,9 @@ Tracking **49** projects (**39** active, 10 archived) and **378** audited M1-M6 
 - **Players:** Drop logs into the 100% local [Log Analyzer (`/bench/`)](https://metalwatch-vi.github.io/bench/) (zero uploads, strips `/Users/` paths, 1-click prefill) or open the [Benchmark form](https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new?template=benchmark_report.yml).
 - **Maintainers:** List an unlisted build via [Register Private Fork](https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new?template=private_fork.yml) or flag factual fixes via [Developer Correction](https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new?template=dev_correction.yml).
 
-## For Port Developers & Coding Agents (Playbook v3.16)
+## For Port Developers & Coding Agents (Playbook v3.17)
 
-**94** verified patterns · **74** Darwin/Metal traps · **42** compiler errata · **59** dead ends · **14** deep blueprints.
+**101** verified patterns · **79** Darwin/Metal traps · **46** compiler errata · **63** dead ends · **14** deep blueprints.
 - **Read:** [HTML](https://metalwatch-vi.github.io/playbook/) · [Router](https://metalwatch-vi.github.io/playbook/index.md) · [Delta](https://metalwatch-vi.github.io/playbook/delta.md) · [Raw `.md`](https://metalwatch-vi.github.io/playbook.md) · [JSON](https://metalwatch-vi.github.io/playbook.json)
 - **Agent pull:** `curl -sL https://metalwatch-vi.github.io/playbook/index.md`
 

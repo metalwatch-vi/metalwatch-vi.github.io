@@ -1,6 +1,6 @@
 # Metal 4 Sync, Apple9 Coherent Compute, HSR/Early-Z & Depth Invariance
 
-> **Blueprint `v1.2` · `Playbook v3.16` · `Schema 2.1` (Updated 2026-12-30):** Losslessly split from `tbdr-pass-fusion.md` (Sections 5 and 6 + Metal 4 sync/alias-visibility entries) and expanded with primary-source v3.14 audits of Apple Metal Feature Set Tables (Oct 23, 2026), MSL Specification v4.1 (§§1.6.3-1.6.4, §5.1.2, §5.2.3.3), WWDC16 606 / WWDC20 10602 / Tech Talk `111431`, macOS 27 forward-progress APIs, KosmicKrisp `KK_WORKAROUND_3/4/5/7/18`, and `dttdrv/mullion #725/#730/#743`. Console measurements come from `mac_verified` traces (`WinMac #241/#517/#542/#663/#37`, `srt54558 #269`, `ForjaVI #13`, `vodka-macos 11095dc/c1bdbde/42ac17f/#60`, `MetalWatch #25`, `vodka b419376`, `larp #5225`). Adjacent evidence (`mac_verified_adjacent`) names its workload (`dttdrv/mullion #187/#514/#725/#730/#743`, `Bloodborne Mac PR #33`, `nxnative #106/#213`, `KosmicKrisp MR !45950`, `gpuweb #744/#5351/#6876`, Asahi/Honeykrisp). For TBDR hardware tile limits, format expansion, pass-fusion matrix, indirect splits, and `DiscardResource` legality, see sibling blueprint **`tbdr-pass-fusion.md`**.
+> **Blueprint `v1.3` · `Playbook v3.17` · `Schema 2.1` (Updated 2026-12-31):** Losslessly split from `tbdr-pass-fusion.md` (Sections 5 and 6 + Metal 4 sync/alias-visibility entries) and expanded with primary-source v3.14 audits of Apple Metal Feature Set Tables (Oct 23, 2026), MSL Specification v4.1 (§§1.6.3-1.6.4, §5.1.2, §5.2.3.3), WWDC16 606 / WWDC20 10602 / Tech Talk `111431`, macOS 27 forward-progress APIs, KosmicKrisp `KK_WORKAROUND_3/4/5/7/18`, and `dttdrv/mullion #725/#730/#743`. Console measurements come from `mac_verified` traces (`WinMac #241/#517/#542/#663/#37`, `srt54558 #269`, `ForjaVI #13`, `vodka-macos 11095dc/c1bdbde/42ac17f/#60`, `MetalWatch #25`, `vodka b419376`, `larp #5225`). Adjacent evidence (`mac_verified_adjacent`) names its workload (`dttdrv/mullion #187/#514/#725/#730/#743`, `Bloodborne Mac PR #33`, `nxnative #106/#213`, `KosmicKrisp MR !45950`, `gpuweb #744/#5351/#6876`, Asahi/Honeykrisp). For TBDR hardware tile limits, format expansion, pass-fusion matrix, indirect splits, and `DiscardResource` legality, see sibling blueprint **`tbdr-pass-fusion.md`**.
 
 ---
 
@@ -203,3 +203,35 @@ Keep FIFO order among hoisted ops in the prelude (`MTL4ComputeCommandEncoder` ru
 ### 8.4 Frontier Hypothesis (`B-316-03`, `TIER-B`, `hypothesis`): Single-Canonical-VA / Allocation-Identity Alias Dependency Planner
 - **Mechanism:** Eliminate dual-VA AGX incoherence (`#1237`) structurally by keying every resource/view binding off `(allocation_id, physical_byte_range)` under one canonical `MTLBuffer` VA, and drive Metal 4 `MTL4UpdateFence` / alias barriers from an exact interval-overlap dependency graph so only genuine physical-range consumers emit `#893`-style barriers.
 - **60-Minute Validation Test:** Run a dual-view stress probe (`0/40` stale reads without `MTLSharedEvent` flush overhead) plus 60-minute `FG=0` driving ABBA on M3 Pro (18 GB) and M5 Max measuring barrier count, GPU ms, and `0` `iogpu=3` hangs.
+
+## 9. v3.17 Metal 4 vs Metal 3 `MTLEvent` Timeout Asymmetry, Dual Retirement Accounting & Async FG Sync
+
+### 9.1 Metal 4 vs Metal 3 `MTLEvent` Timeout Asymmetry & Silent `q4` Stalls (`Hayt #155`, `WinMac #909/#914`, `apple_docs` + `mac_verified`)
+- **Primary Timeout Asymmetry (`apple_docs`, `MTLEvent` / `MTL4CommandQueue`):**
+  - On **Metal 4**, `MTL4CommandQueue.waitForEvent(_:value:)` **silently unblocks subsequent queued work** after an event wait timeout (`iogpu=0`, zero Metal command-buffer error), letting unsynchronized passes race or leaving present stalled with no GPU fault code.
+  - On **Metal 3**, `MTLCommandBuffer.encodeWaitForEvent(_:value:)` **terminates the waiting command buffer** on timeout (observed as a `~4001 ms` present stall with explicit timeout completion).
+- **Metal 4 Hazard & Validation Blindspots (`apple_docs`):**
+  - **`MTLResource.hazardTrackingMode` is ignored on Metal 4:** Automatic Metal 3 hazard tracking does not fire on Metal 4 queues; every cross-pass or cross-encoder dependency requires explicit Metal 4 barriers, fences, or events.
+  - **`MTL_DEBUG_LAYER_VALIDATE_UNRETAINED_RESOURCES` covers Metal 3 only:** Do not assume the unretained-resource debug layer catches Metal 4 allocator, residency-set, or buffer lifetime bugs.
+- **Single-Producer Monotonic `MTLSharedEvent` Law:** Independent event producers (e.g., main compute/graphics queue vs async FG or present queue) must **never** share one monotonic `MTLSharedEvent` counter; out-of-order signals unblock waits prematurely or deadlock downstream consumers.
+- **Cross-Queue Handoff Gate & `8 s` Watchdog (`Hayt #155`, `c7c9fae`, merged, `mac_verified`):**
+  - Serialize handoff between the Metal 4 main queue (`q4`) and the Metal 3 Redstone command buffer (`rcb`) through an explicit cross-queue handoff gate (`HG_RS`).
+  - Pair it with an **`8 s` monotonic stall watchdog (`MTL4_SILENT_STALL_NS`)** using `trylock` wait slicing so silent zero-`iogpu` `q4` stalls are detected and recovered cleanly well before the `30 s` fatal crash watchdog triggers.
+
+### 9.2 Dual Retirement Accounting (`logical_completion` vs `physical_retirement`)
+- Split every submission's retirement state into two distinct monotonic watermarks:
+  1. **`logical_completion`:** CPU-visible progress advance (including synthetic watermark/event wakeups injected during fatal queue replacement or timeout recovery to unblock waiting host threads).
+  2. **`physical_retirement`:** Confirmed hardware GPU retirement from the original queue (`MTLSharedEvent` GPU signal or completed handler on non-faulted execution).
+- **Hard Reclamation Law:** A synthetic `logical_completion` wake during queue replacement or stall recovery must **NEVER** authorize `MTL4CommandAllocator.reset()`, `munmap()`, or uniform/TLAB buffer reuse. Quarantine displaced allocators, `MTLResidencySet`s, and semaphores until confirmed `physical_retirement` (or hold them quarantined across fatal recovery) to prevent live AGX DMA UAF.
+
+### 9.3 Async Metal 4 FG Synchronization (`Hayt #120`, merged `v0.3.0`, `mac_verified`, FG-Only)
+- Moving Redstone display handoff off the main graphics queue onto `rcb` + a dedicated **`mtl4_fg_ev`** eliminated main-queue synchronization stalls in 60-second warm A/B testing on **M4 Max**:
+  - Main-queue Redstone waits: **`2,004 -> 0`**
+  - Display wait: **`5.1 -> 2.6 ms`**
+  - Present CPU (`present_ms`): **`2.17 -> 0.72 ms`** (**`-66.8%`**)
+  - Worst frame: **`45 -> 41 ms`**
+- *Scope note:* Strictly a Frame Generation display-handoff optimization (`0 ms` impact when `FG=0`).
+
+### 9.4 Verified Dead End: `WINMAC_MTL4_ALIAS_BEFORE=1` Alone Does Not Prevent Silent Present Stalls (`WinMac #914`, `mac_verified`)
+- In a controlled **9-minute M4 Max gameplay test (`WinMac #914`)**, enabling **`WINMAC_MTL4_ALIAS_BEFORE=1`** alone did **NOT** prevent zero-`iogpu` silent present stalls.
+- **Lesson:** `#893`'s surgical 2-program alias barriers eliminate blanket alias overhead and `Apple9` alias hangs, but silent zero-`iogpu` Metal 4 present stalls require cross-queue event isolation (`HG_RS`), the `8 s` monotonic stall watchdog (`Hayt #155`), and dual retirement accounting.

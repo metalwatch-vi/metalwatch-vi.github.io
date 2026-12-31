@@ -1,8 +1,8 @@
-# Traps, compiler errata and guest quirks | MetalWatch VI v3.16
+# Traps, compiler errata and guest quirks | MetalWatch VI v3.17
 
 [Router](../index.md) · [Core](../../playbook.md) · [Source data](../../playbook.json)
 
-## Traps (74)
+## Traps (79)
 
 ### trap-residency-queue
 
@@ -1873,7 +1873,148 @@
 - **mechanism** Any finite set of point sample locations inside a pixel can miss narrow primitives that intersect the pixel boundary without covering a sample center.
 - **guide** [tbdr-pass-fusion](../guides/tbdr-pass-fusion.md)
 
-## Compiler errata (42)
+### trap-mtl4-event-timeout-asymmetry-silent-q4
+
+- **category** metal4_sync
+- **severity** Critical
+- **title** Metal 4 vs Metal 3 MTLEvent Timeout Asymmetry & Silent q4 Stalls (Hayt #155, WinMac #909/#914)
+- **applies_to_chips**
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 26
+  - macOS 27
+- **symptom** MTL4CommandQueue.waitForEvent silently unblocks subsequent work on timeout with iogpu=0 (vs Metal 3 CB termination ~4001 ms); hazardTrackingMode is ignored on Metal 4 and unretained debug validation covers Metal 3 only.
+- **fix** Never share one monotonic MTLSharedEvent across independent producers; add cross-queue handoff gate (HG_RS) + 8 s monotonic watchdog (MTL4_SILENT_STALL_NS) with trylock wait slicing.
+- **refs**
+  - Hayt #155 (c7c9fae)
+  - WinMac #909/#914
+  - Apple Metal 4 MTLEvent Docs
+- **related_ids**
+  - `pat-hayt-120-155-async-mtl4-fg-and-q4-gate`
+  - `trap-dual-retirement-allocator-reset-uaf`
+  - `dead-winmac-914-alias-before-silent-stall`
+- **mechanism** Metal 4 decouples queue waits from Metal 3 command-buffer timeout termination, so stalled producers unblock waiting work silently without emitting an IOGPU fault code.
+- **guide** [metal4-sync-compute-tbdr](../guides/metal4-sync-compute-tbdr.md)
+
+### trap-dual-retirement-allocator-reset-uaf
+
+- **category** metal4_sync
+- **severity** Critical
+- **title** Dual Retirement Accounting: Logical Completion Wake Must NEVER Reset MTL4CommandAllocator
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 26
+  - macOS 27
+- **symptom** Resetting MTL4CommandAllocator, calling munmap(), or recycling uniform/TLAB buffers on a synthetic watermark wake during fatal queue replacement triggers live GPU DMA UAF.
+- **fix** Split logical_completion from physical_retirement and quarantine displaced allocators, residency sets, and semaphores until confirmed GPU retirement.
+- **refs**
+  - Hayt #155
+  - Apple MTL4CommandAllocator Docs
+- **related_ids**
+  - `trap-mtl4-event-timeout-asymmetry-silent-q4`
+  - `trap-mtl4-unretained`
+  - `pat-hayt-120-155-async-mtl4-fg-and-q4-gate`
+- **mechanism** Synthetic CPU wakeups unblock host waiters during queue recovery while the old Metal 4 queue can still hold live DMA references to displaced allocators and descriptors.
+- **guide** [metal4-sync-compute-tbdr](../guides/metal4-sync-compute-tbdr.md)
+
+### trap-xnu-thread-precedence-erases-qos
+
+- **category** darwin_sched
+- **severity** High
+- **title** XNU thread_policy_set(THREAD_PRECEDENCE_POLICY) Erases Pthread QoS (_pthread_clear_qos_tsd)
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symptom** Setting numeric Mach precedence (14/20/31) silently strips QOS_CLASS_USER_INTERACTIVE and can lose P-core affinity.
+- **fix** Never mix Mach THREAD_PRECEDENCE_POLICY with pthread QoS expecting monotonic QoS preservation; separate both APIs and log before/after effective policy.
+- **refs**
+  - XNU osfmk/kern/thread_policy.c
+  - libsyscall/mach/thread_act.c
+  - Hayt #152 audit
+- **related_ids**
+  - `trap-wine-qos-eperm-priority-inversion`
+  - `pat-pe-core-qos-affinity`
+- **mechanism** XNU thread_policy.c clears existing requested pthread QoS on THREAD_PRECEDENCE_POLICY and libsyscall invokes _pthread_clear_qos_tsd().
+- **guide** [darwin-scheduler-present](../guides/darwin-scheduler-present.md)
+
+### trap-mtlcompilerservice-xpc-contagion-and-sigterm
+
+- **category** compiler_runtime
+- **severity** Critical
+- **title** MTLCompilerService XPC Crash Contagion (80% False Blame) & SIGTERM Bypassing GPU Teardown
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symptom** One shader crashing MTLCompilerService sends XPC_ERROR_CONNECTION_INTERRUPTED to all concurrent compiles (2 crashers poisoned 8 innocent PSOs -> 50,067 dropped draws); SIGTERM lands on unmasked worker threads skipping GPU teardown (14/14 kills).
+- **fix** Reload MTLLibrary from scratch, retry failed PSOs strictly solo with attribution epochs (pause archive writer, persist skip memo only on solo fail); call pthread_sigmask(SIG_BLOCK, SIGTERM|SIGINT) on main thread BEFORE spawning workers (14/14->0/14).
+- **refs**
+  - BareMetalVI #1251/#1254
+  - BareMetalVI #1256/#1257
+  - Apple XPC & XNU kern_sig.c
+- **related_ids**
+  - `dead-metal-retry-loaded-mtlfunction-cache`
+  - `err-winmac-880-mesh-export-order-and-msc-refusal`
+  - `trap-wine-484ms-sigkill-exit`
+- **mechanism** Shared compiler XPC connections fail all concurrent in-flight requests together and cache function errors in-process; XNU routes unmasked process signals to arbitrary worker threads.
+- **guide** [air-mtlb-archives](../guides/air-mtlb-archives.md)
+
+### trap-uma-suballoc-oob-wholeheap-and-vrr-drawable
+
+- **category** uma_present
+- **severity** High
+- **title** UMA Suballocation OOB (0 Faults), Whole-Heap Residency, Telemetry Count & Drawable/VRR Pacing
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symptom** GPU OOB writes inside coarse bytesNoCopy wraps corrupt CPU memory with 0 faults (bypassing global-memory shader validation & binary archives); adding 1 heap resource wires entire MTLHeap (98% cliff at 17.4/17.8 GiB); proc_listchildpids() returns PID count (not bytes); late-dropped drawables starve nextDrawable() & failed display-copy encoders skew pacing.
+- **fix** Run 4-probe UMA OOB check (logical bounds, Shader Validation zerofill w/o binary archives, cross-queue MTLSharedEvent quarantine, mach_vm_region_recurse_64); bump gpu_errors on 20s timeouts; use tight @autoreleasepool per frame, VRR ceiling reserve vs 240 Hz ProMotion divisors, 3-drawable drain floor max(gpu_ema, 2*step_dt), and ProcessInfo.beginActivity without .accessory.
+- **refs**
+  - HybridMac #170/#141
+  - Hayt #92/#124/#130/#134
+  - WinMac #928
+  - FDS fd7b063/52fd5ed
+  - XNU vm_map.c
+- **related_ids**
+  - `trap-residency-queue`
+  - `trap-autoreleasepool`
+  - `trap-fg-3drawable-nullcbv`
+- **mechanism** Coarse MTLBuffer lengths mask logical suballocations across 16 KiB host pages (XNU should_cow_but_wired); MTLResidencySet promotes whole heaps and removeAllocation+commit is unsynchronized across async queues.
+- **guide** [residency-heaps-uma](../guides/residency-heaps-uma.md)
+
+## Compiler errata (46)
 
 ### err-kk-wa3-ballot
 
@@ -2667,6 +2808,81 @@
   - `trap-hdr10-pq-203x-and-thread-order`
   - `pat-archive-strip-ildb-mmap-shaders-hdr10-wsi`
 - **guide** [air-mtlb-archives](../guides/air-mtlb-archives.md)
+
+### err-hayt-123-frag-simd-helper-lane-leak
+
+- **code** Fragment air.simd_* Helper-Thread Leak (Hayt #123 / MSL 6.10.2 vs DXIL SM 6.0-6.7)
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **bug** Apple Silicon fragment helper lanes participate in air.simd_* wave ops unlike DXIL SM 6.0 without WaveOpsIncludeHelperLanes, leaking invalid clustered-light data (M5 16 GB HDR fireflies 11/16 frames).
+- **workaround** Mask ballot, WaveReadLaneFirst, and reductions via air.simd_is_helper_thread() with neutral identities while preserving helper lanes in quad/derivative ops (11/16->0/15; M4 Max -0.48 FPS / -1.29% correctness tax).
+- **related_ids**
+  - `err-wave64-2xsimd32-device-buffer-coherence`
+  - `pat-apple7-8-rog-and-wave32-proofs`
+- **guide** [agx-wave32-rog-invariance](../guides/agx-wave32-rog-invariance.md)
+
+### err-winmac-699-cubearray-apple10-and-base-mip
+
+- **code** Apple10 texturecube_array vs texture2d_array Silent Zero-Read (WinMac #699) & base_mip Remap (FDS c83355b)
+- **applies_to_chips**
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 26
+  - macOS 27
+- **bug** Binding MTLTextureTypeCubeArray against a texture2d_array shader declaration silently returns 0 on Apple10 M5 Pro macOS 27.3 (0/32 guest, 0/120 bare Metal); unremapped MAX_TEX_DIM mip caps cause OOB copies.
+- **workaround** Match texturecube_array / 2D-array shader & view types (0/32->32/32, 0/120->120/120, WinMac #699 57c102c) and centralize logical_mip - base_mip remapping across BC/uncompressed/depth32_pair/resolve paths (FDS c83355b).
+- **related_ids**
+  - `pat-baremetal-1253-lds-atomics-hayt-152-air`
+  - `err-posw-compute-pagetable-apple10-samplegrad`
+- **guide** [agx-wave32-rog-invariance](../guides/agx-wave32-rog-invariance.md)
+
+### err-mullion-831-clang-release-tbaa-barriers
+
+- **code** Clang Release Strict-Aliasing (TBAA) UB Dropping Compute Barriers (Mullion #831)
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **bug** Writing opcode as enum and reading via uint16_t wmtcmd_base lets Clang -O2/-O3 hoist read ahead of write in OrderDispatches, silently omitting compute barriers (136+3 Release failures, 0 Debug).
+- **workaround** Use single canonical header type, std::memcpy / std::bit_cast, or __attribute__((may_alias)) (Mullion #831 5c7064d) and mandate -O2/-O3 NDEBUG GPU conformance runs in CI.
+- **related_ids**
+  - `pat-typed-barrier-mtl4-timestamps`
+  - `pat-cpu-offlock-pace-remirror`
+- **guide** [cpu-wall-hle-offloads](../guides/cpu-wall-hle-offloads.md)
+
+### err-mullion-755-757-preapple9-sparse-depth-ts
+
+- **code** Pre-Apple9 Sparse Depth Comparison & M1 Pro Clear-Only >=16x16 Timestamp Drop (Mullion #755/#757)
+- **applies_to_chips**
+  - M1
+  - M2
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **bug** M1/M2 sparse depth comparison fails without residency check (104/160 M1 Pro); M1 Pro clear-only render passes >=16x16 drop post-clear timestamps (80/96, bogus 223,125,448 ms span).
+- **workaround** Emit software residency check for pre-Apple9 sparse depth comparisons (104/160->0, #755) and use a standalone blit behind a queue barrier for M1 Pro clear-only timestamps (80/96->0/96, 0.596 ms, #757).
+- **related_ids**
+  - `err-air-opaque-rayquery-memoryphi-m1-tess`
+  - `pat-apple7-8-rog-and-wave32-proofs`
+- **guide** [agx-wave32-rog-invariance](../guides/agx-wave32-rog-invariance.md)
 
 ## Guest quirks (9)
 

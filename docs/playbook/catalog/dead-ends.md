@@ -1,8 +1,8 @@
-# Dead ends | MetalWatch VI v3.16
+# Dead ends | MetalWatch VI v3.17
 
 [Router](../index.md) · [Core](../../playbook.md) · [Source data](../../playbook.json)
 
-## Dead ends (59)
+## Dead ends (63)
 
 ### dead-clean-block-twin-fast
 
@@ -705,3 +705,51 @@
 - **instead_see**
   - `pat-hayt-struct-refresh-cache-and-upload-once`
   - `pat-mtl4-idle-union-and-texture-at-rest`
+
+### dead-winmac-914-alias-before-silent-stall
+
+- **title** WINMAC_MTL4_ALIAS_BEFORE=1 Alone Does Not Prevent Zero-iogpu Silent Present Stalls (WinMac #914)
+- **domain** Metal 4 Sync
+- **evidence** mac_verified
+- **source** WinMac #914 (M4 Max 9-minute negative gameplay test)
+- **outcome** Zero-iogpu silent present stalls still occurred with WINMAC_MTL4_ALIAS_BEFORE=1 enabled alone.
+- **lesson** Surgical alias barriers (#893) fix alias hangs/overhead, not Metal 4 MTLEvent timeout silent stalls; pair with cross-queue gate HG_RS, 8 s watchdog (Hayt #155), and dual retirement accounting.
+- **instead_see**
+  - `pat-hayt-120-155-async-mtl4-fg-and-q4-gate`
+  - `trap-mtl4-event-timeout-asymmetry-silent-q4`
+
+### dead-hayt-152-gpu-icb-compaction-air16
+
+- **title** GPU Compute ICB Compaction on Fanless 16 GB MacBook Air (Hayt #152 Negative ABBA)
+- **domain** TBDR & Thermal Equilibrium
+- **evidence** mac_verified
+- **source** Hayt #152 (fanless 16 GB Apple10 MacBook Air warm ABBA)
+- **outcome** GPU compute ICB compaction regressed sustained frame rate on fanless 16 GB Air and was dropped.
+- **lesson** On fanless Airs, extra compute-compaction power degrades thermal equilibrium (P_sustained <= P_thermal) more than burst draw savings help; gate compaction on active-cooled ABBA wins.
+- **instead_see**
+  - `pat-baremetal-1253-lds-atomics-hayt-152-air`
+  - `pat-shared-tdp-passive-sync`
+
+### dead-ane-cpuandne-and-bnns-guaranteed-offload
+
+- **title** Core ML .cpuAndNeuralEngine / BNNS Graph Assumed as Guaranteed ANE Offload
+- **domain** ANE & ML Offload
+- **evidence** apple_docs
+- **source** Apple Core ML / MLComputePlan / Accelerate BNNS Docs + Hayt #134
+- **outcome** .cpuAndNeuralEngine silently falls back ops to CPU; BNNS Graph runs strictly on CPU/AMX (never ANE); per-frame heap allocs stall real-time loops; W8A8 vs W8A16 has no blanket Apple9-11 ANE contract.
+- **lesson** Verify op placement with MLComputePlan, isolate ANE in a thin arm64 XPC worker with zero-copy outputBackings (Hayt #134), and validate W8A8 vs W8A16 per model/chip/OS.
+- **instead_see**
+  - `pat-hayt-134-xpc-ane-worker-fp16-contract`
+  - `pat-ane-coreml-iosurface-fg-offload`
+
+### dead-metal-retry-loaded-mtlfunction-cache
+
+- **title** Retrying Failed Metal Pipelines on Already-Loaded MTLFunctions After XPC Crash (BareMetalVI #1251/#1254)
+- **domain** Shader Compilation
+- **evidence** mac_verified
+- **source** BareMetalVI #1251/#1254 (MTLCompilerService XPC crash audit)
+- **outcome** Retrying PSO creation on an already-loaded MTLFunction immediately replays the cached failure in 0-4 ms without recompiling, falsely blacklisting innocent shaders.
+- **lesson** Reload MTLLibrary from scratch, pause archive writes, retry strictly solo with compiler-attribution epochs, and write crash memos only on unambiguous solo failure.
+- **instead_see**
+  - `trap-mtlcompilerservice-xpc-contagion-and-sigterm`
+  - `err-winmac-880-mesh-export-order-and-msc-refusal`

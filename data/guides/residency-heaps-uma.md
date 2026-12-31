@@ -1,6 +1,6 @@
 # MTLResidencySet, Adaptive UMA Fallback, Heap Partitioning & 16 GB Budgets
 
-> **Blueprint `v1.2` · `Playbook v3.16` · `Schema 2.1` (Updated 2026-12-30):** Losslessly split from `mach-vm-uma.md` (Sections 4 and 5) and expanded with primary-source v3.14 audits of Apple Metal 3/4 `MTLResidencySet` invariants (`apple_docs`/`guest_exact`), `MoltenVK #2890`, `dttdrv/mullion #744` (`c61491c`), `BareMetalVI #1152/#1153/#1156`, and `WinMac #25/#630`. Console measurements come from `mac_verified` traces (`BareMetalVI #8/#500/#811/#1018/#1023/#1070/#1085/#1152/#1153/#1156`, `MacBox #44/#58/#94`, `0xjohnnydev #98`, `srt54558 fa67d6d/#66/#91/#94/#115/#164/#176/#254/#278/#285/#286/#295/b380877/1666f8c`, `WinMac d217a8a/e405bf2/#25/#28/#630`, `AmericasLauncher #2/v3.0.2 #8`, `Mandy-MacOS c94cf03`, `AEMONET 0002`, `larp-macos cca07f5`, `Stefan2142 4b9b494`, `vodka a446760`, `larp #4495`). Adjacent evidence (`mac_verified_adjacent`) names its workload (`MoltenVK #2890`, `dttdrv/mullion #596/#600/#601/#744`, `nxnative #1817/#2715`, `KosmicKrisp`, `llama.cpp #25937`, `oMLX #4040`, `incoai/splash 1.2.0`). For Mach VM slab lifecycles, `mach_vm_remap`, `madvise`/`mlock`, dirty tracking, and the predictive UMA governor, see sibling blueprint **`mach-vm-uma.md`**.
+> **Blueprint `v1.3` · `Playbook v3.17` · `Schema 2.1` (Updated 2026-12-31):** Losslessly split from `mach-vm-uma.md` (Sections 4 and 5) and expanded with primary-source v3.14 audits of Apple Metal 3/4 `MTLResidencySet` invariants (`apple_docs`/`guest_exact`), `MoltenVK #2890`, `dttdrv/mullion #744` (`c61491c`), `BareMetalVI #1152/#1153/#1156`, and `WinMac #25/#630`. Console measurements come from `mac_verified` traces (`BareMetalVI #8/#500/#811/#1018/#1023/#1070/#1085/#1152/#1153/#1156`, `MacBox #44/#58/#94`, `0xjohnnydev #98`, `srt54558 fa67d6d/#66/#91/#94/#115/#164/#176/#254/#278/#285/#286/#295/b380877/1666f8c`, `WinMac d217a8a/e405bf2/#25/#28/#630`, `AmericasLauncher #2/v3.0.2 #8`, `Mandy-MacOS c94cf03`, `AEMONET 0002`, `larp-macos cca07f5`, `Stefan2142 4b9b494`, `vodka a446760`, `larp #4495`). Adjacent evidence (`mac_verified_adjacent`) names its workload (`MoltenVK #2890`, `dttdrv/mullion #596/#600/#601/#744`, `nxnative #1817/#2715`, `KosmicKrisp`, `llama.cpp #25937`, `oMLX #4040`, `incoai/splash 1.2.0`). For Mach VM slab lifecycles, `mach_vm_remap`, `madvise`/`mlock`, dirty tracking, and the predictive UMA governor, see sibling blueprint **`mach-vm-uma.md`**.
 
 ---
 
@@ -173,3 +173,32 @@ struct AdaptiveResidencyController {
 3. **Demand-Committed Placement-Sparse Buffers (`larp-more-better #1390`, `pc_verified_mac_untested`):** Back oversized sparse guest buffers with demand-committed placement-sparse pages gated via runtime **`device.supportsPlacementSparse`** (covering M1 `Apple7` through M6 `Apple11`).
 4. **Pressure-Gated Background `MTLHeap` Refill (`larp-more-better #1391`, `pc_verified_mac_untested`):** Refill standby `MTLHeap` slabs asynchronously only when `HOST_VM_INFO64` compressor occupancy and `recommendedMaxWorkingSetSize` headroom are clear; pause refills immediately under 16 GB pressure and reclaim backing instead of migrating to shared CPU memory.
 - **60-Minute Validation Test:** Run 60-minute `FG=0` traversal ABBA on M4/M5 16 GB logging `HOST_VM_INFO64` compressor peak, `phys_footprint`, `no_room` faults, and `0` OOMs/hitches.
+
+## 7. v3.17 Unified-Memory Suballocation OOB, Whole-Heap Amplification, Flat PSO Arena, `base_mip` Remapping & Telemetry Traps
+
+### 7.1 Silent GPU->CPU Unified-Memory Overwrites & Suballocation OOB (`HybridMac #170`, `apple_docs` + XNU `vm_map.c`)
+- **Zero-Fault Corruption Mechanism:** Inside coarse `makeBuffer(bytesNoCopy:)` wraps where `MTLBuffer.length >>` the logical guest suballocation, GPU out-of-bounds writes land in valid RW `16 KiB` host pages with **zero GPU page faults** and silently overwrite adjacent CPU/guest data structures.
+- **Shader Validation & Binary-Archive Blindspot (`apple_docs`):** `MTL_SHADER_VALIDATION_GLOBAL_MEMORY=1` validates accesses against the enclosing `MTLBuffer.length` (missing intra-buffer logical suballocation OOB) and is **incompatible with Metal Binary Archives** (binary archives must be disabled during Shader Validation runs).
+- **Residency & XNU VM Synchronization Traps (`apple_docs` + XNU `osfmk/vm/vm_map.c`):**
+  - `MTLResidencySet.removeAllocation(_:)` + `commit()` is **NOT CPU-GPU synchronized** across concurrent async FG or upscaler queues; unmapping or recycling backing pages before every reader queue signals completion causes live UAF/corruption.
+  - XNU skips copy-on-write on wired VM entries (`should_cow_but_wired` in `vm_map.c`) and rounds `mach_vm_protect` granularity to **`16 KiB` host pages**, so sub-`16 KiB` page protections cannot isolate packed guest suballocations.
+- **4-Probe Diagnostic Protocol:**
+  1. **Logical Bounds Check:** Instrument shader/upload ranges against the **logical suballocation byte size**, never the coarse `MTLBuffer.length`.
+  2. **Shader Validation `zerofill` Sweep:** Run with Metal Shader Validation (`zerofill` enabled) and **Metal Binary Archives explicitly disabled**.
+  3. **Cross-Queue `MTLSharedEvent` Quarantine:** Defer `removeAllocation + commit()`, slab reuse, and `munmap()` behind `MTLSharedEvent` completion across all active queues (graphics, compute, async FG/upscaler).
+  4. **XNU VM Boundary Audit:** Inspect live mappings with **`mach_vm_region_recurse_64`** to verify protection flags, wired state, and `16 KiB` alignment boundaries around suspected corruption addresses.
+
+### 7.2 Whole-Heap Residency Amplification & Hard Limits (`apple_docs`, `MTLResidencySet` Spec + `Hayt #92`)
+- **Whole-Heap Amplification Law (`apple_docs`):** Adding even **one** resource allocated from an `MTLHeap` to an `MTLResidencySet` makes the **entire `MTLHeap` resident**. Never mix cold or streaming allocations into a permanently hot `MTLHeap` expecting per-resource eviction.
+- **Hard Set Ceiling (`apple_docs`):** Both `MTL4CommandQueue` and `MTL4CommandBuffer` enforce a hard cap of **32 residency sets**.
+- **Soft Performance Threshold vs Hard Cliff (`apple_docs` + `Hayt #92`):** `device.recommendedMaxWorkingSetSize` is a **performance guidance threshold, NOT a hard allocation cap**; approaching `~98%` of the threshold triggers steep UMA/IOGPU cliff latency (observed at **`17.4 / 17.8 GiB`** in `Hayt #92`).
+
+### 7.3 `4 KiB` libc++ `std::deque<std::string>` PSO Bloat (`dttdrv/mullion #833`, `fd851b3`, merged, `mac_verified_adjacent`)
+- Storing per-PSO input-layout attribute names in `std::deque<std::string>` allocates a **`4 KiB` libc++ deque block per PSO**. Replacing `std::deque<std::string>` with a contiguous flat string arena reclaimed **`-133 MB`** across **`35,000` PSOs**.
+
+### 7.4 Centralized Logical->Physical `base_mip` Remapping (`FDS c83355b`, `mac_verified`)
+- When clamping high-resolution textures on 16/18 GB Macs (`MAX_TEX_DIM=512/1024`), centralize logical-to-physical mip translation: skip operations where **`logical_mip < base_mip`** and compute **`physical_mip = logical_mip - base_mip`** consistently across BC and uncompressed texture copies, `depth32_pair`, and `resolve_subresource` paths to avoid out-of-range mip writes and mismatched sampling.
+
+### 7.5 Host Telemetry & Timeout Accounting Traps (`Hayt #124/#130`, merged `v0.3.0`, `mac_verified`)
+- **`proc_listchildpids()` Return Unit (`#124`):** Darwin's `proc_listchildpids()` returns the **number of child PIDs (count), NOT bytes**; treating the return value as a byte length caused `0.00 GB` child RAM reporting under Mast. Iterate the returned PID count and sum per-PID `proc_pid_rusage` footprint.
+- **Semaphore Timeout Error Accounting (`#130`):** `20 s` semaphore wait timeouts (`mtl4_wait_sem_for`) must **increment `gpu_errors`** and flag the run as faulted instead of halting silently with `gpu_errors=0`.
