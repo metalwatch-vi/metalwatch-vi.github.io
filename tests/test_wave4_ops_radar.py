@@ -1204,10 +1204,10 @@ class Wave4ContractTests(unittest.TestCase):
             for p in projects
             if not p.get("archived")
         }
-        for leader_id in ("winmac-sahib453", "florida-driving-sim", "baremetalvi"):
+        for leader_id in ("florida-driving-sim", "winmac-sahib453", "hybridmac", "hayt", "baremetalvi"):
             score_str = f"**{mw_by_id[leader_id]['score']:.1f}**"
             self.assertIn(score_str, readme, leader_id)
-        for expected_score in ("91.1", "82.7", "72.6"):
+        for expected_score in ("91.4", "91.1", "89.5", "89.0", "72.6"):
             self.assertIn(expected_score, readme)
 
         top_section = readme.split("## Live Top Active Ports", 1)[1].split("## Apple Silicon Reality Check", 1)[0]

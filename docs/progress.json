@@ -1,59 +1,51 @@
 {
   "schema_version": "1.0",
-  "as_of_date": "2026-12-30",
-  "last_updated_utc": "2026-12-30T09:30:00Z",
+  "as_of_date": "2026-12-31",
+  "last_updated_utc": "2026-12-31T08:00:00Z",
   "window_days": 7,
   "current_window": {
-    "start": "2026-12-24",
-    "end": "2026-12-30"
+    "start": "2026-12-25",
+    "end": "2026-12-31"
   },
   "prior_window": {
-    "start": "2026-12-17",
-    "end": "2026-12-23"
+    "start": "2026-12-18",
+    "end": "2026-12-24"
   },
   "runs": {
-    "total_7d": 142,
-    "total_prior_7d": 47,
-    "total_delta": 95,
-    "verified_7d": 135,
-    "verified_prior_7d": 30,
-    "verified_delta": 105,
-    "all_time_total": 317,
-    "all_time_verified": 238
+    "total_7d": 183,
+    "total_prior_7d": 45,
+    "total_delta": 138,
+    "verified_7d": 177,
+    "verified_prior_7d": 29,
+    "verified_delta": 148,
+    "all_time_total": 359,
+    "all_time_verified": 280
   },
-  "active_ports_updated_7d": 16,
-  "new_hardware_configs_7d": 43,
-  "active_alerts_count": 1,
-  "active_alerts": [
-    {
-      "project_id": "hybridmac",
-      "project_name": "HybridMac (TheHandsomeShr3k)",
-      "blocker_id": "hybridmac-m4-hang",
-      "severity": "warning",
-      "summary": "Active -1.0 warning held: #113 (70 dropouts M4 Max), #119 (20 dropouts M4 Pro) & #105 (~2h long-session memory growth)."
-    }
-  ],
+  "active_ports_updated_7d": 15,
+  "new_hardware_configs_7d": 46,
+  "active_alerts_count": 0,
+  "active_alerts": [],
   "leaders_mw_v2": {
     "overall": {
-      "id": "winmac-sahib453",
-      "name": "WinMac (sahib453)",
-      "mw_score": 91.1,
+      "id": "florida-driving-sim",
+      "name": "Florida Driving Sim",
+      "mw_score": 91.4,
       "mw_grade": "S",
-      "legacy_score": 71.0
+      "legacy_score": 66.8
     },
     "fast_track": {
-      "id": "winmac-sahib453",
-      "name": "WinMac (sahib453)",
-      "mw_score": 91.1,
+      "id": "florida-driving-sim",
+      "name": "Florida Driving Sim",
+      "mw_score": 91.4,
       "mw_grade": "S",
-      "legacy_score": 71.0
+      "legacy_score": 66.8
     },
     "native": {
-      "id": "baremetalvi",
-      "name": "BareMetalVI",
-      "mw_score": 72.6,
-      "mw_grade": "B+",
-      "legacy_score": 62.9
+      "id": "hayt",
+      "name": "Hayt (dartersfloss)",
+      "mw_score": 89.0,
+      "mw_grade": "A+",
+      "legacy_score": 66.9
     }
   }
 }

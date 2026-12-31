@@ -54,7 +54,7 @@
       "release_tag": "v0.1.22",
       "release_date": "2026-12-30",
       "license": "GPL-3.0",
-      "stars": 860,
+      "stars": 905,
       "platforms": "Apple Silicon (M1-M6) · macOS 15+",
       "ui_stack": "Native SwiftUI .app",
       "short_desc": "Official standalone SwiftUI app for WinMac ({version}): ready-built 4 GB engine (minutes, no Homebrew/Xcode), fixed shader prep, lighter CPU defaults, cleaner driving FG, skip intro, 4K/1440p Pro Look startup fix, PS5 Pro profile, and signed A/B benchmarks.",
