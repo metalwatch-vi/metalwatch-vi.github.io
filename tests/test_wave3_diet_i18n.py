@@ -245,9 +245,25 @@ class Wave3VisualPolishI18nAndFunnelTests(unittest.TestCase):
         self.assertIsNotNone(zoom)
         self.assertGreaterEqual(len(re.findall(r'class="av-img"', zoom.group(1))), 10)
         history = build.load_json("history.json")
-        pulse = build.compute_progress_pulse(build.load_json("meta.json"), projects, build.load_json("mac_tests.json"))
-        self.assertAlmostEqual(history[-1]["mw_fast"], pulse["leaders_mw_v2"]["fast_track"]["mw_score"], places=1)
-        self.assertAlmostEqual(history[-1]["mw_native"], pulse["leaders_mw_v2"]["native"]["mw_score"], places=1)
+        meta = build.load_json("meta.json")
+        mac_tests = build.load_json("mac_tests.json")
+        as_of = str(meta.get("last_updated_utc") or "")[:10]
+        pulse = build.compute_progress_pulse(meta, projects, mac_tests)
+        self.assertIn("mw_fast", history[-1])
+        self.assertIn("mw_native", history[-1])
+        by_id = {p["id"]: p for p in projects}
+        fast_leader_id = pulse["leaders_mw_v2"]["fast_track"]["id"]
+        nat_leader_id = pulse["leaders_mw_v2"]["native"]["id"]
+        self.assertAlmostEqual(
+            build.compute_mw_score_v21(by_id[fast_leader_id], mac_tests, as_of_day=as_of)["score"],
+            pulse["leaders_mw_v2"]["fast_track"]["mw_score"],
+            places=1,
+        )
+        self.assertAlmostEqual(
+            build.compute_mw_score_v21(by_id[nat_leader_id], mac_tests, as_of_day=as_of)["score"],
+            pulse["leaders_mw_v2"]["native"]["mw_score"],
+            places=1,
+        )
         for tick_lbl in ("Base", "Menu", "Playable", "Tuned", "30 FPS", "4K+", "60 FPS"):
             self.assertIn(f">{tick_lbl}<", idx_html)
 

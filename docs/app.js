@@ -161,56 +161,56 @@
     }
   }
 
-  // Hydrate SSR project cards directly on existing <article> DOM nodes (zero innerHTML rebuild)
-  let activeVis = 'active';
+  // Hydrate unified SSR leaderboard directly on existing <article> DOM nodes (zero innerHTML rebuild)
+  let activeGen = 'all';
   let activeSort = 'mw';
-  let showAllPorts = false;
-  const TRACK_PREVIEW_CAP = { fast_track: 5, native: 3 };
 
-  function hydrateTrack(track, mountId) {
+  function matchesGenFilter(p, gen) {
+    if (gen === 'all') return true;
+    if (gen === 'zerowine') return p.gen === 'arm64' || p.gen === 'zero_wine';
+    if (gen === 'hybrid') return p.gen === 'hybrid';
+    if (gen === 'd3dmetal') return p.gen === 'd3dmetal';
+    if (gen === '16gb') return Boolean(p.v16);
+    if (gen === 'm1m2') return Boolean(p.m12);
+    return true;
+  }
+
+  function hydrateList(mountId, renumber) {
     const mount = document.getElementById(mountId);
-    if (!mount) return;
-    const cards = Array.from(mount.querySelectorAll('article.race-card'));
-    const cap = (!showAllPorts && activeVis === 'active') ? (TRACK_PREVIEW_CAP[track] || 5) : 9999;
-
-    const visible = [];
+    if (!mount) return 0;
+    const cards = Array.from(mount.querySelectorAll(':scope > article.race-card'));
     const projOf = (card) => PROJECTS_BY_ID.get(card.id && card.id.startsWith('proj-') ? card.id.slice(5) : '') || {};
+    const visible = [];
     cards.forEach(card => {
       const p = projOf(card);
-      const isArch = Boolean(p.archived);
-      const isPriv = Boolean(p.is_private);
-      let match = true;
-      if (activeVis === 'active') match = !isArch;
-      else if (activeVis === 'public') match = !isPriv && !isArch;
-      else if (activeVis === 'private') match = isPriv && !isArch;
-      else if (activeVis === 'archived') match = isArch;
+      const match = matchesGenFilter(p, activeGen);
       card.classList.toggle('is-filtered-out', !match);
       card.hidden = !match;
       if (match) visible.push(card);
-      else card.classList.remove('is-extra-hidden');
     });
 
     visible.sort((a, b) => {
       const pa = projOf(a), pb = projOf(b);
-      const aArch = pa.archived ? 1 : 0;
-      const bArch = pb.archived ? 1 : 0;
       if (activeSort === 'name') return String(pa.name || '').localeCompare(String(pb.name || ''));
-      if (activeSort === 'score') return (aArch - bArch) || (Number(pb.score || 0) - Number(pa.score || 0));
-      return (aArch - bArch)
-        || (Number(pb.mw_score || 0) - Number(pa.mw_score || 0))
+      if (activeSort === 'fps') {
+        const fa = pa.verification === 'Verified' ? Math.max(Number(pa.fps_base || 0), Number(pa.fps_high || 0)) : 0;
+        const fb = pb.verification === 'Verified' ? Math.max(Number(pb.fps_base || 0), Number(pb.fps_high || 0)) : 0;
+        return (fb - fa) || (Number(pb.mw_score || 0) - Number(pa.mw_score || 0));
+      }
+      return (Number(pb.mw_score || 0) - Number(pa.mw_score || 0))
         || (Number(pb.score || 0) - Number(pa.score || 0));
     });
 
     visible.forEach((card, idx) => {
-      const isExtra = idx >= cap;
-      card.classList.toggle('is-extra-hidden', isExtra);
-      const rk = card.querySelector('.rc-rank');
-      if (rk) rk.textContent = String(idx + 1);
+      if (renumber) {
+        const rk = card.querySelector('.rc-rank');
+        if (rk) rk.textContent = String(idx + 1);
+      }
       mount.appendChild(card);
     });
 
-    let emptyEl = mount.querySelector('.rc-empty-msg');
-    if (!visible.length) {
+    let emptyEl = mount.querySelector(':scope > .rc-empty-msg');
+    if (!visible.length && renumber) {
       if (!emptyEl) {
         emptyEl = document.createElement('div');
         emptyEl.className = 'race-card rc-empty-msg';
@@ -221,90 +221,67 @@
     } else if (emptyEl) {
       emptyEl.hidden = true;
     }
+    return visible.length;
   }
 
-  function hydrateAllTracks() {
-    hydrateTrack('native', 'native-list');
-    hydrateTrack('fast_track', 'fast-list');
+  function hydrateLeaderboard() {
+    hydrateList('leaderboard-main', true);
+    const moreN = hydrateList('more-ports-list', false);
+    const archN = hydrateList('archived-ports-list', false);
+    const moreSum = document.getElementById('more-ports-summary-txt');
+    if (moreSum) moreSum.textContent = t('lb_more_summary').replace('{n}', String(moreN));
+    const archSum = document.getElementById('archived-ports-summary-txt');
+    if (archSum) archSum.textContent = t('lb_archived_summary').replace('{n}', String(archN));
   }
 
-  ['native-list', 'fast-list'].forEach(id => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.addEventListener('click', (e) => {
+  const lbSection = document.getElementById('leaderboard');
+  if (lbSection) {
+    lbSection.addEventListener('click', (e) => {
       const bBtn = e.target.closest('.rc-badge-btn');
       if (!bBtn) return;
       const pid = bBtn.dataset.badgeId;
       if (!pid) return;
       const rootUrl = String((DATA.meta && DATA.meta.site_url) || 'https://metalwatch-vi.github.io/').replace(/\/+$/, '');
-      const md = `[![MetalWatch VI](${rootUrl}/badges/${pid}.svg)](${rootUrl}/#proj-${pid})`;
+      const md = `[![MetalWatch VI](${rootUrl}/badges/mw-${pid}.svg)](${rootUrl}/#proj-${pid})`;
       copyTextClip(md, bBtn, t('btn_badge'));
     });
-  });
-
-  const showAllPortsBtn = document.getElementById('show-all-ports-btn');
-  function syncShowAllBtn() {
-    if (!showAllPortsBtn) return;
-    const totalN = PROJECTS.length;
-    const foldedAct = Number(DATA.folded_active_7d || 0);
-    const collapsedTxt = (foldedAct > 0 && t('ports_show_all_active') !== 'ports_show_all_active')
-      ? t('ports_show_all_active').replace('{n}', String(totalN)).replace('{active}', String(foldedAct))
-      : t('ports_show_all').replace('{n}', String(totalN));
-    showAllPortsBtn.textContent = showAllPorts
-      ? t('ports_show_leaders')
-      : collapsedTxt;
-    showAllPortsBtn.setAttribute('aria-expanded', String(showAllPorts));
-  }
-  if (showAllPortsBtn) {
-    showAllPortsBtn.addEventListener('click', () => {
-      showAllPorts = !showAllPorts;
-      activeVis = showAllPorts ? 'all' : 'active';
-      document.querySelectorAll('[data-vis-filter]').forEach(b => {
-        b.classList.toggle('active', b.dataset.visFilter === activeVis);
-      });
-      hydrateAllTracks();
-      syncShowAllBtn();
-    });
   }
 
-  function setVisFilter(nextVis) {
-    activeVis = nextVis;
-    showAllPorts = true;
-    document.querySelectorAll('[data-vis-filter]').forEach(b => {
-      b.classList.toggle('active', b.dataset.visFilter === activeVis);
+  function setGenFilter(nextGen) {
+    activeGen = nextGen || 'all';
+    document.querySelectorAll('[data-gen-filter]').forEach(b => {
+      const on = b.dataset.genFilter === activeGen;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
     });
-    hydrateAllTracks();
-    syncShowAllBtn();
+    hydrateLeaderboard();
   }
-  document.querySelectorAll('[data-vis-filter]').forEach(btn => {
-    btn.addEventListener('click', () => setVisFilter(btn.dataset.visFilter));
+  document.querySelectorAll('[data-gen-filter]').forEach(btn => {
+    btn.addEventListener('click', () => setGenFilter(btn.dataset.genFilter));
   });
 
   const sortSelectEl = document.getElementById('sort-select');
   if (sortSelectEl) {
     sortSelectEl.addEventListener('change', (e) => {
       activeSort = e.target.value;
-      hydrateAllTracks();
+      hydrateLeaderboard();
     });
   }
 
   function openTargetInDetails(targetId) {
     if (!targetId) return;
     if (targetId.startsWith('proj-')) {
-      const pid = targetId.slice(5);
-      const proj = PROJECTS_BY_ID.get(pid);
       let el = document.getElementById(targetId);
-      if (proj && (!el || el.hidden || el.classList.contains('is-extra-hidden') || el.classList.contains('is-filtered-out') || proj.archived)) {
-        showAllPorts = true;
-        if (proj.archived && activeVis !== 'all' && activeVis !== 'archived') {
-          activeVis = 'all';
-          document.querySelectorAll('[data-vis-filter]').forEach(b => b.classList.toggle('active', b.dataset.visFilter === activeVis));
-        }
-        hydrateAllTracks();
-        syncShowAllBtn();
+      if (el && (el.hidden || el.classList.contains('is-filtered-out'))) {
+        setGenFilter('all');
         el = document.getElementById(targetId);
       }
       if (el) {
+        let cur = el.parentElement;
+        while (cur && cur !== document.body) {
+          if (cur.tagName === 'DETAILS') cur.open = true;
+          cur = cur.parentElement;
+        }
         const det = el.querySelector('details.rc-tech-details');
         if (det) det.open = true;
         el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -374,15 +351,23 @@
     document.head.appendChild(sc);
   }
 
-  // Curated Tested-on-Mac (M1-M6) filter + sort + top-8 collapsible preview
+  // Curated Tested-on-Mac (M1-M6) filter + sort + workload filter + top-8 collapsible preview
   let mtFamily = 'all';
   let mtRamTier = 'all';
   let mtTrack = 'all';
+  let mtWorkload = 'all';
   let mtQuery = '';
   let mtSortKey = 'default';
   let mtSortDir = -1;
   let mtExpanded = false;
   const MT_PREVIEW_LIMIT = 8;
+
+  function wlBadgeHtml(wl) {
+    const code = wl || 'open';
+    const keyMap = { std: 'wl_badge_std', endurance: 'wl_badge_endurance', open: 'wl_badge_open', light: 'wl_badge_light' };
+    const lbl = t(keyMap[code] || 'wl_badge_open');
+    return `<span class="mt-wl wl-${esc(code)}">${esc(lbl)}</span>`;
+  }
 
   const ramBuckets = {"16": [8, 18], "24": [20, 28], "32": [30, 40], "48": [48, null]};
   function matchesRamBucket(gb, tier) {
@@ -430,8 +415,9 @@
     }
     let rows = matchingMacTests();
     if (mtTrack !== 'all') rows = rows.filter(r => mtTrack === 'fast_track' ? (r.track === 'fast_track' || r.track === 'hybrid') : r.track === mtTrack);
+    if (mtWorkload !== 'all') rows = rows.filter(r => (r.wl || 'open') === mtWorkload);
     if (mtQuery) {
-      rows = rows.filter(r => ((r.mac || '') + ' ' + (r.project || '') + ' ' + (r.profile || '') + ' ' + (r.fps_label || '') + ' ' + (r.notes || '') + ' ' + (r.status || '') + ' ' + (r.source_label || '')).toLowerCase().includes(mtQuery));
+      rows = rows.filter(r => ((r.mac || '') + ' ' + (r.project || '') + ' ' + (r.profile || '') + ' ' + (r.res_fmt || '') + ' ' + (r.fps_label || '') + ' ' + (r.notes || '') + ' ' + (r.status || '') + ' ' + (r.source_label || '')).toLowerCase().includes(mtQuery));
     }
     if (mtSortKey !== 'default') {
       rows.sort((a, b) => (Number(a[mtSortKey] || 0) - Number(b[mtSortKey] || 0)) * mtSortDir);
@@ -460,13 +446,15 @@
       const statusPill = isVer
         ? `<span class="pill verified mt-pill">${esc(t('ver_verified'))}</span>`
         : `<span class="pill warn mt-pill">${esc(t('ver_self'))}</span>`;
+      const wlHtml = wlBadgeHtml(r.wl);
+      const resLine = r.res_fmt ? `${r.res_fmt} · ${r.profile}` : r.profile;
       return `
       <tr>
         <td class="hw-chip-name">${esc(r.mac)}</td>
         <td class="num-cell">${Number(r.ram_gb)} GB</td>
         <td class="mt-proj">${esc(r.project)}</td>
         <td>${stackPill}</td>
-        <td class="mt-fps"><div>${esc(r.fps_label)}</div><div class="mt-prof">${esc(r.profile)}</div></td>
+        <td class="mt-fps"><div>${esc(r.fps_label)}${wlHtml}</div><div class="mt-prof">${esc(resLine)}</div></td>
         <td>${statusPill}</td>
         <td class="mt-notes"><div class="mt-note-txt" role="button" tabindex="0" aria-expanded="false" title="${esc(t('mt_note_toggle'))}">${esc(r.notes)}</div><button type="button" class="mt-note-btn" aria-expanded="false" data-more="${esc(moreNoteLbl)}" data-less="${esc(lessNoteLbl)}">${esc(moreNoteLbl)}</button></td>
         <td><a class="mt-src" href="${esc(r.source_url)}" target="_blank" rel="noopener noreferrer">${esc(r.source_label)} ↗</a></td>
@@ -521,40 +509,61 @@
     });
   }
 
+  function highlightHeroTier(chip, ram) {
+    const active = new Set();
+    if (chip === 'all' && ram === 'all') {
+      // no highlight on default all/all
+    } else if (ram === '16' && ['all', 'm1', 'm2', 'm3', 'm4', 'm5'].includes(chip)) {
+      active.add('base16');
+    } else if (chip === 'm1' || chip === 'm2') {
+      active.add('m12');
+    } else if (['m3', 'm4', 'm5'].includes(chip)) {
+      if (ram === '24') active.add('pro');
+      else if (ram === '32' || ram === '48') active.add('max');
+      else { active.add('pro'); active.add('max'); }
+    } else if (chip === 'all') {
+      if (ram === '24') active.add('pro');
+      else if (ram === '32' || ram === '48') active.add('max');
+    }
+    document.querySelectorAll('.hero-tier-card[data-tier]').forEach(card => {
+      card.classList.toggle('tier-highlight', active.has(card.dataset.tier));
+    });
+  }
+
   function updateMacChecker(pushUrl) {
     if (!mcVerdictEl) return;
     const chip = mtFamily;
     const ram = mtRamTier;
     if (mcRamEl && mcRamEl.value !== ram) mcRamEl.value = ram;
     syncCheckerButtons();
+    highlightHeroTier(chip, ram);
 
     const key = `${chip}:${ram}`;
-    const idxEntry = (!Array.isArray(window.METALWATCH_TESTS) && DATA.checker_index) ? DATA.checker_index[key] : null;
+    const idxEntry = (DATA.checker_index && DATA.checker_index[key]) ? DATA.checker_index[key] : null;
     let cnt = 0;
-    let bestRun = null;
     let status = 'no_evidence';
+    let iq = null;
+    let sb = null;
+    let pk = null;
     let recs = [];
 
     if (idxEntry) {
       cnt = Number(idxEntry.c || 0);
       status = idxEntry.s || 'no_evidence';
-      if (idxEntry.b) {
-        bestRun = {
-          project: idxEntry.b.p,
-          fps_label: idxEntry.b.f,
-          mac: idxEntry.b.m,
-          ram_gb: idxEntry.b.r,
-          date: idxEntry.b.d,
-        };
-      }
+      iq = Array.isArray(idxEntry.iq) ? idxEntry.iq : null;
+      sb = idxEntry.sb || null;
+      pk = idxEntry.pk || null;
       recs = (idxEntry.r || []).map(pid => PROJECTS_BY_ID.get(pid)).filter(Boolean);
     } else {
       const matchTests = matchingMacTests().sort(compareRuns);
       cnt = matchTests.length;
       const verified = matchTests.filter(r => r.status === 'Verified');
       const usable = verified.filter(r => !isRegression(r));
-      bestRun = usable[0] || null;
+      const bestRun = usable[0] || null;
       status = (chip === 'm1' && ram === '24') ? 'm1_no_24' : (bestRun ? 'ok' : (verified.length ? 'regression_only' : 'no_evidence'));
+      if (bestRun) {
+        pk = { p: bestRun.project, f: Number(bestRun.fps_sort || 0), fm: bestRun.res_fmt || bestRun.profile, wl: bestRun.wl || 'open', m: bestRun.mac, r: bestRun.ram_gb, d: bestRun.date };
+      }
       const eligible = new Set(DATA.eligible_projects || []);
       for (const run of usable) {
         const project = PROJECTS_BY_ID.get(run.project_id);
@@ -591,18 +600,34 @@
       const link = (path, label) =>
         `<a class="mc-rec-link" href="${localHref(pref + path)}">${esc(t(label))}</a>`;
       const links = [link('compare/', 'mc_hub_compare')];
-      if (!bestRun) links.push(link('bench/', 'nav_bench'));
+      if (!pk) links.push(link('bench/', 'nav_bench'));
       if (ram === '16') links.push(link('16gb/', 'mc_hub_16gb'));
       if (ram === '16' || ['m1', 'm2', 'm3', 'm4', 'm5'].includes(chip)) {
         links.push(link('air-mod/', 'mc_hub_air_mod'));
       }
-      const result = bestRun
-        ? `<strong>${esc(t('mc_top_bench'))}</strong> · ${esc(bestRun.project)} · ${esc(bestRun.fps_label)} (${esc(bestRun.mac)} ${Number(bestRun.ram_gb)} GB · ${esc(bestRun.date)})`
-        : `<strong>${esc(t(status === 'regression_only' ? 'mc_regression_only' : 'mc_no_verified'))}</strong>`;
+      const layers = [];
+      if (status === 'ok' && (iq || sb || pk)) {
+        if (iq) {
+          const [p25, med, p75, n, w] = iq;
+          const earlyTag = n < 3 ? `<span class="mc-early-pill">${esc(t('mc_early_sample'))}</span>` : '';
+          const rangeStr = n < 3
+            ? `${Number(med).toFixed(1)} FPS (n=${n})`
+            : `${Math.round(p25)}-${Math.round(p75)} FPS · med ${Number(med).toFixed(1)} (n=${n} · ${esc(w)})`;
+          layers.push(`<div class="mc-v-layer"><strong>${esc(t('mc_typical_lbl'))}:</strong> ${rangeStr}${earlyTag}</div>`);
+        }
+        if (sb) {
+          layers.push(`<div class="mc-v-layer"><strong>${esc(t('mc_std_bench_lbl'))}:</strong> ${esc(sb.p)} · ${Number(sb.f).toFixed(1)} FPS · ${esc(sb.fm)} (${esc(sb.m)} ${Number(sb.r)} GB · ${esc(sb.d)})</div>`);
+        }
+        if (pk) {
+          layers.push(`<div class="mc-v-layer"><strong>${esc(t('mc_clean_peak_lbl'))}:</strong> ${esc(pk.p)} · ${Number(pk.f).toFixed(1)} FPS · ${esc(pk.fm)}${wlBadgeHtml(pk.wl)} (${esc(pk.m)} ${Number(pk.r)} GB · ${esc(pk.d)})</div>`);
+        }
+      } else {
+        layers.push(`<div class="mc-v-layer"><strong>${esc(t(status === 'regression_only' ? 'mc_regression_only' : 'mc_no_verified'))}</strong></div>`);
+      }
       const recLinks = recs.map(p => `<a class="mc-rec-link" href="#proj-${esc(p.id)}">${esc(p.name)} · ${Number(p.mw_score != null ? p.mw_score : p.score).toFixed(1)} (${esc(p.mw_grade || '')})</a>`).join('');
       const recBar = recs.length ? `<div class="mc-rec-row"><span class="mc-rec-lbl">${esc(t('mc_rec_label'))}</span>${recLinks}</div>` : '';
       const warning = ram === '16' ? `<strong class="mc-warning">${esc(t('mc_air_warning'))}</strong>` : '';
-      mcVerdictEl.innerHTML = `<div>${result}</div>${warning}<div>${esc(bits.join(' '))}</div>${recBar}<div class="mc-rec-row">${links.join('')}</div>`;
+      mcVerdictEl.innerHTML = `${layers.join('')}${warning}<div>${esc(bits.join(' '))}</div>${recBar}<div class="mc-rec-row">${links.join('')}</div>`;
 
       if (pushUrl && (status === 'no_evidence' || status === 'm1_no_24')) {
         const gChip = /^m[1-6]$/.test(chip) ? chip : '';
@@ -698,6 +723,18 @@
       document.querySelectorAll('[data-mt-track]').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       mtTrack = btn.dataset.mtTrack;
+      loadFullTests(renderMacTests);
+    });
+  });
+  document.querySelectorAll('[data-mt-wl]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-mt-wl]').forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-pressed', 'false');
+      });
+      btn.classList.add('active');
+      btn.setAttribute('aria-pressed', 'true');
+      mtWorkload = btn.dataset.mtWl || 'all';
       loadFullTests(renderMacTests);
     });
   });
@@ -805,12 +842,7 @@
       const row = e.target.closest('.pop-cluster-row');
       if (!row) return;
       const pid = row.dataset.pid;
-      if (pid) {
-        const proj = PROJECTS_BY_ID.get(pid);
-        if (proj && proj.archived && activeVis !== 'all' && activeVis !== 'archived') {
-          setVisFilter('all');
-        }
-      }
+      if (pid) openTargetInDetails('proj-' + pid);
       hidePopoverNow();
     });
   }
@@ -846,7 +878,6 @@
         const trackLbl = p.is_private ? t('pop_private') : (p.track === 'native' ? t('pop_native') : t('pop_fast'));
         const parts = [trackLbl];
         if (fpsNote) parts.push(fpsNote);
-        parts.push(`PortWatch ${Number(p.score).toFixed(1)}%`);
         return {
           title: `${p.name} · ${mwSc.toFixed(1)}/100${mwGr}`,
           sub: parts.join(' · '),
@@ -884,10 +915,7 @@
       }
       const pid = pin.dataset.pinId;
       if (!pid) return;
-      const proj = PROJECTS_BY_ID.get(pid);
-      if (proj && proj.archived && activeVis !== 'all' && activeVis !== 'archived') {
-        setVisFilter('all', false);
-      }
+      openTargetInDetails('proj-' + pid);
     });
     const isTouchOnly = () => Boolean(window.matchMedia && window.matchMedia('(hover: none)').matches);
     const showPop = (e) => {

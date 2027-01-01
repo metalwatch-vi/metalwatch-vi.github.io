@@ -1192,22 +1192,23 @@ class Wave4ContractTests(unittest.TestCase):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertLess(len(readme.encode("utf-8")), 11264)
         self.assertNotIn("\u2014", readme)
-        for token in ("v2.1 Preview", "Grade S Excellence Gate", "Rush Hour", "VIrage"):
+        for token in ("MW-Score v2.1", "Grade S Excellence Gate", "Rush Hour", "VIrage"):
             self.assertIn(token, readme, token)
+        self.assertNotIn("v2.1 Preview", readme)
 
         meta = build.load_json("meta.json")
         projects = build.load_json("projects.json")
         mac_tests = build.load_json("mac_tests.json")
         as_of = str(meta.get("last_updated_utc") or "")[:10]
         mw_by_id = {
-            p["id"]: build.compute_mw_score_v2(p, mac_tests, as_of_day=as_of)
+            p["id"]: build.compute_mw_score_v21(p, mac_tests, as_of_day=as_of)
             for p in projects
             if not p.get("archived")
         }
-        for leader_id in ("florida-driving-sim", "winmac-sahib453", "hybridmac", "hayt", "baremetalvi"):
+        for leader_id in ("hybridmac", "florida-driving-sim", "winmac-sahib453", "hayt", "baremetalvi"):
             score_str = f"**{mw_by_id[leader_id]['score']:.1f}**"
             self.assertIn(score_str, readme, leader_id)
-        for expected_score in ("92.5", "91.1", "89.5", "90.8", "72.6"):
+        for expected_score in ("87.7", "87.3", "84.8", "81.9", "69.4"):
             self.assertIn(expected_score, readme)
 
         top_section = readme.split("## Live Top Active Ports", 1)[1].split("## Apple Silicon Reality Check", 1)[0]

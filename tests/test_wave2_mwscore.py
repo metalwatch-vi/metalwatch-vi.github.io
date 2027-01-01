@@ -671,11 +671,18 @@ class Wave2ArtifactsAndSiteTests(unittest.TestCase):
         self.assertIn("mw_score_v21", wm)
         self.assertIn("mw_grade_v21", wm)
         self.assertIn("mw_breakdown_v21", wm)
-        self.assertEqual(latest_api["mw_score_mode"], "preview_v21")
+        self.assertEqual(latest_api["mw_score_mode"], "v21")
         self.assertEqual(latest_api["mw_score_preview_until"], "2027-01-01")
         self.assertIn("activity_status", wm)
 
     def test_hero_spotlight_and_compact_cards_and_verified_first(self):
+        meta = build.load_json("meta.json")
+        projects = build.load_json("projects.json")
+        as_of = str(meta.get("last_updated_utc") or "")[:10]
+        exp_main = [p["id"] for p in projects if build._project_organic_bucket(p, as_of) == "main"]
+        exp_more = [p["id"] for p in projects if build._project_organic_bucket(p, as_of) == "more"]
+        exp_arch = [p["id"] for p in projects if build._project_organic_bucket(p, as_of) == "archived"]
+
         for lang in build.SUPPORTED_LANGS:
             page = read(DOCS / ("" if lang == "en" else lang) / "index.html")
             hero = re.search(r'<section class="hero">(.*?)</section>', page, re.S).group(1)
@@ -690,7 +697,7 @@ class Wave2ArtifactsAndSiteTests(unittest.TestCase):
             self.assertNotIn("timer-card", hero, lang)
             self.assertNotIn('id="cd-d"', hero, lang)
 
-            # Zero active 16 GB alert auto-hides cleanly; human wins + collapsed technical sync log remain
+            # Zero active 16 GB alert auto-hides cleanly; 3 player win cards + collapsed technical sync log remain
             self.assertNotIn('id="active-alert"', page, lang)
             self.assertIn('id="changelog-details"', page, lang)
             self.assertNotIn('<details id="changelog-details" class="tech-log-details" open', page, lang)
@@ -699,26 +706,22 @@ class Wave2ArtifactsAndSiteTests(unittest.TestCase):
             self.assertIn('<details class="rc-tech-details" name="port-card">', page, lang)
             self.assertNotIn('<details class="rc-tech-details" name="port-card" open', page, lang)
 
-            # Top 5 Fast Track + Top 3 Native Metal visible by default
-            fast_sec = re.search(r'<div id="fast-list"[^>]*>(.*?)</div>\s*</section>', page, re.S).group(1)
-            nat_sec = re.search(r'<div id="native-list"[^>]*>(.*?)</div>\s*<div class="ports-reveal-wrap">', page, re.S).group(1)
-            fast_articles = re.findall(r'<article class="([^"]+)" id="proj-', fast_sec)
-            nat_articles = re.findall(r'<article class="([^"]+)" id="proj-', nat_sec)
-            self.assertEqual(sum(1 for c in fast_articles if "is-extra-hidden" not in c), 5, lang)
-            self.assertEqual(sum(1 for c in nat_articles if "is-extra-hidden" not in c), 3, lang)
-
-            # Collapsed project fold exposes active-this-week count + Dev Activity & Next-to-climb on active folded cards
-            reveal_btn = re.search(r'<button id="show-all-ports-btn"[^>]*>(.*?)</button>', page, re.S).group(1)
-            self.assertIn("·", reveal_btn, lang)
-            folded_active_cards = re.findall(
-                r'<article class="race-card is-compact is-extra-hidden"[^>]*>.*?</article>',
-                page,
-                re.S,
-            )
-            self.assertGreater(len(folded_active_cards), 0, lang)
-            for fc in folded_active_cards:
-                self.assertIn('class="act-badge ', fc, lang)
-                self.assertIn('class="rc-compact-climb"', fc, lang)
+            # Unified meritocratic leaderboard with organic visibility + nested double fold
+            self.assertIn('id="leaderboard"', page, lang)
+            self.assertIn('id="fast-race"', page, lang)
+            self.assertIn('id="native-race"', page, lang)
+            self.assertIn('id="best-pick-strip"', page, lang)
+            main_sec = re.search(r'<div id="leaderboard-main"[^>]*>(.*?)</div>\s*<details id="more-ports-fold"', page, re.S).group(1)
+            fold_sec = re.search(r'<details id="more-ports-fold"[^>]*>(.*?)<details id="archived-ports-fold"', page, re.S).group(1)
+            arch_sec = re.search(r'<details id="archived-ports-fold"[^>]*>(.*?)</details>', page, re.S).group(1)
+            main_ids = re.findall(r'id="proj-([^"]+)"', main_sec)
+            fold_ids = re.findall(r'id="proj-([^"]+)"', fold_sec)
+            arch_ids = re.findall(r'id="proj-([^"]+)"', arch_sec)
+            self.assertEqual(set(main_ids), set(exp_main), lang)
+            self.assertEqual(set(fold_ids), set(exp_more), lang)
+            self.assertEqual(set(arch_ids), set(exp_arch), lang)
+            self.assertNotIn('<details id="more-ports-fold" class="lb-fold" open', page, lang)
+            self.assertNotIn('<details id="archived-ports-fold" class="lb-fold-nested" open', page, lang)
 
             # Verified-first SSR order in #mac-tests
             tbody = re.search(r'<tbody id="mt-tbody">(.*?)</tbody>', page, re.S).group(1)
@@ -756,10 +759,12 @@ class Wave2ArtifactsAndSiteTests(unittest.TestCase):
         page = read(DOCS / "index.html")
         css = read(DOCS / "style.css")
 
-        # 1. .overall-card plots 100% MW-Score v2.0 with zero mixed PC pin inside Apple Silicon bars
+        # 1. .overall-card plots 100% MW-Score v2.1 with zero mixed PC pin or PW % clutter inside Apple Silicon card
         ov = re.search(r'<section class="overall-card"[^>]*>(.*?)</section>', page, re.S).group(1)
         self.assertNotIn("pin-pc-flag", ov)
-        self.assertIn('data-i18n="stat_pc_ref_pw"', ov)
+        self.assertNotIn('data-i18n="stat_pc_ref_pw"', ov)
+        self.assertIn('data-i18n="stat_active_verified"', ov)
+        self.assertIn('data-i18n="stat_audited_runs"', ov)
         self.assertIn('class="milestone-row mw-ticks"', ov)
         self.assertIn('class="milestone-row ms-zoom-mw"', ov)
         leader = re.search(r'id="leader-line">(.*?)</p>', ov, re.S).group(1)
@@ -796,7 +801,7 @@ class Wave2ArtifactsAndSiteTests(unittest.TestCase):
         self.assertIn(americas_ver, cmp_html)
         self.assertIn("Palmera", cmp_html)
 
-    def test_default_zoom_bar_mode_and_v21_preview_frontpage_ui(self):
+    def test_default_zoom_bar_mode_and_v21_live_frontpage_ui(self):
         app_js = read(DOCS / "app.js")
         self.assertIn("let barMode = (barViewsWrap && barViewsWrap.getAttribute('data-active-view')) || 'zoom'", app_js)
 
@@ -807,12 +812,196 @@ class Wave2ArtifactsAndSiteTests(unittest.TestCase):
             self.assertNotIn('class="bar-mode-btn is-active" data-bar-mode="full"', page, lang)
             self.assertIn('<div class="bar-views-wrap" data-active-view="zoom">', page, lang)
 
-            # Calm v2.1 Preview transition banner above #fast-race + subtle card pills + #scoring-v21 rules
-            self.assertIn('id="v21-preview-banner"', page, lang)
-            self.assertLess(page.index('id="v21-preview-banner"'), page.index('id="fast-race"'), lang)
-            self.assertIn('class="rc-v21-prev"', page, lang)
+            # v2.1 is officially LIVE: no transition preview banner or dual preview pills remain
+            self.assertNotIn('id="v21-preview-banner"', page, lang)
+            self.assertNotIn('class="rc-v21-prev"', page, lang)
+            self.assertNotIn("MW-Score v2.0", page, lang)
+            self.assertIn("MW-Score v2.1", page, lang)
+            self.assertIn('id="scoring"', page, lang)
             self.assertIn('id="scoring-v21"', page, lang)
-            self.assertIn('href="#scoring"', page, lang)
+
+    def test_hero_four_tiers_iqr_excludes_m6_and_symmetric_res_upscaler(self):
+        meta = build.load_json("meta.json")
+        mac_tests = build.load_json("mac_tests.json")
+        by_id = {t["id"]: t for t in mac_tests}
+        as_of = str(meta.get("last_updated_utc") or "")[:10]
+
+        # 1. Symmetric resolution + upscaler formatter & render scale estimator (Hayt vs FDS vs MetalFX vs Native)
+        self.assertEqual(build._format_res_upscaler(by_id["mt-398"]), "1080p (FSR4 Bal)")
+        self.assertEqual(build._estimate_render_scale_pct(by_id["mt-398"]), 58)
+        self.assertEqual(build._format_res_upscaler(by_id["mt-397"]), "1440p (FSR4 66%)")
+        self.assertEqual(build._estimate_render_scale_pct(by_id["mt-397"]), 66)
+        self.assertEqual(build._format_res_upscaler(by_id["mt-353"]), "1080p (MetalFX Bal)")
+        self.assertEqual(build._estimate_render_scale_pct(by_id["mt-353"]), 58)
+        self.assertEqual(build._format_res_upscaler(by_id["mt-371"]), "720p->1080p")
+        self.assertEqual(build._estimate_render_scale_pct(by_id["mt-371"]), 67)
+        self.assertEqual(build._format_res_upscaler(by_id["mt-385"]), "1080p Native")
+        self.assertEqual(build._estimate_render_scale_pct(by_id["mt-385"]), 100)
+        self.assertEqual(build._format_res_upscaler(by_id["mt-393"]), "1440p->4K")
+        # Never returns bare "1080p" when an upscaler is mentioned in preset/profile/notes
+        self.assertNotEqual(build._format_res_upscaler(by_id["mt-398"]), "1080p")
+
+        # 2. 4 homogeneous hardware tiers: base16 strictly excludes M6; pro & max use dynamic peak pid
+        tiers = build._compute_hero_tier_stats(mac_tests, as_of_day=as_of)
+        self.assertEqual(set(tiers.keys()), {"base16", "m12", "pro", "max"})
+        self.assertNotEqual(tiers["base16"]["peak"]["family"], "m6")
+        self.assertLess(tiers["base16"]["peak_fps"], 25.0)
+        self.assertEqual(tiers["base16"]["win_lbl"], "14d")
+        self.assertLessEqual(tiers["base16"]["p25"], tiers["base16"]["p75"])
+        self.assertEqual(tiers["pro"]["peak_pid"], "hybridmac")
+        self.assertEqual(tiers["max"]["peak_pid"], "florida-driving-sim")
+
+        # Synthetic 30d fallback check when 14d window has < 5 runs
+        syn_runs = [
+            {"id": f"s-{i}", "project_id": "demo-pro", "verification": "Verified", "family": "m4", "mac": "M4 Pro 20c", "ram_gb": 24, "fps_median": 20.0 + i, "resolution": "1280x720->1920x1080", "date": "2026-12-10", "notes": "15m open world"}
+            for i in range(6)
+        ] + [
+            {"id": "s-new", "project_id": "demo-pro", "verification": "Verified", "family": "m4", "mac": "M4 Pro 20c", "ram_gb": 24, "fps_median": 33.0, "resolution": "1280x720->1920x1080", "date": "2026-12-30", "notes": "15m open world"},
+        ]
+        syn_tiers = build._compute_hero_tier_stats(syn_runs, as_of_day="2027-01-01")
+        self.assertEqual(syn_tiers["pro"]["win_lbl"], "30d")
+        self.assertEqual(syn_tiers["pro"]["n"], 7)
+        self.assertEqual(syn_tiers["pro"]["peak_pid"], "demo-pro")
+
+        # Rendered Hero HTML: 4 data-tier cards, dynamic hrefs (never hardcoded winmac-sahib453), sample pill, no M6 in base16
+        page = read(DOCS / "index.html")
+        hero = re.search(r'<section class="hero">(.*?)</section>', page, re.S).group(1)
+        cards = re.findall(r'<a class="hero-tier-card" data-tier="([^"]+)" href="([^"]+)">(.*?)</a>', hero, re.S)
+        self.assertEqual([c[0] for c in cards], ["base16", "m12", "pro", "max"])
+        by_tier = {t: (href, body) for t, href, body in cards}
+        self.assertEqual(by_tier["base16"][0], "16gb/")
+        self.assertNotIn("27.4", by_tier["base16"][1])
+        self.assertEqual(by_tier["m12"][0], "m1/")
+        self.assertEqual(by_tier["pro"][0], "#proj-hybridmac")
+        self.assertEqual(by_tier["max"][0], "#proj-florida-driving-sim")
+        self.assertNotIn("#proj-winmac-sahib453", by_tier["pro"][0])
+        self.assertNotIn("#proj-winmac-sahib453", by_tier["max"][0])
+        for tk, (_, body) in by_tier.items():
+            self.assertIn("n=", body, tk)
+            self.assertIn("hero-tier-typ", body, tk)
+            self.assertNotIn("MW-Score", body, tk)
+
+    def test_check_your_mac_excludes_cutscenes_and_flyovers(self):
+        meta = build.load_json("meta.json")
+        projects = build.load_json("projects.json")
+        mac_tests = build.load_json("mac_tests.json")
+        as_of = str(meta.get("last_updated_utc") or "")[:10]
+        idx = build.build_checker_index(projects, mac_tests, lambda s: s, as_of_day=as_of)
+
+        # M5 24 GB must exclude cutscene mt-248; M4 48 GB+ must exclude flyover mt-162
+        m5_24 = idx["m5:24"]
+        self.assertNotEqual((m5_24.get("pk") or {}).get("id"), "mt-248")
+        self.assertNotEqual((m5_24.get("sb") or {}).get("id"), "mt-248")
+        self.assertIsNotNone(m5_24.get("iq"))
+        self.assertIsNotNone(m5_24.get("sb"))
+        self.assertIsNotNone(m5_24.get("pk"))
+
+        m4_48 = idx["m4:48"]
+        self.assertNotEqual((m4_48.get("pk") or {}).get("id"), "mt-162")
+        self.assertNotEqual((m4_48.get("sb") or {}).get("id"), "mt-162")
+        self.assertIn("FSR4", (m4_48.get("pk") or {}).get("fm") or "")
+
+        # Low-sample bucket (M6 16 GB has n < 3) triggers Early sample badge in app.js
+        m6_16 = idx.get("m6:16") or {}
+        self.assertLess((m6_16.get("iq") or [0, 0, 0, 0])[3], 3)
+        app_js = read(DOCS / "app.js")
+        self.assertIn("highlightHeroTier", app_js)
+        self.assertIn("tier-highlight", app_js)
+        self.assertIn("mc_early_sample", app_js)
+        self.assertIn(".tier-highlight", read(DOCS / "style.css"))
+
+    def test_unified_leaderboard_organic_visibility_genetics_and_no_pw_pct(self):
+        page = read(DOCS / "index.html")
+        # 4-card Best Pick by Mac strip auto-surfaces flagship, pro, 16gb, and M1/M2 (ZverDVD)
+        bp = re.search(r'<div class="bp-strip" id="best-pick-strip"[^>]*>(.*?)</div>\s*<div class="controls"', page, re.S)
+        self.assertIsNotNone(bp)
+        bp_cards = re.findall(r'<a class="bp-card" href="([^"]+)">(.*?)</a>', bp.group(1), re.S)
+        self.assertEqual(len(bp_cards), 4)
+        self.assertIn("#proj-zverdvd-m1-max", [h for h, _ in bp_cards])
+
+        # Genetics filter bar present
+        for gf in ("all", "zerowine", "hybrid", "d3dmetal", "16gb", "m1m2"):
+            self.assertIn(f'data-gen-filter="{gf}"', page)
+
+        # Zero visual PW % anywhere in Hero, Overall card, or Mac Leaderboard across all 5 languages
+        for lang in build.SUPPORTED_LANGS:
+            lp = read(DOCS / ("" if lang == "en" else lang) / "index.html")
+            hero = re.search(r'<section class="hero">(.*?)</section>', lp, re.S).group(1)
+            ov = re.search(r'<section class="overall-card"[^>]*>(.*?)</section>', lp, re.S).group(1)
+            lb = re.search(r'<section class="section-block" id="leaderboard">(.*?)</section>', lp, re.S).group(1)
+            for name, sec in (("hero", hero), ("overall", ov), ("leaderboard", lb)):
+                self.assertNotIn("rc-parity-foot", sec, f"{lang}:{name}")
+                self.assertNotIn("PW <strong>", sec, f"{lang}:{name}")
+                self.assertNotIn("PortWatch", sec, f"{lang}:{name}")
+
+        # PC Ceiling retains Windows PC Lab % reference
+        pc_sec = re.search(r'<div class="mini-grid" id="pc-grid">(.*?)</article></div>', page, re.S)
+        self.assertIsNotNone(pc_sec)
+        self.assertEqual(pc_sec.group(1).count("Windows PC Lab"), 4)
+        self.assertIn("%", pc_sec.group(1))
+
+    def test_workload_classifier_filters_and_flyover_never_standard(self):
+        mac_tests = build.load_json("mac_tests.json")
+        by_id = {t["id"]: t for t in mac_tests}
+        self.assertEqual(build._classify_workload(by_id["mt-398"]), "standard")
+        self.assertEqual(build._classify_workload(by_id["mt-389"]), "endurance")
+        self.assertEqual(build._classify_workload(by_id["mt-371"]), "open_world")
+        self.assertEqual(build._classify_workload(by_id["mt-162"]), "light")
+        self.assertEqual(build._classify_workload(by_id["mt-248"]), "light")
+
+        # Flyover must NEVER classify as standard even if Rush Hour / VIrage appears in text
+        for synth_note in ("Rush Hour flyover camera sweep", "VIrage flyover 3m", "Built-in Flyover"):
+            r = {"id": "syn-fly", "verification": "Verified", "fps_median": 55.0, "resolution": "1920x1080", "profile": synth_note, "notes": synth_note}
+            self.assertEqual(build._classify_workload(r), "light", synth_note)
+
+        # Exported data-tests-en.js contains wl and res_fmt on every row
+        dt_js = read(DOCS / "data-tests-en.js")
+        m_json = re.search(r"window\.METALWATCH_TESTS\s*=\s*(\[.*\]);", dt_js, re.S)
+        self.assertIsNotNone(m_json)
+        rows = json.loads(m_json.group(1))
+        self.assertEqual(len(rows), len(mac_tests))
+        valid_wl = {"std", "endurance", "open", "light"}
+        for row in rows:
+            self.assertIn(row.get("wl"), valid_wl, row.get("id"))
+            self.assertIn("res_fmt", row, row.get("id"))
+
+        # #mac-tests UI exposes workload filters and SSR .mt-wl badges in all 5 languages
+        for lang in build.SUPPORTED_LANGS:
+            lp = read(DOCS / ("" if lang == "en" else lang) / "index.html")
+            for wf in ("all", "std", "open", "endurance"):
+                self.assertIn(f'data-mt-wl="{wf}"', lp, f"{lang}:{wf}")
+            tbody = re.search(r'<tbody id="mt-tbody">(.*?)</tbody>', lp, re.S).group(1)
+            self.assertIn('class="mt-wl ', tbody, lang)
+
+    def test_player_wins_three_auto_cards_human_no_slop(self):
+        meta = build.load_json("meta.json")
+        projects = build.load_json("projects.json")
+        mac_tests = build.load_json("mac_tests.json")
+        ui_all = build.load_json("i18n/ui.json")
+        as_of = str(meta.get("last_updated_utc") or "")[:10]
+        banned_re = re.compile(r"#\d{2,}|\b[0-9a-f]{7}\b|MTL4|SPIR-V|DXIL|mach_vm|game-changing|revolutionary|delve", re.I)
+
+        for lang in build.SUPPORTED_LANGS:
+            t_py = lambda k, _u=ui_all[lang]: _u.get(k, ui_all["en"].get(k, k))
+            res = build.compute_player_wins_cards(meta, projects, mac_tests, t_py, lang=lang)
+            cards = res["cards"]
+            self.assertEqual(len(cards), 3, lang)
+            self.assertTrue(res["subtitle"], lang)
+            for c in cards:
+                self.assertTrue(c["title"], lang)
+                self.assertTrue(c["body"], lang)
+                self.assertLessEqual(len(c["body"]), 130, f"{lang}: {c['body']!r}")
+                if lang == "en":
+                    self.assertLessEqual(len(c["body"]), 110, c["body"])
+                self.assertIsNone(banned_re.search(c["body"]), f"{lang}: {c['body']!r}")
+                self.assertNotIn("\u2014", c["body"], lang)
+
+            lp = read(DOCS / ("" if lang == "en" else lang) / "index.html")
+            wins_sec = re.search(r'<section class="wins-section"[^>]*>(.*?)</section>', lp, re.S).group(1)
+            self.assertIn('class="wins-sub"', wins_sec, lang)
+            rendered_cards = re.findall(r'<a class="win-card"[^>]*>.*?</a>', wins_sec, re.S)
+            self.assertEqual(len(rendered_cards), 3, lang)
+            self.assertIn('id="changelog-details"', wins_sec, lang)
 
 
 if __name__ == "__main__":

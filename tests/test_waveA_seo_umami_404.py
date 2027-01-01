@@ -168,8 +168,9 @@ class WaveASeoAndMarkupTests(unittest.TestCase):
         self.assertIn('<span data-nosnippet style="font-family:var(--font-mono);font-size:0.73rem;color:var(--text-3)">PW ', cmp_html)
 
         home_html = read(DOCS / "index.html")
-        self.assertIn('<span data-nosnippet>PW <strong>', home_html)
-        self.assertIn('<div class="rc-parity-foot" data-nosnippet>', home_html)
+        # Visual PW % retired from Mac homepage cards; kept in API and PC Ceiling only
+        self.assertNotIn('<span data-nosnippet>PW <strong>', home_html)
+        self.assertNotIn('<div class="rc-parity-foot" data-nosnippet>', home_html)
 
         winmac_hub = read(DOCS / "ports/winmac/index.html")
         self.assertIn('<span class="pill" data-nosnippet>PortWatch ', winmac_hub)
@@ -225,7 +226,7 @@ class WaveAUmamiAnd404Tests(unittest.TestCase):
     def test_meta_sample_rate_and_zero_legacy_umami_attributes(self):
         meta = build.load_json("meta.json")
         self.assertAlmostEqual(float(meta["umami_sample_rate"]), 1.0, places=2)
-        self.assertEqual(meta["mw_score_mode"], "preview_v21")
+        self.assertEqual(meta["mw_score_mode"], "v21")
         self.assertEqual(meta["mw_score_preview_until"], "2027-01-01")
         self.assertNotIn("data-umami-event", read(DOCS / "app.js"))
 

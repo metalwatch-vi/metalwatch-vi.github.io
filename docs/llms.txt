@@ -5,7 +5,7 @@
 ## Core Metric Definitions
 - Native FPS: real rendered frames per second on Apple Silicon with Frame Generation / MetalFX Frame Interpolation excluded (median `med` and mean `avg` are always reported separately).
 - Pure ARM64: native macOS ARM64 execution directly onto Metal with zero Wine, zero Rosetta 2, and zero D3DMetal/GPTK.
-- MW-Score v2.0: 0-100 Apple Silicon rubric (Grades S to D; 0-30 pre-playable milestones, 30+70 playable pillars across Native Perf, Visuals/RT, Stability, Breadth/16 GB, Native Arch, and Accessibility minus active penalties; unverified self-reported builds cap at 52.0 C-).
+- MW-Score v2.1: 0-100 Apple Silicon rubric (Grades S to D; 0-30 pre-playable milestones, 30+70 playable pillars from stock-only verified native runs across Native Perf + 1% low, Visuals/RT, Hitch-Capped Endurance, Breadth/Exact 16 GB, Native Arch, and Accessibility minus active penalties; Grade S requires 40+ native FPS & 25+ 1% low FG=off; self-reported caps at 52.0 C-).
 
 - Canonical URL: https://metalwatch-vi.github.io/
 - Localized editions: https://metalwatch-vi.github.io/ (EN), https://metalwatch-vi.github.io/es/ (ES), https://metalwatch-vi.github.io/fr/ (FR), https://metalwatch-vi.github.io/de/ (DE), https://metalwatch-vi.github.io/pt/ (PT)
@@ -37,28 +37,28 @@
 - 32-48+ GB unified RAM: comfortable headroom for Series S and Series X.
 - M3/M4/M5/M6 cutoff: hardware Ray Tracing and hardware Mesh Shaders (absent on M1/M2); all Apple GPUs use Wave32 vs console RDNA2 Wave64.
 
-## Quick Port & Launcher Decision Matrix (Live MW-Score v2.0)
-- Best 24 GB+ Fast Track port: MacBox GDK · srt54558 Fork (@1kristijan) - MW-Score v2.0 71.0/100 (B+ · Verified) (Verified on 20-28 GB tier (stability 0.35, score 70.5%, latest 2026-12-29)) | https://metalwatch-vi.github.io/compare/
-- Best 16-18 GB port: WinMac (sahib453) - MW-Score v2.0 91.1/100 (S · Verified); WINMAC_SET=16gb | https://metalwatch-vi.github.io/16gb/
-- Best zero-Wine Pure ARM64 port: BareMetalVI - MW-Score v2.0 72.6/100 (B+ · Verified); ~9.4-9.6 GB wired | https://metalwatch-vi.github.io/compare/#winmac-vs-baremetalvi
+## Quick Port & Launcher Decision Matrix (Live MW-Score v2.1)
+- Best 24 GB+ Fast Track port: MacBox GDK · srt54558 Fork (@1kristijan) - MW-Score v2.1 65.9/100 (B · Verified) (Verified on 20-28 GB tier (stability 0.35, score 70.5%, latest 2026-12-29)) | https://metalwatch-vi.github.io/compare/
+- Best 16-18 GB port: WinMac (sahib453) - MW-Score v2.1 84.8/100 (A · Verified); WINMAC_SET=16gb | https://metalwatch-vi.github.io/16gb/
+- Best zero-Wine Pure ARM64 port: BareMetalVI - MW-Score v2.1 69.4/100 (B · Verified); ~9.4-9.6 GB wired | https://metalwatch-vi.github.io/compare/#winmac-vs-baremetalvi
 - Fast Track options: MacBox GDK · srt54558 Fork (@1kristijan) or WinMac (sahib453) | https://metalwatch-vi.github.io/compare/
 - Americas Launcher MacOS runner pick: MacBox GDK · srt54558 Fork (@1kristijan) (24 GB+ Fast Track), WinMac (sahib453) (16-18 GB), vodka-macos (mathiash98) (CrossArch), BareMetalVI (Pure ARM64) | https://metalwatch-vi.github.io/compare/#launchers
 
-## Top Fast Track & Hybrid Track (Live MW-Score v2.0 · Wine + Direct Metal / D3DMetal)
-- Florida Driving Sim - MW-Score v2.0 92.5/100 (S · Verified): Playable (v1.6.6 · 47.4 med SX M5 Max · 161m 0-err 1080p 1:1 · 34.6 med 1:1 · 32.7 med 4K Output · 92.5 S) | https://metalwatch-vi.github.io/ports/florida-driving-sim/
-- WinMac (sahib453) - MW-Score v2.0 91.1/100 (S · Verified): Playable (#1 Global · 34.4->38.5 FPS M5 Pro 1080p FG off · M5 Ultra 4K 29.1 med ARM64 · M5 Max 1440p 30.0 med · Verified) | https://metalwatch-vi.github.io/ports/winmac/
-- HybridMac (TheHandsomeShr3k) - MW-Score v2.0 89.5/100 (A+ · Verified): Playable (2026-12-30-5 · 4h 34m M4 Pro & 4h 26m 4K SX M5 Max 0-err soaks · 36.7 med SX · 89.5 A+ / 87.7 A+ v2.1) | https://metalwatch-vi.github.io/#proj-hybridmac
-- vodka-macos (mathiash98) - MW-Score v2.0 77.9/100 (A- · Verified): Playable (30.0 med SX 1080p M5 Max · 28.07 avg 78m M4 Max · 24.2 98m M5 Pro · 3-Mac Verified) | https://metalwatch-vi.github.io/ports/vodka-macos/
-- MacBox GDK · srt54558 Fork (@1kristijan) - MW-Score v2.0 71.0/100 (B+ · Verified): Playable (25.34 avg opening mission & 19-24 downtown night M4 Pro 24G · Verified · Hybrid Direct Metal) | https://metalwatch-vi.github.io/ports/macbox-gdk/
-- MacBox GDK (0xjohnny Direct Metal) - MW-Score v2.0 68.8/100 (B · Verified): Playable (20–30 FPS M4 Max · ~22 FPS M5 24G · 50m Retina M5 Max Verified · Hybrid Direct Metal) | https://metalwatch-vi.github.io/ports/macbox-gdk/
+## Top Fast Track & Hybrid Track (Live MW-Score v2.1 · Wine + Direct Metal / D3DMetal)
+- HybridMac (TheHandsomeShr3k) - MW-Score v2.1 87.7/100 (A+ · Verified): Playable (2026-12-30-5 · 4h 34m M4 Pro & 4h 26m 4K SX M5 Max 0-err soaks · 36.7 med SX · 89.5 A+ / 87.7 A+ v2.1) | https://metalwatch-vi.github.io/#proj-hybridmac
+- Florida Driving Sim - MW-Score v2.1 87.3/100 (A+ · Verified): Playable (v1.6.6 · 47.4 med SX M5 Max · 161m 0-err 1080p 1:1 · 34.6 med 1:1 · 32.7 med 4K Output · 92.5 S) | https://metalwatch-vi.github.io/ports/florida-driving-sim/
+- WinMac (sahib453) - MW-Score v2.1 84.8/100 (A · Verified): Playable (#1 Global · 34.4->38.5 FPS M5 Pro 1080p FG off · M5 Ultra 4K 29.1 med ARM64 · M5 Max 1440p 30.0 med · Verified) | https://metalwatch-vi.github.io/ports/winmac/
+- vodka-macos (mathiash98) - MW-Score v2.1 73.9/100 (B+ · Verified): Playable (30.0 med SX 1080p M5 Max · 28.07 avg 78m M4 Max · 24.2 98m M5 Pro · 3-Mac Verified) | https://metalwatch-vi.github.io/ports/vodka-macos/
+- MacBox GDK · srt54558 Fork (@1kristijan) - MW-Score v2.1 65.9/100 (B · Verified): Playable (25.34 avg opening mission & 19-24 downtown night M4 Pro 24G · Verified · Hybrid Direct Metal) | https://metalwatch-vi.github.io/ports/macbox-gdk/
+- MacBox GDK (0xjohnny Direct Metal) - MW-Score v2.1 62.9/100 (B- · Verified): Playable (20–30 FPS M4 Max · ~22 FPS M5 24G · 50m Retina M5 Max Verified · Hybrid Direct Metal) | https://metalwatch-vi.github.io/ports/macbox-gdk/
 
-## Top Native Metal Track (Live MW-Score v2.0 · Zero Wine · Direct to Metal / ARM64)
-- Hayt (dartersfloss) - MW-Score v2.0 90.8/100 (S · Verified): Playable (v0.4.0 · #1 Native Metal 90.8 S · 41.17 med / 43.53 avg FG=0 M4 Max · 6-Gen M1-M6 · 4h 28m · Mast) | https://metalwatch-vi.github.io/#proj-hayt
-- BareMetalVI - MW-Score v2.0 72.6/100 (B+ · Verified): Playable (20.0 avg 34m M4 Pro 48G Verified · 24.0 med M5 Pro · Metal HW RT · Pure ARM64) | https://metalwatch-vi.github.io/ports/baremetalvi/
-- VIvid (Deya012 Native Metal · 16 GB) - MW-Score v2.0 51.4/100 (C · Verified): Playable (2–3 FPS on 16 GB M4 · 30m no-OOM · Native Metal) | https://metalwatch-vi.github.io/#proj-deya012-macos-metal
-- Silica - MW-Score v2.0 52.0/100 (C- · Self-reported): Playable (v0.3.13 · Zero-Wine Native ARM64 Host + CrossArch Guest + Direct Metal · Self-reported cap awaiting FG=0 logs) | https://metalwatch-vi.github.io/#proj-silica
-- shitisix Native-Victory (ARM64) - MW-Score v2.0 47.0/100 (C- · Self-reported): Playable (13.4 FPS cell / 10.5 corridor · M5 Max 128 GB · Pure ARM64 AOT + Direct Metal) | https://metalwatch-vi.github.io/#proj-shitisix-native-victory
-- Leonida Native (LakshanSivakumar) - MW-Score v2.0 43.0/100 (C- · Self-reported): Playable (~4 FPS prologue + saves · 1 Mac self-reported · Native Metal) | https://metalwatch-vi.github.io/#proj-leonida-native
+## Top Native Metal Track (Live MW-Score v2.1 · Zero Wine · Direct to Metal / ARM64)
+- Hayt (dartersfloss) - MW-Score v2.1 81.9/100 (A · Verified): Playable (v0.4.0 · #1 Native Metal 90.8 S · 41.17 med / 43.53 avg FG=0 M4 Max · 6-Gen M1-M6 · 4h 28m · Mast) | https://metalwatch-vi.github.io/#proj-hayt
+- BareMetalVI - MW-Score v2.1 69.4/100 (B · Verified): Playable (20.0 avg 34m M4 Pro 48G Verified · 24.0 med M5 Pro · Metal HW RT · Pure ARM64) | https://metalwatch-vi.github.io/ports/baremetalvi/
+- VIvid (Deya012 Native Metal · 16 GB) - MW-Score v2.1 49.2/100 (C · Verified): Playable (2–3 FPS on 16 GB M4 · 30m no-OOM · Native Metal) | https://metalwatch-vi.github.io/#proj-deya012-macos-metal
+- Silica - MW-Score v2.1 51.5/100 (C- · Self-reported): Playable (v0.3.13 · Zero-Wine Native ARM64 Host + CrossArch Guest + Direct Metal · Self-reported cap awaiting FG=0 logs) | https://metalwatch-vi.github.io/#proj-silica
+- shitisix Native-Victory (ARM64) - MW-Score v2.1 47.0/100 (C- · Self-reported): Playable (13.4 FPS cell / 10.5 corridor · M5 Max 128 GB · Pure ARM64 AOT + Direct Metal) | https://metalwatch-vi.github.io/#proj-shitisix-native-victory
+- Leonida Native (LakshanSivakumar) - MW-Score v2.1 43.0/100 (C- · Self-reported): Playable (~4 FPS prologue + saves · 1 Mac self-reported · Native Metal) | https://metalwatch-vi.github.io/#proj-leonida-native
 
 ## PC Ceiling Reference (PortWatch Lab Live Top 2)
 - Suspect - 97.6% (30.0 FPS Lab · 0.08 crashes/h · NVIDIA / AMD (Windows D3D12) · GitHub Live (★ 836 · v3.3.0) · #1 >=100 PortWatch Lab (97.6%))
@@ -73,7 +73,7 @@
 - AI Agent Playbook Dossier (Raw Markdown): https://metalwatch-vi.github.io/playbook.md
 - AI Agent Playbook Structured JSON: https://metalwatch-vi.github.io/playbook.json
 - Plain-Text Wire: https://metalwatch-vi.github.io/latest.txt
-- Live MW-Score v2.0 SVG Badges: https://metalwatch-vi.github.io/badges/mw-<project-id>.svg (plus mw-fast-leader.svg, mw-native-leader.svg; legacy PortWatch badges preserved at https://metalwatch-vi.github.io/badges/<project-id>.svg)
+- Live MW-Score v2.1 SVG Badges: https://metalwatch-vi.github.io/badges/mw-<project-id>.svg (plus mw-fast-leader.svg, mw-native-leader.svg; legacy PortWatch badges preserved at https://metalwatch-vi.github.io/badges/<project-id>.svg)
 - Atom Changelog Feed: https://metalwatch-vi.github.io/feed.xml
 - Audited Mac Benchmarks: https://metalwatch-vi.github.io/#mac-tests
 - Apple Silicon Log Analyzer (Client-Side Anti-FG & Playbook Matcher): https://metalwatch-vi.github.io/bench/

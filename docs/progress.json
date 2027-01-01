@@ -27,24 +27,24 @@
   "active_alerts": [],
   "leaders_mw_v2": {
     "overall": {
-      "id": "florida-driving-sim",
-      "name": "Florida Driving Sim",
-      "mw_score": 92.5,
-      "mw_grade": "S",
+      "id": "hybridmac",
+      "name": "HybridMac (TheHandsomeShr3k)",
+      "mw_score": 87.7,
+      "mw_grade": "A+",
       "legacy_score": 67.8
     },
     "fast_track": {
-      "id": "florida-driving-sim",
-      "name": "Florida Driving Sim",
-      "mw_score": 92.5,
-      "mw_grade": "S",
+      "id": "hybridmac",
+      "name": "HybridMac (TheHandsomeShr3k)",
+      "mw_score": 87.7,
+      "mw_grade": "A+",
       "legacy_score": 67.8
     },
     "native": {
       "id": "hayt",
       "name": "Hayt (dartersfloss)",
-      "mw_score": 90.8,
-      "mw_grade": "S",
+      "mw_score": 81.9,
+      "mw_grade": "A",
       "legacy_score": 67.2
     }
   }

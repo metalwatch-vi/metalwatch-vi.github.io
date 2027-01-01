@@ -51,7 +51,7 @@ class WaveBFlagshipPortHubTests(unittest.TestCase):
 
                 # Answer-First Citation Capsule directly below <h1>
                 self.assertRegex(txt, r'<h1 class="hub-h1">.*?</h1>\s*<section class="verdict-capsule" id="verdict"')
-                self.assertIn("MW-Score v2.0", txt)
+                self.assertIn("MW-Score v2.1", txt)
                 self.assertIn("zero Frame Gen", txt)
 
                 # Maintainer badge embed box with allowlisted zero-prop KPI
@@ -199,9 +199,9 @@ class WaveBAirCompareFixesAndGeoTests(unittest.TestCase):
             legacy_svg = DOCS / "badges" / f"{pid}.svg"
             self.assertTrue(mw_svg.is_file(), f"Missing {mw_svg}")
             self.assertTrue(legacy_svg.is_file(), f"Missing legacy {legacy_svg}")
-            mw_res = build.compute_mw_score_v2(by_id[pid], mac_tests, as_of_day=as_of)
+            mw_res = build.compute_mw_score_v21(by_id[pid], mac_tests, as_of_day=as_of)
             mw_txt = read(mw_svg)
-            self.assertIn("MW-Score v2.0", mw_txt)
+            self.assertIn("MW-Score v2.1", mw_txt)
             self.assertIn(f"{mw_res['score']:.1f} {mw_res['grade']}", mw_txt)
             self.assertIn("%", read(legacy_svg))
 
@@ -212,7 +212,7 @@ class WaveBAirCompareFixesAndGeoTests(unittest.TestCase):
     def test_llms_txt_definitions_hubs_anchors_and_blueprints(self):
         llms = read(DOCS / "llms.txt")
         self.assertNotIn("\u2014", llms)
-        for term in ("Native FPS", "Pure ARM64", "MW-Score v2.0"):
+        for term in ("Native FPS", "Pure ARM64", "MW-Score v2.1"):
             self.assertIn(term, llms)
         for slug in EXPECTED_HUBS:
             self.assertIn(f"https://metalwatch-vi.github.io/ports/{slug}/", llms)
