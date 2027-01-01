@@ -248,7 +248,7 @@ class WaveBAirCompareFixesAndGeoTests(unittest.TestCase):
             "10.4k impr",
             "metalwatch-vi.github.io",
             "2027-01-01",
-            "umami_sample_rate=0.6",
+            "umami_sample_rate=1.0",
             "1 + num_props",
             "hybridmac",
         ):

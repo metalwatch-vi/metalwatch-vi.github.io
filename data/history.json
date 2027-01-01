@@ -174,5 +174,13 @@
     "mw_fast": 92.5,
     "mw_native": 90.0,
     "pc_top": 96.9
+  },
+  {
+    "day": "1 Jan",
+    "fast": 71.0,
+    "native": 67.2,
+    "mw_fast": 92.5,
+    "mw_native": 90.8,
+    "pc_top": 97.6
   }
 ]

@@ -4,8 +4,8 @@
   "tagline": "Every serious attempt to run, translate or recompile the leaked Xbox Series and PS5 builds on Apple Silicon, separating Native Metal / ARM64 from Fast-Track Wine.",
   "repo_slug": "metalwatch-vi/metalwatch-vi.github.io",
   "site_url": "https://metalwatch-vi.github.io/",
-  "last_updated_utc": "2026-12-31T18:00:00Z",
-  "portwatch_synced_utc": "2026-12-31T17:37:28Z",
+  "last_updated_utc": "2027-01-01T10:35:00Z",
+  "portwatch_synced_utc": "2027-01-01T10:37:17Z",
   "date_published_utc": "2026-11-27T00:00:00Z",
   "dump_released_utc": "2026-11-23T14:36:00Z",
   "indexnow_key": "8f4a9c2e7b1d6053a8e1f4c92d7b3a60",
@@ -16,7 +16,7 @@
   "umami_website_id": "05c23573-a796-4b47-be96-4eab364d5477",
   "umami_script_url": "https://cloud.umami.is/script.js",
   "umami_domains": "metalwatch-vi.github.io",
-  "umami_sample_rate": 0.6,
+  "umami_sample_rate": 1.0,
   "mw_score_mode": "preview_v21",
   "mw_score_preview_until": "2027-01-01"
 }

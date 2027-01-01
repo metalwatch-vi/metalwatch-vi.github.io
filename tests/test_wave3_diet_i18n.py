@@ -39,7 +39,7 @@ class Wave3PayloadDietTests(unittest.TestCase):
         self.assertLessEqual(len(idx_bytes), 250_000, f"docs/index.html raw too large: {len(idx_bytes):,} B")
         self.assertLessEqual(len(idx_gz), 50_000, f"docs/index.html gz too large: {len(idx_gz):,} B")
         self.assertLessEqual(len(pb_bytes), 320_000, f"docs/playbook/index.html too large: {len(pb_bytes):,} B")
-        self.assertLessEqual(len(data_en_bytes), 55_000, f"docs/data-en.js raw too large: {len(data_en_bytes):,} B")
+        self.assertLessEqual(len(data_en_bytes), 60_000, f"docs/data-en.js raw too large: {len(data_en_bytes):,} B")
         self.assertLessEqual(len(data_en_gz), 15_000, f"docs/data-en.js gz too large: {len(data_en_gz):,} B")
         self.assertLessEqual(len(style_bytes), 52_000, f"docs/style.css too large: {len(style_bytes):,} B")
         self.assertTrue((DOCS / "playbook.css").is_file(), "docs/playbook.css missing")

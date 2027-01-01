@@ -475,17 +475,20 @@ class MWScoreV2Tests(unittest.TestCase):
         self.assertEqual(res_both["breakdown"]["breadth"], 6.0)  # 2 gens (2.0) + 16GB full (4.0)
         self.assertGreater(res_both["breakdown"]["perf_base"], res_m6["breakdown"]["perf_base"])
 
-        # Hitch-capped endurance on FDS mt-241 (462 frames >100 ms in 122.4m = 3.77/min -> caps at 4.0)
+        # Hitch-capped endurance on FDS longest soak (>1.5 hitches/min -> caps at 4.0)
         projects = build.load_json("projects.json")
         mac_tests = build.load_json("mac_tests.json")
         fds = next(p for p in projects if p["id"] == "florida-driving-sim")
-        mt241_logged = copy.deepcopy(mac_tests)
-        for r in mt241_logged:
-            if r["id"] == "mt-241":
-                r["hitches_gt100ms"] = 462
-                r["duration_min"] = 122.4
-                r["notes"] = r["notes"] + " (462 frames >100 ms)."
-        res_fds_hitch = build.compute_mw_score_v21(fds, mt241_logged, as_of_day="2026-12-28")
+        fds_logged = copy.deepcopy(mac_tests)
+        longest_fds = max(
+            (r for r in fds_logged if r.get("project_id") == "florida-driving-sim"),
+            key=build._parse_run_minutes_v21,
+        )
+        dur = build._parse_run_minutes_v21(longest_fds)
+        longest_fds["hitches_gt100ms"] = int(dur * 3.77)
+        longest_fds["duration_min"] = dur
+        longest_fds["notes"] = longest_fds["notes"] + f" ({longest_fds['hitches_gt100ms']} frames >100 ms)."
+        res_fds_hitch = build.compute_mw_score_v21(fds, fds_logged, as_of_day="2026-12-28")
         # 4.0 (hitch cap) + 1.5 pacing + 1.8 features = 7.3
         self.assertEqual(res_fds_hitch["breakdown"]["stability"], 7.3)
 

@@ -224,7 +224,7 @@ class WaveA16GbPeakTests(unittest.TestCase):
 class WaveAUmamiAnd404Tests(unittest.TestCase):
     def test_meta_sample_rate_and_zero_legacy_umami_attributes(self):
         meta = build.load_json("meta.json")
-        self.assertAlmostEqual(float(meta["umami_sample_rate"]), 0.6, places=2)
+        self.assertAlmostEqual(float(meta["umami_sample_rate"]), 1.0, places=2)
         self.assertEqual(meta["mw_score_mode"], "preview_v21")
         self.assertEqual(meta["mw_score_preview_until"], "2027-01-01")
         self.assertNotIn("data-umami-event", read(DOCS / "app.js"))
@@ -250,10 +250,13 @@ class WaveAUmamiAnd404Tests(unittest.TestCase):
         home_html = read(DOCS / "index.html")
         scripts = re.findall(r"<script(?:\s[^>]*)?>(.*?)</script>", home_html, re.S)
         ctrl_js = next(s for s in scripts if "mw_um_s_v1" in s and "window.mwTrack" in s)
+        sampled_tag = build.build_analytics_tag(dict(build.load_json("meta.json"), umami_sample_rate=0.6))
+        ctrl_js_sampled = re.search(r"<script(?:\s[^>]*)?>(.*?)</script>", sampled_tag, re.S).group(1)
 
         harness = (
             URL_POLYFILL_JS
             + "\nconst CTRL = " + json.dumps(ctrl_js) + ";\n"
+            + "const CTRL_SAMPLED = " + json.dumps(ctrl_js_sampled) + ";\n"
             + """
 function runScenario(cfg) {
   const createdScripts = [];
@@ -310,7 +313,7 @@ function runScenario(cfg) {
   const origRand = Math.random;
   Math.random = () => cfg.rand;
   try {
-    const fn = new Function('window', 'document', 'URL', CTRL);
+    const fn = new Function('window', 'document', 'URL', cfg.ctrl || CTRL);
     fn(window, document, URL);
     loadListeners.forEach(cb => cb());
     if (cfg.after) cfg.after(window, clickListeners);
@@ -327,10 +330,10 @@ out.fileMode = runScenario({
   after(w) { w.mwTrack('gap:m4-16', { always: true, dedupe: true }); }
 });
 
-// 2. Production sampled-in: 1 clean PV, 10 chip/RAM replaceState updates = 0 extra PVs, gap:m4-16 dedupes once with 0 props
+// 2. Production 100% live (umami_sample_rate=1.0): 1 clean PV, 10 chip/RAM replaceState updates = 0 extra PVs, gap:m4-16 dedupes once with 0 props
 out.prodIn = runScenario({
   protocol: 'https:', hostname: 'metalwatch-vi.github.io', pathname: '/', search: '?chip=m4&ram=16', hash: '#mac-checker',
-  referrer: 'https://google.com/search?q=secret#frag', rand: 0.2,
+  referrer: 'https://google.com/search?q=secret#frag', rand: 0.95,
   after(w, clicks) {
     for (let i = 0; i < 10; i++) {
       w.history.replaceState(null, '', '/?chip=m' + ((i % 6) + 1) + '&ram=16#mac-checker');
@@ -351,15 +354,17 @@ out.prodIn = runScenario({
   }
 });
 
-// 3. Sampled-out non-AI referrer: 0 pageviews, but always:true KPI still fires
+// 3. Sampled-out non-AI referrer (under 0.6 rate): 0 pageviews, but always:true KPI still fires
 out.prodOut = runScenario({
+  ctrl: CTRL_SAMPLED,
   protocol: 'https:', hostname: 'metalwatch-vi.github.io', pathname: '/16gb/',
   referrer: 'https://reddit.com/r/macgaming?x=1', rand: 0.95,
   after(w) { w.mwTrack('submit-benchmark', { always: true }); }
 });
 
-// 4. Sampled-out AI referrer bypasses sampling and strips query/hash from referrer
+// 4. Sampled-out AI referrer (under 0.6 rate) bypasses sampling and strips query/hash from referrer
 out.aiRef = runScenario({
+  ctrl: CTRL_SAMPLED,
   protocol: 'https:', hostname: 'metalwatch-vi.github.io', pathname: '/compare/',
   referrer: 'https://chatgpt.com/c/abc-123?utm_source=chatgpt#top', rand: 0.95,
 });

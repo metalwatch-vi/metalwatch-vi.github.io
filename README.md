@@ -23,13 +23,13 @@ Independent tracker for running, translating, or recompiling Xbox Series and PS5
 
 | Port | MW-Score | Best Verified Native FPS | Stack | Repo |
 | :--- | :---: | :--- | :--- | :--- |
-| **Hayt (dartersfloss)** | [**90.0** (S)](https://metalwatch-vi.github.io/#proj-hayt) | 36.6 avg (M5 Pro 24 GB) | Native Metal · Rosetta | [dartersfloss/hayt](https://github.com/dartersfloss/hayt) |
+| **Hayt (dartersfloss)** | [**90.8** (S)](https://metalwatch-vi.github.io/#proj-hayt) | 41.2 med (M4 Max 64 GB) | Native Metal · Rosetta | [dartersfloss/hayt](https://github.com/dartersfloss/hayt) |
 | **BareMetalVI** | [**72.6** (B+)](https://metalwatch-vi.github.io/#proj-baremetalvi) | 20.0 med (M4 Pro 48 GB) | Pure ARM64 · Direct Metal | [BareMetalVI/BareMetalVI](https://github.com/BareMetalVI/BareMetalVI) |
 | **Silica** | [**52.0** (C-)](https://metalwatch-vi.github.io/#proj-silica) | Self-reported | Native Metal · Rosetta | [Silica01/Silica](https://github.com/Silica01/Silica) |
 | **VIvid (Deya012 Native Metal · 16 GB)** | [**51.4** (C)](https://metalwatch-vi.github.io/#proj-deya012-macos-metal) | 4.5 FPS (M4 16 GB) | Native Metal · Rosetta | [Deya012/VIvid](https://github.com/Deya012/VIvid) |
 | **shitisix Native-Victory (ARM64)** | [**47.0** (C-)](https://metalwatch-vi.github.io/#proj-shitisix-native-victory) | Self-reported | Pure ARM64 · Direct Metal | [shitisix/native-victory-macos](https://github.com/shitisix/native-victory-macos) |
 
-Tracking **49** projects (**39** active, 10 archived) and **378** audited M1-M6 Mac runs · Updated `2026-12-31T18:00:00Z` · Full table & chip hubs: [M1](https://metalwatch-vi.github.io/m1/) · [M2](https://metalwatch-vi.github.io/m2/) · [M3](https://metalwatch-vi.github.io/m3/) · [M4](https://metalwatch-vi.github.io/m4/) · [M5](https://metalwatch-vi.github.io/m5/) · [M6](https://metalwatch-vi.github.io/m6/).
+Tracking **50** projects (**40** active, 10 archived) and **405** audited M1-M6 Mac runs · Updated `2027-01-01T10:35:00Z` · Full table & chip hubs: [M1](https://metalwatch-vi.github.io/m1/) · [M2](https://metalwatch-vi.github.io/m2/) · [M3](https://metalwatch-vi.github.io/m3/) · [M4](https://metalwatch-vi.github.io/m4/) · [M5](https://metalwatch-vi.github.io/m5/) · [M6](https://metalwatch-vi.github.io/m6/).
 
 ## Apple Silicon Reality Check (RAM & GPU Floors)
 
@@ -62,8 +62,8 @@ Tracking **49** projects (**39** active, 10 archived) and **378** audited M1-M6 
 
 | PC Reference | PortWatch Lab | Windows D3D12 | Status |
 | :--- | :---: | :--- | :--- |
-| **Suspect** | **96.9%** | 30.0 FPS Lab · 0.09 crashes/h | GitHub Live (★ 814 · v3.2.2) · #1 >=100 PortWatch Lab (96.9%) |
-| **larp-more-better** | **96.5%** | 30.0 FPS Lab · 0.19 crashes/h | GitHub Live (★ 2.93k · v0.9.1) · #2 >=100 PortWatch Lab (96.5%) |
+| **Suspect** | **97.6%** | 30.0 FPS Lab · 0.08 crashes/h | GitHub Live (★ 836 · v3.3.0) · #1 >=100 PortWatch Lab (97.6%) |
+| **larp-more-better** | **96.5%** | 30.0 FPS Lab · 0.19 crashes/h | GitHub Live (★ 2.94k · v0.9.1) · #2 >=100 PortWatch Lab (96.5%) |
 
 - **PS5 Watch (PPSA38500):** 0 macOS / MoltenVK boots yet (PS5 Private PC Builds, KytyPS5, AnyPS5-ARM, Metaspero) - see [PS5 Watch](https://metalwatch-vi.github.io/#ps5).
 
