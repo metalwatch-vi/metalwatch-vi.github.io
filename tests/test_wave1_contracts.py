@@ -199,7 +199,7 @@ class PlaybookTests(unittest.TestCase):
 
     def test_guide_version_parity(self):
         guides = self.book["guides"]
-        self.assertEqual(len(guides), 14)
+        self.assertEqual(len(guides), 17)
         for guide in guides:
             name = guide["slug"] + ".md"
             source = read(ROOT / "data/guides" / name)
@@ -226,7 +226,7 @@ class PlaybookTests(unittest.TestCase):
     def test_markdown_budgets_links_and_conflicts(self):
         core = read(DOCS / "playbook.md")
         router = read(DOCS / "playbook/index.md")
-        self.assertLessEqual(len(core.encode()), 55000)
+        self.assertLessEqual(len(core.encode()), 65000)
         self.assertLessEqual(len(router.encode()), 8500)
         for path in [*("catalog/" + name for name in self.catalogs),
                      *("guides/" + g["slug"] + ".md" for g in self.book["guides"])]:
@@ -307,7 +307,7 @@ class SiteTests(unittest.TestCase):
     def test_sitemap_and_seo(self):
         sitemap = ET.parse(DOCS / "sitemap.xml")
         urls = {loc.text for loc in sitemap.findall(".//{*}loc")}
-        self.assertEqual(len(urls), 36)
+        self.assertEqual(len(urls), 39)
         for path in ("air-mod", "m6", "ports/winmac", "ports/florida-driving-sim", "ports/vodka-macos", "ports/macbox-gdk", "ports/baremetalvi"):
             self.assertIn(f"https://metalwatch-vi.github.io/{path}/", urls)
             page = read(DOCS / path / "index.html")
@@ -334,6 +334,17 @@ class SiteTests(unittest.TestCase):
         md = re.search(r'<template id="pb-offline-md">(.*?)</template>', page, re.S).group(1)
         self.assertEqual(html.unescape(md), read(DOCS / "playbook/index.md"))
         self.assertLess(page.index("if (offline)"), page.index("fetch('../playbook.md')"))
+        pb_data_path = DOCS / "playbook/playbook-data.js"
+        pb_js_path = DOCS / "playbook/playbook.js"
+        self.assertTrue(pb_data_path.is_file(), "Missing docs/playbook/playbook-data.js")
+        self.assertTrue(pb_js_path.is_file(), "Missing docs/playbook/playbook.js")
+        self.assertIn('<script src="playbook-data.js?v=', page)
+        self.assertIn('<script src="playbook.js?v=', page)
+        pb_data_txt = read(pb_data_path)
+        pb_js_txt = read(pb_js_path)
+        self.assertTrue(pb_data_txt.startswith("window.MW_PB_CAT = "))
+        self.assertNotIn("fetch(", pb_data_txt)
+        self.assertNotIn("fetch(", pb_js_txt)
 
     def test_shared_publish_gates(self):
         checks = (

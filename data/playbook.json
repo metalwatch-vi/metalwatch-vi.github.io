@@ -3,14 +3,14 @@
   "meta": {
     "title": "Apple Silicon Porting Playbook & Bottlenecks",
     "subtitle": "Cross-project Metal 3 / Metal 4, Apple7-Apple11 (M1-M6), Darwin Mach VM & UMA engineering dossier for Xbox Series X|S (1.0.2.1) and PS5 (PPSA38500) compatibility runtimes on macOS.",
-    "version": "v3.17",
-    "updated_utc": "2026-12-31T19:30:00Z",
+    "version": "v3.18",
+    "updated_utc": "2027-01-02T19:00:00Z",
     "cadence": "Versioned Schema v2.1 micro-updates on verified breakthroughs/corrections + weekly Deep Research delta across Apple Metal docs, KosmicKrisp, nxnative, Mullion, MoltenVK, DXMT, and tracked Mac & clean-room donor repos.",
     "agent_headline": "Apple Silicon porting reference for coding agents (Schema v2.1)",
-    "agent_pitch": "Start with the symptom router at /playbook/index.md. The overview in /playbook.md links to four detailed catalogs and fourteen engineering guides. Use /playbook.json for the complete structured data and /playbook/delta.md for recent changes.",
+    "agent_pitch": "Start with the symptom router at /playbook/index.md. The overview in /playbook.md links to four detailed catalogs and seventeen engineering guides. Use /playbook.json for the complete structured data and /playbook/delta.md for recent changes.",
     "whats_new": [
-      "v3.17 (14 Lossless Blueprints; 10 GOLD + DR-1/2/3 primary audits + promoted WATCH): Updated 11 blueprints losslessly and refreshed Frontpage Spotlight (Metal 4 vs Metal 3 MTLEvent timeout asymmetry, silent q4 8 s watchdog Hayt #155, dual retirement accounting & async mtl4_fg_ev #120 2,004->0 waits / -66.8% present; Mullion #832 31->116 FPS late samplers, #833 -133 MB PSO arena, #831 Release TBAA UB, #830 +13.4% replace-blend, #809 -49.1% MSAA resolve, Hayt #123 helper-lane fireflies, Hayt #150 64-job RT decode +1.6% live, BareMetalVI #1253 -86% LDS atomics & #1251/#1254 XPC contagion; Mast #161 lock-free mach_vm_remap write-watch, WinMac #881 -7% FEX disableafp, Hayt #134 arm64 ANE XPC worker, Hayt #152 16 GB Air memcache trim & XNU THREAD_PRECEDENCE_POLICY QoS-erasure audit); +7 patterns, +5 traps, +4 errata, +4 dead ends, +2 hypotheses.",
-      "Prior lossless baseline (v3.11-v3.16): 14 deep blueprints covering GPU-counted indirects (149.5x), AGX dual-VA incoherence, 4 MiB lazy residency, Mast 1.0.40, MetalSharp-Wine v18, Apple7/8 ROG, and Metal 4 idle telemetry (preserved in full catalogs and blueprints)."
+      "v3.18 (17 Lossless Blueprints; 10 GOLD + 3 Deep Research Rounds + Playbook HTML Diet): Split 3 new blueprints (+zero-wine-jit-crossarch, +tbdr-tile-sizing-indirect-icb, +fg-ane-vrr-pacing) keeping every guide <=44 KB, and moved Tier 1-3 catalog hydration into file://-safe playbook-data.js + playbook.js (-150+ KB HTML). Integrated Mast 1.1.0 ARM64EC default (+23.2% med M5 Air, Hayt #65), ARM64 Wine <4 GiB Swift LeastValidPointerValue crash fix (11/36->0/36, ZverDVD #36), bit-exact ir::sites Dense CSR compile (9.73x wall-clock 42.6->4.38s, Hayt #243), Metal 4 mid-CB scratch lifetime & BLAS cap (Hayt #218, WinMac #950, FDS 83f4a88), Apple9 RT alias barrier (33->0 faults, WinMac #944), Mullion #838/#839/#857 (3.17x residency, -28.9% blit, +16-28% HSR stats), 16-18 GB 8-switch unwire (-3.14 GiB Metal / -40% swap I/O + XNU ri_phys_footprint law, WinMac #934), Welch TBDR tile_kinds (-0.923 ms/f WinMac #948, +1.55% Hayt #200) & 8x8 SIMD32 (-29.3% Hayt #212), Wave64 particle sync (HybridMac #184), Apple7-9 1-slice shadow array (ZverDVD #35), XNU QoS ladder (Hayt #169, WinMac #949), CoreAudio >768 & DualSense BT sniff (WinMac #940/#935, Hayt #210), 2-way LRU BufferShard (Hayt #215), and FG-active ANE/VRR recovery (Hayt #236/#241/#231, HybridMac #141/#174); +10 patterns, +5 traps, +3 errata, +1 hypothesis.",
+      "Prior lossless baseline (v3.11-v3.17): 14 deep blueprints covering Metal 4 MTLEvent timeout asymmetry, silent q4 8 s watchdog, late D3D12 samplers (3.7x M1), -133 MB PSO arena, helper-lane fireflies, 64-job RT decode, -86% LDS atomics, Mast #161 mach_vm_remap write-watch, and GPU-counted ICBs (149.5x) (preserved 100% losslessly across 17 blueprints and 4 catalogs)."
     ],
     "agent_quickstart": [
       "Apply Tier 0/1 wins first (pat-residency-cliff, pat-bvh-lanes, pat-minimal-tex-usage, pat-native-f16-mvk, pat-icb-indirect, pat-watch-compaction, pat-bcpack-bc7-shift, pat-console-insn-prepatch).",
@@ -19,7 +19,7 @@
       "Enforce do_not_combine_with & requires edges (never mix pat-serial-compute-direct + dead-serial-compute-blanket, pat-depth-blit-readback + dead-heldwork-texback-pair, or pat-evict-offlock-reaper + dead-blind-eviction-quotas).",
       "Check routing_table, traps[], compiler_errata[], guest_quirks[], and dead_ends[] before debugging hangs, slow modes, leaks, or shader errors.",
       "Enforce internal-resolution parity on all A/B runs: Series S defaults to 2/3 linear render scale (0.667x = 4/9 pixels, 2.25x fewer than 1:1) across MacBox, WinMac, larp-macos, and BareMetalVI (only MACBOX_FIDELITYFX_NATIVE=1 forces 1:1), and verify non-zero GPU pass time via MTL4CounterHeap or WINMAC_METAL_GPU_TIMES=1 before toggling pass/denoiser lists (only 2/17 community denoisers active).",
-      "PC-to-Mac Porting Sieve: 70-80% of Windows PC VODKA/Larp changes (DLSS/Reflex/NGX, Adrenalin/amdxc64 quirks, WDDM discrete-VRAM sizing, native RDNA Wave64) do not apply on Apple Silicon; port only verified host-CPU, UMA, Wave32, and RT invariants routed across the 14 Blueprints and cross-check the Negative-Result Shield before porting."
+      "PC-to-Mac Porting Sieve: 70-80% of Windows PC VODKA/Larp changes (DLSS/Reflex/NGX, Adrenalin/amdxc64 quirks, WDDM discrete-VRAM sizing, native RDNA Wave64) do not apply on Apple Silicon; port only verified host-CPU, UMA, Wave32, and RT invariants routed across the 17 Blueprints and cross-check the Negative-Result Shield before porting."
     ],
     "routing_table": [
       {
@@ -53,7 +53,9 @@
           "dead-baremetal-guest-mixed-demote",
           "pat-hayt-4mib-lazy-residency-and-vm-telemetry",
           "trap-zero-swap-compressor-wall-and-soak-confounder",
-          "trap-uma-suballoc-oob-wholeheap-and-vrr-drawable"
+          "trap-uma-suballoc-oob-wholeheap-and-vrr-drawable",
+          "pat-winmac-934-18gb-8switch-unwire-and-pro-rt-heap",
+          "trap-xnu-ri-phys-footprint-vs-metal-unwire"
         ],
         "guide": "residency-heaps-uma"
       },
@@ -85,7 +87,8 @@
           "trap-rootview-32mib-bvh-cliff",
           "dead-silent-force-opaque-cuts",
           "pat-hayt-metal-rt-zero-dead-blas-and-rt-batch",
-          "pat-hayt-150-rt-decode-64job-and-lpt-blas"
+          "pat-hayt-150-rt-decode-64job-and-lpt-blas",
+          "pat-mtl4-sub-scratch-rt-alias-and-blas-cap"
         ],
         "guide": "rt-bvh-metalfx-denoised"
       },
@@ -154,7 +157,9 @@
           "pat-hayt-120-155-async-mtl4-fg-and-q4-gate",
           "trap-mtl4-event-timeout-asymmetry-silent-q4",
           "trap-dual-retirement-allocator-reset-uaf",
-          "dead-winmac-914-alias-before-silent-stall"
+          "dead-winmac-914-alias-before-silent-stall",
+          "pat-mtl4-sub-scratch-rt-alias-and-blas-cap",
+          "pat-mullion-838-839-857-mtl4-residency-hazards-hsr"
         ],
         "guide": "metal4-sync-compute-tbdr"
       },
@@ -168,7 +173,9 @@
           "trap-apple7-agx-background-far0x10-panic",
           "pat-game-mode-optin-appnap-union-span",
           "pat-shared-tdp-passive-sync",
-          "pat-baremetal-1253-lds-atomics-hayt-152-air"
+          "pat-baremetal-1253-lds-atomics-hayt-152-air",
+          "pat-winmac-940-935-audio-period-dualsense-tcc",
+          "trap-coreaudio-768-period-deadlock-and-bt-sniff"
         ],
         "guide": "darwin-io-tdp-runtime"
       },
@@ -183,7 +190,8 @@
           "trap-darwin-sched-yield-depress-rosetta-pri31",
           "trap-wine-qos-eperm-priority-inversion",
           "bn-ft-mullion-nextdrawable-sync-stall",
-          "trap-xnu-thread-precedence-erases-qos"
+          "trap-xnu-thread-precedence-erases-qos",
+          "pat-hayt-169-tiered-qos-and-fds-handoff-sigterm"
         ],
         "guide": "darwin-scheduler-present"
       },
@@ -201,7 +209,8 @@
           "err-winmac-880-mesh-export-order-and-msc-refusal",
           "pat-mullion-832-833-late-samplers-pso-arena",
           "trap-mtlcompilerservice-xpc-contagion-and-sigterm",
-          "dead-metal-retry-loaded-mtlfunction-cache"
+          "dead-metal-retry-loaded-mtlfunction-cache",
+          "pat-hayt-243-irsites-dense-csr-and-pso-reuse"
         ],
         "guide": "air-mtlb-archives"
       },
@@ -230,7 +239,8 @@
           "trap-staging-mutex-gpu-wait-and-zc-pins",
           "hyp-apple-128b-spsc-16k-staging-and-pc-ceiling",
           "pat-hayt-struct-refresh-cache-and-upload-once",
-          "dead-baremetal-close-time-desc-bitmaps-1229"
+          "dead-baremetal-close-time-desc-bitmaps-1229",
+          "pat-hayt-215-buffershard-2way-lru-and-meet-opt"
         ],
         "guide": "streaming-upload-cpu-sync"
       },
@@ -248,44 +258,78 @@
           "err-hayt-123-frag-simd-helper-lane-leak",
           "err-winmac-699-cubearray-apple10-and-base-mip",
           "err-mullion-755-757-preapple9-sparse-depth-ts",
-          "hyp-apple11-forward-progress-simdgroup-parallel"
+          "hyp-apple11-forward-progress-simdgroup-parallel",
+          "err-hybridmac-184-wave64-particle-half-sync",
+          "err-zverdvd-35-apple7-9-shadow-2d-vs-2darray",
+          "err-baremetal-1261-1267-null-tex-ub-depth-mip"
         ],
         "guide": "agx-wave32-rog-invariance"
+      },
+      {
+        "symptom": "Zero-Wine Mast ARM64EC, ARM64 Wine <4 GiB Swift crash, FEX SMC",
+        "ids": [
+          "pat-mast-110-arm64ec-default-and-swift-4gb",
+          "trap-arm64-wine-malloc-below-4gb-swift-crash",
+          "pat-mast-161-remap-writewatch-winmac-881-afp",
+          "pat-mast-1040-wine18-arm64ec-and-air-720p",
+          "hyp-xnative-v89-single-proc-jit-and-coherence"
+        ],
+        "guide": "zero-wine-jit-crossarch"
+      },
+      {
+        "symptom": "TBDR tile_kinds sizing, 8x8 SIMD32 compute, GPU ICBs, M1/M2 mesh",
+        "ids": [
+          "pat-tbdr-tile-kinds-survey-and-8x8-simd32",
+          "pat-gpu-counted-icb-mesh-fusion-rt-batch",
+          "dead-hayt-152-gpu-icb-compaction-air16",
+          "hyp-gpu-stream-compacted-dense-icb"
+        ],
+        "guide": "tbdr-tile-sizing-indirect-icb"
+      },
+      {
+        "symptom": "FG-only ANE XPC worker, 500 ms FG lockout, VRR/LPM way pacing",
+        "ids": [
+          "pat-hayt-134-xpc-ane-worker-fp16-contract",
+          "pat-fg-presenter-recovery-vrr-obs-least-way",
+          "trap-fg-500ms-lockout-way-ratchet-and-presentedtime0",
+          "pat-async-present-ring-mtl4-present-done"
+        ],
+        "guide": "fg-ane-vrr-pacing"
       }
     ],
     "featured_breakthroughs": [
       {
-        "id": "bt-mtl4-timeout-dual-retire-fg",
+        "id": "bt-mast110-arm64ec-swift4gb-v318",
         "tier": "ADAMANTIUM",
-        "hardware": "Apple9/10 (M3-M5) · Metal 4 vs Metal 3",
-        "metric": "2,004->0 waits · -66.8% present · 8 s q4 recovery",
-        "title": "Metal 4 MTLEvent Timeout Asymmetry, Silent q4 Stall Recovery & Async FG Sync",
-        "summary": "MTL4CommandQueue.waitForEvent silently unblocks on timeout (iogpu=0) while Metal 3 terminates CBs (~4001 ms); Hayt #155 gates cross-queue handoff (HG_RS) with an 8 s monotonic watchdog and dual retirement accounting (logical completion never resets MTL4CommandAllocator). Moving Redstone display handoff onto rcb + mtl4_fg_ev cuts M4 Max main-queue waits 2,004->0 and present_ms 2.17->0.72 ms (-66.8%, Hayt #120).",
+        "hardware": "M1-M6 · Zero-Wine ARM64EC & ARM64 Wine",
+        "metric": "+23.2% med M5 Air · -37% sync · 11/36->0/36 Swift",
+        "title": "Zero-Wine Mast 1.1.0 ARM64EC Default & ARM64 Wine <4 GiB Swift Crash Fix",
+        "summary": "Defaulting Zero-Wine Mast 1.1.0+ to ARM64EC lifts fanless M5 Air 16 GB +18.6% mean / +23.2% med / +31.4% min FPS with sync_ms -37.0% and flat 12.8 ms cpu_gap (vs 69.5 ms x86-64, Hayt #65). On ARM64 Wine, Swift's LeastValidPointerValue (0x100000000) misclassifies <4 GiB malloc pointers as extra inhabitants and skips retain; single-threaded malloc_zones[0] rotation in virtual_init() drops first-start faults 11/36 -> 0/36 (0/97, ZverDVD #36).",
+        "guide_slug": "zero-wine-jit-crossarch",
+        "source_ref": "Hayt #65 (6b675f2) + ZverDVD #36 + Swift/libmalloc"
+      },
+      {
+        "id": "bt-irsites-dense-csr-tilekinds-v318",
+        "tier": "ADAMANTIUM",
+        "hardware": "Apple7-10 (M1-M5) · DXIL/AIR & TBDR",
+        "metric": "9.73x compile (42.6->4.38s) · -0.923 ms TBDR · -29.3% 8x8",
+        "title": "Bit-Exact Dense-CSR Cold Compile (9.73x), Welch TBDR tile_kinds & Full-SIMD 8x8",
+        "summary": "Replacing HashMap/BTreeSet hot paths with dense CSR arrays in ir::sites cuts 36-walk ray-query cold compile 7.66x CPU / 9.73x wall-clock (42.6 -> 4.38 s, 0/59 blake3 mismatches, Hayt #243). Welch-gated per-pass TBDR tile_kinds surveys save -0.923 ms/f (WinMac #948, z=2.5-10.9) and +1.55% med FPS (Hayt #200, 16,994 px bit-exact), while 8x8 vs half-SIMD 8x2 cuts ambient_gather -29.3% (Hayt #212).",
+        "guide_slug": "air-mtlb-archives",
+        "source_ref": "Hayt #243/#200/#212 + WinMac #948"
+      },
+      {
+        "id": "bt-mtl4-scratch-rtalias-hsr-v318",
+        "tier": "ADAMANTIUM",
+        "hardware": "Apple7-10 (M1-M5) · Metal 4 Sync & 18 GB UMA",
+        "metric": "33->0 faults · -28.9% blit · +16-28% HSR · -3.14 GiB 18G",
+        "title": "Metal 4 Mid-CB Scratch Lifetime, Apple9 RT Alias (33->0), Hazards & 16-18 GB Unwiring",
+        "summary": "Submission-wide sub_retain/sub_unres and HAYT_M4_RT_SIDE=8 harden Metal 4 RT splits (Hayt #218), surgical Apple9 intra-encoder ResourceAlias before RT decode/builds drops faults 33->0 (WinMac #944), and Mullion #838/#839/#857 add 3.17x C pointer-set residency, -28.9% blit hazards, and +16-28% HSR pipeline stats. On 18 GB Macs, 8-switch lazy-wrap unwiring cuts Metal alloc -3.14 GiB, swap I/O -40%, and p95 -5.0 ms (WinMac #934).",
         "guide_slug": "metal4-sync-compute-tbdr",
-        "source_ref": "Hayt #155/#120 + WinMac #909/#914 + Apple Metal 4 Docs"
-      },
-      {
-        "id": "bt-compiler-m1m2-rt-lds-v317",
-        "tier": "ADAMANTIUM",
-        "hardware": "Apple7-10 (M1-M5) · DXIL/AIR & Metal 4",
-        "metric": "31->116 FPS M1 · -133 MB PSO · -86% LDS · +1.6% live RT",
-        "title": "Late D3D12 Samplers (3.7x M1), -133 MB PSO Arena, Helper-Lane Fix, 64-Job RT Decode & -86% LDS Atomics",
-        "summary": "Submit-time D3D12 sampler evaluation lifts M1 Pro 43-denoise 31->116 FPS (+274%, Mullion #832), flat string arenas save -133 MB/35k PSOs (#833), and #831 fixes Release-only strict-aliasing UB dropping 136 compute barriers. Hayt #123 masks fragment helper lanes (fireflies 11/16->0/15), Hayt #150 batches 64 RT decode jobs (+1.6% med / +3.8% P5 live M4 Max FG=0), and BareMetalVI #1253 cuts LDS-atomic kernels 1.36->0.19 ms (-86%).",
-        "guide_slug": "agx-wave32-rog-invariance",
-        "source_ref": "Mullion #831/#832/#833 + Hayt #123/#150 + BareMetalVI #1253"
-      },
-      {
-        "id": "bt-arm64ec-xpc-ane-air-xnu",
-        "tier": "ADAMANTIUM",
-        "hardware": "M1-M6 · ARM64EC, ANE XPC, 16 GB Air & XNU",
-        "metric": "0 SIGBUS ARM64EC · -7% FEX CPU · 100% ANE RAM free",
-        "title": "Lock-Free ARM64EC Write-Watch, FEX disableafp (-7% CPU), Out-of-Process ANE XPC & XNU QoS Audit",
-        "summary": "Mast #161 resolves deterministic 3/3 ARM64EC PAGE_READONLY SIGBUS via lock-free W^X mach_vm_remap shared-alias write-back (0 faults, EXIT=0), while WinMac #881 cuts M4 Air CPU cycles -7% via FEX disableafp + dirty-gated FPCR. Hayt #134 isolates Core ML ANE in a thin arm64 XPC worker (100% RAM reclaim on FG off), Hayt #152 trims 16 GB Air memcache, and XNU audits warn THREAD_PRECEDENCE_POLICY erases pthread QoS.",
-        "guide_slug": "aot-hw-tso-post-rosetta",
-        "source_ref": "Mast #161 + WinMac #881 + Hayt #134/#152 + XNU thread_policy.c"
+        "source_ref": "Hayt #218 + WinMac #944/#934 + Mullion #838/#839/#857"
       }
     ],
-    "featured_more_leads": "More v3.17 breakthroughs: BareMetalVI #1251/#1254 MTLCompilerService XPC contagion & #1256/#1257 SIGTERM pthread_sigmask (14/14->0), Mullion #830 +13.4% replace-blend & #809 -49.1% MSAA resolve & #755/#757 M1 errata, WinMac #699 Apple10 cube-array fix & #905 early PSO warmup, HybridMac #170 UMA OOB 4-probe protocol, and Apple11 forwardProgressUsage frontier."
+    "featured_more_leads": "More v3.18 breakthroughs (17 Blueprints): HybridMac #184 Wave64->2xSIMD32 44x particle sync (mem_device), ZverDVD #35 Apple7-9 1-slice MTLTextureType2DArray shadow drop (5.9%->0.9%), Hayt #169 & WinMac #949 XNU QoS ladder (86->2 hitches M5 Air), WinMac #940/#935 CoreAudio >768 deadlock & DualSense BT sniff effort-6 lock + Hayt #210 Rust CELT, Hayt #215 2-way LRU BufferShard (-53.3% cpu_gap), FDS c090c0e/fa5682a/83f4a88, and FG-active ANE/VRR recovery (Hayt #236 +50% / #241 / #231, HybridMac #141/#174)."
   },
   "guides": [
     {
@@ -421,7 +465,7 @@
     },
     {
       "slug": "rt-bvh-metalfx-denoised",
-      "title": "Persistent Console BVH Mirroring, HW RT & MetalFX Reconstruction (v1.14)",
+      "title": "Persistent Console BVH Mirroring, HW RT & MetalFX Reconstruction (v1.15)",
       "seo_title": "Metal HW Ray Tracing, BVH & MetalFX Temporal Guide | MetalWatch VI",
       "seo_description": "Metal hardware RayQuery & BVH on M3-M6 Apple Silicon: PreferFastIntersection TLAS (-25.5 ms), 64 MiB BLAS compaction, multi-Mac limits & MetalFX temporal.",
       "seo_keywords": [
@@ -447,7 +491,7 @@
         "Wine + D3DMetal / Mullion"
       ],
       "published_utc": "2026-12-09T03:45:00Z",
-      "updated_utc": "2026-12-31T19:30:00Z",
+      "updated_utc": "2027-01-02T19:00:00Z",
       "related_ids": [
         "pat-bvh-lanes",
         "pat-retina-metalfx",
@@ -469,13 +513,14 @@
         "pat-metalfx-sync-init-rt-reuse-uma16",
         "trap-baremetal-rt-off-swbvh-and-mip768",
         "pat-hayt-metal-rt-zero-dead-blas-and-rt-batch",
-        "pat-hayt-150-rt-decode-64job-and-lpt-blas"
+        "pat-hayt-150-rt-decode-64job-and-lpt-blas",
+        "pat-mtl4-sub-scratch-rt-alias-and-blas-cap"
       ],
-      "version": "v1.14"
+      "version": "v1.15"
     },
     {
       "slug": "upscaling-nax-metalfx",
-      "title": "MetalFX 4, FSR 4 INT8 NAX, MTLTensor & HDR10 Reconstruction (v1.7)",
+      "title": "MetalFX 4, FSR 4 INT8 NAX, MTLTensor & HDR10 Reconstruction (v1.8)",
       "seo_title": "MetalFX 4, FSR 4 NAX & WWDC26 MTLTensor Guide | MetalWatch VI",
       "seo_description": "Optimize Apple Silicon upscaling & FG (M1-M6): WWDC26 FP8 E8M0 MTLTensor, cooperative_tensor chains, MetalFX 4 residency, FSR 4 INT8 & HDR10 pacing.",
       "seo_keywords": [
@@ -502,7 +547,7 @@
         "Wine + D3DMetal / Mullion"
       ],
       "published_utc": "2026-12-19T12:00:00Z",
-      "updated_utc": "2026-12-31T19:30:00Z",
+      "updated_utc": "2027-01-02T19:00:00Z",
       "related_ids": [
         "pat-wwdc26-mtltensor-and-metalfx-residency",
         "pat-fsr4-nax-int8-mfxswitch",
@@ -522,7 +567,7 @@
         "pat-hayt-134-xpc-ane-worker-fp16-contract",
         "dead-ane-cpuandne-and-bnns-guaranteed-offload"
       ],
-      "version": "v1.7"
+      "version": "v1.8"
     },
     {
       "slug": "cpu-wall-hle-offloads",
@@ -585,7 +630,7 @@
     },
     {
       "slug": "tbdr-pass-fusion",
-      "title": "TBDR Pass Fusion, Indirect Splits, Tile Limits & Compression (v1.16)",
+      "title": "TBDR Pass Fusion, Indirect Splits, Tile Limits & Compression (v1.17)",
       "seo_title": "Apple GPU TBDR Pass Fusion & Metal 4 Barrier Guide | MetalWatch VI",
       "seo_description": "Apple Silicon TBDR guide: Memoryless RTs, minimal MTLTextureUsage, ICBs, 4K->720p HUD compositing, in-pass UAV barrier traps, 16px alignment.",
       "seo_keywords": [
@@ -612,7 +657,7 @@
         "MoltenVK / KosmicKrisp"
       ],
       "published_utc": "2026-12-07T18:00:00Z",
-      "updated_utc": "2026-12-31T19:30:00Z",
+      "updated_utc": "2027-01-02T19:00:00Z",
       "related_ids": [
         "pat-minimal-tex-usage",
         "pat-mullion-tbdr-passes",
@@ -647,11 +692,11 @@
         "dead-hayt-152-gpu-icb-compaction-air16",
         "hyp-deferred-occlusion-and-m1m2-mesh-pull"
       ],
-      "version": "v1.16"
+      "version": "v1.17"
     },
     {
       "slug": "darwin-io-tdp-runtime",
-      "title": "Darwin DirectStorage, Fault Recovery, Audio & Shared-TDP (v1.14)",
+      "title": "Darwin DirectStorage, Fault Recovery, Audio & Shared-TDP (v1.15)",
       "seo_title": "macOS DirectStorage IO, CAMetalLayer Stalls & TDP | MetalWatch VI",
       "seo_description": "Shared-TDP budgets on Apple Silicon: F_NOCACHE I/O, PSO warmup balance, runtime_options caching, MTL4Compiler migration, Instruments encoder traces.",
       "seo_keywords": [
@@ -677,7 +722,7 @@
         "Wine + D3DMetal / Mullion"
       ],
       "published_utc": "2026-12-07T18:00:00Z",
-      "updated_utc": "2026-12-31T19:30:00Z",
+      "updated_utc": "2027-01-02T19:00:00Z",
       "related_ids": [
         "pat-directstorage-pread",
         "pat-neonframes-stutter-16gb",
@@ -709,13 +754,15 @@
         "trap-apple9-mtl4-alias-agx-hangs",
         "trap-apple7-agx-background-far0x10-panic",
         "pat-metalfx-sync-init-rt-reuse-uma16",
-        "pat-baremetal-1253-lds-atomics-hayt-152-air"
+        "pat-baremetal-1253-lds-atomics-hayt-152-air",
+        "pat-winmac-940-935-audio-period-dualsense-tcc",
+        "trap-coreaudio-768-period-deadlock-and-bt-sniff"
       ],
-      "version": "v1.14"
+      "version": "v1.15"
     },
     {
       "slug": "aot-hw-tso-post-rosetta",
-      "title": "Post-Rosetta (macOS 28) Static AOT, HW TSO, Patching & ABI (v1.14)",
+      "title": "Post-Rosetta (macOS 28) Static AOT, HW TSO, Patching & ABI (v1.15)",
       "seo_title": "Post-Rosetta 2 (macOS 28): ARM64 AOT & Apple HW TSO | MetalWatch VI",
       "seo_description": "Post-Rosetta ARM64 Wine 12 + ARM64EC CrossArchitecture & FEX HW TSO: mandatory ntdll patches, Apple9+ ordering, Metal 3 barrier parity.",
       "seo_keywords": [
@@ -740,7 +787,7 @@
         "Hybrid Wine + Direct Metal"
       ],
       "published_utc": "2026-12-07T18:00:00Z",
-      "updated_utc": "2026-12-31T19:30:00Z",
+      "updated_utc": "2027-01-02T19:00:00Z",
       "related_ids": [
         "pat-arm64-neon-helpers",
         "pat-console-insn-prepatch",
@@ -765,11 +812,11 @@
         "hyp-zero-wineserver-and-ulock-events",
         "pat-mast-161-remap-writewatch-winmac-881-afp"
       ],
-      "version": "v1.14"
+      "version": "v1.15"
     },
     {
       "slug": "air-mtlb-archives",
-      "title": "Direct In-Process AIR, MTLB Containers, Pipeline Archives & Validation (v1.4)",
+      "title": "Direct In-Process AIR, MTLB Containers, Pipeline Archives & Validation (v1.5)",
       "seo_title": "Direct Metal AIR, MTLB Containers & Pipeline Archives | MetalWatch VI",
       "seo_description": "Direct in-process Metal AIR emission, 88-byte MTLB containers, bounded MTL4Compiler & lazy MTLBinaryArchive tooling, ABI skew guards, and 4-arm validation.",
       "seo_keywords": [
@@ -797,7 +844,7 @@
         "MoltenVK / KosmicKrisp"
       ],
       "published_utc": "2026-12-25T09:00:00Z",
-      "updated_utc": "2026-12-31T19:30:00Z",
+      "updated_utc": "2027-01-02T19:00:00Z",
       "related_ids": [
         "pat-air-archive-bound-and-lazy",
         "pat-metal4-archive-and-cache-hygiene",
@@ -814,13 +861,14 @@
         "err-winmac-880-mesh-export-order-and-msc-refusal",
         "pat-mullion-832-833-late-samplers-pso-arena",
         "trap-mtlcompilerservice-xpc-contagion-and-sigterm",
-        "dead-metal-retry-loaded-mtlfunction-cache"
+        "dead-metal-retry-loaded-mtlfunction-cache",
+        "pat-hayt-243-irsites-dense-csr-and-pso-reuse"
       ],
-      "version": "v1.4"
+      "version": "v1.5"
     },
     {
       "slug": "darwin-scheduler-present",
-      "title": "Darwin/XNU Scheduling, Rosetta Faults, Wine Exit & Split Present (v1.3)",
+      "title": "Darwin/XNU Scheduling, Rosetta Faults, Wine Exit & Split Present (v1.4)",
       "seo_title": "Darwin sched_yield, Rosetta Faults & Wine 484 ms Exit | MetalWatch VI",
       "seo_description": "Fix macOS sched_yield 10 ms parks, Rosetta rank-31 fault starvation, Wine 484.375 ms SIGKILL cache loss, and CAMetalLayer split present on Apple Silicon.",
       "seo_keywords": [
@@ -847,7 +895,7 @@
         "Pure ARM64 + Metal"
       ],
       "published_utc": "2026-12-26T20:00:00Z",
-      "updated_utc": "2026-12-31T19:30:00Z",
+      "updated_utc": "2027-01-02T19:00:00Z",
       "related_ids": [
         "pat-wine-detach-drain-484ms",
         "pat-darwin-short-yield-rosetta-pri63",
@@ -861,13 +909,14 @@
         "bn-ft-mullion-nextdrawable-sync-stall",
         "pat-mast-1040-wine18-arm64ec-and-air-720p",
         "hyp-zero-wineserver-and-ulock-events",
-        "trap-xnu-thread-precedence-erases-qos"
+        "trap-xnu-thread-precedence-erases-qos",
+        "pat-hayt-169-tiered-qos-and-fds-handoff-sigterm"
       ],
-      "version": "v1.3"
+      "version": "v1.4"
     },
     {
       "slug": "residency-heaps-uma",
-      "title": "MTLResidencySet, Adaptive UMA Fallback, Heap Partitioning & 16 GB Budgets (v1.3)",
+      "title": "MTLResidencySet, Adaptive UMA Fallback, Heap Partitioning & 16 GB Budgets (v1.4)",
       "seo_title": "Metal MTLResidencySet, Adaptive Fallback & 16 GB UMA | MetalWatch VI",
       "seo_description": "Two-mode adaptive MTLResidencySet (MoltenVK #2890 3.4x, Mullion #744), 16-64 MiB lifetime-partitioned MTLHeaps, placement sparse, AGX scratch & 16-24 GB caps.",
       "seo_keywords": [
@@ -895,7 +944,7 @@
         "MoltenVK / KosmicKrisp"
       ],
       "published_utc": "2026-12-26T20:00:00Z",
-      "updated_utc": "2026-12-31T19:30:00Z",
+      "updated_utc": "2027-01-02T19:00:00Z",
       "related_ids": [
         "pat-split-present-adaptive-residency",
         "pat-residency-cliff",
@@ -910,13 +959,16 @@
         "pat-hayt-4mib-lazy-residency-and-vm-telemetry",
         "trap-zero-swap-compressor-wall-and-soak-confounder",
         "hyp-pc-to-16gb-antifrag-v316-pack",
-        "trap-uma-suballoc-oob-wholeheap-and-vrr-drawable"
+        "trap-uma-suballoc-oob-wholeheap-and-vrr-drawable",
+        "pat-winmac-934-18gb-8switch-unwire-and-pro-rt-heap",
+        "pat-mullion-838-839-857-mtl4-residency-hazards-hsr",
+        "trap-xnu-ri-phys-footprint-vs-metal-unwire"
       ],
-      "version": "v1.3"
+      "version": "v1.4"
     },
     {
       "slug": "metal4-sync-compute-tbdr",
-      "title": "Metal 4 Sync, Apple9 Coherent Compute, HSR/Early-Z & Depth Invariance (v1.3)",
+      "title": "Metal 4 Sync, Apple9 Coherent Compute, HSR/Early-Z & Depth Invariance (v1.4)",
       "seo_title": "Apple9 Coherent Compute, TBDR HSR & Depth Invariance | MetalWatch VI",
       "seo_description": "Apple9 16x coherent compute 512 cap (Mullion #725), HSR/Early-Z visibility buffers & -96.875% SIMD atomics (#743), depth-prepass defused FMA (#730) & framebufferOnly.",
       "seo_keywords": [
@@ -944,7 +996,7 @@
         "MoltenVK / KosmicKrisp"
       ],
       "published_utc": "2026-12-26T20:00:00Z",
-      "updated_utc": "2026-12-31T19:30:00Z",
+      "updated_utc": "2027-01-02T19:00:00Z",
       "related_ids": [
         "pat-apple9-512-coherent-compute",
         "pat-tbdr-hsr-visibility-fma-invariance",
@@ -959,14 +1011,17 @@
         "pat-hayt-120-155-async-mtl4-fg-and-q4-gate",
         "trap-mtl4-event-timeout-asymmetry-silent-q4",
         "trap-dual-retirement-allocator-reset-uaf",
-        "dead-winmac-914-alias-before-silent-stall"
+        "dead-winmac-914-alias-before-silent-stall",
+        "pat-mtl4-sub-scratch-rt-alias-and-blas-cap",
+        "pat-mullion-838-839-857-mtl4-residency-hazards-hsr",
+        "trap-mtl4-midcb-scratch-uaf-and-err-serial-hole"
       ],
-      "version": "v1.3"
+      "version": "v1.4"
     },
     {
       "slug": "streaming-upload-cpu-sync",
-      "title": "Zero-Stall Texture Sync, Coalesced Blits, Staging Rings & Lock-Free Producer Handoffs (v1.1)",
-      "version": "v1.1",
+      "title": "Zero-Stall Texture Sync, Coalesced Blits, Staging Rings & Lock-Free Producer Handoffs (v1.2)",
+      "version": "v1.2",
       "priority": "Critical · #13",
       "chips": [
         "M1",
@@ -990,14 +1045,16 @@
         "hyp-apple-128b-spsc-16k-staging-and-pc-ceiling",
         "pat-hayt-struct-refresh-cache-and-upload-once",
         "trap-texture-at-rest-late-reactivation",
-        "dead-baremetal-close-time-desc-bitmaps-1229"
+        "dead-baremetal-close-time-desc-bitmaps-1229",
+        "pat-hayt-215-buffershard-2way-lru-and-meet-opt",
+        "hyp-xnative-v89-single-proc-jit-and-coherence"
       ],
-      "updated_utc": "2026-12-30T11:30:00Z"
+      "updated_utc": "2027-01-02T19:00:00Z"
     },
     {
       "slug": "agx-wave32-rog-invariance",
-      "title": "AGX Wave64->SIMD32 Proofs, Raster Order Groups, Float Invariance & Apple7-10 Errata (v1.2)",
-      "version": "v1.2",
+      "title": "AGX Wave64->SIMD32 Proofs, Raster Order Groups, Float Invariance & Apple7-10 Errata (v1.3)",
+      "version": "v1.3",
       "priority": "Critical · #14",
       "chips": [
         "M1",
@@ -1028,9 +1085,109 @@
         "err-hayt-123-frag-simd-helper-lane-leak",
         "err-winmac-699-cubearray-apple10-and-base-mip",
         "err-mullion-755-757-preapple9-sparse-depth-ts",
-        "hyp-apple11-forward-progress-simdgroup-parallel"
+        "hyp-apple11-forward-progress-simdgroup-parallel",
+        "err-hybridmac-184-wave64-particle-half-sync",
+        "err-zverdvd-35-apple7-9-shadow-2d-vs-2darray",
+        "err-baremetal-1261-1267-null-tex-ub-depth-mip",
+        "pat-hayt-215-buffershard-2way-lru-and-meet-opt"
       ],
-      "updated_utc": "2026-12-31T19:30:00Z"
+      "updated_utc": "2027-01-02T19:00:00Z"
+    },
+    {
+      "slug": "zero-wine-jit-crossarch",
+      "title": "Zero-Wine Mast, ARM64EC CrossArch, FEX SMC & <4 GiB Swift Fix (v1.0)",
+      "seo_title": "Zero-Wine Mast, ARM64EC JIT & Swift Fix | MetalWatch VI",
+      "seo_description": "Zero-Wine Mast 1.1.0 ARM64EC default (+23.2% M5 Air), ARM64 Wine <4 GiB Swift LeastValidPointerValue fix (11/36->0/36), FEX SMC 20x & xnative v89 JIT.",
+      "version": "v1.0",
+      "priority": "Critical · #15",
+      "chips": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6"
+      ],
+      "stacks": [
+        "Pure ARM64 + Metal",
+        "Hybrid Wine + Direct Metal"
+      ],
+      "summary": "Signed Mast 1.1.0+ ARM64EC default (+18.6% mean / +23.2% med fanless M5 Air, -37% sync_ms, Hayt #65), ARM64 Wine <4 GiB malloc vs Swift LeastValidPointerValue=0x100000000 single-threaded zone rotation (11/36->0/36, ZverDVD #36), CrossArch A/B benchmarks, Mast #161 mach_vm_remap write-watch, FEXCore 20x SMC, WinMac #881 disableafp, and xnative v89 single-process JIT.",
+      "related_ids": [
+        "pat-mast-110-arm64ec-default-and-swift-4gb",
+        "trap-arm64-wine-malloc-below-4gb-swift-crash",
+        "pat-mast-161-remap-writewatch-winmac-881-afp",
+        "pat-mast-1040-wine18-arm64ec-and-air-720p",
+        "pat-crossarch-arm64-16gb-lift",
+        "hyp-zero-wineserver-and-ulock-events",
+        "hyp-xnative-v89-single-proc-jit-and-coherence"
+      ],
+      "published_utc": "2027-01-02T19:00:00Z",
+      "updated_utc": "2027-01-02T19:00:00Z"
+    },
+    {
+      "slug": "tbdr-tile-sizing-indirect-icb",
+      "title": "TBDR Tile Sizing, Indirect Barrier Ladders & GPU-Counted ICBs (v1.0)",
+      "seo_title": "TBDR Tile Sizing, Indirect Barriers & ICBs | MetalWatch VI",
+      "seo_description": "Welch-gated per-pass TBDR tile_kinds surveys (-0.923 ms/f, +1.55% FPS), full-SIMD 8x8 (-29.3%), indirect barrier ladders, 149.5x GPU ICBs & Apple7/8 mesh fusion.",
+      "version": "v1.0",
+      "priority": "High · #16",
+      "chips": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6"
+      ],
+      "stacks": [
+        "Pure ARM64 + Metal",
+        "Hybrid Wine + Direct Metal",
+        "Wine + D3DMetal / Mullion",
+        "MoltenVK / KosmicKrisp"
+      ],
+      "summary": "Welch-gated per-pass TBDR tile-kinds.h surveys (WinMac #948 -0.923 ms/f z=2.5-10.9; Hayt #200 +1.55% med FPS 16,994 px bit-exact), Apple7-10 MSAA/imageblock limits, full-SIMD 8x8 vs half-SIMD 8x2 compute dispatch (Hayt #212 -29.3%), Apple7/8 indirect barrier ladders, Mullion #818 149.5x GPU-counted ICBs, BareMetalVI #1233/#1234 mesh fusion, and Hayt #152 fanless Air negative ICB ABBA.",
+      "related_ids": [
+        "pat-tbdr-tile-kinds-survey-and-8x8-simd32",
+        "pat-gpu-counted-icb-mesh-fusion-rt-batch",
+        "dead-hayt-152-gpu-icb-compaction-air16",
+        "hyp-gpu-stream-compacted-dense-icb"
+      ],
+      "published_utc": "2027-01-02T19:00:00Z",
+      "updated_utc": "2027-01-02T19:00:00Z"
+    },
+    {
+      "slug": "fg-ane-vrr-pacing",
+      "title": "Frame Generation, ANE XPC Offload, Split Present & VRR Pacing (v1.0)",
+      "seo_title": "Frame Gen, ANE XPC Offload & VRR Pacing | MetalWatch VI",
+      "seo_description": "Split Present CBs, MTLFXFrameInterpolator, 3-way ANE XPC worker (+50% FG-active), 500 ms lockout recovery, VRR obs_least & non-ratcheting way pacing.",
+      "version": "v1.0",
+      "priority": "High · #17",
+      "chips": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6"
+      ],
+      "stacks": [
+        "Pure ARM64 + Metal",
+        "Hybrid Wine + Direct Metal",
+        "Wine + D3DMetal / Mullion"
+      ],
+      "summary": "Strictly FG-active pacing & ANE interpolation (0.0 ms at FG=0): 3-way CrossArch redstone/ane-worker (+50.0% med FPS vs inline, -3.4 ms vs MetalFX FG, 47m30s 0-err, Hayt #236), deferred-FG 1500/2000 ms lockout recovery (Hayt #241), VRR/LPM obs_least & non-ratcheting way reset (Hayt #231, HybridMac #141/#174), presentedTime==0.0 guard, split present CBs, and CAMetalLayer 3-drawable cap.",
+      "related_ids": [
+        "pat-hayt-134-xpc-ane-worker-fp16-contract",
+        "pat-fg-presenter-recovery-vrr-obs-least-way",
+        "trap-fg-500ms-lockout-way-ratchet-and-presentedtime0",
+        "pat-ane-coreml-iosurface-fg-offload",
+        "pat-async-present-ring-mtl4-present-done",
+        "dead-ane-cpuandne-and-bnns-guaranteed-offload",
+        "hyp-ane-async-fg0-gi-vs-mtl4ml-nax"
+      ],
+      "published_utc": "2027-01-02T19:00:00Z",
+      "updated_utc": "2027-01-02T19:00:00Z"
     }
   ],
   "patterns": [
@@ -4648,7 +4805,7 @@
         "pat-arm64ec-crossarch-wine12-metal4",
         "trap-16gb-governor-eviction-storm"
       ],
-      "guide": "aot-hw-tso-post-rosetta",
+      "guide": "zero-wine-jit-crossarch",
       "last_verified_utc": "2026-12-23T07:55:00Z"
     },
     {
@@ -4861,7 +5018,7 @@
         "trap-mtl4-status5-error-publish",
         "bn-ft-mullion-nextdrawable-sync-stall"
       ],
-      "guide": "darwin-io-tdp-runtime",
+      "guide": "fg-ane-vrr-pacing",
       "last_verified_utc": "2026-12-25T09:00:00Z"
     },
     {
@@ -6089,7 +6246,7 @@
         "trap-finite-sample-grid-not-conservative-raster",
         "hyp-gpu-stream-compacted-dense-icb"
       ],
-      "guide": "tbdr-pass-fusion",
+      "guide": "tbdr-tile-sizing-indirect-icb",
       "last_verified_utc": "2026-12-30T11:30:00Z"
     },
     {
@@ -6253,7 +6410,7 @@
         "pat-metalfx-prewarm-16gb-budget-atomics",
         "trap-hdr10-pq-203x-and-thread-order"
       ],
-      "guide": "upscaling-nax-metalfx",
+      "guide": "fg-ane-vrr-pacing",
       "last_verified_utc": "2026-12-30T11:30:00Z"
     },
     {
@@ -6489,7 +6646,7 @@
         "pat-arm64ec-crossarch-wine12-metal4",
         "hyp-zero-wineserver-and-ulock-events"
       ],
-      "guide": "aot-hw-tso-post-rosetta",
+      "guide": "zero-wine-jit-crossarch",
       "last_verified_utc": "2026-12-30T11:30:00Z"
     },
     {
@@ -6766,12 +6923,12 @@
         "trap-mast-152-arm64ec-prot-change-race",
         "pat-mast-1040-wine18-arm64ec-and-air-720p"
       ],
-      "guide": "aot-hw-tso-post-rosetta",
+      "guide": "zero-wine-jit-crossarch",
       "last_verified_utc": "2026-12-31T19:30:00Z"
     },
     {
       "id": "pat-hayt-134-xpc-ane-worker-fp16-contract",
-      "title": "Out-of-Process arm64 Core ML ANE XPC Worker & Zero-Copy FP16 Tensor Contract",
+      "title": "Out-of-Process arm64 Core ML ANE XPC Worker (+50% vs Inline Redstone, FG-Active Only) & FP16 Contract",
       "tier": 1,
       "domain": "ANE, Upscaling & XPC",
       "evidence": "mac_verified",
@@ -6807,11 +6964,16 @@
         {
           "label": "Hayt #134 (v0.3.0) + Apple Core ML / XPC Docs",
           "url": "https://github.com/dartersfloss/hayt/pull/134"
+        },
+        {
+          "label": "Hayt #236 (3-way CrossArch redstone/ane-worker)",
+          "url": "https://github.com/dartersfloss/hayt/pull/236"
         }
       ],
-      "impact_measured": "Terminating thin arm64 XPC worker reclaims 100% of Core ML / ANE memory on FG disable and lets Rosetta x86_64 hosts invoke native arm64 ANE with 0 CPU tensor copies and bounded MAX_INFLIGHT=2 latency.",
+      "impact_measured": "FG-active only (0.0 ms at FG=0): 3-way CrossArch redstone/ane-worker beat inline GPU Redstone +50.0% med FPS and saved -3.4 ms GPU vs MetalFX FG over a 47m 30s 0-error soak (Hayt #236), while terminating the thin arm64 XPC worker reclaims 100% of Core ML/ANE RAM on FG disable with 0 CPU tensor copies.",
       "mechanism": "Wrap OneComponent16Half CVPixelBuffers via MLMultiArray(pixelBuffer:shape:) (width=d_n, height=prod(d_0..d_{n-1})), pass via IOSurfaceCreateXPCObject(), pre-bind MLPredictionOptions.outputBackings, and sync across processes via MTLSharedEvent.makeSharedEventHandle().",
       "caveats": [
+        "Strictly FG-active only (0.0 ms impact when FG=0); never report FG GPU relief as native FG=0 FPS.",
         "Always inspect MLComputePlan to confirm ANE placement; zero malloc/free inside real-time inference loops."
       ],
       "requires": [],
@@ -6821,8 +6983,8 @@
         "dead-ane-cpuandne-and-bnns-guaranteed-offload",
         "hyp-ane-async-fg0-gi-vs-mtl4ml-nax"
       ],
-      "guide": "upscaling-nax-metalfx",
-      "last_verified_utc": "2026-12-31T19:30:00Z"
+      "guide": "fg-ane-vrr-pacing",
+      "last_verified_utc": "2027-01-02T19:00:00Z"
     },
     {
       "id": "pat-baremetal-1253-lds-atomics-hayt-152-air",
@@ -6881,6 +7043,625 @@
       ],
       "guide": "agx-wave32-rog-invariance",
       "last_verified_utc": "2026-12-31T19:30:00Z"
+    },
+    {
+      "id": "pat-mast-110-arm64ec-default-and-swift-4gb",
+      "title": "Zero-Wine Mast 1.1.0 ARM64EC Default (+23.2% M5 Air) & ARM64 Wine <4 GiB Swift Zone Rotation (0/36)",
+      "tier": 0,
+      "domain": "Zero-Wine ARM64EC & Wine ABI",
+      "evidence": "mac_verified",
+      "effort": "Med",
+      "lifecycle": "Active",
+      "applies_to_chips": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6"
+      ],
+      "applies_to_stacks": [
+        "Pure ARM64 + Metal",
+        "Hybrid Wine + Direct Metal"
+      ],
+      "applies_to_titles": [
+        "Series X|S (1.0.2.1)"
+      ],
+      "applies_to_os": [
+        "macOS 26",
+        "macOS 27"
+      ],
+      "symbols_or_flags": [
+        "arm64-mast-arm64ec",
+        ".CRT$XLY",
+        "LeastValidPointerValue",
+        "keep_malloc_above_4gb",
+        "malloc_zones[0]"
+      ],
+      "donors": [
+        {
+          "label": "Hayt #65 (6b675f2, Mast 1.1.0 ARM64EC default)",
+          "url": "https://github.com/dartersfloss/hayt/pull/65"
+        },
+        {
+          "label": "ZverDVD #36 (21-malloc-above-4gb.patch)",
+          "url": "https://github.com/Animacustoms/ZverDVD_M1_Max/issues/36"
+        }
+      ],
+      "impact_measured": "Fanless M5 Air 16 GB +18.6% mean / +23.2% med / +31.4% min FPS, sync_ms -37.0%, comp_ms -31.9%, worst_ms -21.6%, cpu_gap flat 12.8 vs 69.5 ms (Hayt #65); ARM64 Wine first-start Swift faults 11/36 -> 0/36 and 0/97 (ZverDVD #36).",
+      "mechanism": "Auto-select ARM64EC on signed Mast 1.1.0+ with conditional .CRT$XLY mimalloc init and Team ID bridge signing; on ARM64 Wine, scan mach_vm_region <4 GiB at the end of single-threaded virtual_init() and rotate malloc_zones[0] above 0x100000000 so Swift's swift_getHeapObjectExtraInhabitantIndex (LeastValidPointerValue=0x100000000) stops skipping retains before swift_release.",
+      "caveats": [
+        "Rotating malloc_zones[0] is safe ONLY during single-threaded early virtual_init() because libmalloc _find_registered_zone scans 0..initial_num_zones lock-free."
+      ],
+      "requires": [
+        "pat-mast-161-remap-writewatch-winmac-881-afp"
+      ],
+      "do_not_combine_with": [],
+      "related_ids": [
+        "trap-arm64-wine-malloc-below-4gb-swift-crash",
+        "pat-mast-1040-wine18-arm64ec-and-air-720p"
+      ],
+      "guide": "zero-wine-jit-crossarch",
+      "last_verified_utc": "2027-01-02T19:00:00Z"
+    },
+    {
+      "id": "pat-mtl4-sub-scratch-rt-alias-and-blas-cap",
+      "title": "Metal 4 Submission-Wide Scratch, Apple9 RT Alias (33->0), Fresh BLAS Cap (RT_SIDE=8) & Refit Promotion",
+      "tier": 0,
+      "domain": "Metal 4 Sync & Hardware RT",
+      "evidence": "mac_verified",
+      "effort": "Med",
+      "lifecycle": "Active",
+      "applies_to_chips": [
+        "M3",
+        "M4",
+        "M5",
+        "M6"
+      ],
+      "applies_to_stacks": [
+        "Pure ARM64 + Metal",
+        "Hybrid Wine + Direct Metal"
+      ],
+      "applies_to_titles": [
+        "Series X|S (1.0.2.1)"
+      ],
+      "applies_to_os": [
+        "macOS 26",
+        "macOS 27"
+      ],
+      "symbols_or_flags": [
+        "sub_retain",
+        "sub_unres",
+        "HAYT_M4_RT_SIDE=8",
+        "WINMAC_MTL4_RT_ALIAS",
+        "refit_ready_state"
+      ],
+      "donors": [
+        {
+          "label": "Hayt #218 (Metal 4 RT scratch/RT_SIDE/refit safety)",
+          "url": "https://github.com/dartersfloss/hayt/pull/218"
+        },
+        {
+          "label": "WinMac #944 (Apple9 intra-encoder RT alias barrier)",
+          "url": "https://github.com/sahib453/WinMac/pull/944"
+        },
+        {
+          "label": "FDS 83f4a88 + HybridMac 54dbd607 (BLAS wave isolation & clamp)",
+          "url": "https://codeberg.org/RobinWithoutBatman/florida-driving-sim/commit/83f4a88"
+        }
+      ],
+      "impact_measured": "Drops Apple9 RT alias faults 33 -> 0 at ~0.76 barriers/f (WinMac #944); prevents mid-CB scratch UAF and BVH builder wedges across heavy RT bursts with 796 safe refit-to-full-build promotions and 0 errors (Hayt #218).",
+      "mechanism": "Hold shared transient scratch/rt_scratch/rect_scratch in submission-wide sub_retain/sub_unres across M4_FLUSH_MID_CB; insert MTLStageAccelerationStructure barrier at 8 fresh BLAS builds (HAYT_M4_RT_SIDE=8), isolate heavy BLAS waves per CB + center-clamp OOB vertices to (0,0,0), promote unsubmitted or post-error refits to full builds, and emit a single intra-encoder MTL4VisibilityOptionResourceAlias before RT decode/positions/builds when ALIAS_VISIBILITY=0 on Apple9.",
+      "caveats": [
+        "MTLResidencySet.removeAllocation + commit() is unsynchronized with in-flight CBs; treat iogpu=3/14 codes as field telemetry, not spec proof of residency cause.",
+        "If using refcounted submission parts (WinMac #950 M4Parts), guard err_serial holes in mtl4_comp_done[64]."
+      ],
+      "requires": [],
+      "do_not_combine_with": [],
+      "related_ids": [
+        "trap-mtl4-midcb-scratch-uaf-and-err-serial-hole",
+        "pat-mtl4-surgical-2prog-alias-barriers",
+        "pat-hayt-150-rt-decode-64job-and-lpt-blas"
+      ],
+      "guide": "metal4-sync-compute-tbdr",
+      "last_verified_utc": "2027-01-02T19:00:00Z"
+    },
+    {
+      "id": "pat-mullion-838-839-857-mtl4-residency-hazards-hsr",
+      "title": "Metal 4 C Pointer-Set Residency (3.17x), 64-Slot Hazard Tracker (-28.9% Blit) & HSR Visibility Stats (+16-28%)",
+      "tier": 0,
+      "domain": "Metal 4 Residency, Barriers & TBDR HSR",
+      "evidence": "mac_verified_adjacent",
+      "effort": "Med",
+      "lifecycle": "Active",
+      "applies_to_chips": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6"
+      ],
+      "applies_to_stacks": [
+        "Wine + D3DMetal / Mullion",
+        "Pure ARM64 + Metal",
+        "Hybrid Wine + Direct Metal"
+      ],
+      "applies_to_titles": [
+        "D3D12 / Mullion Suite"
+      ],
+      "applies_to_os": [
+        "macOS 26",
+        "macOS 27"
+      ],
+      "symbols_or_flags": [
+        "metal4_ptr_set",
+        "addAllocations:count:",
+        "metal4_hazard_tracker",
+        "MTLVisibilityResultModeCounting",
+        "pixels_from_visibility"
+      ],
+      "donors": [
+        {
+          "label": "dttdrv/mullion #838 (C pointer sets & batched adds)",
+          "url": "https://github.com/dttdrv/mullion/pull/838"
+        },
+        {
+          "label": "dttdrv/mullion #839 (inline 64-slot hazard tracker)",
+          "url": "https://github.com/dttdrv/mullion/pull/839"
+        },
+        {
+          "label": "dttdrv/mullion #857 (HSR-safe pipeline stats visibility)",
+          "url": "https://github.com/dttdrv/mullion/pull/857"
+        }
+      ],
+      "impact_measured": "3.17x combined fork Metal 4 residency microbench (#838), -28.9% Metal 4 blit barrier overhead (#839), and +16% to +28% on M1 Pro when pipeline statistics queries stay open all frame (#857).",
+      "mechanism": "Replace NSMutableSet per-CB residency with open-addressed metal4_ptr_set + batched addAllocations:count:; replace unconditional Metal 4 blit/AS barriers with a 64-slot RAW/WAW/WAR & stage-transition tracker; route qualifying D3D12 PSInvocations queries to hardware MTLVisibilityResultModeCounting behind a strict 16-clause pixels_from_visibility gate so fragment shaders avoid memory writes.",
+      "caveats": [
+        "Fragment buffer writes disable TBDR HSR and disable default early depth tests UNLESS [[early_fragment_tests]] is explicitly declared.",
+        "MTLVisibilityResultModeCounting counts passing samples, not shader invocations: strictly gate single-sample, non-discard, non-depth/coverage-write, non-UAV, non-bindless-heap, bound-PS pipelines."
+      ],
+      "requires": [],
+      "do_not_combine_with": [],
+      "related_ids": [
+        "pat-tbdr-hsr-visibility-fma-invariance",
+        "pat-split-present-adaptive-residency"
+      ],
+      "guide": "metal4-sync-compute-tbdr",
+      "last_verified_utc": "2027-01-02T19:00:00Z"
+    },
+    {
+      "id": "pat-hayt-243-irsites-dense-csr-and-pso-reuse",
+      "title": "Bit-Exact ir::sites Dense CSR Cold Compile (9.73x), Live PSO Reuse & Direct-AIR Metal 4 Metadata Scan",
+      "tier": 0,
+      "domain": "Shader Compiler & PSO Cache",
+      "evidence": "mac_verified",
+      "effort": "Med",
+      "lifecycle": "Active",
+      "applies_to_chips": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6"
+      ],
+      "applies_to_stacks": [
+        "Pure ARM64 + Metal",
+        "Hybrid Wine + Direct Metal",
+        "Wine + D3DMetal / Mullion"
+      ],
+      "applies_to_titles": [
+        "Series X|S (1.0.2.1)",
+        "D3D12 / Mullion Suite"
+      ],
+      "applies_to_os": [
+        "macOS 15",
+        "macOS 26",
+        "macOS 27"
+      ],
+      "symbols_or_flags": [
+        "ir::sites",
+        "raw_sites_with_loops",
+        "feed::shape_with_loops",
+        "blake3(dxil)"
+      ],
+      "donors": [
+        {
+          "label": "Hayt #224/#243 (Dense CSR ir::sites 9.73x wall-clock)",
+          "url": "https://github.com/dartersfloss/hayt/pull/243"
+        },
+        {
+          "label": "dttdrv/mullion #851/#810-#813 (PSO reuse & draw priority)",
+          "url": "https://github.com/dttdrv/mullion/pull/851"
+        },
+        {
+          "label": "Hayt #178/#163/#164/#187 (v0.4.0 c220397 Direct-AIR)",
+          "url": "https://github.com/dartersfloss/hayt/pull/187"
+        }
+      ],
+      "impact_measured": "7.66x CPU / 9.73x wall-clock cold compile speedup (42.6 s -> 4.38 s on 36-walk ray-query shadow shaders, 0/59 blake3 DXIL mismatches, Hayt #243); live PSO reuse + draw-queue priority prevents streaming spikes (Mullion #851/#810-#813); bundled Direct-AIR/Metal 4 hits 41.17 med / 43.53 avg FG=0 M4 Max (Hayt v0.4.0).",
+      "mechanism": "Replace HashMap/BTreeSet hot-path queries in ir::sites::Flow and feed with flat CSR arrays, dense Vec tables, reused natural loops, forward-BFS pruning, and lazy build_site; reuse identical live Metal PSO handles and prioritize foreground draw-queue compiles ahead of speculative prewarms.",
+      "caveats": [
+        "Verify bit-exact DXIL/AIR regression checksums (blake3) whenever rewriting IR analysis data structures."
+      ],
+      "requires": [],
+      "do_not_combine_with": [],
+      "related_ids": [
+        "pat-mullion-832-833-late-samplers-pso-arena",
+        "pat-air-archive-bound-and-lazy"
+      ],
+      "guide": "air-mtlb-archives",
+      "last_verified_utc": "2027-01-02T19:00:00Z"
+    },
+    {
+      "id": "pat-winmac-934-18gb-8switch-unwire-and-pro-rt-heap",
+      "title": "16-18 GB 8-Switch 8 MiB Paging & Lazy-Wrap Unwiring (-3.14 GiB / -40% Swap) + >=1440p Pro RT Heap",
+      "tier": 1,
+      "domain": "16-18 GB UMA & Residency",
+      "evidence": "mac_verified",
+      "effort": "Med",
+      "lifecycle": "Active",
+      "applies_to_chips": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6"
+      ],
+      "applies_to_stacks": [
+        "Hybrid Wine + Direct Metal",
+        "Pure ARM64 + Metal"
+      ],
+      "applies_to_titles": [
+        "Series X|S (1.0.2.1)"
+      ],
+      "applies_to_os": [
+        "macOS 26",
+        "macOS 27"
+      ],
+      "symbols_or_flags": [
+        "WINMAC_PAGER_STEP_MB=8",
+        "WINMAC_METAL_EVICT_LAZY_WRAPS=1",
+        "WINMAC_METAL_TIGHT_SPANS=1",
+        "MADV_FREE_REUSABLE",
+        "needs_pro_rt_heap"
+      ],
+      "donors": [
+        {
+          "label": "WinMac #934/#903/#910/#912 (8-switch 18 GB A/B)",
+          "url": "https://github.com/sahib453/WinMac/issues/934"
+        },
+        {
+          "label": "Hayt #242 (>=2560*1440 Pro RT heap fix)",
+          "url": "https://github.com/dartersfloss/hayt/pull/242"
+        }
+      ],
+      "impact_measured": "M3 Pro 18 GB off/on/off/on A/B: Metal currentAllocatedSize -3.14 GiB (11.85->8.71 GiB, -26.5%), governor over-target 45.3%->0.0%, swapouts/swapins -39.8%/-39.9%, peak swap -471 MiB, p95 -5.0 ms (65.8->60.8 ms, +0.10 FPS, 0 errors); 24 GB netted -0.4 FPS -> gate <=18 GB. Hayt #242 fixes exact 1440p Ultra GI RT heap overflow.",
+      "mechanism": "Use 8 MiB pager/lazy steps, small-page Buddy::take_high segregation, deferred CPU-half wraps, 256 KiB-aligned tight spans with multi-edge within_step clipping, and proactive cold lazy/idle wrap unwiring strictly on <=18 GB Macs; use inclusive >= 2560 * 1440 threshold for Pro RT heap sizing (2199 -> 3584 MiB).",
+      "caveats": [
+        "Destroying/unwiring bytesNoCopy MTLBuffer wrappers (not mere residency removal) lowers currentAllocatedSize and relieves swap I/O via the VM compressor while XNU ri_phys_footprint stays flat (alternate_accounting includes internal_compressed); use MADV_FREE_REUSABLE or vm_deallocate (not MADV_FREE) to drop phys_footprint.",
+        "Strictly gate the 8-switch pack to ram_gb <= 18 (regressed -0.4 FPS on 24 GB)."
+      ],
+      "requires": [],
+      "do_not_combine_with": [],
+      "related_ids": [
+        "trap-xnu-ri-phys-footprint-vs-metal-unwire",
+        "pat-hayt-4mib-lazy-residency-and-vm-telemetry"
+      ],
+      "guide": "residency-heaps-uma",
+      "last_verified_utc": "2027-01-02T19:00:00Z"
+    },
+    {
+      "id": "pat-tbdr-tile-kinds-survey-and-8x8-simd32",
+      "title": "Welch-Gated Per-Pass TBDR tile_kinds Survey (-0.923 ms/f / +1.55% FPS) & Full-SIMD 8x8 Dispatch (-29.3%)",
+      "tier": 1,
+      "domain": "TBDR Tile Sizing & SIMD32 Compute",
+      "evidence": "mac_verified",
+      "effort": "Low",
+      "lifecycle": "Active",
+      "applies_to_chips": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6"
+      ],
+      "applies_to_stacks": [
+        "Pure ARM64 + Metal",
+        "Hybrid Wine + Direct Metal"
+      ],
+      "applies_to_titles": [
+        "Series X|S (1.0.2.1)"
+      ],
+      "applies_to_os": [
+        "macOS 15",
+        "macOS 26",
+        "macOS 27"
+      ],
+      "symbols_or_flags": [
+        "tile_kinds",
+        "WINMAC_METAL_TILE_SURVEY=1",
+        "tile_kinds_side",
+        "8x8 vs 8x2 ambient_gather"
+      ],
+      "donors": [
+        {
+          "label": "WinMac #948 (Welch-gated 1008x630 tile-kinds survey)",
+          "url": "https://github.com/sahib453/WinMac/pull/948"
+        },
+        {
+          "label": "Hayt #200 (16:9 tile-kinds bit-exact ABBA)",
+          "url": "https://github.com/dartersfloss/hayt/pull/200"
+        },
+        {
+          "label": "Hayt #212 (8x8 vs 8x2 full-SIMD32 compute dispatch)",
+          "url": "https://github.com/dartersfloss/hayt/pull/212"
+        }
+      ],
+      "impact_measured": "WinMac #948 saved -0.753 ms/f new (-0.923 ms/f total, z=2.5-10.9); Hayt #200 lifted 1600x900 MetalFX +1.55% med FPS (-0.45 ms GPU, 16,994 px bit-exact) and 1472x828 +0.47%; Hayt #212 cut 160x90 ambient_gather pass cost -29.3% (1.130 -> 0.836 ms/f on M5).",
+      "mechanism": "Revises blanket tileWidth=0 advice: alternate 32x32/16x16/32x16 every second per {w,h,c,d,draws/2,inst} bucket and promote only buckets with n>=20, >=3% win, and Welch z>=2.5 within Apple7-10 MSAA/imageblock limits (32 KB explicit / 128-256 KB implicit); replace half-SIMD 8x2 (16-thread) dispatches with 8x8 (64-thread) guarded by maxTotalThreadsPerThreadgroup >= 64.",
+      "caveats": [
+        "8x2 underpopulates 32-lane SIMD32 (16 inactive lanes); cite measured -29.3% pass reduction rather than claiming a guaranteed 50% throughput loss.",
+        "Do not force 16x16 globally; apply strictly to Welch-verified buckets."
+      ],
+      "requires": [],
+      "do_not_combine_with": [],
+      "related_ids": [
+        "pat-gpu-counted-icb-mesh-fusion-rt-batch",
+        "dead-hayt-152-gpu-icb-compaction-air16"
+      ],
+      "guide": "tbdr-tile-sizing-indirect-icb",
+      "last_verified_utc": "2027-01-02T19:00:00Z"
+    },
+    {
+      "id": "pat-hayt-169-tiered-qos-and-fds-handoff-sigterm",
+      "title": "Separated Tiered USER_INTERACTIVE QoS Ladder (86->2 Hitches M5 Air) & macOS 27.3.1 loginwindow SIGTERM Filter",
+      "tier": 1,
+      "domain": "Darwin/XNU Scheduling & Signals",
+      "evidence": "mac_verified",
+      "effort": "Low",
+      "lifecycle": "Active",
+      "applies_to_chips": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6"
+      ],
+      "applies_to_stacks": [
+        "Pure ARM64 + Metal",
+        "Hybrid Wine + Direct Metal"
+      ],
+      "applies_to_titles": [
+        "Series X|S (1.0.2.1)"
+      ],
+      "applies_to_os": [
+        "macOS 15",
+        "macOS 26",
+        "macOS 27"
+      ],
+      "symbols_or_flags": [
+        "QOS_CLASS_USER_INTERACTIVE",
+        "promote_current_thread_qos_rel",
+        "WINMAC_METAL_THREAD_PRIORITY=submit,completion",
+        "SessionHandoff"
+      ],
+      "donors": [
+        {
+          "label": "Hayt #169 (tiered pthread QoS vs Mach precedence)",
+          "url": "https://github.com/dartersfloss/hayt/pull/169"
+        },
+        {
+          "label": "WinMac #949 (16 GB M5 submit,completion priority)",
+          "url": "https://github.com/sahib453/WinMac/pull/949"
+        },
+        {
+          "label": "FDS c090c0e (macOS 27.3.1 loginwindow SIGTERM + env scrub)",
+          "url": "https://codeberg.org/RobinWithoutBatman/florida-driving-sim/commit/c090c0e"
+        }
+      ],
+      "impact_measured": "Eliminates Mast ExecuteCommandLists (pri 51) vs metal submit (pri 46/47) priority inversion (Hayt #169); cuts base M5 Air 16 GB frames >100 ms from 86 -> 2 and p95 80 -> 59 ms (WinMac #949); blocks macOS 27.3.1 loginwindow handoff kills and preserves root GPU error code (FDS c090c0e).",
+      "mechanism": "Use pure pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0/-3/-6) separated from Mach THREAD_PRECEDENCE_POLICY fallback (only on EPERM), guarded by dual before/after no-demotion checks; on macOS 27.3.1, add a 3-layer loginwindow SIGTERM handoff filter, scrub reopened-launcher env, and latch root GPU error codes.",
+      "caveats": [
+        "THREAD_PRECEDENCE_POLICY invokes _pthread_clear_qos_tsd() and sets QoS unspecified (imp=20 -> pri 51 > USER_INTERACTIVE 46/47 on default task pri 31); perfcontrol/Clutch derive from base_pri while exact CLPC P/E steering for non-QoS fixed-priority threads is undocumented."
+      ],
+      "requires": [],
+      "do_not_combine_with": [],
+      "related_ids": [
+        "trap-xnu-thread-precedence-erases-qos",
+        "trap-mtlcompilerservice-xpc-contagion-and-sigterm"
+      ],
+      "guide": "darwin-scheduler-present",
+      "last_verified_utc": "2027-01-02T19:00:00Z"
+    },
+    {
+      "id": "pat-winmac-940-935-audio-period-dualsense-tcc",
+      "title": "CoreAudio >768-Frame Deadlock Clamp, DualSense BT Sniff 142 B/Rust CELT & Wine TCC Symlink Isolation",
+      "tier": 1,
+      "domain": "Darwin Audio, HID & Wine Prefix Hygiene",
+      "evidence": "mac_verified",
+      "effort": "Low",
+      "lifecycle": "Active",
+      "applies_to_chips": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6"
+      ],
+      "applies_to_stacks": [
+        "Hybrid Wine + Direct Metal",
+        "Pure ARM64 + Metal"
+      ],
+      "applies_to_titles": [
+        "Series X|S (1.0.2.1)"
+      ],
+      "applies_to_os": [
+        "macOS 15",
+        "macOS 26",
+        "macOS 27"
+      ],
+      "symbols_or_flags": [
+        "WINMAC_AUDIO_MAX_PERIOD=768",
+        "WINMAC_DUALSENSE_BT_SHORT=auto",
+        "AudioConverter effort=6",
+        "RFC 6716 Code-3",
+        "winemenubuilder.exe=d"
+      ],
+      "donors": [
+        {
+          "label": "WinMac #940 (CoreAudio >768 period clamp) + WineHQ MR 11681",
+          "url": "https://github.com/sahib453/WinMac/pull/940"
+        },
+        {
+          "label": "WinMac #935 + Hayt #210 (DualSense BT short frames & Rust CELT)",
+          "url": "https://github.com/sahib453/WinMac/pull/935"
+        },
+        {
+          "label": "FDS fa5682a (Wine TCC profile isolation)",
+          "url": "https://codeberg.org/RobinWithoutBatman/florida-driving-sim/commit/fa5682a"
+        }
+      ],
+      "impact_measured": "Caps Wine 12 44.1 kHz (<=733 vs 1,414) and 16 kHz HFP (480 vs 4,608) audio periods across 12 reopens preventing silent freeze (WinMac #940); cuts DualSense BT speech loss 57% -> 0% on M5 Pro Game Mode (WinMac #935); stops macOS TCC prompts via isolated Wine profile dirs (FDS fa5682a).",
+      "mechanism": "Clamp audio periods >768 frames back to 10 ms (480 frames @ 48 kHz) or queue fallback; detect 2 consecutive >21.3 ms DualSense BT writes over 80 B sniff intervals and switch to 142 B reports with 60 B Opus locked at AudioConverter effort 6 (or pure-Rust mono CELT + RFC 6716 Code-3 200 B padding + 45 kHz 16:15 resample); replace Wine Desktop/Documents symlinks with real prefix dirs and disable winemenubuilder.exe.",
+      "caveats": [
+        "Outside fullscreen Game Mode, 15 ms BT sniff still drops ~25% even on narrow 142 B DualSense reports; grips pause while narrow speaker mode plays."
+      ],
+      "requires": [],
+      "do_not_combine_with": [],
+      "related_ids": [
+        "trap-coreaudio-768-period-deadlock-and-bt-sniff",
+        "pat-hash-8lane-audio-adaptive-and-display-pacing"
+      ],
+      "guide": "darwin-io-tdp-runtime",
+      "last_verified_utc": "2027-01-02T19:00:00Z"
+    },
+    {
+      "id": "pat-hayt-215-buffershard-2way-lru-and-meet-opt",
+      "title": "Flat 2-Way L2-Friendly LRU BufferShard (-53.3% cpu_gap) & !writes_uav TGSM-Tiered Barrier Elision (-37.7%)",
+      "tier": 1,
+      "domain": "CPU Descriptor Cache & Shader Opt",
+      "evidence": "mac_verified",
+      "effort": "Med",
+      "lifecycle": "Active",
+      "applies_to_chips": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6"
+      ],
+      "applies_to_stacks": [
+        "Pure ARM64 + Metal",
+        "Hybrid Wine + Direct Metal"
+      ],
+      "applies_to_titles": [
+        "Series X|S (1.0.2.1)"
+      ],
+      "applies_to_os": [
+        "macOS 15",
+        "macOS 26",
+        "macOS 27"
+      ],
+      "symbols_or_flags": [
+        "BufferShard 2-way LRU",
+        "WINMAC_MEET_UNIFORM=1",
+        "WINMAC_MEET_PINGPONG=1",
+        "is_readonly_handle",
+        "tgsm_occupancy_tier"
+      ],
+      "donors": [
+        {
+          "label": "Hayt #215 (flat 2-way LRU BufferShard)",
+          "url": "https://github.com/dartersfloss/hayt/pull/215"
+        },
+        {
+          "label": "WinMac #923/#952 (uniform meet & TGSM ping-pong)",
+          "url": "https://github.com/sahib453/WinMac/pull/923"
+        }
+      ],
+      "impact_measured": "M4 Max uncapped warm FG=0 ABBA +0.57 med / +0.45 mean FPS (33.28->33.85), p95 -1.15 ms, p99 -2.35 ms, cpu_gap 0.75->0.35 ms (-53.3%, Hayt #215); offline M3 Pro shader probe cut threadgroup barriers 268 -> 167 (-37.7%) and wave ballots -35.4% (WinMac #923).",
+      "mechanism": "Replace dual 16,384-entry SwissTable HashMaps with a flat 16,384-set 2-way LRU using a separate 256 KiB L2-friendly keys array and Option<Weak<TypedView>> epoch clearing; gate uniform-branch barrier removal on non-UAV !writes_uav handle proofs and gate loop ping-pong double-buffering on Apple Silicon 32 KiB TGSM occupancy tiers.",
+      "caveats": [
+        "Keep WINMAC_MEET_UNIFORM and WINMAC_MEET_PINGPONG opt-in and shader-cache keyed until verified across all Apple families."
+      ],
+      "requires": [],
+      "do_not_combine_with": [],
+      "related_ids": [
+        "pat-hayt-struct-refresh-cache-and-upload-once",
+        "pat-baremetal-1253-lds-atomics-hayt-152-air"
+      ],
+      "guide": "streaming-upload-cpu-sync",
+      "last_verified_utc": "2027-01-02T19:00:00Z"
+    },
+    {
+      "id": "pat-fg-presenter-recovery-vrr-obs-least-way",
+      "title": "Deferred-FG Presenter Stall Recovery (1500/2000 ms), VRR obs_least & Non-Ratcheting way Reset (FG-Active Only)",
+      "tier": 2,
+      "domain": "Frame Generation & VRR Pacing",
+      "evidence": "mac_verified",
+      "effort": "Low",
+      "lifecycle": "Active",
+      "applies_to_chips": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6"
+      ],
+      "applies_to_stacks": [
+        "Pure ARM64 + Metal",
+        "Hybrid Wine + Direct Metal"
+      ],
+      "applies_to_titles": [
+        "Series X|S (1.0.2.1)"
+      ],
+      "applies_to_os": [
+        "macOS 26",
+        "macOS 27"
+      ],
+      "symbols_or_flags": [
+        "FG_COMPOSITION_STALL_MS=1500",
+        "FG_PRESENTER_STALL_MS=2000",
+        "obs_least",
+        "way",
+        "MTLDrawable.presentedTime"
+      ],
+      "donors": [
+        {
+          "label": "Hayt #241 (deferred-FG presenter stall recovery)",
+          "url": "https://github.com/dartersfloss/hayt/pull/241"
+        },
+        {
+          "label": "Hayt #231 (VRR/LPM obs_least cadence recovery)",
+          "url": "https://github.com/dartersfloss/hayt/pull/231"
+        },
+        {
+          "label": "HybridMac #141/#174 (non-ratcheting way reset & parts log)",
+          "url": "https://github.com/TheHandsomeShr3k/HybridMac/pull/174"
+        }
+      ],
+      "impact_measured": "FG-active only (0.0 ms at FG=0): eliminates permanent 500 ms deferred-FG presenter lockout (#241); adapts cleanly to 120<->60 Hz LPM and 120<->100 Hz VRR (#231, 26/26 tests); cuts late-copy way recovery >90 s -> ~1 s with <=2 ms mean drift (#141/#174).",
+      "mechanism": "Enforce _Static_assert(FG_PRESENTER_STALL_MS > FG_COMPOSITION_STALL_MS) (2000 > 1500 ms) with MAX_STALLS=3 and whole-frame counter reset; track obs_least (obs_n>=6, tick obs_recheck on plan_shown) and bound/reset way non-ratchetingly; filter MTLDrawable.presentedTime == 0.0 (dropped frames) and observe NSApplication.didChangeScreenParametersNotification + NSProcessInfoPowerStateDidChange.",
+      "caveats": [
+        "Strictly FG-active only (0.0 ms impact when FG=0); never count FG pacing fixes as native FG=0 FPS.",
+        "MTLDrawable.presentedTime returns 0.0 on unpresented/dropped frames and MUST be filtered before delta calculations."
+      ],
+      "requires": [],
+      "do_not_combine_with": [],
+      "related_ids": [
+        "trap-fg-500ms-lockout-way-ratchet-and-presentedtime0",
+        "pat-hayt-134-xpc-ane-worker-fp16-contract"
+      ],
+      "guide": "fg-ane-vrr-pacing",
+      "last_verified_utc": "2027-01-02T19:00:00Z"
     }
   ],
   "bottlenecks": [
@@ -8677,7 +9458,7 @@
         "pat-ane-coreml-iosurface-fg-offload",
         "pat-metalfx-prewarm-16gb-budget-atomics"
       ],
-      "guide": "upscaling-nax-metalfx",
+      "guide": "fg-ane-vrr-pacing",
       "last_verified_utc": "2026-12-30T11:30:00Z"
     },
     {
@@ -8721,7 +9502,7 @@
         "pat-gpu-counted-icb-mesh-fusion-rt-batch",
         "pat-icb-indirect"
       ],
-      "guide": "tbdr-pass-fusion",
+      "guide": "tbdr-tile-sizing-indirect-icb",
       "last_verified_utc": "2026-12-30T11:30:00Z"
     },
     {
@@ -8808,7 +9589,7 @@
       "expected_mac_impact": "Safe zero-wineserver migration without controller/crash regressions (B-01) and lower p99 thread wake latency with zero watchdog spin threads (B-02).",
       "metal_mechanism": "Enforce a 6-point capability gate before defaulting off wineserver (HID/BLE, audio, Mast #152, saves, 16 GB soak, FG=0 ABBA); implement guest events with FEAT_LSE atomic transitions + __ulock_wait2 / os_sync_wait_on_address nanosecond waits.",
       "mac_caveats": [
-        "Keep Mast ARM64EC opt-in until #152 fix; verify linearizability under high thread contention (0 lost wakeups)."
+        "Mast 1.1.0 ARM64EC default (Hayt #65 + Mast #161) cleared the PAGE_READONLY SIGBUS gate on Hayt; broader multi-port Zero-wineserver + __ulock_wait2 parity still requires full 6-point capability validation."
       ],
       "validation_test_1h": "Multi-threaded lost-wakeup stress (10M ops, 0 stalls) + 60-min FG=0 ABBA on M3 Pro & M5 Pro verifying BLE controller, audio, and p99 frame time.",
       "related_ids": [
@@ -8816,7 +9597,7 @@
         "trap-mast-152-arm64ec-prot-change-race",
         "hyp-xnu-unfairlock-clutch-qos-workgroup"
       ],
-      "guide": "aot-hw-tso-post-rosetta",
+      "guide": "zero-wine-jit-crossarch",
       "last_verified_utc": "2026-12-30T11:30:00Z"
     },
     {
@@ -8958,6 +9739,53 @@
       ],
       "guide": "tbdr-pass-fusion",
       "last_verified_utc": "2026-12-31T19:30:00Z"
+    },
+    {
+      "id": "hyp-xnative-v89-single-proc-jit-and-coherence",
+      "title": "Single-Process ARM64 Runtime JIT, 4-File HW-TSO Loader Borrow & 16 KiB SharedLinear/PrivateTwin Coherence (xnative v89)",
+      "tier": 2,
+      "domain": "Zero-Wine JIT & UMA Coherence",
+      "evidence": "hypothesis",
+      "effort": "High",
+      "applies_to_chips": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6"
+      ],
+      "applies_to_stacks": [
+        "Pure ARM64 + Metal"
+      ],
+      "applies_to_titles": [
+        "Series X|S (1.0.2.1)"
+      ],
+      "symbols_or_flags": [
+        "SharedLinear",
+        "PrivateTwin",
+        "thread_set_x86_64_compat",
+        "xnative v89"
+      ],
+      "donors": [
+        {
+          "label": "everycardcollected/xnative v86-v89 (678031e / bda13a1 / 9d66cf5)",
+          "url": "https://github.com/everycardcollected/xnative/commit/9d66cf5"
+        }
+      ],
+      "pc_or_engine_anchor": "Single-process ARM64 dynamic JIT borrowing an optional 4-file signed CrossArchitecture HW-TSO loader (v89), direct BVH-loop rewrite (v87), and Rust 16 KiB SharedLinear/PrivateTwin surface coherence state machine with zero-wait readbacks (v86).",
+      "expected_mac_impact": "Eliminates wineserver IPC and blocking CPU readbacks while retaining dynamic-code compatibility; multi-Mac and 16 GB UMA portability remains unverified.",
+      "metal_mechanism": "Run ARM64 JIT + direct Metal 4 backend in one process with optional signed HW-TSO loader and deterministic 16 KiB page state transitions between SharedLinear and PrivateTwin backing.",
+      "mac_caveats": [
+        "Strictly hypothesis for multi-Mac (M1-M6) and 16 GB portability pending independent multi-Mac FG=0 ABBA and HOST_VM_INFO64 compressor soaks."
+      ],
+      "validation_test_1h": "60-min multi-Mac FG=0 ABBA (including 16 GB SKU) logging native FPS, p99, GPU errors (0), HOST_VM_INFO64 compressor peak, and planted-fault coherence order tests.",
+      "related_ids": [
+        "hyp-zero-wineserver-and-ulock-events",
+        "pat-mast-110-arm64ec-default-and-swift-4gb"
+      ],
+      "guide": "zero-wine-jit-crossarch",
+      "last_verified_utc": "2027-01-02T19:00:00Z"
     }
   ],
   "traps": [
@@ -11285,6 +12113,161 @@
       ],
       "mechanism": "Coarse MTLBuffer lengths mask logical suballocations across 16 KiB host pages (XNU should_cow_but_wired); MTLResidencySet promotes whole heaps and removeAllocation+commit is unsynchronized across async queues.",
       "guide": "residency-heaps-uma"
+    },
+    {
+      "id": "trap-arm64-wine-malloc-below-4gb-swift-crash",
+      "category": "runtime_abi",
+      "severity": "Critical",
+      "title": "ARM64 Wine malloc <4 GiB vs Swift LeastValidPointerValue (0x100000000) Extra-Inhabitant Crash",
+      "applies_to_chips": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6"
+      ],
+      "applies_to_os": [
+        "macOS 26",
+        "macOS 27"
+      ],
+      "symptom": "~1 in 4 ARM64 Wine first starts crash or hang in _swift_release_dealloc <- URLComponents <- CoreText <- win32u.so font_init (leaving pthread_once / os_unfair_lock held).",
+      "fix": "At the end of single-threaded virtual_init() after reserving low addresses, scan mach_vm_region <4 GiB for VM_MEMORY_MALLOC..NANO and rotate malloc_zones[0] above 4 GiB (11/36 -> 0/36, ZverDVD #36).",
+      "refs": [
+        "ZverDVD #36",
+        "Swift stdlib HeapObject.cpp",
+        "Apple libmalloc src/malloc.c"
+      ],
+      "related_ids": [
+        "pat-mast-110-arm64ec-default-and-swift-4gb"
+      ],
+      "mechanism": "Early constructors allocate malloc regions <4 GiB; swift_getHeapObjectExtraInhabitantIndex treats <0x100000000 pointers as Optional.none and skips retain while swift_release checks (intptr_t)p > 0 and frees live objects. Zone rotation is safe ONLY single-threaded because _find_registered_zone scans 0..initial_num_zones lock-free.",
+      "guide": "zero-wine-jit-crossarch"
+    },
+    {
+      "id": "trap-mtl4-midcb-scratch-uaf-and-err-serial-hole",
+      "category": "metal4_sync",
+      "severity": "Critical",
+      "title": "Metal 4 Mid-CB Split Releasing Shared Scratch Early & mtl4_comp_done[64] err_serial Hole",
+      "applies_to_chips": [
+        "M3",
+        "M4",
+        "M5",
+        "M6"
+      ],
+      "applies_to_os": [
+        "macOS 26",
+        "macOS 27"
+      ],
+      "symptom": "Mid-submission flushes (blas_cb_count>=128, K_DRAIN, upscale splits) unresident or release transient scratch/rt_scratch/rect_scratch still read by later CBs in the same submission; erroring serials can stall fixed 64-slot completion bitsets.",
+      "fix": "Hold submission-shared scratch in sub_retain/sub_unres until final CB completion (Hayt #218) and advance/drain err_serial holes in mtl4_comp_done[64] (WinMac #950 M4Parts).",
+      "refs": [
+        "Hayt #218",
+        "WinMac #950",
+        "Apple Metal 4 MTLResidencySet Spec"
+      ],
+      "related_ids": [
+        "pat-mtl4-sub-scratch-rt-alias-and-blas-cap",
+        "trap-dual-retirement-allocator-reset-uaf"
+      ],
+      "mechanism": "MTLResidencySet.removeAllocation + commit() is unsynchronized with in-flight CBs; treat iogpu=3/14 codes as field telemetry, not spec proof of residency cause.",
+      "guide": "metal4-sync-compute-tbdr"
+    },
+    {
+      "id": "trap-coreaudio-768-period-deadlock-and-bt-sniff",
+      "category": "audio_hid",
+      "severity": "High",
+      "title": "Wine 12 CoreAudio >768-Frame Period Compounding Deadlock, DualSense BT Sniff & Wine TCC Symlinks",
+      "applies_to_chips": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6"
+      ],
+      "applies_to_os": [
+        "macOS 15",
+        "macOS 26",
+        "macOS 27"
+      ],
+      "symptom": "Switching 44.1 kHz / 16 kHz BT HFP audio outputs compounds buffer period >768 frames and silently freezes the game; DualSense BT sniff (~80 B/7.5 ms) drops 57% speech and AudioConverter default effort warps 48 kbps voices; Wine symlinks trigger TCC prompts.",
+      "fix": "Clamp periods >768 frames back to 10 ms (WINMAC_AUDIO_MAX_PERIOD=768, WinMac #940); fall back to 142 B narrow DualSense reports with AudioConverter effort=6 (WinMac #935) or pure-Rust CELT (Hayt #210); isolate Wine profile dirs + winemenubuilder.exe=d (FDS fa5682a).",
+      "refs": [
+        "WinMac #940",
+        "WinMac #935",
+        "Hayt #210",
+        "FDS fa5682a",
+        "WineHQ MR 11681"
+      ],
+      "related_ids": [
+        "pat-winmac-940-935-audio-period-dualsense-tcc"
+      ],
+      "mechanism": "Wine 12 reads CoreAudio period at device sample rate and reapplies it in 48 kHz frames, overflowing 4x256 mixer rings; BT sniff caps throughput below 547 B/21.3 ms.",
+      "guide": "darwin-io-tdp-runtime"
+    },
+    {
+      "id": "trap-xnu-ri-phys-footprint-vs-metal-unwire",
+      "category": "uma_memory",
+      "severity": "High",
+      "title": "XNU ri_phys_footprint Flatness on Metal Unwire (alternate_accounting) & >2560*1440 RT Heap Off-by-One",
+      "applies_to_chips": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6"
+      ],
+      "applies_to_os": [
+        "macOS 15",
+        "macOS 26",
+        "macOS 27"
+      ],
+      "symptom": "Unwiring cold bytesNoCopy MTLBuffer wraps cuts Metal currentAllocatedSize -3.14 GiB and swap I/O -40%, yet Activity Monitor ri_phys_footprint barely changes; exact 2560x1440 Ultra GI hits RT heap overflow when gated with > instead of >=.",
+      "fix": "Destroy/unwire unused bytesNoCopy wrappers (not mere residency removal) to relieve swap I/O via the VM compressor on <=18 GB Macs, and use MADV_FREE_REUSABLE or vm_deallocate (not MADV_FREE) to drop phys_footprint; gate Pro RT heap on >= 2560 * 1440 (Hayt #242).",
+      "refs": [
+        "WinMac #934",
+        "Hayt #242",
+        "XNU osfmk/kern/task.c"
+      ],
+      "related_ids": [
+        "pat-winmac-934-18gb-8switch-unwire-and-pro-rt-heap",
+        "trap-uma-suballoc-oob-wholeheap-and-vrr-drawable"
+      ],
+      "mechanism": "XNU ri_phys_footprint uses alternate_accounting and counts internal_compressed pages, so unwired cold pages moving from wired Metal into RAM compressor relieve swap I/O while keeping ri_phys_footprint flat.",
+      "guide": "residency-heaps-uma"
+    },
+    {
+      "id": "trap-fg-500ms-lockout-way-ratchet-and-presentedtime0",
+      "category": "present_fg",
+      "severity": "High",
+      "title": "Permanent 500 ms Deferred-FG Lockout, way Ratcheting (>90 s) & presentedTime == 0.0 Drop Bias (FG-Active Only)",
+      "applies_to_chips": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6"
+      ],
+      "applies_to_os": [
+        "macOS 26",
+        "macOS 27"
+      ],
+      "symptom": "FG-active only (0.0 ms at FG=0): a single >500 ms spike permanently disables deferred FG presentation; transient late copies ratchet way upward delaying real frames for >90 s; dropped frames report presentedTime == 0.0 corrupting cadence deltas.",
+      "fix": "Separate FG_COMPOSITION_STALL_MS=1500 < FG_PRESENTER_STALL_MS=2000 (_Static_assert, MAX_STALLS=3, whole-frame reset, Hayt #241), bound/reset way non-ratchetingly (HybridMac #141/#174), filter presentedTime == 0.0, and subscribe to screen/power notifications.",
+      "refs": [
+        "Hayt #241",
+        "Hayt #231",
+        "HybridMac #141/#174",
+        "Apple MTLDrawable Spec"
+      ],
+      "related_ids": [
+        "pat-fg-presenter-recovery-vrr-obs-least-way"
+      ],
+      "mechanism": "Sharing a 500 ms timeout with HG_LIMIT latches fg_present_failed on cold spikes; unreset transit estimators retain outlier peaks; Metal sets presentedTime to 0.0 whenever a drawable is dropped.",
+      "guide": "fg-ane-vrr-pacing"
     }
   ],
   "compiler_errata": [
@@ -12290,6 +13273,74 @@
       "related_ids": [
         "err-air-opaque-rayquery-memoryphi-m1-tess",
         "pat-apple7-8-rog-and-wave32-proofs"
+      ],
+      "guide": "agx-wave32-rog-invariance"
+    },
+    {
+      "id": "err-hybridmac-184-wave64-particle-half-sync",
+      "code": "Wave64->2xSIMD32 Particle Allocator Split-Half Sync Failure (44x Overflow -> 6.2 s Hang, HybridMac #184)",
+      "applies_to_chips": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6"
+      ],
+      "applies_to_os": [
+        "macOS 15",
+        "macOS 26",
+        "macOS 27"
+      ],
+      "bug": "Splitting 64-lane lockstep particle prefix-sum/allocator shaders into 2x AGX SIMD32 halves without cross-half device-memory barriers lets one half read unclamped counts, overflowing particle dispatch 44x and hanging the GPU for 6.2 s even with WINMAC_METAL_BOUNDS=1.",
+      "workaround": "Emit uniform threadgroup_barrier(mem_flags::mem_device) (not just mem_threadgroup) encountered by every thread in the threadgroup outside half-divergent branches.",
+      "related_ids": [
+        "err-wave64-2xsimd32-device-buffer-coherence",
+        "pat-apple7-8-rog-and-wave32-proofs"
+      ],
+      "guide": "agx-wave32-rog-invariance"
+    },
+    {
+      "id": "err-zverdvd-35-apple7-9-shadow-2d-vs-2darray",
+      "code": "Apple7-9 Silent Write Drop on Flat MTLTextureType2D vs 1-Slice MTLTextureType2DArray (ZverDVD #35)",
+      "applies_to_chips": [
+        "M1",
+        "M2",
+        "M3",
+        "M4"
+      ],
+      "applies_to_os": [
+        "macOS 15",
+        "macOS 26",
+        "macOS 27"
+      ],
+      "bug": "Copying 1-slice 16-bit shadow maps via an array compute shader into a flat MTLTextureType2D writable twin silently drops writes with zero error on Apple7-9 (masked on Apple10), causing lamp-shadow flicker (5.9% road / 7.9% highway).",
+      "workaround": "Create 1-slice writable shadow twins as MTLTextureType2DArray (VICTORY_SHADOW_SLICE_ARRAY=1, ZverDVD #35 bc7561e / HybridMac 1779c45), cutting road-light jumps 5.9% -> 0.9%.",
+      "related_ids": [
+        "err-winmac-699-cubearray-apple10-and-base-mip"
+      ],
+      "guide": "agx-wave32-rog-invariance"
+    },
+    {
+      "id": "err-baremetal-1261-1267-null-tex-ub-depth-mip",
+      "code": "MSL Null/Unbound Texture get_width()/get_height() UB (1x1 on Apple10) & Depth Twin mip>0 (BareMetalVI #1261/#1267)",
+      "applies_to_chips": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6"
+      ],
+      "applies_to_os": [
+        "macOS 15",
+        "macOS 26",
+        "macOS 27"
+      ],
+      "bug": "Calling get_width()/get_height() on null/unbound MSL textures is undefined behavior (observed returning 1x1 on Apple10, breaking dimension-guarded shaders); writable depth twins assuming mip 0 drop mip > 0 sync.",
+      "workaround": "Check resource-ID words or MSL is_null_texture() before dimension queries (BareMetalVI #1261) and bind/sync writable depth twin views for mip > 0 explicitly (#1267).",
+      "related_ids": [
+        "err-posw-compute-pagetable-apple10-samplegrad"
       ],
       "guide": "agx-wave32-rog-invariance"
     }

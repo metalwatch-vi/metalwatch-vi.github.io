@@ -1,6 +1,6 @@
 # MTLResidencySet, Adaptive UMA Fallback, Heap Partitioning & 16 GB Budgets
 
-> **Blueprint `v1.3` · `Playbook v3.17` · `Schema 2.1` (Updated 2026-12-31):** Losslessly split from `mach-vm-uma.md` (Sections 4 and 5) and expanded with primary-source v3.14 audits of Apple Metal 3/4 `MTLResidencySet` invariants (`apple_docs`/`guest_exact`), `MoltenVK #2890`, `dttdrv/mullion #744` (`c61491c`), `BareMetalVI #1152/#1153/#1156`, and `WinMac #25/#630`. Console measurements come from `mac_verified` traces (`BareMetalVI #8/#500/#811/#1018/#1023/#1070/#1085/#1152/#1153/#1156`, `MacBox #44/#58/#94`, `0xjohnnydev #98`, `srt54558 fa67d6d/#66/#91/#94/#115/#164/#176/#254/#278/#285/#286/#295/b380877/1666f8c`, `WinMac d217a8a/e405bf2/#25/#28/#630`, `AmericasLauncher #2/v3.0.2 #8`, `Mandy-MacOS c94cf03`, `AEMONET 0002`, `larp-macos cca07f5`, `Stefan2142 4b9b494`, `vodka a446760`, `larp #4495`). Adjacent evidence (`mac_verified_adjacent`) names its workload (`MoltenVK #2890`, `dttdrv/mullion #596/#600/#601/#744`, `nxnative #1817/#2715`, `KosmicKrisp`, `llama.cpp #25937`, `oMLX #4040`, `incoai/splash 1.2.0`). For Mach VM slab lifecycles, `mach_vm_remap`, `madvise`/`mlock`, dirty tracking, and the predictive UMA governor, see sibling blueprint **`mach-vm-uma.md`**.
+> **Blueprint `v1.4` · `Playbook v3.18` · `Schema 2.1` (Updated 2027-01-02):** Losslessly split from `mach-vm-uma.md` (Sections 4 and 5) and expanded with primary-source v3.14-v3.18 audits of Apple Metal 3/4 `MTLResidencySet` invariants, XNU `osfmk/kern/task.c` `alternate_accounting` (`ri_phys_footprint`), `MoltenVK #2890`, `dttdrv/mullion #744/#833/#838`, `BareMetalVI #1152/#1153/#1156`, `Hayt #73/#92/#242`, and `WinMac #25/#630/#903/#910/#912/#934`. Console measurements come from `mac_verified` traces (`BareMetalVI #8/#500/#811/#1018/#1023/#1070/#1085/#1152/#1153/#1156`, `MacBox #44/#58/#94`, `0xjohnnydev #98`, `srt54558 fa67d6d/#66/#91/#94/#115/#164/#176/#254/#278/#285/#286/#295/b380877/1666f8c`, `WinMac d217a8a/e405bf2/#25/#28/#630/#903/#910/#912/#934`, `Hayt #73/#92/#242`, `AmericasLauncher #2/v3.0.2 #8`, `Mandy-MacOS c94cf03`, `AEMONET 0002`, `larp-macos cca07f5`, `Stefan2142 4b9b494`, `vodka a446760`, `larp #4495`). Adjacent evidence (`mac_verified_adjacent`) names its workload (`MoltenVK #2890`, `dttdrv/mullion #596/#600/#601/#744/#833/#838`, `nxnative #1817/#2715`, `KosmicKrisp`, `llama.cpp #25937`, `oMLX #4040`, `incoai/splash 1.2.0`). For Mach VM slab lifecycles, `mach_vm_remap`, `madvise`/`mlock`, dirty tracking, and the predictive UMA governor, see sibling blueprint **`mach-vm-uma.md`**.
 
 ---
 
@@ -202,3 +202,33 @@ struct AdaptiveResidencyController {
 ### 7.5 Host Telemetry & Timeout Accounting Traps (`Hayt #124/#130`, merged `v0.3.0`, `mac_verified`)
 - **`proc_listchildpids()` Return Unit (`#124`):** Darwin's `proc_listchildpids()` returns the **number of child PIDs (count), NOT bytes**; treating the return value as a byte length caused `0.00 GB` child RAM reporting under Mast. Iterate the returned PID count and sum per-PID `proc_pid_rusage` footprint.
 - **Semaphore Timeout Error Accounting (`#130`):** `20 s` semaphore wait timeouts (`mtl4_wait_sem_for`) must **increment `gpu_errors`** and flag the run as faulted instead of halting silently with `gpu_errors=0`.
+
+---
+
+## 8. v3.18 C Pointer-Set Metal 4 Residency, 16-18 GB 8-Switch Paging/Unwiring, XNU `ri_phys_footprint` Law & 1440p Pro RT Heap
+
+### 8.1 Flat C Pointer-Set Metal 4 Residency & Batched `addAllocations:count:` (`dttdrv/mullion #838`, merged `ad79c501`)
+- Replacing per-CB `NSMutableSet` tracking (`allocations`, `carried`, `transient`, `spare`), one-by-one `[MTLResidencySet addAllocation:]` calls, and per-resource `respondsToSelector:@selector(iosurface)` checks with an open-addressed C pointer hash set (`metal4_ptr_set` with tombstone slots), zero-churn ownership transfer on `carried` hits, typed `metal4_resident_flags`, OOM insertion checks, and batched **`[MTLResidencySet addAllocations:count:]`** at `metal4_commit` delivered **`3.17x`** combined fork microbench throughput (`mac_verified_adjacent`).
+
+### 8.2 16-18 GB 8-Switch Granular `8 MiB` Paging, Lazy-Wrap Unwiring & XNU `ri_phys_footprint` Divergence (`WinMac #934/#903/#910/#912`, XNU `osfmk/kern/task.c`)
+- **8-Switch Memory Pack (`#903`, `#910`, `#912`):** `WINMAC_PAGER_STEP_MB=8`, `WINMAC_PAGER_SPLIT_SMALL=1` (`Buddy::take_high` segregating 4 KiB small-page slots from large streaming steps so steps can empty and decommit), `WINMAC_PAGER_DEFER_CPU_WRAP=1` (keeps untouched CPU-half steps out of Metal), `WINMAC_METAL_LAZY_STEP_MB=8`, `WINMAC_METAL_TIGHT_SPANS=1` (256 KiB-aligned trimmed spans + multi-edge `within_step` clipping), `WINMAC_METAL_EVICT_LAZY_WRAPS=1` (proactively unwires cold `>= 300`-frame untouched lazy wraps once >=70% working-set budget), `WINMAC_METAL_EVICT_IDLE_WRAPS=1`, and `WINMAC_METAL_EVICT_SPANS=1`.
+- **Isolated `off / on / off / on` Paired A/B (`WinMac #934`, stock `v0.1.23`, Apple9 M3 Pro `18 GB`, `0` shader misses, `0` GPU errors):**
+
+| Metric (`WinMac #934`, M3 Pro 18 GB) | `off` mean | `on` mean | Delta (`on` vs `off`) |
+| :--- | :---: | :---: | :---: |
+| Metal `device.currentAllocatedSize` (mean / max) | `11.85 / 12.15 GiB` | **`8.71 / 8.90 GiB`** | **`-3.14 GiB` (`-26.5%`)** |
+| Governor over target (`11.72 GiB`) | `45.3%` | **`0.0%`** | **`-100%`** |
+| Peak swap used (`vm.swapusage`) | `2,343 MiB` | **`1,872 MiB`** | **`-471 MiB` (`-20.1%`)** |
+| Swapouts / Swapins during 60 s (`vm_stat`) | `49,954` / `15,804` | **`30,056` / `9,504`** | **`-39.8%` / `-39.9%` (`~-40%`)** |
+| Compressor (med / max) | `3,232 / 3,580 MiB` | `3,532 / 3,792 MiB` | `+300 MiB` (absorbs unwired cold RAM!) |
+| Activity Monitor `ri_phys_footprint` (med / max) | `13.15 / 13.45 GiB` | `13.02 / 13.37 GiB` | `-0.13 / -0.08 GiB` (flat!) |
+| Frame time p95 / Measured FPS | `65.8 ms` / `17.77` | **`60.8 ms` / `17.87`** | **`-5.0 ms` p95 (`+0.10 FPS`)** |
+
+- **Strict `<= 18 GB` Gate:** On a `24 GB` Mac with headroom to spare, the finer wrap/re-wrap overhead netted **`-0.4 FPS`** -> **gate this 8-switch pack strictly to `ram_gb <= 18` Macs!**
+- **XNU `ri_phys_footprint` vs `currentAllocatedSize` Law (`apple_docs`, XNU `osfmk/kern/task.c`):**
+  - Activity Monitor's "Memory" column (`proc_pid_rusage` `ri_phys_footprint`) uses XNU **`alternate_accounting`** and **includes `internal_compressed`** pages.
+  - Mere `MTLResidencySet` removal leaves `bytesNoCopy` `MTLBuffer` wrappers counted in `device.currentAllocatedSize` and pinned against compression. **Destroying / unwiring `bytesNoCopy` `MTLBuffer` wrappers** lowers `device.currentAllocatedSize` (`-3.14 GiB`) and lets the Darwin VM compressor compress cold anonymous host pages in RAM (`+300 MiB` compressor -> **`-40%` disk swap I/O** and **`-5.0 ms` p95**), while `ri_phys_footprint` naturally stays flat because those pages moved from wired/IOKit into `internal_compressed`.
+  - To actually drop **`ri_phys_footprint`**, release/reclaim the host pages via **`madvise(..., MADV_FREE_REUSABLE)`** or **`vm_deallocate`** (NOT plain `MADV_FREE`, which does not immediately reduce XNU `phys_footprint`).
+
+### 8.3 `>= 2560 * 1440` Pro RT Heap Off-by-One Fix (`Hayt #242`, merged, `mac_verified`)
+- Raising `needs_pro_rt_heap` in `crates/hayt-game/src/gi_ultra.rs` from `> 2560 * 1440` to **`>= 2560 * 1440`** fixed a render-target heap overflow crash at exact `2560x1440` with Ultra GI (`global_illumination_quality = 3`) and high RT shadows (raising Series X RT heap `2,199 -> 3,584 MiB` and 64 KiB page pool `710 -> 1,536 MiB`, M4 Max `25.05 med FPS`, `0` GPU errors). Always use inclusive **`>=`** pixel-area thresholds for 1440p/4K heap tiering!

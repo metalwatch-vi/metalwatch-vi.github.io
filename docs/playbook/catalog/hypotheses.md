@@ -1,10 +1,10 @@
-# Hypotheses for validation | MetalWatch VI v3.17
+# Hypotheses for validation | MetalWatch VI v3.18
 
 [Router](../index.md) · [Core](../../playbook.md) · [Source data](../../playbook.json)
 
 These hypotheses require validation on Apple Silicon before use.
 
-## Hypotheses (32)
+## Hypotheses (33)
 
 ### hyp-readers-opt-ir
 
@@ -1006,7 +1006,7 @@ These hypotheses require validation on Apple Silicon before use.
 - **related_ids**
   - `pat-ane-coreml-iosurface-fg-offload`
   - `pat-metalfx-prewarm-16gb-budget-atomics`
-- **guide** [upscaling-nax-metalfx](../guides/upscaling-nax-metalfx.md)
+- **guide** [fg-ane-vrr-pacing](../guides/fg-ane-vrr-pacing.md)
 - **last_verified_utc** 2026-12-30T11:30:00Z
 
 ### hyp-gpu-stream-compacted-dense-icb
@@ -1040,7 +1040,7 @@ These hypotheses require validation on Apple Silicon before use.
 - **related_ids**
   - `pat-gpu-counted-icb-mesh-fusion-rt-batch`
   - `pat-icb-indirect`
-- **guide** [tbdr-pass-fusion](../guides/tbdr-pass-fusion.md)
+- **guide** [tbdr-tile-sizing-indirect-icb](../guides/tbdr-tile-sizing-indirect-icb.md)
 - **last_verified_utc** 2026-12-30T11:30:00Z
 
 ### hyp-single-va-alias-planner-and-radix-viewpool
@@ -1109,13 +1109,13 @@ These hypotheses require validation on Apple Silicon before use.
 - **expected_mac_impact** Safe zero-wineserver migration without controller/crash regressions (B-01) and lower p99 thread wake latency with zero watchdog spin threads (B-02).
 - **metal_mechanism** Enforce a 6-point capability gate before defaulting off wineserver (HID/BLE, audio, Mast #152, saves, 16 GB soak, FG=0 ABBA); implement guest events with FEAT_LSE atomic transitions + __ulock_wait2 / os_sync_wait_on_address nanosecond waits.
 - **mac_caveats**
-  - Keep Mast ARM64EC opt-in until #152 fix; verify linearizability under high thread contention (0 lost wakeups).
+  - Mast 1.1.0 ARM64EC default (Hayt #65 + Mast #161) cleared the PAGE_READONLY SIGBUS gate on Hayt; broader multi-port Zero-wineserver + __ulock_wait2 parity still requires full 6-point capability validation.
 - **validation_test_1h** Multi-threaded lost-wakeup stress (10M ops, 0 stalls) + 60-min FG=0 ABBA on M3 Pro & M5 Pro verifying BLE controller, audio, and p99 frame time.
 - **related_ids**
   - `pat-mast-1040-wine18-arm64ec-and-air-720p`
   - `trap-mast-152-arm64ec-prot-change-race`
   - `hyp-xnu-unfairlock-clutch-qos-workgroup`
-- **guide** [aot-hw-tso-post-rosetta](../guides/aot-hw-tso-post-rosetta.md)
+- **guide** [zero-wine-jit-crossarch](../guides/zero-wine-jit-crossarch.md)
 - **last_verified_utc** 2026-12-30T11:30:00Z
 
 ### hyp-pc-to-16gb-antifrag-v316-pack
@@ -1227,3 +1227,40 @@ These hypotheses require validation on Apple Silicon before use.
   - `pat-gpu-counted-icb-mesh-fusion-rt-batch`
 - **guide** [tbdr-pass-fusion](../guides/tbdr-pass-fusion.md)
 - **last_verified_utc** 2026-12-31T19:30:00Z
+
+### hyp-xnative-v89-single-proc-jit-and-coherence
+
+- **title** Single-Process ARM64 Runtime JIT, 4-File HW-TSO Loader Borrow & 16 KiB SharedLinear/PrivateTwin Coherence (xnative v89)
+- **tier** 2
+- **domain** Zero-Wine JIT & UMA Coherence
+- **evidence** hypothesis
+- **effort** High
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_stacks**
+  - Pure ARM64 + Metal
+- **applies_to_titles**
+  - Series X|S (1.0.2.1)
+- **symbols_or_flags**
+  - `SharedLinear`
+  - `PrivateTwin`
+  - `thread_set_x86_64_compat`
+  - `xnative v89`
+- **donors**
+  - **label** everycardcollected/xnative v86-v89 (678031e / bda13a1 / 9d66cf5) · **url** <https://github.com/everycardcollected/xnative/commit/9d66cf5>
+- **pc_or_engine_anchor** Single-process ARM64 dynamic JIT borrowing an optional 4-file signed CrossArchitecture HW-TSO loader (v89), direct BVH-loop rewrite (v87), and Rust 16 KiB SharedLinear/PrivateTwin surface coherence state machine with zero-wait readbacks (v86).
+- **expected_mac_impact** Eliminates wineserver IPC and blocking CPU readbacks while retaining dynamic-code compatibility; multi-Mac and 16 GB UMA portability remains unverified.
+- **metal_mechanism** Run ARM64 JIT + direct Metal 4 backend in one process with optional signed HW-TSO loader and deterministic 16 KiB page state transitions between SharedLinear and PrivateTwin backing.
+- **mac_caveats**
+  - Strictly hypothesis for multi-Mac (M1-M6) and 16 GB portability pending independent multi-Mac FG=0 ABBA and HOST_VM_INFO64 compressor soaks.
+- **validation_test_1h** 60-min multi-Mac FG=0 ABBA (including 16 GB SKU) logging native FPS, p99, GPU errors (0), HOST_VM_INFO64 compressor peak, and planted-fault coherence order tests.
+- **related_ids**
+  - `hyp-zero-wineserver-and-ulock-events`
+  - `pat-mast-110-arm64ec-default-and-swift-4gb`
+- **guide** [zero-wine-jit-crossarch](../guides/zero-wine-jit-crossarch.md)
+- **last_verified_utc** 2027-01-02T19:00:00Z

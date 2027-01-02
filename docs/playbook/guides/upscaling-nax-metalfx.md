@@ -1,8 +1,8 @@
 # MetalFX 4, FSR 4 INT8 NAX, MTLTensor & HDR10 Reconstruction (M1-M6)
 
-> **Blueprint `v1.7` · `Playbook v3.17` · `Schema 2.1` (Updated 2026-12-31):** Upscaling, denoising, Frame Generation, ML `MTLTensor`/MPP contracts, and HDR10 reconstruction rules for `MTLFXTemporalScaler`, `MTLFXTemporalDenoisedScaler`, `MTLFXFrameInterpolator` (and `MTL4FX*` variants), consolidated from `rt-bvh-metalfx-denoised.md` with v3.10-v3.14 primary evidence. Hardware APIs and limits are `apple_docs`/`guest_exact` (macOS 15/26/27 SDK headers, Metal Feature Set Tables Oct 23, 2026, MSL Spec Jun 4, 2026, WWDC25/26 MetalFX and Metal Tensors sessions, Apple Developer Forums 840795, DirectSR, FSR 2/3.1). Console baselines come from `mac_verified` traces (`WinMac #3/#29/#30/#35/#118/#127/#145/#172/#197/#240/#269/#364/#414/#415/#562/#638/42d13ca`, `larp-macos #2`, `vodka-macos #2/#16/#26/#60`, `srt54558 #220`). Adjacent evidence (`mac_verified_adjacent`) names its workload (`UzenUPoZiTiV4ik/fsr4-native-macos` Oct-Dec 2026, `mfxswitch/omniscale #1/v4.8.3/v5.0-beta.2`, `dttdrv/mullion #624/#724`). Unproven mechanisms (exact `~2%` Apple9 epilogue delta) remain explicitly labeled as unproven/quarantined.
+> **Blueprint `v1.8` · `Playbook v3.18` · `Schema 2.1` (Updated 2027-01-02):** Upscaling, denoising, ML `MTLTensor`/MPP contracts, and HDR10 reconstruction rules for `MTLFXTemporalScaler`, `MTLFXTemporalDenoisedScaler` (and `MTL4FX*` variants), consolidated from `rt-bvh-metalfx-denoised.md`. Hardware APIs and limits are `apple_docs`/`guest_exact` (macOS 15/26/27 SDK headers, Metal Feature Set Tables Oct 23, 2026, MSL Spec Jun 4, 2026, WWDC25/26 MetalFX and Metal Tensors sessions, DirectSR, FSR 2/3.1). Console baselines come from `mac_verified` traces (`WinMac #3/#29/#30/#35/#118/#127/#172/#269/#364/#414/#415/#562/#638/42d13ca`, `larp-macos #2`, `vodka-macos #2/#16/#26/#60`). Adjacent evidence (`mac_verified_adjacent`) names its workload (`UzenUPoZiTiV4ik/fsr4-native-macos` Oct-Dec 2026, `mfxswitch/omniscale #1/v4.8.3/v5.0-beta.2`, `dttdrv/mullion #624/#664/#724`). Frame Generation (`MTLFXFrameInterpolator` / `MTL4FXFrameInterpolator`), ANE XPC offload (`Hayt #134/#236`, `HybridMac #73`), deferred-FG recovery (`Hayt #241`), and VRR/ProMotion pacing (`Hayt #231`, `HybridMac #141/#174`) were losslessly split into sibling blueprint **`fg-ane-vrr-pacing.md`**.
 
-*(For Hardware RT BLAS/TLAS mirroring, `intersector` rules, `WinMac #202` stale hit records, and RT ray-budget accounting, see `rt-bvh-metalfx-denoised.md`. For `CAMetalLayer` drawable exhaustion, `displaySyncEnabled`, and audio/TDP runtime behavior, see `darwin-io-tdp-runtime.md`.)*
+*(For Hardware RT BLAS/TLAS mirroring and ray budgets, see `rt-bvh-metalfx-denoised.md`. For Frame Generation, ANE XPC workers, split present, and VRR pacing, see **`fg-ane-vrr-pacing.md`**.)*
 
 ---
 
@@ -87,28 +87,9 @@ static bool read_depth_reversed_safe(id scaler, bool fallback_flag) {
 
 ---
 
-## 3. `MTLFXFrameInterpolator` / `MTL4FXFrameInterpolator` (`macOS 26+`) & Explicit Metal 4 Residency
+## 3. `MTLFXFrameInterpolator`, ANE XPC Offload & VRR Pacing (Moved to `fg-ane-vrr-pacing.md`)
 
-Supported on **`macOS 26.0+`**, **`Apple 5+`** (all `M1-M6`; always probe `supportsDevice:` / `supportsMetal4FX:`). Insert **after tone mapping**, linking the upstream scaler via `descriptor.scaler` (`MTLFXFrameInterpolatableScaler`):
-- **Four Fatal Unit & Parameter Traps (`apple_docs`):**
-  1. **`fieldOfView` is vertical FOV in DEGREES** (NOT radians! Passing radians breaks frustum disocclusion!).
-  2. **`deltaTime` is in SECONDS** (`0.01667f` at 60 FPS, NOT milliseconds!).
-  3. **`nearPlane` & `farPlane` must be finite positive floats** (clamp infinite Reversed-Z far plane to e.g. `10000.0f`; never `INFINITY` or `0.0f`).
-  4. **`shouldResetHistory = YES`** on first valid frame, camera cuts, projection changes, and menu transitions (and bypass FG completely on static full-screen menus!). On macOS 27+, set `requiresPrevColorTexture` if letting MetalFX track `prevColorTexture`, and pass unjittered `worldToViewMatrix`/`viewToClipMatrix`.
-- **Three Valid HUD/UI Separation Modes (NEVER pass HUD-composited `colorTexture` with `uiTexture = nil`!):**
-  1. **Mode A (Best for bridges):** Uncomposited offscreen `uiTexture` with `isUITextureComposited = NO` (ObjC getter `uiTextureComposited`, setter `setIsUITextureComposited:`).
-  2. **Mode B (Pre-composited fallback):** Pass clean `prevColorTexture`/`colorTexture` + HUD-composited `uiTexture` with `isUITextureComposited = YES` (note inferred alpha decomposition can lose fine edge detail).
-  3. **Mode C (Best for native Metal):** Interpolate HUD-free scene (`uiTexture = nil`), then render HUD on **both** interpolated and real frames for native 120 Hz UI crispness.
-- **Base-FPS Floor & Opt-In Optical Flow (`srt54558 #220`):** Gate FG strictly to **`>= 35-40 FPS` native base**; never use FG to mask a `6 FPS` RT bottleneck! For natively rendered titles lacking FidelityFX depth/motion, `srt54558 #220` adds opt-in **`MACBOX_METALFX_FG_FLOW=1`** luma-pyramid optical flow (keep opt-in).
-- **Hitch-Aware Bailout (`WinMac #145`):** Bail out of MetalFX FG interpolation + `afterMinimumDuration:` holds on severe hitches (`>2x` EMA and `>80 ms`).
-
-### 3.1 Silent Metal 4 Residency Hazard (`Apple Developer Forums 840795`, `apple_docs`/`mac_verified_adjacent`)
-- **M5 Max macOS 26.5.1 Finding:** With `MTL4FXFrameInterpolator`, omitting explicit Metal 4 residency attachment does **NOT** trigger an immediate crash or Metal validation error in all cases; instead, it silently updates only **`2.9%` (`960 / 32,768`)** of output bytes instead of **`100.0%`**.
-- **Rule:** Always attach every required input, output, history, and motion texture to an explicit `MTLResidencySet` bound to the `MTL4CommandQueue` or `MTL4CommandBuffer`, and **reconsider/re-attach CB residency sets on every fresh Metal 4 command buffer recording**.
-
-### 3.2 Presentation Pacing: `afterMinimumDuration:` Midpoint Cap & `displaySyncEnabled = false` (`WinMac #197`, `#240`)
-- **`WinMac #197` (open, Base M5 16 GB macOS 27.2.1):** Hard-capping the `presentDrawable:afterMinimumDuration:` midpoint delay at **`14 ms`** (`fg_ema_dt * 0.35`, cap `0.014`) breaks 16-20 real FPS cadence: at 20 real FPS the ideal midpoint is **`25 ms`**, so capping at `14 ms` yields alternating uneven gaps (`16.7 ms` / `33.3-37.5 ms`). Use closed-loop `presentedTime` pacing derived from actual frame period instead of a hardcoded `14 ms` ceiling.
-- **`WinMac #240` (open, corrected vs `apple_docs`):** Apple explicitly documents that **`displaySyncEnabled = false` IS valid WITH `presentDrawable:afterMinimumDuration:`**. The observed `1 s` `nextDrawable` timeout comes from **drawable-pool exhaustion** (`allowsNextDrawableTimeout` default `YES` with a 3-drawable `CAMetalLayer` pool while MetalFX FG holds references), NOT from `afterMinimumDuration:` being forbidden when display sync is disabled. Keep `fg_inflight_drawables <= 1` and verify whether `displaySyncEnabled` is disabled intentionally before diagnosing timeouts.
+All `MTLFXFrameInterpolator` / `MTL4FXFrameInterpolator` contracts (4 fatal parameter traps, 3 HUD modes, Apple Developer Forums `840795` explicit Metal 4 residency `2.9% -> 100.0%`), `WinMac #197/#240/#145/#445`, `ZverDVD 8f30f99 v2`, Core ML ANE XPC worker offload (`HybridMac #73`, `Hayt #134/#236`), deferred-FG presenter recovery (`Hayt #241`), and VRR/LPM pacing (`Hayt #231`, `HybridMac #141/#174`) now live losslessly in sibling blueprint **`fg-ane-vrr-pacing.md`**.
 
 ---
 
@@ -182,8 +163,7 @@ Clean-room FSR 4.1.2 INT8 Lite measurements across Apple Silicon generations (ze
 ### 6.4 v3.11 Inline Metal 4 Upscaling, UI-Split Guards, 22-bit Projection & Refresh Pacing
 - **Inline Metal 4 FSR 4 (`WinMac 8fb893c/57c3680`, `#452`):** `winmac_fsr4_encode_mtl4` encodes inline with `f.fence=nil` + `MTL4VisibilityOptionDevice` barrier (`40,499` frames M5 Pro, `0` stalls). Apple `MTLEvent` doc confirms timed-out `MTL4CommandQueue` wait silently unblocks subsequent work while Metal 3 errors timeout. `use_reactive`/refused/`INLINE=0` fall back to M3; `#452` closed on `2d54c51` M3 fallback so M6 16 GB inline retest pending.
 - **UI-Split Guards & 22-bit Projection (`WinMac #450`, `projected.h @ 77ead6e`):** `#450` (merged v0.1.14): `max(|ui-curr|)>0.002f`, `3x3` on linear/scaled, retain src in `disp_i_retain` (`M4 Max 6,305 f / 73,203 CBs`, `0` errors). `projected.h`: 10-bit rank + 22-bit pixel index in 32-bit `atomic_uint` (`<=4.19M px`, half VRAM vs `atomic_ulong`; synthetic M4 Max `0.23-0.95 ms` vs `1.78-3.86 ms` MetalFX; `1110x624`/`1284x722` still open in `#442`).
-- **Placement-Heap Overlap (`WinMac #441 @ 3304f78`, open PR):** Detect `[heapOffset, heapOffset+allocatedSize)` overlap on `parentTexture` in `MTLHeapTypePlacement`; exempt single-sample 2D `>=640x360` `RG16Float`/`Depth32Float*` from `UNORDERED` aliasing pool (`~12.5-28.1 MiB`; `0` artifacts w/ `ALIAS_SHARE=1` M5 Ultra 4K `9,274 f` & M5 Max 1440p `7,552 f`).
-- **Refresh-Aware FG Pacing & Timeout Ban (`ZverDVD 8f30f99 v2`, `WinMac #445`):** Quantize asymmetric FG to whole display refreshes and drop late intermediates (`80% -> 2-4%` late originals, midpoint error `15.4-16.0 -> 5.8-6.5 ms`, `3-7%` dropped); ban fractional `afterMinimumDuration:`. Never set `allowsNextDrawableTimeout=NO` (turns `1 s` stall into deadlock, `#445`).
+- **Placement-Heap Overlap (`WinMac #441 @ 3304f78`, open PR):** Detect `[heapOffset, heapOffset+allocatedSize)` overlap on `parentTexture` in `MTLHeapTypePlacement`; exempt single-sample 2D `>=640x360` `RG16Float`/`Depth32Float*` from `UNORDERED` aliasing pool (`~12.5-28.1 MiB`; `0` artifacts w/ `ALIAS_SHARE=1` M5 Ultra 4K `9,274 f` & M5 Max 1440p `7,552 f`). *(For refresh-aware FG pacing `ZverDVD 8f30f99 v2` and `WinMac #445`, see **`fg-ane-vrr-pacing.md`**.)*
 
 ### 6.5 v3.12 Negative-f16 Temporal Clamp & Scaler Texture Residency Lifetime
 - **Negative-f16 Temporal Clamp Promoted (`WinMac #364 72c1ccb/0cf0799`, merged, closes `#356`, Apple10/11):** Native f16 RNE rounding yields tiny negative scene-color values in dark scenes that temporal upscaler history amplifies into green/magenta edge fringes. Clamping negative color (`WINMAC_METALFX_TEMPORAL_CLAMP=1`) prior to `MTLFXTemporalScaler` and inline Metal 4 FSR 4 eliminates the artifact (`pat-metalfx-temporal-clamp-f16`).
@@ -212,30 +192,6 @@ Clean-room FSR 4.1.2 INT8 Lite measurements across Apple Silicon generations (ze
 
 ---
 
-## 7. v3.16 Separate ANE Offload (FG-Only Tax Relief) vs GPU `MTL4MachineLearningCommandEncoder` / M5 NAX
+## 7. Separate ANE Offload, Out-of-Process ANE XPC Worker & FG Pacing (Moved to `fg-ane-vrr-pacing.md`)
 
-> **Native FPS (`FG=0`) Separation Law:** Both ANE Redstone offload (`HybridMac #73`) and Retina FG pass savings (`FDS v1.4.2`) relieve **Frame-Generation GPU tax ONLY (`0.0 ms` savings when `FG=0`)**. Never report FG GPU-tax reductions as native `FG=0` FPS gains.
-
-- **Core ML `.cpuAndNeuralEngine` + Zero-Copy `IOSurface` ANE Offload (`HybridMac #73` + `06d74fc`/`c2d9c18`, `mac_verified`, FG-ONLY):** Moving Redstone optical-flow/frame-interpolation inference off the Metal GPU onto Apple's separate Neural Engine via Core ML (`.cpuAndNeuralEngine`) sharing zero-copy `IOSurface`-backed `CVPixelBuffer`s slashed per-generated-frame GPU cost:
-  - **M4 Pro 1440p (FG active):** **`7.1 -> 1.8 ms` GPU** per generated frame (**`-74.6%`**).
-  - **M5 Pro (FG active):** **`2.6 -> 1.4 ms`** at `1080p` and **`3.9 -> 1.9 ms`** at `1440p`.
-  - **Costs & Pacing Guards (`06d74fc`/`c2d9c18`):** Adds **`+410 MB` RAM** and **`13 - 19 ms`** ANE readiness latency; requires a **5-frame pacing window**, a **pacing floor anchored at GPU-busy time**, and an **8-frame post-load grace window** to avoid premature fallback or frame-pacing oscillation. **`0 ms` at `FG=0`.**
-- **Retina Frame-Generation Overhead Reduction (`FDS v1.4.2`, release-reported, FG-ONLY):** Reports **`-31%`** Retina FG GPU cost (**`0.84 -> 0.58 ms`**); strictly FG-only (`0 ms` at `FG=0`).
-- **Critical Architectural Distinction & Frontier Hypothesis (`B-316-01`, `TIER-B`, `apple_docs` + `hypothesis`): Separate ANE vs Metal GPU Timeline (`MTL4ML` / M5 NAX):**
-  - **Separate ANE (Core ML `.cpuAndNeuralEngine` + `IOSurface`):** Runs on physically separate Neural Engine silicon asynchronously alongside the AGX GPU (`M1-M6`), leaving AGX ALUs and memory-scheduler slots free for native raster/RT passes (subject to shared UMA bandwidth and `IOSurface` handoff latency).
-  - **Metal GPU Timeline (`MTL4MachineLearningCommandEncoder` + `MTLTensor` & M5 NAX):** **`MTL4MachineLearningCommandEncoder`** schedules work **directly on the Metal GPU timeline**, and **M5 `Apple10` NAX (`tensor_ops` / `i8mpp`) lives inside the GPU shader cores**, NOT on the separate ANE! Running ML via `MTL4ML` / NAX competes for GPU shader/ALU occupancy and memory bandwidth (excellent when trading lower FP32 cycles for NAX throughput inside a GPU pass, but NOT asynchronous off-GPU offload).
-  - **Native `FG=0` Hypothesis (`B-316-01`):** Exploit the separate ANE (`Core ML .cpuAndNeuralEngine` + zero-copy `IOSurface` double-buffering) on **M3/M4** (which lack M5 NAX) for **asynchronous native `FG=0` RT GI / shadow denoising** overlapped with the next frame's early G-buffer/shadow passes. Validate via 60-minute `FG=0` ABBA measuring native FPS, `IOSurface` latency, `phys_footprint` (`+RAM` budget on 16-24 GB), and temporal PSNR (`>= 48 dB`).
-
-## 8. v3.17 Out-of-Process `arm64` Core ML ANE XPC Worker, Zero-Copy FP16 Contract & ANE Dead Ends
-
-- **Out-of-Process `arm64` Core ML ANE XPC Worker (`Hayt #134`, merged `v0.3.0`, Apple Core ML / IOSurface / XPC docs, `mac_verified`):**
-  - Isolating Core ML ANE inference inside a dedicated thin **`arm64` XPC helper process** (`hayt-redstone-ane`) solves two Apple Silicon runtime walls: (1) terminating the worker when Frame Generation is disabled guarantees **100% deterministic reclamation of all Core ML / ANE weights and workspace RAM** (eliminating in-process weight retention on 16-24 GB Macs), and (2) lets **Rosetta `x86_64` host processes** invoke native `arm64` ANE cleanly across XPC.
-- **Zero-Copy FP16 Tensor & Cross-Process Sync Contract (`apple_docs` + `Hayt #134`):**
-  - **2D `CVPixelBuffer` Tensor Layout:** Wrap `IOSurface`-backed `CVPixelBuffer`s directly via **`MLMultiArray(pixelBuffer:shape:)`** with **`kCVPixelFormatType_OneComponent16Half`**, setting **`width = d_n`** and **`height = prod(d_0..d_{n-1})`** to guarantee zero-copy FP16 sharing between Metal textures and Core ML inputs/outputs.
-  - **Zero-Copy XPC & Output Binding:** Pass surface handles over XPC via **`IOSurfaceCreateXPCObject()`** and pre-bind destination surfaces with **`MLPredictionOptions.outputBackings`** so inference never allocates fresh buffers per frame.
-  - **Cross-Process GPU/ANE Turn Queue:** Synchronize Metal queues and the XPC worker via **`MTLSharedEvent.makeSharedEventHandle()`** under a strict **1-deep turn queue (`MAX_INFLIGHT = 2`)** to bound latency and resident memory.
-- **Verified ANE Traps & Dead Ends (`apple_docs` + `mac_verified`):**
-  - **`.cpuAndNeuralEngine` Is NOT ANE-Only:** Core ML silently routes unsupported ops or subgraphs to CPU; always verify exact op placement using **`MLComputePlan`** before assuming off-CPU/off-GPU execution.
-  - **`BNNS Graph` Is CPU/AMX, NEVER ANE:** Accelerate's `BNNS Graph` executes on CPU/AMX cores (competing directly with host translation/recording threads) and never offloads to the Neural Engine.
-  - **Zero Dynamic Heap Churn in Real-Time Loops:** Forbid `malloc`/`free` and per-frame `MLMultiArray` allocations inside real-time inference loops (`outputBackings` + pre-allocated surface pools).
-  - **No Blanket `W8A8` vs `W8A16` Apple9-11 ANE Contract:** Quantized ANE speed and accuracy vary across model topology, chip generation, and macOS Core ML compiler builds; validate `W8A8` vs `W8A16` per model/chip/OS rather than hardcoding universal assumptions.
+All separate-ANE vs GPU-timeline (`MTL4ML` / M5 NAX) rules, `HybridMac #73` Core ML `.cpuAndNeuralEngine` offload, `Hayt #134/#236` out-of-process `arm64` Core ML ANE XPC worker (`redstone/ane-worker`, `+50.0%` med FPS vs inline Redstone, `-3.4 ms` GPU vs MetalFX FG, `47m 30s` 0-err soak; strictly FG-active only, `0.0 ms` at `FG=0`), `MLMultiArray` zero-copy FP16 contracts, ANE dead ends (`MLComputePlan`, `BNNS Graph`), and native `FG=0` ANE frontier `B-316-01` now live losslessly in sibling blueprint **`fg-ane-vrr-pacing.md`**.

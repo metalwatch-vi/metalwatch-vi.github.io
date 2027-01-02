@@ -13359,6 +13359,9 @@ GUIDE_SEO_TITLES = {
     "darwin-scheduler-present": "Darwin Scheduling, Wine Exit & Split Present | MetalWatch VI",
     "residency-heaps-uma": "MTLResidencySet, Heaps & 16 GB UMA Budgets | MetalWatch VI",
     "metal4-sync-compute-tbdr": "Metal 4 Sync, Coherent Compute & Early-Z | MetalWatch VI",
+    "zero-wine-jit-crossarch": "Zero-Wine Mast, ARM64EC JIT & Swift Fix | MetalWatch VI",
+    "tbdr-tile-sizing-indirect-icb": "TBDR Tile Sizing, Indirect Barriers & ICBs | MetalWatch VI",
+    "fg-ane-vrr-pacing": "Frame Gen, ANE XPC Offload & VRR Pacing | MetalWatch VI",
 }
 
 
@@ -13745,7 +13748,7 @@ def playbook_routes(playbook, site_root, compact=False):
     for row in playbook["meta"]["routing_table"]:
         slug = row.get("guide")
         guide = f"[{slug}]({prefix}guides/{slug}.md)" if slug else ("[Core](../playbook.md)" if compact else "Core")
-        ids = row["ids"][:5] if compact else row["ids"]
+        ids = row["ids"][:3] if compact else row["ids"]
         lines.append(md_row(row["symptom"], guide, ", ".join(ids)))
 
     guides = playbook["guides"]
@@ -13893,7 +13896,370 @@ def build_playbook_delta_md(playbook, meta, site_root):
     return "\n".join(lines)
 
 
-def build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, img_size, pb_css_ver="", hubs_css_ver=""):
+PLAYBOOK_JS = r"""(function(){
+  const CAT = window.MW_PB_CAT || {};
+  const copyTxt = window._mwPbCopy || function(){};
+  const esc = s => String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const ab = id => '<button type="button" class="pb-ab">#' + esc(id) + '</button>';
+  const da = (k, v) => v ? ' data-' + k + '="' + esc(v) + '"' : '';
+
+  if (CAT.pat) {
+    Object.keys(CAT.pat).forEach(t => {
+      const el = document.getElementById('pb-mount-pat-' + t);
+      if (!el) return;
+      el.innerHTML = CAT.pat[t].map(r => {
+        const g = r[9] ? ' · <a href="guides/' + esc(r[9]) + '/">Blueprint→</a>' : '';
+        return '<article id="' + esc(r[0]) + '" class="pb-c pb-f"' + da('c', r[5]) + da('s', r[6]) + da('e', r[7]) + da('q', r[8]) + '>'
+          + '<header>' + ab(r[0]) + '<h3>' + esc(r[1]) + '</h3></header>'
+          + '<p>' + esc(r[2]) + '</p>'
+          + '<footer><span>T' + esc(t) + ' · ' + esc(r[3]) + ' · ' + esc(r[4]) + '</span>'
+          + '<span><a href="catalog/patterns.md">.md↗</a>' + g + '</span></footer></article>';
+      }).join('');
+    });
+  }
+  const trapsEl = document.getElementById('pb-mount-traps');
+  if (trapsEl && CAT.traps) {
+    trapsEl.innerHTML = CAT.traps.map(r =>
+      '<article id="' + esc(r[0]) + '" class="pb-c pb-f' + (r[3] === 'Critical' ? ' trap-crit' : '') + '"' + da('c', r[6]) + da('s', r[7]) + '>'
+      + '<header>' + ab(r[0]) + '<h3>' + esc(r[1]) + '</h3></header>'
+      + '<p><strong>Fix:</strong> ' + esc(r[2]) + '</p>'
+      + '<footer><span>' + esc(r[3]) + ' · ' + esc(r[4]) + ' · ' + esc(r[5]) + '</span>'
+      + '<a href="catalog/traps-errata.md">.md↗</a></footer></article>'
+    ).join('');
+  }
+  const errEl = document.getElementById('pb-mount-errata');
+  if (errEl && CAT.errata) {
+    errEl.innerHTML = CAT.errata.map(r =>
+      '<tr id="' + esc(r[0]) + '" class="pb-f"' + da('c', r[5]) + da('s', r[6]) + '>'
+      + '<td class="hw-chip-name pb-err-code">' + ab(r[0]) + ' ' + esc(r[1]) + '</td>'
+      + '<td>' + esc(r[2]) + '</td>'
+      + '<td>' + esc(r[3]) + '</td>'
+      + '<td>' + esc(r[4]) + ' <a class="pb-cat-link" href="catalog/traps-errata.md">.md↗</a></td></tr>'
+    ).join('');
+  }
+  const guestEl = document.getElementById('pb-mount-guest');
+  if (guestEl && CAT.guest) {
+    guestEl.innerHTML = CAT.guest.map(r =>
+      '<tr id="' + esc(r[0]) + '" class="pb-f" data-s="arm64,hybrid,d3dmetal" data-e="guest_exact">'
+      + '<td class="hw-chip-name pb-err-code">' + ab(r[0]) + ' ' + esc(r[1]) + '</td>'
+      + '<td>' + esc(r[2]) + '</td>'
+      + '<td>' + esc(r[3]) + ' <a class="pb-cat-link" href="catalog/traps-errata.md">.md↗</a></td></tr>'
+    ).join('');
+  }
+  const deadEl = document.getElementById('pb-mount-dead');
+  if (deadEl && CAT.dead) {
+    deadEl.innerHTML = CAT.dead.map(r => {
+      const ins = r[6] ? ' · <a class="pb-cat-link" href="#' + esc(r[6]) + '">#' + esc(r[6]) + '</a>' : '';
+      return '<article id="' + esc(r[0]) + '" class="pb-c dead-end pb-f"' + da('s', r[4]) + da('e', r[5]) + '>'
+        + '<header>' + ab(r[0]) + '<h3>' + esc(r[1]) + '</h3></header>'
+        + '<p>' + esc(r[2]) + '</p>'
+        + '<footer><span>' + esc(r[3]) + '</span><span><a href="catalog/dead-ends.md">.md↗</a>' + ins + '</span></footer></article>';
+    }).join('');
+  }
+  if (CAT.hyp) {
+    Object.keys(CAT.hyp).forEach(t => {
+      const el = document.getElementById('pb-mount-hyp-' + t);
+      if (!el) return;
+      el.innerHTML = CAT.hyp[t].map(r => {
+        const g = r[8] ? ' · <a href="guides/' + esc(r[8]) + '/">Blueprint→</a>' : '';
+        return '<article id="' + esc(r[0]) + '" class="pb-c pb-hyp' + (t === '3' ? ' pb-hyp-t3' : '') + ' pb-f"' + da('c', r[5]) + da('s', r[6]) + da('e', r[7]) + '>'
+          + '<header>' + ab(r[0]) + '<h3>' + esc(r[1]) + '</h3></header>'
+          + '<p>' + esc(r[2]) + '</p>'
+          + '<footer><span>T' + esc(t) + ' · ' + esc(r[3]) + ' · ' + esc(r[4]) + '</span>'
+          + '<span><a href="catalog/hypotheses.md">1h A/B↗</a>' + g + '</span></footer></article>';
+      }).join('');
+    });
+  }
+
+  const curlBtn = document.getElementById('pb-copy-curl');
+  if (curlBtn && CAT.curl) {
+    const orig = curlBtn.textContent;
+    curlBtn.addEventListener('click', () => copyTxt(CAT.curl, curlBtn, orig));
+  }
+  const agentsBtn = document.getElementById('pb-copy-agents');
+  if (agentsBtn && CAT.agents) {
+    const orig = agentsBtn.textContent;
+    agentsBtn.addEventListener('click', () => copyTxt(CAT.agents, agentsBtn, orig));
+  }
+  document.querySelectorAll('.pb-copy-cmd').forEach(btn => {
+    const orig = btn.textContent;
+    btn.addEventListener('click', () => copyTxt(btn.dataset.cmd || '', btn, orig));
+  });
+  document.querySelectorAll('.pb-anchor-btn, .pb-ab').forEach(btn => {
+    const orig = btn.textContent;
+    btn.addEventListener('click', () => {
+      const host = btn.closest('[id]');
+      const aid = (host && host.id) || btn.textContent.replace(/^#/, '');
+      const url = window.location.href.split('#')[0] + '#' + aid;
+      try { history.replaceState(null, '', '#' + aid); } catch (_) {}
+      copyTxt(url, btn, orig);
+    });
+  });
+
+  const filterState = { chip: 'all', stack: 'all', ev: 'all', q: '', track: 'all' };
+  const filterEls = Array.from(document.querySelectorAll('.pb-f'));
+  const matchEl = document.getElementById('pb-match-count');
+
+  function applyFilters() {
+    let shown = 0;
+    const q = filterState.q.trim().toLowerCase();
+    filterEls.forEach(el => {
+      const chips = el.dataset.c ? el.dataset.c.split(',') : null;
+      const stacks = el.dataset.s ? el.dataset.s.split(',') : null;
+      const evs = (el.dataset.e || 'mac_verified').split(',');
+      const allowedEvs = filterState.ev === 'all' ? null : filterState.ev.split(',');
+      const okChip = filterState.chip === 'all' || !chips || chips.includes(filterState.chip);
+      const okStack = filterState.stack === 'all' || !stacks || stacks.includes(filterState.stack);
+      const okEv = !allowedEvs || allowedEvs.some(e => evs.includes(e));
+      const okTrack = !el.dataset.pbTrack || filterState.track === 'all' || el.dataset.pbTrack === filterState.track;
+      const okQ = !q || ((el.dataset.q || '') + ' ' + (el.textContent || '')).toLowerCase().includes(q);
+      const vis = okChip && okStack && okEv && okTrack && okQ;
+      el.classList.toggle('pb-is-hidden', !vis);
+      if (vis) shown++;
+    });
+    if (matchEl) matchEl.textContent = shown + ' / ' + filterEls.length + ' shown';
+  }
+
+  function bindGroup(attr, key) {
+    document.querySelectorAll('[' + attr + ']').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[' + attr + ']').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        filterState[key] = btn.getAttribute(attr) || 'all';
+        applyFilters();
+      });
+    });
+  }
+  bindGroup('data-f-chip', 'chip');
+  bindGroup('data-f-stack', 'stack');
+  bindGroup('data-f-ev', 'ev');
+
+  document.querySelectorAll('[data-pb-filter]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-pb-filter]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      filterState.track = btn.dataset.pbFilter || 'all';
+      applyFilters();
+    });
+  });
+
+  const searchInput = document.getElementById('pb-search');
+  if (searchInput) {
+    searchInput.addEventListener('input', () => {
+      filterState.q = searchInput.value || '';
+      applyFilters();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement !== searchInput && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) {
+        e.preventDefault();
+        searchInput.focus();
+      } else if (e.key === 'Escape' && document.activeElement === searchInput) {
+        searchInput.value = '';
+        filterState.q = '';
+        searchInput.blur();
+        applyFilters();
+      }
+    });
+  }
+
+  const expandBtn = document.getElementById('pb-expand-toggle');
+  if (expandBtn) {
+    let expanded = false;
+    expandBtn.addEventListener('click', () => {
+      expanded = !expanded;
+      document.querySelectorAll('.pb-tier-head, .pb-details').forEach(d => { d.open = expanded; });
+      expandBtn.textContent = expanded ? 'Compact' : 'Expand All';
+    });
+  }
+
+  function revealTarget(hash) {
+    const id = (hash || '').replace(/^#/, '');
+    if (!id) return;
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove('pb-is-hidden');
+    let p = el.parentElement;
+    while (p) {
+      if (p.tagName === 'DETAILS') p.open = true;
+      p = p.parentElement;
+    }
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  document.querySelectorAll('.pb-rt a[href^="#"], .pb-c a[href^="#"], .pb-id-chip[href^="#"], .pb-cat-link[href^="#"]').forEach(a => {
+    a.addEventListener('click', () => revealTarget(a.getAttribute('href')));
+  });
+  window.addEventListener('hashchange', () => revealTarget(window.location.hash));
+  if (window.location.hash) revealTarget(window.location.hash);
+
+  applyFilters();
+
+  const tBtn = document.getElementById('pb-theme-toggle');
+  if (tBtn) {
+    const syncIcon = () => { tBtn.textContent = document.documentElement.getAttribute('data-theme') === 'light' ? '☀' : '☾'; };
+    syncIcon();
+    tBtn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      if (next === 'light') document.documentElement.setAttribute('data-theme', 'light');
+      else document.documentElement.removeAttribute('data-theme');
+      try { localStorage.setItem('mw-theme', next); } catch (_) {}
+      syncIcon();
+    });
+  }
+})();
+"""
+
+
+def build_playbook_data_js(playbook, site_root):
+    """Build classic file://-safe sibling script docs/playbook/playbook-data.js (window.MW_PB_CAT)."""
+    pm = playbook["meta"]
+    raw_md_url = f"{site_root}/playbook.md"
+    raw_json_url = f"{site_root}/playbook.json"
+    raw_index_url = f"{site_root}/playbook/index.md"
+    raw_delta_url = f"{site_root}/playbook/delta.md"
+    curl_cmd = f"curl -sL {raw_index_url}"
+    slugs_list = ", ".join(g["slug"] for g in (playbook.get("guides") or []))
+    agents_snippet = (
+        "## Apple Silicon / Metal Porting Reference (MetalWatch-VI)\n"
+        "Before modifying Metal rendering, UMA residency, shader lowering, Rosetta/FEX, or MetalFX code on Apple Silicon:\n"
+        f"1. Open the router first with `curl -sL {raw_index_url}` (or `{raw_delta_url}` for {pm['version']} changes if already cached).\n"
+        f"2. Use the matching catalog at `{site_root}/playbook/catalog/<name>.md`, Deep Blueprint (`{site_root}/playbook/guides/<slug>.md`: {slugs_list}) or core overview (`{raw_md_url}` / `{raw_json_url}`) on demand.\n"
+        "3. Respect the 4-tier evidence ladder, exact MTLGPUFamily gates (Apple7=M1, Apple8=M2, Apple9=M3/M4, Apple10=M5, Apple11=M6), 1-hour A/B tests before shipping hypotheses, and listed traps/dead ends.\n"
+    )
+    ALL_CHIPS = ("M1", "M2", "M3", "M4", "M5", "M6")
+
+    def _trunc(txt, limit=110):
+        s = re.sub(r"\s+", " ", str(txt or "")).strip()
+        if len(s) <= limit:
+            return s
+        cut = s[:limit].rsplit(" ", 1)[0].rstrip(" ,;:-")
+        return (cut or s[:limit]) + "..."
+
+    def _fmt_chips(chips):
+        c = list(chips or [])
+        return "M1-M6" if tuple(c) == ALL_CHIPS else ",".join(c)
+
+    def _c_val(chips):
+        c = list(chips or [])
+        return "" if (not c or tuple(c) == ALL_CHIPS) else ",".join(c)
+
+    def _s_val(stacks_str):
+        return "" if stacks_str == "arm64,hybrid,d3dmetal,mvk" else stacks_str
+
+    def _e_val(ev):
+        return "" if ev == "mac_verified" else ev
+
+    def _q_val(tokens):
+        s = " ".join(t for t in tokens if t).strip().lower()
+        return s[:90] if s else ""
+
+    active_pats = [p for p in playbook["patterns"] if p.get("lifecycle") != "baseline"]
+    pat_tiers = {}
+    for t_num in (1, 2, 3):
+        tp = [p for p in active_pats if p["tier"] == t_num]
+        if not tp:
+            continue
+        pat_tiers[str(t_num)] = [
+            [
+                p["id"],
+                p["title"],
+                _trunc(p["impact_measured"], 86),
+                p["effort"],
+                _fmt_chips(p.get("applies_to_chips")),
+                _c_val(p.get("applies_to_chips")),
+                _s_val(_stack_tokens(p.get("applies_to_stacks"), p.get("title", ""))),
+                _e_val(p["evidence"]),
+                _q_val(p.get("symbols_or_flags", [])[:3]),
+                p.get("guide") or "",
+            ]
+            for p in tp
+        ]
+
+    traps_rows = [
+        [
+            tr["id"],
+            tr["title"],
+            _trunc(tr["fix"], 82),
+            tr["severity"],
+            tr["category"],
+            _fmt_chips(tr.get("applies_to_chips")),
+            _c_val(tr.get("applies_to_chips")),
+            _s_val(_stack_tokens([], tr["title"] + " " + tr["symptom"] + " " + tr["fix"])),
+        ]
+        for tr in playbook["traps"]
+    ]
+
+    errata_rows = [
+        [
+            er["id"],
+            er["code"],
+            f'{_fmt_chips(er.get("applies_to_chips"))} · {", ".join(er.get("applies_to_os") or [])}',
+            _trunc(er["bug"], 68),
+            _trunc(er["workaround"], 76),
+            _c_val(er.get("applies_to_chips")),
+            _s_val(_stack_tokens([], er["code"] + " " + er["bug"] + " " + er["workaround"])),
+        ]
+        for er in playbook["compiler_errata"]
+    ]
+
+    guest_rows = [
+        [
+            gq["id"],
+            gq["symbol"],
+            _trunc(gq["symptom"], 75),
+            _trunc(gq["clean_room_fix"], 88),
+        ]
+        for gq in playbook["guest_quirks"]
+    ]
+
+    dead_rows = [
+        [
+            nr["id"],
+            nr["title"],
+            _trunc(nr["lesson"], 84),
+            nr["source"],
+            _s_val(_stack_tokens([], nr["title"] + " " + nr["source"] + " " + nr["outcome"])),
+            _e_val(nr["evidence"]),
+            (nr.get("instead_see") or [""])[0],
+        ]
+        for nr in playbook["dead_ends"]
+    ]
+
+    hyp_tiers = {}
+    for ht_num in (2, 3):
+        th = [h for h in playbook["hypotheses"] if h.get("tier") == ht_num]
+        if not th:
+            continue
+        hyp_tiers[str(ht_num)] = [
+            [
+                h["id"],
+                h["title"],
+                _trunc(h["expected_mac_impact"], 86),
+                h["effort"],
+                _fmt_chips(h.get("applies_to_chips")),
+                _c_val(h.get("applies_to_chips")),
+                _s_val(_stack_tokens(h.get("applies_to_stacks"), h.get("title", ""))),
+                _e_val(h["evidence"]),
+                h.get("guide") or "",
+            ]
+            for h in th
+        ]
+
+    payload = {
+        "curl": curl_cmd,
+        "agents": agents_snippet,
+        "pat": pat_tiers,
+        "traps": traps_rows,
+        "errata": errata_rows,
+        "guest": guest_rows,
+        "dead": dead_rows,
+        "hyp": hyp_tiers,
+    }
+    raw_json = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return f"window.MW_PB_CAT = {raw_json};\n"
+
+
+def build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, img_size, pb_css_ver="", hubs_css_ver="", pb_data_ver="", pb_js_ver=""):
     pm = playbook["meta"]
     canonical = f"{site_root}/playbook/"
     raw_md_url = f"{site_root}/playbook.md"
@@ -14089,13 +14455,19 @@ def build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, i
             continue
         if t_num == 0:
             cards = "".join(render_tier0_pattern_card(p) for p in tp)
+            tier_blocks.append(
+                f'<details class="pb-tier-head"{t_open}>'
+                f'<summary><span>{html.escape(t_title)} ({len(tp)})</span><span class="pb-card-meta">Toggle Tier</span></summary>'
+                f'<div class="pb-grid">{cards}</div></details>'
+            )
         else:
-            cards = "".join(render_compact_pattern_card(p) for p in tp)
-        tier_blocks.append(
-            f'<details class="pb-tier-head"{t_open}>'
-            f'<summary><span>{html.escape(t_title)} ({len(tp)})</span><span class="pb-card-meta">Toggle Tier</span></summary>'
-            f'<div class="pb-grid">{cards}</div></details>'
-        )
+            tier_blocks.append(
+                f'<details class="pb-tier-head"{t_open}>'
+                f'<summary><span>{html.escape(t_title)} ({len(tp)})</span><span class="pb-card-meta">Toggle Tier</span></summary>'
+                f'<div class="pb-grid" id="pb-mount-pat-{t_num}"></div>'
+                f'<noscript><p class="pb-card-meta">Browse Tier {t_num} patterns in <a href="catalog/patterns.md">catalog/patterns.md</a>.</p></noscript>'
+                f'</details>'
+            )
     baseline_note = ""
     if baseline_pats:
         b_links = inline_id_links([p["id"] for p in baseline_pats])
@@ -14124,42 +14496,6 @@ def build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, i
             f'</tr>'
         )
 
-    trap_cards = ""
-    for tr in traps:
-        c_attr = _chip_attr(tr.get("applies_to_chips"))
-        stacks_attr = _stack_tokens([], tr["title"] + " " + tr["symptom"] + " " + tr["fix"])
-        trap_cards += (
-            f'<article id="{html.escape(tr["id"])}" class="pb-c pb-f{" trap-crit" if tr["severity"] == "Critical" else ""}"{c_attr}'
-            f'{_stk_attr(stacks_attr)}>'
-            f'<header>{anchor_btn(tr["id"])}<h3>{html.escape(tr["title"])}</h3></header>'
-            f'<p><strong>Fix:</strong> {html.escape(_trunc(tr["fix"], 82))}</p>'
-            f'<footer><span>{html.escape(tr["severity"])} · {html.escape(tr["category"])} · {html.escape(_fmt_chips(tr["applies_to_chips"]))}</span>'
-            f'<a href="catalog/traps-errata.md">.md↗</a></footer></article>'
-        )
-
-    errata_rows = ""
-    for er in errata:
-        c_attr = _chip_attr(er.get("applies_to_chips"))
-        stacks_attr = _stack_tokens([], er["code"] + " " + er["bug"] + " " + er["workaround"])
-        errata_rows += (
-            f'<tr id="{html.escape(er["id"])}" class="pb-f"{c_attr}{_stk_attr(stacks_attr)}>'
-            f'<td class="hw-chip-name pb-err-code">{anchor_btn(er["id"])} {html.escape(er["code"])}</td>'
-            f'<td>{html.escape(_fmt_chips(er["applies_to_chips"]))} · {html.escape(", ".join(er["applies_to_os"]))}</td>'
-            f'<td>{html.escape(_trunc(er["bug"], 68))}</td>'
-            f'<td>{html.escape(_trunc(er["workaround"], 76))} <a class="pb-cat-link" href="catalog/traps-errata.md">.md↗</a></td>'
-            f'</tr>'
-        )
-
-    guest_rows = ""
-    for gq in guest_quirks:
-        guest_rows += (
-            f'<tr id="{html.escape(gq["id"])}" class="pb-f" data-s="arm64,hybrid,d3dmetal" data-e="guest_exact">'
-            f'<td class="hw-chip-name pb-err-code">{anchor_btn(gq["id"])} {html.escape(gq["symbol"])}</td>'
-            f'<td>{html.escape(_trunc(gq["symptom"], 75))}</td>'
-            f'<td>{html.escape(_trunc(gq["clean_room_fix"], 88))} <a class="pb-cat-link" href="catalog/traps-errata.md">.md↗</a></td>'
-            f'</tr>'
-        )
-
     limit_rows = "".join(
         f'<tr id="{html.escape(lim["id"])}">'
         f'<td class="hw-chip-name">{html.escape(lim["feature"])}</td>'
@@ -14173,37 +14509,6 @@ def build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, i
         for lim in playbook["apple_limits"]
     )
 
-    neg_cards = ""
-    for nr in dead_ends:
-        stacks_attr = _stack_tokens([], nr["title"] + " " + nr["source"] + " " + nr["outcome"])
-        instead = inline_id_links(nr.get("instead_see", []), limit=1)
-        instead_sep = f' · {instead}' if instead else ""
-        neg_cards += (
-            f'<article id="{html.escape(nr["id"])}" class="pb-c dead-end pb-f"'
-            f'{_stk_attr(stacks_attr)}{_ev_attr(nr["evidence"])}>'
-            f'<header>{anchor_btn(nr["id"])}<h3>{html.escape(nr["title"])}</h3></header>'
-            f'<p>{html.escape(_trunc(nr["lesson"], 84))}</p>'
-            f'<footer><span>{html.escape(nr["source"])}</span>'
-            f'<span><a href="catalog/dead-ends.md">.md↗</a>{instead_sep}</span></footer></article>'
-        )
-
-    def render_compact_hyp_card(h):
-        c_attr = _chip_attr(h.get("applies_to_chips"))
-        stacks_attr = _stack_tokens(h.get("applies_to_stacks"), h.get("title", ""))
-        t3_cls = " pb-hyp-t3" if h.get("tier") == 3 else ""
-        guide_link = (
-            f' · <a href="guides/{html.escape(h["guide"])}/">Blueprint→</a>'
-            if h.get("guide") else ""
-        )
-        return (
-            f'<article id="{html.escape(h["id"])}" class="pb-c pb-hyp{t3_cls} pb-f"{c_attr}'
-            f'{_stk_attr(stacks_attr)}{_ev_attr(h["evidence"])}>'
-            f'<header>{anchor_btn(h["id"])}<h3>{html.escape(h["title"])}</h3></header>'
-            f'<p>{html.escape(_trunc(h["expected_mac_impact"], 86))}</p>'
-            f'<footer><span>T{h["tier"]} · {html.escape(h["effort"])} · {html.escape(_fmt_chips(h["applies_to_chips"]))}</span>'
-            f'<span><a href="catalog/hypotheses.md">1h A/B↗</a>{guide_link}</span></footer></article>'
-        )
-
     hyp_blocks = []
     for ht_num, ht_title, ht_open in (
         (2, "Tier 2 - Quarantined PC -> Mac Hypotheses (Compact Index -> catalog/hypotheses.md)", " open"),
@@ -14215,7 +14520,9 @@ def build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, i
         hyp_blocks.append(
             f'<details class="pb-tier-head"{ht_open}>'
             f'<summary><span>{html.escape(ht_title)} ({len(th)})</span><span class="pb-card-meta">Toggle Tier</span></summary>'
-            f'<div class="pb-grid">{"".join(render_compact_hyp_card(h) for h in th)}</div></details>'
+            f'<div class="pb-grid" id="pb-mount-hyp-{ht_num}"></div>'
+            f'<noscript><p class="pb-card-meta">Browse Tier {ht_num} hypotheses in <a href="catalog/hypotheses.md">catalog/hypotheses.md</a>.</p></noscript>'
+            f'</details>'
         )
 
     arch_rows = "".join(
@@ -14291,6 +14598,9 @@ def build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, i
             ("MTL4CommandAllocator", "cpu-wall-hle-offloads", "Metal 4 per-thread command memory allocator enabling lock-free parallel encoding to break the single-thread CPU wall."),
             ("BAREMETAL_TEXTURE_AT_REST", "streaming-upload-cpu-sync", "Amortized 1/8 idle-texture dirty-list pruning (-94.7% comparisons, ~-6.1 ms/f M4 Max; BareMetalVI #1205)."),
             ("raster_order_group", "agx-wave32-rog-invariance", "TBDR per-pixel serialization replacing 64-bit atomic spinlocks on Apple7/Apple8 (4.3-4.8x GPU speedup; HybridMac)."),
+            ("LeastValidPointerValue", "zero-wine-jit-crossarch", "Swift 0x100000000 extra-inhabitant threshold crashing ARM64 Wine <4 GiB mallocs (ZverDVD #36: 11/36->0/36 via single-threaded malloc_zones[0] rotation)."),
+            ("tile_kinds", "tbdr-tile-sizing-indirect-icb", "Welch-gated per-pass TBDR tile-size table (WinMac #948 -0.923 ms/f, Hayt #200 +1.55% med FPS, 16,994 px bit-exact) plus full-SIMD 8x8 dispatch sizing."),
+            ("FG_COMPOSITION_STALL_MS", "fg-ane-vrr-pacing", "1500 ms composition / 2000 ms slot timeout guard (Hayt #241) paired with 3-way ANE XPC offload (#236) and VRR obs_least / way pacing recovery (FG-active only)."),
         )
         sym_rows = "".join(
             f'<tr>'
@@ -14585,13 +14895,13 @@ def build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, i
         <h2 class="sec-title">{trap_n} Darwin/Metal Traps, {err_n} Compiler Errata &amp; {len(guest_quirks)} Guest Quirks</h2>
         <p class="sec-sub">3A: Darwin VM, Metal runtime &amp; silicon microarchitecture traps; 3B: verified MSL/Metal compiler bugs; 3C: clean-room Xbox 1.0.2.1 engine quirks.</p>
       </div></div>
-      <div class="pb-grid" style="margin-bottom:18px">{trap_cards}</div>
+      <div class="pb-grid" id="pb-mount-traps" style="margin-bottom:18px"></div>
       <div class="hw-table-wrap" style="margin-bottom:18px">
         <table class="hw-table">
           <thead><tr>
             <th scope="col">Erratum / Code</th><th scope="col">Affected Chips &amp; OS</th><th scope="col">Compiler Bug</th><th scope="col">Exact Workaround &amp; Related IDs</th>
           </tr></thead>
-          <tbody>{errata_rows}</tbody>
+          <tbody id="pb-mount-errata"></tbody>
         </table>
       </div>
       <div class="hw-table-wrap">
@@ -14599,9 +14909,10 @@ def build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, i
           <thead><tr>
             <th scope="col">Xbox 1.0.2.1 Guest Module / ID</th><th scope="col">Observed Symptom</th><th scope="col">Clean-Room Fix &amp; Refs</th>
           </tr></thead>
-          <tbody>{guest_rows}</tbody>
+          <tbody id="pb-mount-guest"></tbody>
         </table>
       </div>
+      <noscript><p class="pb-card-meta">JavaScript disabled: read all traps, compiler errata, and guest quirks in <a href="catalog/traps-errata.md">catalog/traps-errata.md</a>.</p></noscript>
     </section>
 
     <section class="section-block" id="limits">
@@ -14627,7 +14938,8 @@ def build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, i
         <h2 class="sec-title">{dead_n} Dead Ends - Save Yourself 2 Days</h2>
         <p class="sec-sub">Approaches already benchmarked on Apple Silicon or PC donors that recorded regressions, corruption, or zero gain. Follow Instead see links.</p>
       </div></div>
-      <div class="pb-grid">{neg_cards}</div>
+      <div class="pb-grid" id="pb-mount-dead"></div>
+      <noscript><p class="pb-card-meta">JavaScript disabled: read all verified dead ends in <a href="catalog/dead-ends.md">catalog/dead-ends.md</a>.</p></noscript>
     </section>
 
     <section class="section-block" id="hypotheses">
@@ -14676,6 +14988,7 @@ def build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, i
   <script>
   (function(){{
 {PLAYBOOK_COPY_JS}
+    window._mwPbCopy = copyTxt;
     const mdBtn = document.getElementById('pb-copy-md');
     if (mdBtn) {{
       const offline = window.location.protocol === 'file:';
@@ -14697,143 +15010,11 @@ def build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, i
         }});
       }});
     }}
-    const curlBtn = document.getElementById('pb-copy-curl');
-    if (curlBtn) {{
-      const orig = curlBtn.textContent;
-      curlBtn.addEventListener('click', () => copyTxt({json.dumps(curl_cmd)}, curlBtn, orig));
-    }}
-    const agentsBtn = document.getElementById('pb-copy-agents');
-    if (agentsBtn) {{
-      const orig = agentsBtn.textContent;
-      agentsBtn.addEventListener('click', () => copyTxt({json.dumps(agents_snippet)}, agentsBtn, orig));
-    }}
-    document.querySelectorAll('.pb-copy-cmd').forEach(btn => {{
-      const orig = btn.textContent;
-      btn.addEventListener('click', () => copyTxt(btn.dataset.cmd || '', btn, orig));
-    }});
-    document.querySelectorAll('.pb-anchor-btn, .pb-ab').forEach(btn => {{
-      const orig = btn.textContent;
-      btn.addEventListener('click', () => {{
-        const host = btn.closest('[id]');
-        const aid = (host && host.id) || btn.textContent.replace(/^#/, '');
-        const url = window.location.href.split('#')[0] + '#' + aid;
-        try {{ history.replaceState(null, '', '#' + aid); }} catch (_) {{}}
-        copyTxt(url, btn, orig);
-      }});
-    }});
-
-    const filterState = {{ chip: 'all', stack: 'all', ev: 'all', q: '', track: 'all' }};
-    const filterEls = Array.from(document.querySelectorAll('.pb-f'));
-    const matchEl = document.getElementById('pb-match-count');
-
-    function applyFilters() {{
-      let shown = 0;
-      const q = filterState.q.trim().toLowerCase();
-      filterEls.forEach(el => {{
-        const chips = el.dataset.c ? el.dataset.c.split(',') : null;
-        const stacks = el.dataset.s ? el.dataset.s.split(',') : null;
-        const evs = (el.dataset.e || 'mac_verified').split(',');
-        const allowedEvs = filterState.ev === 'all' ? null : filterState.ev.split(',');
-        const okChip = filterState.chip === 'all' || !chips || chips.includes(filterState.chip);
-        const okStack = filterState.stack === 'all' || !stacks || stacks.includes(filterState.stack);
-        const okEv = !allowedEvs || allowedEvs.some(e => evs.includes(e));
-        const okTrack = !el.dataset.pbTrack || filterState.track === 'all' || el.dataset.pbTrack === filterState.track;
-        const okQ = !q || ((el.dataset.q || '') + ' ' + (el.textContent || '')).toLowerCase().includes(q);
-        const vis = okChip && okStack && okEv && okTrack && okQ;
-        el.classList.toggle('pb-is-hidden', !vis);
-        if (vis) shown++;
-      }});
-      if (matchEl) matchEl.textContent = shown + ' / ' + filterEls.length + ' shown';
-    }}
-
-    function bindGroup(attr, key) {{
-      document.querySelectorAll('[' + attr + ']').forEach(btn => {{
-        btn.addEventListener('click', () => {{
-          document.querySelectorAll('[' + attr + ']').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          filterState[key] = btn.getAttribute(attr) || 'all';
-          applyFilters();
-        }});
-      }});
-    }}
-    bindGroup('data-f-chip', 'chip');
-    bindGroup('data-f-stack', 'stack');
-    bindGroup('data-f-ev', 'ev');
-
-    document.querySelectorAll('[data-pb-filter]').forEach(btn => {{
-      btn.addEventListener('click', () => {{
-        document.querySelectorAll('[data-pb-filter]').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        filterState.track = btn.dataset.pbFilter || 'all';
-        applyFilters();
-      }});
-    }});
-
-    const searchInput = document.getElementById('pb-search');
-    if (searchInput) {{
-      searchInput.addEventListener('input', () => {{
-        filterState.q = searchInput.value || '';
-        applyFilters();
-      }});
-      document.addEventListener('keydown', (e) => {{
-        if (e.key === '/' && document.activeElement !== searchInput && !/INPUT|TEXTAREA/.test((document.activeElement || {{}}).tagName || '')) {{
-          e.preventDefault();
-          searchInput.focus();
-        }} else if (e.key === 'Escape' && document.activeElement === searchInput) {{
-          searchInput.value = '';
-          filterState.q = '';
-          searchInput.blur();
-          applyFilters();
-        }}
-      }});
-    }}
-
-    const expandBtn = document.getElementById('pb-expand-toggle');
-    if (expandBtn) {{
-      let expanded = false;
-      expandBtn.addEventListener('click', () => {{
-        expanded = !expanded;
-        document.querySelectorAll('.pb-tier-head, .pb-details').forEach(d => {{ d.open = expanded; }});
-        expandBtn.textContent = expanded ? 'Compact' : 'Expand All';
-      }});
-    }}
-
-    function revealTarget(hash) {{
-      const id = (hash || '').replace(/^#/, '');
-      if (!id) return;
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.classList.remove('pb-is-hidden');
-      let p = el.parentElement;
-      while (p) {{
-        if (p.tagName === 'DETAILS') p.open = true;
-        p = p.parentElement;
-      }}
-      el.scrollIntoView({{ behavior: 'smooth', block: 'center' }});
-    }}
-    document.querySelectorAll('.pb-rt a[href^="#"], .pb-c a[href^="#"], .pb-id-chip[href^="#"], .pb-cat-link[href^="#"]').forEach(a => {{
-      a.addEventListener('click', () => revealTarget(a.getAttribute('href')));
-    }});
-    window.addEventListener('hashchange', () => revealTarget(window.location.hash));
-    if (window.location.hash) revealTarget(window.location.hash);
-
-    applyFilters();
-
-    const tBtn = document.getElementById('pb-theme-toggle');
-    if (tBtn) {{
-      const syncIcon = () => {{ tBtn.textContent = document.documentElement.getAttribute('data-theme') === 'light' ? '☀' : '☾'; }};
-      syncIcon();
-      tBtn.addEventListener('click', () => {{
-        const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-        if (next === 'light') document.documentElement.setAttribute('data-theme', 'light');
-        else document.documentElement.removeAttribute('data-theme');
-        try {{ localStorage.setItem('mw-theme', next); }} catch (_) {{}}
-        syncIcon();
-      }});
-    }}
-__FILE_LINKS_JS__
   }})();
   </script>
+  <script src="playbook-data.js?v={pb_data_ver}"></script>
+  <script src="playbook.js?v={pb_js_ver}"></script>
+  <script>(function(){{__FILE_LINKS_JS__}})();</script>
 </body>
 </html>
 """
@@ -15832,9 +16013,18 @@ def main():
         with open(path, "w", encoding="utf-8") as f:
             f.write(catalog)
         built_pages.append(os.path.relpath(path, ROOT))
+    pb_data_js = build_playbook_data_js(playbook, site_root)
+    pb_data_ver = text_hash(pb_data_js)[:8]
+    pb_js_ver = text_hash(PLAYBOOK_JS)[:8]
+    pb_data_file = os.path.join(pb_dir, "playbook-data.js")
+    with open(pb_data_file, "w", encoding="utf-8") as f:
+        f.write(pb_data_js)
+    pb_js_file = os.path.join(pb_dir, "playbook.js")
+    with open(pb_js_file, "w", encoding="utf-8") as f:
+        f.write(PLAYBOOK_JS.lstrip())
     pb_file = os.path.join(pb_dir, "index.html")
     with open(pb_file, "w", encoding="utf-8") as f:
-        f.write(build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, img_size, pb_css_ver=pb_css_ver, hubs_css_ver=hubs_css_ver))
+        f.write(build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, img_size, pb_css_ver=pb_css_ver, hubs_css_ver=hubs_css_ver, pb_data_ver=pb_data_ver, pb_js_ver=pb_js_ver))
     pb_index_md_file = os.path.join(pb_dir, "index.md")
     with open(pb_index_md_file, "w", encoding="utf-8") as f:
         f.write(playbook_index_md)
@@ -15842,6 +16032,8 @@ def main():
     with open(pb_delta_md_file, "w", encoding="utf-8") as f:
         f.write(playbook_delta_md)
     built_pages.append(os.path.relpath(pb_file, ROOT))
+    built_pages.append(os.path.relpath(pb_data_file, ROOT))
+    built_pages.append(os.path.relpath(pb_js_file, ROOT))
     built_pages.append(os.path.relpath(pb_index_md_file, ROOT))
     built_pages.append(os.path.relpath(pb_delta_md_file, ROOT))
     built_pages.append("docs/playbook.md")

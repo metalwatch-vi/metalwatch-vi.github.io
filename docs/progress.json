@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "as_of_date": "2027-01-02",
-  "last_updated_utc": "2027-01-02T17:15:00Z",
+  "last_updated_utc": "2027-01-02T19:00:00Z",
   "window_days": 7,
   "current_window": {
     "start": "2026-12-27",

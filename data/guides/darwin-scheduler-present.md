@@ -1,66 +1,12 @@
 # Darwin/XNU Scheduling, Rosetta Faults, Wine Exit & Split Present
 
-> **Blueprint `v1.3` · `Playbook v3.17` · `Schema 2.1` (Updated 2026-12-31):** Losslessly split from `darwin-io-tdp-runtime.md` (Sections 2, 4, and 6) and expanded with primary-source v3.14 audits of upstream Wine (`dlls/ntdll/unix/server.c`, `server/process.c`, `server/thread.c`, MR `!12598`), XNU (`syscall_subr.c`, `sched_prim.c`, `priority.c`, `thread_policy.c`, `sched_clutch_edge.md`), `darwin-libpthread/src/pthread.c`, and Apple Metal 3/4 / `CAMetalLayer` documentation (`apple_docs`/`guest_exact`). Console measurements come from `mac_verified` traces (`srt54558 #87/#114/#166/#182/#286`, `BareMetalVI #1019`, `larp-macos §4.14/#20/#21/8b8de943/c97f36c`, `WinMac #3/#10/#617/#623/#625/3dda229`, `BetterXen #904`, `ForjaVI 272b98b5d`, `MetalWatch #26`, `zzoko 0020`). Adjacent evidence (`mac_verified_adjacent`) names its workload (`dttdrv/mullion #540/#666/#705/#706/#718/#744`, `AnyPS5-ARM #246`, `KosmicKrisp`). For DirectStorage NVMe I/O, AGX `BIF0` / `agx_background` fault recovery, shared-TDP governance, and T0 benchmark hygiene, see sibling blueprint **`darwin-io-tdp-runtime.md`**.
+> **Blueprint `v1.4` · `Playbook v3.18` · `Schema 2.1` (Updated 2027-01-02):** Losslessly split from `darwin-io-tdp-runtime.md` and expanded with primary-source v3.14-v3.18 audits of upstream Wine (`dlls/ntdll/unix/server.c`, `server/process.c`, `server/thread.c`, MR `!12598`), XNU (`syscall_subr.c`, `sched_prim.c`, `priority.c`, `thread_policy.c`, `sched_clutch_edge.md`), `darwin-libpthread/src/pthread.c`, `libsyscall/mach/thread_act.c`, and Apple Metal 3/4 documentation (`apple_docs`/`guest_exact`). Console measurements come from `mac_verified` traces (`srt54558 #87/#114/#166/#182/#286`, `BareMetalVI #1019/#1173/#1256/#1257`, `larp-macos §4.14/#20/#21/8b8de943/c97f36c`, `WinMac #3/#10/#623/#625/#949/3dda229`, `Hayt #69/#152/#169`, `FDS c090c0e`, `BetterXen #904`, `ForjaVI 272b98b5d`, `zzoko 0020`). Adjacent evidence (`mac_verified_adjacent`) names its workload (`dttdrv/mullion #540/#718`, `MetalSharp-Wine #402/#403/#407`, `AnyPS5-ARM #246`, `KosmicKrisp`). Split Present (`Mullion #744/#666`), `CAMetalLayer` 3-drawable cap, `HedgehogWSI`, `MastLayer`, ANE XPC offload, and VRR/ProMotion pacing now live losslessly in sibling blueprint **`fg-ane-vrr-pacing.md`**. For DirectStorage NVMe I/O, AGX `BIF0`, CoreAudio, DualSense, and shared-TDP governance, see **`darwin-io-tdp-runtime.md`**.
 
 ---
 
-## 1. Splitting Frame Submission from `CAMetalLayer.nextDrawable()` (`Mullion #744/#666/#705/#706`)
+## 1-2. Split Present, `CAMetalLayer` 3-Drawable Cap & VRR Pacing (Moved to `fg-ane-vrr-pacing.md`)
 
-### The `SyncInterval=0` CPU Block & Offscreen-First Submission Rule (`apple_docs` + `mac_verified_adjacent`)
-- **Measured Wall (`dttdrv/mullion #666`, M4 60 Hz macOS 27.3):** With `SyncInterval=0`, calling `-[CAMetalLayer nextDrawable]` on the render thread blocks **`8.32-9.14 ms/frame`** on CPU across **both Metal 3 and Metal 4** (compared to **`0.15-0.16 ms`** offscreen). If the render command buffer is held open waiting for the drawable, the entire GPU frame sits idle until WindowServer returns a swapchain slot.
-- **Core Rule (`Mullion #744` + Apple Metal 4 Docs):** Split GPU frame rendering from presentation into **two separate command buffers**:
-  1. Encode and **commit** all offscreen scene, compute, RT, and upscaling `frameCBs` into private offscreen targets **BEFORE** calling `[layer nextDrawable]`.
-  2. Enter a dedicated `@autoreleasepool`, call `[layer nextDrawable]`, encode a tiny fullscreen-triangle present render pass (`framebufferOnly = YES`; see `metal4-sync-compute-tbdr.md`), and execute the **strict 4-step Metal 4 queue order**:
-     ```objc
-     // 1. Commit offscreen rendering BEFORE touching nextDrawable (keeps GPU busy!)
-     [queue commit:frameCBs count:frameCBCount options:frameOpts];
-
-     // 2. Acquire drawable late inside tight @autoreleasepool (dedicated present thread or post-commit)
-     @autoreleasepool {
-         id<CAMetalDrawable> drawable = [layer nextDrawable];
-         if (!drawable) {
-             release_fg_tokens();
-             return;
-         }
-         [presentCB beginCommandBufferWithAllocator:presentAllocator];
-         [presentCB useResidencySet:presentResidencySet]; // layer.residencySet stays on queue
-         encode_fullscreen_triangle_present(presentCB, offscreenColor, drawable.texture);
-         [presentCB endCommandBuffer];
-
-         // Strict Apple Metal 4 drawable ordering (do NOT reorder or double-signal!)
-         [queue waitForDrawable:drawable];
-         [queue commit:&presentCB count:1 options:presentOpts];
-         [queue signalDrawable:drawable];
-         [drawable present]; // or presentAfterMinimumDuration: / presentAtTime:
-         [queue signalEvent:presentDoneEvent value:++presentEpoch];
-     }
-     ```
-- **`CAMetalLayer.residencySet` & Allocator Reset Fencing (`apple_docs`):** Attach `layer.residencySet` once via `[queue addResidencySet:layer.residencySet]` (macOS 26.0+; `MTKView.residencySet` on 26.4+). Never reset `presentAllocator` until `presentDoneEvent.signaledValue >= presentEpoch` confirms GPU completion of every CB allocated from it.
-- **`AsyncPresentRing` & Metal 4 `WMTCommandBufferStatusError == 5` Trap (`Mullion #705/#706` + `WinMac #617`):**
-  - Moving presentation onto a bounded off-thread **`AsyncPresentRing`** (`MULLION_ASYNC_PRESENT=1`) that retains the newest completed frame across drawable timeouts cut producer burst time by **`-63.2%`** (`260.2 -> 95.8 ms` on M4) and removed the `8.3-9.1 ms/f` render-thread stall cleanly.
-  - **Critical Metal 4 Bug (`#705`):** Checking `status >= Committed` misclassifies **`WMTCommandBufferStatusError == 5`** as committed and publishes unwritten/garbage textures on `MTL4CommitOptions` allocation failure. Gate strictly on **`Committed <= status <= Completed`**.
-  - **Metal 4 Post-Completion Display Present (`WinMac #617 2b186a6`, merged v0.1.16):** `4 s` Metal 4 stalls originated from the display queue present blocking on an in-flight temporal upscaler; `WINMAC_MTL4_PRESENT_WHEN_DONE=1` commits presentation strictly post-completion.
-
----
-
-## 2. Presentation, `CAMetalLayer` 3-Drawable Cap, MetalFX FG & Metal 4 Pacing
-
-*(Losslessly migrated from `darwin-io-tdp-runtime.md` Section 2.)*
-
-### Drawable Exhaustion Under MetalFX Frame Generation (`apple_docs` + `mac_verified`)
-- **`CAMetalLayer` Hard Limits (`apple_docs`):** `maximumDrawableCount` accepts strictly **`2` or `3`** (default `3`; any other value throws an Objective-C exception). `allowsNextDrawableTimeout` defaults to `YES`, blocking `-[CAMetalLayer nextDrawable]` for **up to `1.0 s`** before returning `nil` when all 3 drawables are occupied (by WindowServer scanout, queued GPU work, or un-released app references).
-- **MetalFX Frame Interpolation Availability (`apple_docs`):** `MTLFXFrameInterpolatorDescriptor`, `MTLFXFrameInterpolator` (Metal 3 CB), and `MTL4FXFrameInterpolator` (Metal 4 CB) are **`macOS 26.0+`** SDK symbols. Always probe `[MTLFXFrameInterpolatorDescriptor supportsDevice:device]` or `supportsMetal4FX:device` at runtime and verify non-`nil` creation; fall back cleanly to scaling-only on macOS 15.
-- **The `90-560 ms` `nextDrawable` Stall (`mac_verified`, `srt54558/macbox-gdk 8ed3a75` & `b58d4e1`):**
-  - Frame Generation consumes **2 drawables per native rendered frame** (interpolated + real). When native GPU frame time exceeds **`~45 ms`** (plus interpolator cost), submitting both drawables while WindowServer still holds the on-glass drawable exhausts the 3-slot pool, stalling `nextDrawable` for **`90-560 ms`**.
-  - **Fix 1 (`8ed3a75`):** Gate FG submission on **`fg_inflight_drawables <= 1`** before acquiring the intermediate drawable (note: decrementing in `addCompletedHandler:` tracks GPU-pending FG drawables; Core Animation may still pin the drawable briefly afterward, so pair this gate with late acquisition and offscreen RTs).
-  - **Fix 2 (`b58d4e1`):** Keep **`displaySyncEnabled = YES`** when using paced FG presentation (`presentDrawable:afterMinimumDuration:` / `presentAtTime:`); disabling VSync under paced FG triggered `210-560 ms` stalls.
-
-### Offscreen Decoupling, `CAMetalDisplayLink` & Direct-to-Display
-1. **Late `nextDrawable` + Private Offscreen Back Buffers:** Render the 3D frame, MetalFX upscaling, and FG into bounded `MTLStorageModePrivate` textures (budget RAM carefully on 16-24 GB Macs: three `3840x2160` `RGBA16Float` targets cost `~190 MiB` before history/depth/motion). Acquire `CAMetalDrawable` inside a single presentation owner (`PresentThread` / `@autoreleasepool`) immediately before the final fullscreen-triangle present pass, and drop strong references right after scheduling presentation. Release all FG tokens on `nil` drawable, resize, occlusion, or commit error.
-2. **Metal 4 Explicit Drawable Ordering (`apple_docs`, macOS 26+):** Encode scene/upscale CBs before acquiring the drawable, then execute strictly: `[queue waitForDrawable:d]` -> `[queue commit:cbs count:n options:opts]` -> `[queue signalDrawable:d]` -> `[d present]` (or `presentAfterMinimumDuration:` / `presentAtTime:`). Calling `signalDrawable:` after `present` or twice violates the contract; `waitForDrawable:` orders GPU access only (it does not remove CPU blocking in `nextDrawable`).
-3. **`CAMetalDisplayLink` (`macOS 14+`) & `presentsWithTransaction`:** Prefer `CAMetalDisplayLink` (`update.drawable`, `targetTimestamp` vs `targetPresentationTimestamp`, `preferredFrameLatency = 2`; target 120 Hz on ProMotion fullscreen) over main-thread `MTKView` callbacks. Keep `presentsWithTransaction = NO` (avoids Core Animation main-thread transaction sync). Never pace frames with `waitUntilCompleted` (blocks longer under Direct scanout).
-4. **Direct-to-Display & `framebufferOnly = YES` (`apple_docs` + `mac_verified_adjacent`):** Keep **`CAMetalLayer.framebufferOnly = YES`** (preserve lossless framebuffer compression and scanout eligibility by running compute post-FX / MetalFX offscreen and using a final render-pass fullscreen triangle into the drawable; see `metal4-sync-compute-tbdr.md` for why `MTLBlitCommandEncoder.copy` is illegal on `framebufferOnly = YES`). Direct-to-Display (`MTL_HUD_ENABLED=1` `"Direct"` vs `"Composited"`) requires AppKit fullscreen (`toggleFullScreen:`), `opaque = YES`, matching RGB format/colorspace, and no extraneous overlapping/underlying AppKit painting layers (especially strict on M1/M1 Max). Always verify `"Direct"` empirically in the HUD.
-5. **Game Mode `.app` Bundle Requirement (`apple_docs`, macOS 26+):** Raw binaries launched from Terminal do **NOT** trigger Game Mode; ship inside a `.app` bundle declaring `LSApplicationCategoryType = public.app-category.games` and `LSSupportsGameMode = true` (opt-in only; verify `powermetrics >180 s` per `darwin-io-tdp-runtime.md`).
+All offscreen-first split present (`Mullion #744/#666/#705/#706`, `WinMac #617`), `CAMetalLayer` 3-drawable cap & `fg_inflight_drawables <= 1` (`srt54558 8ed3a75`/`b58d4e1`), `HedgehogWSI v0.6.0-v0.6.2` double-buffered latency / GPU-bound offscreen-ring counterexample, `Hayt #101` notched `MastLayer` scaling, `CAMetalDisplayLink`, Direct-to-Display, and VRR/ProMotion/LPM pacing (`Hayt #231/#241`, `HybridMac #141/#174`, `FDS fd7b063`/`52fd5ed`) now live losslessly in sibling blueprint **`fg-ane-vrr-pacing.md`**.
 
 ---
 
@@ -298,11 +244,8 @@ Hardcoding `hw.perflevel0` = P-cores and `hw.perflevel1` = E-cores **breaks on M
 - **MANDATORY LIVE-DRIVE WARNING (`WinMac #871`, M3 Pro 18 GB, `mac_verified`):** Turning **`WINMAC_SHORT_YIELD=1`** on during real live driving on M3 Pro 18 GB **regressed performance `-22.0%`** (**`16.05 -> 12.52 FPS`**, **`p99 91.7 -> 128.2 ms`**, **`2.9x` more hitches**)! Removing the yield back-off lets busy guest spin-pollers starve sibling render/submit workers on constrained P-core counts. **Engineering Law:** **NEVER default-enable `WINMAC_SHORT_YIELD=1` / `PTHREAD_YIELD_TO_ZERO=0` globally without a live-driving ABBA on your target core count.**
 - **Upstream Thread-Order Starvation Trap (`WinMac #583`, `mac_verified`):** Setting **`THREAD_ORDER=1`** inverted upstream thread scheduling, blowing submit wait from **`1.1 -> 25.7 ms`** with **`0` FPS gain** and triggering an **M1 Pro hang (`7,057` GPU errors)**. Leave thread-ordering experiments disabled by default.
 
-### 8.2 `HedgehogWSI v0.6.0-v0.6.2` Presentation Wins & GPU-Bound Offscreen-Ring Counterexample (`mac_verified_adjacent`)
-- **Verified Latency Cuts (`HedgehogWSI v0.6.0-v0.6.2`):**
-  1. **`maximumDrawableCount = 2` (Double-Buffered Present):** Cut end-to-end display latency **`-16.65 ms`** (**`48.86 -> 32.21 ms`**) on M4 by eliminating one queued swapchain frame.
-  2. **Pre-Input Just-In-Time (JIT) Present Pacer:** Cut latency **`-14.53 ms`** at **`0 ms` GPU copy overhead** by aligning frame start directly to the display-refresh cadence before input sampling.
-- **GPU-Bound Counterexample Trap (Do NOT Enable Blindly!):** Routing presentation through an **async offscreen staging ring** when the workload is **heavily GPU-bound** **worsens end-to-end latency by `+5.0 to +6.4 ms`** while burning **`1.49 - 1.56 ms` of extra GPU copy time** and **`14 MB` of VRAM**. Use direct `maximumDrawableCount=2` + JIT pacing when GPU-bound; reserve async offscreen decoupling strictly for CPU-stalled `SyncInterval=0` scenarios where `nextDrawable()` blocks submission (`Mullion #666`).
+### 8.2 `HedgehogWSI v0.6.0-v0.6.2` Presentation Wins & Counterexample (Moved to `fg-ane-vrr-pacing.md`)
+See **`fg-ane-vrr-pacing.md`** Section 1 for `maximumDrawableCount = 2` (`-16.65 ms`), pre-input JIT pacing (`-14.53 ms`), and the GPU-bound async offscreen-ring counterexample (`+5.0 to +6.4 ms` latency regression).
 
 ### 8.3 Wine Foreign GCD Thread `GS:[0x30]` COM Deadlock, CRT Locale Crash & Audio Hierarchy (`vodka-macos #52`, `HybridMac 9bc3a55e`, `BareMetalVI #1173`)
 - **Wine Foreign `com.Metal4.CompletionQueue` `mi_free` COM Teardown Deadlock (`vodka-macos #52`, `mac_verified`):** Invoking a Wine COM `Release()` / `mi_free` destructor directly inside Metal's `com.Metal4.CompletionQueue` GCD callback executes on a **foreign Darwin pthread with no valid Wine TEB (`GS:[0x30]`)**, deadlocking or crashing during teardown.
@@ -325,23 +268,25 @@ Hardcoding `hw.perflevel0` = P-cores and `hw.perflevel1` = E-cores **breaks on M
 - **`MetalSharp-Wine v18.0` Deferred-Signal `msync`, `winebus` & `getattrlistbulk` (`#402/#403/#407`, merged on M6, `mac_verified_adjacent`):**
   - **Deferred-Signal `msync` (`#402/#403`):** Batching/deferring signal checks across Mach `msync` fast paths slashed synchronization latency **`738 -> 44 ns` (`16.8x`)** on x86_64 and **`858 -> 114 ns`** on 32-bit, reduced `winebus` polling overhead **`13 -> 0.5 ms/s`**, sped `F_GETPATH` **`40 -> 26 us`**, and trimmed reserved memory **`74 -> 54 MB`**.
   - **Directory Enumeration via `getattrlistbulk` (`#407`):** Replacing per-entry `stat` loops with Darwin `getattrlistbulk` cut `wineserver` CPU **`4.9% -> 1.7%`** and accelerated cold launch **`240 -> 180 ms`**.
-- **Notched Fullscreen `MastLayer` Present Optimization (`Hayt #101`, `mac_verified`):** Aligning `MastLayer` scaling cleanly for notched MacBook Pro fullscreen panels (`1.93x -> 2.0x` integer scale) cut display present cost **`0.77 -> 0.42 ms`** (**`-45.5%`**), avoiding non-integer compositor resampling overhead.
-- **Fanless 16 GB MacBook Air `720p` Thermal/Resolution Policy (`Hayt #69`, `mac_verified`):** Defaulting fanless 16 GB MacBook Air targets to `720p` Series S output lifted M5 Air native `FG=0` FPS **`13.58 -> 16.28 FPS`** (**`+19.9%`**) while holding sustained package power inside the fanless thermal envelope.
+- **Fanless 16 GB MacBook Air `720p` Thermal/Resolution Policy (`Hayt #69`, `mac_verified`):** Defaulting fanless 16 GB MacBook Air targets to `720p` Series S output lifted M5 Air native `FG=0` FPS **`13.58 -> 16.28 FPS`** (**`+19.9%`**) while holding sustained package power inside the fanless thermal envelope. *(For `Hayt #101` notched fullscreen `MastLayer` scaling `-45.5%`, see **`fg-ane-vrr-pacing.md`**.)*
 - **Frontier Hypothesis (`B-02`, `TIER-B`, `hypothesis`): Linearizable `FEAT_LSE` + `__ulock_wait2` Watchdog-Free Events:** Supersedes `WinMac #789` polling/watchdog hacks with ARMv8.1 `FEAT_LSE` atomic state transitions paired with Darwin's `__ulock_wait2` / `os_sync_wait_on_address` nanosecond futex waits for guest event objects, guaranteeing linearizable wakeups without periodic spin watchdogs or `sched_yield` `DEPRESSPRI` storms. Validate via 60-minute `FG=0` ABBA + multi-threaded stress test (`0` lost wakeups, lower `p99` wake latency).
 
-## 10. v3.17 XNU `THREAD_PRECEDENCE_POLICY` QoS Erasure, `SIGTERM` Teardown Bypass & `CAMetalDrawable`/VRR Pacing Laws
+## 10. v3.17-v3.18 Tiered `USER_INTERACTIVE` QoS Ladder, XNU `THREAD_PRECEDENCE_POLICY` Separation & macOS 27.3.1 `SIGTERM` Handoff Guards
 
-- **XNU Kernel Trap: `THREAD_PRECEDENCE_POLICY` Erases Pthread QoS (`Hayt #152` audit via XNU `osfmk/kern/thread_policy.c` + `libsyscall/mach/thread_act.c`, `apple_docs` / `guest_exact`):**
-  - Calling `thread_policy_set(thread, THREAD_PRECEDENCE_POLICY, ...)` clears the thread's requested pthread QoS policy in XNU `thread_policy.c` and invokes **`_pthread_clear_qos_tsd()`** in `libsyscall/mach/thread_act.c`.
-  - **Operational Law:** Never assume setting monotonic numeric Mach precedence (`14/20/31`) preserves **`QOS_CLASS_USER_INTERACTIVE`** or P-core cluster affinity. Keep pthread QoS and Mach precedence strictly separated, and log **before/after effective policy** (`thread_policy_get` / `pthread_get_qos_class_np`) whenever tuning scheduler policies.
-- **`SIGTERM` Bypassing GPU Teardown (`BareMetalVI #1256/#1257`, XNU `bsd/kern/kern_sig.c`, `mac_verified`):**
-  - Under XNU process signal delivery, `SIGTERM`/`SIGINT` can land on any unmasked background malloc, Metal, or libdispatch thread, aborting the process before the main thread's graceful GPU drain / archive flush runs.
-  - **Fix:** Call **`pthread_sigmask(SIG_BLOCK, SIGTERM|SIGINT)` on the main thread BEFORE spawning any malloc, Metal, or dispatch worker threads** so all workers inherit the blocked mask and a dedicated signal handler/waiter coordinates teardown (`14/14 -> 0/14` direct ungraceful kills).
-- **`CAMetalDrawable` Tight `@autoreleasepool` & Failed Display-Copy Hygiene (`Hayt #134`, `WinMac #928`, `mac_verified`):**
-  - Wrap frame presentation and late-dropped frame teardown in a tight per-frame **`@autoreleasepool`** so dropped `CAMetalDrawable` objects return immediately to the 3-drawable pool instead of starving `nextDrawable()`.
-  - Never count, pace, or register failed display-copy encoders as presented frames (`WinMac #928`), which corrupts frame-pacing telemetry and drop counters.
-- **VRR vs ProMotion Pacing Laws & Foreground Activity Hygiene (`HybridMac #141`, `FDS fd7b063`, `FDS 52fd5ed`, `apple_docs` + `mac_verified`):**
-  - **Continuous VRR vs Discrete ProMotion:** Inspect `displayUpdateGranularity`: on **continuous VRR** (`displayUpdateGranularity == 0.0`), reserve ceiling headroom **`T_target - T_min`** so jitter avoids VRR floor doubling; on **discrete ProMotion** (`g > 0`), pace to exact **240 Hz divisors**.
-  - **Uncontaminated Display Transit Estimator (`way`):** Maintain a clean display-transit estimator (`way`) and **reset it unconditionally after bailouts/stalls** so a single hitch cannot poison subsequent present deadlines.
-  - **3-Drawable Ring Drain Floor & Demotion (`FDS fd7b063`, `52fd5ed`):** Subtract the 3-drawable ring drain floor **`max(gpu_ema, 2 * step_dt)`** when computing interpolation/present headroom, and demote **`3x -> 2x`** cleanly when GPU time outruns sustainable ring drain.
-  - **Foreground Activity & Activation Policy Law:** Never hide active runtime launchers via `.accessory` (`LSUIElement=1`), which degrades WindowServer scheduling and Game Mode eligibility; hold **`ProcessInfo.beginActivity(options:reason:)`** directly inside the active foreground process.
+### 10.1 Tiered `QOS_CLASS_USER_INTERACTIVE` Relative-Priority Ladder vs Mach `THREAD_PRECEDENCE_POLICY` (`Hayt #169`, `WinMac #949`, XNU `thread_policy.c`)
+- **Exact XNU Inversion & QoS-Erasure Root Cause (`apple_docs` / `guest_exact`, XNU `osfmk/kern/thread_policy.c` + `libsyscall/mach/thread_act.c`):**
+  - Calling `thread_policy_set(thread, THREAD_PRECEDENCE_POLICY, ...)` clears the thread's requested pthread QoS policy in XNU and invokes **`_pthread_clear_qos_tsd()`** (`QOS_CLASS_UNSPECIFIED`).
+  - Under default task priority `31`, setting Mach `importance = 20` produces effective priority **`51` (`31 + 20`)**, which **outranks** `QOS_CLASS_USER_INTERACTIVE` (`46 / 47` under Mast, where `pthread_set_qos_class_self_np` succeeds without hitting fallback)! Mixing `USER_INTERACTIVE` on `metal submit`/`completion` (`pri 46/47`) with Mach `imp=20` (`pri 51`) on `ExecuteCommandLists` and `imp=14` (`pri 45`) on recording both stripped QoS TSD and **inverted `ExecuteCommandLists` above `metal submit`**, while `thread_policy_get` reported `imp=0` for `USER_INTERACTIVE` threads and bypassed naive `cur.importance >= target` guards.
+  - **Epistemic Precision on Cluster Steering:** XNU perfcontrol / Clutch buckets derive from `base_pri`, while exact closed-source **CLPC P/E cluster steering for non-QoS fixed-priority threads is undocumented**; keep pure pthread QoS active whenever possible.
+- **Clean Separated Ladder & Dual No-Demotion Guard (`Hayt #169`, merged, zero ABI change, `bridge/metal/bridge-resources.h`):**
+  1. **Pure `QOS_CLASS_USER_INTERACTIVE` Ladder:** Promote critical threads exclusively via `pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, rel)` with relative priority **`0`** (`metal submit` / `completion`), **`-3`** (`ExecuteCommandLists`), and **`-6`** (command-list recording), keeping QoS TSD intact (`imp` stays `0`).
+  2. **Fallback Only on Fixed-Priority Runtimes:** Invoke Mach `THREAD_PRECEDENCE_POLICY` (`14 / 20 / 31`) **only** when `pthread_set_qos_class_self_np` fails (`EPERM` on Wine threads opted out of QoS).
+  3. **Dual Monotonic No-Demotion Guard:** Before changing policy, query **BOTH** `pthread_get_qos_class_np` AND `thread_policy_get(THREAD_PRECEDENCE_POLICY)`: never lower an existing higher QoS class, and **refuse to strip `QOS_CLASS_USER_INTERACTIVE` for explicit Mach precedence `< 17`** (verified by live Darwin host test `tools/tests/thread-qos.sh`).
+- **16 GB Constrained-Core Priority Relief (`WinMac #949`, `mac_verified`):** On a **base M5 MacBook Air 16 GB** (`Apple10`, `WINMAC_SET=16gb`, Rosetta, `RAYS=1`), setting `WINMAC_METAL_THREAD_PRIORITY=submit,completion` let frame submission preempt storage/shader workers, slashing **frames `> 100 ms` from `86 -> 2`** and p95 frame time **`80 -> 59 ms`** (standing city 4-min runs, median `45.2 -> 44.5 ms`; neutral on high-core-count M5 Pro -> gate to constrained 16 GB SKUs).
+
+### 10.2 `SIGTERM` Pre-Spawn Masking (`BareMetalVI #1256/#1257`) & macOS 27.3.1 `loginwindow` Handoff Guard (`FDS c090c0e`)
+- **Pre-Spawn `pthread_sigmask` (`BareMetalVI #1256/#1257`, XNU `bsd/kern/kern_sig.c`, `mac_verified`):** Under XNU signal delivery, `SIGTERM`/`SIGINT` can land on any unmasked background malloc, Metal, or libdispatch thread, aborting before GPU drain / archive flush. Call **`pthread_sigmask(SIG_BLOCK, SIGTERM|SIGINT)` on the main thread BEFORE spawning any workers** so a dedicated waiter coordinates graceful teardown (`14/14 -> 0/14` ungraceful kills).
+- **macOS 27.3.1 `loginwindow` Handoff `SIGTERM` 3-Layer Filter & Reopened-Launcher Env Scrub (`FDS c090c0e`, `mac_verified`):**
+  1. **3-Layer Handoff Filter:** On macOS 27.3.1, `loginwindow` / AppKit lifecycle handoffs can emit spurious `SIGTERM` to an active child game session when a launcher quits or relaunches; separate explicit user-initiated stop tokens from OS handoff signals, guard active sessions across launcher handoff, and scrub inherited session-specific environment variables when a launcher reopens so stale overrides do not contaminate the next launch.
+  2. **Root GPU Error Code Preservation:** Latch and promote the **first/root GPU error code** into telemetry and bug reports rather than allowing downstream cascade errors (e.g. `SubmissionsIgnored` / `InnocentVictim`) to overwrite the primary cause.
+- *(Foreground `ProcessInfo.beginActivity` without `.accessory` (`LSUIElement=1`), `CAMetalDrawable` `@autoreleasepool`, and VRR/ProMotion/LPM pacing laws live in **`fg-ane-vrr-pacing.md`**.)*

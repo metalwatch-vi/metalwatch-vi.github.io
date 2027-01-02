@@ -209,6 +209,12 @@ def check_site_integrity():
         app_js = docs_dir / "app.js"
         if app_js.is_file():
             js_sources.append(("docs/app.js", app_js.read_text(encoding="utf-8", errors="ignore")))
+        for pb_js_rel in ("playbook/playbook-data.js", "playbook/playbook.js"):
+            pb_js_path = docs_dir / pb_js_rel
+            if pb_js_path.is_file():
+                js_sources.append((f"docs/{pb_js_rel}", pb_js_path.read_text(encoding="utf-8", errors="ignore")))
+            else:
+                errors.append(f"docs/{pb_js_rel}: file missing")
         seen_js = set()
         for pat in ("data-*.js", "data-tests-*.js"):
             for data_js in sorted(docs_dir.glob(pat)):
@@ -278,7 +284,7 @@ def check_site_integrity():
         ("index.html", 250),
         ("data-en.js", 45),
         ("style.css", 48),
-        ("playbook/index.html", 320),
+        ("playbook/index.html", 200),
     ):
         sz_path = docs_dir / rel_sz
         if sz_path.is_file():

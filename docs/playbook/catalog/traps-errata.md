@@ -1,8 +1,8 @@
-# Traps, compiler errata and guest quirks | MetalWatch VI v3.17
+# Traps, compiler errata and guest quirks | MetalWatch VI v3.18
 
 [Router](../index.md) · [Core](../../playbook.md) · [Source data](../../playbook.json)
 
-## Traps (79)
+## Traps (84)
 
 ### trap-residency-queue
 
@@ -2014,7 +2014,142 @@
 - **mechanism** Coarse MTLBuffer lengths mask logical suballocations across 16 KiB host pages (XNU should_cow_but_wired); MTLResidencySet promotes whole heaps and removeAllocation+commit is unsynchronized across async queues.
 - **guide** [residency-heaps-uma](../guides/residency-heaps-uma.md)
 
-## Compiler errata (46)
+### trap-arm64-wine-malloc-below-4gb-swift-crash
+
+- **category** runtime_abi
+- **severity** Critical
+- **title** ARM64 Wine malloc <4 GiB vs Swift LeastValidPointerValue (0x100000000) Extra-Inhabitant Crash
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 26
+  - macOS 27
+- **symptom** ~1 in 4 ARM64 Wine first starts crash or hang in _swift_release_dealloc <- URLComponents <- CoreText <- win32u.so font_init (leaving pthread_once / os_unfair_lock held).
+- **fix** At the end of single-threaded virtual_init() after reserving low addresses, scan mach_vm_region <4 GiB for VM_MEMORY_MALLOC..NANO and rotate malloc_zones[0] above 4 GiB (11/36 -> 0/36, ZverDVD #36).
+- **refs**
+  - ZverDVD #36
+  - Swift stdlib HeapObject.cpp
+  - Apple libmalloc src/malloc.c
+- **related_ids**
+  - `pat-mast-110-arm64ec-default-and-swift-4gb`
+- **mechanism** Early constructors allocate malloc regions <4 GiB; swift_getHeapObjectExtraInhabitantIndex treats <0x100000000 pointers as Optional.none and skips retain while swift_release checks (intptr_t)p > 0 and frees live objects. Zone rotation is safe ONLY single-threaded because _find_registered_zone scans 0..initial_num_zones lock-free.
+- **guide** [zero-wine-jit-crossarch](../guides/zero-wine-jit-crossarch.md)
+
+### trap-mtl4-midcb-scratch-uaf-and-err-serial-hole
+
+- **category** metal4_sync
+- **severity** Critical
+- **title** Metal 4 Mid-CB Split Releasing Shared Scratch Early & mtl4_comp_done[64] err_serial Hole
+- **applies_to_chips**
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 26
+  - macOS 27
+- **symptom** Mid-submission flushes (blas_cb_count>=128, K_DRAIN, upscale splits) unresident or release transient scratch/rt_scratch/rect_scratch still read by later CBs in the same submission; erroring serials can stall fixed 64-slot completion bitsets.
+- **fix** Hold submission-shared scratch in sub_retain/sub_unres until final CB completion (Hayt #218) and advance/drain err_serial holes in mtl4_comp_done[64] (WinMac #950 M4Parts).
+- **refs**
+  - Hayt #218
+  - WinMac #950
+  - Apple Metal 4 MTLResidencySet Spec
+- **related_ids**
+  - `pat-mtl4-sub-scratch-rt-alias-and-blas-cap`
+  - `trap-dual-retirement-allocator-reset-uaf`
+- **mechanism** MTLResidencySet.removeAllocation + commit() is unsynchronized with in-flight CBs; treat iogpu=3/14 codes as field telemetry, not spec proof of residency cause.
+- **guide** [metal4-sync-compute-tbdr](../guides/metal4-sync-compute-tbdr.md)
+
+### trap-coreaudio-768-period-deadlock-and-bt-sniff
+
+- **category** audio_hid
+- **severity** High
+- **title** Wine 12 CoreAudio >768-Frame Period Compounding Deadlock, DualSense BT Sniff & Wine TCC Symlinks
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symptom** Switching 44.1 kHz / 16 kHz BT HFP audio outputs compounds buffer period >768 frames and silently freezes the game; DualSense BT sniff (~80 B/7.5 ms) drops 57% speech and AudioConverter default effort warps 48 kbps voices; Wine symlinks trigger TCC prompts.
+- **fix** Clamp periods >768 frames back to 10 ms (WINMAC_AUDIO_MAX_PERIOD=768, WinMac #940); fall back to 142 B narrow DualSense reports with AudioConverter effort=6 (WinMac #935) or pure-Rust CELT (Hayt #210); isolate Wine profile dirs + winemenubuilder.exe=d (FDS fa5682a).
+- **refs**
+  - WinMac #940
+  - WinMac #935
+  - Hayt #210
+  - FDS fa5682a
+  - WineHQ MR 11681
+- **related_ids**
+  - `pat-winmac-940-935-audio-period-dualsense-tcc`
+- **mechanism** Wine 12 reads CoreAudio period at device sample rate and reapplies it in 48 kHz frames, overflowing 4x256 mixer rings; BT sniff caps throughput below 547 B/21.3 ms.
+- **guide** [darwin-io-tdp-runtime](../guides/darwin-io-tdp-runtime.md)
+
+### trap-xnu-ri-phys-footprint-vs-metal-unwire
+
+- **category** uma_memory
+- **severity** High
+- **title** XNU ri_phys_footprint Flatness on Metal Unwire (alternate_accounting) & >2560*1440 RT Heap Off-by-One
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **symptom** Unwiring cold bytesNoCopy MTLBuffer wraps cuts Metal currentAllocatedSize -3.14 GiB and swap I/O -40%, yet Activity Monitor ri_phys_footprint barely changes; exact 2560x1440 Ultra GI hits RT heap overflow when gated with > instead of >=.
+- **fix** Destroy/unwire unused bytesNoCopy wrappers (not mere residency removal) to relieve swap I/O via the VM compressor on <=18 GB Macs, and use MADV_FREE_REUSABLE or vm_deallocate (not MADV_FREE) to drop phys_footprint; gate Pro RT heap on >= 2560 * 1440 (Hayt #242).
+- **refs**
+  - WinMac #934
+  - Hayt #242
+  - XNU osfmk/kern/task.c
+- **related_ids**
+  - `pat-winmac-934-18gb-8switch-unwire-and-pro-rt-heap`
+  - `trap-uma-suballoc-oob-wholeheap-and-vrr-drawable`
+- **mechanism** XNU ri_phys_footprint uses alternate_accounting and counts internal_compressed pages, so unwired cold pages moving from wired Metal into RAM compressor relieve swap I/O while keeping ri_phys_footprint flat.
+- **guide** [residency-heaps-uma](../guides/residency-heaps-uma.md)
+
+### trap-fg-500ms-lockout-way-ratchet-and-presentedtime0
+
+- **category** present_fg
+- **severity** High
+- **title** Permanent 500 ms Deferred-FG Lockout, way Ratcheting (>90 s) & presentedTime == 0.0 Drop Bias (FG-Active Only)
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 26
+  - macOS 27
+- **symptom** FG-active only (0.0 ms at FG=0): a single >500 ms spike permanently disables deferred FG presentation; transient late copies ratchet way upward delaying real frames for >90 s; dropped frames report presentedTime == 0.0 corrupting cadence deltas.
+- **fix** Separate FG_COMPOSITION_STALL_MS=1500 < FG_PRESENTER_STALL_MS=2000 (_Static_assert, MAX_STALLS=3, whole-frame reset, Hayt #241), bound/reset way non-ratchetingly (HybridMac #141/#174), filter presentedTime == 0.0, and subscribe to screen/power notifications.
+- **refs**
+  - Hayt #241
+  - Hayt #231
+  - HybridMac #141/#174
+  - Apple MTLDrawable Spec
+- **related_ids**
+  - `pat-fg-presenter-recovery-vrr-obs-least-way`
+- **mechanism** Sharing a 500 ms timeout with HG_LIMIT latches fg_present_failed on cold spikes; unreset transit estimators retain outlier peaks; Metal sets presentedTime to 0.0 whenever a drawable is dropped.
+- **guide** [fg-ane-vrr-pacing](../guides/fg-ane-vrr-pacing.md)
+
+## Compiler errata (49)
 
 ### err-kk-wa3-ballot
 
@@ -2882,6 +3017,65 @@
 - **related_ids**
   - `err-air-opaque-rayquery-memoryphi-m1-tess`
   - `pat-apple7-8-rog-and-wave32-proofs`
+- **guide** [agx-wave32-rog-invariance](../guides/agx-wave32-rog-invariance.md)
+
+### err-hybridmac-184-wave64-particle-half-sync
+
+- **code** Wave64->2xSIMD32 Particle Allocator Split-Half Sync Failure (44x Overflow -> 6.2 s Hang, HybridMac #184)
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **bug** Splitting 64-lane lockstep particle prefix-sum/allocator shaders into 2x AGX SIMD32 halves without cross-half device-memory barriers lets one half read unclamped counts, overflowing particle dispatch 44x and hanging the GPU for 6.2 s even with WINMAC_METAL_BOUNDS=1.
+- **workaround** Emit uniform threadgroup_barrier(mem_flags::mem_device) (not just mem_threadgroup) encountered by every thread in the threadgroup outside half-divergent branches.
+- **related_ids**
+  - `err-wave64-2xsimd32-device-buffer-coherence`
+  - `pat-apple7-8-rog-and-wave32-proofs`
+- **guide** [agx-wave32-rog-invariance](../guides/agx-wave32-rog-invariance.md)
+
+### err-zverdvd-35-apple7-9-shadow-2d-vs-2darray
+
+- **code** Apple7-9 Silent Write Drop on Flat MTLTextureType2D vs 1-Slice MTLTextureType2DArray (ZverDVD #35)
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **bug** Copying 1-slice 16-bit shadow maps via an array compute shader into a flat MTLTextureType2D writable twin silently drops writes with zero error on Apple7-9 (masked on Apple10), causing lamp-shadow flicker (5.9% road / 7.9% highway).
+- **workaround** Create 1-slice writable shadow twins as MTLTextureType2DArray (VICTORY_SHADOW_SLICE_ARRAY=1, ZverDVD #35 bc7561e / HybridMac 1779c45), cutting road-light jumps 5.9% -> 0.9%.
+- **related_ids**
+  - `err-winmac-699-cubearray-apple10-and-base-mip`
+- **guide** [agx-wave32-rog-invariance](../guides/agx-wave32-rog-invariance.md)
+
+### err-baremetal-1261-1267-null-tex-ub-depth-mip
+
+- **code** MSL Null/Unbound Texture get_width()/get_height() UB (1x1 on Apple10) & Depth Twin mip>0 (BareMetalVI #1261/#1267)
+- **applies_to_chips**
+  - M1
+  - M2
+  - M3
+  - M4
+  - M5
+  - M6
+- **applies_to_os**
+  - macOS 15
+  - macOS 26
+  - macOS 27
+- **bug** Calling get_width()/get_height() on null/unbound MSL textures is undefined behavior (observed returning 1x1 on Apple10, breaking dimension-guarded shaders); writable depth twins assuming mip 0 drop mip > 0 sync.
+- **workaround** Check resource-ID words or MSL is_null_texture() before dimension queries (BareMetalVI #1261) and bind/sync writable depth twin views for mip > 0 explicitly (#1267).
+- **related_ids**
+  - `err-posw-compute-pagetable-apple10-samplegrad`
 - **guide** [agx-wave32-rog-invariance](../guides/agx-wave32-rog-invariance.md)
 
 ## Guest quirks (9)

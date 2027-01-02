@@ -1,4 +1,4 @@
-# Dead ends | MetalWatch VI v3.17
+# Dead ends | MetalWatch VI v3.18
 
 [Router](../index.md) · [Core](../../playbook.md) · [Source data](../../playbook.json)
 

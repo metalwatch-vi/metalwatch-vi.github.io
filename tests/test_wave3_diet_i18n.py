@@ -38,7 +38,7 @@ class Wave3PayloadDietTests(unittest.TestCase):
 
         self.assertLessEqual(len(idx_bytes), 243 * 1024, f"docs/index.html raw too large: {len(idx_bytes):,} B")
         self.assertLessEqual(len(idx_gz), 50 * 1024, f"docs/index.html gz too large: {len(idx_gz):,} B")
-        self.assertLessEqual(len(pb_bytes), 320 * 1024, f"docs/playbook/index.html too large: {len(pb_bytes):,} B")
+        self.assertLessEqual(len(pb_bytes), 220 * 1024, f"docs/playbook/index.html too large: {len(pb_bytes):,} B")
         self.assertLessEqual(len(data_en_bytes), 54 * 1024, f"docs/data-en.js raw too large: {len(data_en_bytes):,} B")
         self.assertLessEqual(len(data_en_gz), 15 * 1024, f"docs/data-en.js gz too large: {len(data_en_gz):,} B")
         self.assertLessEqual(len(style_bytes), 50 * 1024, f"docs/style.css too large: {len(style_bytes):,} B")
@@ -117,6 +117,14 @@ class Wave3PayloadDietTests(unittest.TestCase):
     def test_playbook_anchors_and_pill_budget(self):
         pb = build.load_json("playbook.json")
         pb_html = read(DOCS / "playbook/index.html")
+        pb_cat = parse_js_window_assignment(DOCS / "playbook/playbook-data.js", "MW_PB_CAT")
+        cat_ids = set()
+        for tier_rows in pb_cat.get("pat", {}).values():
+            cat_ids.update(row[0] for row in tier_rows)
+        for sec_key in ("traps", "errata", "guest", "dead"):
+            cat_ids.update(row[0] for row in pb_cat.get(sec_key, []))
+        for tier_rows in pb_cat.get("hyp", {}).values():
+            cat_ids.update(row[0] for row in tier_rows)
         all_ids = [
             item["id"]
             for sec in (
@@ -126,7 +134,9 @@ class Wave3PayloadDietTests(unittest.TestCase):
             for item in pb.get(sec, [])
         ]
         for item_id in all_ids:
-            self.assertIn(f'id="{item_id}"', pb_html, f"Missing #{item_id} in docs/playbook/index.html")
+            in_ssr = f'id="{item_id}"' in pb_html
+            in_cat = item_id in cat_ids
+            self.assertTrue(in_ssr or in_cat, f"Missing #{item_id} in docs/playbook/index.html and playbook-data.js")
         pill_count = len(re.findall(r'class="[^"]*\b(?:pill|pb-id-chip)\b', pb_html))
         self.assertLessEqual(pill_count, 450, f"Playbook pill count too high: {pill_count}")
 

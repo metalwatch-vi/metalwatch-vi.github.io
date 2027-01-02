@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "project": "MetalWatch-VI",
   "site_url": "https://metalwatch-vi.github.io/",
-  "last_updated_utc": "2027-01-02T17:15:00Z",
+  "last_updated_utc": "2027-01-02T19:00:00Z",
   "portwatch_synced_utc": "2027-01-01T10:37:17Z",
   "mw_score_mode": "v21",
   "mw_score_preview_until": "2027-01-01",
@@ -68,8 +68,8 @@
     }
   },
   "playbook": {
-    "version": "v3.17",
-    "updated_utc": "2026-12-31T19:30:00Z",
+    "version": "v3.18",
+    "updated_utc": "2027-01-02T19:00:00Z",
     "blueprints": [
       {
         "slug": "mach-vm-uma",
@@ -85,13 +85,13 @@
       },
       {
         "slug": "rt-bvh-metalfx-denoised",
-        "title": "Persistent Console BVH Mirroring, HW RT & MetalFX Reconstruction (v1.14)",
+        "title": "Persistent Console BVH Mirroring, HW RT & MetalFX Reconstruction (v1.15)",
         "priority": "Critical · #3",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/rt-bvh-metalfx-denoised.md"
       },
       {
         "slug": "upscaling-nax-metalfx",
-        "title": "MetalFX 4, FSR 4 INT8 NAX, MTLTensor & HDR10 Reconstruction (v1.7)",
+        "title": "MetalFX 4, FSR 4 INT8 NAX, MTLTensor & HDR10 Reconstruction (v1.8)",
         "priority": "Critical · #4",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/upscaling-nax-metalfx.md"
       },
@@ -103,57 +103,75 @@
       },
       {
         "slug": "tbdr-pass-fusion",
-        "title": "TBDR Pass Fusion, Indirect Splits, Tile Limits & Compression (v1.16)",
+        "title": "TBDR Pass Fusion, Indirect Splits, Tile Limits & Compression (v1.17)",
         "priority": "High · #6",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/tbdr-pass-fusion.md"
       },
       {
         "slug": "darwin-io-tdp-runtime",
-        "title": "Darwin DirectStorage, Fault Recovery, Audio & Shared-TDP (v1.14)",
+        "title": "Darwin DirectStorage, Fault Recovery, Audio & Shared-TDP (v1.15)",
         "priority": "High · #7",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/darwin-io-tdp-runtime.md"
       },
       {
         "slug": "aot-hw-tso-post-rosetta",
-        "title": "Post-Rosetta (macOS 28) Static AOT, HW TSO, Patching & ABI (v1.14)",
+        "title": "Post-Rosetta (macOS 28) Static AOT, HW TSO, Patching & ABI (v1.15)",
         "priority": "Strategic · #8",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/aot-hw-tso-post-rosetta.md"
       },
       {
         "slug": "air-mtlb-archives",
-        "title": "Direct In-Process AIR, MTLB Containers, Pipeline Archives & Validation (v1.4)",
+        "title": "Direct In-Process AIR, MTLB Containers, Pipeline Archives & Validation (v1.5)",
         "priority": "High · #9",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/air-mtlb-archives.md"
       },
       {
         "slug": "darwin-scheduler-present",
-        "title": "Darwin/XNU Scheduling, Rosetta Faults, Wine Exit & Split Present (v1.3)",
+        "title": "Darwin/XNU Scheduling, Rosetta Faults, Wine Exit & Split Present (v1.4)",
         "priority": "Critical · #10",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/darwin-scheduler-present.md"
       },
       {
         "slug": "residency-heaps-uma",
-        "title": "MTLResidencySet, Adaptive UMA Fallback, Heap Partitioning & 16 GB Budgets (v1.3)",
+        "title": "MTLResidencySet, Adaptive UMA Fallback, Heap Partitioning & 16 GB Budgets (v1.4)",
         "priority": "Critical · #11",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/residency-heaps-uma.md"
       },
       {
         "slug": "metal4-sync-compute-tbdr",
-        "title": "Metal 4 Sync, Apple9 Coherent Compute, HSR/Early-Z & Depth Invariance (v1.3)",
+        "title": "Metal 4 Sync, Apple9 Coherent Compute, HSR/Early-Z & Depth Invariance (v1.4)",
         "priority": "Critical · #12",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/metal4-sync-compute-tbdr.md"
       },
       {
         "slug": "streaming-upload-cpu-sync",
-        "title": "Zero-Stall Texture Sync, Coalesced Blits, Staging Rings & Lock-Free Producer Handoffs (v1.1)",
+        "title": "Zero-Stall Texture Sync, Coalesced Blits, Staging Rings & Lock-Free Producer Handoffs (v1.2)",
         "priority": "Critical · #13",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/streaming-upload-cpu-sync.md"
       },
       {
         "slug": "agx-wave32-rog-invariance",
-        "title": "AGX Wave64->SIMD32 Proofs, Raster Order Groups, Float Invariance & Apple7-10 Errata (v1.2)",
+        "title": "AGX Wave64->SIMD32 Proofs, Raster Order Groups, Float Invariance & Apple7-10 Errata (v1.3)",
         "priority": "Critical · #14",
         "md_url": "https://metalwatch-vi.github.io/playbook/guides/agx-wave32-rog-invariance.md"
+      },
+      {
+        "slug": "zero-wine-jit-crossarch",
+        "title": "Zero-Wine Mast, ARM64EC CrossArch, FEX SMC & <4 GiB Swift Fix (v1.0)",
+        "priority": "Critical · #15",
+        "md_url": "https://metalwatch-vi.github.io/playbook/guides/zero-wine-jit-crossarch.md"
+      },
+      {
+        "slug": "tbdr-tile-sizing-indirect-icb",
+        "title": "TBDR Tile Sizing, Indirect Barrier Ladders & GPU-Counted ICBs (v1.0)",
+        "priority": "High · #16",
+        "md_url": "https://metalwatch-vi.github.io/playbook/guides/tbdr-tile-sizing-indirect-icb.md"
+      },
+      {
+        "slug": "fg-ane-vrr-pacing",
+        "title": "Frame Generation, ANE XPC Offload, Split Present & VRR Pacing (v1.0)",
+        "priority": "High · #17",
+        "md_url": "https://metalwatch-vi.github.io/playbook/guides/fg-ane-vrr-pacing.md"
       }
     ]
   },
@@ -19411,6 +19429,27 @@
   "recent_changelog": [
     {
       "date": "2027-01-02",
+      "timestamp": "2027-01-02T19:00:00Z",
+      "audience": "user",
+      "expires_at": "2027-01-09T19:00:00Z",
+      "tag": "Playbook v3.18 (17 Lossless Blueprints + 3 Deep Research Rounds) & -150 KB Offline-Safe Playbook HTML Diet",
+      "delta": "Playbook v3.18 (14 -> 17 lossless blueprints: +zero-wine-jit-crossarch, +tbdr-tile-sizing-indirect-icb, +fg-ane-vrr-pacing; all 17 guides <=44 KB; 10 GOLD + 3 Deep Research rounds drained; +10 patterns, +5 traps, +3 errata, +1 hypothesis) · Playbook HTML diet cuts docs/playbook/index.html from 317.1 KB down to ~155-167 KB via file://-safe playbook-data.js + playbook.js with 100% SSR SEO/Tier 0/blueprints/symbol-index · Frontpage Spotlight refreshed for Mast 1.1.0 ARM64EC (+23.2% M5 Air), ARM64 Wine <4 GiB Swift fix (11/36->0/36), ir::sites Dense CSR compile (9.73x), Welch TBDR tile_kinds, Metal 4 RT scratch/alias (33->0), and 16-18 GB 8-switch unwiring (-3.14 GiB / -40% swap I/O)",
+      "title": "Playbook v3.18 expands to 17 lossless Blueprints across 3 Deep Research rounds and cuts /playbook/ HTML size in half offline-safely",
+      "text": "Released Apple Silicon Porting Playbook v3.18 (Schema v2.1), expanding from 14 to 17 lossless engineering blueprints (+zero-wine-jit-crossarch, +tbdr-tile-sizing-indirect-icb, +fg-ane-vrr-pacing) so every guide remains under 44 KB while preserving 100% of prior v3.17 material and draining 10 GOLD leads plus 3 completed Deep Research rounds (+10 patterns, +5 traps, +3 compiler errata, +1 hypothesis). Refactored docs/playbook/index.html from 317.1 KB down to ~155-167 KB by keeping full SSR for SEO, metadata, all 17 blueprint cards, 17 symbol-index rows, Tier 0 patterns, bottlenecks, limits, architectures, and diagnostics while hydrating Tier 1-3 catalogs synchronously from sibling classic scripts playbook-data.js and playbook.js with zero fetch() and 100% offline file:// compatibility. Integrated verified primary-source breakthroughs including Mast 1.1.0 ARM64EC default (+23.2% med FPS on fanless M5 Air 16 GB, Hayt #65), ARM64 Wine <4 GiB malloc vs Swift LeastValidPointerValue extra-inhabitant crash fix (11/36 -> 0/36, ZverDVD #36), bit-exact ir::sites Dense CSR cold shader compile (9.73x wall-clock 42.6 -> 4.38 s, Hayt #243), Metal 4 mid-CB scratch lifetime & BLAS concurrency cap (Hayt #218, WinMac #950, FDS 83f4a88), Apple9 intra-encoder RT alias barrier (33 -> 0 faults, WinMac #944), Mullion #838/#839/#857 (3.17x residency, -28.9% blit, +16-28% HSR stats), 16-18 GB 8-switch lazy-wrap unwiring (-3.14 GiB Metal / -40% swap I/O / -5.0 ms p95 + XNU ri_phys_footprint law, WinMac #934), Welch TBDR tile_kinds surveys & 8x8 SIMD32 compute (WinMac #948, Hayt #200/#212), Wave64->2xSIMD32 44x particle sync (HybridMac #184), Apple7-9 1-slice shadow array drop (ZverDVD #35), separated XNU QoS ladder (Hayt #169, WinMac #949), CoreAudio >768-frame deadlock & DualSense BT sniff fixes (WinMac #940/#935, Hayt #210), 2-way LRU BufferShard (Hayt #215), and FG-active ANE/VRR pacing recovery (Hayt #236/#241/#231, HybridMac #141/#174).",
+      "highlights": [
+        "**`Playbook v3.18` Expands `14 -> 17` Lossless Blueprints & Cuts `/playbook/` HTML in Half:** Adds `zero-wine-jit-crossarch`, `tbdr-tile-sizing-indirect-icb`, and `fg-ane-vrr-pacing` (all 17 guides `<= 44 KB`), while moving Tier 1-3 catalogs into `file://`-safe `playbook-data.js` + `playbook.js` (`317 KB -> ~160 KB` raw HTML).",
+        "**New Frontpage Spotlight (`Mast 1.1.0` `+23.2%`, `<4 GiB` Swift Fix `11/36 -> 0/36`, `9.73x` Cold Compile):** Highlights Zero-Wine Mast 1.1.0 ARM64EC on fanless M5 Air 16 GB (`Hayt #65`), ARM64 Wine `malloc_zones[0]` rotation (`ZverDVD #36`), bit-exact `ir::sites` Dense CSR (`42.6 -> 4.38 s`, `Hayt #243`), Welch TBDR `tile_kinds`, and `8x8` SIMD32 compute (`-29.3%`).",
+        "**Metal 4 RT/HSR Hardening, `16-18 GB` Unwiring (`-3.14 GiB`) & Audio/VRR Fixes:** Integrates `Hayt #218`, `WinMac #944` (`33 -> 0` faults), `Mullion #838/#839/#857` (`+16-28%` HSR stats), `WinMac #934` (`-40%` swap I/O on 18 GB), `HybridMac #184` (`mem_device`), `ZverDVD #35`, `WinMac #940/#935` CoreAudio & DualSense BT sniff, and FG-active ANE/VRR recovery."
+      ],
+      "human_wins": [
+        "Playbook v3.18 Expands to 17 Deep Apple Silicon Blueprints While Cutting Page Weight in Half: Three new focused engineering guides keep every blueprint under 44 KB with zero lost detail, while moving secondary catalog cards into offline-safe sibling scripts trims /playbook/ HTML from 317 KB down to ~160 KB.",
+        "Zero-Wine Mast 1.1.0 ARM64EC & ARM64 Wine Startup Crash Fix Lead v3.18: Documents Mast 1.1.0 ARM64EC's +23.2% median FPS boost on fanless M5 Air 16 GB alongside the single-threaded malloc zone fix that eliminates 1-in-4 ARM64 Wine Swift startup crashes (11/36 down to 0/36).",
+        "Nearly 10x Faster Cold Ray-Query Shader Compilation & Smarter TBDR Tile Sizing: Covers bit-exact dense-CSR compiler analysis cutting worst-case cold ray-query stalls from 42.6 s to 4.38 s, statistically gated TBDR tile sizing (-0.92 ms/frame), and full-SIMD 8x8 compute dispatches (-29.3% pass cost).",
+        "16-18 GB Memory Relief, Audio Freeze Fixes & Safer Frame Generation Pacing: Adds the 8-switch 16-18 GB unwiring guide (-3.14 GiB Metal memory and -40% swap I/O), CoreAudio >768-frame deadlock and DualSense Bluetooth audio fixes, and FG-active Neural Engine and VRR pacing recovery."
+      ]
+    },
+    {
+      "date": "2027-01-02",
       "timestamp": "2027-01-02T17:15:00Z",
       "audience": "user",
       "expires_at": "2027-01-09T17:15:00Z",
@@ -19554,27 +19593,6 @@
         "Hayt Verifies 32.1 Median Native Open-World FPS on M5 Pro 24 GB: Independent cold-cache open-world testing on Mast Framework reached 31.7 average and 32.1 median native FPS with hardware ray tracing, a 25.1 p10 low, and zero GPU errors, lifting Hayt to 65.8 Grade B in MW-Score v2.1 Preview.",
         "BareMetalVI Brings Automatic FSR 4 to 16 GB Macs and Redesigns Its Launcher: Pure ARM64 BareMetalVI now enables FSR 4 Lite automatically on 16-18 GB Macs and FSR 4 Full on 24 GB and up alongside its redesigned Launcher 0.4.0 with Liquid Glass.",
         "ZverDVD v0.6.5 Clears Audio Regression, vodka-macos Lands Merge Wave & Tracker Reaches 285 Tests: ZverDVD fixes its audio stutter on M2 Max and adds uncapped 60 FPS and a 4K fix, vodka-macos merges narrow atomics, low-memory tuning, DualSense speaker, and HDR fixes, HybridMac adds sub-720p scaling and new M6/M5 Max runs, and Americas Launcher updates to v3.9.0."
-      ]
-    },
-    {
-      "date": "2026-12-28",
-      "timestamp": "2026-12-28T22:45:00Z",
-      "audience": "user",
-      "expires_at": "2027-01-04T22:45:00Z",
-      "tag": "Hayt (69.0 B) & VIctory-SebMac v0.1.8 (55.8 C+) Unlock Verified, FDS v1.1.0 Hits 90.5 S, HybridMac Climbs to 82.7 A (M2-M6), WinMac v0.1.21, BareMetalVI v15 Main & 270 Tests",
-      "delta": "23 new audited runs (mt-248..mt-270, 270 total tests) · Hayt (1df4db2, ★ 9) UNLOCKS VERIFIED via mt-248 (#41/#44 M5 Pro 24G 36.6 avg FSR 4 / 36.1 MetalFX FG off -> 66.9% PW / 69.0 B MW / 64.2 B- v2.1, #2 Native Metal; #30/#32/#33/#34/#35/#36/#39/#41/#45/#46 merged) · VIctory-SebMac v0.1.8 (f724885, ★ 7) UNLOCKS VERIFIED via mt-249 (#28 M1 Max 32G 17.0 typical real FPS 6m, 0 crashes -> 62.8% PW / 55.8 C+ MW / 52.5 C v2.1; Launcher 1.1.11, 1st-person, 5-page F7 menu) · Florida Driving Sim v1.1.0 (efeffc3, ★ 11 -> MW 90.5 S / 83.7 A v2.1, 0.6 pt behind WinMac: PR #32 staging ring closing #20, clean docs/provenance.md closing fds-prov, lit RT-off interiors, 60 Hz FG & Air 20 FPS cap removed, 15 new runs mt-250..mt-264 incl. M1 Ultra & M2 Max 38c) · HybridMac 2026-12-28-6 (fd14518, ★ 52 -> MW 82.7 A / 78.8 A- v2.1 #3 overall: M1-M4 single-address RT fix in testing, 5-gen M2-M6 Verified via mt-265 M6 16G 27.4 med / 26.9 avg & mt-268 M2 Max 17.1 FG off) · WinMac v0.1.21 (1cff14c, ★ 787, 91.1 S: 99 PRs + WinMac.app v0.1.21, WINMAC_LEAN_SHADERS=1, smooth power lines #855, #350 16G wait, #508 Game Mode, #812 lamp fix, #837 3x FG; mt-269 M1 Max 24c 15.5 Rush Hour) · BareMetalVI v15 merged to main (#1212, a36e956, ★ 220, 72.6 B+: FSR 4, lamp shadows, true 1440p/4K, #1176 POS_W_FLOAT, #1187 compute page-table views, #1192 map crash fix) · ZverDVD v0.6.0 mt-270 (#20 M1 Max 24c 20.2 Rush Hour vs WinMac 15.5; audio stutter fix in progress for v0.6.5) · vodka-macos ★ 105 (#64 Redstone FG & #65 approved, #66 Tavern launcher) · PC Ceiling larp-more-better 95.0% / vodka 94.2% (Suspect 95.9% / 111 testers, vodka-continued 95.8%)",
-      "title": "Hayt (69.0 B) and VIctory-SebMac v0.1.8 (55.8 C+) both unlock Verified, FDS v1.1.0 rises to 90.5 S, HybridMac hits 82.7 A across M2-M6, WinMac v0.1.21 & BareMetalVI v15 ship (270 audited tests)",
-      "text": "Ingested 23 new audited runs (mt-248..mt-270, bringing MetalWatch-VI to 270 total Mac benchmarks). Both Hayt and VIctory-SebMac unlocked full Verified status via independent second-Mac testing: Hayt (dartersfloss/hayt, main 1df4db2, ★ 9, Zero Wine/Rosetta/GPTK via Mast 1.0.3 + Direct-AIR 2.7) jumped off its 52.0 Self-reported cap to 66.9% Verified / MW-Score 69.0 Grade B (#2 Native Metal, 64.2 B- v2.1) after gus-agency's M5 Pro 16c 24 GB FG-off verification (mt-248, #41/#44: 36.6 avg FSR 4 / 36.1 MetalFX / 37.3 RT off, 0 GPU errors, 0 shader failures) alongside merged PRs #30 (Mast env shim), #32 (native fullscreen), #33 (WinMac save import + Mast APFS sync), #34 (Metal RT pool), #35/#36/#39 (perf), #41 (float invariance), #45/#46 (Mast UX), with open #43 (M1 Max bounds) and #44 (dark-skin flashes) tracked. VIctory-SebMac v0.1.8 (f724885, ★ 7, Launcher 1.1.11, first-person camera, 5-page F7 menu, Frame Blend) jumped to 62.8% Verified / MW-Score 55.8 Grade C+ (52.5 C v2.1) via Necrom4's M1 Max 32c 32 GB run (mt-249, #28: 17.0 typical real FPS over 6m, 55.2 ms GPU, 0 crashes, FG on_excluded). WinMac shipped v0.1.21 (1cff14c, ★ 787, 91.1 S #1 overall, WinMac.app v0.1.21) in a 99-PR batch adding WINMAC_LEAN_SHADERS=1 file-backed shaders, smooth power lines default (#855), #350 16 GB 250 ms pipeline wait, #508 WINMAC_APP=1 Game Mode, #648 iogpu=14 teardown, #812 M3/M4 lamp fix default, #837 opt-in 3x FG, #844/#816/#608, and WINMAC_WATER_XOR=1, plus mt-269 (#862 M1 Max 24c 15.5 Rush Hour). BareMetalVI merged Version 15 onto main (#1212, a36e956, ★ 220, 72.6 B+ #1 Native Metal) bringing FSR 4 via FSR4Mac 5.3, lamp shadows (#1180), true 1440p/4K (#1183), 2x/3x/4x FG (#1189), Launcher 0.3.3 M4 Max HW RT (#1184), and 6 Dec 28 fixes (#1176 POS_W_FLOAT, #1187 compute page-table views, #1192 map crash fix resolving #1190, #1205, #1196, #1210). Florida Driving Sim v1.1.0 (efeffc3, ★ 11) climbed +0.4 pt to 90.5 Grade S (83.7 A v2.1, 0.6 pt behind WinMac) after merging PR #32 ChunkedStagingRing (closing #20), rewriting docs/provenance.md cleanly on Codeberg (closing fds-prov), shipping lit RT-off interiors (v1.0.4), GPU deadlock fix (v1.0.5), full controller launcher nav (v1.0.6), and 60 Hz FG fixes while removing the MacBook Air 20 FPS cap (v1.1.0), backed by 15 new runs (mt-250..mt-264: first M1 Ultra 48c, M2 Max 38c, M5 Air 8c 16 GB, 30-31m M5 Max runs, author 38.9 med M5 Pro Self-reported; open #38/#39 tracked). HybridMac 2026-12-28-6 (fd14518, ★ 52) climbed to 82.7 Grade A (78.8 A- v2.1, #3 overall despite keeping its -1.0 M4 hang warning pending 24h soak of the single-address RT memory fix) after 4 new Verified runs (mt-265..mt-268) unlocked M2 Max (#66: 16m, 17.1 FG off, 0 err) and M6 16 GB (#112: 27.4 med / 26.9 avg, 19.4 1% low, 0 err) for 5-generation M2-M6 coverage. ZverDVD v0.6.0 logged a same-Mac M1 Max 24c 3-port shootout (mt-270 #20: 20.2 Rush Hour vs WinMac 15.5; v0.6.0 audio stutter fix in progress for v0.6.5), vodka-macos (★ 105) approved Redstone FG (#64) and perf/visual pack (#65) alongside #66 Tavern SwiftUI launcher, and PortWatch Lab PC Ceiling synced (2026-12-28T22:22:32Z, 2,554 testers / 3,069 reports): larp-more-better 95.0% vs vodka 94.2% (Suspect 95.9% / 111 testers, vodka-continued 95.8%, PengVIn 96.1%).",
-      "highlights": [
-        "**`Hayt` (`69.0` B) & `VIctory-SebMac v0.1.8` (`55.8` C+) Both Unlock Verified (`mt-248..mt-249`):** Zero-Wine/Rosetta/GPTK `Hayt` (Mast 1.0.3 + Direct-AIR 2.7) jumps off its 52.0 cap via independent M5 Pro 24 GB verification (`36.6 avg` FSR 4, `0` GPU err, `1df4db2`), and `VIctory-SebMac v0.1.8` unlocks Verified on M1 Max 32 GB (`17.0` typical real FPS over `6m`, `0` crashes).",
-        "**`WinMac v0.1.21` (`91.1` S), `BareMetalVI v15` Main (`72.6` B+) & `FDS v1.1.0` (`90.5` S):** `WinMac v0.1.21` ships `99` PRs (`WINMAC_LEAN_SHADERS`, smooth power lines, Game Mode, 16 GB wait, M3/M4 lamp fix, opt-in 3x FG); `BareMetalVI v15` merges FSR 4, lamp shadows, true 1440p/4K, map-crash & `POS_W_FLOAT` fixes onto `main`; `FDS v1.1.0` closes `#20` & provenance and adds `15` runs (`mt-250..mt-264`, M1 Ultra, M2 Max 38c, 30-31m M5 Max).",
-        "**`HybridMac` Climbs to `82.7` A (`M2-M6`, `mt-265..mt-268`), `ZverDVD` Shootout (`mt-270`) & `270` Tests:** `HybridMac` `2026-12-28-6` expands Verified coverage across 5 generations (`M2 Max` `17.1` FG off, `M6 16 GB` `27.4 med / 26.9 avg` new 16 GB peak) while testing its M1-M4 single-address RT fix; `ZverDVD v0.6.0` leads `WinMac` on M1 Max 24c (`20.2` vs `15.5` Rush Hour) while fixing v0.6.0 audio stutter."
-      ],
-      "human_wins": [
-        "Hayt and VIctory-SebMac Both Unlock Verified Status: Independent second-Mac benchmarks lifted Zero-Wine Mast runtime Hayt to 69.0 Grade B (36.6 avg native FPS on M5 Pro 24 GB with zero GPU errors) and M1/M2 port VIctory-SebMac v0.1.8 to 55.8 Grade C+ (17.0 typical real FPS over 6 minutes on M1 Max 32 GB with zero crashes).",
-        "WinMac v0.1.21 and BareMetalVI Version 15 Land on Main: WinMac ships 99 updates including file-backed lean shaders, smooth power lines, native Game Mode, 16 GB pipeline safeguards, M3/M4 lamp fixes, and opt-in 3x Frame Gen, while Pure ARM64 BareMetalVI merges Version 15 onto main with FSR 4, lamp shadows, true 1440p/4K output, and map-crash and terrain fixes.",
-        "Florida Driving Sim v1.1.0 Climbs to 90.5 Grade S: Closes its Prologue stall and provenance items while adding lit RT-off interiors, full controller launcher navigation, 60 Hz Frame Gen fixes, uncapped MacBook Air speed, and 15 new benchmarks including M1 Ultra, M2 Max, and 31-minute M5 Max runs.",
-        "HybridMac Reaches 82.7 Grade A Across Five Chip Generations (270 Audited Tests): New verified runs on M2 Max and M6 16 GB (27.4 median / 26.9 average native FPS) give HybridMac five-generation M2-M6 coverage while its M1-M4 ray-tracing hang fix enters 24-hour soak testing alongside a same-Mac M1 Max ZverDVD shootout."
       ]
     }
   ]

@@ -22,7 +22,7 @@ Independent tracker for running, translating, or recompiling Xbox Series and PS5
 | **VIvid (Deya012 Native Metal · 16 GB)** | [**49.2** (C)](https://metalwatch-vi.github.io/#proj-deya012-macos-metal) | 4.5 FPS (M4 16 GB) | Zero-Wine Native · Direct Metal | [Deya012/VIvid](https://github.com/Deya012/VIvid) |
 | **3r1 MetalBridge (ex 3r1 Graphics)** | [**48.4** (C)](https://metalwatch-vi.github.io/#proj-3r1-graphics-macos) | 3.5 FPS (M5 Pro 64 GB) | D3DMetal / Mullion | [fabriziodee/3r1-MetalBridge](https://github.com/fabriziodee/3r1-MetalBridge) |
 
-Tracking **52** projects (**42** active, 10 archived) and **457** audited M1-M6 Mac runs · Updated `2027-01-02T17:15:00Z` · Full table & chip hubs: [M1](https://metalwatch-vi.github.io/m1/) · [M2](https://metalwatch-vi.github.io/m2/) · [M3](https://metalwatch-vi.github.io/m3/) · [M4](https://metalwatch-vi.github.io/m4/) · [M5](https://metalwatch-vi.github.io/m5/) · [M6](https://metalwatch-vi.github.io/m6/).
+Tracking **52** projects (**42** active, 10 archived) and **457** audited M1-M6 Mac runs · Updated `2027-01-02T19:00:00Z` · Full table & chip hubs: [M1](https://metalwatch-vi.github.io/m1/) · [M2](https://metalwatch-vi.github.io/m2/) · [M3](https://metalwatch-vi.github.io/m3/) · [M4](https://metalwatch-vi.github.io/m4/) · [M5](https://metalwatch-vi.github.io/m5/) · [M6](https://metalwatch-vi.github.io/m6/).
 
 ## Apple Silicon Reality Check (RAM & GPU Floors)
 
@@ -46,9 +46,9 @@ Tracking **52** projects (**42** active, 10 archived) and **457** audited M1-M6 
 - **Players:** Drop logs into the 100% local [Log Analyzer (`/bench/`)](https://metalwatch-vi.github.io/bench/) (zero uploads, strips `/Users/` paths, 1-click prefill) or open the [Benchmark form](https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new?template=benchmark_report.yml).
 - **Maintainers:** List an unlisted build via [Register Private Fork](https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new?template=private_fork.yml) or flag factual fixes via [Developer Correction](https://github.com/metalwatch-vi/metalwatch-vi.github.io/issues/new?template=dev_correction.yml).
 
-## For Port Developers & Coding Agents (Playbook v3.17)
+## For Port Developers & Coding Agents (Playbook v3.18)
 
-**101** verified patterns · **79** Darwin/Metal traps · **46** compiler errata · **63** dead ends · **14** deep blueprints.
+**111** verified patterns · **84** Darwin/Metal traps · **49** compiler errata · **63** dead ends · **17** deep blueprints.
 - **Read:** [HTML](https://metalwatch-vi.github.io/playbook/) · [Router](https://metalwatch-vi.github.io/playbook/index.md) · [Delta](https://metalwatch-vi.github.io/playbook/delta.md) · [Raw `.md`](https://metalwatch-vi.github.io/playbook.md) · [JSON](https://metalwatch-vi.github.io/playbook.json)
 - **Agent pull:** `curl -sL https://metalwatch-vi.github.io/playbook/index.md`
 
