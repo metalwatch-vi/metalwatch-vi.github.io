@@ -3,16 +3,16 @@
   <id>https://metalwatch-vi.github.io/</id>
   <title>MetalWatch VI - Apple Silicon Compatibility Changelog</title>
   <subtitle>Every serious attempt to run, translate or recompile the leaked Xbox Series and PS5 builds on Apple Silicon, separating Native Metal / ARM64 from Fast-Track Wine.</subtitle>
-  <updated>2027-01-02T00:15:00Z</updated>
+  <updated>2027-01-02T03:15:00Z</updated>
   <link rel="self" type="application/atom+xml" href="https://metalwatch-vi.github.io/feed.xml"/>
   <link rel="alternate" type="text/html" href="https://metalwatch-vi.github.io/"/>
   <author><name>MetalWatch-VI</name></author>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-2cb04ed8f7b2</id>
-    <title>30 new runs pass 435 benchmarks and 52 projects: Hayt v0.4.1 sets a 5h 37m zero-hitch record (84.9 A), FDS v1.6.9 hits 41.3 med over 70m, os</title>
-    <updated>2027-01-02T00:15:00Z</updated>
+    <id>https://metalwatch-vi.github.io/#changelog-b287429bb7bc</id>
+    <title>33 new runs reach 438 benchmarks and 52 projects: Hayt ships v0.5.0 after a 5h 37m zero-hitch record (84.9 A), HybridMac adds a 2h 39m 1080p</title>
+    <updated>2027-01-02T03:15:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
-    <summary>`Hayt v0.4.1` Sets `5h 37m` Zero-Hitch Endurance Record (`84.9` A v2.1, `#1` Native, `★ 38`): Ships `#199-#219` Metal 4 RT scratch &amp; FSR 4 `lite-rg` fixes; `mt-421` sustains `5h 37m 36s` crash-free with `0` hitches and `0` GPU errors on M4 Pro 24 GB (`23.99 med` rendered), joined by `26.33 med` FG=0 on base M5 24 GB (`mt-416`) and `2h 35m` on `v0.4.1` (`mt-432`). | `HybridMac` (`87.7` A+, `★ 87`) &amp; `FDS v1.6.9` (`87.5` A+, `150` Runs) Lead Live v2.1: HybridMac adds `4h 32m` SX 1440p M5 Pro (`1% low 19.5`, `0.17 hitches/min`, `mt-429`) and `3h 58m` M5 16 GB (`mt-427`); FDS v1.6.9 adds 16 GB + M1/M2 black-blotch fixes and RT BLAS wave isolation with `69m 50s` at `41.3 med` SX 1440p (`mt-434`) and `24.8 med` 1440p 1:1 (`mt-426`). | `osx-box` Verified (`64.9` B-), NEW `#51` `xnative` &amp; `#52` `cnf-macos`, Fair Launchers &amp; `v2.2` Beta: Independent M5 16 GB run `mt-415` (`23.1 med` FG=0) unlocks Verified for `osx-box`; `xnative` (`v87`) &amp; `cnf-macos` (`v1.1`) debut at Self-reported alongside `Mandy v2.2.7` contributor VIrage runs; `#mac-launcher` expands to 1+4 auto-ranked Verified apps and `v2.2` Beta shadow preview opens through Jan 15.</summary>
+    <summary>`Hayt v0.5.0` (`a5b2eac`, `84.9` A v2.1, `#1` Native, `★ 38`) Builds on `5h 37m` Zero-Hitch Record: Ships Metal 4 RT scratch-lifetime fix, adaptive target-Hz Redstone, `8x8` ambient gather, flat 2-way `BufferShard` LRU, and clean `SIGTERM` teardown; `mt-421` sustains `5h 37m 36s` crash-free with `0` hitches and `0` GPU errors on M4 Pro 24 GB (`23.99 med` rendered), joined by `26.33 med` FG=0 on base M5 24 GB (`mt-416`), `2h 35m` on `v0.4.1` (`mt-432`), and M1 Pro 16 GB `16gb-safe` FG=0 (`mt-437`). | `HybridMac` (`87.7` A+, `★ 87`) &amp; `FDS v1.6.9` (`87.5` A+, `151` Runs) Lead Live v2.1: HybridMac adds `4h 32m` SX 1440p M5 Pro (`1% low 19.5`, `0.17 hitches/min`, `mt-429`), `3h 58m` M5 16 GB (`mt-427`), and `2h 39m` SX 1080p Native 1:1 M5 Pro (`21.43 med`, `1% low 14.76`, `0.44 hitches/min`, `mt-436`); FDS v1.6.9 fixes 16 GB + M1/M2 black blotches with `69m 50s` at `41.3 med` SX 1440p (`mt-434`), `35m 54s` at `33.3 med` Chapter 1 Boat &amp; Water (`mt-438`), and `24.8 med` 1440p 1:1 (`mt-426`). | `osx-box` Verified (`64.9` B-), NEW `#51` `xnative` &amp; `#52` `cnf-macos`, Fair Launchers &amp; `v2.2` Beta (`438` Runs): Independent M5 16 GB run `mt-415` (`23.1 med` FG=0) unlocks Verified for `osx-box`; `xnative` (`v87`) &amp; `cnf-macos` (`v1.1`) debut at Self-reported alongside `Mandy v2.2.7` contributor VIrage runs; `#mac-launcher` expands to 1+4 auto-ranked Verified apps and `v2.2` Beta shadow preview opens through Jan 15.</summary>
   </entry>
   <entry>
     <id>https://metalwatch-vi.github.io/#changelog-3f828bfc5896</id>

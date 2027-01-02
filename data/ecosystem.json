@@ -125,15 +125,15 @@
       "repo": "dartersfloss/hayt",
       "url": "https://github.com/dartersfloss/hayt",
       "releases_url": "https://github.com/dartersfloss/hayt/releases",
-      "version": "v0.4.1",
-      "release_tag": "v0.4.1",
-      "release_date": "2027-01-01",
+      "version": "v0.5.0",
+      "release_tag": "v0.5.0",
+      "release_date": "2027-01-02",
       "license": "GPL-3.0",
       "stars": 38,
       "platforms": "Apple Silicon (M1-M6) · macOS 26+",
       "ui_stack": "Native SwiftUI .app (Mast Zero-Wine)",
-      "short_desc": "Official standalone SwiftUI app for Hayt ({version}): 1-click Mast Zero-Wine setup, Logs & Reports tab, Speed Boost Tests, and Direct-AIR Metal 4 (#1 Zero-Wine Native).",
-      "tagline": "Official standalone native SwiftUI app for Hayt (v0.4.1, 7c9e6ed): 1-click Mast Zero-Wine setup, Logs & Reports tab, Speed Boost Tests, and Direct-AIR Metal 4 across M1-M6.",
+      "short_desc": "Official standalone SwiftUI app for Hayt ({version}): 1-click Mast Zero-Wine setup, adaptive target-Hz Redstone, Logs & Reports tab, Speed Boost Tests, and Direct-AIR Metal 4 (#1 Zero-Wine Native).",
+      "tagline": "Official standalone native SwiftUI app for Hayt (v0.5.0, a5b2eac): 1-click Mast Zero-Wine setup, Metal 4 RT scratch-lifetime fix, adaptive target-Hz Redstone, 8x8 ambient gather, flat 2-way BufferShard LRU, and clean SIGTERM teardown across M1-M6.",
       "steps": [
         {
           "num": "01",
@@ -146,7 +146,7 @@
           "desc": "Toggle opt-in Speed Boost Tests or export verified clean-room session summaries directly from the Logs & Reports tab."
         }
       ],
-      "latest_release_note": "v0.4.1 (7c9e6ed, 2027-01-01) ships Metal 4 RT scratch and FSR 4 lite-rg fixes alongside a verified 5h 37m zero-hitch M4 Pro endurance record.",
+      "latest_release_note": "v0.5.0 (a5b2eac, 2027-01-02) ships the Metal 4 RT scratch-lifetime fix, adaptive target-Hz Redstone, 8x8 ambient gather, flat 2-way BufferShard LRU, and clean SIGTERM teardown alongside the verified 5h 37m zero-hitch M4 Pro endurance record.",
       "disclaimer": "Official Hayt Zero-Wine standalone app; clean-room runtime helper only with zero game files, keys, or console SDKs included."
     },
     {
