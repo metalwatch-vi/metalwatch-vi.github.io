@@ -155,9 +155,10 @@ class RadarTests(unittest.TestCase):
                          [base, base + "/commits?limit=20&stat=false&verification=false&files=false",
                           base + "/releases?limit=5"])
         for call in fetch.call_args_list:
-            self.assertEqual(call.kwargs["timeout"], 20)
+            self.assertEqual(call.kwargs["timeout"], 30)
             self.assertFalse(call.kwargs.get("soft_fail", False))
             self.assertNotIn("Authorization", call.args[1])
+            self.assertEqual(call.args[1].get("User-Agent"), radar.FORGEJO_BROWSER_UA)
         self.assertEqual(active, {"git.vodka.build/skuza/vodka"})
         self.assertIn("abcd123", "\n".join(lines))
         self.assertEqual([c[3] for c in candidates], ["Release v0.9.1"])
@@ -178,9 +179,20 @@ class RadarTests(unittest.TestCase):
             "LITH/vodka-reflection-fixes",
             "ClemEsBot1/vodka-continued",
             "InternalEXE/coroq",
+            "Mandy/Mandy",
         } <= direct_slugs)
-        self.assertIn("Silica01/Silica", radar.EXTRA_MAC_WATCH)
+        self.assertNotIn("Silica01/Silica", radar.EXTRA_MAC_WATCH)
+        self.assertNotIn("TheHandsomeShr3k/HybridMac", radar.EXTRA_MAC_WATCH)
         self.assertIn("zidhuship/silvex", radar.ECOSYSTEM_TOOL_WATCH)
+        self.assertIn("MandyFR/mandy", radar.ECOSYSTEM_TOOL_WATCH)
+        self.assertIn("LuckyHead11/ViceLauncher", radar.ECOSYSTEM_TOOL_WATCH)
+        self.assertIn("oak.radicle.garden", radar.RADICLE_SEEDS)
+        rad_rids = {rid for rid, _, _ in radar.RADICLE_DIRECT_WATCH}
+        self.assertTrue({
+            "rad:z3jnQhPdrqGfy1WTBNJPwV5q1KvCt",
+            "rad:z3LpR11DDTA6XyYrPfBAXGt4DGCho",
+            "rad:z3ULDktgDAGeQZNxJa1e6gfoNzFzt",
+        } <= rad_rids)
 
         now = radar.parse_iso("2026-12-24T19:00:00Z")
         aliases = {"old/demo": [("git.gtahub.st", "new/demo"), ("git.alt.test", "new/demo")]}
@@ -1208,7 +1220,7 @@ class Wave4ContractTests(unittest.TestCase):
         for leader_id in ("hybridmac", "florida-driving-sim", "winmac-sahib453", "hayt", "baremetalvi"):
             score_str = f"**{mw_by_id[leader_id]['score']:.1f}**"
             self.assertIn(score_str, readme, leader_id)
-        for expected_score in ("87.7", "87.3", "84.8", "81.9", "69.4"):
+        for expected_score in ("87.7", "87.5", "84.9", "84.8", "69.4"):
             self.assertIn(expected_score, readme)
 
         top_section = readme.split("## Live Top Active Ports", 1)[1].split("## Apple Silicon Reality Check", 1)[0]
@@ -1268,10 +1280,19 @@ class Wave4ContractTests(unittest.TestCase):
         self.assertIn("Submit Benchmark for Review on GitHub", bench_html)
         self.assertIn("Reference runs for same chip/RAM (check scene, RT &amp; preset parity)", bench_js)
         self.assertIn('id="dev-bench-spec"', bench_html)
+        self.assertIn("PORT DEVELOPER SPEC · MW-SCORE v2.1 &amp; v2.2 TELEMETRY SPEC", bench_html)
         self.assertIn("For Port Developers: Standard Benchmark (Rush Hour / VIrage) &amp; 2-Click Submit Spec", bench_html)
         spec = bench_html.split('id="dev-bench-spec"', 1)[1].split("</details>", 1)[0]
-        self.assertIn("Gold Standard Preset (Rush Hour ~150s, FG=0, 720p->1080p Series S)", _html.unescape(spec))
-        self.assertEqual(spec.count("<li>"), 5)
+        spec_plain = _html.unescape(spec)
+        self.assertIn("Pre-Test Checklist (Fair Hardware Baselines)", spec_plain)
+        self.assertIn("Gold Standard Preset (Rush Hour ~150s, FG=0, 720p->1080p Series S)", spec_plain)
+        self.assertIn("Frozen 9-Field MW_BENCH_V22 1-Line JSON Contract", spec_plain)
+        self.assertIn('"world_density":"full"', spec_plain)
+        self.assertIn('"power":"ac"', spec_plain)
+        self.assertEqual(spec.count("<li>"), 8)
+        self.assertIn("16 GB MACS", bench_yml)
+        self.assertIn("AC power vs Battery", bench_yml)
+        self.assertIn("World: Full / 100% density", bench_yml)
         for port in ("Hayt", "Silica"):
             self.assertNotIn(port, fields["track"][0])
             self.assertTrue(any("Zero-Wine / Native Metal" in item and port in item for item in fields["track"]))
@@ -1417,6 +1438,19 @@ class Wave4ContractTests(unittest.TestCase):
             ("hayt_amd", "auto", "Hayt AMD Redstone FG ON\n30 rendered FPS\np10 28, 1% low 21"),
             ("hayt_mfx", "auto", "Hayt MetalFX FG ON\n29.2 native FPS\n"),
             ("hayt_display", "auto", "Hayt AMD Redstone FG ON\n60 FPS\n"),
+            ("structured_v22_9field", "auto", "MW_BENCH_V22 " + json.dumps({
+                "project": "HybridMac", "hardware": {"chip": "M5 Pro", "gpu_cores": 20, "ram_gb": 48},
+                "fps_avg": 29.8, "fps_median": 30.0, "low1": 21.3, "res_in": "1280x720", "rt": "Full",
+                "duration_s": 150, "fg": 0, "world_density": "full",
+                "extended": {"res_out": "1920x1080", "power": "ac", "p10": 28.5, "frames_gt100ms": 0,
+                             "peak_ram_gb": 15.1, "swap_mb": 0, "gpu_err": 0, "audio_drop": 0, "prewarm_s": 45},
+            })),
+            ("structured_v22_bat_light", "auto", "MW_BENCH_V22 " + json.dumps({
+                "project": "Florida Driving Sim", "hardware": {"chip": "M4", "gpu_cores": 10, "ram_gb": 16},
+                "fps_avg": 15.2, "fps_median": 15.5, "low1": 10.1, "res_in": "1280x720", "rt": "Full",
+                "duration_s": 180, "fg": 0, "world_density": "light",
+                "extended": {"res_out": "1920x1080", "power": "battery", "gpu_err": 0},
+            })),
             ("structured_display", "auto", 'MW_BENCH_V22 {"fg":1,"fps":60}\n'),
         ]
         harness = (
@@ -1503,6 +1537,29 @@ class Wave4ContractTests(unittest.TestCase):
         for key in ("broken", "structured_fg"):
             self.assertIn("p10", prefill(key)["metrics"])
             self.assertNotIn("1% low", prefill(key)["metrics"])
+        q_v22 = prefill("structured_v22_9field")
+        self.assertEqual(q_v22["visuals"], "1280x720->1920x1080, RT Full, World: Full")
+        self.assertIn("AC power", q_v22["stability"])
+        q_bat = prefill("structured_v22_bat_light")
+        self.assertEqual(q_bat["visuals"], "1280x720->1920x1080, RT Full, World: Light")
+        self.assertIn("Battery", q_bat["stability"])
+
+    def test_readme_freshness_gate_in_publish_check(self):
+        # Fresh README.md passes; stale README.md triggers sys.exit(4) in publish.check_site_integrity()
+        meta = build.load_json("meta.json")
+        projects = build.load_json("projects.json")
+        build.sync_builds_on_this(projects)
+        expected = build.build_readme(
+            meta, projects, build.load_json("pc_refs.json"), build.load_json("ps5_tools.json"),
+            build.load_json("mac_tests.json"), build.load_json("playbook.json"),
+        )
+        self.assertEqual((ROOT / "README.md").read_text(encoding="utf-8"), expected)
+        self.assertIn("MW-Score v2.2 Calibration (Target: Jan 15)", expected)
+        with patch.object(publish.mw_build, "build_readme", return_value="# Stale README\n"), \
+             redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit) as cm:
+                publish.check_site_integrity()
+            self.assertEqual(cm.exception.code, 4)
 
     def test_clipper_v350_urls_filters_and_extractors_under_jsc(self):
         clipper_path = ROOT / "tools/metalwatch-clipper.user.js"
@@ -1510,8 +1567,9 @@ class Wave4ContractTests(unittest.TestCase):
             self.skipTest("local-only tools/metalwatch-clipper.user.js is gitignored and absent in CI")
         src = clipper_path.read_text(encoding="utf-8")
         self.assertNotIn("\u2014", src)
-        self.assertIn("@version      3.6.0", src)
+        self.assertIn("@version      3.6.1", src)
         self.assertIn("8 Core + 13 Caza opcional", src)
+        self.assertIn('id="mw-src-clock"', src)
         self.assertIn('data-win="48"', src)
         self.assertIn('data-win="72"', src)
         self.assertIn("devComments.length >= 4", src)
@@ -1521,7 +1579,7 @@ class Wave4ContractTests(unittest.TestCase):
         workflow_path = ROOT / "ops/WORKFLOW.md"
         if workflow_path.is_file():
             workflow_text = workflow_path.read_text(encoding="utf-8")
-            self.assertIn("Clipper v3.6.0", workflow_text)
+            self.assertIn("Clipper v3.6.1", workflow_text)
             self.assertLessEqual(len(workflow_text.encode("utf-8")), 8192)
             self.assertNotIn("\u2014", workflow_text)
 
@@ -1571,7 +1629,7 @@ class Wave4ContractTests(unittest.TestCase):
             "  globalThis.__mw = {\n"
             "    VERSION, CORE_RADAR_URLS, DEEP_HUNT_URLS, IGNORE_X_AUTHORS, CURATED_X_HANDLES,\n"
             "    RE_X_SEARCH_NOISE, RE_REPACK_INSTALL_NOISE, RE_TECH_URL, RE_COMMENT_DEV_SIGNAL,\n"
-            "    getSourceKey, getEffectiveSourceState, computeCutoff, passesTopicFilter,\n"
+            "    getSourceKey, getEffectiveSourceState, shouldPersistSourceWatermark, computeCutoff, passesTopicFilter,\n"
             "    shouldKeepXTweet, extractXTweetContent, readRedditPostsFromDOM, formatBasketMarkdown\n"
             "  };\n})();\n"
         )
@@ -1684,7 +1742,11 @@ class Wave4ContractTests(unittest.TestCase):
             "  devSignalIntact: ['hayt', 'hybridmac', 'mast framework', 'direct-air', 'silica', 'victory-sebmac'].every(s => mw.RE_COMMENT_DEV_SIGNAL.test(s)),\n"
             "  ignoreHas: ['@shoumya23', '@roundtablespace', '@zidhuxdofficial', '@zidhuxdev'].every(h => mw.IGNORE_X_AUTHORS.has(h)),\n"
             "  curatedHas: ['@nethergamerhd', '@symlink420', '@myrhex', '@sizzle_png', '@iamsoulresin', '@robinsansbatman'].every(h => mw.CURATED_X_HANDLES.has(h)),\n"
-            "  radicleUrlsOk: ['https://seed.radicle.garden/a', 'https://oak.radicle.garden/b', 'https://rosa.radicle.network/c'].every(u => mw.RE_TECH_URL.test(u)),\n"
+            "  radicleUrlsOk: ['https://seed.radicle.garden/a', 'https://oak.radicle.garden/b', 'https://rosa.radicle.network/c', 'https://git.getmandy.ch/Mandy/Mandy', 'https://everycardcollected.github.io/v74/index.html'].every(u => mw.RE_TECH_URL.test(u)),\n"
+            "  persistOn429Fallback: mw.shouldPersistSourceWatermark(false, { scanned: 8, saved: 2, old: 0, seen: 0 }, { blocked: true, undatedSearch: false }, 2),\n"
+            "  noPersistOnStop: !mw.shouldPersistSourceWatermark(true, { scanned: 8, saved: 2, old: 0, seen: 0 }, { blocked: false }, 2),\n"
+            "  noPersistOnZeroScanned: !mw.shouldPersistSourceWatermark(false, { scanned: 0, saved: 0, old: 0, seen: 0 }, { blocked: false }, 0),\n"
+            "  noPersistOnEmptyUndated: !mw.shouldPersistSourceWatermark(false, { scanned: 4, saved: 0, old: 0, seen: 0 }, { blocked: false, droppedUndated: 4 }, 0),\n"
             "  keepDirectAir: mw.passesTopicFilter('Direct-AIR shader lowering on M4', 'x:search:devs#1'),\n"
             "  keepHaytCtx: mw.passesTopicFilter('Hayt running via MetalFX at 28 FPS', 'x:search:core#1'),\n"
             "  dropSilicaGel: mw.passesTopicFilter('Silica gel packets keep shoes dry', 'x:search:ports#1'),\n"
@@ -1715,7 +1777,7 @@ class Wave4ContractTests(unittest.TestCase):
             eval_path.unlink(missing_ok=True)
 
         res = json.loads(eval_proc.stdout)
-        self.assertEqual(res["version"], "3.6.0")
+        self.assertEqual(res["version"], "3.6.1")
         self.assertEqual(res["coreLen"], 8)
         self.assertEqual(res["deepLen"], 13)
         joined_urls = "\n".join(res["decodedAll"])
@@ -1783,6 +1845,10 @@ class Wave4ContractTests(unittest.TestCase):
             "keepMacGamingVi",
             "keepRemacBench",
             "keepMangroveMac",
+            "persistOn429Fallback",
+            "noPersistOnStop",
+            "noPersistOnZeroScanned",
+            "noPersistOnEmptyUndated",
         ):
             self.assertTrue(res[flag], flag)
         for false_flag in ("dropSilicaGel", "dropTavern", "dropMangroveTrees"):
@@ -1790,6 +1856,60 @@ class Wave4ContractTests(unittest.TestCase):
         self.assertIn("[Links] https://github.com/owner/repo/issues/42", res["tFull"])
         self.assertIn("[Links] https://oak.radicle.garden/nodes/rad:z123", res["tAria"])
         self.assertNotIn("[Links]", res["tDup"])
+
+    def test_radar_pc_to_mac_crossover_detector(self):
+        win_only = {
+            "tag_name": "v3.3.1",
+            "name": "Suspect v3.3.1",
+            "body": "Windows DX12 perf fixes",
+            "assets": [{"name": "suspect-win64.zip"}],
+        }
+        self.assertIsNone(radar.detect_pc_to_mac_crossover("DKSus17/Suspect", win_only))
+
+        mac_pkg = {
+            "tag_name": "v2.2.7",
+            "name": "Mandy v2.2.7",
+            "body": "Adds Apple Silicon Mac installer",
+            "assets": [{"name": "Mandy.pkg"}, {"name": "Mandy-win64.zip"}],
+        }
+        hit = radar.detect_pc_to_mac_crossover("git.getmandy.ch/Mandy/Mandy", mac_pkg)
+        self.assertIsNotNone(hit)
+        self.assertEqual(hit["assets"], ["Mandy.pkg"])
+        self.assertIn(".pkg", hit["signals"])
+        self.assertIn("apple silicon", hit["signals"])
+
+        since = radar.parse_iso("2027-01-01T00:00:00Z")
+        now = radar.parse_iso("2027-01-02T00:00:00Z")
+        gh_rels = [
+            {
+                "tag_name": "v1.0-mac",
+                "published_at": "2027-01-01T12:00:00Z",
+                "body": "Experimental macos-arm64 bundle",
+                "assets": [{"name": "Demo-macos-arm64.dmg"}],
+            },
+            {
+                "tag_name": "v0.9-old",
+                "published_at": "2026-12-20T12:00:00Z",
+                "body": "Old Apple Silicon build",
+                "assets": [{"name": "Old.dmg"}],
+            },
+        ]
+        hits = []
+        gh_stats = {"ok": 0, "hits": 0, "rem": None, "errors": []}
+        with patch.object(radar, "fetch_json", return_value=(200, gh_rels, {}, False)):
+            found = radar.check_github_pc_crossover("owner/pc-port", since, now, {}, {}, gh_stats, hits)
+        self.assertEqual(len(found), 1)
+        self.assertEqual(hits[0]["tag"], "v1.0-mac")
+        self.assertEqual(hits[0]["assets"], ["Demo-macos-arm64.dmg"])
+
+        from types import SimpleNamespace
+        summary = radar.executive_summary(
+            24, False, set(), {},
+            {"all_time_verified": 10, "all_time_total": 12, "verified_7d": 3, "total_7d": 4},
+            [], [], SimpleNamespace(gold_count=6, expired_count=0), "6/10 GOLD", crossover_hits=hits,
+        )
+        self.assertIn("PC-to-Mac Crossover", summary)
+        self.assertIn("Demo-macos-arm64.dmg", summary)
 
 
 if __name__ == "__main__":

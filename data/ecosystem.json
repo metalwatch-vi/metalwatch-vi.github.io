@@ -15,8 +15,8 @@
       "stars": 78,
       "platforms": "Apple Silicon (M1-M6) · macOS 15+",
       "ui_stack": "Native macOS .app (Avalonia)",
-      "short_desc": "Multi-port Avalonia app ({version}): includes a sidebar Mods page (.dll/.asi toggle isolated per runner for WinMac & Vodka macOS) alongside live MetalWatch-VI MW-Score v2.0 runner sorting, SHA-256 update checks, Rosetta 2 vs Native ARM64 Wine 12 switching, shared saves, and Palmera save detection.",
-      "tagline": "The easiest multi-runner way to try VI on Mac without Terminal: v3.9.0 (mac-3.9.0, 21d23b9) builds on the v3.8.0 sidebar Mods page (.dll/.asi toggle isolated per runner for WinMac & Vodka macOS), v3.7.2 live MetalWatch-VI MW-Score v2.0 (0-100 + grades S-D) runner sorting, SHA-256 update verification (#13), Rosetta 2 vs Native ARM64 Wine 12 switching, shared saves, tabbed Settings, and multi-runner management across WinMac, MacBox GDK, BareMetalVI, vodka-macos, larp-macos, and Palmera save detection.",
+      "short_desc": "Multi-port Avalonia app ({version}): includes a sidebar Mods page (.dll/.asi toggle isolated per runner for WinMac & Vodka macOS) alongside live MetalWatch-VI MW-Score runner sorting, SHA-256 update checks, Rosetta 2 vs Native ARM64 Wine 12 switching, shared saves, and Palmera save detection.",
+      "tagline": "The easiest multi-runner way to try VI on Mac without Terminal: v3.9.0 (mac-3.9.0, 21d23b9) builds on the v3.8.0 sidebar Mods page (.dll/.asi toggle isolated per runner for WinMac & Vodka macOS), v3.7.2 live MetalWatch-VI MW-Score (0-100 + grades S-D) runner sorting, SHA-256 update verification (#13), Rosetta 2 vs Native ARM64 Wine 12 switching, shared saves, tabbed Settings, and multi-runner management across WinMac, MacBox GDK, BareMetalVI, vodka-macos, larp-macos, and Palmera save detection.",
       "steps": [
         {
           "num": "01",
@@ -26,7 +26,7 @@
         {
           "num": "02",
           "title": "Pick a Runner & 1-Click Install",
-          "desc": "Runners are automatically sorted using live MetalWatch-VI MW-Score v2.0 ratings: choose WinMac (picking Rosetta 2 or Native ARM64 Wine 12 with shared saves across both), WinMac 16 GB, MacBox GDK, srt54558's fork, BareMetalVI (no Wine), larp-macos, Vodka macOS, or Palmera save detection, plus Series S/X slider and runners.local.json."
+          "desc": "Runners are automatically sorted using live MetalWatch-VI MW-Score ratings: choose WinMac (picking Rosetta 2 or Native ARM64 Wine 12 with shared saves across both), WinMac 16 GB, MacBox GDK, srt54558's fork, BareMetalVI (no Wine), larp-macos, Vodka macOS, or Palmera save detection, plus Series S/X slider and runners.local.json."
         },
         {
           "num": "03",
@@ -36,11 +36,118 @@
         {
           "num": "04",
           "title": "First-Run Wait, FPS & Live MW-Score Status",
-          "desc": "Source-built runners take ~1 hour once on first setup, and the first launch warms up shaders (restart once for full speed). Shows live FPS, RAM alerts, and the live MetalWatch-VI MW-Score v2.0 (0-100 + grades S-D) Port Status leaderboard."
+          "desc": "Source-built runners take ~1 hour once on first setup, and the first launch warms up shaders (restart once for full speed). Shows live FPS, RAM alerts, and the live MetalWatch-VI MW-Score (0-100 + grades S-D) Port Status leaderboard."
         }
       ],
-      "latest_release_note": "v3.9.0 (mac-3.9.0, 21d23b9, 2026-12-29) updates the multi-port Avalonia launcher building on the v3.8.0 sidebar Mods page (.dll/.asi toggle isolated per runner for WinMac & Vodka macOS), live MetalWatch-VI MW-Score v2.0 (0-100 + grades S-D) runner sorting, SHA-256 update verification (#13), and Rosetta 2 vs Native ARM64 Wine 12 switching.",
-      "disclaimer": "Setup helper only: includes zero game files, keys, or console SDKs (bring your own legally dumped files). Experimental community builds; updates itself automatically with SHA-256 verification inside Settings."
+      "latest_release_note": "v3.9.0 (mac-3.9.0, 21d23b9, 2026-12-29) updates the multi-port Avalonia launcher building on the v3.8.0 sidebar Mods page (.dll/.asi toggle isolated per runner for WinMac & Vodka macOS), live MetalWatch-VI MW-Score (0-100 + grades S-D) runner sorting, SHA-256 update verification (#13), and Rosetta 2 vs Native ARM64 Wine 12 switching.",
+      "disclaimer": "Setup helper only: includes zero game files, keys, or console SDKs (bring your own legally dumped files). Experimental community builds; updates itself automatically with SHA-256 verification inside Settings.",
+      "role": "multi_port"
+    },
+    {
+      "id": "hybridmac-app",
+      "role": "official_port_app",
+      "project_id": "hybridmac",
+      "name": "HybridMac",
+      "initials": "HM",
+      "accent": "#38bdf8",
+      "author": "TheHandsomeShr3k",
+      "repo": "TheHandsomeShr3k/HybridMac",
+      "url": "https://github.com/TheHandsomeShr3k/HybridMac",
+      "releases_url": "https://github.com/TheHandsomeShr3k/HybridMac/releases",
+      "version": "2027-01-01-2",
+      "release_tag": "2027-01-01-2",
+      "release_date": "2027-01-01",
+      "license": "GPL-3.0",
+      "stars": 87,
+      "platforms": "Apple Silicon (M1-M6) · macOS 26+",
+      "ui_stack": "Native macOS app window",
+      "short_desc": "Official HybridMac standalone app ({version}): native macOS app window with built-in clean-room session telemetry export, HW RT, FSR 4, HDR10, and Neural Engine Redstone.",
+      "tagline": "Official standalone macOS app for HybridMac (2027-01-01-2, e0d8c24): native macOS window with built-in clean-room session telemetry export, ARM64 Wine + direct Metal, FSR 4, HDR10, and Neural Engine Redstone.",
+      "steps": [
+        {
+          "num": "01",
+          "title": "Download Official Release",
+          "desc": "Grab the latest HybridMac release from GitHub and launch the native macOS app window with your own legally dumped console files."
+        },
+        {
+          "num": "02",
+          "title": "Export Clean-Room Telemetry",
+          "desc": "Use the built-in session telemetry exporter to verify native FPS, 1% lows, >100 ms hitch rate, and submit clean logs via /bench/."
+        }
+      ],
+      "latest_release_note": "2027-01-01-2 (e0d8c24, 2027-01-01) leads live MW-Score v2.1 backed by 4h 34m M4 Pro, 4h 32m Series X M5 Pro, and 3h 58m M5 16 GB zero-error sessions.",
+      "disclaimer": "Official HybridMac standalone app; setup and runtime helper only with zero game files, keys, or console SDKs included."
+    },
+    {
+      "id": "fds-app",
+      "role": "official_port_app",
+      "project_id": "florida-driving-sim",
+      "name": "Florida Driving Sim",
+      "logo": "assets/florida-driving-sim-icon.png",
+      "initials": "FD",
+      "accent": "#10b981",
+      "author": "RobinWithoutBatman",
+      "repo": "codeberg.org/RobinWithoutBatman/florida-driving-sim",
+      "url": "https://codeberg.org/RobinWithoutBatman/florida-driving-sim",
+      "releases_url": "https://codeberg.org/RobinWithoutBatman/florida-driving-sim/releases",
+      "version": "v1.6.9",
+      "release_tag": "v1.6.9",
+      "release_date": "2027-01-01",
+      "license": "GPL-3.0",
+      "stars": 18,
+      "platforms": "Apple Silicon (M1-M6) · macOS 26+",
+      "ui_stack": "Native SwiftUI .app (SHA-256 .dmg)",
+      "short_desc": "Official standalone app for Florida Driving Sim ({version}): drag-to-Applications SHA-256 .dmg, built-in Mod Manager, Benchmark Mode, Native ARM64 CrossArch + Rosetta 2, and HW RT.",
+      "tagline": "Official standalone Codeberg app for Florida Driving Sim (v1.6.9, 20513f1): drag-to-Applications SHA-256 .dmg with built-in Mod Manager, Benchmark Mode, 16 GB + M1/M2 fixes, and RT BLAS wave isolation.",
+      "steps": [
+        {
+          "num": "01",
+          "title": "Verify SHA-256 & Drag to Applications",
+          "desc": "Download the signed Codeberg .dmg, verify its SHA-256 checksum, and drag Florida Driving Sim to Applications."
+        },
+        {
+          "num": "02",
+          "title": "Use Built-In Mod Manager & Benchmark Mode",
+          "desc": "Run offline shader prep, manage mods cleanly, and capture repeatable FG-off telemetry with Benchmark Mode."
+        }
+      ],
+      "latest_release_note": "v1.6.9 (20513f1, 2027-01-01) adds 16 GB + M1/M2 black-blotch fixes and RT BLAS wave isolation across 150 verified M1-M6 FG-off runs.",
+      "disclaimer": "Official Florida Driving Sim standalone app from Codeberg; zero game files, keys, or console SDKs included."
+    },
+    {
+      "id": "hayt-app",
+      "role": "official_port_app",
+      "project_id": "hayt",
+      "name": "Hayt.app",
+      "initials": "HY",
+      "accent": "#a855f7",
+      "author": "dartersfloss",
+      "repo": "dartersfloss/hayt",
+      "url": "https://github.com/dartersfloss/hayt",
+      "releases_url": "https://github.com/dartersfloss/hayt/releases",
+      "version": "v0.4.1",
+      "release_tag": "v0.4.1",
+      "release_date": "2027-01-01",
+      "license": "GPL-3.0",
+      "stars": 38,
+      "platforms": "Apple Silicon (M1-M6) · macOS 26+",
+      "ui_stack": "Native SwiftUI .app (Mast Zero-Wine)",
+      "short_desc": "Official standalone SwiftUI app for Hayt ({version}): 1-click Mast Zero-Wine setup, Logs & Reports tab, Speed Boost Tests, and Direct-AIR Metal 4 (#1 Zero-Wine Native).",
+      "tagline": "Official standalone native SwiftUI app for Hayt (v0.4.1, 7c9e6ed): 1-click Mast Zero-Wine setup, Logs & Reports tab, Speed Boost Tests, and Direct-AIR Metal 4 across M1-M6.",
+      "steps": [
+        {
+          "num": "01",
+          "title": "1-Click Mast Zero-Wine Setup",
+          "desc": "Launch Hayt.app to configure the Zero-Wine Mast runtime and hardware-adaptive defaults for Air, Pro, or Max Macs."
+        },
+        {
+          "num": "02",
+          "title": "Speed Boost Tests & Logs & Reports Tab",
+          "desc": "Toggle opt-in Speed Boost Tests or export verified clean-room session summaries directly from the Logs & Reports tab."
+        }
+      ],
+      "latest_release_note": "v0.4.1 (7c9e6ed, 2027-01-01) ships Metal 4 RT scratch and FSR 4 lite-rg fixes alongside a verified 5h 37m zero-hitch M4 Pro endurance record.",
+      "disclaimer": "Official Hayt Zero-Wine standalone app; clean-room runtime helper only with zero game files, keys, or console SDKs included."
     },
     {
       "id": "winmac-launcher-macos",
@@ -54,7 +161,7 @@
       "release_tag": "v0.1.22",
       "release_date": "2026-12-30",
       "license": "GPL-3.0",
-      "stars": 937,
+      "stars": 943,
       "platforms": "Apple Silicon (M1-M6) · macOS 15+",
       "ui_stack": "Native SwiftUI .app",
       "short_desc": "Official standalone SwiftUI app for WinMac ({version}): ready-built 4 GB engine (minutes, no Homebrew/Xcode), fixed shader prep, lighter CPU defaults, cleaner driving FG, skip intro, 4K/1440p Pro Look startup fix, PS5 Pro profile, and signed A/B benchmarks.",
@@ -82,7 +189,9 @@
         }
       ],
       "latest_release_note": "v0.1.22 (9628ba7, 2026-12-30) fixes #870 shader prep crashes (#880/#873), cuts Apple9 ARM64 CPU by 7%, ships #893 WINMAC_MTL4_ALIAS_BEFORE=1 2-program alias barriers (#860 encoder M3 Pro caveat), eliminates driving FG ghosting (#876), adds skip intro (#882), and fixes 4K/1440p Pro Look startup (#888).",
-      "disclaimer": "Official WinMac-only launcher (use Americas Launcher above for multi-port switching across MacBox GDK, WinMac, and BareMetalVI). Unnotarized preview; zero game files, title shaders, keys, or SDKs included."
+      "disclaimer": "Official WinMac-only launcher (use Americas Launcher above for multi-port switching across MacBox GDK, WinMac, and BareMetalVI). Unnotarized preview; zero game files, title shaders, keys, or SDKs included.",
+      "role": "official_port_app",
+      "project_id": "winmac-sahib453"
     }
   ]
 }

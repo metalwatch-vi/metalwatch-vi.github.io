@@ -251,6 +251,22 @@ def check_site_integrity():
                 if tmp_js and os.path.exists(tmp_js):
                     os.unlink(tmp_js)
 
+    # 6. Verify README.md is freshly synced with build_readme()
+    readme_path = ROOT / "README.md"
+    if not readme_path.is_file():
+        errors.append("README.md: file missing")
+    else:
+        meta = mw_build.load_json("meta.json")
+        projects = mw_build.load_json("projects.json")
+        mw_build.sync_builds_on_this(projects)
+        pc_refs = mw_build.load_json("pc_refs.json")
+        ps5_tools = mw_build.load_json("ps5_tools.json")
+        mac_tests = mw_build.load_json("mac_tests.json")
+        playbook = mw_build.load_json("playbook.json")
+        expected_readme = mw_build.build_readme(meta, projects, pc_refs, ps5_tools, mac_tests, playbook)
+        if readme_path.read_text(encoding="utf-8") != expected_readme:
+            errors.append("README.md: out of sync with scripts/build.py build_readme() (run python3 scripts/build.py)")
+
     if errors:
         print("ABORT [Integrity Gate]: site integrity check failed:", file=sys.stderr)
         for e in errors:

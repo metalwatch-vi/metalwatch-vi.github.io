@@ -1,28 +1,28 @@
 {
   "schema_version": "1.0",
-  "as_of_date": "2027-01-01",
-  "last_updated_utc": "2027-01-01T10:35:00Z",
+  "as_of_date": "2027-01-02",
+  "last_updated_utc": "2027-01-02T00:15:00Z",
   "window_days": 7,
   "current_window": {
-    "start": "2026-12-26",
-    "end": "2027-01-01"
+    "start": "2026-12-27",
+    "end": "2027-01-02"
   },
   "prior_window": {
-    "start": "2026-12-19",
-    "end": "2026-12-25"
+    "start": "2026-12-20",
+    "end": "2026-12-26"
   },
   "runs": {
-    "total_7d": 214,
-    "total_prior_7d": 55,
-    "total_delta": 159,
-    "verified_7d": 211,
-    "verified_prior_7d": 40,
-    "verified_delta": 171,
-    "all_time_total": 405,
-    "all_time_verified": 326
+    "total_7d": 218,
+    "total_prior_7d": 70,
+    "total_delta": 148,
+    "verified_7d": 210,
+    "verified_prior_7d": 57,
+    "verified_delta": 153,
+    "all_time_total": 435,
+    "all_time_verified": 350
   },
-  "active_ports_updated_7d": 17,
-  "new_hardware_configs_7d": 49,
+  "active_ports_updated_7d": 18,
+  "new_hardware_configs_7d": 38,
   "active_alerts_count": 0,
   "active_alerts": [],
   "leaders_mw_v2": {
@@ -43,7 +43,7 @@
     "native": {
       "id": "hayt",
       "name": "Hayt (dartersfloss)",
-      "mw_score": 81.9,
+      "mw_score": 84.9,
       "mw_grade": "A",
       "legacy_score": 67.2
     }

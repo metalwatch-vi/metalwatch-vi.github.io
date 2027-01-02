@@ -19,6 +19,9 @@ body:
         - **NO TECH SUPPORT:** Don't ask how to install or if your Mac can run it. Check the [Hardware Matrix](https://metalwatch-vi.github.io/#hardware).
         - **NATIVE FPS ONLY:** Upscalers (MetalFX Spatial/Temporal, FSR) are fine if you state resolution/scale. **Never** include Frame Generation (including MetalFX Frame Interpolation).
         - **WARM CACHE:** Skip the first ~1-2 min of shader compilation and report sustained average/median FPS (ideally 2-3+ min), not peak spikes.
+        - **16 GB MACS:** Quit browsers and background apps before testing so macOS does not swap artificially.
+        - **AC POWER & COOL AIR:** Plug into AC power (note AC power vs Battery); let a fanless MacBook Air start cool (`thermal 0`) and keep `Model:` + thermal level in your log.
+        - **STOCK WORLD DENSITY (100%):** Keep 100% draw distance, peds, and traffic (`World: Full`) for speed comparisons; lower density is fine for 16 GB / M1-M2 survival logs when explicitly disclosed.
 
   - type: input
     id: project
@@ -145,8 +148,8 @@ body:
     id: stability
     attributes:
       label: Session Duration, Peak RAM, Thermal & GPU Errors (Optional)
-      description: "Include measured and total duration, frames >100 ms, peak RAM, swap delta, thermal level and GPU errors. Optionally add audio dropouts and prewarm time if logged."
-      placeholder: "e.g., 30m measured / 32m total crash-free, 12 frames >100 ms, 15.3 GB peak RAM, +0.2 GB swap, thermal 2, 0 GPU errors, 0 audio dropouts, 45s prewarm"
+      description: "Include measured and total duration, AC power vs Battery, frames >100 ms, peak RAM, swap delta, thermal level and GPU errors. Optionally add audio dropouts and prewarm time if logged."
+      placeholder: "e.g., 30m measured / 32m total crash-free, AC power, 12 frames >100 ms, 15.3 GB peak RAM, +0.2 GB swap, thermal 2, 0 GPU errors, 0 audio dropouts, 45s prewarm"
     validations:
       required: false
 
@@ -154,8 +157,8 @@ body:
     id: visuals
     attributes:
       label: Resolution, Upscaler & Visual Cuts (Optional)
-      description: "Give internal resolution -> output (res_in->res_out), upscaler and RT state (Full / Indoors / Reduced switches / Off). Specify any cuts to RT distance, cadence, alpha, draw distance or density."
-      placeholder: "e.g., 1280x720->1920x1080, MetalFX Balanced, RT Full, stock 100% draw/peds/traffic"
+      description: "Give internal resolution -> output (res_in->res_out), upscaler, RT state (Full / Indoors / Reduced switches / Off), and World: Full / 100% density (or disclose any cuts to RT distance, cadence, alpha, draw distance or density)."
+      placeholder: "e.g., 1280x720->1920x1080, MetalFX Balanced, RT Full, World: Full / 100% density"
     validations:
       required: false
 

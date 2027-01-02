@@ -575,6 +575,15 @@ LAUNCHER_SUPPORTED_PROJECTS = {
         "vodka-macos",
         "larp-macos",
     ),
+    "hybridmac-app": (
+        "hybridmac",
+    ),
+    "fds-app": (
+        "florida-driving-sim",
+    ),
+    "hayt-app": (
+        "hayt",
+    ),
     "winmac-launcher-macos": (
         "winmac-sahib453",
     ),
@@ -1392,7 +1401,9 @@ RE_V21_HW_RT = re.compile(
 
 
 def _is_non_stock_run(run):
-    """Return True for non-stock PR branches / local tweaks (excluded from MW-Score v2.1)."""
+    """Return True for non-stock PR branches / local tweaks (excluded from MW-Score v2.1 & v2.2)."""
+    if run.get("stock_build") is False:
+        return True
     if str(run.get("run_class") or "").strip().lower() == "pr_branch":
         return True
     txt = " ".join(str(run.get(k) or "") for k in ("build_ref", "profile", "preset", "scene", "flags", "notes"))
@@ -1887,6 +1898,734 @@ def _mw_version_label(meta=None):
     return "MW-Score v2.1" if str((meta or {}).get("mw_score_mode") or "").strip().lower() == "v21" else "MW-Score v2.0"
 
 
+MW_V22_BAND_TARGETS = {
+    "entry_legacy": 24.0,
+    "entry_modern": 30.0,
+    "mid_pro": 45.0,
+    "flagship": 60.0,
+}
+MW_V22_SILICON_TARGETS = {
+    ("m1", "base"): 18.0, ("m1", "pro"): 26.0, ("m1", "max"): 34.0,
+    ("m2", "base"): 20.0, ("m2", "pro"): 30.0, ("m2", "max"): 40.0,
+    ("m3", "base"): 24.0, ("m3", "pro"): 36.0, ("m3", "max"): 48.0,
+    ("m4", "base"): 27.0, ("m4", "pro"): 42.0, ("m4", "max"): 54.0,
+    ("m5", "base"): 30.0, ("m5", "pro"): 46.0, ("m5", "max"): 60.0,
+}
+MW_V22_ARCH_POINTS = {
+    "rosetta_d3dmetal": (1, 1.5),
+    "rosetta_direct_metal": (1, 2.0),
+    "fex_d3dmetal": (2, 3.0),
+    "arm64_d3dmetal": (2, 3.0),
+    "wine_arm64_metal": (3, 4.0),
+    "arm64_direct_metal": (3, 4.0),
+    "zero_wine_mast": (4, 5.0),
+    "zero_wine_direct_air": (4, 5.0),
+    "pure_arm64": (5, 6.0),
+    "pure_arm64_aot": (5, 6.0),
+}
+RE_V22_TESTER_BY = re.compile(r"\bby\s+@?([A-Za-z0-9][A-Za-z0-9_.-]{1,38})\b")
+V22_TESTER_STOPWORDS = frozenset({
+    "default", "design", "the", "a", "an", "author", "user", "tester", "community", "apple", "metal", "gpu", "cpu",
+})
+RE_V22_BATTERY = re.compile(r"\bbattery\b", re.I)
+RE_V22_AC_POWER = re.compile(r"\b(?:ac\s*power|on\s+ac|power\s+adapter|plugged\s+in)\b|\bAC\b")
+RE_V22_NOT_AC = re.compile(r"\b(?:not|no|without)\s+(?:on\s+)?(?:ac\b|power\s+adapter|plugged\s+in)", re.I)
+RE_V22_NON_GAMEPLAY = re.compile(r"\b(?:menus?|intro|cutscene|flyover)\b", re.I)
+RE_V22_WORLD_BAL = re.compile(r"\bworld\s*[:=]?\s*balanced\b", re.I)
+RE_V22_WORLD_LIGHT = re.compile(
+    r"\bworld\s*[:=]?\s*light\b|"
+    r"\b(?:70/50/50|70/70/70|70/20/20|50/50|50/20/20)\b|"
+    r"(?:draw|peds?|traffic|crowd)[^\n,.;]{0,20}(?:70|50|20)\s*%|"
+    r"(?:70|50|20)\s*%\s*(?:draw|peds?|traffic|crowd|density)|"
+    r"\b(?:draw_scale|crowd_density)\s*[=:]\s*0\.[0-8]\d*\b|"
+    r"\b(?:draw|traffic)\s+0\.[0-8]\d*\b",
+    re.I,
+)
+RE_V22_RT_OFF = re.compile(r"\brt\s*[:=]?\s*off\b|\bbvh(?:_builder)?\s*=\s*0\b|\brays\s*=\s*0\b", re.I)
+
+
+def _extract_tester_key(run):
+    """Extract normalized per-tester key for v2.2 deduplication."""
+    for field in ("author", "tester"):
+        raw = str(run.get(field) or "").strip().lstrip("@")
+        if raw:
+            return raw.lower()
+    notes = str(run.get("notes") or "")
+    for m in RE_V22_TESTER_BY.finditer(notes):
+        cand = m.group(1).strip(".,;:()").lower()
+        if cand and cand not in V22_TESTER_STOPWORDS:
+            return cand
+    for field in ("source_url", "source_label", "id"):
+        raw = str(run.get(field) or "").strip()
+        if raw:
+            return raw.lower()
+    return "unknown"
+
+
+def _v22_is_battery_run(run):
+    """Return True for battery-powered runs unless explicitly on AC / power adapter."""
+    pw = str(run.get("power") or "").strip().lower()
+    if pw == "battery":
+        return True
+    if pw == "ac":
+        return False
+    txt = " ".join(str(run.get(k) or "") for k in ("notes", "scene", "profile", "preset"))
+    if not RE_V22_BATTERY.search(txt):
+        return False
+    return not (RE_V22_AC_POWER.search(txt) and not RE_V22_NOT_AC.search(txt))
+
+
+def _v22_is_non_gameplay_run(run):
+    """Return True for non-gameplay scenes (menus, intro, cutscene, flyover)."""
+    if str(run.get("run_class") or "").strip().lower() == "light_scene":
+        return True
+    txt = " ".join(str(run.get(k) or "") for k in ("scene", "profile", "preset", "notes"))
+    cleaned = re.sub(r"\bskip\s+intro\b", "", txt, flags=re.I)
+    return bool(RE_V22_NON_GAMEPLAY.search(cleaned))
+
+
+def _v22_gen_and_tier(run):
+    """Return (family, tier) where tier is base(<=12c), pro(13-24c), max(>=30c), or None."""
+    fam = _chip_family_bucket(run)
+    cores = _parse_gpu_cores(run)
+    mac_low = f"{run.get('mac') or ''} {run.get('chip') or ''}".lower()
+    if fam is None:
+        m_fam = re.search(r"\bm([1-6])\b", mac_low)
+        if m_fam:
+            fam = f"m{m_fam.group(1)}"
+    if cores is None:
+        if re.search(r"\bm[1-6]\s+ultra\b", mac_low):
+            cores = 60
+        elif re.search(r"\bm[1-6]\s+max\b", mac_low):
+            cores = 32
+        elif re.search(r"\bm[1-6]\s+pro\b", mac_low):
+            cores = 16
+        elif fam in ("m1", "m2", "m3", "m4", "m5", "m6"):
+            cores = 10
+    if cores is None or fam is None:
+        return fam, None
+    if cores >= 30:
+        return fam, "max"
+    if 13 <= cores <= 24:
+        return fam, "pro"
+    if cores <= 12:
+        return fam, "base"
+    return fam, None
+
+
+def _v22_hardware_band(run):
+    """Classify a run into one of the 4 v2.2 hardware bands, or None if unbanded (25-29c or M6 <=12c)."""
+    fam, tier = _v22_gen_and_tier(run)
+    if tier == "max":
+        return "flagship"
+    if tier == "pro":
+        return "mid_pro"
+    if tier == "base":
+        if fam in ("m1", "m2"):
+            return "entry_legacy"
+        if fam in ("m3", "m4", "m5"):
+            return "entry_modern"
+        return None
+    return None
+
+
+def _v22_internal_dims(run):
+    """Extract internal (width, height) pixels before upscaling, or None if unknown."""
+    res_in = str(run.get("res_in") or "").strip()
+    if res_in:
+        dims = _parse_res_dims(res_in)
+        if dims:
+            return dims
+    res_raw = str(run.get("resolution") or "").strip()
+    if "->" in res_raw or "→" in res_raw:
+        left, right = re.split(r"->|→", res_raw, maxsplit=1)
+        dims = _parse_res_dims(left)
+        if dims:
+            return dims
+        m_pct = re.match(r"^\s*(\d{2,3})\s*%\s*$", left)
+        r_dims = _parse_res_dims(right)
+        if m_pct and r_dims:
+            pct = int(m_pct.group(1))
+            if 20 <= pct <= 200:
+                return (int(round(r_dims[0] * pct / 100.0)), int(round(r_dims[1] * pct / 100.0)))
+    scale_pct = _estimate_render_scale_pct(run)
+    out_dims = _parse_res_dims(run.get("res_out") or res_raw or run.get("profile") or "")
+    if scale_pct is not None and out_dims:
+        return (
+            int(round(out_dims[0] * float(scale_pct) / 100.0)),
+            int(round(out_dims[1] * float(scale_pct) / 100.0)),
+        )
+    return None
+
+
+def _v22_internal_height(run):
+    """Extract internal vertical resolution height (pixels) before upscaling, or None if unknown."""
+    dims = _v22_internal_dims(run)
+    return dims[1] if dims else None
+
+
+def _v22_res_factor_px(run):
+    """Pixel-area internal resolution multiplier anchored strictly at 720p (1280x720 = 921,600 px) = 1.00."""
+    dims = _v22_internal_dims(run)
+    if not dims:
+        return 1.0
+    w, h = dims
+    ratio = math.sqrt(float(w * h) / 921600.0)
+    if ratio < 1.0:
+        return max(0.75, round(ratio, 4))
+    if ratio <= 1.5:
+        return round(1.0 + 0.12 * ((ratio - 1.0) / 0.5), 4)
+    if ratio <= 2.0:
+        return round(1.12 + 0.10 * ((ratio - 1.5) / 0.5), 4)
+    if ratio <= 3.0:
+        return round(1.22 + 0.10 * ((ratio - 2.0) / 1.0), 4)
+    return 1.32
+
+
+_v22_res_factor = _v22_res_factor_px
+
+
+def _v22_density_factor(run):
+    """World density fairness factor: 1.00 stock/full, 0.92 World: Balanced, 0.85 explicit <100% density."""
+    wd = str(run.get("world_density") or "").strip().lower()
+    if wd in ("full", "100", "100%", "stock"):
+        return 1.0
+    if wd == "balanced":
+        return 0.92
+    if wd in ("light", "reduced", "low"):
+        return 0.85
+    for key in ("draw_scale", "crowd_density"):
+        val = run.get(key)
+        if val is not None:
+            try:
+                if float(val) < 1.0:
+                    return 0.85
+            except (TypeError, ValueError):
+                pass
+    txt = " ".join(str(run.get(k) or "") for k in ("profile", "preset", "scene", "notes"))
+    if RE_V22_WORLD_LIGHT.search(txt):
+        return 0.85
+    if RE_V22_WORLD_BAL.search(txt):
+        return 0.92
+    return 1.0
+
+
+def _v22_rt_factor(run, fam=None):
+    """RT fairness factor: 1.00 for HW RT on M3-M6 and ANY RT on M1/M2; 0.80 for explicit RT Off on M3-M6."""
+    if fam is None:
+        fam, _ = _v22_gen_and_tier(run)
+    if fam in ("m1", "m2"):
+        return 1.0
+    rt_f = str(run.get("rt") or run.get("rt_mode") or "").strip().lower()
+    if rt_f in ("off", "0", "disabled", "none"):
+        return 0.80
+    txt = " ".join(str(run.get(k) or "") for k in ("profile", "preset", "scene", "notes"))
+    head = RE_NOTES_COMPARISON.split(txt, maxsplit=1)[0]
+    if RE_V22_RT_OFF.search(head) and not _is_hw_rt_run_v21(run):
+        return 0.80
+    return 1.0
+
+
+def _v22_arch_level_and_pts(project):
+    """Map project architecture onto the balanced 5-level v2.2 ladder (+1.0 per eliminated layer)."""
+    mw = project.get("mw_v2") or {}
+    explicit = str(mw.get("arch_tier_v22") or "").strip().lower()
+    if explicit in MW_V22_ARCH_POINTS:
+        return MW_V22_ARCH_POINTS[explicit]
+    arch_tier = str(mw.get("arch_tier") or "").strip().lower()
+    track = str(project.get("track") or "").strip().lower()
+    pill = str(project.get("pill_override") or "").strip().lower()
+    if pill == "pill_arm64" or arch_tier in ("pure_arm64_aot", "pure_arm64"):
+        return (5, 6.0)
+    if track == "native" and arch_tier == "arm64_default":
+        return (4, 5.0)
+    if arch_tier in ("arm64_default", "arm64_optin"):
+        return (3, 4.0) if pill == "pill_hybrid" else (2, 3.0)
+    if arch_tier in MW_V22_ARCH_POINTS:
+        return MW_V22_ARCH_POINTS[arch_tier]
+    if pill == "pill_hybrid" or track == "native":
+        return (1, 2.0)
+    return (1, 1.5)
+
+
+def compute_mw_score_v22_beta(project, mac_tests, as_of_day=None):
+    """
+    Non-breaking MW-Score v2.2 Candidate A+ shadow calibration engine (target Jan 15).
+    Budget: 30 Playable base + 24 P1 (14+3+2+3+2) + 14 P2 + 12 P3 + 10 P4 + 6 P5 + 4 P6 = 100.
+    Strict FG=0 clean pool, 5x3 silicon target normalization, pixel-area res_factor_px,
+    world density & RT fairness, per-tester best clean efficiency, Empirical-Bayes shrinkage,
+    strictly additive M1-M2 legacy credit, balanced 5-level P5 ladder, separate Coverage,
+    3 orthogonal non-scored axes, and concise qualitative readiness_hints.
+    """
+    act_key, act_label = compute_activity_status(project, as_of_day)
+    sc = project.get("scoring") or {}
+    playable = sc.get("playable") is True
+    pid = project.get("id")
+    arch_lvl, p5_total = _v22_arch_level_and_pts(project)
+
+    post_rosetta_lbl = (
+        "Pure ARM64" if arch_lvl >= 5
+        else ("Zero-Wine Mast" if arch_lvl == 4
+              else ("ARM64 Wine + Metal" if arch_lvl == 3
+                    else ("ARM64 Wine/FEX" if arch_lvl == 2 else "Rosetta 2")))
+    )
+
+    if not playable:
+        pre_total = round(_clamp(float(project.get("score") or 0.0) * 0.6, 0.0, 30.0), 1)
+        grade = mw_grade_from_score(pre_total)
+        return {
+            "score": pre_total,
+            "grade": grade,
+            "grade_label": f"Grade {grade}",
+            "playable": False,
+            "capped_self_reported": False,
+            "s_gate_capped": False,
+            "activity_key": act_key,
+            "activity_status": act_label,
+            "coverage": {
+                "tier": "Low",
+                "bands": 0,
+                "bands_list": [],
+                "testers": 0,
+                "testers_all": 0,
+                "fg0_runs_21d": 0,
+                "fg0_runs_total": 0,
+                "window_stale": False,
+                "unbanded_runs": 0,
+                "label": "0/4 bands · 0 testers",
+            },
+            "axes": {
+                "air_16gb": "Unverified",
+                "fg_ane_pacing": "Pending",
+                "post_rosetta": post_rosetta_lbl,
+            },
+            "readiness_hints": [],
+            "breakdown": {
+                "base": pre_total,
+                "perf": 0.0,
+                "perf_speed": 0.0,
+                "perf_entry": 0.0,
+                "perf_legacy": 0.0,
+                "perf_low": 0.0,
+                "perf_hires": 0.0,
+                "visuals": 0.0,
+                "stability": 0.0,
+                "breadth": 0.0,
+                "arch": 0.0,
+                "accessibility": 0.0,
+                "penalty": 0.0,
+            },
+        }
+
+    base = 30.0
+    ver = str(project.get("verification") or "")
+    is_sr = (ver != "Verified")
+    mw = project.get("mw_v2") or {}
+
+    if as_of_day and re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(as_of_day)[:10]):
+        as_of_dt = date.fromisoformat(str(as_of_day)[:10])
+    else:
+        dates = [d for d in (_run_date_iso(r) for r in (mac_tests or [])) if d is not None]
+        as_of_dt = max(dates) if dates else date(2027, 1, 2)
+
+    all_proj_runs = [
+        r for r in (mac_tests or [])
+        if r.get("project_id") == pid and not is_regression(r)
+    ]
+    verified_runs = [
+        r for r in all_proj_runs
+        if (r.get("verification") or r.get("status")) == "Verified"
+    ]
+    stock_runs = [r for r in verified_runs if not _is_non_stock_run(r)]
+
+    def _is_clean_fg0_run(run):
+        if str(run.get("frame_generation") or "").strip().lower() != "off":
+            return False
+        if _test_native_fps(run) <= 0.0:
+            return False
+        if _v22_is_battery_run(run) or _v22_is_non_gameplay_run(run):
+            return False
+        dur = _parse_run_minutes_v21(run)
+        if (not _is_standard_bench_run(run)) and (0.0 < dur < 3.0):
+            return False
+        return True
+
+    # Strict FG=0 pool for P1 with 21-day rolling window (stale fallback instead of fabricating zeros)
+    fg0_all = [r for r in stock_runs if _is_clean_fg0_run(r)]
+    fg0_21d = [
+        r for r in fg0_all
+        if _run_date_iso(r) is not None and 0 <= (as_of_dt - _run_date_iso(r)).days <= 21
+    ]
+    if fg0_21d:
+        fg0_pool = fg0_21d
+        window_stale = False
+    elif fg0_all:
+        fg0_pool = fg0_all
+        window_stale = True
+    else:
+        fg0_pool = []
+        window_stale = False
+
+    # Per-tester best clean normalized efficiency (running a 1440p stress test or World: Light never drags down)
+    tester_modern = {}
+    tester_entry = {}
+    tester_legacy = {}
+    tester_low = {}
+    tester_unbanded = {}
+    bands_seen = set()
+    unbanded_fg0 = []
+
+    for r in fg0_pool:
+        fam, tier = _v22_gen_and_tier(r)
+        band = _v22_hardware_band(r)
+        if band:
+            bands_seen.add(band)
+        else:
+            unbanded_fg0.append(r)
+
+        fps = _test_native_fps(r)
+        rfac = _v22_res_factor_px(r)
+        dfac = _v22_density_factor(r)
+        rtfac = _v22_rt_factor(r, fam)
+        tester = _extract_tester_key(r)
+        target = MW_V22_SILICON_TARGETS.get((fam, tier))
+
+        if target is None:
+            u_target = 36.0 if (fam == "m6" and tier == "base") else 40.0
+            u_eff = min(1.0, (fps * rfac * dfac * rtfac) / u_target)
+            tester_unbanded[tester] = max(tester_unbanded.get(tester, 0.0), u_eff)
+        else:
+            eff = min(1.0, (fps * rfac * dfac * rtfac) / target)
+            if fam in ("m3", "m4", "m5") and tier in ("base", "pro", "max"):
+                tester_modern[tester] = max(tester_modern.get(tester, 0.0), eff)
+                if tier == "base":
+                    tester_entry[tester] = max(tester_entry.get(tester, 0.0), eff)
+            elif fam in ("m1", "m2") and tier in ("base", "pro", "max"):
+                tester_legacy[tester] = max(tester_legacy.get(tester, 0.0), eff)
+
+        low_v = _extract_low_fps(r)
+        if low_v > 0.0:
+            low_target = (0.65 * target) if target else 23.4
+            low_eff = min(1.0, (low_v * rfac * dfac * rtfac) / low_target)
+            tester_low[tester] = max(tester_low.get(tester, 0.0), low_eff)
+
+    def _eb_p65(vals, mu0=0.35, k=2.0):
+        if not vals:
+            return 0.0
+        sv = sorted(vals)
+        raw = _percentile_sorted(sv, 0.65)
+        n = float(len(sv))
+        return (n * raw + k * mu0) / (n + k)
+
+    bands_list = sorted(bands_seen)
+    bands_covered = len(bands_list)
+    testers_fg0 = {_extract_tester_key(r) for r in fg0_pool}
+    testers_all_stock = {_extract_tester_key(r) for r in stock_runs}
+
+    # Pillar 1: Candidate A+ Normalized Native Performance (24.0 = 14 + 3 + 2 + 3 + 2)
+    p1_speed = 0.0
+    p1_entry = 0.0
+    p1_legacy = 0.0
+    p1_low = 0.0
+    p1_hires = 0.0
+    if not is_sr:
+        mod_eb = _eb_p65(list(tester_modern.values()), mu0=0.35, k=2.0)
+        leg_fb = 0.72 * _eb_p65(list(tester_legacy.values()), mu0=0.35, k=2.0) if tester_legacy else 0.0
+        if tester_modern or tester_legacy:
+            p1_speed = round(14.0 * max(mod_eb, leg_fb), 2)
+        elif tester_unbanded:
+            p1_speed = round(14.0 * _eb_p65(list(tester_unbanded.values()), mu0=0.35, k=2.0) * 0.75, 2)
+
+        if tester_entry:
+            n_e = len(tester_entry)
+            raw_e = _percentile_sorted(sorted(tester_entry.values()), 0.65)
+            p1_entry = round(3.0 * raw_e * (n_e / (n_e + 1.0)), 2)
+
+        if tester_legacy:
+            top3_leg = sorted(tester_legacy.values(), reverse=True)[:3]
+            p1_legacy = round(2.0 * (sum(top3_leg) / 3.0), 2)
+
+        if tester_low:
+            n_l = len(tester_low)
+            raw_l = _percentile_sorted(sorted(tester_low.values()), 0.65)
+            p1_low = round(3.0 * raw_l * (n_l / (n_l + 1.0)), 2)
+
+        for r in fg0_pool:
+            fps = _test_native_fps(r)
+            dims = _v22_internal_dims(r)
+            if _is_real_4k_run(r) and (not _is_sub_720p_run(r)) and fps >= 25.0:
+                p1_hires = max(p1_hires, 2.0)
+            elif dims and dims[1] >= 1080 and fps >= 15.0:
+                p1_hires = max(p1_hires, 1.5)
+            elif _is_series_x_run(r) and fps >= 18.0:
+                p1_hires = max(p1_hires, 1.2)
+    p1_total = round(min(24.0, p1_speed + p1_entry + p1_legacy + p1_low + p1_hires), 2)
+
+    # Pillar 2: Visuals & HW RT (0 - 14.0; full 3.0 RT requires verified FG=0 stock HW RT >= 20 FPS)
+    vis = mw.get("visuals")
+    if isinstance(vis, dict):
+        def _vscore(val, mx):
+            if isinstance(val, bool):
+                return mx if val else 0.0
+            return _clamp(val or 0.0, 0.0, mx)
+
+        rt_raw = vis.get("rt_tier", "none")
+        if isinstance(rt_raw, str):
+            rt_key = rt_raw.strip().lower()
+            if rt_key == "hw":
+                has_hw_fg0_20 = (not is_sr) and any(
+                    _is_hw_rt_run_v21(r) and _test_native_fps(r) >= 20.0 for r in fg0_pool
+                )
+                rt_pts = 3.0 if has_hw_fg0_20 else 2.0
+            else:
+                rt_pts = MW_RT_POINTS.get(rt_key, 0.0)
+        else:
+            rt_pts = _clamp(rt_raw or 0.0, 0.0, 3.0)
+        p2_total = round(
+            min(
+                14.0,
+                _vscore(vis.get("world_lit"), 2.5)
+                + _vscore(vis.get("characters_faces"), 2.5)
+                + _vscore(vis.get("water_fog_color"), 2.5)
+                + rt_pts
+                + _clamp(vis.get("upscaling", 0.0), 0.0, 2.0)
+                + _clamp(vis.get("display_polish", 0.0), 0.0, 1.5),
+            ),
+            2,
+        )
+    else:
+        p2_total = round(_clamp(float(sc.get("rendering") or 0.0) * 14.0, 0.0, 14.0), 2)
+
+    # Pillar 3: Soak Endurance & Pacing (0 - 12.0; includes verified stock on_excluded multi-hour soaks)
+    st = mw.get("stability")
+    if isinstance(st, dict):
+        mins = float(st.get("endurance_min") or 0.0)
+        if stock_runs:
+            mins = max(mins, max((_parse_run_minutes_v21(r) for r in stock_runs), default=0.0))
+        if mins >= 120.0:
+            end_pts = 7.5
+        elif mins >= 60.0:
+            end_pts = 6.0
+        elif mins >= 30.0:
+            end_pts = 4.0
+        elif mins >= 10.0:
+            end_pts = 2.0
+        else:
+            end_pts = 0.0
+        hitch_rate = st.get("soak_hitches_per_min")
+        if hitch_rate is not None:
+            try:
+                hitch_rate = float(hitch_rate)
+            except (TypeError, ValueError):
+                hitch_rate = None
+        else:
+            soaks = [r for r in stock_runs if _parse_run_minutes_v21(r) >= 30.0]
+            if soaks:
+                longest_soak = max(
+                    soaks,
+                    key=lambda r: (
+                        _parse_run_minutes_v21(r),
+                        1 if _extract_hitches_per_min(r) is not None else 0,
+                        str(r.get("id") or ""),
+                    ),
+                )
+                hitch_rate = _extract_hitches_per_min(longest_soak)
+        if hitch_rate is not None:
+            if hitch_rate <= 0.5:
+                end_pts = min(end_pts, 7.5)
+            elif hitch_rate <= 1.5:
+                end_pts = min(end_pts, 6.0)
+            else:
+                end_pts = min(end_pts, 4.0)
+        elif mins >= 120.0:
+            end_pts = min(end_pts, 6.0)
+        pacing_pts = _clamp(st.get("pacing", 0.0), 0.0, 2.5)
+        feat_pts = _clamp(st.get("features", 0.0), 0.0, 2.0)
+        p3_total = round(min(12.0, end_pts + pacing_pts + feat_pts), 2)
+    else:
+        p3_total = round(_clamp(float(sc.get("stability") or 0.0) * 12.0, 0.0, 12.0), 2)
+
+    # Pillar 4: Breadth & Coverage (0 - 10.0) + Separate Coverage object
+    runs_16_m1_m5 = [
+        r for r in stock_runs
+        if 1 <= int(r.get("ram_gb") or 0) <= 16
+        and _chip_family_bucket(r) in ("m1", "m2", "m3", "m4", "m5")
+    ]
+    if is_sr:
+        buckets_sr = {b for b in (_chip_family_bucket(r) for r in all_proj_runs) if b}
+        p4_total = min(1.0, float(len(buckets_sr)))
+    else:
+        bands_pts = float(min(4, bands_covered)) if bands_covered else (0.5 if unbanded_fg0 else 0.0)
+        tester_pts = min(2.0, 0.5 * float(len(testers_fg0)))
+        best_16_fps = max((_test_native_fps(r) for r in runs_16_m1_m5), default=0.0)
+        best_16_min = max((_parse_run_minutes_v21(r) for r in runs_16_m1_m5), default=0.0)
+        if best_16_fps >= 18.0 or best_16_min >= 30.0:
+            ram16_pts = 3.0
+        elif best_16_fps >= 15.0 or best_16_min >= 15.0:
+            ram16_pts = 2.0
+        elif runs_16_m1_m5:
+            ram16_pts = 1.0
+        else:
+            ram16_pts = 0.0
+        gens_stock = {b for b in (_chip_family_bucket(r) for r in stock_runs) if b}
+        span_pts = min(1.0, 0.25 * float(len(gens_stock)))
+        p4_total = round(min(10.0, bands_pts + tester_pts + ram16_pts + span_pts), 2)
+
+    if is_sr or bands_covered == 0 or len(testers_fg0) == 0:
+        cov_tier = "Low"
+    elif bands_covered >= 3 and len(testers_fg0) >= 4 and not window_stale:
+        cov_tier = "High"
+    elif bands_covered >= 2 and len(testers_fg0) >= 2:
+        cov_tier = "Medium"
+    else:
+        cov_tier = "Low"
+    t_word = "tester" if len(testers_fg0) == 1 else "testers"
+    cov_lbl = f"{bands_covered}/4 bands · {len(testers_fg0)} {t_word}" + (" (stale >21d)" if window_stale else "")
+    coverage = {
+        "tier": cov_tier,
+        "bands": bands_covered,
+        "bands_list": bands_list,
+        "testers": len(testers_fg0),
+        "testers_all": len(testers_all_stock),
+        "fg0_runs_21d": len(fg0_21d),
+        "fg0_runs_total": len(fg0_all),
+        "window_stale": window_stale,
+        "unbanded_runs": len(unbanded_fg0),
+        "label": cov_lbl,
+    }
+
+    # Pillar 6: User Accessibility (0 - 4.0)
+    acc_tier = mw.get("accessibility_tier")
+    if isinstance(acc_tier, str) and acc_tier in MW_ACCESS_POINTS:
+        p6_total = MW_ACCESS_POINTS[acc_tier]
+    elif get_supported_launchers(pid):
+        p6_total = 3.0
+    else:
+        p6_total = 1.5
+
+    # Orthogonal non-scored axes
+    has_air_m1_m5 = any(
+        "air" in str(r.get("mac") or "").lower()
+        and _chip_family_bucket(r) in ("m1", "m2", "m3", "m4", "m5")
+        for r in stock_runs
+    )
+    if (not is_sr) and runs_16_m1_m5 and (max((_test_native_fps(r) for r in runs_16_m1_m5), default=0.0) >= 15.0 or max((_parse_run_minutes_v21(r) for r in runs_16_m1_m5), default=0.0) >= 30.0):
+        axis_air_16gb = "Air + 16 GB" if has_air_m1_m5 else "16 GB Verified"
+    elif (not is_sr) and runs_16_m1_m5:
+        axis_air_16gb = "16 GB Tested"
+    else:
+        axis_air_16gb = "Unverified"
+
+    has_fg_on_stock = any(str(r.get("frame_generation") or "").strip().lower() == "on_excluded" for r in stock_runs)
+    if (not is_sr) and fg0_all and has_fg_on_stock:
+        axis_fg_ane = "FG=0 + ANE/FG Logged"
+    elif (not is_sr) and fg0_all:
+        axis_fg_ane = "FG=0 Verified"
+    elif (not is_sr) and has_fg_on_stock:
+        axis_fg_ane = "ANE/FG Only (needs FG=0)"
+    else:
+        axis_fg_ane = "Pending"
+
+    axes = {
+        "air_16gb": axis_air_16gb,
+        "fg_ane_pacing": axis_fg_ane,
+        "post_rosetta": post_rosetta_lbl,
+    }
+
+    # Concise qualitative readiness_hints (max 2 short actionable telemetry strings, zero brittle point promises)
+    readiness_hints = []
+    if is_sr:
+        readiness_hints = ["Add independent FG=0 verified run", "Log res_in->res_out & 100% density"]
+    else:
+        if not fg0_pool:
+            readiness_hints.append("Add uncapped FG=0 full-world run")
+        else:
+            if not tester_low:
+                readiness_hints.append("Add FG=0 1% low")
+            if len(testers_fg0) < 3:
+                readiness_hints.append("Add >=3 FG=0 testers")
+            if window_stale:
+                readiness_hints.append("Refresh FG=0 run (<=21d)")
+            has_full_world_res = any(
+                (r.get("res_in") or ("->" in str(r.get("resolution") or "")) or ("→" in str(r.get("resolution") or "")))
+                and _v22_density_factor(r) >= 1.0
+                for r in fg0_pool
+            )
+            if not has_full_world_res:
+                readiness_hints.append("Log res_in->res_out & 100% density")
+            if not any(_is_standard_bench_run(r) for r in fg0_pool):
+                readiness_hints.append("Add Rush Hour / VIrage run")
+            if not tester_entry:
+                readiness_hints.append("Add M3-M5 Base/Air FG=0 run")
+            if not readiness_hints:
+                readiness_hints.append("Add uncapped FG=0 full-world run")
+        readiness_hints = readiness_hints[:2]
+
+    # Live Regression Penalty (0.0 to -4.0)
+    pen = 0.0
+    for b in project.get("blockers") or []:
+        if b.get("impact_state") == "active":
+            sev = str(b.get("severity") or "").strip().lower()
+            pen += MW_PENALTY_BY_SEV.get(sev, 0.0)
+    penalty = round(max(-4.0, pen), 2)
+
+    raw_total = base + p1_total + p2_total + p3_total + p4_total + p5_total + p6_total + penalty
+    s_gate_capped = False
+    if is_sr:
+        total = round(_clamp(raw_total, 0.0, 52.0), 1)
+        grade = "C-" if total >= 40.0 else "D"
+        grade_label = f"Grade {grade} · Unverified"
+    else:
+        total = round(_clamp(raw_total, 0.0, 100.0), 1)
+        if raw_total >= 90.0 or total >= 90.0:
+            cond_a = any(
+                (not _is_sub_720p_run(r))
+                and _v22_density_factor(r) >= 1.0
+                and _test_native_fps(r) >= 40.0
+                and _extract_low_fps(r) >= 25.0
+                for r in fg0_pool
+            )
+            cond_b = any(
+                _v22_hardware_band(r) in ("entry_legacy", "entry_modern") and _test_native_fps(r) >= 18.0
+                for r in fg0_pool
+            )
+            cond_c = (bands_covered >= 2) and (penalty == 0.0)
+            if not (cond_a and cond_b and cond_c):
+                total = 89.9
+                s_gate_capped = True
+        grade = mw_grade_from_score(total)
+        grade_label = f"Grade {grade}"
+
+    return {
+        "score": total,
+        "grade": grade,
+        "grade_label": grade_label,
+        "playable": True,
+        "capped_self_reported": is_sr,
+        "s_gate_capped": s_gate_capped,
+        "activity_key": act_key,
+        "activity_status": act_label,
+        "coverage": coverage,
+        "axes": axes,
+        "readiness_hints": readiness_hints,
+        "breakdown": {
+            "base": base,
+            "perf": p1_total,
+            "perf_speed": p1_speed,
+            "perf_entry": p1_entry,
+            "perf_legacy": p1_legacy,
+            "perf_low": p1_low,
+            "perf_hires": p1_hires,
+            "visuals": p2_total,
+            "stability": p3_total,
+            "breadth": p4_total,
+            "arch": p5_total,
+            "accessibility": p6_total,
+            "penalty": penalty,
+        },
+    }
+
+
 RE_WORKLOAD_FLYOVER = re.compile(r"\bflyover\b", re.I)
 RE_WORKLOAD_NORMALIZED_OW = re.compile(r"(?:normalized\s+from|misclicked)\s+(?:rush\s+hour|built-in)", re.I)
 RE_RES_PAIR = re.compile(r"\b(\d{3,4})\s*[x×]\s*(\d{3,4})\b", re.I)
@@ -2302,9 +3041,23 @@ def _project_organic_bucket(project, as_of_day):
 
 
 def _compute_best_picks_by_mac(projects, mac_tests, mw_by_pid, as_of_day):
-    """Auto-compute 4 meritocratic Best Pick by Mac slots from verified clean stock benchmarks."""
+    """Auto-compute 4 Best Pick by Mac slots from verified clean stock benchmarks."""
     proj_by_id = {p["id"]: p for p in (projects or []) if p and p.get("id")}
     tier_stats = _compute_hero_tier_stats(mac_tests, as_of_day)
+    # Precompute all verified stock M1-M5 16 GB evidence per project so a 1-run reduced-density port
+    # cannot displace multi-run / multi-hour proven 16 GB survivors.
+    all_16_m1_m5_by_pid = {}
+    for r in mac_tests or []:
+        if (
+            (r.get("verification") or r.get("status")) == "Verified"
+            and not is_regression(r)
+            and not _is_non_stock_run(r)
+            and _chip_family_bucket(r) in ("m1", "m2", "m3", "m4", "m5")
+            and 1 <= int(r.get("ram_gb") or 0) <= 16
+            and _test_native_fps(r) > 0.0
+        ):
+            all_16_m1_m5_by_pid.setdefault(r.get("project_id") or "", []).append(r)
+
     order = (
         ("max", "bp_flagship"),
         ("pro", "bp_pro"),
@@ -2321,6 +3074,20 @@ def _compute_best_picks_by_mac(projects, mac_tests, mw_by_pid, as_of_day):
             if not p or p.get("archived") or p.get("verification") != "Verified":
                 continue
             by_pid.setdefault(pid, []).append(r)
+        if tier_key == "base16" and by_pid:
+            proven = {}
+            for pid, runs in by_pid.items():
+                ev16 = all_16_m1_m5_by_pid.get(pid) or []
+                max_dur16 = max((_parse_run_minutes_v21(x) for x in ev16), default=0.0)
+                if len(ev16) >= 2 or max_dur16 >= 15.0:
+                    proven[pid] = runs
+            if proven:
+                full_density_proven = {
+                    pid: [x for x in runs if _v22_density_factor(x) >= 1.0]
+                    for pid, runs in proven.items()
+                }
+                full_density_proven = {pid: runs for pid, runs in full_density_proven.items() if runs}
+                by_pid = full_density_proven or proven
         winner_pid = ""
         best_run = None
         if by_pid:
@@ -2726,7 +3493,7 @@ def render_active_16gb_alert_html(projects, asset_prefix="", t_py=None, on_16gb_
     cta_issue_tpl = t_py("alert_16gb_cta_issue") if t_py else "Track {ref} ↗"
     cta_issue = cta_issue_tpl.replace("{ref}", issue_ref or proj_name)
     issue_btn = (
-        f'<a class="alert-16gb-btn" href="{html.escape(issue_url)}" target="_blank" rel="noopener noreferrer">{html.escape(cta_issue)}</a>'
+        f'<a class="alert-16gb-btn" href="{html.escape(issue_url)}" target="_blank" rel="noopener">{html.escape(cta_issue)}</a>'
         if issue_url else ""
     )
     return (
@@ -2737,7 +3504,7 @@ def render_active_16gb_alert_html(projects, asset_prefix="", t_py=None, on_16gb_
         f'<p class="alert-16gb-body">{html.escape(body)}</p>'
         f'</div>'
         f'<div class="alert-16gb-actions">'
-        f'<a class="alert-16gb-btn primary" href="{guide_href}" data-i18n="alert_16gb_cta_guide">{html.escape(cta_guide)}</a>'
+        f'<a class="alert-16gb-btn primary" href="{guide_href}">{html.escape(cta_guide)}</a>'
         f'{issue_btn}'
         f'</div>'
         f'</aside>'
@@ -2841,32 +3608,32 @@ summary::-webkit-details-marker { display: none; }
 .micro-kicker, .mc-lbl, .mc-group-lbl, .rc-drawer-head, .brief-prev-lbl, .alert-16gb-kicker, .pb-teaser-kicker, .lch-kicker, .sc-gw-strip-lbl, .pop-cluster-head, .hero-tier-lbl, .bar-track-title, .rc-climb-head, .bp-kicker, .bt-kicker {
   font-family: var(--font-mono); font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3);
 }
-.lang-btn, .lang-opt-code, .hero-fresh-pill, .hero-star-pill, .hero-pulse-bar, .hero-tier-grade, .hero-tier-fps, .mc-pill-btn, .mc-rec-link, .mc-jump-btn, .mc-hub-pill, .alert-16gb-btn, .wins-date, .wins-sub, .tech-log-summary, .brief-delta, .ticker-date, .bar-mode-btn, .bar-track-pct, .pin-cluster-badge, .pin-avatar, .pin-tip, .pop-cluster-score, .ms-pct, .rc-avatar, .rc-repo, .mw-score-badge, .act-badge, .rc-spec-strip, .fps60-lbl, .rc-tech-summary, .rc-mw-pill, .rc-climb-list li::before, .rc-blocker-sev, .rc-blocker-link, .lch-pill, .hw-th-v, .num-cell, .mt-prof, .mt-table .mt-fps, .mt-note-btn, .mt-more-btn, .mt-src, .mt-hub-links a, .mini-av, .mini-sub, .mw-pillar-card strong, .sc-track-card strong, .sc-pct, .sc-gw-pill strong, .sc-formula, .faq-chev, .hub-crumb, .pb-card-meta, .bp-meta, .mt-wl, .mc-early-pill, .bt-ver-pill, .bt-tier, .bt-hw, .bt-metric, .bt-src, .bt-link { font-family: var(--font-mono); }
+.lang-btn, .lang-opt-code, .hero-fresh-pill, .hero-star-pill, .hero-pulse-bar, .hero-tier-grade, .hero-tier-fps, .mc-pill-btn, .mc-rec-link, .mc-jump-btn, .mc-hub-pill, .alert-16gb-btn, .wins-date, .wins-sub, .tech-log-summary, .brief-delta, .ticker-date, .bar-mode-btn, .bar-track-pct, .pin-cluster-badge, .pin-avatar, .pin-tip, .pop-cluster-score, .ms-pct, .rc-avatar, .rc-repo, .mw-score-badge, .act-badge, .rc-spec-strip, .fps60-lbl, .rc-tech-summary, .rc-mw-pill, .rc-climb-list li::before, .rc-blocker-sev, .rc-blocker-link, .lch-pill, .hw-th-v, .num-cell, .mt-prof, .mt-table .mt-fps, .mt-note-btn, .mt-more-btn, .mt-src, .mt-hub-links a, .mini-av, .mini-sub, .mw-pillar-card strong, .sc-track-card strong, .sc-pct, .sc-gw-pill strong, .sc-formula, .faq-chev, .bp-meta, .mt-wl, .mc-early-pill, .bt-ver-pill, .bt-tier, .bt-hw, .bt-metric, .bt-src, .bt-link { font-family: var(--font-mono); }
 .giant-pct, .stat-val, .bar-track-pct, .rc-rank, .mw-score-badge, .mw-score-num, .rc-mw-score, .num-cell, .mt-table .mt-fps, .mini-pct, .hero-tier-fps, .bp-meta { font-variant-numeric: tabular-nums; }
-.topbar-inner, .mc-spot-head, .mc-verdict-row, .alert-16gb, .wins-head, .bar-track-head, .sec-head, .rc-v2-top, .rc-v2-meta, .rc-drawer-foot, .pb-teaser, .footer-inner, .pop-cluster-row, .hero-tier-top, .lang-opt, .mini-top, .pb-card-head, .rc-mw-pill-top, .bt-top, .bt-card-foot, .bt-foot { display: flex; align-items: center; justify-content: space-between; }
+.topbar-inner, .mc-spot-head, .mc-verdict-row, .alert-16gb, .wins-head, .bar-track-head, .sec-head, .rc-v2-top, .rc-v2-meta, .rc-drawer-foot, .pb-teaser, .footer-inner, .pop-cluster-row, .hero-tier-top, .lang-opt, .mini-top, .rc-mw-pill-top, .bt-top, .bt-card-foot, .bt-foot { display: flex; align-items: center; justify-content: space-between; }
 .tech-log-details[open] .faq-chev, .faq-item[open] .faq-chev, .sec-fold[open] > .sec-fold-summary .faq-chev, .rc-tech-details[open] .rc-tech-chev, .lb-fold[open] > summary .faq-chev, .lb-fold-nested[open] > summary .faq-chev { transform: rotate(45deg); }
-.nav-links::-webkit-scrollbar, .mobile-nav::-webkit-scrollbar, .mc-hubs::-webkit-scrollbar { display: none; }
-.section-block, .launcher-box, .bt-box, .race-card, .mac-checker-spotlight, .alert-16gb, .wins-section, .cmp-lch-strip, .sr-anchor { scroll-margin-top: 84px; }
-.wins-section, .overall-card, .scoring-card, .hub-hero, .sec-fold, .hw-table-wrap, .faq-item, .pb-card, .mini-card, .race-card, .lch-col, .hw-th, .mw-pillar-card, .rc-mw-pill, .bp-card, .lb-fold, .bt-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
-.mc-spot-verdict, .mc-hub-pill, .win-card, .tech-log-details, .ticker-item, .stat-tile, .bar-mode-toggle, .act-badge, .fps60-track, .rc-tech-details, .sc-track-card, .sc-gw-pill, .sc-formula, .cmp-lch-strip, .lb-fold-nested { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; }
-.nav-links .nav-pb, .icon-btn, .hero-cta, .hero-fresh-pill, .hero-star-pill, .hero-tier-grade, .mc-pill-btn, .mc-rec-link, .mc-jump-btn, .mc-hub-pill, .alert-16gb-btn, .brief-delta, .bar-mode-toggle, .bar-mode-btn, .pin-cluster-badge, .master-track, .master-fill, .seg-pills, .seg-btn, .sort-select, .pill, .mw-grade-pill, .act-badge, .fps60-track, .fps60-fill, .rc-btn, .rc-mw-bar-track, .rc-mw-bar-fill, .lch-pill, .inline-bar, .inline-bar-fill, .mt-cta, .mt-note-btn, .mt-more-btn, .sc-gw-pill, .mt-wl, .mc-early-pill, .bt-ver-pill, .bt-tier { border-radius: 99px; }
+.nav-links::-webkit-scrollbar, .mobile-nav::-webkit-scrollbar { display: none; }
+.section-block, .launcher-box, .bt-box, .race-card, .mac-checker-spotlight, .alert-16gb, .wins-section, .sr-anchor, tr[id], article[id] { scroll-margin-top: 84px; }
+.wins-section, .overall-card, .scoring-card, .sec-fold, .hw-table-wrap, .faq-item, .mini-card, .race-card, .lch-col, .hw-th, .mw-pillar-card, .rc-mw-pill, .bp-card, .lb-fold, .bt-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
+.mc-spot-verdict, .mc-hub-pill, .win-card, .tech-log-details, .ticker-item, .stat-tile, .bar-mode-toggle, .act-badge, .fps60-track, .rc-tech-details, .sc-track-card, .sc-gw-pill, .sc-formula, .lb-fold-nested { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; }
+.nav-links .nav-pb, .icon-btn, .hero-cta, .hero-fresh-pill, .hero-star-pill, .hero-tier-grade, .mc-pill-btn, .mc-rec-link, .mc-jump-btn, .mc-hub-pill, .alert-16gb-btn, .brief-delta, .bar-mode-toggle, .bar-mode-btn, .pin-cluster-badge, .master-track, .master-fill, .seg-pills, .seg-btn, .sort-select, .pill, .mw-grade-pill, .act-badge, .fps60-track, .fps60-fill, .rc-btn, .rc-mw-bar, .rc-mw-bar::after, .mw-v22b, .lch-pill, .inline-bar, .inline-bar-fill, .mt-cta, .mt-note-btn, .mt-more-btn, .sc-gw-pill, .mt-wl, .mc-early-pill, .bt-ver-pill, .bt-tier { border-radius: 99px; }
 .icon-btn, .hero-cta, .hero-fresh-pill, .hero-star-pill, .mc-rec-link, .mc-jump-btn, .alert-16gb-btn, .pin-cluster-badge, .pin-av-wrap, .pin-avatar, .pop-cluster-name, .mw-score-badge, .act-badge, .rc-btn, .lch-cta-primary, .mt-cta, .sc-gw-pill { display: inline-flex; align-items: center; }
-.launcher-grid-2, .rc-status-grid, .mini-grid, .sc-track-grid, .pb-grid, .hero-tier-grid, .brief-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
-.mc-group, .rc-drawer-sec, .sc-list, .faq-list, .race-list, .hero-right, .mc-verdict-txt, .rc-climb-list, .wb-list, .rc-blocker-list, .pop-cluster-list, .tech-log-body, .rc-tech-body, .mc-spot-verdict, .sc-policy, .lch-reqs-bar, .rc-score-col, .bt-card, .bp-card, .hero-tier-card, .win-card, .rc-mw-pill, .lch-col, .mini-card, .scoring-card, .pb-card, .mw-badge-box, .ms-item, .bar-pin, .mac-checker-spotlight { display: flex; flex-direction: column; gap: 8px; }
-.brand-group, .topbar-right, .nav-links, .brand, .live-pill, .rc-v2-left, .rc-v2-right, .fps60-wrap, .lch-col-head, .mini-id, .ms-name, .brief-prev, .mw-badge-row { display: flex; align-items: center; }
-.hero, .tech-log-details, .pin-avatar, .master-track, .master-fill, .rc-avatar, .lb-fold, .lb-fold-nested, .rc-tech-details, .rc-mw-bar-track, .inline-bar, .sec-fold, .faq-item, .hero-tier-port, .bp-port, .pop-cluster-name, .ticker-text, .mt-note-txt { overflow: hidden; }
-.brand-group, .topbar-right, .nav-links, .hero-tier-lbl, .alert-16gb-main, .brief-prev, .ticker-scroll, .overall-top > div, .stat-tile, .bar-track-title, .pop-cluster-name, .ms-item, .rc-v2-left, .bp-card, .bt-card, .bt-foot-txt, .mini-card, .mini-id, .mini-top > div:last-child, .pb-teaser-main, .pb-card { min-width: 0; }
+.launcher-grid-2, .rc-status-grid, .mini-grid, .sc-track-grid, .hero-tier-grid, .brief-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.mc-group, .rc-drawer-sec, .sc-list, .faq-list, .race-list, .hero-right, .mc-verdict-txt, .rc-climb-list, .wb-list, .rc-blocker-list, .pop-cluster-list, .tech-log-body, .rc-tech-body, .mc-spot-verdict, .sc-policy, .lch-reqs-bar, .rc-score-col, .bt-card, .bp-card, .hero-tier-card, .win-card, .rc-mw-pill, .lch-col, .mini-card, .scoring-card, .ms-item, .bar-pin, .mac-checker-spotlight { display: flex; flex-direction: column; gap: 8px; }
+.brand-group, .topbar-right, .nav-links, .brand, .live-pill, .rc-v2-left, .rc-v2-right, .fps60-wrap, .lch-col-head, .mini-id, .ms-name, .brief-prev { display: flex; align-items: center; }
+.hero, .tech-log-details, .pin-avatar, .master-track, .master-fill, .rc-avatar, .lb-fold, .lb-fold-nested, .rc-tech-details, .rc-mw-bar, .inline-bar, .sec-fold, .faq-item, .hero-tier-port, .bp-port, .pop-cluster-name, .ticker-text, .mt-note-txt { overflow: hidden; }
+.brand-group, .topbar-right, .nav-links, .hero-tier-lbl, .alert-16gb-main, .brief-prev, .ticker-scroll, .overall-top > div, .stat-tile, .bar-track-title, .pop-cluster-name, .ms-item, .rc-v2-left, .bp-card, .bt-card, .bt-foot-txt, .mini-card, .mini-id, .mini-top > div:last-child, .pb-teaser-main { min-width: 0; }
 .lang-menu, .overall-card, .pin-popover { box-shadow: 0 16px 40px rgba(0,0,0,.45); }
 .hero-tier-port, .bp-port, .pop-cluster-name { white-space: nowrap; text-overflow: ellipsis; }
 .controls, .pill-row, .rc-v2-actions, .mc-btn-row, .mc-spot-actions, .lch-meta-row, .lch-col-foot, .pb-teaser-actions, .sc-gw-pills, .alert-16gb-actions, .mc-rec-row, .footer-links, .bt-foot-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.brand, .nav-links a, .live-pill, .icon-btn, .hero-star-pill, .mc-lbl, .brief-prev-lbl, .bar-track-pct, .pin-tip, .hero-tier-grade, .act-badge, .fps60-lbl, .rc-blocker-link, .lch-pill, .hw-table th, .hw-chip-name, .num-cell, .mt-cta, .mini-pct, .bt-ver-pill, .mt-wl, .mc-early-pill { white-space: nowrap; }
+.brand, .nav-links a, .live-pill, .icon-btn, .hero-star-pill, .mc-lbl, .brief-prev-lbl, .bar-track-pct, .pin-tip, .hero-tier-grade, .act-badge, .fps60-lbl, .rc-blocker-link, .lch-pill, .hw-table th, .hw-chip-name, .num-cell, .mt-cta, .mini-pct, .bt-ver-pill, .mt-wl, .mc-early-pill, .mw-v22b { white-space: nowrap; }
 .topbar-right, .brand, .brand-ring, .hero-tier-grade, .bar-track-pct, .alert-16gb-actions, .brief-list li::before, .ticker-dot, .pop-cluster-dot, .pop-cluster-score, .ms-dot, .rc-rank, .rc-avatar, .rc-climb-list li::before, .wb-list li::before, .lch-col-logo, .mini-av, .faq-chev, .pb-teaser-actions { flex-shrink: 0; }
 .icon-btn, .lang-opt, .mc-pill-btn, .bar-mode-btn, .bar-pin.pin-cluster, .pin-cluster-badge, .pin-avatar, .seg-btn, .sort-select, .rc-btn, .hw-table th, .mt-note-txt, .mt-note-btn, .mt-more-btn { cursor: pointer; }
 .icon-btn, .hero-cta, .hero-star-pill, .hero-tier-card, .mc-pill-btn, .pin-cluster-badge, .pin-avatar, .rc-btn, .lch-cta-primary, .mt-cta, .bp-card, .win-card { transition: .15s; }
-.win-card strong, .brief-list strong, .lch-reqs-bar strong, .cmp-lch-strip strong, .rc-spec-item strong, .rc-mw-pill strong, .mc-rec-lbl { color: var(--text); }
+.win-card strong, .brief-list strong, .lch-reqs-bar strong, .rc-spec-item strong, .rc-mw-pill strong, .mc-rec-lbl { color: var(--text); }
 .hero-pulse-alert, .leader-line strong, .rc-blocker-link, .sc-policy a { text-decoration: underline; text-underline-offset: 3px; }
-.nav-links a:hover, .tech-log-summary:hover, .rc-tech-summary:hover, .mt-note-txt:hover, .hw-table th:hover, .rc-repo:hover, .hub-crumb a:hover, .footer-links a:hover, .lb-fold > summary:hover, .lb-fold-nested > summary:hover { color: var(--text); }
-.rc-repo:hover, .mt-src:hover, .mt-hub-links a:hover, .hub-crumb a:hover, .footer-links a:hover, .bt-link:hover { text-decoration: underline; }
+.nav-links a:hover, .tech-log-summary:hover, .rc-tech-summary:hover, .mt-note-txt:hover, .hw-table th:hover, .rc-repo:hover, .footer-links a:hover, .lb-fold > summary:hover, .lb-fold-nested > summary:hover { color: var(--text); }
+.rc-repo:hover, .mt-src:hover, .mt-hub-links a:hover, .footer-links a:hover, .bt-link:hover { text-decoration: underline; }
 .icon-btn:hover, .mc-pill-btn:hover, .mc-hub-pill:hover, .mc-hub-pill.active, .rc-btn:hover, .bp-card:hover, .win-card:hover { border-color: var(--pink); color: var(--text); }
 
 /* TOPBAR */
@@ -2958,7 +3725,6 @@ summary::-webkit-details-marker { display: none; }
 .mc-spot-actions .rc-btn { font-size: .76rem; padding: 6px 11px; }
 .mc-jump-btn { gap: 5px; padding: 6px 12px; font-size: .75rem; font-weight: 800; }
 .mc-jump-btn:hover { filter: brightness(1.06); }
-.mc-hubs { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .mc-hub-pill { font-size: .72rem; font-weight: 700; padding: 4px 9px; color: var(--text-2); }
 
 /* MAIN, 16GB ALERT, WEEKLY WINS */
@@ -3097,7 +3863,7 @@ summary::-webkit-details-marker { display: none; }
 .race-card:target { border-color: var(--pink); box-shadow: 0 0 0 2px color-mix(in srgb,var(--pink) 22%,transparent); }
 .race-card.is-compact { padding: 13px 16px; }
 .race-card.is-archived { opacity: .76; border-style: dashed; }
-.race-card.is-filtered-out, .race-card.is-extra-hidden { display: none; }
+.race-card.is-filtered-out { display: none; }
 .rc-v2-top { gap: 12px; flex-wrap: wrap; }
 .rc-v2-left { gap: 10px; flex: 1 1 240px; }
 .rc-rank { font-size: 1.15rem; font-weight: 900; color: var(--pink); width: 22px; text-align: center; }
@@ -3149,11 +3915,11 @@ summary::-webkit-details-marker { display: none; }
 .rc-mw-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
 .rc-mw-pill { padding: 8px 10px; border-radius: 8px; font-size: .72rem; color: var(--text-2); gap: 5px; }
 .rc-mw-pill-top { align-items: baseline; gap: 6px; }
-.rc-mw-bar-track { height: 5px; background: var(--card-2); }
-.rc-mw-bar-fill { height: 100%; background: var(--grad); }
+.rc-mw-bar { display: block; height: 5px; background: var(--card-2); }
+.rc-mw-bar::after { content: ''; display: block; height: 100%; width: var(--w, 0); background: var(--grad); }
 .rc-mw-pill.is-pen { border-color: color-mix(in srgb,var(--red) 42%,transparent); color: var(--red); }
 .rc-mw-pill.is-pen strong { color: var(--red); }
-.rc-mw-bar-fill.is-pen { background: var(--red); }
+.rc-mw-bar.is-pen::after { background: var(--red); }
 .rc-climb-box { padding: 11px 13px; border-radius: 10px; background: color-mix(in srgb,var(--purple) 8%,transparent); border: 1px solid color-mix(in srgb,var(--purple) 28%,transparent); }
 .rc-climb-head { font-size: .72rem; font-weight: 800; color: var(--purple); margin-bottom: 6px; }
 .rc-climb-list, .wb-list, .rc-blocker-list { list-style: none; gap: 6px; }
@@ -3209,6 +3975,10 @@ summary::-webkit-details-marker { display: none; }
 .lch-col-desc { font-size: .84rem; color: var(--text-2); line-height: 1.46; }
 .lch-col-warn { font-size: .78rem; font-weight: 700; color: var(--red); }
 .lch-col-foot { margin-top: auto; padding-top: 4px; }
+.lch-full { grid-column: 1 / -1; }
+.mw-v22b, .rc-v22-box { border: 1px dashed var(--border-strong); }
+.mw-v22b { font: 700 .74rem/1.35 var(--font-mono); color: var(--text-2); background: var(--card-2); padding: 2px 8px; }
+.rc-v22-box { padding: 8px 10px; border-radius: 9px; font-size: .74rem; color: var(--text-2); line-height: 1.45; }
 .lch-reqs-bar { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); font-size: .8rem; color: var(--text-2); gap: 3px; }
 
 /* TABLES (#mac-tests, #hardware) */
@@ -3309,36 +4079,12 @@ summary::-webkit-details-marker { display: none; }
 .faq-chev { font-size: 1.05rem; }
 .faq-a { padding: 12px 20px 16px; border-top: 1px solid var(--border); font-size: .86rem; color: var(--text-2); line-height: 1.6; }
 
-.hub-hero { border-radius: 18px; padding: 28px 30px; margin-top: 28px; }
-.hub-h1 { font-size: clamp(2rem,4.2vw,3rem); font-weight: 900; letter-spacing: -.035em; line-height: 1.06; margin: 8px 0 12px; }
-.hub-crumb { font-size: .74rem; color: var(--text-3); margin-bottom: 10px; }
-.cmp-lch-strip { margin-top: 14px; padding: 13px 16px; border-radius: 12px; font-size: .84rem; color: var(--text-2); line-height: 1.5; }
-
-/* SHARED TEASER & HUB CARDS */
+/* PLAYBOOK TEASER */
 .pb-teaser { margin-top: 16px; padding: 16px 20px; border-radius: 14px; border: 1px solid var(--pk40); background: linear-gradient(135deg,rgba(139,92,246,.1),rgba(236,72,153,.08) 55%,rgba(251,146,60,.07)); gap: 16px; flex-wrap: wrap; }
 .pb-teaser-main { flex: 1 1 380px; }
 .pb-teaser-kicker { font-weight: 800; color: var(--pink); }
 .pb-teaser-title { font-size: .96rem; font-weight: 800; margin-top: 3px; }
 .pb-teaser-desc { font-size: .82rem; color: var(--text-2); margin-top: 3px; line-height: 1.46; }
-.pb-grid { gap: 14px; }
-.pb-card { padding: 18px 20px; }
-.pb-card-head { align-items: flex-start; gap: 10px; }
-.pb-card-title { font-size: .98rem; font-weight: 800; line-height: 1.3; }
-.pb-card-meta { font-size: .74rem; color: var(--text-3); }
-.pb-card-impact { font-size: .84rem; font-weight: 700; color: var(--green); line-height: 1.42; }
-.pb-card-body { font-size: .84rem; color: var(--text-2); line-height: 1.5; }
-.pb-card-caveat { font-size: .78rem; color: var(--text-2); background: var(--card-2); border-left: 3px solid var(--orange); padding: 7px 10px; border-radius: 6px; line-height: 1.46; }
-.pb-card.dead-end { border-color: color-mix(in srgb,var(--red) 36%,transparent); }
-.pb-card.trap-crit { border-color: color-mix(in srgb,var(--coral) 42%,transparent); }
-.verdict-capsule { margin: 12px 0 16px; padding: 13px 16px; border-radius: 12px; border: 1px solid var(--border-strong); border-left: 3px solid var(--purple); background: var(--card-2); scroll-margin-top: 84px; }
-.verdict-kicker { font-family: var(--font-mono); font-size: .68rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--purple); margin-bottom: 5px; }
-.verdict-capsule p { margin: 0; font-size: .88rem; line-height: 1.54; color: var(--text-2); }
-.verdict-capsule strong { color: var(--text); }
-.mw-badge-box { margin-top: 14px; padding: 13px 16px; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--card-2); }
-.mw-badge-row { flex-wrap: wrap; gap: 10px; }
-.mw-badge-code { flex: 1 1 260px; font-family: var(--font-mono); font-size: .72rem; color: var(--text-2); background: var(--bg-2); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; overflow-x: auto; white-space: nowrap; }
-.hw-table caption { caption-side: top; text-align: left; font-family: var(--font-mono); font-size: .72rem; color: var(--text-3); padding: 10px 14px 4px; }
-tr[id], article[id], #m6-16gb { scroll-margin-top: 84px; }
 
 /* FOOTER */
 .footer { margin-top: 64px; border-top: 1px solid var(--border); padding: 28px 0 42px; font-size: .8rem; color: var(--text-3); }
@@ -3370,7 +4116,7 @@ tr[id], article[id], #m6-16gb { scroll-margin-top: 84px; }
 }
 @media (max-width: 920px) {
   .hero { min-height: 0; }
-  .overall-top, .hero-grid, .wins-grid, .bt-grid, .launcher-grid-2, .mw-pillars-grid, .rc-status-grid, .mini-grid, .scoring-grid, .brief-list, .pb-grid { grid-template-columns: minmax(0,1fr); }
+  .overall-top, .hero-grid, .wins-grid, .bt-grid, .launcher-grid-2, .mw-pillars-grid, .rc-status-grid, .mini-grid, .scoring-grid, .brief-list { grid-template-columns: minmax(0,1fr); }
   .stat-tiles, .hw-thresholds, .sc-track-grid, .rc-mw-grid, .bp-strip { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .milestone-row { display: none; }
 }
@@ -3390,9 +4136,7 @@ tr[id], article[id], #m6-16gb { scroll-margin-top: 84px; }
   .hero-tier-card { padding: 9px 10px; }
   .hero-tier-lbl { font-size: .66rem; }
   .hero-tier-grade { font-size: .66rem; padding: 1px 5px; }
-  .mac-checker-spotlight, .race-card, .bt-box, .launcher-box, .mini-card, .pb-card, .pb-teaser, .hub-hero { padding: 14px; }
-  .hub-hero { margin-top: 16px; }
-  .hub-h1 { font-size: clamp(1.75rem,8vw,2.3rem); }
+  .mac-checker-spotlight, .race-card, .bt-box, .launcher-box, .mini-card, .pb-teaser { padding: 14px; }
   .overall-card { padding: 20px 14px; overflow: hidden; }
   .bar-track-head { align-items: flex-start; gap: 8px; }
   .bar-track-title { font-size: .66rem; line-height: 1.35; }
@@ -3412,10 +4156,8 @@ tr[id], article[id], #m6-16gb { scroll-margin-top: 84px; }
   .sort-select { min-height: 38px; padding: 7px 10px; font-size: 16px; }
   .rc-mw-grid, .hw-thresholds { grid-template-columns: minmax(0,1fr); }
   .fps60-wrap { max-width: none; }
-  .mc-hubs { flex-wrap: nowrap; gap: 4px; max-width: 56vw; overflow-x: auto; }
   .mc-hub-pill { flex-shrink: 0; padding: 4px 8px; }
   table.mt-table { min-width: 0; width: 100%; display: block; }
-  .mt-table caption { display: block; }
   .mt-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .mt-table tbody { display: flex; flex-direction: column; gap: 10px; padding: 10px; }
   .mt-table tr { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 6px 10px; padding: 12px 13px; border: 1px solid var(--border); border-radius: 12px; background: var(--card-2); }
@@ -3436,6 +4178,46 @@ tr[id], article[id], #m6-16gb { scroll-margin-top: 84px; }
 @media (prefers-reduced-motion: reduce) {
   .live-dot, .master-fill::after { animation: none; }
   .master-fill, .inline-bar-fill { transition: none; }
+}
+"""
+
+HUBS_CSS = r"""
+/* Secondary hubs & subpages shared stylesheet (/compare/, /ports/, /fixes/, /16gb/, /m1..m6/, /air-mod/, /bench/, /playbook/) */
+.hub-crumb, .pb-card-meta, .verdict-kicker, .mw-badge-code, .hw-table caption { font-family: var(--font-mono); }
+.hub-hero, .pb-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
+.hub-hero { border-radius: 18px; padding: 28px 30px; margin-top: 28px; }
+.hub-h1 { font-size: clamp(2rem,4.2vw,3rem); font-weight: 900; letter-spacing: -.035em; line-height: 1.06; margin: 8px 0 12px; }
+.hub-crumb { font-size: .74rem; color: var(--text-3); margin-bottom: 10px; }
+.hub-crumb a:hover { color: var(--text); text-decoration: underline; }
+.mc-hubs { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.mc-hubs::-webkit-scrollbar { display: none; }
+.cmp-lch-strip { margin-top: 14px; padding: 13px 16px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--border); font-size: .84rem; color: var(--text-2); line-height: 1.5; scroll-margin-top: 84px; }
+.cmp-lch-strip strong, .verdict-capsule strong { color: var(--text); }
+.pb-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+.pb-card { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 18px 20px; }
+.pb-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.pb-card-title { font-size: .98rem; font-weight: 800; line-height: 1.3; }
+.pb-card-meta { font-size: .74rem; color: var(--text-3); }
+.pb-card-impact { font-size: .84rem; font-weight: 700; color: var(--green); line-height: 1.42; }
+.pb-card-body { font-size: .84rem; color: var(--text-2); line-height: 1.5; }
+.pb-card-caveat { font-size: .78rem; color: var(--text-2); background: var(--card-2); border-left: 3px solid var(--orange); padding: 7px 10px; border-radius: 6px; line-height: 1.46; }
+.pb-card.dead-end { border-color: color-mix(in srgb,var(--red) 36%,transparent); }
+.pb-card.trap-crit { border-color: color-mix(in srgb,var(--coral) 42%,transparent); }
+.verdict-capsule { margin: 12px 0 16px; padding: 13px 16px; border-radius: 12px; border: 1px solid var(--border-strong); border-left: 3px solid var(--purple); background: var(--card-2); scroll-margin-top: 84px; }
+.verdict-kicker { font-size: .68rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--purple); margin-bottom: 5px; }
+.verdict-capsule p { margin: 0; font-size: .88rem; line-height: 1.54; color: var(--text-2); }
+.mw-badge-box { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; padding: 13px 16px; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--card-2); }
+.mw-badge-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.mw-badge-code { flex: 1 1 260px; font-size: .72rem; color: var(--text-2); background: var(--bg-2); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; overflow-x: auto; white-space: nowrap; }
+.hw-table caption { caption-side: top; text-align: left; font-size: .72rem; color: var(--text-3); padding: 10px 14px 4px; }
+#m6-16gb { scroll-margin-top: 84px; }
+@media (max-width: 920px) { .pb-grid { grid-template-columns: minmax(0,1fr); } }
+@media (max-width: 640px) {
+  .pb-card, .hub-hero { padding: 14px; }
+  .hub-hero { margin-top: 16px; }
+  .hub-h1 { font-size: clamp(1.75rem,8vw,2.3rem); }
+  .mc-hubs { flex-wrap: nowrap; gap: 4px; max-width: 56vw; overflow-x: auto; }
+  .mt-table caption { display: block; }
 }
 """
 
@@ -3983,7 +4765,7 @@ APP_JS = "(function () {\n" + FILE_LINKS_JS + NOTE_TOGGLE_JS + r"""
         <td class="mt-fps"><div>${esc(r.fps_label)}${wlHtml}</div><div class="mt-prof">${esc(resLine)}</div></td>
         <td>${statusPill}</td>
         <td class="mt-notes"><div class="mt-note-txt" role="button" tabindex="0" aria-expanded="false" title="${esc(t('mt_note_toggle'))}">${esc(r.notes)}</div><button type="button" class="mt-note-btn" aria-expanded="false" data-more="${esc(moreNoteLbl)}" data-less="${esc(lessNoteLbl)}">${esc(moreNoteLbl)}</button></td>
-        <td><a class="mt-src" href="${esc(r.source_url)}" target="_blank" rel="noopener noreferrer">${esc(r.source_label)} ↗</a></td>
+        <td><a class="mt-src" href="${esc(r.source_url)}" target="_blank" rel="noopener">${esc(r.source_label)} ↗</a></td>
       </tr>`;
     }).join('');
 
@@ -4894,18 +5676,54 @@ def _act_badge_cls(act_key):
     return ""
 
 
+def _compute_ui_base16_fps(project_id, mac_tests):
+    """Dedicated clean M1-M5 Base/16G UI metric (never includes M6; prefers exact 16 GB >=720p)."""
+    stock = [
+        r for r in (mac_tests or [])
+        if r.get("project_id") == project_id
+        and not is_regression(r)
+        and (r.get("verification") or r.get("status")) == "Verified"
+        and not _is_non_stock_run(r)
+        and _chip_family_bucket(r) in ("m1", "m2", "m3", "m4", "m5")
+        and _is_base_air_run(r)
+        and (_parse_gpu_cores(r) is None or _parse_gpu_cores(r) <= 12)
+        and _test_native_fps(r) > 0.0
+        and (_is_standard_bench_run(r) or not (0.0 < _parse_run_minutes_v21(r) < 3.0))
+    ]
+    if not stock:
+        return 0.0
+
+    def _is_sub720_ui(run):
+        if _is_sub_720p_run(run):
+            return True
+        h_in = _v22_internal_height(run)
+        return h_in is not None and h_in < 700
+
+    t1_16g_720p = [r for r in stock if int(r.get("ram_gb") or 0) == 16 and not _is_sub720_ui(r)]
+    t2_base_720p = [r for r in stock if not _is_sub720_ui(r)]
+    pool = t1_16g_720p or t2_base_720p or stock
+    return round(max((_test_native_fps(r) for r in pool), default=0.0), 1)
+
+
 def _enrich_project_for_ui(p, mac_tests, as_of_day, t_py, tr_py=None, meta=None):
     mw, mw_prev = resolve_active_mw_scores(p, mac_tests, meta=meta, as_of_day=as_of_day)
+    mw_v22 = (
+        compute_mw_score_v22_beta(p, mac_tests, as_of_day=as_of_day)
+        if str((meta or {}).get("mw_score_beta") or "").strip().lower() == "v22"
+        else None
+    )
     is_ver = p.get("verification") == "Verified"
-    base_fps = float(mw.get("fps_base") or 0.0)
+    base_fps = _compute_ui_base16_fps(p.get("id"), mac_tests) if is_ver else 0.0
     high_fps = float(mw.get("fps_high") or 0.0)
     base_lbl = f"{base_fps:.1f} FPS" if (is_ver and base_fps > 0.0) else (t_py("spec_untested") if is_ver else t_py("spec_unverified"))
     high_lbl = f"{high_fps:.1f} FPS" if (is_ver and high_fps > 0.0) else t_py("spec_unverified")
-    peak_fps = max(base_fps, high_fps) if is_ver else 0.0
+    peak_fps = max(float(mw.get("fps_base") or 0.0), high_fps) if is_ver else 0.0
     _tr = tr_py or (lambda s: s)
     return {
         "mw": mw,
         "mw_preview": mw_prev,
+        "mw_v22": mw_v22,
+        "base_fps": base_fps,
         "base_fps_label": base_lbl,
         "high_fps_label": high_lbl,
         "peak_fps": round(peak_fps, 1),
@@ -5113,7 +5931,7 @@ def _render_project_card_item(p, idx, ui_info, is_compact, bucket, v16_set, m12_
         if hub else ""
     )
     mirror_btn = (
-        f'<a class="rc-btn" href="{html.escape(p["mirror_url"])}" target="_blank" rel="noopener noreferrer">{html.escape(t_py("pill_mirror"))}</a>'
+        f'<a class="rc-btn" href="{html.escape(p["mirror_url"])}" target="_blank" rel="noopener">{html.escape(t_py("pill_mirror"))}</a>'
         if p.get("mirror_url") else ""
     )
     p_url_low = str(p.get("url") or "").lower()
@@ -5143,8 +5961,38 @@ def _render_project_card_item(p, idx, ui_info, is_compact, bucket, v16_set, m12_
     stats_txt = _clip(p.get("stats_line") or p["repo"], 115)
     rev_date = p.get("reviewed_date") or "2026-12-21"
     hist_href = f"{asset_prefix}ports/{hub}/" if hub else p["url"]
-    hist_attrs = "" if hub else ' target="_blank" rel="noopener noreferrer"'
+    hist_attrs = "" if hub else ' target="_blank" rel="noopener"'
     kpi_slug = _kpi_port_slug(p["id"], top_kpi_ids)
+
+    mw_v22 = ui_info.get("mw_v22")
+    v22_pill_html = ""
+    v22_drawer_html = ""
+    if mw_v22 and mw_v22.get("playable") and not is_arch:
+        cov22 = mw_v22["coverage"]
+        bd22 = mw_v22["breakdown"]
+        ax22 = mw_v22["axes"]
+        hints22 = mw_v22.get("readiness_hints") or []
+        v22_tip = t_py("v22_pill_tip").replace("{cov}", f"{cov22['tier']} ({cov22['label']})")
+        v22_pill_html = (
+            f'<span class="mw-v22b" title="{html.escape(v22_tip)}">'
+            f'{mw_v22["score"]:.1f} {html.escape(mw_v22["grade"])} · v2.2</span>'
+        )
+        hints_html = (
+            f'<br><b>{html.escape(t_py("v22_ready_lbl"))}:</b> {html.escape(" · ".join(hints22))}'
+            if hints22 else ""
+        )
+        v22_drawer_html = (
+            f'<div class="rc-v22-box">'
+            f'<b>{html.escape(t_py("v22_drawer_head"))}: {mw_v22["score"]:.1f} {html.escape(mw_v22["grade"])}</b> · '
+            f'P1 {bd22["perf"]:.1f} · P2 {bd22["visuals"]:.1f} · P3 {bd22["stability"]:.1f} · '
+            f'P4 {bd22["breadth"]:.1f} · P5 {bd22["arch"]:.1f} · P6 {bd22["accessibility"]:.1f}<br>'
+            f'<b>{html.escape(t_py("v22_cov_lbl"))}:</b> {html.escape(cov22["tier"])} ({html.escape(cov22["label"])}) · '
+            f'<b>Air/16G:</b> {html.escape(ax22["air_16gb"])} · '
+            f'<b>FG/ANE:</b> {html.escape(ax22["fg_ane_pacing"])} · '
+            f'<b>Post-Rosetta:</b> {html.escape(ax22["post_rosetta"])}'
+            f'{hints_html}'
+            f'</div>'
+        )
 
     if is_compact:
         sec_actions = f'<div class="rc-v2-actions">{hub_btn}{mirror_btn}</div>' if (hub_btn or mirror_btn) else ""
@@ -5172,6 +6020,7 @@ def _render_project_card_item(p, idx, ui_info, is_compact, bucket, v16_set, m12_
             f'<div class="rc-score-col">'
             f'<div class="mw-score-badge"><span class="mw-score-num rc-mw-score">{mw["score"]:.1f}</span>'
             f'<span class="mw-grade-pill {grade_tone}">{html.escape(mw["grade"])}</span></div>'
+            f'{v22_pill_html}'
             f'</div>'
             f'{sec_act_html}</div></div>'
             f'<div class="rc-v2-meta"><div class="pill-row"><span class="pill {ver_cls}">{html.escape(ver_label)}</span>{stack_pill}</div>'
@@ -5202,7 +6051,7 @@ def _render_project_card_item(p, idx, ui_info, is_compact, bucket, v16_set, m12_
         mw_bars.append(
             f'<div class="rc-mw-pill">'
             f'<div class="rc-mw-pill-top"><span>{html.escape(p_lbl)}</span><strong>{p_val:.1f}/{p_max}</strong></div>'
-            f'<div class="rc-mw-bar-track"><div class="rc-mw-bar-fill" style="width:{p_pct:.0f}%"></div></div>'
+            f'<i class="rc-mw-bar" style="--w:{p_pct:.0f}%"></i>'
             f'</div>'
         )
     pen_val = float(bd.get("penalty") or 0.0)
@@ -5211,7 +6060,7 @@ def _render_project_card_item(p, idx, ui_info, is_compact, bucket, v16_set, m12_
         mw_bars.append(
             f'<div class="rc-mw-pill is-pen">'
             f'<div class="rc-mw-pill-top"><span>{html.escape(t_py("mw_penalty_lbl"))}</span><strong>{pen_val:.1f}</strong></div>'
-            f'<div class="rc-mw-bar-track"><div class="rc-mw-bar-fill is-pen" style="width:{pen_pct:.0f}%"></div></div>'
+            f'<i class="rc-mw-bar is-pen" style="--w:{pen_pct:.0f}%"></i>'
             f'</div>'
         )
     block_a_html = (
@@ -5254,7 +6103,7 @@ def _render_project_card_item(p, idx, ui_info, is_compact, bucket, v16_set, m12_
             src_url = blk.get("source_url") or ""
             src_lbl = blk.get("source_label") or ""
             link_html = (
-                f'<a class="rc-blocker-link" href="{html.escape(src_url)}" target="_blank" rel="noopener noreferrer">{html.escape(src_lbl)} ↗</a>'
+                f'<a class="rc-blocker-link" href="{html.escape(src_url)}" target="_blank" rel="noopener">{html.escape(src_lbl)} ↗</a>'
                 if (src_url and src_lbl) else ""
             )
             li_cls = "rc-blocker-item sev-major" if is_maj else "rc-blocker-item"
@@ -5280,14 +6129,14 @@ def _render_project_card_item(p, idx, ui_info, is_compact, bucket, v16_set, m12_
         f'<div class="rc-rank">{idx + 1}</div>'
         f'<div class="rc-avatar" style="--accent:{html.escape(p["accent"])}">{avatar_img_html(p["initials"], owner, use_gh_av, local_avatar=p.get("local_avatar") or "", asset_prefix=asset_prefix)}</div>'
         f'<div style="min-width:0"><h3 class="rc-name">{html.escape(p["name"])}</h3>'
-        f'<a class="rc-repo" href="{html.escape(p["url"])}" target="_blank" rel="noopener noreferrer" data-mw-kpi="out:{kpi_slug}">{html.escape(p["repo"])}</a></div>'
+        f'<a class="rc-repo" href="{html.escape(p["url"])}" target="_blank" rel="noopener" data-mw-kpi="out:{kpi_slug}">{html.escape(p["repo"])}</a></div>'
         f'</div>'
         f'<div class="rc-v2-right">'
         f'<div class="rc-score-col">'
         f'<div class="mw-score-badge">'
         f'<span class="mw-score-num rc-mw-score">{mw["score"]:.1f}</span>'
         f'<span class="mw-grade-pill {grade_tone}">{html.escape(t_py("mw_grade_prefix"))} {html.escape(mw["grade"])}</span>'
-        f'</div></div>'
+        f'</div>{v22_pill_html}</div>'
         f'<span class="act-badge {act_cls}"><i></i>{html.escape(t_py(act_key))}</span>'
         f'</div></div>'
         f'<div class="rc-v2-meta">'
@@ -5304,13 +6153,13 @@ def _render_project_card_item(p, idx, ui_info, is_compact, bucket, v16_set, m12_
         f'<p class="rc-short">{html.escape(short_txt)}</p>'
         f'<div class="rc-v2-actions">'
         f'{hub_btn}{mirror_btn}'
-        f'<a class="rc-btn" href="{html.escape(p["url"])}" target="_blank" rel="noopener noreferrer" data-mw-kpi="out:{kpi_slug}">{html.escape(ext_label)}</a>'
+        f'<a class="rc-btn" href="{html.escape(p["url"])}" target="_blank" rel="noopener" data-mw-kpi="out:{kpi_slug}">{html.escape(ext_label)}</a>'
         f'<button class="rc-btn rc-badge-btn" type="button" data-badge-id="{html.escape(p["id"])}" data-mw-kpi="badge:{kpi_slug}">{html.escape(t_py("btn_badge"))}</button>'
         f'</div>'
         f'<details class="rc-tech-details" name="port-card">'
         f'<summary class="rc-tech-summary"><span>{html.escape(details_lbl)}</span><span class="rc-tech-chev" aria-hidden="true">+</span></summary>'
         f'<div class="rc-tech-body">'
-        f'{block_a_html}{block_b_html}'
+        f'{block_a_html}{v22_drawer_html}{block_b_html}'
         f'<div class="rc-status-grid">'
         f'<div class="rc-drawer-sec"><div class="rc-drawer-head">{html.escape(t_py("drawer_highlights_head"))}</div>{works_ul_html}</div>'
         f'<div class="rc-drawer-sec"><div class="rc-drawer-head">{html.escape(t_py("drawer_blockers_head"))}</div>{blockers_ul_html}</div>'
@@ -5405,7 +6254,7 @@ def render_mac_tests_html(mac_tests, t_py, tr_py, preview_limit=8):
             f'<td>{status_pill}</td>'
             f'<td class="mt-notes"><div class="mt-note-txt" role="button" tabindex="0" aria-expanded="false" title="{html.escape(t_py("mt_note_toggle"))}">{html.escape(tr_py(r["notes"]))}</div>'
             f'<button type="button" class="mt-note-btn" aria-expanded="false" data-more="{html.escape(more_lbl)}" data-less="{html.escape(less_lbl)}">{html.escape(more_lbl)}</button></td>'
-            f'<td><a class="mt-src" href="{html.escape(r["source_url"])}" target="_blank" rel="noopener noreferrer">{html.escape(r["source_label"])} ↗</a></td>'
+            f'<td><a class="mt-src" href="{html.escape(r["source_url"])}" target="_blank" rel="noopener">{html.escape(r["source_label"])} ↗</a></td>'
             f'</tr>'
         )
     needs_more = len(ordered) > preview_limit
@@ -5451,9 +6300,9 @@ def render_faq_html(t_py):
     return (
         f'<section class="section-block" id="faq">'
         f'<div class="sec-head"><div>'
-        f'<div class="micro-kicker" data-i18n="faq_kicker">{html.escape(t_py("faq_kicker"))}</div>'
-        f'<h2 class="sec-title" data-i18n="faq_title">{html.escape(t_py("faq_title"))}</h2>'
-        f'<p class="sec-sub" data-i18n="faq_sub">{html.escape(t_py("faq_sub"))}</p>'
+        f'<div class="micro-kicker">{html.escape(t_py("faq_kicker"))}</div>'
+        f'<h2 class="sec-title">{html.escape(t_py("faq_title"))}</h2>'
+        f'<p class="sec-sub">{html.escape(t_py("faq_sub"))}</p>'
         f'</div></div>'
         f'<div class="faq-list">{"".join(items)}</div>'
         f'</section>'
@@ -5947,7 +6796,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         f'<div class="ticker-item"><span class="ticker-dot"></span><div class="ticker-text">'
         f'<time class="ticker-date" datetime="{html.escape(c.get("timestamp") or meta["last_updated_utc"])}">{html.escape(c["date"])}</time>'
         f'{html.escape(tr_py(c.get("title") or c["text"]))}</div></div>'
-        for c in (changelog[1:9] if len(changelog) > 1 else [])
+        for c in (changelog[1:4] if len(changelog) > 1 else [])
     )
     player_wins = compute_player_wins_cards(meta, projects, mac_tests, t_py, lang=lang)
     wins_sub_txt = player_wins["subtitle"]
@@ -5974,7 +6823,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
     best_picks = _compute_best_picks_by_mac(projects, mac_tests, mw_by_pid, as_of_day)
     best_picks_html = "".join(
         f'<a class="bp-card" href="#proj-{html.escape(bp["project_id"])}">'
-        f'<span class="bp-kicker" data-i18n="{bp["lbl_key"]}">{html.escape(t_py(bp["lbl_key"]))}</span>'
+        f'<span class="bp-kicker">{html.escape(t_py(bp["lbl_key"]))}</span>'
         f'<span class="bp-port">{html.escape(bp["project_name"])}</span>'
         f'<span class="bp-meta">{bp["fps"]:.1f} FPS · {html.escape(bp["res_fmt"])}</span>'
         f'</a>'
@@ -6018,7 +6867,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         )
         return (
             f'<a class="hero-tier-card" data-tier="{tier_key}" href="{html.escape(href)}">'
-            f'<div class="hero-tier-top"><span class="hero-tier-lbl" data-i18n="{lbl_key}">{html.escape(t_py(lbl_key))}</span>'
+            f'<div class="hero-tier-top"><span class="hero-tier-lbl">{html.escape(t_py(lbl_key))}</span>'
             f'<span class="hero-tier-grade">{html.escape(sample_pill)}</span></div>'
             f'<div class="hero-tier-fps">{fps_html}</div>'
             f'<div class="hero-tier-port">{html.escape(peak_line)}</div>'
@@ -6042,64 +6891,98 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
     pulse_alert_txt = t_py("hero_pulse_alert").replace("{n}", str(progress_pulse["active_alerts_count"]))
 
     launchers_list = (ecosystem or {}).get("launchers") or []
-    lch_americas = next((l for l in launchers_list if l.get("id") == "americas-launcher-macos"), launchers_list[0] if launchers_list else None)
-    lch_winmac = next((l for l in launchers_list if l.get("id") == "winmac-launcher-macos"), launchers_list[1] if len(launchers_list) > 1 else None)
+    multi_port_lchs = [l for l in launchers_list if l.get("role") == "multi_port" or l.get("id") == "americas-launcher-macos"]
+    official_port_lchs = [l for l in launchers_list if l not in multi_port_lchs]
 
-    def _compact_lch_col(lch, desc_key, warn_pair=("", ""), col_id=""):
+    def _lch_port_id(lch):
+        explicit_pid = str(lch.get("project_id") or "").strip()
+        if explicit_pid:
+            return explicit_pid
+        mapped = LAUNCHER_SUPPORTED_PROJECTS.get(str(lch.get("id") or "")) or ()
+        return mapped[0] if len(mapped) == 1 else ""
+
+    def _lch_sort_key(lch):
+        pid = _lch_port_id(lch)
+        mw_l = mw_by_pid.get(pid) or {}
+        p_l = proj_by_id.get(pid) or {}
+        return (-float(mw_l.get("score") or 0.0), -float(p_l.get("score") or 0.0), str(lch.get("id") or ""))
+
+    official_port_lchs.sort(key=_lch_sort_key)
+
+    def _compact_lch_col(lch, full_width=False):
         if not lch:
             return ""
-        l_id = html.escape(str(lch.get("id") or ""))
+        l_id_raw = str(lch.get("id") or "")
         l_name = html.escape(str(lch.get("name") or ""))
         l_ver_raw = str(lch.get("version") or "")
         l_ver = html.escape(l_ver_raw)
         l_stars = lch.get("stars")
         stars_span = f'<span class="lch-pill">★ {html.escape(str(l_stars))}</span>' if l_stars is not None else ""
-        logo_rel = lch.get("logo")
-        logo_img = (
-            f'<img class="lch-col-logo" src="{asset_prefix}{html.escape(logo_rel)}" alt="{l_name} logo" width="48" height="48" loading="eager" decoding="async">'
-            if logo_rel else ""
+        pid = _lch_port_id(lch)
+        mw_l = mw_by_pid.get(pid) if pid else None
+        role_pill = (
+            f'<span class="lch-pill">{html.escape(t_py("lch_role_multi"))}</span>'
+            if full_width else (
+                f'<span class="lch-pill">MW {mw_l["score"]:.1f} {html.escape(mw_l["grade"])}</span>'
+                if mw_l else ""
+            )
         )
-        short_desc_raw = lch.get("short_desc")
-        mw_lbl_lch = _mw_version_label(meta)
-        if short_desc_raw:
-            desc_txt = tr_py(short_desc_raw).replace("{version}", l_ver_raw).replace("MW-Score v2.0", mw_lbl_lch)
+        logo_rel = lch.get("logo")
+        if logo_rel:
+            logo_el = f'<img class="lch-col-logo" src="{asset_prefix}{html.escape(logo_rel)}" alt="{l_name} logo" width="48" height="48" loading="eager" decoding="async">'
         else:
-            desc_txt = t_py(desc_key).replace("{version}", l_ver_raw).replace("MW-Score v2.0", mw_lbl_lch)
-        w_tag, w_raw = warn_pair
+            init_txt = html.escape(str(lch.get("initials") or (lch.get("name") or "MW")[:2]).upper())
+            acc_col = html.escape(str(lch.get("accent") or "#38bdf8"))
+            logo_el = f'<div class="rc-avatar" style="--accent:{acc_col};width:48px;height:48px;flex-shrink:0">{init_txt}</div>'
+        short_desc_raw = lch.get("short_desc") or ""
+        mw_lbl_lch = _mw_version_label(meta)
+        desc_txt = tr_py(short_desc_raw).replace("{version}", l_ver_raw).replace("MW-Score v2.0", mw_lbl_lch)
+        w_tag, w_raw = active_project_warning(projects, pid) if pid else ("", "")
         if w_raw:
             w_tr = tr_py(w_raw) if tr_py else w_raw
             w_prefix = f"{w_tag}: " if w_tag else ""
             warn_html = f'<div class="lch-col-warn">{html.escape(w_prefix + w_tr)}</div>'
         else:
             warn_html = ""
-        id_attr = f' id="{html.escape(col_id)}"' if col_id else ""
-        l_id_raw = str(lch.get("id") or "").lower()
-        lch_kpi = "launcher-out:americas" if "americas" in l_id_raw else ("launcher-out:winmac" if "winmac" in l_id_raw else "launcher-out:other")
+        id_attr = f' id="launcher-{html.escape(l_id_raw)}"' if l_id_raw else ""
+        kpi_map = {
+            "americas-launcher-macos": "launcher-out:americas",
+            "winmac-launcher-macos": "launcher-out:winmac",
+            "hybridmac-app": "launcher-out:hybridmac",
+            "fds-app": "launcher-out:fds",
+            "hayt-app": "launcher-out:hayt",
+        }
+        lch_kpi = kpi_map.get(l_id_raw.lower(), "launcher-out:other")
+        url_low = str(lch.get("url") or "").lower()
+        dl_label = t_py("launcher_btn_download_codeberg") if "codeberg.org" in url_low else t_py("launcher_btn_download")
+        repo_label = t_py("launcher_btn_repo_codeberg") if "codeberg.org" in url_low else t_py("launcher_btn_repo")
+        col_cls = "lch-col lch-full" if full_width else "lch-col"
         return (
-            f'<div class="lch-col"{id_attr}>'
-            f'<div class="lch-col-head">{logo_img}<div><h3 class="lch-col-title">{l_name}</h3>'
-            f'<div class="lch-meta-row" style="margin-top:4px"><span class="lch-pill ver">{l_ver}</span>{stars_span}</div></div></div>'
+            f'<div class="{col_cls}"{id_attr}>'
+            f'<div class="lch-col-head">{logo_el}<div><h3 class="lch-col-title">{l_name}</h3>'
+            f'<div class="lch-meta-row" style="margin-top:4px"><span class="lch-pill ver">{l_ver}</span>{role_pill}{stars_span}</div></div></div>'
             f'<p class="lch-col-desc">{html.escape(desc_txt)}</p>'
             f'{warn_html}'
             f'<div class="lch-col-foot">'
-            f'<a class="lch-cta-primary" href="{html.escape(lch.get("releases_url") or "")}" target="_blank" rel="noopener noreferrer" data-i18n="launcher_btn_download" data-mw-kpi="{lch_kpi}">{html.escape(t_py("launcher_btn_download"))}</a>'
-            f'<a class="rc-btn" href="{html.escape(lch.get("url") or "")}" target="_blank" rel="noopener noreferrer" data-i18n="launcher_btn_repo" data-mw-kpi="{lch_kpi}">{html.escape(t_py("launcher_btn_repo"))}</a>'
+            f'<a class="lch-cta-primary" href="{html.escape(lch.get("releases_url") or "")}" target="_blank" rel="noopener" data-mw-kpi="{lch_kpi}">{html.escape(dl_label)}</a>'
+            f'<a class="rc-btn" href="{html.escape(lch.get("url") or "")}" target="_blank" rel="noopener" data-mw-kpi="{lch_kpi}">{html.escape(repo_label)}</a>'
             f'</div></div>'
         )
 
-    winmac_lch_warn = active_project_warning(projects, "winmac-sahib453")
+    lch_cards_html = "".join(_compact_lch_col(lch, full_width=True) for lch in multi_port_lchs) + "".join(
+        _compact_lch_col(lch, full_width=False) for lch in official_port_lchs
+    )
     launcher_section_html = (
         f'\n    <section class="launcher-box" id="mac-launcher">\n'
-        f'      <div class="lch-kicker" data-i18n="launcher_kicker">{html.escape(t_py("launcher_kicker"))}</div>\n'
-        f'      <h2 class="sec-title" style="margin-top:4px;font-size:1.3rem" data-i18n="launcher_unified_title">{html.escape(t_py("launcher_unified_title"))}</h2>\n'
+        f'      <div class="lch-kicker">{html.escape(t_py("launcher_kicker"))}</div>\n'
+        f'      <h2 class="sec-title" style="margin-top:4px;font-size:1.3rem">{html.escape(t_py("launcher_unified_title"))}</h2>\n'
         f'      <div class="launcher-grid-2">\n'
-        f'        {_compact_lch_col(lch_americas, "launcher_americas_short")}\n'
-        f'        {_compact_lch_col(lch_winmac, "launcher_winmac_short", warn_pair=winmac_lch_warn, col_id="launcher-winmac-launcher-macos")}\n'
+        f'        {lch_cards_html}\n'
         f'      </div>\n'
         f'      <div class="lch-reqs-bar">\n'
-        f'        <div data-i18n="launcher_req_hw">{html.escape(t_py("launcher_req_hw"))}</div>\n'
-        f'        <div data-i18n="launcher_req_os">{html.escape(t_py("launcher_req_os"))}</div>\n'
-        f'        <div data-i18n="launcher_req_clean">{html.escape(t_py("launcher_req_clean"))}</div>\n'
+        f'        <div>{html.escape(t_py("launcher_req_hw"))}</div>\n'
+        f'        <div>{html.escape(t_py("launcher_req_os"))}</div>\n'
+        f'        <div>{html.escape(t_py("launcher_req_clean"))}</div>\n'
         f'      </div>\n'
         f'    </section>\n'
     ) if launchers_list else ""
@@ -6126,9 +7009,9 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         f'\n    <section class="bt-box" id="dev-breakthroughs" aria-labelledby="bt-heading">\n'
         f'      <div class="bt-head">\n'
         f'        <div>\n'
-        f'          <div class="bt-kicker" data-i18n="bt_kicker">{html.escape(t_py("bt_kicker"))}</div>\n'
-        f'          <h2 class="sec-title" id="bt-heading" style="margin-top:4px;font-size:1.28rem" data-i18n="bt_title">{html.escape(t_py("bt_title"))}</h2>\n'
-        f'          <p class="bt-sub" data-i18n="bt_sub">{html.escape(t_py("bt_sub"))}</p>\n'
+        f'          <div class="bt-kicker">{html.escape(t_py("bt_kicker"))}</div>\n'
+        f'          <h2 class="sec-title" id="bt-heading" style="margin-top:4px;font-size:1.28rem">{html.escape(t_py("bt_title"))}</h2>\n'
+        f'          <p class="bt-sub">{html.escape(t_py("bt_sub"))}</p>\n'
         f'        </div>\n'
         f'        <span class="bt-ver-pill">Playbook {html.escape(pb_ver)} · {guides_n} Blueprints</span>\n'
         f'      </div>\n'
@@ -6136,7 +7019,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         f'      <div class="bt-foot">\n'
         f'        <div class="bt-foot-txt">{html.escape(bt_more_txt)}</div>\n'
         f'        <div class="bt-foot-actions">\n'
-        f'          <a class="rc-btn" href="{asset_prefix}playbook/" data-i18n="bt_cta_playbook">{html.escape(t_py("bt_cta_playbook"))}</a>\n'
+        f'          <a class="rc-btn" href="{asset_prefix}playbook/">{html.escape(t_py("bt_cta_playbook"))}</a>\n'
         f'          <a class="rc-btn" href="{asset_prefix}playbook/delta.md" data-mw-kpi="pb-raw">{html.escape(bt_delta_lbl)}</a>\n'
         f'        </div>\n'
         f'      </div>\n'
@@ -6184,7 +7067,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         (f"{asset_prefix}bench/", "nav_bench"),
     ]
     nav_html = f'<a href="{asset_prefix}playbook/" class="nav-pb">Playbook</a>' + "".join(
-        f'<a href="{href}" data-i18n="{key}">{html.escape(t_py(key))}</a>'
+        f'<a href="{href}">{html.escape(t_py(key))}</a>'
         for href, key in nav_links
     )
 
@@ -6361,7 +7244,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         </nav>
       </div>
       <div class="topbar-right">
-        <div class="live-pill"><span class="live-dot"></span><time id="updated-rel" datetime="{html.escape(meta['last_updated_utc'])}" data-i18n="updated_recently">{html.escape(t_py("updated_recently"))}</time></div>
+        <div class="live-pill"><span class="live-dot"></span><time id="updated-rel" datetime="{html.escape(meta['last_updated_utc'])}">{html.escape(t_py("updated_recently"))}</time></div>
         <div class="lang-wrap">
           <button id="lang-btn" class="icon-btn lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Language selector">🌐 <span id="lang-code">{lang.upper()}</span> ▾</button>
           <div id="lang-menu" class="lang-menu" role="menu" aria-hidden="true">{lang_menu_html}</div>
@@ -6382,11 +7265,11 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         <div>
           <div class="hero-top-row">
             <div class="hero-fresh-pill"><span class="live-dot"></span><span>{html.escape(hero_fresh_txt)}</span></div>
-            <a class="hero-star-pill" href="{gh_url}" target="_blank" rel="noopener noreferrer" data-i18n="cta_star">{html.escape(t_py("cta_star"))}</a>
+            <a class="hero-star-pill" href="{gh_url}" target="_blank" rel="noopener">{html.escape(t_py("cta_star"))}</a>
           </div>
-          <h1 class="hero-title" data-i18n="hero_h1_q">{html.escape(t_py("hero_h1_q"))}</h1>
+          <h1 class="hero-title">{html.escape(t_py("hero_h1_q"))}</h1>
           <p class="hero-verdict" id="hero-verdict" role="status" data-i18n="hero_h1_verdict">{html.escape(t_py("hero_h1_verdict"))}</p>
-          <p class="hero-sub" data-i18n="hero_sub_v2">{html.escape(t_py("hero_sub_v2"))}</p>
+          <p class="hero-sub">{html.escape(t_py("hero_sub_v2"))}</p>
           <div class="hero-pulse-bar" aria-label="7-day momentum pulse">
             <span>{html.escape(pulse_tests_txt)} <span class="hero-pulse-delta">({html.escape(pulse_delta_txt)})</span></span>
             <span class="hero-pulse-sep" aria-hidden="true">·</span>
@@ -6399,13 +7282,13 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         <div class="hero-right">
           <div class="mac-checker-spotlight" id="mac-checker">
             <div class="mc-spot-head">
-              <span class="mc-lbl" data-i18n="mc_label">{html.escape(t_py("mc_label"))}</span>
-              <span class="mc-spot-title" data-i18n="mc_spot_title">{html.escape(t_py("mc_spot_title"))}</span>
+              <span class="mc-lbl">{html.escape(t_py("mc_label"))}</span>
+              <span class="mc-spot-title">{html.escape(t_py("mc_spot_title"))}</span>
             </div>
             <div class="mc-group">
-              <div class="mc-group-lbl" data-i18n="mc_pick_chip">{html.escape(t_py("mc_pick_chip"))}</div>
+              <div class="mc-group-lbl">{html.escape(t_py("mc_pick_chip"))}</div>
               <div class="mc-btn-row" role="group" aria-label="Apple Silicon chip">
-                <button type="button" class="mc-pill-btn active" data-mt-family="all" aria-pressed="true" data-i18n="filter_all">{html.escape(t_py("filter_all"))}</button>
+                <button type="button" class="mc-pill-btn active" data-mt-family="all" aria-pressed="true">{html.escape(t_py("filter_all"))}</button>
                 <button type="button" class="mc-pill-btn" data-mt-family="m1" aria-pressed="false">M1</button>
                 <button type="button" class="mc-pill-btn" data-mt-family="m2" aria-pressed="false">M2</button>
                 <button type="button" class="mc-pill-btn" data-mt-family="m3" aria-pressed="false">M3</button>
@@ -6415,9 +7298,9 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
               </div>
             </div>
             <div class="mc-group">
-              <div class="mc-group-lbl" data-i18n="mc_pick_ram">{html.escape(t_py("mc_pick_ram"))}</div>
+              <div class="mc-group-lbl">{html.escape(t_py("mc_pick_ram"))}</div>
               <div class="mc-btn-row" role="group" aria-label="Unified memory">
-                <button type="button" class="mc-pill-btn active" data-mc-ram="all" aria-pressed="true" data-i18n="mc_ram_all">{html.escape(t_py("mc_ram_all"))}</button>
+                <button type="button" class="mc-pill-btn active" data-mc-ram="all" aria-pressed="true">{html.escape(t_py("mc_ram_all"))}</button>
                 <button type="button" class="mc-pill-btn" data-mc-ram="16" aria-pressed="false">16 GB</button>
                 <button type="button" class="mc-pill-btn" data-mc-ram="24" aria-pressed="false">24 GB</button>
                 <button type="button" class="mc-pill-btn" data-mc-ram="32" aria-pressed="false">32-36 GB</button>
@@ -6425,7 +7308,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
               </div>
             </div>
             <div class="mc-spot-verdict">
-              <div class="mc-hint" id="mc-hint" data-i18n="mc_default">{html.escape(t_py("mc_default"))}</div>
+              <div class="mc-hint" id="mc-hint">{html.escape(t_py("mc_default"))}</div>
               <div class="mc-verdict-row" id="mc-verdict-row" style="display:none;border-top:0;padding-top:0">
                 <div class="mc-verdict-txt" id="mc-verdict" aria-live="polite"></div>
               </div>
@@ -6433,8 +7316,8 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
             <div class="mc-spot-actions">
               <a id="mc-jump-tests" class="mc-jump-btn" href="#mac-tests">{html.escape(mc_jump_init_txt)}</a>
               <a id="mc-hub-link" class="rc-btn" href="{asset_prefix}m4/" style="display:none" data-mw-kpi="mc-hub-cta" data-mw-dedupe="1">{html.escape(t_py("mc_hub_cta").replace("{chip}", "M4"))}</a>
-              <button id="mc-copy" class="rc-btn" type="button" data-i18n="mc_copy">{html.escape(t_py("mc_copy"))}</button>
-              <a class="rc-btn" href="{bench_issue}" target="_blank" rel="noopener noreferrer" data-i18n="cta_benchmark" data-mw-kpi="submit-benchmark">{html.escape(t_py("cta_benchmark"))}</a>
+              <button id="mc-copy" class="rc-btn" type="button">{html.escape(t_py("mc_copy"))}</button>
+              <a class="rc-btn" href="{bench_issue}" target="_blank" rel="noopener" data-mw-kpi="submit-benchmark">{html.escape(t_py("cta_benchmark"))}</a>
             </div>
           </div>
         </div>
@@ -6448,21 +7331,21 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
     <section class="wins-section" id="changelog" aria-label="{html.escape(t_py('wins_title'))}">
       <div class="wins-head">
         <div>
-          <div class="micro-kicker" data-i18n="wins_kicker">{html.escape(t_py("wins_kicker"))}</div>
-          <h2 class="wins-title" data-i18n="wins_title">{html.escape(t_py("wins_title"))}</h2>
+          <div class="micro-kicker">{html.escape(t_py("wins_kicker"))}</div>
+          <h2 class="wins-title">{html.escape(t_py("wins_title"))}</h2>
           <div class="wins-sub">{html.escape(wins_sub_txt)}</div>
         </div>
         <time class="wins-date" datetime="{html.escape(latest_cl.get('timestamp') or meta['last_updated_utc'])}">{html.escape(latest_cl.get('date') or '')}</time>
       </div>
       <div class="wins-grid">{wins_cards_html}</div>
       <details id="changelog-details" class="tech-log-details">
-        <summary class="tech-log-summary"><span data-i18n="tech_log_summary">{html.escape(t_py("tech_log_summary"))}</span><span class="faq-chev" aria-hidden="true">+</span></summary>
+        <summary class="tech-log-summary"><span>{html.escape(t_py("tech_log_summary"))}</span><span class="faq-chev" aria-hidden="true">+</span></summary>
         <div class="tech-log-body">
           {f'<span class="brief-delta">{html.escape(latest_delta_txt)}</span>' if latest_delta_txt else ''}
           {f'<div class="brief-title" style="margin:0">{html.escape(latest_title_txt)}</div>' if latest_title_txt else ''}
           <ul class="brief-list">{brief_items_html}</ul>
           <div class="brief-prev">
-            <span class="brief-prev-lbl" data-i18n="brief_earlier">{html.escape(t_py("brief_earlier"))}</span>
+            <span class="brief-prev-lbl">{html.escape(t_py("brief_earlier"))}</span>
             <div class="ticker-scroll" id="ticker-scroll">{prev_ticker_html}</div>
           </div>
         </div>
@@ -6472,13 +7355,13 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
     <section class="overall-card" style="margin-top:0">
       <div class="overall-top">
         <div>
-          <div class="micro-kicker" data-i18n="overall_kicker_v2">{html.escape(t_py("overall_kicker_v2"))}</div>
+          <div class="micro-kicker">{html.escape(t_py("overall_kicker_v2"))}</div>
           <div class="giant-pct">{fast_mw_res["score"]:.1f}<span>/100</span></div>
           <p class="leader-line" id="leader-line">{leader_html}</p>
         </div>
         <div class="stat-tiles">
-          <div class="stat-tile"><div class="stat-val">{fast_mw_res["score"]:.1f} · {html.escape(fast_mw_res["grade"])}</div><div class="stat-lbl" data-i18n="stat_mw_leader">{html.escape(t_py("stat_mw_leader"))}</div></div>
-          <div class="stat-tile"><div class="stat-val">{native_mw_res["score"]:.1f} · {html.escape(native_mw_res["grade"])}</div><div class="stat-lbl" data-i18n="stat_best_native">{html.escape(t_py("stat_best_native"))}</div></div>
+          <div class="stat-tile"><div class="stat-val">{fast_mw_res["score"]:.1f} · {html.escape(fast_mw_res["grade"])}</div><div class="stat-lbl">{html.escape(t_py("stat_mw_leader"))}</div></div>
+          <div class="stat-tile"><div class="stat-val">{native_mw_res["score"]:.1f} · {html.escape(native_mw_res["grade"])}</div><div class="stat-lbl">{html.escape(t_py("stat_best_native"))}</div></div>
           <div class="stat-tile"><div class="stat-val">{main_ports_n}</div><div class="stat-lbl" data-i18n="stat_active_verified">{html.escape(t_py("stat_active_verified"))}</div></div>
           <div class="stat-tile"><div class="stat-val">{len(mac_tests)}</div><div class="stat-lbl" data-i18n="stat_audited_runs">{html.escape(t_py("stat_audited_runs"))}</div></div>
         </div>
@@ -6486,8 +7369,8 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
 
       <div class="bar-mode-bar">
         <div class="bar-mode-toggle" role="group" aria-label="Progress bar scale">
-          <button type="button" class="bar-mode-btn" data-bar-mode="full" data-i18n="bar_mode_full">{html.escape(t_py("bar_mode_full"))}</button>
-          <button type="button" class="bar-mode-btn is-active" data-bar-mode="zoom" data-i18n="bar_mode_zoom">{html.escape(t_py("bar_mode_zoom"))}</button>
+          <button type="button" class="bar-mode-btn" data-bar-mode="full">{html.escape(t_py("bar_mode_full"))}</button>
+          <button type="button" class="bar-mode-btn is-active" data-bar-mode="zoom">{html.escape(t_py("bar_mode_zoom"))}</button>
         </div>
       </div>
 
@@ -6495,7 +7378,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         <div class="bar-view bar-view-full">
           <div class="bar-track-block">
             <div class="bar-track-head">
-              <span class="bar-track-title" data-i18n="bar_fast_title">{html.escape(t_py("bar_fast_title"))}</span>
+              <span class="bar-track-title">{html.escape(t_py("bar_fast_title"))}</span>
               <span class="bar-track-pct" style="color:var(--orange)">{fast_mw_res['score']:.1f}/100 · {html.escape(fast_mw_res['grade'])}</span>
             </div>
             <div class="bar-stage">
@@ -6519,7 +7402,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
 
           <div class="bar-track-block">
             <div class="bar-track-head">
-              <span class="bar-track-title" data-i18n="bar_native_title">{html.escape(t_py("bar_native_title"))}</span>
+              <span class="bar-track-title">{html.escape(t_py("bar_native_title"))}</span>
               <span class="bar-track-pct">{native_mw_res['score']:.1f}/100 · {html.escape(native_mw_res['grade'])}</span>
             </div>
             <div class="bar-stage">
@@ -6539,13 +7422,13 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
                 </div>
               </div>
               <div class="milestone-row mw-ticks">
-                <div class="ms-item"><span class="ms-pct">0</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_groundwork">{html.escape(t_py("ms_groundwork"))}</span></span></div>
-                <div class="ms-item"><span class="ms-pct">18</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="mw_tick_menu">{html.escape(t_py("mw_tick_menu"))}</span></span></div>
-                <div class="ms-item"><span class="ms-pct">30</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="ms_playable">{html.escape(t_py("ms_playable"))}</span></span></div>
-                <div class="ms-item"><span class="ms-pct">50</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="mw_tick_tuned">{html.escape(t_py("mw_tick_tuned"))}</span></span></div>
-                <div class="ms-item"><span class="ms-pct">70</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="mw_tick_smooth30">{html.escape(t_py("mw_tick_smooth30"))}</span></span></div>
-                <div class="ms-item"><span class="ms-pct">85</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="mw_tick_4k_arm64">{html.escape(t_py("mw_tick_4k_arm64"))}</span></span></div>
-                <div class="ms-item ms-end"><span class="ms-pct">100</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="mw_tick_60fps">{html.escape(t_py("mw_tick_60fps"))}</span></span></div>
+                <div class="ms-item"><span class="ms-pct">0</span><span class="ms-name"><i class="ms-dot"></i><span>{html.escape(t_py("ms_groundwork"))}</span></span></div>
+                <div class="ms-item"><span class="ms-pct">18</span><span class="ms-name"><i class="ms-dot"></i><span>{html.escape(t_py("mw_tick_menu"))}</span></span></div>
+                <div class="ms-item"><span class="ms-pct">30</span><span class="ms-name"><i class="ms-dot"></i><span>{html.escape(t_py("ms_playable"))}</span></span></div>
+                <div class="ms-item"><span class="ms-pct">50</span><span class="ms-name"><i class="ms-dot"></i><span>{html.escape(t_py("mw_tick_tuned"))}</span></span></div>
+                <div class="ms-item"><span class="ms-pct">70</span><span class="ms-name"><i class="ms-dot"></i><span>{html.escape(t_py("mw_tick_smooth30"))}</span></span></div>
+                <div class="ms-item"><span class="ms-pct">85</span><span class="ms-name"><i class="ms-dot"></i><span>{html.escape(t_py("mw_tick_4k_arm64"))}</span></span></div>
+                <div class="ms-item ms-end"><span class="ms-pct">100</span><span class="ms-name"><i class="ms-dot"></i><span>{html.escape(t_py("mw_tick_60fps"))}</span></span></div>
               </div>
             </div>
           </div>
@@ -6554,7 +7437,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         <div class="bar-view bar-view-zoom">
           <div class="bar-track-block">
             <div class="bar-track-head">
-              <span class="bar-track-title" data-i18n="bar_fast_title">{html.escape(t_py("bar_fast_title"))}</span>
+              <span class="bar-track-title">{html.escape(t_py("bar_fast_title"))}</span>
               <span class="bar-track-pct" style="color:var(--orange)">{fast_mw_res['score']:.1f}/100 · {html.escape(fast_mw_res['grade'])}</span>
             </div>
             <div class="bar-stage">
@@ -6578,7 +7461,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
 
           <div class="bar-track-block">
             <div class="bar-track-head">
-              <span class="bar-track-title" data-i18n="bar_native_title">{html.escape(t_py("bar_native_title"))}</span>
+              <span class="bar-track-title">{html.escape(t_py("bar_native_title"))}</span>
               <span class="bar-track-pct">{native_mw_res['score']:.1f}/100 · {html.escape(native_mw_res['grade'])}</span>
             </div>
             <div class="bar-stage">
@@ -6598,12 +7481,12 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
                 </div>
               </div>
               <div class="milestone-row ms-zoom-mw">
-                <div class="ms-item"><span class="ms-pct">50</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="mw_tick_tuned">{html.escape(t_py("mw_tick_tuned"))}</span></span></div>
+                <div class="ms-item"><span class="ms-pct">50</span><span class="ms-name"><i class="ms-dot"></i><span>{html.escape(t_py("mw_tick_tuned"))}</span></span></div>
                 <div class="ms-item"><span class="ms-pct">60</span></div>
-                <div class="ms-item"><span class="ms-pct">70</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="mw_tick_smooth30">{html.escape(t_py("mw_tick_smooth30"))}</span></span></div>
+                <div class="ms-item"><span class="ms-pct">70</span><span class="ms-name"><i class="ms-dot"></i><span>{html.escape(t_py("mw_tick_smooth30"))}</span></span></div>
                 <div class="ms-item"><span class="ms-pct">80</span></div>
-                <div class="ms-item"><span class="ms-pct">85</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="mw_tick_4k_arm64">{html.escape(t_py("mw_tick_4k_arm64"))}</span></span></div>
-                <div class="ms-item ms-end"><span class="ms-pct">100</span><span class="ms-name"><i class="ms-dot"></i><span data-i18n="mw_tick_60fps">{html.escape(t_py("mw_tick_60fps"))}</span></span></div>
+                <div class="ms-item"><span class="ms-pct">85</span><span class="ms-name"><i class="ms-dot"></i><span>{html.escape(t_py("mw_tick_4k_arm64"))}</span></span></div>
+                <div class="ms-item ms-end"><span class="ms-pct">100</span><span class="ms-name"><i class="ms-dot"></i><span>{html.escape(t_py("mw_tick_60fps"))}</span></span></div>
               </div>
             </div>
           </div>
@@ -6614,27 +7497,27 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
     <section class="section-block" id="leaderboard">
       <span id="fast-race" class="sr-anchor" aria-hidden="true"></span>
       <span id="native-race" class="sr-anchor" aria-hidden="true"></span>
-      <div class="micro-kicker" data-i18n="bp_kicker" style="margin-bottom:8px">{html.escape(t_py("bp_kicker"))}</div>
+      <div class="micro-kicker" style="margin-bottom:8px">{html.escape(t_py("bp_kicker"))}</div>
       <div class="bp-strip" id="best-pick-strip" aria-label="{html.escape(t_py('bp_kicker'))}">{best_picks_html}</div>
       <div class="sec-head">
         <div>
-          <div class="micro-kicker" data-i18n="lb_kicker">{html.escape(t_py("lb_kicker"))}</div>
-          <h2 class="sec-title" data-i18n="lb_title">{html.escape(t_py("lb_title"))}</h2>
-          <p class="sec-sub" data-i18n="lb_sub">{html.escape(t_py("lb_sub"))}</p>
+          <div class="micro-kicker">{html.escape(t_py("lb_kicker"))}</div>
+          <h2 class="sec-title">{html.escape(t_py("lb_title"))}</h2>
+          <p class="sec-sub">{html.escape(t_py("lb_sub"))}</p>
         </div>
         <div class="controls">
           <div class="seg-pills" role="group" aria-label="Architecture genetics filter">
-            <button type="button" class="seg-btn active" data-gen-filter="all" aria-pressed="true" data-i18n="filter_all">{html.escape(t_py("filter_all"))}</button>
-            <button type="button" class="seg-btn" data-gen-filter="zerowine" aria-pressed="false" data-i18n="gen_filter_zerowine">{html.escape(t_py("gen_filter_zerowine"))}</button>
-            <button type="button" class="seg-btn" data-gen-filter="hybrid" aria-pressed="false" data-i18n="gen_filter_hybrid">{html.escape(t_py("gen_filter_hybrid"))}</button>
-            <button type="button" class="seg-btn" data-gen-filter="d3dmetal" aria-pressed="false" data-i18n="gen_filter_d3dmetal">{html.escape(t_py("gen_filter_d3dmetal"))}</button>
-            <button type="button" class="seg-btn" data-gen-filter="16gb" aria-pressed="false" data-i18n="gen_filter_16gb">{html.escape(t_py("gen_filter_16gb"))}</button>
-            <button type="button" class="seg-btn" data-gen-filter="m1m2" aria-pressed="false" data-i18n="gen_filter_m1m2">{html.escape(t_py("gen_filter_m1m2"))}</button>
+            <button type="button" class="seg-btn active" data-gen-filter="all" aria-pressed="true">{html.escape(t_py("filter_all"))}</button>
+            <button type="button" class="seg-btn" data-gen-filter="zerowine" aria-pressed="false">{html.escape(t_py("gen_filter_zerowine"))}</button>
+            <button type="button" class="seg-btn" data-gen-filter="hybrid" aria-pressed="false">{html.escape(t_py("gen_filter_hybrid"))}</button>
+            <button type="button" class="seg-btn" data-gen-filter="d3dmetal" aria-pressed="false">{html.escape(t_py("gen_filter_d3dmetal"))}</button>
+            <button type="button" class="seg-btn" data-gen-filter="16gb" aria-pressed="false">{html.escape(t_py("gen_filter_16gb"))}</button>
+            <button type="button" class="seg-btn" data-gen-filter="m1m2" aria-pressed="false">{html.escape(t_py("gen_filter_m1m2"))}</button>
           </div>
           <select id="sort-select" class="sort-select" aria-label="Sort projects">
-            <option value="mw" data-i18n="sort_mw">{html.escape(t_py("sort_mw"))}</option>
-            <option value="fps" data-i18n="sort_fps">{html.escape(t_py("sort_fps"))}</option>
-            <option value="name" data-i18n="sort_name">{html.escape(t_py("sort_name"))}</option>
+            <option value="mw">{html.escape(t_py("sort_mw"))}</option>
+            <option value="fps">{html.escape(t_py("sort_fps"))}</option>
+            <option value="name">{html.escape(t_py("sort_name"))}</option>
           </select>
         </div>
       </div>
@@ -6656,13 +7539,13 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
     <section class="section-block" id="mac-tests">
       <div class="sec-head">
         <div>
-          <div class="micro-kicker" data-i18n="mt_kicker">{html.escape(t_py("mt_kicker"))}</div>
-          <h2 class="sec-title" data-i18n="mt_title">{html.escape(t_py("mt_title"))}</h2>
-          <p class="sec-sub" data-i18n="mt_sub">{html.escape(t_py("mt_sub"))}</p>
+          <div class="micro-kicker">{html.escape(t_py("mt_kicker"))}</div>
+          <h2 class="sec-title">{html.escape(t_py("mt_title"))}</h2>
+          <p class="sec-sub">{html.escape(t_py("mt_sub"))}</p>
         </div>
         <div class="controls">
           <div class="seg-pills">
-            <button class="seg-btn active" data-mt-family="all" data-i18n="filter_all">{html.escape(t_py("filter_all"))}</button>
+            <button class="seg-btn active" data-mt-family="all">{html.escape(t_py("filter_all"))}</button>
             <button class="seg-btn" data-mt-family="m1">M1</button>
             <button class="seg-btn" data-mt-family="m2">M2</button>
             <button class="seg-btn" data-mt-family="m3">M3</button>
@@ -6671,19 +7554,19 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
             <button class="seg-btn" data-mt-family="m6">M6</button>
           </div>
           <div class="seg-pills">
-            <button class="seg-btn active" data-mt-track="all" data-i18n="mt_track_all">{html.escape(t_py("mt_track_all"))}</button>
-            <button class="seg-btn" data-mt-track="native" data-i18n="mt_track_native">{html.escape(t_py("mt_track_native"))}</button>
-            <button class="seg-btn" data-mt-track="fast_track" data-i18n="mt_track_fast">{html.escape(t_py("mt_track_fast"))}</button>
+            <button class="seg-btn active" data-mt-track="all">{html.escape(t_py("mt_track_all"))}</button>
+            <button class="seg-btn" data-mt-track="native">{html.escape(t_py("mt_track_native"))}</button>
+            <button class="seg-btn" data-mt-track="fast_track">{html.escape(t_py("mt_track_fast"))}</button>
           </div>
           <div class="seg-pills" role="group" aria-label="Workload filter">
-            <button type="button" class="seg-btn active" data-mt-wl="all" aria-pressed="true" data-i18n="wl_all">{html.escape(t_py("wl_all"))}</button>
-            <button type="button" class="seg-btn" data-mt-wl="std" aria-pressed="false" data-i18n="wl_std">{html.escape(t_py("wl_std"))}</button>
-            <button type="button" class="seg-btn" data-mt-wl="open" aria-pressed="false" data-i18n="wl_open">{html.escape(t_py("wl_open"))}</button>
-            <button type="button" class="seg-btn" data-mt-wl="endurance" aria-pressed="false" data-i18n="wl_endurance">{html.escape(t_py("wl_endurance"))}</button>
+            <button type="button" class="seg-btn active" data-mt-wl="all" aria-pressed="true">{html.escape(t_py("wl_all"))}</button>
+            <button type="button" class="seg-btn" data-mt-wl="std" aria-pressed="false">{html.escape(t_py("wl_std"))}</button>
+            <button type="button" class="seg-btn" data-mt-wl="open" aria-pressed="false">{html.escape(t_py("wl_open"))}</button>
+            <button type="button" class="seg-btn" data-mt-wl="endurance" aria-pressed="false">{html.escape(t_py("wl_endurance"))}</button>
           </div>
           <input id="mt-search" class="sort-select" type="search" placeholder="{html.escape(t_py('mt_search_ph'))}" aria-label="{html.escape(t_py('mt_search_ph'))}" style="min-width:175px">
-          <a class="rc-btn" href="{asset_prefix}bench/" data-i18n="mt_bench_cta">{html.escape(t_py("mt_bench_cta"))}</a>
-          <a class="mt-cta" href="{choose_issue}" target="_blank" rel="noopener noreferrer" data-i18n="mt_cta" data-mw-kpi="submit-benchmark">{html.escape(t_py("mt_cta"))}</a>
+          <a class="rc-btn" href="{asset_prefix}bench/">{html.escape(t_py("mt_bench_cta"))}</a>
+          <a class="mt-cta" href="{choose_issue}" target="_blank" rel="noopener" data-mw-kpi="submit-benchmark">{html.escape(t_py("mt_cta"))}</a>
         </div>
       </div>
 
@@ -6691,14 +7574,14 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         <table class="hw-table mt-table">
           <thead>
             <tr>
-              <th scope="col" data-i18n="mt_col_mac">{html.escape(t_py("mt_col_mac"))}</th>
-              <th scope="col" data-mt-sort="ram_gb" data-i18n="mt_col_ram">{html.escape(t_py("mt_col_ram"))}</th>
-              <th scope="col" data-i18n="mt_col_project">{html.escape(t_py("mt_col_project"))}</th>
-              <th scope="col" data-i18n="mt_col_stack">{html.escape(t_py("mt_col_stack"))}</th>
-              <th scope="col" data-mt-sort="fps_sort" data-i18n="mt_col_fps">{html.escape(t_py("mt_col_fps"))}</th>
-              <th scope="col" data-i18n="mt_col_status">{html.escape(t_py("mt_col_status"))}</th>
-              <th scope="col" data-i18n="mt_col_notes">{html.escape(t_py("mt_col_notes"))}</th>
-              <th scope="col" data-i18n="mt_col_source">{html.escape(t_py("mt_col_source"))}</th>
+              <th scope="col">{html.escape(t_py("mt_col_mac"))}</th>
+              <th scope="col" data-mt-sort="ram_gb">{html.escape(t_py("mt_col_ram"))}</th>
+              <th scope="col">{html.escape(t_py("mt_col_project"))}</th>
+              <th scope="col">{html.escape(t_py("mt_col_stack"))}</th>
+              <th scope="col" data-mt-sort="fps_sort">{html.escape(t_py("mt_col_fps"))}</th>
+              <th scope="col">{html.escape(t_py("mt_col_status"))}</th>
+              <th scope="col">{html.escape(t_py("mt_col_notes"))}</th>
+              <th scope="col">{html.escape(t_py("mt_col_source"))}</th>
             </tr>
           </thead>
           <tbody id="mt-tbody">{mt_rows_html}</tbody>
@@ -6707,7 +7590,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
           <button id="mt-more-btn" class="mt-more-btn" type="button">{html.escape(mt_more_txt)}</button>
         </div>
       </div>
-      <div class="mt-hub-links"><span data-i18n="mt_guides_label">{html.escape(t_py("mt_guides_label"))}</span> <a class="mc-hub-pill" href="{asset_prefix}compare/">{html.escape(t_py("nav_compare"))}</a> · <a class="mc-hub-pill" href="{asset_prefix}16gb/">16 GB</a> · <a href="{asset_prefix}m1/">M1</a> · <a href="{asset_prefix}m2/">M2</a> · <a href="{asset_prefix}m3/">M3</a> · <a href="{asset_prefix}m4/">M4</a> · <a href="{asset_prefix}m5/">M5</a> · <a href="{asset_prefix}m6/">M6</a></div>
+      <div class="mt-hub-links"><span>{html.escape(t_py("mt_guides_label"))}</span> <a class="mc-hub-pill" href="{asset_prefix}compare/">{html.escape(t_py("nav_compare"))}</a> · <a class="mc-hub-pill" href="{asset_prefix}16gb/">16 GB</a> · <a href="{asset_prefix}m1/">M1</a> · <a href="{asset_prefix}m2/">M2</a> · <a href="{asset_prefix}m3/">M3</a> · <a href="{asset_prefix}m4/">M4</a> · <a href="{asset_prefix}m5/">M5</a> · <a href="{asset_prefix}m6/">M6</a></div>
     </section>
 
     <section class="section-block" id="pc-ceiling" style="margin-top:26px">
@@ -6715,20 +7598,20 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         <summary class="sec-fold-summary">
           <div>
             <div class="sec-fold-title">{html.escape(pc_ps5_fold_summary)}</div>
-            <div class="sec-fold-sub" data-i18n="fold_pc_ps5_sub">{html.escape(t_py("fold_pc_ps5_sub"))}</div>
+            <div class="sec-fold-sub">{html.escape(t_py("fold_pc_ps5_sub"))}</div>
           </div>
           <span class="faq-chev" aria-hidden="true">+</span>
         </summary>
         <div class="sec-fold-body">
           <div class="dashed-head">
-            <h2 class="dashed-title" data-i18n="pc_title">{html.escape(t_py("pc_title"))}</h2>
+            <h2 class="dashed-title">{html.escape(t_py("pc_title"))}</h2>
             <p class="dashed-sub" id="pc-sub">{html.escape(pc_sub_text)}</p>
           </div>
           <div class="mini-grid" id="pc-grid">{pc_cards_html}</div>
           <div id="ps5-watch" style="margin-top:24px;padding-top:20px;border-top:1px dashed var(--border-strong)">
             <div class="dashed-head">
-              <h2 class="dashed-title" data-i18n="ps5_title">{html.escape(t_py("ps5_title"))}</h2>
-              <p class="dashed-sub" data-i18n="ps5_sub">{html.escape(t_py("ps5_sub"))}</p>
+              <h2 class="dashed-title">{html.escape(t_py("ps5_title"))}</h2>
+              <p class="dashed-sub">{html.escape(t_py("ps5_sub"))}</p>
             </div>
             <div class="mini-grid" id="ps5-grid">{ps5_cards_html}</div>
           </div>
@@ -6740,44 +7623,44 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
       <details class="sec-fold">
         <summary class="sec-fold-summary">
           <div>
-            <div class="micro-kicker" data-i18n="hw_kicker">{html.escape(t_py("hw_kicker"))}</div>
-            <h2 class="sec-fold-title" data-i18n="hw_title">{html.escape(t_py("hw_title"))}</h2>
-            <div class="sec-fold-sub" data-i18n="fold_hw_sub">{html.escape(t_py("fold_hw_sub"))}</div>
+            <div class="micro-kicker">{html.escape(t_py("hw_kicker"))}</div>
+            <h2 class="sec-fold-title">{html.escape(t_py("hw_title"))}</h2>
+            <div class="sec-fold-sub">{html.escape(t_py("fold_hw_sub"))}</div>
           </div>
           <span class="faq-chev" aria-hidden="true">+</span>
         </summary>
         <div class="sec-fold-body">
           <div class="sec-head" style="margin-bottom:14px">
-            <p class="sec-sub" style="margin:0" data-i18n="hw_sub">{html.escape(t_py("hw_sub"))}</p>
+            <p class="sec-sub" style="margin:0">{html.escape(t_py("hw_sub"))}</p>
             <div class="seg-pills">
-              <button class="seg-btn active" data-hw-filter="all" data-i18n="hw_filter_all">{html.escape(t_py("hw_filter_all"))}</button>
-              <button class="seg-btn" data-hw-filter="console" data-i18n="hw_filter_console">{html.escape(t_py("hw_filter_console"))}</button>
-              <button class="seg-btn" data-hw-filter="m1" data-i18n="hw_filter_m1">{html.escape(t_py("hw_filter_m1"))}</button>
-              <button class="seg-btn" data-hw-filter="m2m3" data-i18n="hw_filter_m2m3">{html.escape(t_py("hw_filter_m2m3"))}</button>
-              <button class="seg-btn" data-hw-filter="m4" data-i18n="hw_filter_m4">{html.escape(t_py("hw_filter_m4"))}</button>
-              <button class="seg-btn" data-hw-filter="m5m6" data-i18n="hw_filter_m5m6">{html.escape(t_py("hw_filter_m5m6"))}</button>
+              <button class="seg-btn active" data-hw-filter="all">{html.escape(t_py("hw_filter_all"))}</button>
+              <button class="seg-btn" data-hw-filter="console">{html.escape(t_py("hw_filter_console"))}</button>
+              <button class="seg-btn" data-hw-filter="m1">{html.escape(t_py("hw_filter_m1"))}</button>
+              <button class="seg-btn" data-hw-filter="m2m3">{html.escape(t_py("hw_filter_m2m3"))}</button>
+              <button class="seg-btn" data-hw-filter="m4">{html.escape(t_py("hw_filter_m4"))}</button>
+              <button class="seg-btn" data-hw-filter="m5m6">{html.escape(t_py("hw_filter_m5m6"))}</button>
             </div>
           </div>
 
           <div class="hw-thresholds">
-            <div class="hw-th"><div class="hw-th-v" style="color:var(--red)" data-i18n="hw_th1_v">{html.escape(t_py("hw_th1_v"))}</div><div class="hw-th-l" data-i18n="hw_th1_l">{html.escape(t_py("hw_th1_l"))}</div></div>
-            <div class="hw-th"><div class="hw-th-v" style="color:var(--gold)" data-i18n="hw_th2_v">{html.escape(t_py("hw_th2_v"))}</div><div class="hw-th-l" data-i18n="hw_th2_l">{html.escape(t_py("hw_th2_l"))}</div></div>
-            <div class="hw-th"><div class="hw-th-v" style="color:var(--pink)" data-i18n="hw_th3_v">{html.escape(t_py("hw_th3_v"))}</div><div class="hw-th-l" data-i18n="hw_th3_l">{html.escape(t_py("hw_th3_l"))}</div></div>
-            <div class="hw-th"><div class="hw-th-v" style="color:var(--purple)" data-i18n="hw_th4_v">{html.escape(t_py("hw_th4_v"))}</div><div class="hw-th-l" data-i18n="hw_th4_l">{html.escape(t_py("hw_th4_l"))}</div></div>
+            <div class="hw-th"><div class="hw-th-v" style="color:var(--red)">{html.escape(t_py("hw_th1_v"))}</div><div class="hw-th-l">{html.escape(t_py("hw_th1_l"))}</div></div>
+            <div class="hw-th"><div class="hw-th-v" style="color:var(--gold)">{html.escape(t_py("hw_th2_v"))}</div><div class="hw-th-l">{html.escape(t_py("hw_th2_l"))}</div></div>
+            <div class="hw-th"><div class="hw-th-v" style="color:var(--pink)">{html.escape(t_py("hw_th3_v"))}</div><div class="hw-th-l">{html.escape(t_py("hw_th3_l"))}</div></div>
+            <div class="hw-th"><div class="hw-th-v" style="color:var(--purple)">{html.escape(t_py("hw_th4_v"))}</div><div class="hw-th-l">{html.escape(t_py("hw_th4_l"))}</div></div>
           </div>
 
           <div class="hw-table-wrap">
             <table class="hw-table">
               <thead>
                 <tr>
-                  <th scope="col" data-i18n="hw_col_platform">{html.escape(t_py("hw_col_platform"))}</th>
-                  <th scope="col" data-i18n="hw_col_cpugpu">{html.escape(t_py("hw_col_cpugpu"))}</th>
-                  <th scope="col" data-sort="tflops" data-i18n="hw_col_tflops">{html.escape(t_py("hw_col_tflops"))}</th>
-                  <th scope="col" data-sort="ram_gb" data-i18n="hw_col_memory">{html.escape(t_py("hw_col_memory"))}</th>
-                  <th scope="col" data-sort="bw" data-i18n="hw_col_bw">{html.escape(t_py("hw_col_bw"))}</th>
-                  <th scope="col" data-i18n="hw_col_rtmesh">{html.escape(t_py("hw_col_rtmesh"))}</th>
-                  <th scope="col" data-i18n="hw_col_simd">{html.escape(t_py("hw_col_simd"))}</th>
-                  <th scope="col" data-i18n="hw_col_verdict">{html.escape(t_py("hw_col_verdict"))}</th>
+                  <th scope="col">{html.escape(t_py("hw_col_platform"))}</th>
+                  <th scope="col">{html.escape(t_py("hw_col_cpugpu"))}</th>
+                  <th scope="col" data-sort="tflops">{html.escape(t_py("hw_col_tflops"))}</th>
+                  <th scope="col" data-sort="ram_gb">{html.escape(t_py("hw_col_memory"))}</th>
+                  <th scope="col" data-sort="bw">{html.escape(t_py("hw_col_bw"))}</th>
+                  <th scope="col">{html.escape(t_py("hw_col_rtmesh"))}</th>
+                  <th scope="col">{html.escape(t_py("hw_col_simd"))}</th>
+                  <th scope="col">{html.escape(t_py("hw_col_verdict"))}</th>
                 </tr>
               </thead>
               <tbody id="hw-tbody">{hw_rows_html}</tbody>
@@ -6793,8 +7676,8 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         </div>
         <div class="pb-teaser-actions">
           <a class="hero-cta glow pb-teaser-link" href="{asset_prefix}playbook/">{html.escape(t_py("pb_open"))}</a>
-          <a class="hero-cta" href="{asset_prefix}playbook.md" target="_blank" rel="noopener noreferrer" data-mw-kpi="pb-raw">{html.escape(t_py("pb_raw"))}</a>
-          <a class="hero-cta" href="{asset_prefix}playbook.json" target="_blank" rel="noopener noreferrer" data-mw-kpi="pb-raw">JSON ↗</a>
+          <a class="hero-cta" href="{asset_prefix}playbook.md" target="_blank" rel="noopener" data-mw-kpi="pb-raw">{html.escape(t_py("pb_raw"))}</a>
+          <a class="hero-cta" href="{asset_prefix}playbook.json" target="_blank" rel="noopener" data-mw-kpi="pb-raw">JSON ↗</a>
         </div>
       </div>
     </section>
@@ -6803,29 +7686,29 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
       <details class="sec-fold">
         <summary class="sec-fold-summary">
           <div>
-            <div class="micro-kicker" data-i18n="sc_kicker">{html.escape(t_py("sc_kicker"))}</div>
-            <h2 class="sec-fold-title" data-i18n="mw_why_heading">{html.escape(t_py("mw_why_heading"))}</h2>
-            <div class="sec-fold-sub" data-i18n="fold_scoring_sub">{html.escape(t_py("fold_scoring_sub"))}</div>
+            <div class="micro-kicker">{html.escape(t_py("sc_kicker"))}</div>
+            <h2 class="sec-fold-title">{html.escape(t_py("mw_why_heading"))}</h2>
+            <div class="sec-fold-sub">{html.escape(t_py("fold_scoring_sub"))}</div>
           </div>
           <span class="faq-chev" aria-hidden="true">+</span>
         </summary>
         <div class="sec-fold-body">
           <div class="mw-why-box">
-            <h3 class="mw-why-title" data-i18n="mw_why_title">{html.escape(t_py("mw_why_title"))}</h3>
-            <p class="mw-why-desc" data-i18n="mw_why_desc">{html.escape(t_py("mw_why_desc"))}</p>
+            <h3 class="mw-why-title">{html.escape(t_py("mw_why_title"))}</h3>
+            <p class="mw-why-desc">{html.escape(t_py("mw_why_desc"))}</p>
             <div class="mw-pillars-grid">
-              <div class="mw-pillar-card"><strong data-i18n="mw_p1_t">{html.escape(t_py("mw_p1_t"))}</strong><span data-i18n="mw_p1_d">{html.escape(t_py("mw_p1_d"))}</span></div>
-              <div class="mw-pillar-card"><strong data-i18n="mw_p2_t">{html.escape(t_py("mw_p2_t"))}</strong><span data-i18n="mw_p2_d">{html.escape(t_py("mw_p2_d"))}</span></div>
-              <div class="mw-pillar-card"><strong data-i18n="mw_p3_t">{html.escape(t_py("mw_p3_t"))}</strong><span data-i18n="mw_p3_d">{html.escape(t_py("mw_p3_d"))}</span></div>
-              <div class="mw-pillar-card"><strong data-i18n="mw_p4_t">{html.escape(t_py("mw_p4_t"))}</strong><span data-i18n="mw_p4_d">{html.escape(t_py("mw_p4_d"))}</span></div>
-              <div class="mw-pillar-card"><strong data-i18n="mw_p5_t">{html.escape(t_py("mw_p5_t"))}</strong><span data-i18n="mw_p5_d">{html.escape(t_py("mw_p5_d"))}</span></div>
-              <div class="mw-pillar-card"><strong data-i18n="mw_p6_t">{html.escape(t_py("mw_p6_t"))}</strong><span data-i18n="mw_p6_d">{html.escape(t_py("mw_p6_d"))}</span></div>
+              <div class="mw-pillar-card"><strong>{html.escape(t_py("mw_p1_t"))}</strong><span>{html.escape(t_py("mw_p1_d"))}</span></div>
+              <div class="mw-pillar-card"><strong>{html.escape(t_py("mw_p2_t"))}</strong><span>{html.escape(t_py("mw_p2_d"))}</span></div>
+              <div class="mw-pillar-card"><strong>{html.escape(t_py("mw_p3_t"))}</strong><span>{html.escape(t_py("mw_p3_d"))}</span></div>
+              <div class="mw-pillar-card"><strong>{html.escape(t_py("mw_p4_t"))}</strong><span>{html.escape(t_py("mw_p4_d"))}</span></div>
+              <div class="mw-pillar-card"><strong>{html.escape(t_py("mw_p5_t"))}</strong><span>{html.escape(t_py("mw_p5_d"))}</span></div>
+              <div class="mw-pillar-card"><strong>{html.escape(t_py("mw_p6_t"))}</strong><span>{html.escape(t_py("mw_p6_d"))}</span></div>
             </div>
           </div>
 
           <div class="mw-why-box" id="scoring-v21">
-            <h3 class="mw-why-title" data-i18n="mw_v21_sc_title">{html.escape(t_py("mw_v21_sc_title"))}</h3>
-            <p class="mw-why-desc" data-i18n="mw_v21_sc_desc">{html.escape(t_py("mw_v21_sc_desc"))}</p>
+            <h3 class="mw-why-title">{html.escape(t_py("mw_v21_sc_title"))}</h3>
+            <p class="mw-why-desc">{html.escape(t_py("mw_v21_sc_desc"))}</p>
             <div class="mw-pillars-grid">
               <div class="mw-pillar-card"><strong>{html.escape(t_py("mw_v21_r1_t"))}</strong><span>{html.escape(t_py("mw_v21_r1_d"))}</span></div>
               <div class="mw-pillar-card"><strong>{html.escape(t_py("mw_v21_r2_t"))}</strong><span>{html.escape(t_py("mw_v21_r2_d"))}</span></div>
@@ -6839,42 +7722,50 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
             </div>
           </div>
 
+          <details class="faq-item" id="scoring-v22-beta" style="margin-bottom:16px">
+            <summary class="faq-summary"><h3 class="faq-q">{html.escape(t_py("v22_sc_title"))}</h3><span class="faq-chev" aria-hidden="true">+</span></summary>
+            <div class="faq-a">
+              <p>{html.escape(t_py("v22_sc_p1"))}</p>
+              <p>{html.escape(t_py("v22_sc_p2"))} <a href="{gh_url}/issues" target="_blank" rel="noopener">{html.escape(t_py("v22_sc_feedback"))}</a></p>
+            </div>
+          </details>
+
           <div class="scoring-grid">
             <div class="scoring-card">
-              <div class="micro-kicker" data-i18n="sc_pre_kicker">{html.escape(t_py("sc_pre_kicker"))}</div>
-              <h3 class="sc-head-title" data-i18n="sc_pre_title">{html.escape(t_py("sc_pre_title"))}</h3>
+              <div class="micro-kicker">{html.escape(t_py("sc_pre_kicker"))}</div>
+              <h3 class="sc-head-title">{html.escape(t_py("sc_pre_title"))}</h3>
               <div class="sc-list">
-                <div class="sc-row"><div class="sc-pct">0–10</div><div><div class="sc-title" data-i18n="sc_0_title">{html.escape(t_py("sc_0_title"))}</div><div class="sc-desc" data-i18n="sc_0_desc">{html.escape(t_py("sc_0_desc"))}</div></div></div>
-                <div class="sc-row"><div class="sc-pct">10</div><div><div class="sc-title" data-i18n="sc_10_title">{html.escape(t_py("sc_10_title"))}</div><div class="sc-desc" data-i18n="sc_10_desc">{html.escape(t_py("sc_10_desc"))}</div></div></div>
-                <div class="sc-row"><div class="sc-pct">20</div><div><div class="sc-title" data-i18n="sc_20_title">{html.escape(t_py("sc_20_title"))}</div><div class="sc-desc" data-i18n="sc_20_desc">{html.escape(t_py("sc_20_desc"))}</div></div></div>
-                <div class="sc-row"><div class="sc-pct">30</div><div><div class="sc-title" data-i18n="sc_30_title">{html.escape(t_py("sc_30_title"))}</div><div class="sc-desc" data-i18n="sc_30_desc">{html.escape(t_py("sc_30_desc"))}</div></div></div>
-                <div class="sc-row"><div class="sc-pct">40</div><div><div class="sc-title" data-i18n="sc_40_title">{html.escape(t_py("sc_40_title"))}</div><div class="sc-desc" data-i18n="sc_40_desc">{html.escape(t_py("sc_40_desc"))}</div></div></div>
-                <div class="sc-row"><div class="sc-pct">50</div><div><div class="sc-title" data-i18n="sc_50_title">{html.escape(t_py("sc_50_title"))}</div><div class="sc-desc" data-i18n="sc_50_desc">{html.escape(t_py("sc_50_desc"))}</div></div></div>
+                <div class="sc-row"><div class="sc-pct">0–10</div><div><div class="sc-title">{html.escape(t_py("sc_0_title"))}</div><div class="sc-desc">{html.escape(t_py("sc_0_desc"))}</div></div></div>
+                <div class="sc-row"><div class="sc-pct">10</div><div><div class="sc-title">{html.escape(t_py("sc_10_title"))}</div><div class="sc-desc">{html.escape(t_py("sc_10_desc"))}</div></div></div>
+                <div class="sc-row"><div class="sc-pct">20</div><div><div class="sc-title">{html.escape(t_py("sc_20_title"))}</div><div class="sc-desc">{html.escape(t_py("sc_20_desc"))}</div></div></div>
+                <div class="sc-row"><div class="sc-pct">30</div><div><div class="sc-title">{html.escape(t_py("sc_30_title"))}</div><div class="sc-desc">{html.escape(t_py("sc_30_desc"))}</div></div></div>
+                <div class="sc-row"><div class="sc-pct">40</div><div><div class="sc-title">{html.escape(t_py("sc_40_title"))}</div><div class="sc-desc">{html.escape(t_py("sc_40_desc"))}</div></div></div>
+                <div class="sc-row"><div class="sc-pct">50</div><div><div class="sc-title">{html.escape(t_py("sc_50_title"))}</div><div class="sc-desc">{html.escape(t_py("sc_50_desc"))}</div></div></div>
               </div>
               <div class="sc-gw-strip">
-                <div class="sc-gw-strip-lbl" data-i18n="sc_gw_strip_title">{html.escape(t_py("sc_gw_strip_title"))}</div>
+                <div class="sc-gw-strip-lbl">{html.escape(t_py("sc_gw_strip_title"))}</div>
                 <div class="sc-gw-pills">
-                  <span class="sc-gw-pill"><span data-i18n="sc_gw_p_loader">{html.escape(t_py("sc_gw_p_loader"))}</span><strong>2.0</strong></span>
-                  <span class="sc-gw-pill"><span data-i18n="sc_gw_p_shader">{html.escape(t_py("sc_gw_p_shader"))}</span><strong>2.8</strong></span>
-                  <span class="sc-gw-pill"><span data-i18n="sc_gw_p_gfx">{html.escape(t_py("sc_gw_p_gfx"))}</span><strong>3.2</strong></span>
-                  <span class="sc-gw-pill"><span data-i18n="sc_gw_p_proven">{html.escape(t_py("sc_gw_p_proven"))}</span><strong>2.0</strong></span>
+                  <span class="sc-gw-pill"><span>{html.escape(t_py("sc_gw_p_loader"))}</span><strong>2.0</strong></span>
+                  <span class="sc-gw-pill"><span>{html.escape(t_py("sc_gw_p_shader"))}</span><strong>2.8</strong></span>
+                  <span class="sc-gw-pill"><span>{html.escape(t_py("sc_gw_p_gfx"))}</span><strong>3.2</strong></span>
+                  <span class="sc-gw-pill"><span>{html.escape(t_py("sc_gw_p_proven"))}</span><strong>2.0</strong></span>
                 </div>
               </div>
             </div>
 
             <div class="scoring-card">
-              <div class="micro-kicker" data-i18n="sc_post_kicker">{html.escape(t_py("sc_post_kicker"))}</div>
-              <h3 class="sc-head-title" data-i18n="sc_post_title">{html.escape(t_py("sc_post_title"))}</h3>
-              <div class="sc-formula" data-i18n="sc_formula_txt">{html.escape(t_py("sc_formula_txt"))}</div>
+              <div class="micro-kicker">{html.escape(t_py("sc_post_kicker"))}</div>
+              <h3 class="sc-head-title">{html.escape(t_py("sc_post_title"))}</h3>
+              <div class="sc-formula">{html.escape(t_py("sc_formula_txt"))}</div>
               <div class="sc-track-grid">
-                <div class="sc-track-card"><strong data-i18n="sc_t_story_t">{html.escape(t_py("sc_t_story_t"))}</strong><span data-i18n="sc_t_story_d">{html.escape(t_py("sc_t_story_d"))}</span></div>
-                <div class="sc-track-card"><strong data-i18n="sc_t_render_t">{html.escape(t_py("sc_t_render_t"))}</strong><span data-i18n="sc_t_render_d">{html.escape(t_py("sc_t_render_d"))}</span></div>
-                <div class="sc-track-card"><strong data-i18n="sc_t_perf_t">{html.escape(t_py("sc_t_perf_t"))}</strong><span data-i18n="sc_t_perf_d">{html.escape(t_py("sc_t_perf_d"))}</span></div>
-                <div class="sc-track-card"><strong data-i18n="sc_t_stab_t">{html.escape(t_py("sc_t_stab_t"))}</strong><span data-i18n="sc_t_stab_d">{html.escape(t_py("sc_t_stab_d"))}</span></div>
+                <div class="sc-track-card"><strong>{html.escape(t_py("sc_t_story_t"))}</strong><span>{html.escape(t_py("sc_t_story_d"))}</span></div>
+                <div class="sc-track-card"><strong>{html.escape(t_py("sc_t_render_t"))}</strong><span>{html.escape(t_py("sc_t_render_d"))}</span></div>
+                <div class="sc-track-card"><strong>{html.escape(t_py("sc_t_perf_t"))}</strong><span>{html.escape(t_py("sc_t_perf_d"))}</span></div>
+                <div class="sc-track-card"><strong>{html.escape(t_py("sc_t_stab_t"))}</strong><span>{html.escape(t_py("sc_t_stab_d"))}</span></div>
               </div>
               <div class="sc-policy">
-                <p data-i18n="sc_policy_ceiling">{html.escape(t_py("sc_policy_ceiling"))}</p>
-                <p><span data-i18n="sc_policy_verify_pre">{html.escape(t_py("sc_policy_verify_pre"))}</span> <a href="{bench_issue}" target="_blank" rel="noopener noreferrer" data-i18n="sc_policy_link" data-mw-kpi="submit-benchmark">{html.escape(t_py("sc_policy_link"))}</a> <span data-i18n="sc_policy_verify_post">{html.escape(t_py("sc_policy_verify_post"))}</span></p>
+                <p>{html.escape(t_py("sc_policy_ceiling"))}</p>
+                <p><span>{html.escape(t_py("sc_policy_verify_pre"))}</span> <a href="{bench_issue}" target="_blank" rel="noopener" data-mw-kpi="submit-benchmark">{html.escape(t_py("sc_policy_link"))}</a> <span>{html.escape(t_py("sc_policy_verify_post"))}</span></p>
               </div>
             </div>
           </div>
@@ -6888,17 +7779,17 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
   <footer class="footer">
     <div class="footer-inner">
       <div>
-        <div data-i18n="footer_disclaimer">{html.escape(t_py("footer_disclaimer"))}</div>
-        <div style="margin-top:4px"><span data-i18n="footer_photo">{html.escape(t_py("footer_photo"))}</span> · <span data-i18n="footer_updated">{html.escape(t_py("footer_updated"))}</span> <time datetime="{html.escape(meta['last_updated_utc'])}">{html.escape(meta["last_updated_utc"])}</time> · <span data-i18n="footer_day_lbl">{html.escape(t_py("footer_day_lbl"))}</span> <span id="cd-d">{days:02d}</span></div>
+        <div>{html.escape(t_py("footer_disclaimer"))}</div>
+        <div style="margin-top:4px"><span>{html.escape(t_py("footer_photo"))}</span> · <span>{html.escape(t_py("footer_updated"))}</span> <time datetime="{html.escape(meta['last_updated_utc'])}">{html.escape(meta["last_updated_utc"])}</time> · <span>{html.escape(t_py("footer_day_lbl"))}</span> <span id="cd-d">{days:02d}</span></div>
       </div>
       <div class="footer-links">
-        <a href="{gh_url}/blob/main/{meta['latest_audit']}" target="_blank" rel="noopener noreferrer" data-i18n="footer_audit">{html.escape(t_py("footer_audit"))}</a>
-        <a href="{bench_issue}" target="_blank" rel="noopener noreferrer" data-i18n="footer_submit" data-mw-kpi="submit-benchmark">{html.escape(t_py("footer_submit"))}</a>
-        <a href="{suggest_issue}" target="_blank" rel="noopener noreferrer" data-i18n="footer_suggest">{html.escape(t_py("footer_suggest"))}</a>
-        <a href="{asset_prefix}feed.xml" data-i18n="footer_feed">{html.escape(t_py("footer_feed"))}</a>
+        <a href="{gh_url}/blob/main/{meta['latest_audit']}" target="_blank" rel="noopener">{html.escape(t_py("footer_audit"))}</a>
+        <a href="{bench_issue}" target="_blank" rel="noopener" data-mw-kpi="submit-benchmark">{html.escape(t_py("footer_submit"))}</a>
+        <a href="{suggest_issue}" target="_blank" rel="noopener">{html.escape(t_py("footer_suggest"))}</a>
+        <a href="{asset_prefix}feed.xml">{html.escape(t_py("footer_feed"))}</a>
         <a href="{asset_prefix}api/v1/latest.json">API</a>
         <a href="{asset_prefix}latest.txt">latest.txt</a>
-        <a href="{gh_url}" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="{gh_url}" target="_blank" rel="noopener">GitHub</a>
       </div>
     </div>
   </footer>
@@ -7014,7 +7905,7 @@ CHIP_H1S = {
 }
 
 
-def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root, css_ver, img_size):
+def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root, css_ver, img_size, hubs_css_ver=""):
     prof = CHIP_PROFILES[chip_key]
     up = prof["short"]
     canonical = f"{site_root}/{chip_key}/"
@@ -7260,6 +8151,7 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css?v={css_ver}">
+  <link rel="stylesheet" href="../hubs.css?v={hubs_css_ver}">
   <script type="application/ld+json">{jsonld}</script>
   <script>try{{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}}catch(_){{}}</script>{analytics_tag}
 </head>
@@ -7388,7 +8280,7 @@ def build_chip_hub_html(chip_key, meta, projects, hardware, mac_tests, site_root
 """
 
 
-def build_16gb_hub_html(meta, projects, hardware, mac_tests, ecosystem, playbook, site_root, css_ver, img_size):
+def build_16gb_hub_html(meta, projects, hardware, mac_tests, ecosystem, playbook, site_root, css_ver, img_size, hubs_css_ver=""):
     canonical = f"{site_root}/16gb/"
     gh_url = f'https://github.com/{meta["repo_slug"]}'
     bench_issue = f'{gh_url}/issues/new?template=benchmark_report.yml'
@@ -7709,6 +8601,7 @@ def build_16gb_hub_html(meta, projects, hardware, mac_tests, ecosystem, playbook
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css?v={css_ver}">
+  <link rel="stylesheet" href="../hubs.css?v={hubs_css_ver}">
   <script type="application/ld+json">{jsonld}</script>
   <script>try{{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}}catch(_){{}}</script>{analytics_tag}
 </head>
@@ -8271,11 +9164,23 @@ BENCH_JS = """
     const rt = field("rt", "rt_mode").toLowerCase().replace(/[_-]/g, " ").replace(/^hw /, "");
     const rtModes = {full: "Full", hw: "Hardware", indoors: "Indoors", reduced: "Reduced switches",
       "reduced switches": "Reduced switches", off: "Off", "0": "Off", sw: "Software"};
+    const wdRaw = field("world_density", "density", "world").toLowerCase().replace(/[_-]+/g, " ");
+    const wdMap = {full: "World: Full", "100": "World: Full", "100%": "World: Full", stock: "World: Full",
+      balanced: "World: Balanced", light: "World: Light", reduced: "World: Light", low: "World: Light"};
+    const worldDensity = Object.prototype.hasOwnProperty.call(wdMap, wdRaw)
+      ? wdMap[wdRaw]
+      : (/^\\d{2,3}\\/\\d{2,3}(?:\\/\\d{2,3})?$/.test(wdRaw) ? ("World: " + wdRaw) : "");
+    const pwRaw = field("power", "power_source").toLowerCase().replace(/[_-]+/g, " ");
+    const power = /^(?:ac|ac power|plugged|plugged in|adapter|power adapter)$/.test(pwRaw)
+      ? "AC power"
+      : (/^battery$/.test(pwRaw) ? "Battery" : "");
     return {
       raw, field, num, hardware: typeof hw === "string" ? hw : "",
       fg: /^(?:1|on|true|on_excluded)$/i.test(fg) ? true : (/^(?:0|off|false)$/i.test(fg) ? false : null),
       rt: Object.prototype.hasOwnProperty.call(rtModes, rt) ? rtModes[rt] : "",
-      resolution: res("res_in") ? [res("res_in"), res("res_out")].filter(Boolean).join("->") : ""
+      resolution: res("res_in") ? [res("res_in"), res("res_out")].filter(Boolean).join("->") : "",
+      worldDensity,
+      power
     };
   }
 
@@ -8717,6 +9622,7 @@ BENCH_JS = """
     else if (hasPageFault) stabParts.push("GPU page fault");
     if (audioDrop) stabParts.push(audioDrop + " audio dropouts");
     if (prewarm) stabParts.push(prewarm + "s prewarm");
+    if (record.power) stabParts.push(record.power);
     const stabilityLine = stabParts.join(", ");
 
     const specs = record.hardware + "\\n" + raw;
@@ -8735,7 +9641,7 @@ BENCH_JS = """
     const rtGuess = record.rt ? detectRayTracing("RT " + record.rt) : detectRayTracing(raw);
     const resolution = record.resolution || firstMatch(raw, /res(?:olution)?\\s*[:=]\\s*([^\\n|]+)/i)
       || firstMatch(raw, /\\b(\\d{3,4}x\\d{3,4}(?:\\s*->\\s*\\d{3,4}x\\d{3,4})?)\\b/i);
-    const visualsLine = scrubPrivacy([resolution, record.rt && "RT " + record.rt].filter(Boolean).join(", "));
+    const visualsLine = scrubPrivacy([resolution, record.rt && "RT " + record.rt, record.worldDensity].filter(Boolean).join(", "));
     const rawSummary = [
       "Mac: " + chip + " (" + ramTxt + ") | Port: " + port + (commitVal ? (" [" + commitVal + "]") : ""),
       "Profile: " + profile + " | Scene: " + scene,
@@ -8817,7 +9723,7 @@ BENCH_JS = """
 """
 
 
-def build_bench_html(meta, projects, mac_tests, site_root, css_ver, img_size, bench_css_ver=""):
+def build_bench_html(meta, projects, mac_tests, site_root, css_ver, img_size, bench_css_ver="", hubs_css_ver=""):
     canonical = f"{site_root}/bench/"
     gh_url = f'https://github.com/{meta["repo_slug"]}'
     img_w, img_h = img_size
@@ -8976,6 +9882,7 @@ def build_bench_html(meta, projects, mac_tests, site_root, css_ver, img_size, be
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css?v={css_ver}">
+  <link rel="stylesheet" href="../hubs.css?v={hubs_css_ver}">
   <link rel="stylesheet" href="../bench.css?v={bench_css_ver}">
   <script type="application/ld+json">{jsonld}</script>
   <script>try{{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}}catch(_){{}}</script>{analytics_tag}
@@ -9172,13 +10079,21 @@ def build_bench_html(meta, projects, mac_tests, site_root, css_ver, img_size, be
       <details class="sec-fold" id="dev-bench-spec" style="margin-top:18px">
         <summary class="sec-fold-summary">
           <div>
-            <div class="micro-kicker">PORT DEVELOPER SPEC · MW-SCORE v2.1 TELEMETRY &amp; 2-CLICK SUBMIT</div>
+            <div class="micro-kicker">PORT DEVELOPER SPEC · MW-SCORE v2.1 &amp; v2.2 TELEMETRY SPEC</div>
             <h2 class="sec-fold-title">For Port Developers: Standard Benchmark (Rush Hour / VIrage) &amp; 2-Click Submit Spec</h2>
-            <div class="sec-fold-sub">Exact clean-room GitHub Issue prefill parameters and recommended telemetry fields for lossless /bench/ parsing.</div>
+            <div class="sec-fold-sub">Exact clean-room GitHub Issue prefill parameters, pre-test checklist, and frozen 9-field MW_BENCH_V22 1-line JSON contract.</div>
           </div>
           <span class="faq-chev" aria-hidden="true">+</span>
         </summary>
         <div class="sec-fold-body">
+          <div class="mw-pillar-card" style="margin-bottom:14px">
+            <strong>Pre-Test Checklist (Fair Hardware Baselines)</strong>
+            <ul class="bn-body" style="margin:6px 0 0 18px">
+              <li><strong>16 GB Macs:</strong> Quit browsers and background apps before testing so macOS does not swap artificially.</li>
+              <li><strong>MacBook Air (fanless) vs Mac mini / MacBook Pro (active fan):</strong> Plug into AC power, let a fanless Air start cool (<code>thermal 0</code>), and keep <code>Model:</code> + thermal level in the log.</li>
+              <li><strong>Stock World Density (100%):</strong> Keep 100% draw distance, pedestrians, and traffic (<code>World: Full</code>) for comparable speed benchmarks; lower density is fine for 16 GB / M1-M2 survival logs when explicitly disclosed.</li>
+            </ul>
+          </div>
           <div class="mw-pillar-card" style="margin-bottom:14px">
             <strong>Gold Standard Preset (Rush Hour ~150s, FG=0, 720p-&gt;1080p Series S)</strong>
             <ol class="bn-body">
@@ -9188,6 +10103,11 @@ def build_bench_html(meta, projects, mac_tests, site_root, css_ver, img_size, be
               <li>Report native <code>fps_avg</code>, <code>fps_median</code> and the measured <code>1% low</code>. Label <code>p10</code> separately.</li>
               <li>Count <code>gpu_errors</code> and <code>frames &gt;100 ms</code> over the measured interval. Log zeroes explicitly.</li>
             </ol>
+          </div>
+          <div class="mw-pillar-card" style="margin-bottom:14px">
+            <strong>Frozen 9-Field MW_BENCH_V22 1-Line JSON Contract (Target: Jan 15)</strong>
+            <p class="bn-body" style="margin:6px 0">MW-Score v2.2 requires <code>FG=0</code> (<code>"fg":0</code>) for native speed credit and real measured <code>1% low</code> (<code>"low1"</code>, strictly separate from <code>p10</code>/<code>p99</code>) for pacing credit. Emit one clean-room summary line with 9 Core fields (8 original Core fields + <code>"world_density":"full"</code>) plus optional <code>"extended"</code> fields (<code>"power":"ac"</code>, <code>"frames_gt100ms":0</code>, etc.):</p>
+            <pre class="bn-summary-pre">MW_BENCH_V22 {{"hardware":{{"chip":"M5 Pro","gpu_cores":20,"ram_gb":48}},"fps_avg":29.8,"fps_median":30.0,"low1":21.3,"res_in":"1280x720","rt":"Full","duration_s":150,"fg":0,"world_density":"full","extended":{{"res_out":"1920x1080","power":"ac","p10":28.5,"frames_gt100ms":0,"peak_ram_gb":15.1,"swap_mb":0,"gpu_err":0,"audio_drop":0,"prewarm_s":45}}}}</pre>
           </div>
           <div class="mw-pillars-grid" style="margin-bottom:14px">
             <div class="mw-pillar-card"><strong>Standard Benchmark (Rush Hour / VIrage)</strong><span>Repeatable fixed-route or multi-zone suites (Rush Hour ~150s, VIrage 6-zone, built-in 4m/5m). Exempt from the v2.1 &lt;5m duration cap.</span></div>
@@ -9274,7 +10194,7 @@ def fast_track_choices(pick_24, pick_16, alt_24):
     return pick_24["name"]
 
 
-def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver, img_size):
+def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver, img_size, hubs_css_ver=""):
     canonical = f"{site_root}/compare/"
     gh_url = f'https://github.com/{meta["repo_slug"]}'
     img_w, img_h = img_size
@@ -9389,6 +10309,55 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
                 ver = str(lch.get("version") or "").strip()
                 labels.append(f"{lch.get('name') or lid} {ver}".strip())
         return f'<a class="mt-src" href="../#mac-launcher">Yes ({html.escape(" / ".join(labels))})</a>'
+
+    # Apples-to-Apples Standardized Tracks Only (Rush Hour ~150s & VIrage Reference, Verified only)
+    std_track_runs = []
+    for r in (mac_tests or []):
+        if (r.get("verification") or r.get("status")) != "Verified" or is_regression(r):
+            continue
+        head_txt = " ".join(str(r.get(k) or "") for k in ("scene", "profile", "preset", "fps_label"))
+        notes_clean = RE_WORKLOAD_NORMALIZED_OW.sub("", str(r.get("notes") or ""))
+        comb_txt = f"{head_txt} {notes_clean}"
+        if RE_WORKLOAD_FLYOVER.search(comb_txt):
+            continue
+        if re.search(r"\bvirage\b", comb_txt, re.I):
+            tr_name = "VIrage Reference"
+        elif re.search(r"\brush\s*hour\b", comb_txt, re.I):
+            tr_name = "Rush Hour (~150s)"
+        else:
+            continue
+        c_prof = "Series X" if _is_series_x_run(r) else "Series S"
+        fg_raw = str(r.get("frame_generation") or "unknown").strip().lower()
+        fg_lbl = "FG Off" if fg_raw == "off" else ("FG On (excl.)" if fg_raw == "on_excluded" else "Unknown")
+        med_v = r.get("fps_median")
+        fps_cell = f"{float(med_v):.1f} med" if med_v is not None else (
+            f"{float(r['fps_avg']):.1f} avg" if r.get("fps_avg") is not None else html.escape(str(r.get("fps_label") or "n/a"))
+        )
+        low1_v = _extract_low_fps(r)
+        low1_cell = f"{low1_v:.1f}" if low1_v > 0.0 else "-"
+        res_cell = str(r.get("resolution") or "") or _format_res_upscaler(r)
+        std_track_runs.append((tr_name, c_prof, -float(_test_native_fps(r)), r, fg_lbl, fps_cell, low1_cell, res_cell))
+
+    std_track_runs.sort(key=lambda item: (0 if item[0] == "Rush Hour (~150s)" else 1, item[1], item[2], str(item[3].get("id") or "")))
+    std_rows_html = "".join(
+        f'<tr>'
+        f'<td><span class="pill native mt-pill">{html.escape(tr_name)}</span></td>'
+        f'<td>{html.escape(c_prof)}</td>'
+        f'<td class="hw-chip-name">{html.escape(str(r.get("project") or ""))}</td>'
+        f'<td>{html.escape(str(r.get("mac") or ""))} ({int(r.get("ram_gb") or 0)} GB)</td>'
+        f'<td><code>{html.escape(res_cell)}</code></td>'
+        f'<td>{html.escape(fg_lbl)}</td>'
+        f'<td class="num-cell"><strong>{html.escape(fps_cell)}</strong></td>'
+        f'<td class="num-cell">{html.escape(low1_cell)}</td>'
+        f'<td><a class="mt-src" href="{html.escape(str(r.get("source_url") or ""))}" target="_blank" rel="noopener noreferrer">{html.escape(str(r.get("id") or ""))} ↗</a></td>'
+        f'</tr>'
+        for tr_name, c_prof, _neg, r, fg_lbl, fps_cell, low1_cell, res_cell in std_track_runs
+    )
+    virage_ver_count = sum(1 for item in std_track_runs if item[0] == "VIrage Reference")
+    virage_note_txt = (
+        "" if virage_ver_count > 0
+        else " Note: VIrage Reference currently has 0 independent Verified submissions (contributor runs remain Self-reported)."
+    )
 
     matrix_rows = []
     for p in playable_active:
@@ -9616,6 +10585,7 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css?v={css_ver}">
+  <link rel="stylesheet" href="../hubs.css?v={hubs_css_ver}">
   <style>
     .cmp-port-cell {{ display: flex; flex-direction: column; gap: 3px; }}
     .cmp-score-cell {{ display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }}
@@ -9825,6 +10795,32 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
       </div>
     </section>
 
+    <section class="section-block" id="standardized-tracks">
+      <div class="sec-head"><div>
+        <div class="micro-kicker">APPLES-TO-APPLES · VERIFIED REPEATABLE BENCHMARKS ONLY</div>
+        <h2 class="sec-title">Standardized Tracks Only: Rush Hour (~150s) &amp; VIrage Reference</h2>
+      </div></div>
+      <div class="hw-table-wrap">
+        <table class="hw-table">
+          <caption>Verified runs strictly from repeatable Rush Hour (~150s) and VIrage Reference tracks, grouped by track and console profile (native FPS only; 1% low lists real 1% low only, never p10).{html.escape(virage_note_txt)}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Track</th>
+              <th scope="col">Profile</th>
+              <th scope="col">Port</th>
+              <th scope="col">Chip &amp; RAM</th>
+              <th scope="col">Internal → Output</th>
+              <th scope="col">FG State</th>
+              <th scope="col">Median FPS</th>
+              <th scope="col">1% Low</th>
+              <th scope="col">Proof</th>
+            </tr>
+          </thead>
+          <tbody>{std_rows_html}</tbody>
+        </table>
+      </div>
+    </section>
+
     <section class="section-block" id="matrix">
       <div class="sec-head"><div>
         <div class="micro-kicker">LIVE DATA FROM PORTWATCH RUBRIC &amp; AUDITED BENCHMARKS</div>
@@ -9877,7 +10873,7 @@ def build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
 
 
 
-def build_fixes_html(meta, projects, mac_tests, ecosystem, playbook, site_root, css_ver, img_size):
+def build_fixes_html(meta, projects, mac_tests, ecosystem, playbook, site_root, css_ver, img_size, hubs_css_ver=""):
     canonical = f"{site_root}/fixes/"
     gh_url = f'https://github.com/{meta["repo_slug"]}'
     img_w, img_h = img_size
@@ -10062,6 +11058,7 @@ def build_fixes_html(meta, projects, mac_tests, ecosystem, playbook, site_root, 
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css?v={css_ver}">
+  <link rel="stylesheet" href="../hubs.css?v={hubs_css_ver}">
   <script type="application/ld+json">{jsonld}</script>
   <script>try{{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}}catch(_){{}}</script>{analytics_tag}
 </head>
@@ -10247,7 +11244,7 @@ def build_fixes_html(meta, projects, mac_tests, ecosystem, playbook, site_root, 
 """
 
 
-def build_air_mod_html(meta, projects, mac_tests, ecosystem, site_root, css_ver, img_size):
+def build_air_mod_html(meta, projects, mac_tests, ecosystem, site_root, css_ver, img_size, hubs_css_ver=""):
     canonical = f"{site_root}/air-mod/"
     gh_url = f'https://github.com/{meta["repo_slug"]}'
     img_w, img_h = img_size
@@ -10730,7 +11727,8 @@ def build_air_mod_html(meta, projects, mac_tests, ecosystem, site_root, css_ver,
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../style.css?v={css_ver}">{scoped_css}
+  <link rel="stylesheet" href="../style.css?v={css_ver}">
+  <link rel="stylesheet" href="../hubs.css?v={hubs_css_ver}">{scoped_css}
   <script type="application/ld+json">{jsonld}</script>
   <script>try{{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}}catch(_){{}}</script>{analytics_tag}
 </head>
@@ -11258,7 +12256,7 @@ def _badge_svg_width(label, value):
     return max(72, _badge_text_width(label)) + max(56, _badge_text_width(value))
 
 
-def build_port_hub_html(hub, meta, projects, mac_tests, ecosystem, playbook, site_root, css_ver, img_size):
+def build_port_hub_html(hub, meta, projects, mac_tests, ecosystem, playbook, site_root, css_ver, img_size, hubs_css_ver=""):
     slug = hub["slug"]
     canonical = f"{site_root}/ports/{slug}/"
     gh_url = f'https://github.com/{meta["repo_slug"]}'
@@ -11438,6 +12436,39 @@ def build_port_hub_html(hub, meta, projects, mac_tests, ecosystem, playbook, sit
             if block_items else ""
         )
         mw_card, _ = resolve_active_mw_scores(p, mac_tests, meta=meta, as_of_day=as_of_day)
+        mw_v22_card = (
+            compute_mw_score_v22_beta(p, mac_tests, as_of_day=as_of_day)
+            if str((meta or {}).get("mw_score_beta") or "").strip().lower() == "v22"
+            else None
+        )
+        v22_hub_html = ""
+        if mw_v22_card and mw_v22_card.get("playable"):
+            b22 = mw_v22_card["breakdown"]
+            c22 = mw_v22_card["coverage"]
+            a22 = mw_v22_card["axes"]
+            h22 = mw_v22_card.get("readiness_hints") or []
+            ui_en_hub = load_json("i18n/ui.json").get("en") or {}
+            hub_climb = compute_mw_climb_tips(p, mw_card, lambda k, _u=ui_en_hub: _u.get(k, k))
+            climb_hub_bit = (
+                f'<br><strong>v2.1 Live Climb Tips:</strong> {html.escape(" · ".join(hub_climb[:2]))}'
+                if hub_climb else ""
+            )
+            ready_hub_bit = (
+                f'<br><strong>v2.2 Ready:</strong> {html.escape(" · ".join(h22))}'
+                if h22 else ""
+            )
+            v22_hub_html = (
+                f'<div class="rc-v22-box" style="margin-top:8px">'
+                f'<strong>MW-Score v2.2 Preview (Target Jan 15): {mw_v22_card["score"]:.1f} {html.escape(mw_v22_card["grade"])}</strong> · '
+                f'P1 {b22["perf"]:.1f}/24 · P2 {b22["visuals"]:.1f}/14 · P3 {b22["stability"]:.1f}/12 · '
+                f'P4 {b22["breadth"]:.1f}/10 · P5 {b22["arch"]:.1f}/6 · P6 {b22["accessibility"]:.1f}/4<br>'
+                f'<strong>Coverage:</strong> {html.escape(c22["tier"])} ({html.escape(c22["label"])}) · '
+                f'<strong>Air/16 GB:</strong> {html.escape(a22["air_16gb"])} · '
+                f'<strong>FG/ANE:</strong> {html.escape(a22["fg_ane_pacing"])} · '
+                f'<strong>Post-Rosetta:</strong> {html.escape(a22["post_rosetta"])}'
+                f'{climb_hub_bit}{ready_hub_bit}'
+                f'</div>'
+            )
         kpi_slug = _kpi_port_slug(p["id"], top_kpi_ids)
         overview_cards.append(
             f'<article class="pb-card">'
@@ -11447,6 +12478,7 @@ def build_port_hub_html(hub, meta, projects, mac_tests, ecosystem, playbook, sit
             f'</div>'
             f'<p class="pb-card-desc"><strong>{html.escape(str(p.get("milestone") or ""))}</strong></p>'
             f'<p class="pb-card-desc" data-nosnippet style="font-family:var(--font-mono);font-size:0.78rem;color:var(--text-3)">{html.escape(_score_formula(p))}</p>'
+            f'{v22_hub_html}'
             f'<p class="pb-card-desc" style="font-size:0.82rem;color:var(--text-3)">{html.escape(str(p.get("stats_line") or ""))}</p>'
             f'{works_block}'
             f'{block_block}'
@@ -11829,6 +12861,7 @@ def build_port_hub_html(hub, meta, projects, mac_tests, ecosystem, playbook, sit
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../style.css?v={css_ver}">
+  <link rel="stylesheet" href="../../hubs.css?v={hubs_css_ver}">
   <script type="application/ld+json">{jsonld}</script>
   <script>try{{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}}catch(_){{}}</script>{analytics_tag}
 </head>
@@ -12385,7 +13418,7 @@ def _fit_meta_desc(text, limit=155):
     return (cut or s[:limit - 1]) + "."
 
 
-def build_guide_html(guide, md_text, all_guides, playbook, meta, site_root, css_ver, img_size, pb_css_ver=""):
+def build_guide_html(guide, md_text, all_guides, playbook, meta, site_root, css_ver, img_size, pb_css_ver="", hubs_css_ver=""):
     slug = guide["slug"]
     pm = playbook["meta"]
     canonical = f"{site_root}/playbook/guides/{slug}/"
@@ -12538,6 +13571,7 @@ def build_guide_html(guide, md_text, all_guides, playbook, meta, site_root, css_
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../../style.css?v={css_ver}">
+  <link rel="stylesheet" href="../../../hubs.css?v={hubs_css_ver}">
   <link rel="stylesheet" href="../../../playbook.css?v={pb_css_ver}">
   <script type="application/ld+json">{jsonld}</script>
   <script>try{{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}}catch(_){{}}</script>{analytics_tag}
@@ -12877,7 +13911,7 @@ def build_playbook_delta_md(playbook, meta, site_root):
     return "\n".join(lines)
 
 
-def build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, img_size, pb_css_ver=""):
+def build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, img_size, pb_css_ver="", hubs_css_ver=""):
     pm = playbook["meta"]
     canonical = f"{site_root}/playbook/"
     raw_md_url = f"{site_root}/playbook.md"
@@ -13392,6 +14426,7 @@ def build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, i
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css?v={css_ver}">
+  <link rel="stylesheet" href="../hubs.css?v={hubs_css_ver}">
   <link rel="stylesheet" href="../playbook.css?v={pb_css_ver}">
   <script type="application/ld+json">{jsonld}</script>
   <script>try{{if(localStorage.getItem('mw-theme')==='light')document.documentElement.setAttribute('data-theme','light');}}catch(_){{}}</script>{analytics_tag}
@@ -14081,6 +15116,7 @@ def build_api_latest_json(meta, projects, pc_refs, ps5_tools, changelog, mac_tes
             mw_res if str((meta or {}).get("mw_score_mode") or "").strip().lower() == "v21"
             else compute_mw_score_v21(p, mac_tests, as_of_day=as_of_day)
         )
+        mw_v22 = compute_mw_score_v22_beta(p, mac_tests, as_of_day=as_of_day)
         proj_out.append({
             "id": p["id"],
             "name": p["name"],
@@ -14101,6 +15137,15 @@ def build_api_latest_json(meta, projects, pc_refs, ps5_tools, changelog, mac_tes
             "mw_score_v21": mw_v21["score"],
             "mw_grade_v21": mw_v21["grade"],
             "mw_breakdown_v21": mw_v21["breakdown"],
+            "mw_v22_beta": {
+                "score": mw_v22["score"],
+                "grade": mw_v22["grade"],
+                "s_gate_capped": mw_v22["s_gate_capped"],
+                "breakdown": mw_v22["breakdown"],
+                "coverage": mw_v22["coverage"],
+                "axes": mw_v22["axes"],
+                "readiness_hints": mw_v22.get("readiness_hints") or [],
+            },
             "activity_status": mw_res["activity_status"],
             "playable": bool((p.get("scoring") or {}).get("playable")),
             "milestone": p["milestone"],
@@ -14118,6 +15163,8 @@ def build_api_latest_json(meta, projects, pc_refs, ps5_tools, changelog, mac_tes
         "portwatch_synced_utc": meta.get("portwatch_synced_utc", meta["last_updated_utc"]),
         "mw_score_mode": str(meta.get("mw_score_mode") or "v20"),
         "mw_score_preview_until": str(meta.get("mw_score_preview_until") or ""),
+        "mw_score_beta": str(meta.get("mw_score_beta") or ""),
+        "mw_score_beta_target": str(meta.get("mw_score_beta_target") or ""),
         "policy": meta["disclaimer"],
         "counts": {
             "projects_total": len(projects),
@@ -14509,7 +15556,7 @@ def build_readme(meta, projects, pc_refs, ps5_tools, mac_tests=None, playbook=No
     lines = [
         "# MetalWatch VI",
         "",
-        "Independent tracker for running, translating, or recompiling Xbox Series and PS5 console builds on Apple Silicon (M1-M6), ranking every active verified port in one meritocratic leaderboard with visible execution genetics (Pure ARM64 AOT, Zero-Wine Native, Hybrid Metal, D3DMetal / Mullion). Every benchmark logs real rendered Native FPS with zero Frame Generation inflation and publishes clean-room text metadata only.",
+        "Independent tracker for running, translating, or recompiling Xbox Series and PS5 console builds on Apple Silicon (M1-M6), ranking every active verified port in one unified Apple Silicon leaderboard with visible execution genetics (Pure ARM64 AOT, Zero-Wine Native, Hybrid Metal, D3DMetal / Mullion). Every benchmark logs real rendered Native FPS with zero Frame Generation inflation and publishes clean-room text metadata only.",
         "",
         f"**Live Dashboard:** [{site_root}/]({site_root}/) ({lang_links}) · [Compare Ports]({site_root}/compare/) · [16 GB Guide]({site_root}/16gb/) · [Fixes & Archive]({site_root}/fixes/) · [Log Analyzer (`/bench/`)]({site_root}/bench/) · [Porting Playbook]({site_root}/playbook/)",
         "",
@@ -14538,6 +15585,7 @@ def build_readme(meta, projects, pc_refs, ps5_tools, mac_tests=None, playbook=No
         "- **Stock-only v2.1 scoring:** Scores best verified stock native FPS (0-12 at 60 FPS) and measured `1% low` (0-3 at 30 FPS) independently (`p10` never substitutes for `1% low`). Base/Air GPUs (`<=12` cores) earn up to 3 pts on M1-M5 and 2 on any generation. Standard benchmarks qualify below 3 minutes. PR builds, local tweaks and RT cuts are excluded. Light scenes, reduced settings, sub-720p input and short non-standard runs (<5 min) cap at 30 FPS without 4K credit. Virtual 4K UI is excluded. Endurance uses `frames >100 ms`. Full HW RT needs >=20 stock FPS. Exact 16 GB survival excludes larger Macs.",
         "- **Grade S Excellence Gate** applies at 90.0 including rounding. One uncapped stock run must reach >=40 native FPS and >=25 FPS `1% low` with FG off. A verified M1-M5 Base/Air (`<=12` GPU cores) must reach >=18 FPS and active penalties must be zero. Otherwise the maximum is **89.9 A+**.",
         "- **Benchmark categories:** **Standard Benchmark** (`Rush Hour` / `VIrage` / built-in 4m-5m, exempt from `<5m` cap), **Open World Gameplay** (`>=5m` stock 100% draw/peds/traffic), and **Endurance** (`30m`/`60m`/`120m+` with hitch rate, peak RAM, and swap).",
+        f"- **MW-Score v2.2 Calibration (Target: Jan 15):** Shadow preview running alongside live v2.1 using `5x3` per-chip normalization (`M1-M5` x Base/Pro/Max), strict `FG=0` gameplay runs, real `1% low` (never `p10`/`p99`), pixel-area `720p = 1.00` scaling, world-density and M3+ RT fairness, separate Coverage, and the frozen 9-field `MW_BENCH_V22` 1-line JSON spec on [`/bench/`]({site_root}/bench/).",
         "",
         "## Contribute a Benchmark or Track Your Port",
         "",
@@ -14667,6 +15715,8 @@ def main():
     hero_bg_file = "assets/miami-night.webp" if os.path.exists(os.path.join(DOCS_DIR, "assets", "miami-night.webp")) else "assets/miami-night.jpg"
     resolved_css = minify_css(STYLE_CSS.replace("__HERO_BG_FILE__", hero_bg_file))
     css_ver = text_hash(resolved_css)[:8]
+    resolved_hubs_css = minify_css(HUBS_CSS)
+    hubs_css_ver = text_hash(resolved_hubs_css)[:8]
     resolved_pb_css = minify_css(PLAYBOOK_CSS)
     pb_css_ver = text_hash(resolved_pb_css)[:8]
     resolved_bench_css = minify_css(BENCH_CSS)
@@ -14676,6 +15726,8 @@ def main():
         f.write("")
     with open(os.path.join(DOCS_DIR, "style.css"), "w", encoding="utf-8") as f:
         f.write(resolved_css)
+    with open(os.path.join(DOCS_DIR, "hubs.css"), "w", encoding="utf-8") as f:
+        f.write(resolved_hubs_css)
     with open(os.path.join(DOCS_DIR, "playbook.css"), "w", encoding="utf-8") as f:
         f.write(resolved_pb_css)
     with open(os.path.join(DOCS_DIR, "bench.css"), "w", encoding="utf-8") as f:
@@ -14733,42 +15785,42 @@ def main():
         os.makedirs(hub_dir, exist_ok=True)
         hub_file = os.path.join(hub_dir, "index.html")
         with open(hub_file, "w", encoding="utf-8") as f:
-            f.write(build_chip_hub_html(ck, meta, projects, hardware, mac_tests, site_root, css_ver, img_size))
+            f.write(build_chip_hub_html(ck, meta, projects, hardware, mac_tests, site_root, css_ver, img_size, hubs_css_ver=hubs_css_ver))
         built_pages.append(os.path.relpath(hub_file, ROOT))
 
     hub_16_dir = os.path.join(DOCS_DIR, "16gb")
     os.makedirs(hub_16_dir, exist_ok=True)
     hub_16_file = os.path.join(hub_16_dir, "index.html")
     with open(hub_16_file, "w", encoding="utf-8") as f:
-        f.write(build_16gb_hub_html(meta, projects, hardware, mac_tests, ecosystem, playbook, site_root, css_ver, img_size))
+        f.write(build_16gb_hub_html(meta, projects, hardware, mac_tests, ecosystem, playbook, site_root, css_ver, img_size, hubs_css_ver=hubs_css_ver))
     built_pages.append(os.path.relpath(hub_16_file, ROOT))
 
     bench_dir = os.path.join(DOCS_DIR, "bench")
     os.makedirs(bench_dir, exist_ok=True)
     bench_file = os.path.join(bench_dir, "index.html")
     with open(bench_file, "w", encoding="utf-8") as f:
-        f.write(build_bench_html(meta, projects, mac_tests, site_root, css_ver, img_size, bench_css_ver=bench_css_ver))
+        f.write(build_bench_html(meta, projects, mac_tests, site_root, css_ver, img_size, bench_css_ver=bench_css_ver, hubs_css_ver=hubs_css_ver))
     built_pages.append(os.path.relpath(bench_file, ROOT))
 
     compare_dir = os.path.join(DOCS_DIR, "compare")
     os.makedirs(compare_dir, exist_ok=True)
     compare_file = os.path.join(compare_dir, "index.html")
     with open(compare_file, "w", encoding="utf-8") as f:
-        f.write(build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver, img_size))
+        f.write(build_compare_html(meta, projects, mac_tests, ecosystem, site_root, css_ver, img_size, hubs_css_ver=hubs_css_ver))
     built_pages.append(os.path.relpath(compare_file, ROOT))
 
     fixes_dir = os.path.join(DOCS_DIR, "fixes")
     os.makedirs(fixes_dir, exist_ok=True)
     fixes_file = os.path.join(fixes_dir, "index.html")
     with open(fixes_file, "w", encoding="utf-8") as f:
-        f.write(build_fixes_html(meta, projects, mac_tests, ecosystem, playbook, site_root, css_ver, img_size))
+        f.write(build_fixes_html(meta, projects, mac_tests, ecosystem, playbook, site_root, css_ver, img_size, hubs_css_ver=hubs_css_ver))
     built_pages.append(os.path.relpath(fixes_file, ROOT))
 
     air_dir = os.path.join(DOCS_DIR, "air-mod")
     os.makedirs(air_dir, exist_ok=True)
     air_file = os.path.join(air_dir, "index.html")
     with open(air_file, "w", encoding="utf-8") as f:
-        f.write(build_air_mod_html(meta, projects, mac_tests, ecosystem, site_root, css_ver, img_size))
+        f.write(build_air_mod_html(meta, projects, mac_tests, ecosystem, site_root, css_ver, img_size, hubs_css_ver=hubs_css_ver))
     built_pages.append(os.path.relpath(air_file, ROOT))
 
     for hub in FLAGSHIP_PORT_HUBS:
@@ -14776,7 +15828,7 @@ def main():
         os.makedirs(port_dir, exist_ok=True)
         port_file = os.path.join(port_dir, "index.html")
         with open(port_file, "w", encoding="utf-8") as f:
-            f.write(build_port_hub_html(hub, meta, projects, mac_tests, ecosystem, playbook, site_root, css_ver, img_size))
+            f.write(build_port_hub_html(hub, meta, projects, mac_tests, ecosystem, playbook, site_root, css_ver, img_size, hubs_css_ver=hubs_css_ver))
         built_pages.append(os.path.relpath(port_file, ROOT))
 
     playbook_md = build_playbook_md(playbook, meta, site_root)
@@ -14800,7 +15852,7 @@ def main():
         built_pages.append(os.path.relpath(path, ROOT))
     pb_file = os.path.join(pb_dir, "index.html")
     with open(pb_file, "w", encoding="utf-8") as f:
-        f.write(build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, img_size, pb_css_ver=pb_css_ver))
+        f.write(build_playbook_html(playbook, playbook_index_md, meta, site_root, css_ver, img_size, pb_css_ver=pb_css_ver, hubs_css_ver=hubs_css_ver))
     pb_index_md_file = os.path.join(pb_dir, "index.md")
     with open(pb_index_md_file, "w", encoding="utf-8") as f:
         f.write(playbook_index_md)
@@ -14830,7 +15882,7 @@ def main():
             os.makedirs(g_dir, exist_ok=True)
             g_html_path = os.path.join(g_dir, "index.html")
             with open(g_html_path, "w", encoding="utf-8") as f:
-                f.write(build_guide_html(g, guide_md, guides_list, playbook, meta, site_root, css_ver, img_size, pb_css_ver=pb_css_ver))
+                f.write(build_guide_html(g, guide_md, guides_list, playbook, meta, site_root, css_ver, img_size, pb_css_ver=pb_css_ver, hubs_css_ver=hubs_css_ver))
             built_pages.append(os.path.relpath(g_html_path, ROOT))
             built_pages.append(os.path.relpath(out_md_path, ROOT))
         for entry in os.listdir(guides_out_dir):
@@ -14847,7 +15899,7 @@ def main():
     total_dyn = len(needed_dyn)
     covered_dyn = total_dyn - len(missing_dyn)
     pct = 100.0 if total_dyn == 0 else (covered_dyn / total_dyn) * 100.0
-    print(f"Build OK: {', '.join(built_pages)}, docs/404.html, docs/style.css, docs/playbook.css, docs/bench.css, docs/app.js, docs/data-*.js + docs/data-tests-*.js ({len(SUPPORTED_LANGS)} langs), docs/robots.txt, docs/sitemap.xml, docs/feed.xml, docs/llms.txt, docs/latest.txt, docs/api/v1/latest.json, docs/progress.json, docs/badges/ ({len(badges)} SVGs), docs/{indexnow_key}.txt, README.md")
+    print(f"Build OK: {', '.join(built_pages)}, docs/404.html, docs/style.css, docs/hubs.css, docs/playbook.css, docs/bench.css, docs/app.js, docs/data-*.js + docs/data-tests-*.js ({len(SUPPORTED_LANGS)} langs), docs/robots.txt, docs/sitemap.xml, docs/feed.xml, docs/llms.txt, docs/latest.txt, docs/api/v1/latest.json, docs/progress.json, docs/badges/ ({len(badges)} SVGs), docs/{indexnow_key}.txt, README.md")
     mem_file = os.path.join(ROOT, "ops", "MEMORY.md")
     if os.path.exists(mem_file):
         mem_bytes = os.path.getsize(mem_file)

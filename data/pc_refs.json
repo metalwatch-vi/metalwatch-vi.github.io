@@ -8,8 +8,8 @@
     "milestone": "Playable · #1 Active GitHub >=100 PortWatch Lab PC",
     "gpu": "NVIDIA / AMD (Windows D3D12)",
     "fps": "30.0 FPS Lab · 0.08 crashes/h",
-    "status": "GitHub Live (★ 836 · v3.3.0) · #1 >=100 PortWatch Lab (97.6%)",
-    "summary": "Active open-source Windows D3D12 compatibility layer (DKSus17/Suspect, ★ 836, v3.3.0) holding #1 live GitHub >=100 PC Ceiling at 97.6% on PortWatch Lab (2027-01-01T10:37:17Z, 2,376 reports across 1,956 testers) with 128 testers, 30.0 native FPS, and 0.08 crashes/h (note: Radicle-only PengVIn leads at 98.6%, Radicle-only vodka-continued holds 97.2% with 215 testers after CodeFloe suspended its repository, mandy holds 97.2% with <100 testers, and discontinued vodka remains at its 94.2% legacy reference mark).",
+    "status": "GitHub Live (★ 870 · v3.3.1) · #1 >=100 PortWatch Lab (97.6%)",
+    "summary": "Active open-source Windows D3D12 compatibility layer (DKSus17/Suspect, ★ 870, v3.3.1) holding #1 live GitHub >=100 PC Ceiling at 97.6% on PortWatch Lab (2027-01-01T10:37:17Z, 2,376 reports across 1,956 testers) with 128 testers, 30.0 native FPS, and 0.08 crashes/h (note: Radicle-only PengVIn leads at 98.6%, Radicle-only vodka-continued holds 97.2% with 215 testers after CodeFloe suspended its repository, mandy holds 97.2% with <100 testers, and discontinued vodka remains at its 94.2% legacy reference mark).",
     "submetrics": {
       "story": "70%+",
       "rendering": "91% Lab (RT on)",
@@ -26,8 +26,8 @@
     "milestone": "Playable · #2 Active GitHub >=100 PortWatch Lab PC",
     "gpu": "NVIDIA / AMD (Windows D3D12)",
     "fps": "30.0 FPS Lab · 0.19 crashes/h",
-    "status": "GitHub Live (★ 2.94k · v0.9.1) · #2 >=100 PortWatch Lab (96.5%)",
-    "summary": "Active open-source Windows D3D12 compatibility layer (larp-more-better/larp-more-better, ★ 2.94k, v0.9.1) holding #2 live GitHub >=100 PC Ceiling at 96.5% on PortWatch Lab (2027-01-01T10:37:17Z, 2,376 reports across 1,956 testers) with 30.0 native FPS and 0.19 crashes/h (note: Radicle-only PengVIn leads at 98.6%, Radicle-only vodka-continued holds 97.2% with 215 testers after CodeFloe suspended its repository, mandy holds 97.2% with <100 testers, and discontinued vodka holds its 94.2% legacy baseline).",
+    "status": "GitHub Live (★ 2,957 · v0.9.1) · #2 >=100 PortWatch Lab (96.5%)",
+    "summary": "Active open-source Windows D3D12 compatibility layer (larp-more-better/larp-more-better, ★ 2,957, v0.9.1) holding #2 live GitHub >=100 PC Ceiling at 96.5% on PortWatch Lab (2027-01-01T10:37:17Z, 2,376 reports across 1,956 testers) with 30.0 native FPS and 0.19 crashes/h (note: Radicle-only PengVIn leads at 98.6%, Radicle-only vodka-continued holds 97.2% with 215 testers after CodeFloe suspended its repository, mandy holds 97.2% with <100 testers, and discontinued vodka holds its 94.2% legacy baseline).",
     "submetrics": {
       "story": "70%+",
       "rendering": "90% Lab (RT on)",

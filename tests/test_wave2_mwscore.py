@@ -706,7 +706,7 @@ class Wave2ArtifactsAndSiteTests(unittest.TestCase):
             self.assertIn('<details class="rc-tech-details" name="port-card">', page, lang)
             self.assertNotIn('<details class="rc-tech-details" name="port-card" open', page, lang)
 
-            # Unified meritocratic leaderboard with organic visibility + nested double fold
+            # Unified Apple Silicon leaderboard with organic visibility + nested double fold
             self.assertIn('id="leaderboard"', page, lang)
             self.assertIn('id="fast-race"', page, lang)
             self.assertIn('id="native-race"', page, lang)
@@ -784,7 +784,8 @@ class Wave2ArtifactsAndSiteTests(unittest.TestCase):
         self.assertRegex(css, r"\.mw-score-num,\s*\.rc-mw-score\s*\{[^}]*font-size:\s*1\.55rem")
         self.assertIn('class="mw-score-num rc-mw-score"', page)
         self.assertIn('class="rc-climb-box"', page)
-        self.assertIn('class="rc-mw-bar-track"', page)
+        self.assertIn('class="rc-mw-bar"', page)
+        self.assertNotIn('class="rc-mw-bar-track"', page)
         self.assertIn('class="rc-status-grid"', page)
         self.assertNotIn('class="submetrics"', page)
         self.assertNotIn('class="builds-box"', page)
@@ -1002,6 +1003,320 @@ class Wave2ArtifactsAndSiteTests(unittest.TestCase):
             rendered_cards = re.findall(r'<a class="win-card"[^>]*>.*?</a>', wins_sec, re.S)
             self.assertEqual(len(rendered_cards), 3, lang)
             self.assertIn('id="changelog-details"', wins_sec, lang)
+
+    def test_v22_beta_strict_fg0_dedup_bands_res_arch_and_grade_s_gate(self):
+        base_proj = {
+            "id": "v22-demo",
+            "name": "V22 Demo",
+            "score": 68.0,
+            "verification": "Verified",
+            "scoring": {"playable": True, "rendering": 0.9, "stability": 0.9},
+            "mw_v2": {
+                "arch_tier": "zero_wine_mast",
+                "accessibility_tier": "native_app",
+                "visuals": {
+                    "world_lit": True, "characters_faces": True, "water_fog_color": True,
+                    "rt_tier": "hw", "upscaling": 2.0, "display_polish": 1.5,
+                },
+                "stability": {"endurance_min": 0, "pacing": 2.0, "features": 1.5},
+            },
+            "blockers": [],
+        }
+        # 1. Strict FG=0 excludes on_excluded from P1 native speed & 1% low, while retaining verified soak in P3
+        fg_only_soak = [
+            {
+                "id": "s-1", "project_id": "v22-demo", "verification": "Verified",
+                "date": "2027-01-01", "mac": "Mac mini M4 Pro 16c 24 GB", "ram_gb": 24,
+                "profile": "Xbox Series S", "resolution": "1280x720 -> 1920x1080",
+                "res_in": "1280x720", "res_out": "1920x1080", "frame_generation": "on_excluded",
+                "fps_avg": 45.0, "fps_median": 45.0, "fps_sort": 45.0, "low1_fps": 32.0,
+                "duration_min": 150, "hitches_per_min": 0.2, "notes": "150m Open World by testerA",
+            },
+        ]
+        res_soak_only = build.compute_mw_score_v22_beta(base_proj, fg_only_soak, as_of_day="2027-01-02")
+        self.assertEqual(res_soak_only["breakdown"]["perf"], 0.0)
+        self.assertEqual(res_soak_only["coverage"]["fg0_runs_21d"], 0)
+        self.assertEqual(res_soak_only["coverage"]["tier"], "Low")
+        self.assertGreaterEqual(res_soak_only["breakdown"]["stability"], 9.0)
+        self.assertEqual(res_soak_only["axes"]["fg_ane_pacing"], "ANE/FG Only (needs FG=0)")
+        self.assertTrue(res_soak_only["readiness_hints"])
+        self.assertLessEqual(len(res_soak_only["readiness_hints"]), 2)
+        for h in res_soak_only["readiness_hints"]:
+            self.assertNotRegex(h, r"\+\d+(?:\.\d+)?\s*pts", h)
+
+        # 2. Per-tester dedup + Empirical-Bayes shrinkage (mu0=0.35, k=2.0, P65):
+        # 10 runs by testerA at 60 FPS (eff=1.0) + 1 run by testerB at 20 FPS (eff=1/3)
+        # P65([1/3, 1.0]) = 0.7667; EB(n=2) = (2*0.7667 + 2*0.35)/4 = 0.5583 -> 14*0.5583 = 7.82
+        dedup_runs = []
+        for idx in range(10):
+            dedup_runs.append({
+                "id": f"a-{idx}", "project_id": "v22-demo", "verification": "Verified",
+                "date": "2027-01-01", "mac": "MacBook Pro M5 Max 40c 48 GB", "ram_gb": 48,
+                "profile": "Xbox Series X", "resolution": "1280x720 -> 1920x1080",
+                "res_in": "1280x720", "res_out": "1920x1080", "frame_generation": "off",
+                "fps_median": 60.0, "fps_sort": 60.0, "low1_fps": 42.0,
+                "duration_min": 15, "notes": "15m Open World by testerA",
+            })
+        dedup_runs.append({
+            "id": "b-0", "project_id": "v22-demo", "verification": "Verified",
+            "date": "2027-01-01", "mac": "MacBook Pro M5 Max 40c 48 GB", "ram_gb": 48,
+            "profile": "Xbox Series X", "resolution": "1280x720 -> 1920x1080",
+            "res_in": "1280x720", "res_out": "1920x1080", "frame_generation": "off",
+            "fps_median": 20.0, "fps_sort": 20.0, "low1_fps": 14.0,
+            "duration_min": 15, "notes": "15m Open World by testerB",
+        })
+        res_dedup = build.compute_mw_score_v22_beta(base_proj, dedup_runs, as_of_day="2027-01-02")
+        self.assertEqual(res_dedup["coverage"]["testers"], 2)
+        self.assertEqual(res_dedup["coverage"]["bands"], 1)
+        self.assertEqual(res_dedup["coverage"]["bands_list"], ["flagship"])
+        self.assertAlmostEqual(res_dedup["breakdown"]["perf_speed"], 7.82, places=2)
+
+        # Single-tester n=1 shrinkage: 1 tester at 100% eff gets EB=(1*1.0 + 2*0.35)/3 = 0.5667 (NOT 1.0)
+        res_n1 = build.compute_mw_score_v22_beta(base_proj, [dedup_runs[0]], as_of_day="2027-01-02")
+        self.assertAlmostEqual(res_n1["breakdown"]["perf_speed"], round(14.0 * (1.70 / 3.0), 2), places=2)
+        self.assertLess(res_n1["breakdown"]["perf_low"], 1.6)  # shrunk by n/(n+1) = 0.5
+
+        # 3. Pixel-area res_factor_px anchored strictly at 720p (1280x720 = 921,600 px) = 1.00
+        self.assertAlmostEqual(build._v22_res_factor_px({"res_in": "1280x720"}), 1.0, places=2)
+        self.assertAlmostEqual(build._v22_res_factor_px({}), 1.0, places=2)
+        self.assertGreaterEqual(build._v22_res_factor_px({"res_in": "1267x713"}), 0.99)  # fixes 713p cliff
+        self.assertGreater(build._v22_res_factor_px({"res_in": "1296x544"}), 0.87)  # fair 21:9 pixel area
+        self.assertLess(build._v22_res_factor_px({"res_in": "960x540"}), 1.0)
+        self.assertAlmostEqual(build._v22_res_factor_px({"res_in": "640x360"}), 0.75, places=2)
+        self.assertAlmostEqual(build._v22_res_factor_px({"res_in": "1920x1080"}), 1.12, places=2)
+        self.assertAlmostEqual(build._v22_res_factor_px({"res_in": "2560x1440"}), 1.22, places=2)
+        self.assertAlmostEqual(build._v22_res_factor_px({"res_in": "3840x2160"}), 1.32, places=2)
+
+        # 4. World density fairness (1.00 / 0.92 / 0.85) & RT fairness (M3+ RT Off 0.80x, M1/M2 RT Off 1.00x)
+        self.assertAlmostEqual(build._v22_density_factor({"preset": "World: Full"}), 1.0, places=2)
+        self.assertAlmostEqual(build._v22_density_factor({"preset": "World: Balanced"}), 0.92, places=2)
+        self.assertAlmostEqual(build._v22_density_factor({"preset": "World: Light"}), 0.85, places=2)
+        self.assertAlmostEqual(build._v22_density_factor({"preset": "70/50/50"}), 0.85, places=2)
+        self.assertAlmostEqual(build._v22_density_factor({"preset": "peds/traffic 50/50"}), 0.85, places=2)
+        self.assertAlmostEqual(build._v22_density_factor({"draw_scale": 0.7}), 0.85, places=2)
+        self.assertAlmostEqual(build._v22_density_factor({"crowd_density": 0.5}), 0.85, places=2)
+        self.assertAlmostEqual(build._v22_rt_factor({"family": "m4", "preset": "RT Off"}, fam="m4"), 0.80, places=2)
+        self.assertAlmostEqual(build._v22_rt_factor({"family": "m5", "notes": "BVH=0"}, fam="m5"), 0.80, places=2)
+        self.assertAlmostEqual(build._v22_rt_factor({"family": "m1", "preset": "RT Off"}, fam="m1"), 1.00, places=2)
+        self.assertAlmostEqual(build._v22_rt_factor({"family": "m2", "preset": "RT Off"}, fam="m2"), 1.00, places=2)
+
+        # 5. Battery, non-gameplay (menus/intro/cutscene/flyover), and <3m non-standard exclusions
+        self.assertTrue(build._v22_is_battery_run({"notes": "10m Open World on battery"}))
+        self.assertTrue(build._v22_is_battery_run({"notes": "10m Open World on battery (not AC)"}))
+        self.assertFalse(build._v22_is_battery_run({"notes": "10m Open World on AC power (not battery)"}))
+        self.assertTrue(build._v22_is_battery_run({"power": "battery"}))
+        self.assertFalse(build._v22_is_battery_run({"power": "ac", "notes": "battery test note"}))
+        excluded_runs = [
+            {
+                "id": "bat-1", "project_id": "v22-demo", "verification": "Verified", "date": "2027-01-01",
+                "mac": "MacBook Pro M5 Max 40c 48 GB", "ram_gb": 48, "frame_generation": "off",
+                "fps_median": 55.0, "duration_min": 10, "notes": "10m Open World on Battery by uBat",
+            },
+            {
+                "id": "cut-1", "project_id": "v22-demo", "verification": "Verified", "date": "2027-01-01",
+                "mac": "MacBook Pro M5 Pro 20c 24 GB", "ram_gb": 24, "frame_generation": "off",
+                "fps_median": 48.0, "duration_min": 5, "scene": "Opening cutscene", "notes": "by uCut",
+            },
+            {
+                "id": "short-1", "project_id": "v22-demo", "verification": "Verified", "date": "2027-01-01",
+                "mac": "MacBook Pro M4 Pro 20c 24 GB", "ram_gb": 24, "frame_generation": "off",
+                "fps_median": 40.0, "duration_min": 1.8, "scene": "Open World", "notes": "by uShort",
+            },
+        ]
+        res_excl = build.compute_mw_score_v22_beta(base_proj, excluded_runs, as_of_day="2027-01-02")
+        self.assertEqual(res_excl["breakdown"]["perf"], 0.0)
+        self.assertEqual(res_excl["coverage"]["fg0_runs_21d"], 0)
+
+        # 6. Monotonicity: adding M1 Air 6.7 FPS or same-tester 1440p Native stress test NEVER drops score
+        clean_set = [
+            {
+                "id": "c-1", "project_id": "v22-demo", "verification": "Verified", "date": "2027-01-01",
+                "family": "m4", "mac": "MacBook Pro M4 Pro 20c 24 GB", "gpu_cores": 20, "ram_gb": 24,
+                "profile": "Xbox Series S", "res_in": "1280x720", "res_out": "1920x1080",
+                "frame_generation": "off", "fps_median": 32.0, "duration_min": 10, "notes": "10m Open World by tOne",
+            },
+            {
+                "id": "c-2", "project_id": "v22-demo", "verification": "Verified", "date": "2027-01-01",
+                "family": "m5", "mac": "MacBook Pro M5 Max 40c 48 GB", "gpu_cores": 40, "ram_gb": 48,
+                "profile": "Xbox Series X", "res_in": "1280x720", "res_out": "1920x1080",
+                "frame_generation": "off", "fps_median": 45.0, "duration_min": 10, "notes": "10m Open World by tTwo",
+            },
+        ]
+        base_mono = build.compute_mw_score_v22_beta(base_proj, clean_set, as_of_day="2027-01-02")
+        m1_air_run = {
+            "id": "m1-air", "project_id": "v22-demo", "verification": "Verified", "date": "2027-01-01",
+            "family": "m1", "mac": "MacBook Air M1 8c 16 GB", "gpu_cores": 8, "ram_gb": 16,
+            "profile": "Xbox Series S", "res_in": "1024x576", "res_out": "1920x1080",
+            "frame_generation": "off", "fps_median": 6.7, "duration_min": 5.4, "notes": "5.4m Open World by tM1",
+        }
+        stress_1440 = {
+            "id": "st-1440", "project_id": "v22-demo", "verification": "Verified", "date": "2027-01-01",
+            "family": "m4", "mac": "MacBook Pro M4 Pro 20c 24 GB", "gpu_cores": 20, "ram_gb": 24,
+            "profile": "Xbox Series X", "res_in": "2560x1440", "res_out": "2560x1440",
+            "frame_generation": "off", "fps_median": 11.0, "duration_min": 10, "notes": "10m Open World 1440p Native by tOne",
+        }
+        after_m1 = build.compute_mw_score_v22_beta(base_proj, clean_set + [m1_air_run], as_of_day="2027-01-02")
+        after_stress = build.compute_mw_score_v22_beta(base_proj, clean_set + [stress_1440], as_of_day="2027-01-02")
+        self.assertGreaterEqual(after_m1["score"], base_mono["score"])
+        self.assertGreater(after_m1["breakdown"]["perf_legacy"], 0.0)
+        self.assertGreaterEqual(after_stress["score"], base_mono["score"])
+
+        # 7. 21-day window stale fallback + stock_build=False exclusion
+        stale_runs = [
+            {
+                "id": "old-1", "project_id": "v22-demo", "verification": "Verified",
+                "date": "2026-12-01", "mac": "MacBook Pro M4 Pro 20c 24 GB", "ram_gb": 24,
+                "profile": "Xbox Series S", "res_in": "1280x720", "res_out": "1920x1080",
+                "frame_generation": "off", "fps_median": 28.0, "fps_sort": 28.0,
+                "duration_min": 10, "notes": "10m Open World by oldTester",
+            },
+            {
+                "id": "nonstock-1", "project_id": "v22-demo", "verification": "Verified",
+                "date": "2027-01-01", "mac": "MacBook Pro M5 Max 40c 48 GB", "ram_gb": 48,
+                "profile": "Xbox Series X", "res_in": "2560x1440", "res_out": "3840x2160",
+                "frame_generation": "off", "fps_median": 65.0, "fps_sort": 65.0,
+                "stock_build": False, "duration_min": 10, "notes": "10m Open World by patchTester",
+            },
+        ]
+        res_stale = build.compute_mw_score_v22_beta(base_proj, stale_runs, as_of_day="2027-01-02")
+        self.assertTrue(res_stale["coverage"]["window_stale"])
+        self.assertEqual(res_stale["coverage"]["fg0_runs_21d"], 0)
+        self.assertEqual(res_stale["coverage"]["testers"], 1)
+        self.assertEqual(res_stale["coverage"]["bands_list"], ["mid_pro"])
+
+        # 8. Balanced 5-level P5 architecture ladder (+1.0 per eliminated layer) + M6 unbanded
+        self.assertEqual(build._v22_arch_level_and_pts({"mw_v2": {"arch_tier": "rosetta_d3dmetal"}}), (1, 1.5))
+        self.assertEqual(build._v22_arch_level_and_pts({"mw_v2": {"arch_tier": "rosetta_direct_metal"}}), (1, 2.0))
+        self.assertEqual(build._v22_arch_level_and_pts({"mw_v2": {"arch_tier": "arm64_default"}}), (2, 3.0))
+        self.assertEqual(build._v22_arch_level_and_pts({"mw_v2": {"arch_tier_v22": "fex_d3dmetal"}}), (2, 3.0))
+        self.assertEqual(build._v22_arch_level_and_pts({"pill_override": "pill_hybrid", "mw_v2": {"arch_tier": "arm64_default"}}), (3, 4.0))
+        self.assertEqual(build._v22_arch_level_and_pts({"mw_v2": {"arch_tier_v22": "zero_wine_direct_air"}}), (4, 5.0))
+        self.assertEqual(build._v22_arch_level_and_pts({"mw_v2": {"arch_tier": "pure_arm64"}}), (5, 6.0))
+        self.assertIsNone(build._v22_hardware_band({"mac": "MacBook Pro M6 12c 24 GB"}))
+        self.assertEqual(build._v22_hardware_band({"mac": "MacBook Pro M5 10c 16 GB"}), "entry_modern")
+        self.assertEqual(build._v22_hardware_band({"mac": "MacBook Air M1 8c 16 GB"}), "entry_legacy")
+
+        # 9. Grade S gate blocks 90+ when 1% low < 25
+        high_no_low1 = [
+            {
+                "id": "hi-1", "project_id": "v22-demo", "verification": "Verified",
+                "date": "2027-01-01", "mac": "MacBook Pro M5 Max 40c 64 GB", "ram_gb": 64,
+                "profile": "Xbox Series X", "res_in": "2560x1440", "res_out": "3840x2160",
+                "frame_generation": "off", "fps_median": 58.0, "fps_sort": 58.0, "low1_fps": 20.0,
+                "duration_min": 140, "hitches_per_min": 0.1, "notes": "140m Open World HW RT by u1",
+            },
+            {
+                "id": "hi-2", "project_id": "v22-demo", "verification": "Verified",
+                "date": "2027-01-01", "mac": "MacBook Pro M5 10c 16 GB", "ram_gb": 16,
+                "profile": "Xbox Series S", "res_in": "1280x720", "res_out": "1920x1080",
+                "frame_generation": "off", "fps_median": 28.0, "fps_sort": 28.0, "low1_fps": 19.0,
+                "duration_min": 40, "hitches_per_min": 0.2, "notes": "40m Open World HW RT by u2",
+            },
+        ]
+        s_proj = dict(base_proj, mw_v2=dict(base_proj["mw_v2"], arch_tier="pure_arm64"))
+        res_gate = build.compute_mw_score_v22_beta(s_proj, high_no_low1, as_of_day="2027-01-02")
+        self.assertLessEqual(res_gate["score"], 89.9)
+        self.assertNotEqual(res_gate["grade"], "S")
+
+    def test_v22_beta_ui_standardized_compare_and_fair_launcher_order(self):
+        page = read(DOCS / "index.html")
+        # Upgraded v2.2 pills (no Greek beta symbol!) + v2.2 Ready hints in drawers & hubs + v2.1 Live Climb Tips
+        lb = re.search(r'<section class="section-block" id="leaderboard">(.*?)</section>', page, re.S).group(1)
+        self.assertNotIn("v2.2β", lb)
+        self.assertGreaterEqual(len(re.findall(r'<span class="mw-v22b"[^>]*>\d+\.\d+ [A-Z][+-]? · v2\.2</span>', lb)), 20)
+        self.assertGreaterEqual(len(re.findall(r'<div class="rc-v22-box">', lb)), 12)
+        self.assertIn("v2.1 Live Climb Tips", lb)
+        self.assertIn("<b>v2.2 Ready:</b>", lb)
+        self.assertIn('id="scoring-v22-beta"', page)
+
+        # Zero "meritocratic" (or translated variants) across public surfaces
+        for lang in build.SUPPORTED_LANGS:
+            lp = read(DOCS / ("" if lang == "en" else lang) / "index.html")
+            self.assertNotRegex(lp, r"meritocrat|méritocrat", lang)
+        self.assertNotRegex(read(DOCS / "llms.txt"), r"meritocrat", "llms.txt")
+        self.assertNotRegex(read(ROOT / "README.md"), r"meritocrat", "README.md")
+
+        # Port hub page carries v2.2 Preview + v2.2 Ready breakdown
+        fds_hub = read(DOCS / "ports/florida-driving-sim/index.html")
+        self.assertIn('class="rc-v22-box"', fds_hub)
+        self.assertIn("<strong>v2.2 Ready:</strong>", fds_hub)
+
+        # API latest.json exports mw_v22_beta (with readiness_hints) while data-en.js does NOT bloat with it
+        latest = json.loads(read(DOCS / "api/v1/latest.json"))
+        self.assertEqual(latest.get("mw_score_beta"), "v22")
+        self.assertEqual(latest.get("mw_score_beta_target"), "2027-01-15")
+        self.assertTrue(all("mw_v22_beta" in p and "readiness_hints" in p["mw_v22_beta"] for p in latest["projects"]))
+        self.assertNotIn("mw_v22_beta", read(DOCS / "data-en.js"))
+
+        # /compare/ renders Verified-only Apples-to-Apples Standardized Tracks block
+        cmp_html = read(DOCS / "compare/index.html")
+        std_m = re.search(r'<section class="section-block" id="standardized-tracks">(.*?)</section>', cmp_html, re.S)
+        self.assertIsNotNone(std_m)
+        std_sec = std_m.group(1)
+        self.assertIn("Rush Hour (~150s)", std_sec)
+        self.assertIn("VIrage Reference", std_sec)
+        for self_rep_id in ("mt-409", "mt-411", "mt-412", "mt-413", "mt-435"):
+            self.assertNotIn(self_rep_id, std_sec)
+
+        # #mac-launcher renders 1 full-width multi-port card + 4 official port apps sorted by live MW-Score v2.1
+        # and has ZERO stale MW-Score v2.0 references
+        lch = re.search(r'<section class="launcher-box" id="mac-launcher">(.*?)</section>', page, re.S).group(1)
+        self.assertNotIn("MW-Score v2.0", lch)
+        self.assertNotIn("MW-Score v2.0", read(ROOT / "data/ecosystem.json"))
+        ids = re.findall(r'id="launcher-([^"]+)"', lch)
+        self.assertEqual(ids[0], "americas-launcher-macos")
+        self.assertEqual(len(ids), 5)
+        self.assertEqual(set(ids[1:]), {"hybridmac-app", "fds-app", "hayt-app", "winmac-launcher-macos"})
+        meta = build.load_json("meta.json")
+        projects = {p["id"]: p for p in build.load_json("projects.json")}
+        mac_tests = build.load_json("mac_tests.json")
+        as_of = str(meta.get("last_updated_utc") or "")[:10]
+        lch_to_pid = {
+            "hybridmac-app": "hybridmac",
+            "fds-app": "florida-driving-sim",
+            "hayt-app": "hayt",
+            "winmac-launcher-macos": "winmac-sahib453",
+        }
+        scores = [build.compute_mw_score_v21(projects[lch_to_pid[lid]], mac_tests, as_of_day=as_of)["score"] for lid in ids[1:]]
+        self.assertEqual(scores, sorted(scores, reverse=True))
+
+    def test_base16g_non_m6_filter_and_best_pick_16gb_gate(self):
+        meta = build.load_json("meta.json")
+        projects = build.load_json("projects.json")
+        mac_tests = build.load_json("mac_tests.json")
+        as_of = str(meta.get("last_updated_utc") or "")[:10]
+
+        # 1. Clean Base/16G UI metric strictly excludes M6 (mt-265, mt-330, mt-118) & 32 GB sub-720p RT-Off (mt-428)
+        self.assertLess(build._compute_ui_base16_fps("hybridmac", mac_tests), 25.0)
+        self.assertAlmostEqual(build._compute_ui_base16_fps("florida-driving-sim", mac_tests), 13.8, places=1)
+        self.assertAlmostEqual(build._compute_ui_base16_fps("winmac-sahib453", mac_tests), 16.3, places=1)
+        self.assertAlmostEqual(build._compute_ui_base16_fps("hayt", mac_tests), 26.3, places=1)
+        self.assertEqual(build._compute_ui_base16_fps("3r1-graphics-macos", mac_tests), 0.0)
+
+        # Synthetic M6-only port returns 0.0
+        m6_only = [
+            {"id": "syn-m6", "project_id": "m6-demo", "verification": "Verified", "family": "m6",
+             "mac": "Mac mini M6 (12c)", "gpu_cores": 12, "ram_gb": 16, "fps_median": 29.0, "duration_min": 10},
+        ]
+        self.assertEqual(build._compute_ui_base16_fps("m6-demo", m6_only), 0.0)
+
+        # Rendered leaderboard cards reflect clean Base/16G values (zero M6 / 32 GB leaks)
+        page = read(DOCS / "index.html")
+        fds_card = page.split('id="proj-florida-driving-sim"', 1)[1].split("</article>", 1)[0]
+        self.assertIn("Base/16G: <strong>13.8 FPS</strong>", fds_card)
+        hm_card = page.split('id="proj-hybridmac"', 1)[1].split("</article>", 1)[0]
+        self.assertIn("Base/16G: <strong>21.2 FPS</strong>", hm_card)
+        wm_card = page.split('id="proj-winmac-sahib453"', 1)[1].split("</article>", 1)[0]
+        self.assertIn("Base/16G: <strong>16.3 FPS</strong>", wm_card)
+
+        # 2. Best Pick 16 GB Base / Air requires >=2 verified stock 16 GB M1-M5 runs OR >=15m soak
+        mw_by_pid = {p["id"]: build.compute_mw_score_v21(p, mac_tests, as_of_day=as_of) for p in projects if not p.get("archived")}
+        picks = {bp["tier"]: bp for bp in build._compute_best_picks_by_mac(projects, mac_tests, mw_by_pid, as_of)}
+        self.assertNotEqual(picks["base16"]["project_id"], "osx-box")
+        self.assertIn(picks["base16"]["project_id"], ("hybridmac", "florida-driving-sim", "winmac-sahib453"))
+        self.assertEqual(picks["max"]["project_id"], "florida-driving-sim")
+        self.assertEqual(picks["pro"]["project_id"], "hybridmac")
+        self.assertEqual(picks["m12"]["project_id"], "zverdvd-m1-max")
 
 
 if __name__ == "__main__":

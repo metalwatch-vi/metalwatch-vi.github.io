@@ -36,19 +36,33 @@ class Wave3PayloadDietTests(unittest.TestCase):
         data_en_gz = gzip.compress(data_en_bytes, compresslevel=9)
         style_bytes = (DOCS / "style.css").read_bytes()
 
-        self.assertLessEqual(len(idx_bytes), 250_000, f"docs/index.html raw too large: {len(idx_bytes):,} B")
-        self.assertLessEqual(len(idx_gz), 50_000, f"docs/index.html gz too large: {len(idx_gz):,} B")
-        self.assertLessEqual(len(pb_bytes), 320_000, f"docs/playbook/index.html too large: {len(pb_bytes):,} B")
-        self.assertLessEqual(len(data_en_bytes), 60_000, f"docs/data-en.js raw too large: {len(data_en_bytes):,} B")
-        self.assertLessEqual(len(data_en_gz), 15_000, f"docs/data-en.js gz too large: {len(data_en_gz):,} B")
-        self.assertLessEqual(len(style_bytes), 52_000, f"docs/style.css too large: {len(style_bytes):,} B")
+        self.assertLessEqual(len(idx_bytes), 243 * 1024, f"docs/index.html raw too large: {len(idx_bytes):,} B")
+        self.assertLessEqual(len(idx_gz), 50 * 1024, f"docs/index.html gz too large: {len(idx_gz):,} B")
+        self.assertLessEqual(len(pb_bytes), 320 * 1024, f"docs/playbook/index.html too large: {len(pb_bytes):,} B")
+        self.assertLessEqual(len(data_en_bytes), 60 * 1024, f"docs/data-en.js raw too large: {len(data_en_bytes):,} B")
+        self.assertLessEqual(len(data_en_gz), 15 * 1024, f"docs/data-en.js gz too large: {len(data_en_gz):,} B")
+        self.assertLessEqual(len(style_bytes), 50 * 1024, f"docs/style.css too large: {len(style_bytes):,} B")
+        self.assertTrue((DOCS / "hubs.css").is_file(), "docs/hubs.css missing")
         self.assertTrue((DOCS / "playbook.css").is_file(), "docs/playbook.css missing")
         self.assertTrue((DOCS / "bench.css").is_file(), "docs/bench.css missing")
+        self.assertNotIn("hubs.css", idx_bytes.decode("utf-8"))
 
         pb_html = pb_bytes.decode("utf-8")
+        self.assertIn("../hubs.css?v=", pb_html)
         self.assertIn("../playbook.css?v=", pb_html)
         bench_html = read(DOCS / "bench/index.html")
+        self.assertIn("../hubs.css?v=", bench_html)
         self.assertIn("../bench.css?v=", bench_html)
+        for rel_page, expected_href in (
+            ("compare/index.html", "../hubs.css?v="),
+            ("fixes/index.html", "../hubs.css?v="),
+            ("16gb/index.html", "../hubs.css?v="),
+            ("m1/index.html", "../hubs.css?v="),
+            ("air-mod/index.html", "../hubs.css?v="),
+            ("ports/winmac/index.html", "../../hubs.css?v="),
+            ("playbook/guides/mach-vm-uma/index.html", "../../../hubs.css?v="),
+        ):
+            self.assertIn(expected_href, read(DOCS / rel_page), rel_page)
 
     def test_lazy_data_tests_chunks_and_zero_fetch_and_zero_dead_renderers(self):
         mac_tests = build.load_json("mac_tests.json")
@@ -274,10 +288,12 @@ class Wave3VisualPolishI18nAndFunnelTests(unittest.TestCase):
         self.assertIn("Hybrid Metal", tbody)
         lch = re.search(r'<section class="launcher-box" id="mac-launcher">(.*?)</section>', idx_html, re.S).group(1)
         lch_imgs = re.findall(r"<img[^>]+>", lch)
-        self.assertEqual(len(lch_imgs), 2)
+        self.assertEqual(len(lch_imgs), 3)
         for img in lch_imgs:
             self.assertIn('loading="eager"', img)
             self.assertNotIn('loading="lazy"', img)
+        self.assertEqual(len(re.findall(r'class="lch-col lch-full"', lch)), 1)
+        self.assertEqual(len(re.findall(r'class="lch-col"', lch)), 4)
 
 
 if __name__ == "__main__":

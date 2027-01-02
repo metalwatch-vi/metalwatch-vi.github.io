@@ -44,7 +44,7 @@ CACHE_FILE = os.path.join(HOME, ".metalwatch_cache.json")
 TOKEN_FILE = os.path.join(HOME, ".watch_mac_token")
 CODEBERG_TOKEN_FILE = os.path.join(HOME, ".watch_codeberg_token")
 REQUEST_DELAY = 0.12
-RADAR_VERSION = "2.10.0"
+RADAR_VERSION = "2.11.0"
 
 # Per-host transport pacing & circuit-breaker state (single-threaded, reset on startup)
 _HOST_NEXT_TS = {}
@@ -53,20 +53,26 @@ _HOST_BROKEN = {}
 _HOST_PACE_SECONDS = {
     "codefloe.com": 0.30,
     "git.gtahub.st": 0.30,
+    "git.getmandy.ch": 0.30,
     "iris.radicle.network": 0.30,
     "seed.radicle.garden": 0.30,
+    "oak.radicle.garden": 0.30,
     "gitlab.com": 0.30,
 }
 FORGEJO_SOFT_FAIL_HOSTS = {"oceanport.site"}
-RADICLE_SEEDS = ("iris.radicle.network", "seed.radicle.garden")
+RADICLE_SEEDS = ("iris.radicle.network", "seed.radicle.garden", "oak.radicle.garden")
 RADICLE_DIRECT_WATCH = (
     ("rad:zzTqBG2epgPMY3n6xDmGw1L9eERL", "0xjohnnydev/macbox-gdk", "Mac Mirror"),
     ("rad:z2K8fticzSEZb5PF9YDFk2GHY3V3b", "PengVIn", "PC Upstream PengVIn"),
     ("rad:zAcnoYcDAjaT2pVwiEwrtdHZ2DRk", "victory-bogdy", "PC Upstream victory-bogdy"),
+    ("rad:z3jnQhPdrqGfy1WTBNJPwV5q1KvCt", "vodka-continued", "PC Upstream vodka-continued"),
+    ("rad:z3LpR11DDTA6XyYrPfBAXGt4DGCho", "WingVIn", "PC Upstream WingVIn"),
+    ("rad:z3ULDktgDAGeQZNxJa1e6gfoNzFzt", "Darner", "PC Upstream Darner"),
 )
 RE_RADICLE_RID = re.compile(r"\brad:z[1-9A-HJ-NP-Za-km-z]{20,40}\b")
 
 # Unpromoted Mac watch repos (promoted repos are pulled automatically from data/projects.json)
+# Why: Pruned promoted Silica01/Silica and TheHandsomeShr3k/HybridMac in v2.11.0 (auto-pulled from projects.json)
 EXTRA_MAC_WATCH = (
     "masterhej/HedgehogWSI",
     "Shadeslyf/vodka-macos-optimisation",
@@ -77,8 +83,6 @@ EXTRA_MAC_WATCH = (
     "froziiik/strongmetal",
     "dttdrv/mullion",
     "zzoko/larp-macos",
-    "Silica01/Silica",
-    "TheHandsomeShr3k/HybridMac",
 )
 # Cross-platform ecosystem tools monitored in compact release/macOS-only mode (avoids Windows support ticket noise)
 # Why: PastiiJay/klbf-lab (HTTP 451, author stepped back) pruned in v2.5.0
@@ -88,6 +92,8 @@ ECOSYSTEM_TOOL_WATCH = (
     "metalsharp/MetalSharp-Wine",
     "metalsharp/MetalVulkan",
     "zidhuship/silvex",
+    "MandyFR/mandy",
+    "LuckyHead11/ViceLauncher",
 )
 # Specific non-default feature branches actively developing Mac/Metal backends
 # Why: Pruned HTTP 451 PigBun branches in v2.6.0; pruned HTTP 451 2vv22mchg6-star/VIctory-macOS & LeonMarzollDev/VIctory-macOS in v2.8.0; removed duplicate froziiik/strongmetal@main in v2.10.0
@@ -99,7 +105,7 @@ EXTRA_MAC_BRANCH_WATCH = (
 # Repos whose non-default branches are discovered dynamically via /branches (ETag 304 cached)
 DYNAMIC_BRANCH_WATCH_REPOS = ("srt54558/macbox-gdk", "sahib453/WinMac")
 MIGRATION_SIGNALS = (
-    r"vodka\.build|oceanport\.site|larpcity\.xyz|hedgehogwsi|xbox-metal-layer|shadeslyf|jasonbotterill|leonidamp|mastframework|metalsharp|m4vice|silvex|silica01|anachronic|coroq|sebmac|hybridmac|thehandsomeshr3k"
+    r"vodka\.build|oceanport\.site|larpcity\.xyz|hedgehogwsi|xbox-metal-layer|shadeslyf|jasonbotterill|leonidamp|mastframework|metalsharp|m4vice|silvex|silica01|anachronic|coroq|sebmac|hybridmac|thehandsomeshr3k|xnative|everycardcollected|cnf-macos|txcsoff|vicelauncher|getmandy"
 )
 # Why: Require explicit port/clean-room/technical tokens to drop generic macOS launchers
 RE_DISCOVER_RELEVANT = re.compile(
@@ -111,6 +117,7 @@ RE_DISCOVER_RELEVANT = re.compile(
     r"winmac|sahib453|neonframes|stefan2142|metalx|saltignefer|zverdvd|animacustoms|rustory|larpcity-macos|"
     r"vodka-(?:macos|continued|x|ultra|reflection)|vodka\s*macos|mathiash98|zzoko|maaalrey|winmac\.app|mixvi|"
     r"florida[\s-]+driving[\s-]+sim|robinwithoutbatman|hybridmac|silica|mangrove|oceandrive|kerosene|vicehook|"
+    r"xnative|everycardcollected|cnf-?macos|txcsoff|vicelauncher|getmandy|"
     r"crossarchitecture|arm64ec|fex(?:core)?|mtl4|d3dm_mtl4|metal\s*4)\b",
     re.I,
 )
@@ -124,6 +131,7 @@ RE_DISCOVER_STRONG_VI_ANCHOR = re.compile(
     r"florida[\s-]+driving[\s-]+sim|hybridmac|vodka-(?:macos|continued|x|ultra|reflection)|"
     r"d3d12_metal|d3dm_mtl4|libmetalirconverter|game_scarlett_master|winemetal|victorymetal|"
     r"3r1(?:-metalbridge|-native-metal)?|neonframes|zverdvd|rustory|mixvi|oceandrive|vicehook|"
+    r"xnative|everycardcollected|cnf-?macos|txcsoff|vicelauncher|getmandy|"
     r"kerosene-macos|mastframework|pengvin|darner|bcpack|rdna2|gfx10|xbox\s*series|gdkrt)\b",
     re.I,
 )
@@ -157,6 +165,7 @@ KNOWN_404_MIRRORS = [
 # Optional mirror alias overrides when an active upstream moves owners on Forgejo.
 GTAHUB_ALIAS_SLUGS = {}
 FORGEJO_DIRECT_WATCH = (
+    ("git.getmandy.ch", "Mandy/Mandy", "Mac+PC Upstream Mandy"),
     ("git.gtahub.st", "LITH/vodka-reflection-fixes", "PC Upstream VODKA/Anachronic"),
     ("git.gtahub.st", "ClemEsBot1/vodka-continued", "PC Upstream VODKA Continued"),
     ("git.gtahub.st", "InternalEXE/coroq", "PC Upstream Coroq"),
@@ -166,6 +175,14 @@ FORGEJO_DIRECT_WATCH = (
     ("git.gtahub.st", "TrustNo1/Darner", "PC Upstream Darner"),
     ("git.gtahub.st", "github/git.larpcity.xyz--larpcity--larp", "PC Upstream LarpCity"),
     ("oceanport.site", "SpaYco/OceanDrive", "PC Upstream OceanDrive"),
+)
+RE_PC_MAC_CROSSOVER = re.compile(
+    r"(\.pkg\b|\.dmg\b|macos[-_]?arm64|apple\s*silicon|mac\s*installer)",
+    re.I,
+)
+FORGEJO_BROWSER_UA = (
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+    "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15"
 )
 # Core live Mac repos monitored directly via /forks because GitHub search omits forks by default
 # Why: Updated in v2.9.4: baghdady92usa/larp-macos returns HTTP 451 on GitHub while its live mirror on git.gtahub.st is checked automatically via check_gtahub; v2.9.2 added mathiash98/vodka-macos & zzoko/larp-macos (v2.6.0 pruned Dec 3 HTTP 451/404 parents)
@@ -855,8 +872,40 @@ def fetch_graphql(query, gh_headers, timeout=15):
         return 0, {"message": f"{type(e).__name__}: {clean(str(e), 90)}"}
 
 
+def detect_pc_to_mac_crossover(repo_label, release_obj):
+    """Detect macOS artifacts or Apple Silicon notes in PC upstream releases."""
+    if not isinstance(release_obj, dict) or release_obj.get("draft"):
+        return None
+    tag = str(release_obj.get("tag_name") or release_obj.get("name") or "").strip()
+    body = str(release_obj.get("body") or "")
+    title = str(release_obj.get("name") or "")
+    assets = release_obj.get("assets") or []
+    matched_assets = []
+    signals = []
+    for a in assets:
+        if not isinstance(a, dict):
+            continue
+        aname = str(a.get("name") or "").strip()
+        if aname and RE_PC_MAC_CROSSOVER.search(aname):
+            matched_assets.append(aname)
+            for m in RE_PC_MAC_CROSSOVER.finditer(aname):
+                signals.append(m.group(1).lower())
+    for txt in (tag, title, body):
+        for m in RE_PC_MAC_CROSSOVER.finditer(txt):
+            signals.append(m.group(1).lower())
+    uniq_signals = sorted(set(signals))
+    if not uniq_signals:
+        return None
+    return {
+        "repo": str(repo_label),
+        "tag": tag or "(untagged)",
+        "assets": matched_assets,
+        "signals": uniq_signals,
+    }
+
+
 def _forgejo_headers(host):
-    headers = {"User-Agent": f"MetalWatch-VI/{RADAR_VERSION}"}
+    headers = {"User-Agent": FORGEJO_BROWSER_UA}
     if host == "codeberg.org":
         cb_tok = get_codeberg_token()
         if cb_tok:
@@ -865,11 +914,9 @@ def _forgejo_headers(host):
 
 
 def _forgejo_timeout_and_soft_fail(host):
-    if host == "codeberg.org":
-        return 30, False
     if host in FORGEJO_SOFT_FAIL_HOSTS:
         return 10, True
-    return 20, False
+    return 30, False
 
 
 def check_forgejo_repo(
@@ -883,6 +930,7 @@ def check_forgejo_repo(
     *,
     fetch_releases=True,
     active_key=None,
+    crossover_hits=None,
 ):
     """Unified Forgejo/Gitea/Codeberg client with idle-skip, lightweight commits, and soft-fail support."""
     full = f"{host}/{slug}"
@@ -933,6 +981,10 @@ def check_forgejo_repo(
         body = clean_multiline(clean_radar_text(rel.get("body") or ""), 500)
         source = "CODEBERG" if host == "codeberg.org" else "FORGEJO"
         title = f"NEW {source} RELEASE: `{tag}`"
+        hit = detect_pc_to_mac_crossover(full, rel) if crossover_hits is not None else None
+        if hit:
+            crossover_hits.append(hit)
+            title += " [PC-to-Mac Crossover]"
         recent.append(f"- 🚀 **{title}** (published {age})" + (f"\n{body}" if body else ""))
         if deep_candidates is not None:
             excerpt = f"{title} (published {age})" + (f"\n\n{body}" if body else "")
@@ -3280,8 +3332,30 @@ def playbook_health():
     return ("OK" if delta >= 0 else "WARN"), f"{margin} ({size:,}/{limit:,} B)"
 
 
+def check_github_pc_crossover(slug, since_dt, now, gh_headers, cache, gh_stats, crossover_hits):
+    """Scan recent GitHub releases of PC upstream repos for macOS/Apple Silicon crossover signals."""
+    rel_url = f"https://api.github.com/repos/{slug}/releases?per_page=5"
+    code, releases, rh, hit = fetch_json(rel_url, gh_headers, cache=cache)
+    _record_gh_call(gh_stats, code, rh, hit)
+    found = []
+    if code not in (200, 304) or not isinstance(releases, list):
+        return found
+    for rel in releases:
+        if not isinstance(rel, dict) or rel.get("draft"):
+            continue
+        published = parse_iso(rel.get("published_at") or rel.get("created_at"))
+        if not published or not (since_dt <= published <= now):
+            continue
+        cx = detect_pc_to_mac_crossover(slug, rel)
+        if cx:
+            found.append(cx)
+            if crossover_hits is not None:
+                crossover_hits.append(cx)
+    return found
+
+
 def executive_summary(hours, discover, active_repos, headlines, counts, recent_runs,
-                      new_configs, queue, playbook_detail, partial=False):
+                      new_configs, queue, playbook_detail, partial=False, crossover_hits=None):
     mode = "weekly --discover" if discover else "daily fast"
     coverage = " · **Cobertura parcial**" if partial else ""
     regressions = [r for r in recent_runs if mw_build.is_regression(r)]
@@ -3294,6 +3368,15 @@ def executive_summary(hours, discover, active_repos, headlines, counts, recent_r
                 local += f" · media de {r['fps_avg']} FPS nativos"
             elif r.get("fps_median") is not None:
                 local += f" · mediana de {r['fps_median']} FPS nativos"
+    cx_list = crossover_hits or []
+    if cx_list:
+        cx_parts = []
+        for cx in cx_list[:4]:
+            det = ", ".join(cx["assets"][:2]) if cx.get("assets") else ", ".join(cx.get("signals") or [])
+            cx_parts.append(f"`{cx['repo']}` `{cx['tag']}` ({det})")
+        cx_text = " · ".join(cx_parts)
+    else:
+        cx_text = "sin señales nuevas"
     return "\n".join([
         "## Executive Radar Summary",
         f"- **Repositorios con cambios en {hours:g} h** {len(active_repos)} · **Modo** {mode}{coverage}",
@@ -3302,6 +3385,7 @@ def executive_summary(hours, discover, active_repos, headlines, counts, recent_r
         f"**Configuraciones nuevas** {len(new_configs)}",
         f"- **Benchmark candidato** · {headlines.get('benchmark', 'sin señales nuevas')}",
         f"- **2nd-Mac** · {headlines.get('second', 'sin candidatos')}",
+        f"- **PC-to-Mac Crossover** · {cx_text}",
         f"- **Posible regresión** · {headlines.get('regression', 'sin avisos nuevos')} · "
         f"Casos marcados en 7 días · {len(regressions)}{local}",
         f"- **GOLD pendiente** {queue.gold_count} · **WATCH >21d** {queue.expired_count} "
@@ -3379,6 +3463,7 @@ def main():
     }
     deep_candidates = []
     headlines = {}
+    crossover_hits = []
 
     # Count distinct repositories, never their branches, idle probes or errors.
     active_repos = set()
@@ -3527,8 +3612,10 @@ def main():
     for host, slug, role in FORGEJO_DIRECT_WATCH:
         full = f"{host}/{slug}"
         print(f"Consultando Forgejo/Gitea {full}...", file=sys.stderr)
+        is_pc_upstream = "pc" in role.lower()
         ok, lines, status, active = check_forgejo_repo(
-            host, slug, role, since_dt, now, active_repos, deep_candidates
+            host, slug, role, since_dt, now, active_repos, deep_candidates,
+            crossover_hits=crossover_hits if is_pc_upstream else None,
         )
         direct_checked.add((host, slug))
         if ok or active:
@@ -3687,6 +3774,10 @@ def main():
             max_commits=5, max_prs=6, max_issues=4,
             item_filter_re=RE_PC_ARCH_SIGNAL, compact_summary=True,
         )
+        cx_found = check_github_pc_crossover(slug, since_dt, now, gh_headers, cache, gh_stats, crossover_hits)
+        for cx in cx_found:
+            det = ", ".join(cx["assets"][:2]) if cx.get("assets") else ", ".join(cx.get("signals") or [])
+            lines_repo.append(f"- 🍎 **PC-to-Mac Crossover:** release `{cx['tag']}` ({det})")
         fetched_text_blocks.append((slug, lines_repo))
         pc_section.extend(lines_repo)
         pc_section.append("")
@@ -3875,7 +3966,7 @@ def main():
     partial = bool(gh_stats["errors"] or cb_stats["errors"] or gtahub_stats["errors"]
                    or forgejo_errors or pw_status == "ERROR")
     summary_md = executive_summary(hours, do_discover, active_repos, headlines, counts, recent_runs,
-                                   new_configs, queue, playbook_detail, partial=partial)
+                                   new_configs, queue, playbook_detail, partial=partial, crossover_hits=crossover_hits)
 
     top4_md = [
         "## Synced PC Ceiling Top 4 (`data/pc_refs.json`)",
