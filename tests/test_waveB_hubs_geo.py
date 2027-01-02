@@ -162,7 +162,7 @@ class WaveBAirCompareFixesAndGeoTests(unittest.TestCase):
         self.assertIn('id="verdict"', hub_16)
         self.assertIn('id="m6-16gb"', hub_16)
         self.assertIn("27.4 median native FPS", hub_16)
-        self.assertIn("26.9 avg native FPS", hub_16)
+        self.assertIn("27.7 avg native FPS", hub_16)
         self.assertIn("<caption>", hub_16)
 
         pb_html = html.unescape(read(DOCS / "playbook/index.html"))

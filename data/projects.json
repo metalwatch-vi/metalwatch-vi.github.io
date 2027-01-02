@@ -1741,7 +1741,7 @@
     "verification": "Verified",
     "repo_status": "GitHub Live",
     "reviewed_date": "2027-01-02",
-    "stats_line": "★ 943 · v0.1.22 (9628ba7: #880/#873 fixing #870 shader prep, -7% Apple9 ARM64 CPU, #893 WINMAC_MTL4_ALIAS_BEFORE=1, #699 WINMAC_CUBE_ARRAYS=1, #876 driving FG ghosting, #882 skip intro, #888 4K/1440p Pro Look; info watch #909 M4 Max Metal 4 FG stall vs #672 340m FG-off clean, open #879/#889/#900) · #1 Legacy PW 71.0% · MW 91.1 S (84.8 A v2.1)",
+    "stats_line": "★ 943 · v0.1.23 (2027-01-02: redesigned WinMac.app home page, ready-built Native ARM64 Wine, AMD Redstone ANE FG, Anti-Lag default on, Steady target-Hz FG, #914 stalled Metal 4 queue replacement, #922 post-error memory guard; info watch #909 M4 Max Metal 4 FG stall vs #672 340m FG-off clean, open #879/#889/#900) · #1 Legacy PW 71.0% · MW 91.1 S (84.8 A v2.1)",
     "scoring": {
       "playable": true,
       "story": 0.2,
@@ -1812,7 +1812,8 @@
       "Dec 29 PM (★ 824, main head 0fe7aa2): merged #880 (040ebef/a640487) and #873 (0fe7aa2) fixing the #870 LazyLinker mesh preparation crash and isolating crashing MSC workers; active open PRs track #628 (WINMAC_METAL_FAST_SLOTS), #829 (AMBIENT_SMOOTH tiles), #884 (WINMAC_MOD_OVERLAY), and #885 (M5 4x FG).",
       "Dec 30 (v0.1.22, 9628ba7, ★ 860): fixes #870 shader prep crash via #880/#873, cuts Apple9 native ARM64 CPU cycles by 7% with lighter CPU defaults, ships #893 WINMAC_MTL4_ALIAS_BEFORE=1 targeting only 2 compute programs (meshlet cull + CS_PackInstances; #860 encoder mode froze one M3 Pro in 9628ba7), eliminates wall/pole driving FG ghosting (#876), adds skip intro (#882), and fixes 4K/1440p Series X Pro Look startup (#888); open #879 (16:10 black/red shade), #889, and #900 remain tracked.",
       "Dec 31 PM (★ 927): tracks #699 (WINMAC_CUBE_ARRAYS=1 cube-array shader binding fix 0/32 -> 32/32 on Apple10) and info-only watch #909 (M4 Max Metal 4 stall with FG on vs #672 340m crash-free with FG off).",
-      "Jan 2 (★ 943): community test mt-417 (M5 Max 48 GB 4K Series X 150% PS5 Pro look + local patches, 24.0 med rendered) logged separately as non-stock (stock v0.1.22 metrics unchanged)."
+      "Jan 2 (★ 943): community test mt-417 (M5 Max 48 GB 4K Series X 150% PS5 Pro look + local patches, 24.0 med rendered) logged separately as non-stock (stock v0.1.22 metrics unchanged).",
+      "Jan 2 (v0.1.23): ships a redesigned WinMac.app home page, ready-built Native ARM64 Wine, AMD Redstone ANE FG, Anti-Lag default on, Steady target-Hz FG, stalled Metal 4 queue replacement (#914), and post-error memory guard (#922)."
     ],
     "blocking": [
       "Open caveats on v0.1.11-v0.1.13: #331 16 GB regression under investigation; #445 1s nextDrawable freezes with FG on (9 timeouts in 97m on M5 Pro built-in display); #447 ANERegion.mm:633 error -19 under Native ARM64 CrossArch + FSR 4 Lite; #428 M2 Max audio crackle under ARM64; M1/M2 post-7973888 performance unmeasured",
@@ -1830,17 +1831,17 @@
       "Dec 25 active advisory #663 (-1.0 warning): v0.1.16 (7f643b4) Apple9 (M3/M3 Pro 18 GB, M4 Pro 48 GB) WINMAC_METAL4_CMD=1 triggers iogpu=3 lockups (AGX 578/579/659), 80% grey screen, and WindowServer watchdog freezes; workaround WINMAC_METAL4_CMD=0 (do not disable ALIAS_VISIBILITY globally due to #542 stale-read risk). Also #664 logs stale ABI 38 arm64-unix/winmac_metal.dylib after in-app update (#538 and #649 resolved in v0.1.16).",
       "Dec 30 (v0.1.22, 9628ba7): #860 ALIAS_VISIBILITY=encoder froze one M3 Pro (prefer #893 WINMAC_MTL4_ALIAS_BEFORE=1); open #879 (16:10 black/red shade), #889, and #900 remain tracked."
     ],
-    "last_verified_utc": "2027-01-02T00:15:00Z",
+    "last_verified_utc": "2027-01-02T12:15:00Z",
     "builds_on_this": [
       "scarlettmac",
       "hybridmac"
     ],
     "stars": 943,
-    "version": "v0.1.22",
-    "sha": "9628ba7",
+    "version": "v0.1.23",
+    "sha": null,
     "updated_at": "2027-01-02",
     "reference_test_id": "mt-147",
-    "summary_short": "Fastest Mac port at v0.1.22 with fixed shader prep, lighter CPU defaults on Apple Silicon, cleaner driving Frame Gen without wall or pole ghosting, skip intro, 4K/1440p Pro Look startup fix, and verified M1 through M6 coverage from M5 Air 16 GB to M5 Ultra 4K.",
+    "summary_short": "Fastest Mac port at v0.1.23 with a redesigned WinMac.app home page, ready-built Native ARM64 Wine, AMD Redstone Neural Engine Frame Gen, Anti-Lag on by default, Steady target-Hz pacing, Metal 4 queue and memory recovery, and verified M1 through M6 coverage.",
     "blockers": [
       {
         "id": "winmac-331",
@@ -4853,12 +4854,12 @@
     "repo_status": "GitHub Live",
     "reviewed_date": "2027-01-02",
     "updated_at": "2027-01-02",
-    "last_verified_utc": "2027-01-02T03:15:00Z",
+    "last_verified_utc": "2027-01-02T12:15:00Z",
     "stars": 38,
     "version": "v0.5.0",
     "sha": "a5b2eac",
     "reference_test_id": "mt-398",
-    "stats_line": "★ 38 · v0.5.0 (a5b2eac: Metal 4 RT scratch-lifetime fix, adaptive target-Hz Redstone, 8x8 ambient gather, flat 2-way BufferShard LRU, clean SIGTERM teardown; 5h 37m 36s crash-free 0-hitch / 0-GPU-error endurance record on M4 Pro 24 GB mt-421 at 23.99 med, 26.33 med FG=0 M5 10c 24 GB mt-416, 2h 35m v0.4.1 M4 Pro mt-432, M1 Pro 16 GB v0.4.1 mt-437) · Verified 67.2%",
+    "stats_line": "★ 38 · v0.5.0 (a5b2eac: Metal 4 RT scratch-lifetime fix, adaptive target-Hz Redstone, 8x8 ambient gather, flat 2-way BufferShard LRU, clean SIGTERM teardown; first verified v0.5.0 log mt-446 hits 30.00 med SX 1440p on M4 Max 48 GB; 5h 37m 36s 0-hitch / 0-GPU-error record mt-421 at 23.99 med, 26.33 med FG=0 M5 10c 24 GB mt-416, 2h 35m v0.4.1 M4 Pro mt-432, M1 Pro 16 GB v0.4.1 mt-437) · Verified 67.2%",
     "scoring": {
       "playable": true,
       "story": 0.1,
@@ -4898,7 +4899,8 @@
       "Dec 31 PM (v0.3.0 main 5c74cad, ★ 19 -> MW 90.0 S / 79.6 A- v2.1, #1 Native Metal): merges #150 (64-job RT decode batching), #152 (Air thermal-steady + 16 GB memcache trim + Mach QoS), and #155 (silent q4 8s recovery + cross-queue Redstone gate); 8 new verified Mast runs add M5 Pro 4h 28m 17s 0-err/0-hitch soak at 30.00 med rendered (mt-376), M4 Pro 1h 12m 22.29 med (mt-372) & SX 1440p 19.54 med (mt-364), M5 Pro 1440p Battery 32m 25.09 med FG=0 (mt-375), M5 Pro 24 GB mt-373..mt-374, and M1 Pro 16 GB mt-363/mt-365.",
       "Jan 1 (v0.4.0 main c220397, ★ 32 -> Verified 67.2%, MW 90.8 S / 81.9 A v2.1, #1 Native Metal): ships fanless Air thermal-steady defaults (#152/#167), smart FPS cap + true uncapped (#151/#179), Speed Boost Tests (#153/#158/#163/#164/#175), #117 separate HUD plane, #178 9 fixes, and #187 Metal 4 metadata scan; 6 new verified Mast runs complete 6-gen M1-M6 coverage led by new Native Metal FG-off record 41.17 med / 43.53 avg on M4 Max 40c 64 GB (mt-398) and 26.37 med SX 1440p (mt-397, 0 frames >100 ms), plus M3 Max 29.78 med (mt-383), M4 Pro 23.38 med FG=0 (mt-404), M1 Pro 16 GB opt-in experiments (mt-401, pr_branch), and M2 Pro 16 GB (mt-405).",
       "Jan 2 (v0.4.1 7c9e6ed, main 81f7d18, ★ 38 -> endurance_min 337): ships #199-#219 Metal 4 RT scratch lifetime & FSR 4 lite-rg fixes; 4 new verified Mast runs set a 5h 37m 36s (337.6 min) crash-free endurance record with 0 hitches and 0 GPU errors on Mac mini M4 Pro 16c 24 GB (mt-421, 24.65 avg / 23.99 med rendered), plus 26.33 med / 27.33 avg FG=0 on base M5 10c 24 GB with 0 hitches (mt-416), 2h 35m on v0.4.1 M4 Pro 16c (mt-432), and 46m on M4 Pro 16c (mt-406).",
-      "Jan 2 Night (v0.5.0, a5b2eac): ships the Metal 4 RT scratch-lifetime fix, adaptive target-Hz Redstone, 8x8 ambient gather, flat 2-way BufferShard LRU, and clean SIGTERM teardown; also adds independent v0.4.1 M1 Pro 16c 16 GB 16gb-safe FG=0 verification (mt-437, 17.06 avg / 7.08 med, 12.02 GB peak RAM, 0 GPU errors)."
+      "Jan 2 Night (v0.5.0, a5b2eac): ships the Metal 4 RT scratch-lifetime fix, adaptive target-Hz Redstone, 8x8 ambient gather, flat 2-way BufferShard LRU, and clean SIGTERM teardown; also adds independent v0.4.1 M1 Pro 16c 16 GB 16gb-safe FG=0 verification (mt-437, 17.06 avg / 7.08 med, 12.02 GB peak RAM, 0 GPU errors).",
+      "Jan 2 (v0.5.0, mt-446): first independent v0.5.0 log on M4 Max 40c 48 GB (Mac16,5, macOS 27.3, apple9/48g/macos27/arm64-mast Zero-Wine, Series X 1472x828->2560x1440 fsr4/balanced HDR10, HW RT rays=1, Redstone ANE rendered-only) hits 29.41 avg / 30.00 med (33.3 ms frame / 30.3 ms GPU, p10 27.4, 1 hitch, 22.18 GB peak RAM, 0 GPU errors)."
     ],
     "blocking": [
       "Apple7 M1 Max HAYT_METAL_BOUNDS=1 pipeline caveat (#43) remains tracked; full 6-gen M1-M6 coverage is now Verified, while non-M6 16 GB >=15 FPS FG=0 logs and M2 Pro 16 GB GPU error fixes (mt-405) remain welcome."

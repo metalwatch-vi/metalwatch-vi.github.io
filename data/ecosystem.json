@@ -157,30 +157,30 @@
       "repo": "sahib453/WinMac",
       "url": "https://github.com/sahib453/WinMac",
       "releases_url": "https://github.com/sahib453/WinMac/releases",
-      "version": "v0.1.22",
-      "release_tag": "v0.1.22",
-      "release_date": "2026-12-30",
+      "version": "v0.1.23",
+      "release_tag": "v0.1.23",
+      "release_date": "2027-01-02",
       "license": "GPL-3.0",
       "stars": 943,
       "platforms": "Apple Silicon (M1-M6) · macOS 15+",
       "ui_stack": "Native SwiftUI .app",
-      "short_desc": "Official standalone SwiftUI app for WinMac ({version}): ready-built 4 GB engine (minutes, no Homebrew/Xcode), fixed shader prep, lighter CPU defaults, cleaner driving FG, skip intro, 4K/1440p Pro Look startup fix, PS5 Pro profile, and signed A/B benchmarks.",
-      "tagline": "Official standalone native SwiftUI app shipped directly with WinMac: v0.1.22 (9628ba7) fixes #870 shader prep crashes (#880/#873), cuts Apple9 ARM64 CPU by 7% with lighter defaults, ships #893 WINMAC_MTL4_ALIAS_BEFORE=1 2-program alias barriers (#860 encoder M3 Pro freeze caveat), fixes driving wall/pole FG ghosting (#876), adds skip intro (#882), and fixes 4K/1440p Series X Pro Look startup (#888) alongside the ready-built 49 MB engine (~4 GB disk in minutes, no Homebrew or Xcode needed).",
+      "short_desc": "Official standalone SwiftUI app for WinMac ({version}): redesigned home page, ready-built Native ARM64 Wine + 4 GB engine (no Homebrew/Xcode), AMD Redstone ANE FG, Anti-Lag default on, Steady target-Hz FG, and Metal 4 queue/memory recovery.",
+      "tagline": "Official standalone native SwiftUI app shipped directly with WinMac: v0.1.23 (2027-01-02) brings a redesigned WinMac.app home page, ready-built Native ARM64 Wine alongside the 4 GB engine (minutes, no Homebrew or Xcode needed), AMD Redstone ANE FG, Anti-Lag default on, Steady target-Hz FG, stalled Metal 4 queue replacement (#914), and post-error memory guard (#922).",
       "steps": [
         {
           "num": "01",
           "title": "Download & Extract Folder",
-          "desc": "Grab WinMac-v0.1.22-macOS-arm64.zip (SHA-256 verified, with signed Radicle mirror fallback when GitHub fails), unzip to a writable folder, and open WinMac.app. Saves live in one shared ~/Library/Application Support/WinMac/Saves folder across Rosetta 2 and Native ARM64 Wine, with synced prebuilder ABI updates."
+          "desc": "Grab WinMac-v0.1.23-macOS-arm64.zip (SHA-256 verified, with signed Radicle mirror fallback when GitHub fails), unzip to a writable folder, and open WinMac.app. Saves live in one shared ~/Library/Application Support/WinMac/Saves folder across Rosetta 2 and Native ARM64 Wine, with synced prebuilder ABI updates."
         },
         {
           "num": "02",
-          "title": "Ready-Built 4 GB Engine (Minutes, No Homebrew/Xcode)",
-          "desc": "Install the ready-built 49 MB engine (~4 GB on disk) in minutes without Homebrew or Xcode CLT (optional full source build preserved). Setup checks verify optional FSR 4 (needs Apple's Metal toolchain) and Native ARM64 Wine 12 + CrossArch, with a Check again button."
+          "title": "Ready-Built Native ARM64 Wine & 4 GB Engine",
+          "desc": "Install ready-built Native ARM64 Wine and the 49 MB engine (~4 GB on disk) in minutes without Homebrew or Xcode CLT (optional full source build preserved). Setup checks verify optional FSR 4 (needs Apple's Metal toolchain) and CrossArch, with a Check again button."
         },
         {
           "num": "03",
-          "title": "Live F10 HDR, Override Indicators & Signed A/B Benchmarks",
-          "desc": "Redesigned light/dark app recommends one of 4 play goals for your Mac, adds the new PS5 Pro console profile and ~90 documented opt-in switches, highlights active F10 overrides directly in WinMac.app, includes a live F10 HDR brightness page, filters community Configs (winmac.sahib.win) by chip and RAM, and ships built-in signed A/B Benchmarks."
+          "title": "Redesigned Home Page, Redstone ANE FG & Anti-Lag",
+          "desc": "Redesigned WinMac.app home page recommends a play goal for your Mac, enables AMD Redstone ANE FG, Anti-Lag default on, and Steady target-Hz FG alongside the PS5 Pro profile, live F10 HDR brightness page, filterable community Configs (winmac.sahib.win), and built-in signed A/B Benchmarks."
         },
         {
           "num": "04",
@@ -188,7 +188,7 @@
           "desc": "Select your own Series S/X executable under Play, let first-run shader translation finish (or run Prepare all pipelines, restored in v0.1.17), then quit and relaunch for full cached speed with optional built-in benchmark recording."
         }
       ],
-      "latest_release_note": "v0.1.22 (9628ba7, 2026-12-30) fixes #870 shader prep crashes (#880/#873), cuts Apple9 ARM64 CPU by 7%, ships #893 WINMAC_MTL4_ALIAS_BEFORE=1 2-program alias barriers (#860 encoder M3 Pro caveat), eliminates driving FG ghosting (#876), adds skip intro (#882), and fixes 4K/1440p Pro Look startup (#888).",
+      "latest_release_note": "v0.1.23 (2027-01-02) ships a redesigned WinMac.app home page, ready-built Native ARM64 Wine, AMD Redstone ANE FG, Anti-Lag default on, Steady target-Hz FG, stalled Metal 4 queue replacement (#914), and post-error memory guard (#922).",
       "disclaimer": "Official WinMac-only launcher (use Americas Launcher above for multi-port switching across MacBox GDK, WinMac, and BareMetalVI). Unnotarized preview; zero game files, title shaders, keys, or SDKs included.",
       "role": "official_port_app",
       "project_id": "winmac-sahib453"
