@@ -546,13 +546,15 @@ class MWScoreV2Tests(unittest.TestCase):
             self.assertTrue(all(tok in tips[0] for tok in ("40+", "25+", "FG=off", "18+", "M1-M5")))
             self.assertNotIn(t("climb_add_low"), build.compute_mw_climb_tips(self.base_proj, v20, t))
         t = build.make_translators({"ui": ui}, "en")[0]
-        for port in ("florida-driving-sim", "vodka-macos"):
+        for port in ("florida-driving-sim", "vodka-macos", "winmac-sahib453"):
             p = next(p for p in build.load_json("projects.json") if p["id"] == port)
             info = build._enrich_project_for_ui(p, build.load_json("mac_tests.json"), "2026-12-31", t, meta={"mw_score_mode": "preview_v21"})
             self.assertNotIn("perf_low", info["mw"]["breakdown"])
-            self.assertIn(t("climb_add_low"), info["climb_tips"])
             if port == "florida-driving-sim":
+                self.assertNotIn(t("climb_add_low"), info["climb_tips"])
                 self.assertIn(t("climb_push_60fps").format(fps="47.4", pts="2.5"), info["climb_tips"])
+            else:
+                self.assertIn(t("climb_add_low"), info["climb_tips"])
         full = dict(v21, breakdown=dict(v21["breakdown"], perf_high=12, perf_low=0, perf_base=5,
                                         perf_console=4, visuals=14, stability=12, breadth=10, arch=6, accessibility=4))
         self.assertEqual(build.compute_mw_climb_tips(self.base_proj, full, t), [t("climb_add_low")])

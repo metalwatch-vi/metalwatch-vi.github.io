@@ -1026,7 +1026,7 @@ HOME_JS_UI_KEYS = (
     "mc_default", "mc_jump_all", "mc_jump_matching", "mc_m1_ram",
     "mc_v_16", "mc_v_24", "mc_v_32", "mc_v_48", "mc_gpu_old", "mc_gpu_new",
     "mc_hub_compare", "nav_bench", "mc_hub_16gb", "mc_hub_air_mod",
-    "mc_top_bench", "mc_typical_lbl", "mc_std_bench_lbl", "mc_clean_peak_lbl",
+    "mc_typical_lbl", "mc_std_bench_lbl", "mc_clean_peak_lbl",
     "mc_early_sample", "mc_regression_only", "mc_no_verified", "mc_rec_label",
     "mc_air_warning", "mc_hub_cta", "mc_copy",
     "mt_empty", "mt_show_note", "mt_hide_note", "mt_stack_native",
@@ -6516,7 +6516,6 @@ def localize_payload_data(projects, pc_refs, ps5_tools, changelog, hardware, mac
             "name": p["name"],
             "track": p["track"],
             "gen": _project_genetics(p),
-            "archived": bool(p.get("archived")),
             "is_private": bool(p.get("is_private")),
             "score": float(p["score"]),
             "mw_score": mw["score"],
@@ -6531,20 +6530,8 @@ def localize_payload_data(projects, pc_refs, ps5_tools, changelog, hardware, mac
             item["m12"] = 1
         projects_slim.append(item)
 
-    # Minimal scalar telemetry index for Wave 1 native-FPS parity verification (zero narrative prose).
-    mac_tests_telemetry = []
     full_tests_chunk = []
     for m in marked_tests:
-        telem = {
-            "id": m["id"],
-            "fps_avg": m.get("fps_avg"),
-            "fps_median": m.get("fps_median"),
-            "frame_generation": m.get("frame_generation"),
-        }
-        if m.get("is_regression") is True:
-            telem["is_regression"] = True
-        mac_tests_telemetry.append(telem)
-
         row = {
             "id": m["id"],
             "project_id": m.get("project_id"),
@@ -6573,7 +6560,7 @@ def localize_payload_data(projects, pc_refs, ps5_tools, changelog, hardware, mac
             row["is_regression"] = True
         full_tests_chunk.append(row)
 
-    return projects_slim, mac_tests_telemetry, full_tests_chunk
+    return projects_slim, full_tests_chunk
 
 
 def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware, mac_tests, i18n_payload, lang="en", img_size=(2400, 1491), hero_bg_file="assets/miami-night.jpg", css_ver="", playbook=None, ecosystem=None):
@@ -7079,7 +7066,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
     )
 
     slim_i18n = slice_i18n_for_lang(i18n_payload, lang, keys=HOME_JS_UI_KEYS)
-    projects_slim, mac_tests_telemetry, full_tests_chunk = localize_payload_data(
+    projects_slim, full_tests_chunk = localize_payload_data(
         projects, pc_refs, ps5_tools, changelog, hardware, mac_tests, lang, tr_py, as_of_day=as_of_day, t_py=t_py, meta=meta
     )
     tests_payload = json.dumps(full_tests_chunk, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -7098,7 +7085,6 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         .replace("{pc_name}", str(pc_top["name"]))
         .replace("{pc_score}", f"{float(pc_top['score']):.1f}")
     )
-    folded_active_7d = count_folded_active_7d(projects, mac_tests, as_of_day, meta=meta)
     mc_jump_init_txt = t_py("mc_jump_all").replace("{n}", str(len(mac_tests)))
     hero_alert_link = (
         f'<span class="hero-pulse-sep" aria-hidden="true">·</span>'
@@ -7107,7 +7093,7 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
     )
     slim_meta = {
         k: meta[k]
-        for k in ("last_updated_utc", "dump_released_utc", "site_url", "portwatch_synced_utc")
+        for k in ("last_updated_utc", "dump_released_utc", "site_url")
         if k in meta
     }
     checker_index = build_checker_index(
@@ -7119,14 +7105,10 @@ def build_html(meta, projects, pc_refs, ps5_tools, changelog, history, hardware,
         {
             "page_lang": lang,
             "meta": slim_meta,
-            "active_alerts": progress_pulse.get("active_alerts") or [],
-            "folded_active_7d": folded_active_7d,
             "tests_src": f"data-tests-{lang}.js?v={tests_ver}",
             "projects_slim": projects_slim,
             "eligible_projects": [p["id"] for p in projects if eligible_project(p)],
-            "port_hubs": PORT_HUB_BY_PID,
             "checker_index": checker_index,
-            "mac_tests": mac_tests_telemetry,
             "i18n": slim_i18n,
         },
         ensure_ascii=False,

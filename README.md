@@ -8,8 +8,8 @@ Independent tracker for running, translating, or recompiling Xbox Series and PS5
 
 | Port | MW-Score | Best Verified Native FPS | Genetics / Stack | Repo |
 | :--- | :---: | :--- | :--- | :--- |
+| **Florida Driving Sim** | [**89.6** (A+)](https://metalwatch-vi.github.io/#proj-florida-driving-sim) | 47.4 med (M5 Max 48 GB) | Hybrid Metal · ARM64 Wine | [RobinWithoutBatman/florida-driving-sim](https://codeberg.org/RobinWithoutBatman/florida-driving-sim) |
 | **HybridMac (TheHandsomeShr3k)** | [**87.7** (A+)](https://metalwatch-vi.github.io/#proj-hybridmac) | 36.7 med (M5 Max 48 GB) | Hybrid Metal · ARM64 Wine | [TheHandsomeShr3k/HybridMac](https://github.com/TheHandsomeShr3k/HybridMac) |
-| **Florida Driving Sim** | [**87.5** (A+)](https://metalwatch-vi.github.io/#proj-florida-driving-sim) | 47.4 med (M5 Max 48 GB) | Hybrid Metal · ARM64 Wine | [RobinWithoutBatman/florida-driving-sim](https://codeberg.org/RobinWithoutBatman/florida-driving-sim) |
 | **Hayt (dartersfloss)** | [**84.9** (A)](https://metalwatch-vi.github.io/#proj-hayt) | 41.2 med (M4 Max 64 GB) | Zero-Wine Native · ARM64 JIT | [dartersfloss/hayt](https://github.com/dartersfloss/hayt) |
 | **WinMac (sahib453)** | [**84.8** (A)](https://metalwatch-vi.github.io/#proj-winmac-sahib453) | 43.9 avg (M4 Max 64 GB) | Hybrid Metal · ARM64 Wine | [sahib453/WinMac](https://github.com/sahib453/WinMac) |
 | **vodka-macos (mathiash98)** | [**73.9** (B+)](https://metalwatch-vi.github.io/#proj-vodka-macos) | 30.0 med (M5 Max 64 GB) | D3DMetal / Mullion · ARM64 Wine | [mathiash98/vodka-macos](https://github.com/mathiash98/vodka-macos) |
@@ -22,7 +22,7 @@ Independent tracker for running, translating, or recompiling Xbox Series and PS5
 | **VIvid (Deya012 Native Metal · 16 GB)** | [**49.2** (C)](https://metalwatch-vi.github.io/#proj-deya012-macos-metal) | 4.5 FPS (M4 16 GB) | Zero-Wine Native · Direct Metal | [Deya012/VIvid](https://github.com/Deya012/VIvid) |
 | **3r1 MetalBridge (ex 3r1 Graphics)** | [**48.4** (C)](https://metalwatch-vi.github.io/#proj-3r1-graphics-macos) | 3.5 FPS (M5 Pro 64 GB) | D3DMetal / Mullion | [fabriziodee/3r1-MetalBridge](https://github.com/fabriziodee/3r1-MetalBridge) |
 
-Tracking **52** projects (**42** active, 10 archived) and **446** audited M1-M6 Mac runs · Updated `2027-01-02T12:15:00Z` · Full table & chip hubs: [M1](https://metalwatch-vi.github.io/m1/) · [M2](https://metalwatch-vi.github.io/m2/) · [M3](https://metalwatch-vi.github.io/m3/) · [M4](https://metalwatch-vi.github.io/m4/) · [M5](https://metalwatch-vi.github.io/m5/) · [M6](https://metalwatch-vi.github.io/m6/).
+Tracking **52** projects (**42** active, 10 archived) and **457** audited M1-M6 Mac runs · Updated `2027-01-02T17:15:00Z` · Full table & chip hubs: [M1](https://metalwatch-vi.github.io/m1/) · [M2](https://metalwatch-vi.github.io/m2/) · [M3](https://metalwatch-vi.github.io/m3/) · [M4](https://metalwatch-vi.github.io/m4/) · [M5](https://metalwatch-vi.github.io/m5/) · [M6](https://metalwatch-vi.github.io/m6/).
 
 ## Apple Silicon Reality Check (RAM & GPU Floors)
 
@@ -56,8 +56,8 @@ Tracking **52** projects (**42** active, 10 archived) and **446** audited M1-M6 
 
 | PC Reference | PortWatch Lab | Windows D3D12 | Status |
 | :--- | :---: | :--- | :--- |
-| **Suspect** | **97.6%** | 30.0 FPS Lab · 0.08 crashes/h | GitHub Live (★ 870 · v3.3.1) · #1 >=100 PortWatch Lab (97.6%) |
-| **larp-more-better** | **96.5%** | 30.0 FPS Lab · 0.19 crashes/h | GitHub Live (★ 2,957 · v0.9.1) · #2 >=100 PortWatch Lab (96.5%) |
+| **Suspect** | **96.9%** | 30.0 FPS Lab · 0.04 crashes/h | GitHub Live (★ 880 · v3.3.1) · #1 >=100 PortWatch Lab (96.9%) |
+| **larp-more-better** | **96.5%** | 30.0 FPS Lab · 0.19 crashes/h | GitHub Live (★ 2,968 · v0.9.1) · #2 >=100 PortWatch Lab (96.5%) |
 
 - **PS5 Watch (PPSA38500):** 0 macOS / MoltenVK boots yet (PS5 Private PC Builds, KytyPS5, AnyPS5-ARM, Metaspero) - see [PS5 Watch](https://metalwatch-vi.github.io/#ps5).
 

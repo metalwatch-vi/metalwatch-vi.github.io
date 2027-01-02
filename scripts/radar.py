@@ -72,7 +72,7 @@ RADICLE_DIRECT_WATCH = (
 RE_RADICLE_RID = re.compile(r"\brad:z[1-9A-HJ-NP-Za-km-z]{20,40}\b")
 
 # Unpromoted Mac watch repos (promoted repos are pulled automatically from data/projects.json)
-# Why: Pruned promoted Silica01/Silica and TheHandsomeShr3k/HybridMac in v2.11.0 (auto-pulled from projects.json)
+# Why: Pruned promoted Silica01/Silica and TheHandsomeShr3k/HybridMac in v2.11.0 (auto-pulled from projects.json); pruned GitHub 404 froziiik/strongmetal on 2027-01-02
 EXTRA_MAC_WATCH = (
     "masterhej/HedgehogWSI",
     "Shadeslyf/vodka-macos-optimisation",
@@ -80,7 +80,6 @@ EXTRA_MAC_WATCH = (
     "filipef101/florida-driving-sim",
     "Dhwaj1108/WinMac-16GB",
     "hike05/vodka-macos-m1-patch",
-    "froziiik/strongmetal",
     "dttdrv/mullion",
     "zzoko/larp-macos",
 )
@@ -185,14 +184,13 @@ FORGEJO_BROWSER_UA = (
     "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15"
 )
 # Core live Mac repos monitored directly via /forks because GitHub search omits forks by default
-# Why: Updated in v2.9.4: baghdady92usa/larp-macos returns HTTP 451 on GitHub while its live mirror on git.gtahub.st is checked automatically via check_gtahub; v2.9.2 added mathiash98/vodka-macos & zzoko/larp-macos (v2.6.0 pruned Dec 3 HTTP 451/404 parents)
+# Why: Updated in v2.9.4: baghdady92usa/larp-macos returns HTTP 451 on GitHub while its live mirror on git.gtahub.st is checked automatically via check_gtahub; v2.9.2 added mathiash98/vodka-macos & zzoko/larp-macos (v2.6.0 pruned Dec 3 HTTP 451/404 parents; pruned GitHub 404 froziiik/strongmetal on 2027-01-02)
 CORE_MAC_FORK_PARENTS = (
     "0xjohnnydev/macbox-gdk",
     "srt54558/macbox-gdk",
     "mathiash98/vodka-macos",
     "zzoko/larp-macos",
     "BareMetalVI/BareMetalVI",
-    "froziiik/strongmetal",
     "Deya012/VIvid",
     "devkingsos/ForjaVI",
     "EleshVaishnav/VIne",

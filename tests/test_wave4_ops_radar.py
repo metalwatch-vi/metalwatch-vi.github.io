@@ -1220,7 +1220,7 @@ class Wave4ContractTests(unittest.TestCase):
         for leader_id in ("hybridmac", "florida-driving-sim", "winmac-sahib453", "hayt", "baremetalvi"):
             score_str = f"**{mw_by_id[leader_id]['score']:.1f}**"
             self.assertIn(score_str, readme, leader_id)
-        for expected_score in ("87.7", "87.5", "84.9", "84.8", "69.4"):
+        for expected_score in ("89.6", "87.7", "84.9", "84.8", "69.4"):
             self.assertIn(expected_score, readme)
 
         top_section = readme.split("## Live Top Active Ports", 1)[1].split("## Apple Silicon Reality Check", 1)[0]

@@ -39,7 +39,7 @@ class Wave3PayloadDietTests(unittest.TestCase):
         self.assertLessEqual(len(idx_bytes), 243 * 1024, f"docs/index.html raw too large: {len(idx_bytes):,} B")
         self.assertLessEqual(len(idx_gz), 50 * 1024, f"docs/index.html gz too large: {len(idx_gz):,} B")
         self.assertLessEqual(len(pb_bytes), 320 * 1024, f"docs/playbook/index.html too large: {len(pb_bytes):,} B")
-        self.assertLessEqual(len(data_en_bytes), 60 * 1024, f"docs/data-en.js raw too large: {len(data_en_bytes):,} B")
+        self.assertLessEqual(len(data_en_bytes), 54 * 1024, f"docs/data-en.js raw too large: {len(data_en_bytes):,} B")
         self.assertLessEqual(len(data_en_gz), 15 * 1024, f"docs/data-en.js gz too large: {len(data_en_gz):,} B")
         self.assertLessEqual(len(style_bytes), 50 * 1024, f"docs/style.css too large: {len(style_bytes):,} B")
         self.assertTrue((DOCS / "hubs.css").is_file(), "docs/hubs.css missing")
@@ -82,11 +82,11 @@ class Wave3PayloadDietTests(unittest.TestCase):
             self.assertIn("checker_index", slim)
             self.assertIn("tests_src", slim)
             self.assertIn(f"data-tests-{lang}.js?v=", slim["tests_src"])
-            # Stripped heavy prose fields must not leak back into initial data-{lang}.js
-            for dead_key in ("changelog", "pc_refs", "ps5_tools", "hardware"):
+            # Stripped heavy/unused fields must not leak back into initial data-{lang}.js
+            for dead_key in ("changelog", "pc_refs", "ps5_tools", "hardware", "mac_tests", "port_hubs", "active_alerts", "folded_active_7d"):
                 self.assertNotIn(dead_key, slim, f"{dead_key} leaked into data-{lang}.js")
             for p in slim["projects_slim"]:
-                for heavy in ("summary", "works", "blocking", "blockers"):
+                for heavy in ("summary", "works", "blocking", "blockers", "archived"):
                     self.assertNotIn(heavy, p, f"{heavy} leaked into projects_slim")
 
         app_js = read(DOCS / "app.js")

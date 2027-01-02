@@ -144,8 +144,8 @@ class RecommendationTests(unittest.TestCase):
         latest_api = json.loads(read(DOCS / "api/v1/latest.json"))
         self.assertEqual(len(latest_api["mac_tests"]), len(tests))
         for lang in build.SUPPORTED_LANGS:
-            raw = read(DOCS / f"data-{lang}.js").split(" = ", 1)[1].strip().rstrip(";")
-            rows = json.loads(raw)["mac_tests"]
+            raw = read(DOCS / f"data-tests-{lang}.js").split(" = ", 1)[1].strip().rstrip(";")
+            rows = json.loads(raw)
             for field in ("id", "fps_avg", "fps_median", "frame_generation"):
                 self.assertEqual([r[field] for r in rows], [r[field] for r in tests])
             self.assertTrue(next(r for r in rows if r["id"] == "mt-160")["is_regression"])

@@ -3,16 +3,16 @@
   <id>https://metalwatch-vi.github.io/</id>
   <title>MetalWatch VI - Apple Silicon Compatibility Changelog</title>
   <subtitle>Every serious attempt to run, translate or recompile the leaked Xbox Series and PS5 builds on Apple Silicon, separating Native Metal / ARM64 from Fast-Track Wine.</subtitle>
-  <updated>2027-01-02T12:15:00Z</updated>
+  <updated>2027-01-02T17:15:00Z</updated>
   <link rel="self" type="application/atom+xml" href="https://metalwatch-vi.github.io/feed.xml"/>
   <link rel="alternate" type="text/html" href="https://metalwatch-vi.github.io/"/>
   <author><name>MetalWatch-VI</name></author>
   <entry>
-    <id>https://metalwatch-vi.github.io/#changelog-dbe88bbf88b2</id>
-    <title>41 new runs reach 446 benchmarks: WinMac ships v0.1.23 with ready-built ARM64 Wine &amp; Redstone ANE, Hayt v0.5.0 logs 30.00 med SX 1440p, Hybr</title>
-    <updated>2027-01-02T12:15:00Z</updated>
+    <id>https://metalwatch-vi.github.io/#changelog-ea778f99b3d8</id>
+    <title>457 verified benchmarks: FDS v1.7.2 claims #1 live v2.1 (89.6 A+) &amp; v2.2 shadow (82.5 A) with first 1% low logs, Hayt merges Mast 1.1.0 ARM6</title>
+    <updated>2027-01-02T17:15:00Z</updated>
     <link rel="alternate" href="https://metalwatch-vi.github.io/#changelog"/>
-    <summary>`WinMac v0.1.23` (`84.8` A v2.1, `★ 943`) Ships Ready-Built ARM64 Wine, Redstone ANE FG &amp; Metal 4 Recovery: Launches a redesigned `WinMac.app` home page, ready-built Native ARM64 Wine, AMD Redstone ANE FG, Anti-Lag default on, Steady target-Hz FG, stalled Metal 4 queue replacement (`#914`), and post-error memory guard (`#922`). | `Hayt v0.5.0` (`a5b2eac`, `84.9` A v2.1, `#1` Native) Verified at `30.00 med` SX 1440p (`mt-446`) After `5h 37m` Record: First independent `v0.5.0` log hits `29.41 avg / 30.00 med` on M4 Max 48 GB (`30.3 ms` GPU, `1` hitch, `0` errors), building on `mt-421` (`5h 37m 36s`, `0` hitches), `mt-416` (`26.33 med` FG=0 M5 24 GB), and `mt-437` (M1 Pro 16 GB). | `HybridMac` (`87.7` A+, `58` Verified) &amp; `FDS v1.6.9` (`87.5` A+, `150` Verified) Reach `446` Total Benchmarks (`mt-406..mt-446`): HybridMac adds `54m` M6 16 GB (`27.4 med`, `1% low 18.72`, `mt-442`), M4 Pro Light (`mt-443`), and `38m` M4 16 GB (`mt-444`); FDS adds M4 Max 32c SX 1440p (`26.2 med`, `mt-439`) and M4 Pro 16c HW RT / RT Off (`mt-440`/`mt-445`); `osx-box` earns Verified, `#51 xnative` &amp; `#52 cnf-macos` debut, and `v2.2` Beta shadow calibration runs through Jan 15.</summary>
+    <summary>`FDS v1.7.2` (`2868b2f`, `89.6` A+ `#1` Live v2.1 / `82.5` A Shadow v2.2) Unlocks First `1% Low` Telemetry (`155` Verified Runs): First `MW_BENCH_V22` JSON logs (`mt-451/453/455/456/457`, up to `21.3` 1% low) pair with zero-rebuild M3-M6 shader cache reuse, macOS 27.3.1 launch drop-off fix, `RT=Indoors` BLAS deferral, and 16 GB span tightening. | `Hayt v0.5.0` + `Mast 1.1.0` ARM64EC Default (`6b675f2`, `84.9` A `#1` Native) &amp; `HybridMac` `63` Verified Runs (`87.7` A+): Hayt merges `Mast 1.1.0` ARM64EC guest default (`+18.6%` mean / `+23.2%` med M5 Air 16 GB, `-37%` `sync_ms`), `#223` `MW_BENCH_V22` exporter, and `1h 22m` SX 1440p Battery endurance (`34.0 med`, `mt-452`); HybridMac adds `3h 17m` M4 16 GB (`mt-448`), `2h 09m` M4 16 GB (`mt-450`), `84m` M5 16 GB (`mt-447`), and M4 Pro SX 16:10 (`mt-449`). | `WinMac v0.1.23`, `Americas Launcher v3.9.1`, `osx-box.app`, `3r1 v0.7.0`, `ZverDVD #35` &amp; `457` Tests: Americas Launcher `v3.9.1` fixes `#16` zsh escaping; `osx-box` adds double-click `osx-box.app` + 1-command bench; `3r1-MetalBridge v0.7.0 Build 15`, `ViceMac v0.1.34`, `xnative v89`, and `ZverDVD PR #35` (M1-M4 street-lamp shadow fix) update alongside PC Ceiling `Suspect` `96.9%` (`0.04 c/h`).</summary>
   </entry>
   <entry>
     <id>https://metalwatch-vi.github.io/#changelog-3f828bfc5896</id>
